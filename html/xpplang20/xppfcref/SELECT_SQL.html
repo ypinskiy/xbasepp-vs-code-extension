@@ -1,0 +1,256 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>SELECT - SQL</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-09260-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BSY";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="red">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-09280-0000" href="SELECT_SQL_FROM_Clause.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-08590-0000" href="SELECT.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="SELECT_SQL.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="SELECT_SQL.html#seealso">See also</a>
+</li>
+<li>
+<a href="SELECT_SQL.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1"><a id="REF-09260-0000" name="REF-09260-0000"></a><span class="updated">SELECT - SQL</span></h1>
+<p class="descr">Retrieves data from one or more tables
+</p>
+<a name="syntax" /><pre class="Syntax">SELECT [DISTINCT][*|ALL] &lt;ColumnExpression&gt; [AS &lt;cAliasName&gt;] [,...]
+       FROM &lt;SelectSource&gt; [AS &lt;cAliasName&gt;] [,...]
+       [INNER|LEFT [OUTER]|RIGHT [OUTER]|FULL [OUTER]] JOIN &lt;cTableName&gt;
+          ON &lt;JoinExpression&gt; | USING &lt;cFieldName&gt; [, &lt;cFieldName&gt;] ]
+       [WHERE &lt;FilterExpression&gt; | &lt;JoinExpression&gt;]
+       [GROUP BY &lt;Expression&gt; [HAVING &lt;FilterExpression&gt;]
+       [UNION [ALL]|INTERSECT|EXCEPT] &lt;SubSelectExpression&gt;]
+       [ORDER BY &lt;Expression&gt; [ASC|DESC] [, &lt;Expression&gt; [ASC|DESC]]]
+       [LIMIT &lt;nExpression&gt; [OFFSET &lt;nExpression&gt;]
+       [VIA (coSession)]
+       [INTO [CURSOR] &lt;cAlias&gt;
+       |INTO ARRAY &lt;aResult&gt;
+       |INTO OBJECTS &lt;aResult&gt; [CLASS &lt;coClassName&gt;]
+       |EVAL &lt;cbExpression&gt; ]
+       |INTO VALUE &lt;xResult&gt;
+       [INTO TABLE &lt;cResultTableName&gt; [VIA &lt;cResultDbeName&gt;]]
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>[DISTINCT][*|ALL] &lt;ColumnExpression&gt; [AS &lt;cAliasName&gt;] [,...]
+</dt><dd><p class="Para">This parameter defines the columns of the query result of the SQL SELECT
+command. The ALL or "*" option selects all fields from the tables 
+used in the query. Alternatively, a comma-separated list of expressions 
+can be specified which each define a column to be included 
+in the result. A suitable name for the resulting column is defined 
+automatically by the system. However, an alternative name can be 
+specified for each column via the AS clause. The DISTINCT option 
+removes duplicate rows from the query result. The DISTINCT option can 
+be used only once in an SQL SELECT command. 
+More details on the column specification can be found in the section 
+<a id="REF-09270-0000" href="SELECT_SQL_SELECT_Clause.html">"SELECT - SQL SELECT Clause"</a>.
+</p></dd><dt>FROM &lt;SelectSource&gt; [AS &lt;cAliasName&gt;] [,...] [JOIN &lt;cTableName&gt; ON ...]
+</dt><dd><p class="Para">The FROM clause specifies the input for the SQL SELECT command. 
+In most cases, one or more tables are used as the input for SQL SELECTs, 
+in which case <i>&lt;SelectSource&gt;</i> specifies a table name. It is also 
+possible, however, to specify expressions or subselects in the 
+FROM clause.
+</p><p class="Para">If multiple source tables are defined and no specific join criteria 
+is given in a query, the result is the Cartesian product (cross join) of all 
+the tables specified in the FROM clause. Because query results produced
+using cross joins can be get quite large, the rows returned should be 
+restricted to a subset of the Cartesian product using the 
+<i>&lt;FilterExpression&gt;</i> and <i>&lt;JoinExpression&gt;</i> parameters.
+More details about the FROM clause are given in the section 
+<a id="REF-09280-0000" href="SELECT_SQL_FROM_Clause.html">"SELECT - SQL FROM Clause"</a>
+</p></dd><dt>WHERE &lt;FilterExpression&gt; | &lt;JoinExpression&gt; | &lt;CombinedExpression&gt;
+</dt><dd><p class="Para">The argument specified for the WHERE clause specifies the criteria rows must 
+meet in order to be included in the query result. This can be a filter defining
+a subset of the rows, a join expression linking the tables specified in the FROM 
+clause, or a combination of the above. Note that if more than one table
+is used in a query, a join condition should be specified for each table listed 
+after the first table in the FROM clause. Multiple join conditions must be 
+connected with the AND operator. Each join condition is structured as follows:
+</p><p class="Para">&lt;cFieldName1&gt; &lt;Comparison&gt; &lt;cFieldName2&gt;
+</p><p class="Para"><i>&lt;FieldName1&gt;</i> is the name of a field in a table, <i>&lt;cFieldName2&gt;</i> is the 
+name of a field in another table, and <i>&lt;comparison&gt;</i> is one of the comparison 
+operators.
+</p></dd><dt>GROUP BY &lt;Expression&gt; [HAVING &lt;FilterExpression&gt;]
+</dt><dd><p class="Para">Groups the rows of the query based on values in one or more columns. 
+<i>&lt;Expression&gt;</i> can be the following: the name of a regular table field, a 
+field that contains a SQL field function, or a numeric expression that
+specifies the position of the column in the result table (the leftmost 
+column is number 1).
+</p><p class="Para">HAVING eliminates group rows that do not satisfy the condition. HAVING 
+is different from WHERE: WHERE filters individual rows before the 
+application of GROUP BY, while HAVING filters group rows created by 
+GROUP BY. Each column referenced in <i>&lt;FilterExpression&gt;</i> must unambiguously 
+reference a grouping column, unless the reference appears within an 
+aggregate function.
+</p><p class="Para">The presence of HAVING turns a query into a grouped query even if 
+there is no GROUP BY clause. This is the same as a query 
+which contains aggregate functions but no GROUP BY clause. In this
+case, all selected rows are considered to form a single group.
+The column specification and HAVING clause of a SQL SELECT can only 
+reference table columns from within aggregate functions, however. 
+Therefore, such a query emits a single row if 
+the HAVING condition is true, and zero rows if it is not true.
+</p><p class="Para"><i>&lt;FilterExpression&gt;</i> specifies a filter condition which the groups 
+are required to meet in order to be included in the query result. 
+HAVING should be used with GROUP BY. Any number of filter conditions
+can be connected using the AND and the OR operators. NOT reverses 
+the value of a logical expression. Filters can not contain a subquery.
+</p><p class="Para">A HAVING clause without a GROUP BY clause acts like a WHERE clause. 
+Alias names for columns and field functions can be used in the HAVING 
+clause. If a HAVING clause contains no field functions, a WHERE clause
+should be used instead for better performance. 
+</p></dd><dt>[UNION|INTERSECT|EXCEPT] [DISTINCT|ALL] &lt;SubSelectExpression&gt;]
+</dt><dd><p class="Para">Combines the results of an SQL SELECT command with the results of another 
+SQL SELECT command. The UNION operator returns all rows contained
+in one or both of the result sets. The INTERSECT operator returns all 
+rows that are contained in both result sets. The EXCEPT operator returns 
+the rows that are in the first result set but not in the second. 
+In all three cases, duplicate rows are eliminated unless ALL is specified. 
+More details on the UNION clause can be found in section 
+<a id="REF-09290-0000" href="SELECT_SQL_UNION_Clause.html">"SELECT - SQL UNION Clause"</a>.
+</p></dd><dt>ORDER BY &lt;Expression&gt; [ASC|DESC] [, &lt;Expression&gt; [ASC|DESC]]
+</dt><dd><p class="Para">The ORDER BY clause causes the result rows to be sorted according to the 
+specified expression(s). If two rows are equal according to the leftmost 
+expression, they are compared according to the next expression and so 
+on. If they are equal according to all specified expressions, the rows
+are sorted in an implementation-dependent order *). 
+</p><p class="Para">ASC is the default for ORDER BY and causes the elements of the
+query result to be sorted in ascending order. DESC specifies a descending order 
+for the query result. If the ORDER BY clause is not specified, the query 
+result is sorted in random order.
+</p><p class="Para"><b>Note:</b> *) Dbf tables are sorted the record number.
+</p><p class="Para"><b>Note:</b> Local SQL supports any kind of expression in the ORDER BY clause. With 
+remote SQL only field names are allowed.
+</p></dd><dt>LIMIT &lt;nValue&gt; [OFFSET &lt;nValue&gt;]
+</dt><dd><p class="Para">The LIMIT clause is used to place an upper bound on the number of rows 
+returned by a SQL SELECT statement. Any numeric expression can be used 
+in the LIMIT clause. Otherwise, a runtime error results. If the expression 
+evaluates to a negative value, then there is no upper bound on the number 
+of rows returned. Otherwise, only the first N rows are included in the 
+result set, where N is the value returned by the LIMIT expression. If 
+the SQL SELECT command would return less than N rows without a LIMIT clause, 
+then the entire result set is returned.
+</p><p class="Para">The expression specified in the optional OFFSET clause must also evaluate 
+to a numeric value. If a LIMIT clause includes an OFFSET clause, 
+then the first M rows are omitted from the result set and the next N rows 
+are returned. M and N are the values that the OFFSET and LIMIT clauses 
+evaluate to, respectively. If the SQL SELECT command would return less 
+than M+N rows without a LIMIT clause, then the first M rows are skipped 
+and the remaining rows (if any) are returned. If the OFFSET clause evaluates 
+to a negative value, the value specified is ignored.
+</p></dd><dt>INTO [CURSOR] &lt;cTableName&gt;
+</dt><dd><p class="Para">By default, the result set is returned in a new workarea. The name of the
+workarea can be specified using the optional INTO CURSOR] clause. In this
+case, <i>&lt;cTableName&gt;</i> is a character string 
+which specifies the name of the workarea.
+</p></dd><dt>INTO ARRAY &lt;aVariable&gt;
+</dt><dd><p class="Para">If INTO ARRAY is specified in an SQL SELECT command, the result set of the 
+operation is a multi-dimensional array. Each element contains a sub-array  
+which represents a single row of the result set. <i>&lt;aVariable&gt;</i> is 
+the name of a variable the array with the result set is assigned to.
+</p></dd><dt>INTO OBJECTS &lt;aVar&gt; [CLASS &lt;coExpression&gt;]
+</dt><dd><p class="Para">The result set of the SQL SELECT command is represented via an array 
+of objects. By default, the objects in the array are instances of the 
+class DataObject. This default can be overriden by specifying a class
+object in the argument of the optional CLASS clause. In this case, 
+the array returned contains objects of the class specified in 
+<i>&lt;coExpression&gt;</i>. <i>&lt;aVar&gt;</i> is the name of a variable the array 
+with the result set is assigned to.
+</p><p class="Para">The values in each row of the result set are assigned to the member 
+variables of an object in the result array. The member variables must have the same
+name as the respective column in the result set. If such a member variable
+does not exist and the object is derived from DataObject class, the corresponding
+member variable is created. If the object is an instance of a static
+class, however, the respective column in the result set is ignored.
+</p></dd><dt>INTO TABLE &lt;cTableName&gt;
+</dt><dd><p class="Para">Stores the query results in a table. If the specified table exists already,
+it is overwritten without warning. The table remains open and active
+after the execution of the SQL SELECT command. The storage format of the 
+table is determined by the current Database Engine.
+</p></dd><dt>EVAL &lt;cbExpression&gt;
+</dt><dd><p class="Para">Evaluates the code block specified in &lt;cbExpression&gt; for each row of the result 
+set. The values in the columns of the result set are passed to the code block as 
+parameters in the same order as the columns appear in the column specification of
+the SQL SELECT command. The result set is discarded after all rows were processed.
+</p></dd><dt>VIA (&lt;oSession&gt;)
+</dt><dd><p class="Para"><i>&lt;oSession&gt;</i> optionally specifies the session context for the operation.
+<i>&lt;oSession&gt;</i> is an object of DacSession() or any derived class and must be
+specified as an object expression in parentheses. If <i>&lt;oSession&gt;</i> is not 
+specified, the SQL SELECT statement is executed by the local SQL engine.
+If a VIA clause is specified in an SQL statement on the other hand, the
+statement executes in the context defined
+by the session which in most cases involves a remote backend.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The SQL SELECT command retrieves rows from one or more tables. The general 
+processing performed by SQL SELECT is as follows:
+</p><p class="Para">1.) All elements in the FROM list are computed. Each element in the FROM list is 
+a real or virtual table. If more than one element is specified in the FROM list, 
+they are cross-joined together.
+</p><p class="Para">2.) If the WHERE clause is specified, all rows that do not satisfy the condition 
+are eliminated from the output. 
+</p><p class="Para">3.) If the GROUP BY clause is specified, the output is combined into groups of 
+rows that match on one or more values. If the HAVING clause is present, it 
+eliminates groups that do not satisfy the given condition. 
+</p><p class="Para">4.) The actual output rows are computed using the SELECT output expressions for 
+each selected row or row group. 
+</p><p class="Para">5.) SELECT DISTINCT eliminates duplicate rows from the result. SELECT ALL (the default) 
+returns all candidate rows, including duplicates. 
+</p><p class="Para">6.) Using the operators UNION, INTERSECT, and EXCEPT, the output of more than one 
+SELECT statement can be combined to form a single result set. 
+</p><p class="Para">7.) If the ORDER BY clause is specified, the returned rows are sorted in the 
+specified order. If ORDER BY is not given, the rows are returned in whatever 
+order the system finds fastest to produce. 
+</p><p class="Para">8.) If the LIMIT or OFFSET clause is specified, the SELECT statement only returns 
+a subset of the result rows.
+
+
+</p>
+<a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="../common/Grp_SQL.html">SQL</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+STD.CH
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

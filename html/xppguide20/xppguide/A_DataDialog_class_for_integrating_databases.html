@@ -1,0 +1,749 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>A DataDialog class for integrating databases</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-01370-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BGF";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-01380-0000" href="DataDialog_and_data_entry_screens.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-01360-0000" href="Tasks_of_the_Main_procedure.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">A DataDialog class for integrating databases</span>
+<a id="GUD-01370-0010"></a><p class="Para">
+An important aspect in programming GUI applications is the connection
+between the elements of the dialog window and the DatabaseEngine. The
+link between a single dialog element and a single database field is
+created via the data code block contained in the instance variable
+<i>:dataLink</i> of the DataRef class that manages data. This mechanism is
+described in the
+section <a id="GUD-01320-0000" href="DataRef()_The_connection_between_XBP_and_DBE.html">"DataRef() - The connection between XBP and DBE"</a>.
+A window generally contains several dialog elements that are
+linked to different database fields. Special situations can result that
+must be considered when programming GUI applications. The programmer must
+also remember that such an application is completely event driven. As soon
+as there is a menu system in a window, an exactly defined order of
+program execution is no longer assured since the user has control of the
+application rather than the programmer.
+</p><p class="Para">The two example applications SDIDEMO and MDIDEMO are provided as
+examples for GUI applications under Xbase++. The difficulties that arise
+in accessing databases are taken into account in different ways in these
+two programs. In SDIDEMO, a procedural approach is implemented and an
+object-oriented style is used in MDIDEMO. Both of these program examples
+solve the problem of non-modality of entry fields resulting from the
+event driven nature of a GUI application. The problems of non-modality
+are described by the questions: "When and how is data input validated?"
+and "When is data written to the database?". Since data entry fields can
+be activated with a mouse click, prevalidation (validation before data
+is entered) is not possible (after a mouse click an entry field has the
+input focus). This condition requires some consideration by programmers
+who have previously developed only under DOS without a mouse. Validating
+data in a GUI application can occur in the framework of postvalidation
+(validation after data is entered). The <i>:validate()</i> method in the
+DataRef class serves this purpose. If postvalidation fails, the method
+<i>:undo()</i> of the entry field (Xbase Part) should be called. In an
+event driven application, this is the only way to assure that no
+invalid data is written into the database.
+</p><p class="Para">However, the major task in programming GUI applications is generally not
+validating the data, but transferring the input data to the database.
+In the SDIDEMO and MDIDEMO example programs, the philosophy is used
+that the data needs to be written to the database when the record
+pointer is changed. All Xbase Parts have their own edit buffer to hold
+the modified data and the value to write into the database fields is
+stored in this edit buffer of each Xbase Part. For all of the database
+fields that can be changed within a dialog window, an Xbase Part must
+exist to store the value in its edit buffer. The following code
+fragment illustrates this:
+
+</p><pre class="Code">      oXbp := XbpSLE():new( oDlg:drawingArea,, {95,135}, {180,22} )
+      oXbp:bufferLength := 20
+      oXbp:dataLink := {|x| IIf( x==NIL, LASTNAME, LASTNAME := x ) }
+      oXbp:create():setData()
+</pre>
+<p class="Para">In this code, an entry field is created for editing the data in the
+database field LASTNAME. Calling the method <i>:setdata()</i> in connection
+with <i>:create()</i> copies the data from the database field into the
+edit buffer of the XbpSLE object. Within a dialog window any number of
+entry fields can exist to access database fields. The edit buffer of all
+entry fields in the dialog window can be changed at any time (a mouse
+click in an entry field is sufficient to begin editing). For this
+reason, it must be determined when changes to the data in an entry field
+will be copied back into the file. There are two approaches: changes to
+individual data entry fields are written into the file as soon as the
+change occurs or all changes from all data entry fields in a window are
+written into the file as soon as a "Save" routine is explicitly called
+or the record pointer is repositioned.
+</p><p class="Para">The second approach is preferred in GUI applications that are designed
+for simultaneous access on a network. This approach allows several data
+entry fields to be changed in a dialog window without each change being
+individually copied to the database. In concurrent or network operation
+saving each change to the database would require a time consuming lock
+and release of the current record. A performance optimized GUI
+application only locks a record when it can write several fields to the
+database or when the record pointer changes.
+</p><p class="Para">The problems of validating and saving data into databases is present in
+every application. The following code shows several aspects of this
+problem and is based on the example application MDIDEMO. In this example
+application the DataDialog class is used to provide dialog windows for
+accessing the DatabaseEngine. A DataDialog object coordinates a
+DatabaseEngine with a dialog window. The source code for this class is
+contained in the file DATADLG.PRG. An example of an input screen based
+on DataDialog, is shown in the following illustration:
+
+</p><center class="single_bitmap"><img class="single_bitmap" src="../img/mdicuste.gif"></center>
+<center><span class="Para"><i><b>Input screen for customer data</b></i><br>&nbsp;</span></center>
+<a id="GUD-01370-0100"></a><p class="Para">
+The DataDialog class is derived from XbpDialog. It adds seven new
+instance variables and eleven additional methods for transferring data
+from a database to the dialog and vice versa. Three of the instance
+variables are for internal use only and are declared as PROTECTED:. The
+four methods <i>:init()</i>, <i>:create()</i>, <i>:configure()</i> and <i>:destroy()</i> perform steps in
+the "life cycle" of a DataDialog object:
+
+</p><pre class="Code">   #include "Gra.ch"
+   #include "Xbp.ch"
+   #include "Dmlb.ch"
+   #include "Common.ch"
+   #include "Appevent.ch"
+
+   ********************************************************************
+   * Class declaration
+   ********************************************************************
+   CLASS DataDialog FROM XbpDialog
+      PROTECTED:
+        VAR appendMode           // Is it a new record?
+        VAR editControls         // List of XBPs for editing data
+        VAR appendControls       // List of XBPs enabled only
+                                 // during APPEND
+
+      EXPORTED:
+        VAR area      READONLY   // current work area
+        VAR newTitle             // code block to change window title
+        VAR contextMenu          // context menu for data dialog
+        VAR windowMenu           // dynamic window menu in
+                                 // application window
+
+        METHOD init              // overloaded methods
+        METHOD create
+        METHOD configure
+        METHOD destroy
+        METHOD addEditControl    // register XBP for edit
+        METHOD addAppendControl  // register XBP for append
+        METHOD notify            // process DBO message
+        METHOD readData          // read data from DBF
+        METHOD validateAll       // validate all data stored in XBPs
+        METHOD writeData         // write data from XBPs to DBF
+        METHOD isIndexUnique     // check index value for uniqueness
+   ENDCLASS
+</pre>
+<p class="Para">The protected instance variable <i>:appendMode</i> contains the logical
+value .T. (true) only when the phantom data record (record number
+LastRec()+1) is current. The other two protected instance variables
+<i>:editControls</i> and <i>:appendControls</i> are arrays containing lists
+of Xbase Parts that can modify data. In order to create a data dialog,
+editable XBPs are required as well as Xbase Parts that cannot edit data
+but display static text or boxes (XbpStatic objects). The instance
+variable <i>:editControls</i> contains a list of references to those XBPs
+in the child list (all XBPs that are displayed in the dialog window are
+contained in this list) that can be edited.
+</p><p class="Para">The task of the <i>:appendControls</i> instance variable is similar and
+contains a list of XBPs that are only enabled when a new record is
+appended. In all other cases, these XBPs are disabled. They only
+display data and do not allow the data in them to be edited. This is
+useful for editing database fields that are contained in the primary
+database key which should not be changed once they are entered in the
+database. <i>:editControls</i> and <i>:appendControls</i> are both
+initialized with empty arrays. This is done in the <i>:init()</i> method
+after it calls the <i>:init()</i> method of the XbpDialog class as shown
+below:
+
+</p><pre class="Code">   ********************************************************************
+   * Initialize data dialog
+   ********************************************************************
+   METHOD DataDialog:init( oParent, oOwner , ;
+                           aPos   , aSize  , ;
+                           aPParam, lVisible )
+
+      DEFAULT lVisible TO .F.
+
+      ::xbpDialog:init( oParent, oOwner, ;
+                        aPos   , aSize , ;
+                        aPParam, lVisible )
+
+      ::area            := 0
+      ::border          := XBPDLG_THINBORDER
+      ::maxButton       := .F.
+      ::editControls    := {}
+      ::appendControls  := {}
+      ::appendMode      := .F.
+      ::newTitle        := {|obj| obj:getTitle() }
+
+   RETURN self
+</pre>
+<p class="Para">All instance variables are set to values with the valid data type in the
+<i>:init()</i> method. Only the instance variables <i>:border</i> and
+<i>:maxButton</i> change the default values assigned in the XbpDialog
+class. The window of a DataDialog object is fixed in size and cannot be
+enlarged. The method has the same parameter list as the method
+<i>:new()</i> and <i>:init()</i> in the XbpDialog class. This allows it to
+receive parameters and simply pass them on to the superclass. The
+DataDialog is different in that it is created as hidden by default. This
+is recommended when many XBPs will be displayed in the window after the
+window is generated. The construction of the screen with the method
+<i>:show()</i> is faster if everything can be displayed at once after the
+XBPs have been added to the dialog window.
+</p><p class="Para">The instance variable <i>:newTitle</i> must contain a code block that the
+DataDialog object is passed to. For this reason a code block is defined
+in the <i>:init()</i> method, but it must be redefined later. This code
+block changes the window title while the dialog window is visible. The
+default code block is assigned to the instance variable in the
+<i>:init()</i> method to ensure that the instance variable has the
+correct data type.
+
+</p><p class="Para">The next method in the "life cycle" of a DataDialog object is
+<i>:create()</i>. A database must be open in the current work area prior
+to this method being called. A DataDialog object continues to use the
+work area that is current when the <i>:create()</i> method is executed:
+
+</p><pre class="Code">   ********************************************************************
+   * Load system resources
+   * Register DataDialog in current work area
+   ********************************************************************
+   METHOD DataDialog:create( oParent, oOwner , ;
+                             aPos   , aSize  , ;
+                             aPParam, lVisible )
+
+      ::xbpDialog:create( oParent, oOwner , ;
+                          aPos   , aSize  , ;
+                          aPParam, lVisible )
+
+      ::drawingArea:setColorBG( GRA_CLR_PALEGRAY )
+
+      ::appendMode      := Eof()
+      ::area            := Select()
+
+      ::close           := {|mp1,mp2,obj| obj:destroy() }
+      ::setDisplayFocus := {|mp1,mp2,obj| ;
+                             DbSelectArea( obj:area ) }
+
+      DbRegisterClient( self )
+
+   RETURN self
+</pre>
+<p class="Para">The most important task of <i>:create()</i> is requesting system
+resources for the dialog window. This occurs when the method of the
+same name in the superclass is called and the parameters are simply
+passed on to it.  The background color for the drawing area
+(<i>:drawingArea</i>) of the dialog window is then set. The call to
+<i>:setColorBG()</i> also defines the background color for all XBPs later
+displayed in the dialog window.  This affects all XBPs that have a
+caption for displaying text. This simplifies programming because the
+background color of the individual XBPs with captions do not have to be
+set separately. Generally when the system colors defined in the 
+system configuration are to be used <i>:setColorBG()</i> cannot be called.
+
+</p><p class="Para">The lines that follow are important because they link the DataDialog
+object and the work area. First, whether the pointer is currently at
+Eof() is determined, then Select() determines the number of the current
+work area. Two code blocks are assigned to the callback slots
+<i>:close</i> and <i>:setDisplayFocus</i>. The method <i>:destroy()</i>
+(described below) is called after the xbeP_Close event. As soon as the
+DataDialog object receives focus, the code block in
+<i>:setDisplayFocus</i> is executed. In this code block, the work area
+managed by the DataDialog object is selected as the current work area
+using DbSelectArea(). This means that if the mouse is clicked in a
+DataDialog window, the correct work area is automatically selected.
+
+</p><p class="Para">The call to DbRegisterClient() is critical for the program logic. This
+registers the DataDialog object in the work area so that it is
+automatically notified whenever anything in the work area changes. This
+includes notification of changes in the position of the record pointer.
+When the record pointer changes, the new data must be displayed by the
+XBPs that are listed in the instance variable <i>:editControls</i>. This
+is done using the method <i>:notify()</i> which is described later after
+the remaining methods in the DataDialog "life cycle" are discussed. The
+method <i>:configure()</i> is provided to handle changes in the work area
+managed by the DataDialog object and is shown below:
+
+</p><pre class="Code">   ********************************************************************
+   * Configure system resources
+   * Register data dialog in new work area if necessary
+   ********************************************************************
+   METHOD DataDialog:configure( oParent, oOwner , ;
+                                aPos   , aSize  , ;
+                                aPParam, lVisible )
+      LOCAL lRegister := (::area &lt;&gt; Select())
+
+      ::xbpDialog:configure( oParent, oOwner , ;
+                             aPos   , aSize  , ;
+                             aPParam, lVisible )
+      IF lRegister
+        (::area)-&gt;( DbDeRegisterClient( self ) )
+      ENDIF
+
+      ::area       := Select()
+      ::appendMode := Eof()
+
+      IF lRegister
+         DbRegisterClient( self )
+      ENDIF
+
+   RETURN self
+</pre>
+<p class="Para">A DataDialog object always manipulates the current work area. Because of
+this, the method <i>:configure()</i> compares the instance variable
+<i>:area</i> to Select() to determine whether the current area has
+changed. If it has changed, the object is deregistered in the old work
+area and registered in the new area. In addition, the system resources
+for the dialog window are also reconfigured in the call to the
+<i>:configure()</i> method of the superclass.
+</p><p class="Para">The final method of the DataDialog life cycle is <i>:destroy()</i>. This
+method closes the database used by the DataDialog object and releases
+the system resources. The instance variables declared in the DataDialog
+class are reset to the values assigned in the method <i>:init()</i>:
+
+</p><pre class="Code">   ********************************************************************
+   * Release system resources and unregister data dialog from work area
+   ********************************************************************
+   METHOD DataDialog:destroy()
+
+      ::writeData()
+      ::hide()
+
+      (::area)-&gt;( DbCloseArea() )
+
+      IF ! Empty( ::windowMenu )
+         ::windowMenu:delItem( self ) // delete menu item in window menu
+         ::windowMenu := NIL
+      ENDIF
+
+      IF ! Empty( ::contextMenu )
+         ::contextMenu:cargo := NIL   // Delete reference of data
+         ::contextMenu := NIL         // dialog and context menu
+      ENDIF
+
+      ::xbpDialog:destroy()           // release system resources
+      ::Area           := 0           // and set instance variables
+      ::appendMode     := .F.         // to values corresponding to
+      ::editControls   := {}          // :init() state
+      ::appendControls := {}
+      ::newTitle       := {|obj| obj:getTitle() }
+
+   RETURN self
+</pre>
+<p class="Para">The method <i>:writeData()</i> is called in <i>:destroy()</i> in order to
+write all the data changes into the database before it is closed using
+DbCloseArea(). After the database is closed, the DataDialog object is
+implicitly deregistered from the work area and a call to
+DbDeRegisterClient() is not necessary. If a menu object is contained in
+the instance variable <i>:windowMenu</i>, the DataDialog object is
+removed from the list of menu items in this menu (the WindowMenu class
+is described in a previous section). The instance variable
+<i>:contextMenu</i> can contain a context menu that is activated by
+clicking the right mouse button. This mechanism is described in a later
+section. It is essential that the reference to the DataDialog object in
+the instance variable <i>:cargo</i> of the context menu be deleted
+because the method <i>:destroy()</i> is expected to eliminate all
+references to the DataDialog object. If a DataDialog object remains
+referenced anywhere, whether in a variable, an array, or an instance
+variable, it will not be removed from memory by the garbage collector.
+This concludes the discussion of the methods that perform tasks in the
+"life cycle" of a DataDialog object.
+
+</p><a id="GUD-01370-0270"></a><p class="Para">
+One of the most important method of the DataDialog class is the
+<i>:notify()</i> method. This method is called whenever something is
+changed in the work area associated with the object. An abbreviated
+version of this method highlighting its essential elements is shown
+below:
+
+</p><pre class="Code">   ********************************************************************
+   * Notify method:
+   *   - Write data to fields prior to moving the record pointer
+   *   - Read data from fields after moving the record pointer
+   ********************************************************************
+   METHOD DataDialog:notify( nEvent, mp1, mp2 )
+
+      IF nEvent &lt;&gt; xbeDBO_Notify           // no notify message
+         RETURN self                       // ** return **
+      ENDIF
+
+      DO CASE
+      CASE mp1 == DBO_MOVE_PROLOG          // record pointer is about
+         ::writeData()                     // to be moved
+
+      CASE mp1 == DBO_MOVE_DONE .OR. ;     // skip is done
+           mp1 == DBO_GOBOTTOM  .OR. ;
+           mp1 == DBO_GOTOP
+         ::readData()
+
+      ENDCASE
+   RETURN self
+</pre>
+<a id="GUD-01370-0290"></a><p class="Para">
+Calling the function DbRegisterClient() in the <i>:create()</i> method of
+the DataDialog object registers the object in the work area it uses.
+As soon as anything changes in this work area, the <i>:notify()</i> method
+is called. For record pointer movement, this method is called twice. The
+first time the DataDialog object receives the value represented by the
+constant DBO_MOVE_PROLOG (defined in the DMLB.CH file) as the <i>mp1</i>
+parameter. This is a signal that means "Warning the record pointer
+position is about to change." When it receives this message, the
+DataDialog object executes the method <i>:writeData()</i> which writes the
+data of the current record into the database. In the second call to
+<i>:notify()</i>, the object receives the value of the constant
+DBO_MOVE_DONE. This message tells the object "Ok, the pointer has been
+changed." In response to this message, the object executes the
+<i>:readData()</i> method which copies the fields of the new record into
+the edit buffers of the XBPs that are in the data dialog's
+<i>:editControls</i> instance variable. This allows the data in the new
+record to be edited.
+</p><p class="Para">The <i>:notify()</i> method provides important program logic for the
+DataDialog object. In this method, the DataDialog object reacts to
+messages sent by the work area it uses. This method is only called
+after the object is registered in the work area using
+DbRegisterClient(). Or more precisely, it is only called when the
+object is registered in the database object (DBO) that manages the work
+area (a DBO is automatically created when a database is opened). Based
+on the event passed, the <i>:notify()</i> event determines whether a
+record should be read into XBPs or whether the data in the XBPs should
+be written into the database. The DataDialog object does not directly
+manage the data but does manage the XBPs contained in the array
+<i>:editControls</i>. Adding XBPs to this array is done using the method
+<i>:addEditControl()</i>.
+
+</p><pre class="Code">   ********************************************************************
+   * Add an edit control to internal list
+   ********************************************************************
+   METHOD DataDialog:addEditControl( oXbp )
+      IF AScan( ::editControls, oXbp ) == 0
+         AAdd(  ::editControls, oXbp )
+      ENDIF
+   RETURN self
+
+   ********************************************************************
+   * Add an append control to internal list
+   ********************************************************************
+   METHOD DataDialog:addAppendControl( oXbp )
+      IF AScan( ::appendControls, oXbp ) == 0
+         AAdd(  ::appendControls, oXbp )
+      ENDIF
+   RETURN self
+</pre>
+<p class="Para">The two methods <i>:addEditControl()</i> and <i>:addAppendControl()</i> are
+almost identical. One adds an Xbase Part to an array stored in the
+instance variable <i>:editControls</i> and the other adds an Xbase Part to
+<i>:appendControls</i>. When a DataDialog object executes the method
+<i>:readData()</i> or <i>:writeData()</i>, it sequentially processes the
+elements in the <i>:editControls</i> array and sends each element (each
+Xbase Part) the message to read or write its data. A code fragment is
+included below to illustrate how Xbase Parts can be added to the window
+of a DataDialog object and to the <i>:editControls</i> instance variable
+if appropriate. The variable <i>oDlg</i> references a DataDialog object.
+
+</p><pre class="Code">   oXbp := XbpStatic():new( oDlg:drawingArea,, {5,135}, {80,22} )
+   oXbp:caption := "Lastname:"          // static text is stored
+   oXbp:options := XBPSTATIC_TEXT_RIGHT // only in the child list
+   oXbp:create( )
+
+   oXbp := XbpSLE():new( oDlg:drawingArea,, {95,135}, {180,22} )
+   oXbp:bufferLength := 20              // entry field linked to
+   oXbp:tabStop  := .T.                 // database
+   oXbp:dataLink := {|x| IIf( x==NIL, LASTNAME, LASTNAME := x ) }
+   oXbp:create():setData()
+
+   oDlg:addEditControl( oXbp )          // adds new XBP to :editControls
+</pre>
+<p class="Para">The Xbase Parts appear in the drawing area of a dialog window, so
+<i>oDlg:drawingArea</i> must be specified as the parent. The code
+fragment creates an XbpStatic object to display the text "Lastname:"
+and an XbpSLE object to access and edit the database field called
+LASTNAME. Passing the XbpSLE object to the method
+<i>:addEditControl()</i> adds this Xbase Part to the <i>:editControls</i>
+array. In the child list of the DataDialog object there are now two
+XBPs but the <i>:editControls</i> array contains only the XBP for data
+that can be edited. The methods <i>:readData()</i>, <i>:validateAll()</i>
+and <i>:writeData()</i> assume that all the Xbase Parts that can edit
+data are included in the <i>:editControls</i> array. The program code
+for <i>:readData()</i> is shown below:
+
+</p><pre class="Code">   ********************************************************************
+   * Read current record and transfer data to edit controls
+   ********************************************************************
+   METHOD DataDialog:readData()
+      LOCAL i, imax  := Len( ::editControls )
+
+      FOR i:=1 TO imax                       // Transfer data from file
+         ::editControls[i]:setData()         // to XBPs
+      NEXT
+
+      Eval( ::newTitle, self )               // Set new window title
+
+      IF Eof()                               // enable/disable XBPs
+         IF ! ::appendMode                   // active only during
+            imax  := Len( ::appendControls ) // APPEND
+            FOR i:=1 TO imax                 //
+               ::appendControls[i]:enable()  // Hit Eof(), so
+            NEXT                             // enable XBPs
+         ENDIF
+         ::appendMode := .T.
+      ELSEIF ::appendMode                    // Record pointer was
+         imax  := Len( ::appendControls )    // moved from Eof() to
+         FOR i:=1 TO imax                    // an existing record.
+            ::appendControls[i]:disable()    // Disable append-only
+         NEXT                                // XBPs
+         ::appendMode := .F.
+      ENDIF
+
+   RETURN
+</pre>
+<p class="Para">The <i>:setData()</i> method in the first FOR...NEXT loop causes all the
+XBPs referenced in the instance variable <i>:editControls</i> to re-read
+their edit buffers by copying the return value of the data code block
+contained in <i>:dataLink</i> into their edit buffer. The remaining code
+just enables and disables the XBPs in the <i>:appendControls</i> list. In
+addition to reading the data in the database fields, this method is the
+appropriate place to enable or disable those Xbase Parts that should
+only be edited when a new record is being appended.
+</p><p class="Para">The counterpart of <i>:readData()</i> is the <i>:writeData()</i> method. In
+this method, the data in the edit buffer of each Xbase Part listed in
+<i>:editControls</i> is written back to the database. This method involves
+relatively extensive program code, because it performs record locking
+and identifies whether a new record should be appended.
+
+</p><pre class="Code">   ********************************************************************
+   * Write data from edit controls to file
+   ********************************************************************
+   METHOD DataDialog:writeData()
+      LOCAL i, imax
+      LOCAL lLocked   := .F. , ;       // Is record locked?
+            lAppend   := .F. , ;       // Is record new?
+            aChanged  := {}  , ;       // XBPs containing changed data
+            nOldArea  := Select()      // Current work area
+
+      dbSelectArea( ::area )
+
+      IF Eof()                         // Append a new record
+         IF ::validateAll()            // Validate data first
+            APPEND BLANK
+            lAppend  := .T.
+            aChanged := ::editControls // Test all possible changes
+            lLocked  := ! NetErr()     // Implicit lock
+         ELSE
+            MsgBox("Invalid data")     // Do not write invalid data
+            DbSelectArea( nOldArea )   // to new record
+            RETURN .F.                 // *** RETURN ***
+         ENDIF
+      ELSE
+         imax := Len( ::editControls ) // Find all XBPs containing
+         FOR i:=1 TO imax              // changed data
+            IF ::editControls[i]:changed
+               AAdd( aChanged, ::editControls[i] )
+            ENDIF
+         NEXT
+
+         IF Empty( aChanged )          // Nothing has changed, so
+            DbSelectArea( nOldArea )   // no record lock necessary
+            RETURN .T.                 // *** RETURN ***
+         ENDIF
+
+         lLocked := DbRLock( Recno() ) // Lock current record
+      ENDIF
+
+      IF ! lLocked
+         MsgBox( "Record is currently locked" )
+         DbSelectArea( nOldArea )      // Record lock failed
+         RETURN .F.                    // *** RETURN ***
+      ENDIF
+
+      imax := Len( aChanged )          // Write access is necessary
+      FOR i:=1 TO imax                 // only for changed data
+         IF ! lAppend
+            IF ! aChanged[i]:validate()
+               aChanged[i]:undo()      // invalid data !
+               LOOP                    // undo changes and validate
+            ENDIF                      // next XBP
+         ENDIF
+         aChanged[i]:getData()         // Get data from XBP and
+      NEXT                             // write to file
+
+      DbCommit()                       // Commit file buffers
+      DbRUnlock( Recno() )             // Release record lock
+
+      IF ::appendMode                  // Disable append-only XBPs
+         imax  := Len( ::appendControls ) // after APPEND
+         FOR i:=1 TO imax
+            ::appendControls[i]:disable()
+         NEXT
+         ::appendMode := .F.
+
+         IF ! Empty( ::contextMenu )
+            ::contextMenu:disableBottom()
+            ::contextMenu:enableEof()
+         ENDIF
+      ENDIF
+
+      DbSelectArea( nOldArea )
+
+   RETURN .T.
+</pre>
+<p class="Para">Appending a new record requires special logic in the <i>:writeData()</i>
+method of the DataDialog object. A special empty record (the phantom
+record) is automatically available when the pointer is positioned at
+Eof(). If the pointer is positioned at Eof(), the method
+<i>:readData()</i> has copied "empty" values from the database fields
+into the XBP edit buffers for all of the XBPs listed in the instance
+variable <i>:editControls</i>. Because of this, all XBPs contain valid
+data types. But there is no guarantee that valid data is also
+contained in the edit buffers of each XBP. This means that data
+validation must be performed before the record is even appended. Since
+there is not yet a record, all the data to be saved is found only in
+the edit buffer of the corresponding Xbase Parts. The method
+<i>:validateAll()</i> is called before a new record is appended which is
+to receive data from the edit buffers of the Xbase Parts.
+
+</p><p class="Para">Data validation is especially important when a new record is appended
+because no previously valid data exists to allow the changes to the
+individual edit buffers to be voided. For records that are being edited,
+the method <i>:undo()</i> allows changes to the values in the edit buffers
+to be voided. But this approach assumes there is an original field value
+that is valid. This is only true if the record being edited existed
+prior to editing. When a record is appended, the original values are
+"empty" values which are probably not valid.
+</p><p class="Para">In <i>:writeData()</i>, this situation is handled by calling the method
+<i>:validateAll()</i> before the new record is appended to the file using
+APPEND BLANK. If data validation fails on even one field, a message box
+containing the text "Invalid data" is displayed and a new record is not
+appended. The invalid data remains in the edit buffers of the
+corresponding Xbase Parts (<i>:editControls</i>) and can be corrected by
+the user. When an existing record is edited, data validation occurs
+individually for each Xbase Part. If the <i>:validate()</i> method of an
+XBP returns the value .F. (false) (indicating invalid data), the
+<i>:undo()</i> method of the XBP is executed which copies the original,
+valid data back into the edit buffer.
+
+</p><p class="Para">If any XBPs listed in <i>:editControls</i> have been changed, the record
+is locked using DbRLock(). After validation, data from the edit buffers
+is written into the database by calling the method <i>:getData()</i>. The
+function DbCommit() ensures that data in the file buffers are written
+into the database. Finally the record lock is released.
+
+</p><a id="GUD-01370-0430"></a><p class="Para">
+The <i>:writeData()</i> method handles the problems of data validation and
+appending records as they occur in an event driven environment. This
+process is controlled by the mouse or rather by the user who causes the
+mouse clicks. Even though <i>:writeData()</i> is called from only one
+place in the <i>:notify()</i> method, it is impossible to foresee when
+this method will be called. While it is clear that it is called when the
+record pointer moves it is not possible to predict which record will be
+current when the method <i>:writeData()</i> is called. The special case
+occurs when the pointer is located on the phantom record. In this case
+data validation cannot be reversed using the <i>:undo()</i> method because
+no previously validated data exists. For this reason, all data must be
+validated before a new record can be appended. The method which checks
+that all data is valid is called <i>:validateAll()</i> and is shown below:
+
+</p><pre class="Code">   ********************************************************************
+   * Validate data of all edit controls
+   * This is necessary prior to appending a new record to the database
+   ********************************************************************
+   METHOD DataDialog:validateAll()
+      LOCAL i := 0, imax := Len( ::editControls )
+      LOCAL lValid := .T.
+
+      DO WHILE ++i &lt;= imax .AND. lValid
+         lValid := ::editControls[i]:validate()
+      ENDDO
+
+   RETURN lValid
+</pre>
+<p class="Para">The method consists only of a DO WHILE loop that is terminated as soon
+as the XBP :validate method signals invalid data. The method
+<i>:validate()</i> is executed for all XBPs listed in <i>:editControls</i>.
+This method always returns the value .T. (true) unless there is a code
+block contained in the instance variable <i>:validate</i>. If a code block
+is contained in this instance variable, it is executed and receives the
+XBP as the first parameter. This code block performs data validation and
+returns .T. (true) if the data is valid.
+</p><p class="Para">Special data validation is needed for the primary key in a database.
+The primary key is the value in the database that uniquely identifies
+each record. There is always an index for the primary key. The method
+<i>:isIndexUnique()</i> (shown below) tests whether a value already
+exists as a primary key in an index file of the database. This method
+demonstrates an extremely important aspect for the use of DataDialog
+objects (more precisely: for the use of the function
+DbRegisterClient()):
+
+</p><pre class="Code">   ********************************************************************
+   * Check whether an index value does *not* exist in an index
+   ********************************************************************
+   METHOD DataDialog:isIndexUnique( nOrder, xIndexValue )
+      LOCAL nOldOrder := OrdNumber()
+      LOCAL nRecno    := Recno()
+      LOCAL lUnique   := .F.
+
+      DbDeRegisterClient( self )       // Suppress notification from DBO
+                                       // to self during DbSeek()       OrdSetFocus( nOrder )
+
+      lUnique := .NOT. DbSeek( xIndexValue )
+
+      OrdSetFocus( nOldOrder )
+      DbGoTo( nRecno )
+
+      DbRegisterClient( self )
+
+   RETURN lUnique
+</pre>
+<p class="Para">The functionality of the <i>:isIndexUnique()</i> method is very limited.
+All it does is search for a value in the specified index and return the
+value .T. (true) if the value is not found. An important point shown
+here is that the DataDialog object executing the method must be
+deregistered in the work area. It was initially registered in the work
+area by the method <i>:create()</i>, causing the method <i>:notify()</i> to
+be called every time the record pointer changes. In this case, it is a
+method of the DataDialog object changing the pointer by calling
+DbSeek(). If the DataDialog object were not deregistered, an implicit
+recursion would result since each change to the pointer via DbSeek()
+calls the method <i>:notify()</i>. For this reason, DbDeRegisterClient()
+is used to deregister the DataDialog object prior to the call to
+DbSeek(). It is again registered in the work area using
+DbRegisterClient() after DBSeek().
+</p><p class="Para">In summary, the DataDialog class solves many problems which must be
+considered when programming GUI applications that work with databases.
+Record pointer movements are easily identified in the method
+<i>:notify()</i> that is automatically called when the DataDialog object
+is registered in the current work area using the function
+DbRegisterClient(). Before the record pointer is moved, a DataDialog
+object copies the changed data in <i>:editControls</i> back into the
+database. After the record pointer is changed, a DataDialog object
+displays the current data. Data validation occurs prior to data being
+written into the database either by a new record being appended or
+existing data being overwritten. Whether new data is being saved or
+existing data modified is determined by the DataDialog object.
+
+</p></div><!-- id="content" -->
+</body>
+</html>

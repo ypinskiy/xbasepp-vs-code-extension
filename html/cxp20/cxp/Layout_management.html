@@ -1,0 +1,81 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Layout management</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="CXP-00170-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BBS";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="CXP-00180-0000" href="Understanding_sections.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="CXP-00160-0000" href="Code_locality_in_CXP_pages.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Layout management</span>
+<p class="Para">Most websites have the same content in every page or in a large number of pages. Headers, footers and navigational
+elements are just a few examples. Site-wide scripts and stylesheets also fall into this group of resources. 
+However, adding the same content to every page of your website and maintaining it this way is time consuming 
+and error prone. If you want to change the appearance of the page header later, for example, you must edit each page. 
+The correct solution for this problem is to use one or more layout pages.
+</p><p class="Para">A layout page serves as a template for all pages or views that refer to it. The pages that link to the layout page
+are called content pages. Content pages are not complete HTML pages with a body and a head. Instead, they contain only the
+content that varies from one page to the next. The following example code shows a very simple layout page:
+</p><pre class="Code">&lt;!-- simplesite.layout --&gt;
+&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+ &lt;head&gt;
+   &lt;title&gt;MySite by @(Version())&lt;/title&gt;
+ &lt;/head&gt;
+
+ &lt;body&gt;
+   &lt;div style="font-size:18pt;background-color:#ff0000;color:#efefef;"&gt;
+     MyApplication
+   &lt;/div&gt;
+
+   &lt;!--- result from content page is rendered here --&gt;
+   @RENDER Body
+ &lt;/body&gt;
+&lt;/html&gt;
+</pre>
+<p class="Para">What makes this page a layout page other than its filename is the @RENDER Body command. This command causes the
+result of the content page to be inserted at the same location. Content pages
+contain a relative reference to their layout page, which is defined using the layout directive. Below is an 
+example of a content page using the simplesite.layout shown above.
+
+</p><pre class="Code">&lt;!-- layout1.cxp --&gt;
+&lt;%#page layout="./simplesite.layout" %&gt;
+
+&lt;!-- Here, we just define the content of the body --&gt;
+&lt;h2&gt;This text and the text in the footer are defined in page layout1.cxp&lt;/h2&gt;
+&lt;h3&gt;The heading, colors and the overall page structure are defined in layout file simplesite.layout&lt;/h3&gt;
+</pre>
+<p class="Para">Layout pages have the extension .layout. The extension prevents layout pages from being accessed directly. 
+You can use the <a id="CXP-00560-1480" href="CxpAbstractPage()$HasLayout().html">:hasLayout()</a> method of your CXP page to check if 
+your page has a layout associated.
+</p><p class="Para">You can find examples of different complexity levels illustrating layouts and their usage in the 
+Xbase++ websamples collection.
+
+</p></div><!-- id="content" -->
+</body>
+</html>

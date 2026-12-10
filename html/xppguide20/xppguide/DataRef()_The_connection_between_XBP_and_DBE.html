@@ -1,0 +1,262 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DataRef() - The connection between XBP and DBE</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-01320-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BGD";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-01330-0000" href="Creating_GUI_applications.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-01310-0000" href="Class_hierarchy_of_Xbase_Parts.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">DataRef() - The connection between XBP and DBE</span>
+<p class="Para">In the class hierarchy of Xbase Parts, nine classes are derived not only
+from XbpPartHandler or XbpWindow but also from the DataRef class. The
+DataRef class provides objects that reference data. It provides data
+from either a memory variable or a field variable for use in an XBP. All
+Xbase Parts that can modify data also have DataRef as a superclass. The
+DataRef class provides services for accessing data. In the simplest
+case, this data is a value that only exists in the edit buffer of an
+Xbase Part and is changed there. The following Xbase Parts use an edit
+buffer for storing data:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Xbase-Parts derived from DataRef (XBPs with edit buffer)</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">XBP</td>
+
+<td class="xpprefcoltitle">Data type in the edit buffer</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>XbpSLE</td>
+<td>Unformatted character string (single line)</td>
+</tr>
+
+<tr>
+<td>XbpMLE</td>
+<td>Formatted character string (multiline)</td>
+</tr>
+
+<tr>
+<td>Xbp3State</td>
+<td>Numeric value (0, 1, 2)</td>
+</tr>
+
+<tr>
+<td>XbpCheckBox</td>
+<td>Logical value</td>
+</tr>
+
+<tr>
+<td>XbpRadioButton</td>
+<td>Logical value</td>
+</tr>
+
+<tr>
+<td>XbpSpinButton</td>
+<td>Numeric value (in the limits Min and Max)</td>
+</tr>
+
+<tr>
+<td>XbpListBox</td>
+<td>Array (numeric position of the selected entries)</td>
+</tr>
+
+<tr>
+<td>XbpComboBox</td>
+<td>Array and character string (special case)</td>
+</tr>
+
+<tr>
+<td>XbpScrollBar</td>
+<td>Numeric value (-2^15 to +2^15)</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<a id="GUD-01320-0030"></a><p class="Para">
+Access to data stored in the edit buffer of an Xbase Part occurs in the
+method <i>:getData()</i> which is implemented in the DataRef class.
+<i>:getData()</i> returns the value in the edit buffer. In the following
+example, an entry field is created and after each keypress the current
+contents of the edit buffer are displayed:
+
+</p><pre class="Code">   #include "Appevent.ch"
+
+   PROCEDURE Main
+      LOCAL nEvent, mp1, mp2, oXbp
+
+      CLS                                   // This is an XbpCrt window
+
+      // Create entry field
+      oXbp:= XbpSLE():new()
+      oXbp:create( , , {50,50}, {100,30} )
+      oXbp:keyBoard := {|mp1, mp2, obj|;
+          IIf( mp1== xbeK_ESC, ;            // Esc key was pressed
+               PostAppEvent( xbeP_Close), ; // terminate program
+               QOut( obj:getData() )    ) } // display buffer
+
+      // Event loop
+      nEvent := 0
+      DO WHILE nEvent &lt;&gt; xbeP_Close
+         nEvent := AppEvent( @mp1, @mp2, @oXbp )
+         oXbp:HandleEvent( nEvent, mp1, mp2 )
+      ENDDO
+   RETURN
+</pre>
+<p class="Para">In the example, the contents of the edit buffer of the XbpSLE object are
+read in the code block assigned to the <i>:keyBoard</i> callback slot.
+This code block is evaluated after each keypress and receives the XbpSLE
+object as the third parameter <i>obj</i>.
+</p><p class="Para">The example illustrates that managing and changing data in a program
+just requires Xbase Parts that include an edit buffer. The value to be
+edited is stored in this edit buffer. Generally, no other memory
+variable referencing the value is needed.
+</p><a id="GUD-01320-0070"></a><p class="Para">
+The DataRef class provides the instance variable <i>:dataLink</i> to link
+an Xbase Part to a database field in order to display or change field
+variables. A data code block that defines how to access a database field
+can be assigned to this instance variable. This data code block provides
+the connection between an Xbase Part, a field variable and
+DatabaseEngine. The following example uses an XbpSLE object to access a
+database field:
+
+</p><pre class="Code">   #include "Appevent.ch"
+
+   PROCEDURE Main
+      LOCAL nEvent, mp1, mp2, oXbp, oSLE
+      FIELD LASTNAME
+
+      // open database (for exclusive access)
+      USE Customer EXCLUSIVE
+
+      // create entry field
+      oSLE := XbpSLE():new()
+      oSLE:create( ,, {50,100}, {100,30} )
+
+      // reference database field
+      oSLE:dataLink := {|x| IIf( x==NIL, LASTNAME, LASTNAME:=x ) }
+
+      // copy database field into SLE
+      oSLE:setData()
+
+      // Pushbutton to cancel program
+      oXbp := XbpPushButton():new()
+      oXbp:caption := "Cancel"
+      oXbp:create( , , {50,50}, {80,30} )
+      oXbp:activate := {|| PostAppEvent( xbeP_Close ) }
+
+      // Pushbutton to go to next record
+      oXbp := XbpPushButton():new()
+      oXbp:caption := "Next"
+      oXbp:create( ,, {150,50}, {80,30} )
+      oXbp:activate := {|| oSLE:getData(), ;  // write data
+                           DbSkip( 1 )   , ;  // skip forwards
+                           oSLE:setData()  }  // read new data
+
+      // Pushbutton: go to previous record
+      oXbp := XbpPushButton():new()
+      oXbp:caption := "Previous"
+      oXbp:create( ,, {250,50}, {80,30} )
+      oXbp:activate := {|| oSLE:getData(), ;  // write data
+                           DbSkip( -1 )  , ;  // skip backwards
+                           oSLE:setData()  }  // read new data
+
+      // Event loop
+      nEvent := 0
+      DO WHILE nEvent &lt;&gt; xbeP_Close
+         nEvent := AppEvent( @mp1, @mp2, @oXbp )
+         oXbp:HandleEvent( nEvent, mp1, mp2 )
+      ENDDO
+   RETURN
+</pre>
+<p class="Para">The example is a little more complex because it creates three kinds of
+dialog elements: an XbpSLE object that can edit a database field, a
+pushbutton to cancel the program and two pushbuttons to perform database
+navigation. One of the most important elements in this example is the
+data code block assigned to the instance variable <i>:dataLink</i>. This
+code block defines access to the database field LASTNAME. This code block is
+executed within the methods <i>:setData()</i> and <i>:getData()</i> which
+are implemented in the DataRef class (the XbpSLE class also inherits
+from DataRef!). The method <i>:setData()</i> evaluates the data code block
+without passing a parameter to it and assigns the return value of the
+code block to the edit buffer of the XbpSLE object. In other words, the
+method <i>:setData()</i> reads the value of the database field LASTNAME and
+copies it into the edit buffer of the entry field. The method
+<i>:getData()</i> performs the reverse function: it reads the value from
+the edit buffer of the XbpSLE object and passes this value to the data
+code block in the instance variable <i>:dataLink</i>. An assignment to the
+field variable occurs within this data code block. <i>:getData()</i> reads
+the edit buffer of an Xbase Part and writes it into the database field
+via <i>:dataLink</i>.
+</p><p class="Para">In the example, two pushbuttons are programmed to provide navigation in
+the database. At any given time they can be used to select the next or
+previous record. This occurs in code blocks assigned to the
+<i>:activate</i> callback slots of the pushbuttons. In both code blocks
+the method <i>:getData()</i> is called before the record pointer is moved
+and <i>:setData()</i> is called after the DbSkip(). One of the special
+characteristics of an event driven GUI application is that the user
+controls the program execution. In the program itself it cannot be
+predicted when a particular pushbutton will be pushed or when input in
+the entry field will be performed. Due to this uncertainty, the current
+value in the edit buffer of the entry field must be written back into
+the database before the record pointer is moved. And in reverse, the contents
+of the database field must be copied into the edit buffer immediately
+after the pointer is moved.
+
+</p><p class="Para">In summary, the functionality of the DataRef class is used by all Xbase
+Parts that can edit data (all those that have an edit buffer). These
+XBPs are derived from both the XbpWindow and the DataRef classes.
+DataRef provides the mechanism for the connection between the XBP and
+variables (either field variables or memory variables). To create this
+connection, the DataRef class uses the code block <i>:dataLink</i> and
+the methods <i>:setData()</i> and <i>:getData()</i>.
+
+The DataRef class also provides methods that perform data validation
+(the <i>:validate()</i> method) or void changes made to the edit buffer
+(the <i>:undo()</i> method). 
+
+</p></div><!-- id="content" -->
+</body>
+</html>

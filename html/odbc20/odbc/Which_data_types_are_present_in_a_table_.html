@@ -1,0 +1,67 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Which data types are present in a table?</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="ODBC-00410-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CRR";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="ODBC-00420-0000" href="How_to_adapt_the_resulting_Xbase_data_type_to_my_needs_.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="ODBC-00400-0000" href="Which_data_types_are_available_on_the_server_.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Which data types are present in a table?</span>
+<p class="Para">The data types that are actually present in a table when it is opened in
+a work area can be retrieved using the DbInfo() function and passing to
+it the constant ODBCDBO_ODBC_TO_XPP from the ODBCDBE.CH file:
+
+</p><pre class="Code">   USE Customer
+
+   aTypes := DbInfo( ODBCDBO_ODBC_TO_XPP )
+
+   ASort( aTypes,,, {|a1,a2| a1[1] &lt; a2[1] } )
+
+   ? "DBMS-type =&gt; DDL-type"
+   ?
+   AEval( aTypes, {|a| QOut( a[1], "=&gt;", a[2] ) } )
+</pre>
+<pre class="Code"></pre>
+<p class="Para">The resulting output of this code can look as follows when the table is
+managed by MS SQL Server (refer to <a id="ODBC-00380-000" href="Data_type_mapping.html">Data type mapping</a>
+for an explanation of DDL-types and DBMS-types).
+
+</p><pre class="Code">DBMS-type =&gt; DDL-type
+
+bit =&gt; L
+char =&gt; C
+numeric =&gt; N
+text =&gt; M
+</pre>
+<p class="Para">The Customer table used for this example has more than four columns, but
+only four different data types are used in the table.
+
+</p></div><!-- id="content" -->
+</body>
+</html>

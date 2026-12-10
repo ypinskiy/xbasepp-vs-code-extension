@@ -1,0 +1,162 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>ShellLinkCreate()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-03760-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-07060-0000" href="ShellLinkResolve().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-07370-0000" href="SetTimerEvent().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="ShellLinkCreate().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="ShellLinkCreate().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('ShellLinkCreate().html#Example')">Example</a>
+</li>
+<li>
+<a href="ShellLinkCreate().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">ShellLinkCreate()</h1>
+<a id="REF-03760-0010"></a><p class="descr">Create a Shell link object.
+
+</p>
+<a name="syntax" /><pre class="Syntax">ShellLinkCreate( &lt;cLinkTarget&gt;, &lt;cLinkFile&gt;, [&lt;cWorkingDir&gt;],;
+                 [&lt;cCmdArgs&gt;],  [&lt;cDescr&gt;] ) --&gt; &lt;lSuccess&gt;
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cLinkTarget&gt;
+</dt><dd><p class="Para">A character string with the target of the new link object.
+A link target can be a file or folder. <i>&lt;cLinkTarget&gt;</i> must
+include a fully-qualified path.
+</p></dd><dt>&lt;cLinkFile&gt;
+</dt><dd><p class="Para">A character string with the file name of the link object. If the file
+is not to reside in the current directory, <i>&lt;cLinkFile&gt;</i> must include
+a fully-qualified path.
+</p></dd><dt>&lt;cWorkingDir&gt;
+</dt><dd><p class="Para">A character string with the working directory for the
+link object. The parameter is optional unless the link target
+requires a working directory.
+</p></dd><dt>&lt;cCmdArgs&gt;
+</dt><dd><p class="Para">An optional character string with the command line arguments for
+the link object. The <i>&lt;cCmdArgs&gt;</i> parameter is useful when
+creating a link to an application that takes special arguments.
+</p></dd><dt>&lt;cDescr&gt;
+</dt><dd><p class="Para">An optional character string with the description of the new link
+object.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">ShellLinkCreate() returns a logical value that indicates whether
+the link could be created. In this case, the value .T. (true)
+is returned. In case of an error, return is .F. (false).
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function ShellLinkCreate() can be used by an Xbase++ application
+to create a Shell link object. A link object points to another
+file or folder and can be placed independently of its target object.
+Links are frequently used to allow quick access to files or folders.
+</p>
+<h3 class="Heading" id="REF-03760-0170"><a name="Example">Creating and resolving a Shell link object </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-03760-0170"></a><pre class="Code">  PROCEDURE Main()
+   LOCAL bFileExists := .F.
+   LOCAL nFile
+
+    //
+    // Create a dummy file to serve as the target
+    // for the link about to be created
+    IF File("samplelink.lnk") == .T.
+       Alert( "Cant't run sample - a link of the same name already exists!" )
+       QUIT
+    ENDIF
+
+    IF File("samplefile.txt") == .F.
+       nFile := FCreate( "samplefile.txt" )
+       FClose( nFile )
+    ELSE
+       bFileExists := .T.
+    ENDIF
+
+    //
+    // Create a Shell link to the dummy file,
+    // specify a dummy string as the link
+    // object's description
+    //
+    ShellLinkCreate( CurDirectory() + "\" + "samplefile.txt", ;
+                     "samplelink.lnk",,,;
+                     "Test Description" )
+
+    WAIT "Link created. Press a key to resolve it."
+
+    //
+    // Resolve the link just created
+    //
+    ? "Link target is: " + ShellLinkResolve( "samplelink.lnk" )
+
+    ?
+    WAIT
+
+    //
+    // Clean up
+    //
+    FErase( "samplelink.lnk" )
+    IF bFileExists == .F.
+       FErase( "samplefile.txt" )
+    ENDIF
+
+  RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="ShellLinkResolve().html">ShellLinkResolve()</a>
+<br>
+<a href="Directory().html">Directory()</a>
+<br>
+<a href="FCreate().html">FCreate()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+ASCOM10.DLL
+ASCOM10C.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

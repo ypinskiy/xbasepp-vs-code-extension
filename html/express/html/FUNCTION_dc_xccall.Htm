@@ -1,0 +1,155 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_xccall()</h2>
+<h3>Send a message to X2CLIP to perform an operation</h3>
+ DC_XCCALL() is used to send data to the X2CLIP.EXE program which
+ is running in the background with information about database or
+ custom operations to perform.<br><br> DC_XCCALL() stays in a loop until the XCLIP2.EXE program sends
+ a message that it is done with the requested task.  While in
+ the loop, an optional code block is continuously evaluated to
+ update status in the Xbase++ program such as progress bars.
+
+<h3>Syntax:</h3><pre>DC_XCCall( <a href=#dc_xccall:nHandle>&#060nHandle&#062</a>, ;
+           <a href=#dc_xccall:aParams>&#060aParams&#062</a>, ;
+           [<a href=#dc_xccall:bEval>&#060bEval&#062</a>], ;
+           [<a href=#dc_xccall:nSleep>&#060nSleep&#062</a>], ;
+           [@<a href=#dc_xccall:aReturn>&#060aReturn&#062</a>], ;
+           [<a href=#dc_xccall:lErrorMsg>&#060lErrorMsg&#062</a>] ) -&#062 lStatus
+
+</pre>
+<h3>Returns:</h3><pre> A logical .TRUE. if the call was successful, .FALSE. otherwise.
+
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_xccall:nHandle"></a>&#060nHandle&#062 is the handle previously returned by DC_XCOpen() when
+opening the X2CLIP session.
+
+<a name="dc_xccall:aParams"></a>&#060aParams&#062 is an array of parameters that is passed to the X2CLIP
+program.  A template for this array is returned by DC_XCArray().
+Individual elements are set to required values depending on the
+operation required by the X2CLIP.EXE program.  Defines for this
+array are contained in DCXTOC.CH.
+
+<a name="dc_xccall:bEval"></a>&#060bEval&#062 is an optional code block to evaluate in a loop.  The
+loop runs continuously until a message is received from the
+X2CLIP.EXE program that the requested task is complete.  The
+code block should be constructed as follows:
+
+    {| nCurr, nMax, nEvery, aData | ... }
+
+    &#060nCurr&#062 is the current value returned by the X2CLIP.EXE
+    program.  Usually this is a record pointer such as RecNo().
+    &#060nMax&#062 is the maximum value returned by the X2CLIP.EXE
+    program.  Usually this is the total number of records such
+    as RecCount().  &#060nEvery&#062 is how often the status bars or
+    messages should be updated.  &#060aData&#062 is an array of data. 
+    These values are constantly updated by a call to DC_XCUpdate()
+    which is part of the Clipper program.
+
+<a name="dc_xccall:nSleep"></a>&#060nSleep&#062 is the amount of time to Sleep in the loop between
+calls to evaluate &#060bEval&#062.  The default is 5, where the number
+represents 1/100 of a second.
+
+<a name="dc_xccall:aReturn"></a>@&#060aReturn&#062 is the name of a variable which will receive an array
+of data returned by the X2CLIP.EXE program.  This array is
+returned by a call to DC_XCReturn() which is part of the Clipper
+program.  If an error occurred in the X2CLIP.EXE program, then
+&#060aReturn&#062 will contain an array of 4 elements:
+
+ Element   Type  Description
+ --------  ---- ---------------------------------------------
+  [1]        N   DOS Error Number
+  [2]        C   File Name
+  [3]        C   Error Description
+  [4]        C   More info (if available)
+
+<a name="dc_xccall:lErrorMsg"></a>&#060lErrorMsg&#062 if .TRUE. will display the error information in
+&#060aReturn&#062.  The default is .FALSE.
+
+
+
+</pre>
+<h3>Examples:</h3><pre>#include "dcxtoc.ch"
+
+PROCEDURE XTest()
+
+/*
+This example demonstrates a re-indexing
+progress bar which uses the X2CLIP interface.
+This interface spawns a Clipper
+program to create the index.
+*/
+
+LOCAL aParams, nHandle, lStatus := .t., aIndex, oDlg, ;
+      oSay, oProgress, bEval, lOk := .t., GetList := {}, ;
+      i, nSeconds
+
+nHandle := DC_XCOpen()
+IF nHandle &#060= 0
+  RETURN .f.
+ENDIF
+
+@ 1,1 DCSAY 'Creating Indexes'
+@ 2,1 DCSAY '' SAYOBJECT oSay SAYSIZE 40
+@ 4,1 DCPROGRESS oProgress SIZE 40,1.2 ;
+      COLOR GRA_CLR_RED PERCENT ;
+      EVERY IIF( nMode=1,100,1 )
+
+DCREAD GUI EXIT FIT PARENT @oDlg ;
+   TITLE "Indexing Example"
+
+BEGIN SEQUENCE
+
+aParams := DC_XCArray()
+aParams[XC_ARRAY_DEFAULT] := 'C:\express\sample'
+aParams[XC_ARRAY_DATABASE] := 'XTEST.DBF'
+aParams[XC_ARRAY_RDD] := 'DBFCDX'
+aParams[XC_ARRAY_OPERATION] := XC_OPENDATA
+IF !DC_XCCALL( nHandle, aParams )
+  lOk := .f.
+  BREAK
+ENDIF
+
+aIndex := { ;
+   { 'AREACODE','AREACODE',nil,.f.,.f.}, ;
+   { 'EXCHANGE','EXCHANGE',nil,.f.,.f.}, ;
+   { 'CITY',    'CITY',nil,.f.,.f.}      ;
+  }
+
+bEval := {|nCurr,nMax|DC_GetProgress(oProgress,nCurr,nMax)}
+
+nSeconds := Seconds()
+
+FOR i := 1 TO Len(aIndex)
+  oSay:setCaption('Creating Tag ' + aIndex[i,2])
+  aParams := DC_XCArray()
+  aParams[XC_ARRAY_DEFAULT] := 'C:\express\sample'
+  aParams[XC_ARRAY_INDEX] := 'XTEST.CDX'
+  aParams[XC_ARRAY_OPERATION] := XC_CREATEINDEX
+  aParams[XC_ARRAY_TAG] := aIndex[i,1]
+  aParams[XC_ARRAY_KEY] := aIndex[i,2]
+  aParams[XC_ARRAY_FOR] := aIndex[i,3]
+  aParams[XC_ARRAY_UNIQUE] := aIndex[i,4]
+  aParams[XC_ARRAY_DESCEND] := aIndex[i,5]
+  IF !DC_XCCALL( nHandle, aParams, bEval, 5 )
+    lOk := .f.
+    BREAK
+  ENDIF
+NEXT
+
+END SEQUENCE
+
+oDlg:Destroy()
+
+DC_XCClose( nHandle )
+
+RETURN lOk
+
+
+
+</pre>
+<h3>Files:</h3><pre>_DCXTOC.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_xcopen.HTM">dc_xcopen()</A>
+   <A HREF="FUNCTION_dc_xcarray.HTM">dc_xcarray()</A>
+</pre>
+</html>

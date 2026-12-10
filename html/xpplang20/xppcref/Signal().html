@@ -1,0 +1,270 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Signal()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-01780-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-01780-0160" href="Signal()$cargo.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-01890-1390" href="ServiceController()$uninstall().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="Signal().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="Signal().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('Signal().html#Example')">Example</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">Signal()</h1>
+<a id="REF-01780-0010"></a><p class="descr">Class function of the Signal class.
+
+</p>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function Signal() returns the class object of the Signal class.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">Signal objects are used to control program flow within one or more
+threads from one other thread. To achieve this, it is necessary that
+one and the same Signal object is visible in at least two threads.
+Therefore, Signal objects can only be used in conjunction with
+Thread objects. In other words, at least one additional Thread object must
+exist in an application for the Signal class to become useful (note:
+the Main procedure is executed by an implicit Thread object).
+</p><p class="Para">There are two methods in the Signal class: <i>:signal()</i> and <i>:wait()</i>.
+The method <i>:signal()</i> triggers a signal, while the <i>:wait()</i> method
+causes
+a thread to enter a wait state. If a thread executes the <i>:wait()</i>
+method, it waits for the signal and suspends program execution. The
+thread resumes as soon as a second thread executes the <i>:signal()</i>
+method with the same Signal object.
+</p><p class="Para">With the aid of Signal objects it becomes possible for the current thread
+to control program flow in other threads. Each thread which executes the
+<i>:wait()</i> method enters a wait state until another thread executes
+the <i>:signal()</i> method.
+</p><p class="Para"><b>Caution:</b> Multiple Signal objects can be used to control program
+execution in multiple threads. Since a Signal object limits program
+control in threads to a wait state, so-called "dead lock" situations
+can occur when multiple Signal objects are used. A dead lock is reached
+when thread A waits for a signal from thread B, while, at the same time,
+thread B waits for a signal from thread A.
+</p>
+<h3 class="heading"><a name="REF-01780-0090">Class methods</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-01780-0100" href="Signal()$new().html">:new()</a></td>
+ <td class="Para" valign="top"><a id="REF-01780-0110"></a>Creates an instance of the Signal class.
+
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="heading"><a name="REF-01780-0150">Instance variables</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-01780-0160" href="Signal()$cargo.html">:cargo</a></td>
+ <td class="Para" valign="top">Instance variable for ad-hoc use.
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="heading"><a name="REF-01780-0220">Methods</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-01780-0230" href="Signal()$signal().html">:signal()</a></td>
+ <td class="Para" valign="top"><a id="REF-01780-0240"></a>Triggers a signal for other threads.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-01780-0290" href="Signal()$wait().html">:wait()</a></td>
+ <td class="Para" valign="top"><a id="REF-01780-0300"></a>Waits until another thread triggers the signal
+
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="Heading" id="REF-01780-0390"><a name="Example">Simple screen saver </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-01780-0390"></a><pre class="Code">// A simple screen saver for text mode applications is programmed
+// in this example. The code for the screen saver runs in
+// a separate thread which waits to be signalled for a maximum of
+// 5 seconds. If no signal is triggered, the screen saver is
+// activated. The thread is signalled from the Main procedure
+// each time an event (keyboard, mouse) is taken from the
+// event queue.
+
+   #include "AppEvent.ch"
+
+   PROCEDURE Main
+      LOCAL nEvent, oThread, oSignal
+
+      ? "Press a key. ESC quits"
+
+      oThread := Thread():new()
+      oSignal := Signal():new()
+
+      oThread:start( "ScreenSaver", oSignal, 5 )
+
+      DO WHILE nEvent &lt;&gt; xbeK_ESC
+         nEvent := AppEvent(,,,0)
+         oSignal:signal()
+
+         ? "Event =", nEvent
+      ENDDO
+   RETURN
+
+   ** Procedure runs in separate thread
+   PROCEDURE ScreenSaver( oSignal, nSeconds )
+      LOCAL cScreen, cTemp
+
+      DO WHILE .T.
+
+         IF .NOT. oSignal:wait( nSeconds * 100 )
+            // This code is executed if no signal is triggered
+            // for more than &lt;nSeconds&gt; seconds
+            cScreen := SaveScreen( 0,0, MaxRow(), MaxCol() )
+            cTemp   := SubStr( cScreen, 2 ) + Left( cScreen, 1 )
+
+            // Change screen until thread is signalled
+            DO WHILE .NOT. oSignal:wait(10)
+               cTemp := SubStr( cTemp, 3 ) + Left( cTemp, 2 )
+               RestScreen( 0,0, MaxRow(), MaxCol(), cTemp )
+            ENDDO
+
+            RestScreen( 0,0, MaxRow(), MaxCol(), cScreen )
+            cScreen := ;
+            cTemp   := NIL
+         ENDIF
+
+      ENDDO
+   RETURN
+</pre><h3 class="Heading" id="REF-01780-0400"><a name="Example">Controlling Append in two threads using signals </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-01780-0400"></a><pre class="Code">// A new database is created in this example and records from
+// an existing database are appended. An array is used as a
+// read/write buffer to transfer data from the existing to the
+// new database. Reading and writing data runs simultaneously
+// in two threads. Two Signal objects coordinate which thread
+// may read and which one may write. A third signal causes
+// the second thread to terminate.
+
+   PROCEDURE Main
+      LOCAL oReadDone, oWriteDone, oDoExit, oThread, aValues
+
+      USE LargeDB
+
+      DbCreate( "Test", DbStruct() )
+
+      oThread     := Thread():new()
+      aValues     := Array( FCount() )
+
+      oReadDone   := Signal():new()
+      oWriteDone  := Signal():new()
+      oDoExit     := Signal():new()
+
+
+      oThread:start( "AppendTo", "Test"    , aValues , ;
+                      oReadDone, oWriteDone, oDoExit )
+      oWriteDone:wait()           // Wait until 2nd database
+                                  // is open
+
+      DO WHILE .T.                // Transfer record to array
+         Aeval( aValues, {|x,i| x:=FieldGet(i) },,, .T. )
+
+         IF ! Eof()
+            oReadDone:signal()    // 1st signal: record is read
+            SKIP
+         ELSE
+            oDoExit:signal()      // 2nd signal: terminate thread #2
+            EXIT
+         ENDIF
+
+         oWriteDone:wait()        // Wait until data is written
+      ENDDO                       // to new database
+
+      oThread:synchronize(0)
+
+      USE
+   RETURN
+
+
+   ** Procedure runs in separate thread
+   PROCEDURE AppendTo( cDbFile, aValues, ;
+                       oReadDone, oWriteDone, oDoExit )
+
+      USE (cDbFile) EXCLUSIVE
+      oWriteDone:signal()         // Signal: database is open
+
+      DO WHILE .T.
+
+         IF oReadDone:wait(10)    // Check if record is read
+
+            DbAppend()            // Write data
+            AEval( aValues, {|x,i| FieldPut(i,x) } )
+            oWriteDone:signal()   // Signal: Data is written
+
+         ELSEIF oDoExit:wait(10)  // Got an Exit signal?
+            EXIT
+         ENDIF
+
+      ENDDO
+
+      USE
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="../xpplrm/SYNC.html">SYNC</a>
+<br>
+<a href="Thread().html">Thread()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

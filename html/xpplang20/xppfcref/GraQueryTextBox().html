@@ -1,0 +1,235 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>GraQueryTextBox()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-05670-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-05680-0000" href="GraRotate().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-05660-0000" href="GraPos().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="GraQueryTextBox().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="GraQueryTextBox().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('GraQueryTextBox().html#Example')">Example</a>
+</li>
+<li>
+<a href="GraQueryTextBox().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">GraQueryTextBox()</h1>
+<a id="REF-05670-0010"></a><p class="descr">Determines coordinates for the boundaries of a character string.
+
+</p>
+<a name="syntax" /><pre class="Syntax">GraQueryTextBox( [&lt;oPS&gt;], &lt;cString&gt; ) --&gt; aPoints
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;oPS&gt;
+</dt><dd><p class="Para">The argument <i>&lt;oPS&gt;</i> specifies the presentation space in
+which the size of a character string is determined.
+If the current window is an XbpCrt window, <i>&lt;oPS&gt;</i>
+is optional. If it is NIL, the return value of SetAppWindow():presSpace()
+is used. In all other cases <i>&lt;oPS&gt;</i> is not optional. It must be
+created either using XbpPresSpace():new() or a "Micro PS" must be
+requested from an Xbase Part using the method <i>:lockPS()</i>.
+After graphic output the Micro PS must be released with <i>:unlockPS()</i>.
+</p></dd><dt>&lt;cString&gt;
+</dt><dd><p class="Para"><i>&lt;cString&gt;</i> is a character string which is later displayed by
+GraStringAt().
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function GraQueryTextBox() returns a two dimensional array of five
+elements. Each element contains a subarray with two elements which are
+the <i>relative</i> coordinates for five points. The first four elements
+designate the corner points for a parallelogram which represents the
+boundaries of the specified character string <i>&lt;cString&gt;</i>. The fifth
+element is the pen position at which the pen is found after the
+character string is drawn with GraStringAt():
+
+</p><pre class="Code">   aPoints := { { nXLeft , nYTop    }, ;  // upper left corner
+                { nXLeft , nYBottom }, ;  // lower left corner
+                { nXRight, nYTop    }, ;  // upper right corner
+                { nXRight, nYBottom }, ;  // lower right corner
+                { nXPen  , nYPen    }  }  // pen position
+</pre>
+<p class="Para">The points designate the boundaries if the string is displayed at the
+origin of the coordinate system (the point {0,0}). To calculate the actual coordinates for
+a box surrounding a string, add the x and y positions at which
+<i>&lt;cString&gt;</i> is drawn.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function GraQueryTextBox() determines the corner points of the
+parallelogram in which the output of a character string occurs. The
+coordinates describe a rectangle which outlines the character string,
+unless the characters are output in italic.
+
+</p><p class="Para">GraQueryTextBox() is well suited for determining the space required for
+a character string displayed in a proportional typeface before it is
+drawn with GraStringAt().
+
+</p><p class="Para"><b>Note:</b> The function GraQueryTextBox() may return incorrect
+values when used in conjunction with a Presentation Space which is in
+retained mode (GRA_DM_RETAIN). In retained mode, graphical primitives
+are not executed, but are stored in a graphic segment. Consequently,
+the font and string attributes which are used by GraQueryTextBox()
+may be others than intended. See the function
+<a id="REF-05730-0000" href="GraSegDrawMode().html">GraSegDrawMode()</a> for further
+information on the segment drawing modes.
+</p>
+<h3 class="Heading" id="REF-05670-0150"><a name="Example">Drawing character strings with borders </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-05670-0150"></a><pre class="Code">// The example contains the user-defined function DrawTextBox(),
+// in which a character string is displayed with a border. For
+// demonstration the procedure main() varies the angle attributes
+// for the way in which a character string is drawn.
+// The call of GraQueryTextBox() occurs in DrawTextBox().
+
+   #include "Gra.ch"
+
+   PROCEDURE Main
+      LOCAL cString, aAttr, oFont
+
+      SETCOLOR( "N/W" )
+      CLS
+
+      #ifdef __OS2__                   // Create a vector font
+         oFont := XbpFont():new():create( "10.Helv.normal" )
+      #else
+         oFont := XbpFont():new():create( "10.Arial.normal" )
+      #endif
+      GraSetFont( NIL, oFont )
+
+      cString := "Xbase++: Graphical text output with surrounding box"
+
+      DrawTextBox( {120,280}, cString) // output characters with
+                                       // border in UDF
+      GraMarker( NIL )                 // mark pen position
+
+      aAttr := ARRAY( GRA_AS_COUNT )   // various angle attributes
+
+      cString := "GRA_AS_ANGLE is {5, 3}"
+
+      aAttr[ GRA_AS_ANGLE ] := {5, 3}  // incline to upper right
+      GraSetAttrString( NIL, aAttr )
+      DrawTextBox( {300, 140}, cString )
+      GraMarker( NIL )
+
+      cString := "GRA_AS_ANGLE is {5, -3}"
+
+      aAttr[ GRA_AS_ANGLE ] := {5, -3}  // incline to lower right
+      GraSetAttrString( NIL, aAttr )
+      DrawTextBox( {300, 120}, cString )
+      GraMarker( NIL )
+
+      cString   := "GRA_AS_ANGLE is {-5, 3}"
+
+      aAttr[ GRA_AS_ANGLE ] := {-5, 3}  // incline to upper left
+      GraSetAttrString( NIL, aAttr )
+      DrawTextBox( {290, 140}, cString )
+      GraMarker( NIL )
+
+      cString   := "GRA_AS_ANGLE is {-5, -3}"
+
+      aAttr[ GRA_AS_ANGLE ] := {-5, -3} // incline to lower left
+      GraSetAttrString( NIL, aAttr )
+      DrawTextBox( {290, 120}, cString )
+      GraMarker( NIL )
+
+      INKEY(0)
+
+   RETURN
+
+   *****************************************
+   * Draws character string with border    *
+   *****************************************
+   PROCEDURE DrawTextBox( aPenPos, cString )
+      LOCAL aTextBox, aLeftTop, aLeftBottom, aRightTop, aRightBottom
+
+                                       // determine coordinates for
+                                       // border
+      aTextBox        := GraQueryTextBox( NIL, cString )
+
+      aLeftTop        := aTextBox[1]   // relative coordinates for
+      aLeftBottom     := aTextBox[2]   // the four corner points of the
+      aRightTop       := aTextBox[3]   // parallelogram
+      aRightBottom    := aTextBox[4]
+
+      aLeftTop[1]     += aPenPos[1]    // convert relative coordinates
+      aLeftTop[2]     += aPenPos[2]    // to absolute coordinates
+      aLeftBottom[1]  += aPenPos[1]
+      aLeftBottom[2]  += aPenPos[2]
+      aRightTop[1]    += aPenPos[1]
+      aRightTop[2]    += aPenPos[2]
+      aRightBottom[1] += aPenPos[1]
+      aRightBottom[2] += aPenPos[2]
+                                       // draw border
+      GraLine( NIL, aLeftTop, aRightTop )
+      GraLine( NIL, NIL, aRightBottom )
+      GraLine( NIL, NIL, aLeftBottom )
+      GraLine( NIL, NIL, aLeftTop )
+                                       // draw character string
+      GraStringAt( NIL, aPenPos, cString )
+
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="GraBox().html">GraBox()</a>
+<br>
+<a href="GraError().html">GraError()</a>
+<br>
+<a href="GraLine().html">GraLine()</a>
+<br>
+<a href="GraPos().html">GraPos()</a>
+<br>
+<a href="GraStringAt().html">GraStringAt()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+Gra.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPUI1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

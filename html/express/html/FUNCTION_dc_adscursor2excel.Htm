@@ -1,0 +1,60 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_adscursor2excel()</h2>
+<h3>Create Excel spread sheet from an Ads Cursor handle</h3>
+DC_AdsCursor2Excel() is used to create an Excel spread sheet from 
+an Ads Cursor handle.
+<h3>Syntax:</h3><pre>DC_AdsCursor2Excel( <a href=#dc_adscursor2excel:nCursorHandle>&#060nCursorHandle&#062</a>, ;
+                    [<a href=#dc_adscursor2excel:cExcelFile>&#060cExcelFile&#062</a>], ;
+                    [<a href=#dc_adscursor2excel:nOrientation>&#060nOrientation&#062</a>], ;
+                    [<a href=#dc_adscursor2excel:lDisplayAlerts>&#060lDisplayAlerts&#062</a>], ;
+                    [<a href=#dc_adscursor2excel:lVisible>&#060lVisible&#062</a>], ;
+                    [<a href=#dc_adscursor2excel:lAutoFit>&#060lAutoFit&#062</a>] ) -&#062 nil
+
+
+
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_adscursor2excel:cExcelFile"></a>&#060cExcelFile&#062 is the name of the excel file (*.XLS) to be created.
+If this parameter is not passed, the file will be created in the
+same directory as the application .exe and will be named WORKSHEET.XLS.
+
+<a name="dc_adscursor2excel:nOrientation"></a>&#060nOrientation&#062 is the orientation of the spreadsheet.  A value of
+1 creates a "portrait" orientation.  A value of 2 creates a
+"landscape" orientation (default).
+
+<a name="dc_adscursor2excel:lDisplayAlerts"></a>&#060lDisplayAlerts&#062 will prompt the user if the file being created
+will be overwritten.  The default is .f.
+
+<a name="dc_adscursor2excel:lVisible"></a>&#060lVisible&#062 will display the spreadsheet while the cells are being
+filled.  Default is .f.
+
+<a name="dc_adscursor2excel:lAutoFit"></a>&#060lAutoFit&#062 will optimize the columns of the spreadsheet to fit
+the data to it's optimum width, otherwise the columns will be
+the width of the database field.  Default is .t.
+
+</pre>
+<h3>Examples:</h3><pre>FUNCTION Xtest()
+
+LOCAL nHandle, cServer := CurDrive()+':', nStatementHandle, ;
+      cStatement
+
+cStatement := "SELECT PART_NO, ON_HAND, COST FROM PARTS WHERE ON_HAND &#062 100"
+
+AdsConnect( cServer, @nHandle )
+
+nStatementHandle := 0
+AdsCreateSQLStatement( nHandle, @nStatementHandle )
+
+nCursorHandle := 0
+AdsExecuteSQLDirect( nStatementHandle, cSelect, @nCursorHandle )
+
+DC_AdsCursor2Excel( nCursorHandle )
+
+RETURN nil
+</pre>
+<h3>Files:</h3><pre>_DCADS.PRG</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_workarea2excel.HTM">dc_workarea2excel()</A>
+   <A HREF="FUNCTION_dc_array2excel.HTM">dc_array2excel()</A>
+</pre>
+</html>

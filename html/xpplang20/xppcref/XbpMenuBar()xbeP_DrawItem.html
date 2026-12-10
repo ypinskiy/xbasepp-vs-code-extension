@@ -1,0 +1,269 @@
+<html>
+<head>
+<title>XbpMenuBar()xbeP_DrawItem</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link rel=stylesheet type="text/css" href="../css/xppref.css">
+</head>
+<body id="REF-02300-2680">
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<a name="top"></a>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-02300-2480" href="XbpMenuBar()xbeP_ItemMarked.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-02300-3040" href="XbpMenuBar()xbeMENB_OnMenuKey.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="XbpMenuBar()xbeP_DrawItem.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="Hd1">xbeP_DrawItem (XbpMenuBar)</h1>
+<a id="REF-02300-2690"></a><p class="Descr">Informs the application that an owner-drawn menubar item needs to
+be redrawn.
+
+</p>
+<a name="syntax" /><pre class="Syntax">:drawItem := {| oPS, aInfo, self | ... }
+:drawItem( oPS, aInfo ) --&gt; self | lDefaultDraw
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;oPS&gt;
+</dt><dd><p class="Para">Parameter <i>&lt;oPS&gt;</i> contains a Micro Presentation Space object that
+must be used to draw the menu item specified in parameter <i>&lt;aInfo&gt;</i>.
+It can be used with the GRA functions to define the item's imagery.
+</p></dd><dt>&lt;aInfo&gt; := {nItem, nAction, nState, aRect}
+</dt><dd><p class="Para"><i>&lt;aInfo&gt;</i> is an array with four elements with information about
+the operation which caused the redraw as well as about the menu item's
+current selection state and bounding rectangle. 
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">This method returns the object executing the method (self). 
+The XbpMenuBar class also supports a logical value to be returned from method 
+<i>:drawItem()</i>, or from a code block assigned to member <i>:drawItem</i>. 
+This can be used to control the display of the arrow symbol next to an item 
+opening a sub-menu. Returning .F. (false) prevents the system from displaying 
+the arrow symbol. If the value .T. (true) or the XbpMenuBar object (self) is 
+returned, the arrow symbol is shown.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The xbeP_DrawItem event is generated whenever an owner-drawn menu item must 
+be redrawn. During processing of this event, the method 
+<i>:drawItem()</i> is executed automatically to issue a redraw of the
+menu item by the Xbase++ application. If a code block is assigned to the 
+<i>:drawItem</i> instance
+variable, that code block is also evaluated. Processing of the 
+xbeP_DrawItem event can be done within the <i>:drawItem()</i> method, or
+within the code block in <i>:drawItem</i>. The method is executed first, 
+then the code block is evaluated. The owner-drawing
+feature for a menu item is controlled by the <i>XBPMENUBAR_MIA_OWNERDRAW</i> 
+attribute, which must be specified when the item is added to the menu bar
+object.
+
+</p><p class="Para">Prior to drawing a menu item's current state, an Xbase++ application
+is expected to examine the information passed in parameter 
+<i>&lt;aInfo&gt;</i>. The elements in the array specify the item's current
+state and dimensions, as well as the operation which caused the redraw 
+of the menu item.
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Elements of the array in parameter &lt;aInfo&gt;</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Element</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>nItem</td>
+<td>Index of the menu item that must be redrawn</td>
+</tr>
+
+<tr>
+<td>nAction</td>
+<td>Action or operation which caused xbeP_DrawItem event</td>
+</tr>
+
+<tr>
+<td>nState</td>
+<td>Current state of the menu item</td>
+</tr>
+
+<tr>
+<td>aRect</td>
+<td>Bounding rectangle for the drawing operation</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">Element nAction is a numerical value and can be a combination of the
+following values:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Constants used with element nAction of &lt;aInfo&gt; array</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>XBP_DRAWACTION_DRAWALL</td>
+<td>The whole menubar must be redrawn</td>
+</tr>
+
+<tr>
+<td>XBP_DRAWACTION_SELCHANGE</td>
+<td>The selected state of the item has changed</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">Element nState is a numerical value and can be a combination of the
+following values:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Constants used with element nState of &lt;aInfo&gt; array</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>XBP_DRAWSTATE_SELECTED</td>
+<td>Item is currently selected</td>
+</tr>
+
+<tr>
+<td>XBP_DRAWSTATE_DISABLED</td>
+<td>Item is currently disabled</td>
+</tr>
+
+<tr>
+<td>XBP_DRAWSTATE_DEFAULTITEM</td>
+<td>Item is the default item of the menu</td>
+</tr>
+
+<tr>
+<td>XBP_DRAWSTATE_GRAYED</td>
+<td>Item is to be grayed</td>
+</tr>
+
+<tr>
+<td>XBP_DRAWSTATE_CHECKED</td>
+<td>Item is currently checked</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">The callback method implemented in the XbpMenubar class does not execute any
+code. Instead, the method is provided for overloading in user-defined subclasses.
+If owner-drawing is to be used with the XbpMenubar class itself 
+(not a derived class), a code block must be assigned to the <i>:drawItem</i> 
+callback slot.
+
+</p><p class="Para">The xbeP_DrawItem event is sent synchronously by the
+<i>:handleEvent()</i> method of an XbpMenubar object. This implies
+that xbeP_DrawItem events will not be retrieved by the <i>AppEvent()</i>
+function. The event is generated while the operating system
+redraws an application's user interface. Therefore, it is not advisable 
+to perform lengthy operations during processing of xbeP_DrawItem.
+Otherwise, responsiveness of the application's user interface may be slow.
+
+</p><p class="Para"><b>Note:</b> In Xbase++, Xbase Parts are created and maintained 
+by a special system thread called the UI thread. Both the 
+<i>:drawItem()</i> callback method and the <i>:drawItem</i> callback code 
+block are executed on that thread. Therefore, during processing of an 
+xbeP_DrawItem message, the application must assume all 
+thread-local settings 
+to contain default values. For instance, a work area opened in an application 
+thread may not be available. It is recommended to prepare 
+all the data required for rendering before the menubar object is created. 
+This ensures fast processing of xbeP_DrawItem events and prevents 
+thread-dependencies. 
+
+</p><p class="Para"><b>Win2000, Debugging:</b> On the Windows 2000 platform, the windows 
+used to display owner-drawn menus are a shared resource. Hence, 
+changes made by an application using owner-drawn menus may affect 
+all running applications! If an Xbase++ application quits due to a 
+runtime-error while processing an xbeP_DrawItem notification, 
+the menus displayed by other applications (including Windows 
+Explorer) may be displayed incorrectly afterwards. In this case,
+the machine usually has to be rebooted to correct the problem.
+However, this only occurs if transition effects are enabled for 
+menus on Windows 2000 machines. When debugging your owner-drawing 
+code on Windows 2000, it is therefore recommended to either disable 
+menu effects, or to use a BEGIN/END SEQUENCE bracket to prevent 
+run-time errors from terminating the application while rendering
+menus. To disable transition effects for menus, go to Control Panel 
+and chose 'Display'. Disable the 'Use transition effects for menus 
+and tooltips' check box on the 'Effects' tab.
+</p>
+<a name="Bottom">&nbsp;</a>
+</body>
+</html>

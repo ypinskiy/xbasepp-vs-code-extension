@@ -1,0 +1,218 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_readguieventloop()</h2>
+<h3>Start up an event loop that is compatible with GetList</h3>
+ DC_ReadGuiEventLoop() is the main event loop called by DC_ReadGui().
+ After all the objects are created on the screen by passing a
+ GetList to DC_ReadGui(), a pointer to the GetList is passed to
+ DC_ReadGuiEventLoop() and the event loop remains running until
+ it is exited by a call to DC_ReadGuiEvent() or with the ESCAPE
+ key (if enabled).<br><br> This is a special event handler designed to handle all events
+ and also the following procedures:<br><br> 1. WHEN and HIDE clauses associated with DC* commands are evaluated
+    by a call to DC_GetWhen() in the event loop whenever a
+    xbeP_KillInputFocus event is received.  This insures that objects
+    are disabled, enabled, hidden or shown when conditions change that
+    affect their respective code blocks.<br><br> 2. VALID clauses associated with DC* commands are evaluated when an
+    object loses focus and the focus is forced back to the object
+    if the VALID code block returns a .FALSE.<br><br> 3. Keyboard events that are used for navigation through a table of
+    GETs are handled in the event loop.  Keys such as ENTER, UP,
+    DOWN, TAB, etc will set focus to the next or previous object
+    while respecting whether or not the object is enabled, unprotected,
+    etc.<br><br> 4. EDITPROTECT clauses associated with DC* commands are evaluated
+    when an object tries to receive focus.  If the object is protected
+    by an EDITPROTECT code block (returns .TRUE.) then it will not
+    receive focus.<br><br> 5. Messages are handled in the event loop.  An xbeP_SetInputFocus event
+    will test for a MESSAGE clause associated with an object and
+    display the message in the message receptable object established
+    by the MESSAGE INTO clause of DCGETOPTIONS.<br><br> 6. A ToolTip management thread is started in the event loop.  This
+    thread displays tooltips associated with an object by the TOOLTIP
+    clause of DC* commands when the mouse is placed over the object.<br><br> 7. Help requests are handled in the event loop.  xbeP_HelpRequest
+    events are usually created by pressing F1, however they can be
+    also be created by special programming.  Help request events cause
+    the associated help code established by the HELPCODE clause of
+    DC* commands to be passed on to the XbpHelp() object or to a special
+    code block, depending on the HELP options setup in the DCGETOPTIONS
+    command.<br><br> 8. Hot Keys and Accelerator keys are handled in the event loop.  When
+    a keyboard event is received it is tested to see if it exists in
+    the GetList and its associated code block is evaluated or it's
+    associated object receives focus and is activated.<br><br> 9. An Event Spy is managed in the event loop.  The DC_ReadGuiDebug()
+    function is used to enable Event Spy.  This will load EVENTSPY.DLL
+    and pass on all events that are pulled from the event queue to the
+    Event Spy window to watch events that are occurring in the
+    application.<br><br>10. The Hot Key for the POPUP clause of @..DCSAY..GET objects is handled
+    in the event loop.  The key established by the DC_SetPopKey()
+    function will activate any associated popup codeblock when the GET
+    has focus.<br><br>11. The Dot-Prompt Window is called in the event loop.  DC_DotHotKey()
+    establishes the key to use to invoke a Dot Prompt.  This will load
+    DCLIP1.DLL, which contains the DC_Dot() function, and run an
+    instance of DC_Dot() in a non-modal window and then return to the
+    event loop.<br><br>12. DESIGN MODE is handled in the event loop.  When the DESIGN hotkey
+    (set by DCGETOPTIONS) event is received, a window will be displayed
+    that gives the user some design options.  After selecting the
+    options, the application is placed into "DESIGN MODE".  This
+    disables normal events and instead captures mouse events to by
+    used for dragging, moving and/or sizing objects, then saving the
+    new coordinates to the GetList and/or source code.<br><br>13. DATATOOLTIPS are handled in the event loop.  Mouse motion events
+    associated with DCBROWSE commands will pass information to the
+    ToolTip thread to evaluate data-tooltip codeblocks.  See the
+    DATATOOLTIP clause of the DCBROWSE comand.<br><br>14. A custom event handler is called in the event loop.  The HANDLER
+    clause of DC_ReadGuiEventLoop() is used to set a code block for
+    calling a custom event handler.  This allows any event to be
+    intercepted and acted upon by the programmer before it is acted
+    upon by the standard event loop.<br><br>
+
+<h3>Syntax:</h3><pre>DC_ReadGuiEventLoop( <a href=#dc_readguieventloop:aGetList>&#060aGetList&#062</a>, ;
+                     [<a href=#dc_readguieventloop:bEventHandler>&#060bEventHandler&#062</a>], ;
+                     [@<a href=#dc_readguieventloop:nEvent>&#060nEvent&#062</a>], ;
+                     <a href=#dc_readguieventloop:oParentDlg>&#060oParentDlg&#062</a>, ;
+                     [<a href=#dc_readguieventloop:aRef>&#060aRef&#062</a>], ;
+                     [<a href=#dc_readguieventloop:anTimeOut>&#060anTimeOut&#062</a>], ;
+                     [<a href=#dc_readguieventloop:nWait>&#060nWait&#062</a>], ;
+                     [<a href=#dc_readguieventloop:lMultiLists>&#060lMultiLists&#062</a> ) -&#062 lOkStatus
+
+
+</pre>
+<h3>Returns:</h3><pre> .TRUE. if DC_ReadGuiEventLoop() was exited by one of the following
+ methods:
+
+ 1. DC_ReadGuiEvent(DCGUI_EXIT_OK,GetList)
+ 2. The user pressed ENTER when the ENTEREXIT clause of DCREAD GUI
+    command was used.
+ 3. The user closed the main dialog window and the CLOSEQUERY
+    clause of DCREAD GUI was used.
+
+ .FALSE. if DC_ReadGui() was exited by one of the following
+ methods:
+
+ 1. DC_ReadGuiEvent(DCGUI_EXIT_ABORT,GetList)
+ 2. The user pressed ESCAPE.
+ 3. The user closed the main dialog window and the CLOSEQUERY
+    clause of DCREAD GUI was not used.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_readguieventloop:aGetList"></a>&#060aGetList&#062 is a GetList that was previously used to create a
+set of objects with DC_ReadGui().
+
+<a name="dc_readguieventloop:bEventHandler"></a>&#060bEventHandler&#062 is a code block which points to a custom
+event handler.  DC_ReadGuiEventLoop() makes a call to the 
+custom event handler before processing it's default events.
+The main event handler uses Appevent() to get information 
+on the current event and passes the following parameters:
+
+ 1. nEvent   - The event type.
+ 2. mp1      - The first event parameter.
+ 3. mp2      - The second event parameter.
+ 4. oXbp     - A pointer to the object creating the event.
+ 5. oDlg     - A pointer to the main dialogue object.
+ 6. aGetlist - A pointer to the GetList array.
+ 7. aRef     - A pointer to an optional Reference array that
+               was passed to DC_ReadGuiEventLoop().
+ 8. lOk      - A logical value that is .TRUE. if the OK button
+               was clicked and .FALSE. if CANCEL was clicked.
+
+ The code block should look like this:
+
+ bEventHandler := {|a,b,c,d,e,f,g,h|MyHandler(a,b,c,d,e,f,g,h)}
+
+<a name="dc_readguieventloop:nEvent"></a>@&#060nEvent&#062 is a variable, passed by reference, to store the 
+numerical value of the last event processed in the event loop 
+before exiting. 
+
+<a name="dc_readguieventloop:oParentDlg"></a>&#060oParentDlg&#062 is the parent dialog window that was either created
+by DC_ReadGui() or passed to DC_ReadGui().
+
+<a name="dc_readguieventloop:aRef"></a>&#060aRef&#062 is an optional array to pass to the custom event handler.
+
+<a name="dc_readguieventloop:anTimeOut"></a>&#060anTimeOut&#062 is used to exit the dialog after a specified
+number of seconds.  &#060anTimeOut&#062 may be a numeric value equivalent
+to the number of seconds or an array of two elements as defined
+below:
+
+ ELEMENT  TYPE  DESCRIPTION
+ -------  ----  ------------------------------------------------
+    1       N   The timeout in seconds
+    2       B   A code block to execute after the timeout.  The
+                code block must return a logical value.  If a .T.
+                is returned the exit will occur, otherwise the
+                timeout will be reset.
+
+<a name="dc_readguieventloop:nWait"></a>&#060nWait&#062 is an optional numerical value that is passed to the
+function AppEvent() which pulls events from the event queue.  The
+default is 0, meaning that AppEvent() will wait forever for an
+event, otherwise it will wait &#060nWait&#062 seconds.
+
+<a name="dc_readguieventloop:lMultiLists"></a>&#060lMultiLists&#062 if .TRUE. causes the event handler to support multiple
+GetLists.  For example, if an event occurs that is associated 
+with an object that was created from a child or subsequent 
+GetList, then all other references to that GetList will be used 
+when the object is refreshed.  This means that multiple MDI child 
+windows may now be created using DCREAD GUI and they no longer 
+need to be running in another thread to maintain multiple event 
+loops.  Simply use the EXIT clause of DCREAD GUI when creating an 
+MDI child window to return control to the main event loop.  
+Running MDI child windows in separate threads is not always 
+desirable, especially when MDI child windows may need to share 
+the same workspace, as in the DC_Dbu() utility program.
+
+</pre>
+<h3>Examples:</h3><pre>/* This example shows how to create a GUI memo window
+   that pops up by pressing ALT_M when in a table
+   of text-based Gets. */
+
+PROCEDURE Xtest()
+
+LOCAL GetList := {}, cMemo := '', GetOptions, oDlg, oMemo, oCrt
+
+DC_SetKeyActive(.t.)
+@ 0,0 DCMULTILINE cMemo SIZE 50,15 OBJECT oMemo
+
+@17,0 DCPUSHBUTTON CAPTION 'Hide' SIZE 9,1.2  ;
+      ACTION {||oDlg:Hide(),DC_ReadGuiEvent(DCGUI_EXIT_OK,GetList), ;
+                SetAppFocus(oCrt)}
+
+DCGETOPTIONS HIDE
+DCREAD GUI FIT PARENT @oDlg OPTIONS GetOptions EXIT SAVE ;
+       TITLE 'Memo Editor.  Press ALT-M to Hide'
+
+SetKey(K_ALT_M, {|x|DC_ClearEvents(), ;
+                    x:=oDlg:IsVisible(), ;
+                    IIF(x,oDlg:hide(),oDlg:show()),  ;
+                    IIF(x,SetAppFocus(oCrt),SetAppFocus(oMemo)),;
+                    IIF(x,DC_ReadGuiEvent(DCGUI_EXIT_OK,GetList), ;
+                          DC_ReadGuiEventLoop(GetList,,,oDlg)) } )
+
+_ReadGets( @oCrt )
+oDlg:Destroy()
+SetKey(K_ALT_M,nil)
+
+RETURN
+
+* --------------
+
+PROCEDURE _ReadGets( oCrt )
+
+LOCAL GetList := {}, cName := Space(20), cCity := Space(20), ;
+      cState := Space(5), cStreet := Space(30), oAppWindow
+
+oAppWindow := SetAppWindow()
+oCrt := XbpCrt():new()
+oCrt:create()
+SetAppWindow(oCrt)
+CLS
+SET CURSOR ON
+@ 1,1 SAY 'Press ALT-M to toggle display of Memo Editor'
+@ 3,1 SAY '  Name' GET cName
+@ 4,1 SAY 'Street' GET cStreet
+@ 5,1 SAY '  City' GET cCity
+@ 6,1 SAY ' State' GET cState
+READ
+SetAppWindow(oAppWindow)
+oCrt:Destroy()
+
+RETURN
+
+</pre>
+<h3>Files:</h3><pre>_DCGETBX.PRG, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_readgui.HTM">dc_readgui()</A>
+</pre>
+</html>

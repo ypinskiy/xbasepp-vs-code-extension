@@ -1,0 +1,166 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>LOCATE</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-08410-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-06240-0000" href="Log().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-06230-0000" href="LocaleConfigure().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="LOCATE.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="LOCATE.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('LOCATE.html#Example')">Example</a>
+</li>
+<li>
+<a href="LOCATE.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">LOCATE</h1>
+<a id="REF-08410-0010"></a><p class="descr">Defines the condition for a sequential search and performs a search.
+
+</p>
+<a name="syntax" /><pre class="Syntax">LOCATE FOR &lt;lForCondition&gt; ;
+   [WHILE  &lt;lWhileCondition&gt;] ;
+   [NEXT   &lt;nCount&gt;] ;
+   [RECORD &lt;xRecordID&gt;] ;
+   [REST] ;
+   [ALL]
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;lForCondition&gt;
+</dt><dd><p class="Para"><i>&lt;lForCondition&gt;</i> is a logical expression defining a search
+condition. LOCATE terminates as soon as a record in the current
+work area matching the condition (<i>&lt;lForCondition&gt;</i> returns the value
+.T. (true)). The search is also terminated if the end of file is
+reached.
+</p></dd><dt>&lt;lWhileCondition&gt;
+</dt><dd><p class="Para"><i>&lt;lWhileCondition&gt;</i> is an optional expression defining a condition.
+LOCATE terminates as soon as <i>&lt;lWhileCondition&gt;</i> returns the value
+.F. (false).
+</p></dd><dt>&lt;nCount&gt;
+</dt><dd><p class="Para"><i>&lt;nCount&gt;</i> optionally specifies the number of records searched,
+starting with the current record.
+</p></dd><dt>&lt;xRecordID&gt;
+</dt><dd><p class="Para"><i>&lt;xRecordID&gt;</i> is an optional record ID (for DBF files, it is the
+record number). If the record ID is specified, LOCATE is synonymous with
+GOTO <i>&lt;xRecordID&gt;</i>.
+</p></dd><dt>REST
+</dt><dd><p class="Para">The option REST specifies whether records are sequentially searched
+only from the current up to the last record. If a condition is
+specified, the option ALL is the default value.
+</p></dd><dt>ALL
+</dt><dd><p class="Para">The option ALL specifies that all records in the work area are
+searched. This is the default setting. If a condition is specified, the
+condition is tested for all records.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The command LOCATE specifies a search condition in the current work
+area and executes the first search operation. It performs a sequential
+search. After the command is called, the record pointer is sequentially
+moved to the next record until the condition <i>&lt;lForCondition&gt;</i>
+returns the value .T. (true). The search condition <i>&lt;lForCondition&gt;</i>
+remains available in the work area and the search can be continued
+using the command CONTINUE after LOCATE terminates. As soon as the last
+data record is reached, the search is finished. If a WHILE condition is
+specified, it does not remain available and is not considered by
+CONTINUE.
+</p><p class="Para">If the search area is not limited by additional parameters, the search
+begins with the first logical record in the current work area. Data
+records marked for deletion are not included in the search when SET
+DELETED is turned ON. When a filter condition is active in the work
+area, records currently filtered out are also not considered during
+the search.
+</p><p class="Para">When a record matching the search condition is found, the function
+Found() returns the value .T. (true). If no matching record is
+found, the record pointer appears either at the first record
+outside the search area (if a WHILE condition is specified) or at the
+end of file, causing Eof() to return the value .T. (true). If the search
+is unsuccessful, the function Found() always returns the value .F.
+(false).
+</p>
+<h3 class="Heading" id="REF-08410-0190"><a name="Example">LOCATE </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, LOCATE and CONTINUE are used to
+// calculate and display the running total sales for
+// a specific part.
+
+   PROCEDURE Main
+      LOCAL nSales := 0
+
+      USE Invoice ALIAS Inv NEW
+      LOCATE FOR Inv-&gt;PartNo = "123456"
+
+      DO WHILE Found()
+         ? Inv-&gt;InvDate, nSales += Inv-&gt;Payment
+         CONTINUE
+      ENDDO
+
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="CONTINUE.html">CONTINUE</a>
+<br>
+<a href="DbLocate().html">DbLocate()</a>
+<br>
+<a href="DbSeek().html">DbSeek()</a>
+<br>
+<a href="Eof().html">Eof()</a>
+<br>
+<a href="Found().html">Found()</a>
+<br>
+<a href="SEEK.html">SEEK</a>
+<br>
+<a href="SET_FILTER.html">SET FILTER</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+STD.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

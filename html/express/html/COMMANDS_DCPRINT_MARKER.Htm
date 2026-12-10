@@ -1,0 +1,115 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCPRINT MARKER</h2>
+<h3>Send Marker to printer using @..SAY style printing</h3>
+ @..DCPRINT MARKER prints a Marker on the page using @..SAY 
+ style coordinates.
+
+<h3>Syntax:</h3><pre>@ &#060nSrow&#062, &#060nScol&#062 DCPRINT MARKER ;    
+  [<a href=#DCPRINTMARKER:ATTRIBUTE>ATTRIBUTE</a> &#060aAttr&#062] ;
+  [<a href=#DCPRINTMARKER:NOSCALE>NOSCALE</a>] [PIXEL] ;
+  [<a href=#DCPRINTMARKER:WHEN>WHEN</a> &#060bWhen&#062] ;
+  [<a href=#DCPRINTMARKER:COLOR>COLOR</a> &#060anColorFG&#062 [,&#060anColorBG&#062]
+
+
+
+</pre>
+<h3>Arguments:</h3><pre>&#060nSrow&#062, &#060nScol&#062 are the page coordinates to print the marker.
+These are row/column text coordinates unless the PIXEL 
+argument was used with the DCPRINT ON command, then they are 
+pixel coordinates.
+
+PRINTER &#060oPrinter&#062 is the printer object returned by the
+DCPRINT ON command or the DC_Printer() class.  If this clause
+is not used then the printer object referenced by 
+DC_PrinterObject() is the default. 
+
+<a name="DCPRINTMARKER:ATTRIBUTE"></a>ATTRIBUTE &#060aAttr&#062 is an array of attributes. 
+
+&#060aAttr&#062 := Array( GRA_AM_COUNT )
+
+&#060aAttr&#062 is an array whose elements contain the attributes for
+lines drawn by graphic functions. 
+
+#define constants of the attribute array for lines. These
+constants are defined in GRA.CH. 
+
+#define constants for the attribute array of GraMarker() 
+
+ Array element     #define | value     Default value                 
+
+ GRA_AM_COLOR      GRA_CLR_*           GRA_CLR_NEUTRAL               
+ GRA_AM_BACKCOLOR  GRA_CLR_*           GRA_CLR_BACKGROUND            
+ GRA_AM_MIXMODE    GRA_FGMIX_*         GRA_FGMIX_OVERPAINT           
+ GRA_AM_BGMIXMODE  GRA_BGMIX_*         GRA_BGMIX_LEAVEALONE          
+ GRA_AM_SYMBOL     GRA_MARKSYM_*       GRA_MARKSYM_CROSS             
+ GRA_AM_BOX        { nXsize, nYsize }  Dependent on output device    
+
+<a name="DCPRINTMARKER:NOSCALE"></a>NOSCALE or PIXEL will cause coordinates NOT to be text-based.  
+Normally, coordinates are text-based and are scaled to the 
+coordinate system defined by the UNITS command.  The scaling is
+based on the SIZE clause.
+
+<a name="DCPRINTMARKER:WHEN"></a>WHEN &#060bWhen&#062 is a condition codeblock that is evaluated before 
+the command is executed during previewing and printing from
+preview.  The DC_Printer() object is passed to the code block.
+The code block must return a logical .TRUE. to enable the command.
+
+<a name="DCPRINTMARKER:COLOR"></a>COLOR &#060anColorFG&#062, &#060anColorBG&#062 is the foreground and background 
+color.  Arguments may be numeric GRA* values as defined in GRA.CH
+or an array of three (3) numeric variables representing the
+Red, Green and Blue components of a RGB color (0-255).
+
+</pre>
+<h3>Examples:</h3><pre>#include "dcprint.ch"
+#include "gra.ch"
+
+PROCEDURE XTest( lPreview )
+
+// Displays all markers
+// The example displays all available markers and
+// their #define constants.
+
+LOCAL aAttr, aMarker, i
+
+IF lPreview
+  DCPRINT ON PREVIEW
+ELSE
+  DCPRINT ON
+ENDIF
+                                    // #define constants as
+aMarker:= { ;                       // text and as  values
+  { "GRA_MARKSYM_DEFAULT       ", GRA_MARKSYM_DEFAULT        }, ;
+  { "GRA_MARKSYM_CROSS         ", GRA_MARKSYM_CROSS          }, ;
+  { "GRA_MARKSYM_PLUS          ", GRA_MARKSYM_PLUS           }, ;
+  { "GRA_MARKSYM_DIAMOND       ", GRA_MARKSYM_DIAMOND        }, ;
+  { "GRA_MARKSYM_SQUARE        ", GRA_MARKSYM_SQUARE         }, ;
+  { "GRA_MARKSYM_SIXPOINTSTAR  ", GRA_MARKSYM_SIXPOINTSTAR   }, ;
+  { "GRA_MARKSYM_EIGHTPOINTSTAR", GRA_MARKSYM_EIGHTPOINTSTAR }, ;
+  { "GRA_MARKSYM_SOLIDDIAMOND  ", GRA_MARKSYM_SOLIDDIAMOND   }, ;
+  { "GRA_MARKSYM_SOLIDSQUARE   ", GRA_MARKSYM_SOLIDSQUARE    }, ;
+  { "GRA_MARKSYM_DOT           ", GRA_MARKSYM_DOT            }, ;
+  { "GRA_MARKSYM_SMALLCIRCLE   ", GRA_MARKSYM_SMALLCIRCLE    }, ;
+  { "GRA_MARKSYM_BLANK         ", GRA_MARKSYM_BLANK          }  ;
+}
+
+aAttr  := Array( GRA_AM_COUNT )     // create attribute array
+
+FOR i:=1 TO 12
+
+  @ i+10,10 DCPRINT SAY aMarker[i,1]
+  aAttr[ GRA_AM_SYMBOL ] := aMarker[i,2]
+
+  @ i+10,50 DCPRINT MARKER ATTR aAttr
+
+NEXT
+
+DCPRINT OFF
+
+RETURN
+
+</pre>
+<h3>Files:</h3><pre>DCPRINT.CH</pre>
+<h3>See Also:</h3><pre></pre>
+</html>

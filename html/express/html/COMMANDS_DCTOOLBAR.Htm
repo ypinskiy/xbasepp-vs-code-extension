@@ -1,0 +1,321 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCTOOLBAR</h2>
+<h3>Create a TOOLBAR object for displaying with GUI reader</h3>
+ The command @ DCTOOLBAR creates a new ToolBar object and 
+ adds the object to the array named GETLIST which is later
+ processed by the DC_READGUI() function or by the DCREAD GUI
+ command.  The GETLIST array must be first declared and 
+ initialized to the value of {}.  The command DCREAD GUI activates 
+ the edit mode for all objects found in the GetList array. 
+ A Getlist object remains stored as long as it is referenced 
+ in an array or by a variable.  The commands CLEAR and 
+ CLEAR GETS assign an empty array to the GetList variable. 
+ This also occurs after the completion of the DCREAD command 
+ if it is called without the SAVE option, causing all Get 
+ objects referenced by the GetList array to be released. <br><br> Even though a toolbar can be created with a DCSTATIC object
+ and DCPUSHBUTTON objects, the DCTOOLBAR command is much
+ simpler to use for toolbars because it can optionally anchor
+ the toolbar to the top, left, bottom, or right border of
+ the main dialogue box or the parent.  DCTOOLBAR is used with
+ DCADDBUTTON to add pushbuttons to the toolbar.<br><br> DCTOOLBAR objects can be combined with any objects that
+ that use the DCDIALOG system, such as @..DCSAY..GET, 
+ @..DCRADIO, @..DCPUSHBUTTON or @..DCMULTILINE.<br><br>
+
+<h3>Syntax:</h3><pre>[<a href=#DCTOOLBAR:@>@</a> &#060nSRow&#062, &#060nSCol&#062] DCTOOLBAR &#060oToolBar&#062 ;
+    [<a href=#DCTOOLBAR:TYPE>TYPE</a> &#060nType&#062] ;
+    [<a href=#DCTOOLBAR:FANCY>FANCY</a>] ;
+    [<a href=#DCTOOLBAR:VERTICAL>VERTICAL</a>] ;
+    [<a href=#DCTOOLBAR:HORIZONTAL>HORIZONTAL</a>] ;
+    [<a href=#DCTOOLBAR:SIZE>SIZE</a> &#060nWidth&#062 [,&#060nHeight&#062]] ;
+    [<a href=#DCTOOLBAR:BUTTONSIZE>BUTTONSIZE</a> &#060nBWidth&#062, [&#060nBHeight&#062]] ;
+    [<a href=#DCTOOLBAR:PARENT>PARENT</a> &#060oParent&#062] ;
+    [<a href=#DCTOOLBAR:PARENTID>PARENTID</a> &#060cParentId&#062] ;
+    [<a href=#DCTOOLBAR:PRESENTATION>PRESENTATION</a> &#060aPres&#062] ;
+    [<a href=#DCTOOLBAR:COLOR>COLOR</a> &#060ncFgC&#062 [,&#060ncBgC&#062] ] ;
+    [<a href=#DCTOOLBAR:WHEN>WHEN</a> &#060bWhen&#062] ;
+    [<a href=#DCTOOLBAR:HIDE>HIDE</a> &#060bHide&#062] ;
+    [<a href=#DCTOOLBAR:CARGO>CARGO</a> &#060xCargo&#062] ;
+    [<a href=#DCTOOLBAR:PIXEL>PIXEL</a>] ;
+    [<a href=#DCTOOLBAR:PREEVAL>PREEVAL</a> &#060bPreEval&#062] ;
+    [<a href=#DCTOOLBAR:EVAL>EVAL</a> &#060bEval&#062] ;
+    [<a href=#DCTOOLBAR:ID>ID</a> &#060cId&#062] ;
+    [<a href=#DCTOOLBAR:CURSOR>CURSOR</a> &#060naCursor&#062] ;
+    [<a href=#DCTOOLBAR:TITLE>TITLE</a> &#060cTitle&#062] ;
+    [<a href=#DCTOOLBAR:GROUP>GROUP</a> &#060cGroup&#062] ;
+    [<a href=#DCTOOLBAR:VISIBLE>VISIBLE</a>] ;
+    [<a href=#DCTOOLBAR:INVISIBLE>INVISIBLE</a>] ;
+    [<a href=#DCTOOLBAR:RESIZE>RESIZE</a> &#060aResize&#062] ;
+    [<a href=#DCTOOLBAR:FIT>FIT</a>]
+    ;
+ 
+   [<a href=#DCTOOLBAR:ALIGN>ALIGN</a> &#060nAlign&#062] ;
+    [<a href=#DCTOOLBAR:DRAG>DRAG</a> &#060bDrag&#062 [DIALOG &#060bDD&#062] ;
+    [<a href=#DCTOOLBAR:DROP>DROP</a> &#060bDrop&#062 [CURSOR &#060nDropCursor&#062] ;
+    [<a href=#DCTOOLBAR:SUBCLASS>SUBCLASS</a> &#060cSubClass&#062] ;
+    [<a href=#DCTOOLBAR:BUTTONCONFIG>BUTTONCONFIG</a> &#060oButtonConfig&#062] ;
+    [<a href=#DCTOOLBAR:REORDER>REORDER</a> &#060bSaveRestoreOrder&#062]
+
+       
+
+</pre>
+<h3>Arguments:</h3><pre>&#060nSRow&#062, &#060nSCol&#062 are the optional coordinates on the screen.   
+Coordinates are always relative to position 0,0 ie. Top,Left 
+of the parent object unless the RELATIVE argument is used.
+If no parent is assigned, then the parent is the Dialogue box.
+<a name="DCTOOLBAR:PIXEL"></a>IF the PIXEL option is set to .TRUE. in DCGETOPTIONS, then
+the numbers are in pixels otherwise they are in standard 
+text-based coordinates.  You can also force the pixel
+mode by including PIXEL as a command argument. 
+
+&#060oToolBar&#062 is the name of the variable to assign as a storage
+place for this object.
+
+<a name="DCTOOLBAR:TYPE"></a>TYPE &#060nType&#062 is the type of toolbar.  ToolBars are created using
+XbpStatic() objects, so valid constants start with the prefix
+XBPSTATIC_TYPE_ and are listed in XBP.CH.  The default is
+XBPSTATIC_TYPE_RAISEDBOX.
+
+<a name="DCTOOLBAR:FANCY"></a>FANCY will cause all buttons to be displayed in a special mode
+in which the button will be displayed only as a caption on the
+toolbar until the mouse is passed over the caption which will
+then display the raised button.  DC_FancyButtonMode(1) can be 
+used to override this clause and force normal buttons.
+CAUTION: FANCY cannot be used with a button captions that are 
+bitmap objects, however it can be used with captions that are 
+bitmap resources.
+
+<a name="DCTOOLBAR:HORIZONTAL"></a><a name="DCTOOLBAR:VERTICAL"></a>VERTICAL or HORIZONTAL is required only if the orientation of
+the buttons on the toolbar cannot be automatically determined
+by the width/height ratio of the toolbar.  For example, by
+default a toolbar with a width greater than the height would
+automatically stack buttons from left to right.
+
+<a name="DCTOOLBAR:PARENT"></a>PARENT &#060oParent&#062 is the name of the variable that was assigned to
+the parent object for this object.  Only use this clause if you 
+are placing this object onto another dialogue object.  If this
+argument is not passed then the parent will be the object set
+with the DCSETPARENT command. 
+
+<a name="DCTOOLBAR:PARENTID"></a>PARENTID &#060cParentID&#062 may be used in lieu of the PARENT &#060oParent&#062
+<a name="DCTOOLBAR:ID"></a>clause.  This identifies the ID of the parent instead of the
+parent's object variable name.
+
+<a name="DCTOOLBAR:SIZE"></a>SIZE &#060nWidth&#062, &#060nHeight&#062 optionally define the size of the 
+toolbar.  If no size is given, then the toolbar will be 
+automatically sized to fit the parent window.  IF the PIXEL 
+option is set to .TRUE. in DCGETOPTIONS, then the numbers are 
+in pixels otherwise they are in standard text-based coordinates.  
+You can also force the pixel mode by including PIXEL in the 
+command.
+
+<a name="DCTOOLBAR:BUTTONSIZE"></a>BUTTONSIZE &#060nBWidth&#062, &#060nBHeight&#062 optionally define the size of
+the buttons which will be added to the toolbar via the DCADDBUTTON
+command in the event that the SIZE clause of the DCADDBUTTON
+command is not used.
+
+<a name="DCTOOLBAR:PRESENTATION"></a>PRESENTATION &#060aPres&#062 is a two-dimensional array. If specified,
+this contains presentation parameters for the Toolbar object.
+The first column of the array must contain #define constants 
+from the XBP.CH file starting with the prefix XBP_PP_. These 
+constants define the presentation parameters that can be set 
+for the object and include colors and fonts. The second column 
+of the array in &#060aPres&#062 contains the value for each setting. 
+These are also generally set using #define constants from the
+GRA.CH file.
+
+<a name="DCTOOLBAR:PREEVAL"></a>PREEVAL &#060bPreEval&#062 is a code block to be evaluated by the GUI 
+reader before the Xbase Parts object is created.  The object is
+passed to the code block.
+
+<a name="DCTOOLBAR:EVAL"></a>EVAL &#060bEval&#062 is a code block to be evaluated by the GUI reader
+after the Xbase Parts object is created.  The object is passed
+to the code block.
+
+<a name="DCTOOLBAR:WHEN"></a>WHEN &#060bWhen&#062 is a code block that is evaluated in the event loop.
+This code block must return a logical value.  If the value 
+returned is .FALSE. then the object will be disabled and grayed.
+If the value returned is .TRUE. then the object will be enabled.
+The object is passed as a parameter to the code block.
+
+<a name="DCTOOLBAR:HIDE"></a>HIDE &#060bHide&#062 is a code block that is evaluated in the event loop.
+This code block must return a logical value.  If the value 
+returned is .TRUE. then the toolbar will be hidden from view.  If
+the value returned is .FALSE. then the toolbar will be displayed.
+The object is passed as a parameter to the code block.
+
+<a name="DCTOOLBAR:CARGO"></a>CARGO &#060xCargo&#062 is any kind of data you wish to to add to the
+:cargo container for this object.  The cargo may be accessed
+at any time via the :cargo exported variable, however it will not
+be stored in the same manner it is entered.  The :cargo container
+of DCDIALOG objects is an array of at least three elements:
+
+ [1] - A numeric value that is a pointer to the Getlist array
+       for this object.
+
+ [2] - A pointer to the GetList array.
+
+ [3] - The value of &#060xCargo&#062.
+
+ [4] and up - optional values added by the GUI reader.
+
+ID &#060cId&#062 is a unique identifier for this object.  This ID is used
+with functions like DC_GETOBJECT() to determine the status
+of a get object.  
+
+<a name="DCTOOLBAR:CURSOR"></a>CURSOR &#060naCursor&#062 may be either a numeric value or an array of 
+3 elements which defines an optional mouse pointer to use for 
+this object.  System mouse pointers start with 
+XBPWINDOW_POINTERTYPE_ and are defined in XPB.CH.  The default
+pointer is XBPWINDOW_POINTERTYPE_POINTER.  &#060naCursor&#062 may be a 
+numeric resource ID that points to a Bit-Map that has been 
+compiled with the resource compiler and linked to the .EXE. 
+&#060naCursor&#062 may be a 3-element array described as follows:
+
+  Element  Type  Description
+  -------  ---- ---------------------------------------------
+    [1]      C   Optional name of .DLL containing the pointer
+                 resource.
+
+    [2]      N   The numeric resource ID of the pointer.  If 
+                 element 1 is a NIL, then this resource must be
+                 linked into the .EXE.
+
+    [3]      N   The type of resource as defined in XBP.CH. 
+
+<a name="DCTOOLBAR:TITLE"></a>TITLE &#060cTitle&#062 is a title to assign to this object.  The title
+is not displayed on the screen but is simply a description of the
+get object which is saved in the GetList.
+
+<a name="DCTOOLBAR:GROUP"></a>GROUP &#060cGroup&#062 is a "group" name (case-sensitive) to assign to
+this GetList object.  Assignment to a group makes it possible to
+perform operations only on GetList items which are members of a
+specified group, using functions such as DC_GetRefresh() or 
+DC_ReadGui().
+
+<a name="DCTOOLBAR:VISIBLE"></a>VISIBLE determines whether the object is visible immediately after
+the call to the method :create() . By default the object follows
+the VISIBLE clause of the DCGETOPTIONS command.  Use the 
+<a name="DCTOOLBAR:INVISIBLE"></a>INVISIBLE clause to override the VISIBLE clause of DCGETOPTIONS
+
+<a name="DCTOOLBAR:COLOR"></a>COLOR &#060ncFGc&#062, &#060ncBGc&#062 are foreground and background colors.
+They may be character strings representing valid text-based
+colors supported by SetColor() or they may be numeric constants
+which begin with either the prefix GRA_CLR_ or the prefix 
+XBPSYSCLR_ as defined in GRA.CH or XBP.CH. If &#060bncFGc&#062 is a 
+code block is must return a 2-element array containing a 
+foreground and background color.
+
+<a name="DCTOOLBAR:RESIZE"></a>RESIZE &#060aResize&#062 is an optional array of two (2) elements
+used for resizing and repositioning the object when the parent
+is resized.
+
+NOTE: RESIZE is to be used in conjunction with the RESIZE clause
+      of DCGETOPTIONS. See the RESIZE clause of DCGETOPTIONS for 
+      examples. 
+
+<a name="DCTOOLBAR:FIT"></a>FIT causes the toolbar to be resized to the sum of the width of 
+all the child buttons.  
+
+<a name="DCTOOLBAR:ALIGN"></a>ALIGN &#060nAlign&#062 is a special alignment option. If the 
+ALIGN DCGUI_ALIGN_RIGHT clause is used, then the column coordinate
+defines the right-most position of the toolbar.  If the ALIGN
+DCGUI_ALIGN_CENTER clause is used, then the column coordinate
+defines the center of the toolbar. See the sample program in
+.\SAMPLES\TOOLBAR.
+
+<a name="DCTOOLBAR:DRAG"></a>DRAG &#060bDrag&#062 is a codeblock to evaluate when the left mouse button
+is clicked in the object and the drag is started.  The return 
+value of the code block will be stored in memory to be later
+retrieved by the Drop operation. A pointer to the clicked on
+object is passed to the code block.
+
+DIALOG &#060bDD&#062 is a codeblock that will evaluate when the drag is
+started.  This is used to call a function that will create a 
+dialog window which will move with the mouse during the drag.
+The dialog window will be destroyed upon the drop operation
+or the release of the mouse.
+
+Ex: DRAG {|o|o:getData()} DIALOG {|mp1,mp2,oXbp|DragDialog(mp1,mp2,oXbp)} ;
+
+<a name="DCTOOLBAR:DROP"></a>DROP &#060bDrop&#062 is a codeblock to evaluate when the left mouse button
+is released in the object and the drag is ended.  A pointer to
+the object and the value stored in memory at the start of the
+Drag are passed to the code block.
+
+CURSOR &#060nDropCursor&#062 is the mouse cursor that will show when it
+is moved over this object during a drag operation.
+
+Ex: DROP {|o,x|o:setData(x),o:invalidateRect()} ;
+       CURSOR CURSOR POINTER_DATADROP_ASSIGN 
+
+<a name="DCTOOLBAR:SUBCLASS"></a>SUBCLASS &#060cSubClass&#062 is a string containing a class name that
+will be used to create the class, rather than DC_XbpToolBar().
+This class should inherit from DC_XbpToolBar().
+See the example in \exp19\samples\subclass.
+
+<a name="DCTOOLBAR:BUTTONCONFIG"></a>BUTTONCONFIG &#060oButtonConfig&#062 is used to apply a DC_XbpPushButtonConfig()
+object as the default for all successive DCADDBUTTON commands.
+This may be used to configure legacy toolbars to use the
+DC_XbpPushButtonXP() class.
+ 
+<a name="DCTOOLBAR:REORDER"></a>REORDER &#060bSaveRestoreOrder&#062 is used to enable the ability to save
+and restore the order of the buttons by the user of the program.
+Look at the example in .\samples\toolbar\toolbar2.prg.
+
+
+
+
+</pre>
+<h3>Notes:</h3> The toolbar object created by @ DCTOOLBAR is an object of the XbpStatic() class, therefore it can be manipulated with any iVar or method supported by XbpStatic().
+<h3>Examples:</h3><pre>#include "dcdialog.ch"
+#include "dcbitmap.ch"
+
+PROCEDURE Xtest()
+
+LOCAL GetList := {}, oToolBar
+
+DCTOOLBAR oToolBar ALIGN TOOLBAR_TOP
+
+DCADDBUTTON PARENT oToolBar CAPTION 'Exit' ;
+            SIZE 9 ;
+            ACTION {||DC_ReadGuiEvent(DCGUI_EXIT_OK)}
+
+DCADDBUTTON PARENT oToolBar CAPTION 'Open' ;
+            SIZE 9 ;
+            ACTION {||OpenFile()}
+
+DCADDBUTTON PARENT oToolBar CAPTION 'Close' ;
+            SIZE 9 ;
+            ACTION {||CloseFile()}
+
+DCREAD GUI FIT ADDBUTTONS
+
+RETURN
+
+/* ---------------------- */
+
+STATIC PROCEDURE OpenFile()
+
+DC_MsgBox('File is now open')
+
+RETURN
+
+/* ---------------------- */
+
+STATIC PROCEDURE CloseFile()
+
+DC_MsgBox('File has been closed')
+
+RETURN
+
+
+
+
+</pre>
+<h3>Files:</h3><pre>DCDIALOG.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCADDBUTTON.HTM">DCADDBUTTON</A>
+   <A HREF="FUNCTION_dc_fancybuttonmode.HTM">dc_fancybuttonmode()</A>
+</pre>
+</html>

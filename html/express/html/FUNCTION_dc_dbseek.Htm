@@ -1,0 +1,53 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_dbseek()</h2>
+<h3>Seek a record in a set of Scoped Records</h3>
+ DC_DBSEEK() is used to SEEK a record in a group of "scoped"
+ records.  Scopes are set via the DC_SetScope() function.  This
+ functions identical to the Xbase++ dbSeek() function except if
+ the record is not found or is outside the range of the scope, 
+ it behaves as follows:<br><br> 1. If the record is not found the record pointer is placed at
+    Eof() and a .FALSE. is returned.<br><br> 2. If the record is found but the indexkey() value is less 
+    than the top scope, the record pointer is placed at the
+    beginning record of the scope and a .FALSE. is returned.<br><br> 3. If the record is found but the indexkey() value is greater
+    than the bottom scope, the record pointer is placed at the
+    last record of the scope and a .FALSE. is returned.<br><br> 4. If the record is found and the indexkey() value is within
+    the range of the top and bottom scope, the record pointer
+    is placed at the found record and a .TRUE. is returned.<br><br> If no scope is set or the ADSDBE is used as the data driver for
+ the current workarea DC_DbSeek() simply calls dbSeek() therefore
+ it can be used as a replacment for dbSeek().<br><br>
+
+<h3>Syntax:</h3><pre> DC_DbSeek ( [<a href=#dc_dbseek:xValue>&#060xValue&#062</a>], ;
+             [<a href=#dc_dbseek:lSoftSeek>&#060lSoftSeek&#062</a>], ;
+             [<a href=#dc_dbseek:cIndexTag>&#060cIndexTag&#062</a>], ;
+             [<a href=#dc_dbseek:lSeekLast>&#060lSeekLast&#062</a>] ) -&#062 lStatus
+
+</pre>
+<h3>Returns:</h3><pre> A logical value.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_dbseek:xValue"></a>&#060xValue&#062 is any value of the same type as the index key for 
+the selected order.
+
+<a name="dc_dbseek:lSoftSeek"></a>&#060lSoftSeek&#062 if .TRUE. will perform a softseek. .FALSE. is default.
+
+<a name="dc_dbseek:cIndexTag"></a>&#060cIndexTag&#062 is the Index Tag to select for the seek.  The default
+is the current order.
+
+<a name="dc_dbseek:lSeekLast"></a>&#060lSeekLast&#062 if .TRUE. will seek the last record that matches &#060xValue&#062.
+The default is .FALSE.
+
+
+</pre>
+<h3>Examples:</h3><pre> . USE EXPRESS VIA FOXCDX INDEX EXPRESS
+ . SET SCOPE TOP TO 'DC_F'
+ . SET SCOPE BOTTOM TO 'DC_H'
+ . ? DC_DbSeek('DC_G')
+.T.
+ . ? DC_DbSeek('DC_R')
+.F.
+</pre>
+<h3>Files:</h3><pre>_DCSCOPE.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_setscope.HTM">dc_setscope()</A>
+</pre>
+</html>

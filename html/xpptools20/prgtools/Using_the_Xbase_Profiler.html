@@ -1,0 +1,199 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Using the Xbase++ Profiler</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="TOOL-00800-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BSA";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="TOOL-00810-0000" href="Xbase_Profiler_Options.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="TOOL-00790-0000" href="Features_of_the_Xbase_Profiler.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Using the Xbase++ Profiler</span>
+<p class="Para">The following steps are required to prepare an executable for the profiler
+and to analyze profiling data:
+
+
+</p><p CLASS="details" style="padding-left:3em"><b>1. Prepare the EXE</b>
+</p>
+<p CLASS="details" style="padding-left:3em">To insert profile hooks into your application, all PRG source files you
+wish to analyze must be compiled using the <i>/profile</i> option of the
+Xbase++ compiler. This also instructs ALINK to link the XppProf.lib
+automatically. If you are using PBUILD, simply add the /profile switch
+to COMPILE_FLAGS=.
+
+
+</p>
+<p CLASS="details" style="padding-left:3em"><b>2. Start the profiler</b>
+</p>
+<p CLASS="details" style="padding-left:3em">Start the Xbase++ Profiler by entering on the command line:
+
+</p>
+<pre class="Code"><p class="Code"><pre style="padding-left:3em;">   XppProf &lt;YourProg.exe&gt;
+</pre></p></pre>
+<p CLASS="details" style="padding-left:3em">The profiler's front end will be started and you are requested to
+configure the trace.
+
+
+</p>
+<p CLASS="details" style="padding-left:3em"><b>3. Configure profiling data</b> 
+</p>
+<p CLASS="details" style="padding-left:3em">The most critical part of a trace run is the amount of generated data.
+By identifying the data required for analysis, you can reduce the amount
+of data, thus saving space on your hard disk, and  - more
+important -  you need less time for analyzing the data.
+
+</p>
+<p CLASS="details" style="padding-left:3em">The following table lists the most important options of the
+profiler. Refer to <a id="TOOL-00810-000" href="Xbase_Profiler_Options.html">Profiler options</a> for details.
+
+</p>
+<p class="para"
+ style="padding-left:3em;"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Configurable options</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Option</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>Built-in functions</td>
+<td>All functions not compiled with /profile can be excluded from the trace. This applies to internal or 3rd party function calls.</td>
+</tr>
+
+<tr>
+<td>Parameter list</td>
+<td>The lists of passed parameters can be excluded.</td>
+</tr>
+
+<tr>
+<td>Timeline</td>
+<td>Omitting time information reduces output data by 8 byte per call.</td>
+</tr>
+
+<tr>
+<td>Line numbers</td>
+<td>Suppressing line numbers reduces output data by 8 byte per call.</td>
+</tr>
+
+<tr>
+<td>Thread-Id</td>
+<td>The ID of an Xbase++ thread to be entirely excluded from the trace.</td>
+</tr>
+
+<tr>
+<td>Symbols</td>
+<td>Names of functions or methods to be excluded from the trace.</td>
+</tr>
+
+<tr>
+<td>Size for symbols</td>
+<td>Limiting function/method names to a fixed number of characters may reduce the amount of generated data considerably.</td>
+</tr>
+
+<tr>
+<td>Human readable output</td>
+<td>The default output format is FOXDBE compliant. If this option is choosen, a DELDBE compatible output will be created that can be viewed with a text editor.</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p CLASS="details" style="padding-left:3em">Sometimes, however, it is desired to include all available information into
+the trace because one must trace a hardly reproducible scenario or for other
+reasons. In this case, you can limit the output by excluding whole
+parts of the code. To accomplish this, insert the following into your code:
+
+</p>
+<pre class="Code"><p class="Code"><pre style="padding-left:3em;">   #include "profiler.ch"
+</pre></p></pre>
+<p CLASS="details" style="padding-left:3em">Imagine you are interested in tracing a particular part of your program only
+and this cannot be achieved with configurable options. For this purpose, the
+profiler provides the two functions:
+
+</p>
+<pre class="Code"><p class="Code"><pre style="padding-left:3em;">   prfHold( &lt;cInfo&gt; )   =&gt; NIL
+
+   prfResume( &lt;cInfo&gt; ) =&gt; NIL
+</pre></p></pre>
+<p CLASS="details" style="padding-left:3em">Both functions accept as parameter a character string that is included in the
+trace for informational purposes.
+</p>
+<p CLASS="details" style="padding-left:3em">Insert a prfHold() as early as possible, and call prfResume() before the
+code of interest is executed. Make sure to always pair the hold/resumes,
+otherwise the produced output of the program is unbalanced in terms of
+call levels and may become useless for later analysis.
+
+</p>
+<pre class="Code"><p class="Code"><pre style="padding-left:3em;">   #include "profiler.ch"
+
+   PROCEDURE Main
+      
+      prfHold( "FYI: Profiling stops" )
+      DoSomething()
+
+      prfResume( "FYI: Profiling starts" )
+      MyCalculationTakesTooLong()
+
+   RETURN
+</pre></p></pre>
+<p CLASS="details" style="padding-left:3em"><b>4. Start the trace run</b> 
+</p>
+<p CLASS="details" style="padding-left:3em">Click the Start button in the profiler. This will start your program and
+profiling data is recorded until the program terminates.
+
+
+</p>
+<p CLASS="details" style="padding-left:3em"><b>5. Analyze the data</b>
+</p>
+<p CLASS="details" style="padding-left:3em">Start the Xbase++ Profiler Analyzing Tool by entering on the command line:
+
+</p>
+<pre class="Code"><p class="Code"><pre style="padding-left:3em;">   XppPat &lt;YourProg.prf&gt;
+</pre></p></pre>
+<p CLASS="details" style="padding-left:3em">See <a id="TOOL-00820-000" href="How_to_analyze_profiling_data.html">How to analyze Profiling data</a>
+to learn what data is available. 
+</p>
+</div><!-- id="content" -->
+</body>
+</html>

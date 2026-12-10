@@ -1,0 +1,193 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Deleted()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04690-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04700-0000" href="Descend().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-08260-0000" href="DELETE_TAG.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="Deleted().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="Deleted().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('Deleted().html#Example')">Example</a>
+</li>
+<li>
+<a href="Deleted().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">Deleted()</h1>
+<p class="descr">Determines whether a record is marked as deleted.
+</p>
+<a name="syntax" /><pre class="Syntax">Deleted() --&gt; lDeleted
+</pre>
+<h3 class="Heading">Return</h3>
+<p class="Para">Deleted() returns the value .T. (true) when the deletion flag is set
+for the current record in a work area. If no file is open in the work
+area or the deletion marking is not set, the function returns the value
+.F. (false).
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The database function Deleted() returns whether the current record
+in a work area is marked as "deleted". When the function is used without
+the alias operator, the function returns the deletion status of the
+current record in the current work area. records are only
+logically deleted by the function DbDelete() and not physically removed
+from the database file.
+</p><p class="Para">The visibility of records marked as "deleted" can be set using the
+command SET DELETED ON | OFF. records marked as deleted are
+"undeleted" using the function DbRecall(). The command PACK permanently
+removes all records marked as deleted from a file.
+</p>
+<h3 class="Heading" id="REF-04690-0080"><a name="Example">Deleted() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example shows the effect of Deleted(), DbDelete()
+// and SET DELETED ON | OFF
+
+   PROCEDURE Main
+      USE Customer NEW EXCLUSIVE
+      INDEX ON LastName TO CustA
+      SET INDEX TO CustA
+
+      GO TOP
+      ? Customer-&gt;LastName       // result: Anderson
+      ? Customer-&gt;( LastRec() )  // result: 100
+      ? Customer-&gt;( Deleted() )  // result: .F.
+
+      Customer-&gt;( DbDelete() )   // set deletion flag
+      ? Customer-&gt;LastName       // result: Anderson
+      ? Customer-&gt;( LastRec() )  // result: 100
+      ? Customer-&gt;( Deleted() )  // result: .T.
+
+      SET DELETED ON             // filter out records
+                                 // with deletion flag
+      GO TOP
+      ? Customer-&gt;LastName       // result: Bell
+      ? Customer-&gt;( LastRec() )  // result: 100
+      ? Customer-&gt;( Deleted() )  // result: .F.
+
+      PACK                       // physically remove records
+                                 // with deletion flag
+
+      SET DELETED OFF
+      GO TOP
+      ? Customer-&gt;LastName       // result: Bell
+      ? Customer-&gt;( LastRec() )  // result:  99
+      ? Customer-&gt;( Deleted() )  // result: .F.
+
+      CLOSE Customer
+   RETURN
+
+</pre><h3 class="Heading" id="REF-04690-0090"><a name="Example">record recycling using Deleted() and DbRecall() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, an index expression is used so that all
+// Deleted() records logically appear at the end of the
+// file. When a new record is added to the file, the UDF
+// MyAppend() tests whether a record exists with the deletion
+// marking. If there is such a record, the deletion flag is
+// removed and this record is filled with empty values.
+// Using this technique avoids the time consuming PACK command.
+
+   PROCEDURE Main
+      USE Customer NEW EXCLUSIVE
+      INDEX ON IIf(Deleted(),Chr(255)+SubStr(NAME,2),NAME) ;
+            TO CustA
+      SET INDEX TO CustA
+      SET DELETED ON
+
+      ? LastRec()             // result: 100
+      DbAppend()
+
+      ? LastRec()             // result: 101
+
+      DbDelete()
+      ? LastRec()             // result: 101
+
+      MyAppend()
+      ? LastRec()             // result: 101
+
+      CLOSE Customer
+   RETURN
+
+   PROCEDURE MyAppend()
+      LOCAL aData, nIndex
+
+      DbGoto( LastRec() )      // go to last physical
+                               // record
+      IF Deleted()             // Is deletion mark set?
+         nIndex := IndexOrd()  // save current index
+         DbSetOrder(0)         // deactivate controlling index
+         DbGoto( LastRec() )   // copy empty data from the
+         DbSkip()              // "phantom-record" into an array
+         aData := Array( FCount() )
+         AEval( aData, {|x,i| aData[i]:=FieldGet(i)} )
+
+         DbGoto( LastRec() )   // back to the Deleted() record
+         DbRecall()            // remove deletion mark
+                               // copy empty data into record
+         AEval( aData, {|x,i| FieldPut(i,x)} )
+         DbSetOrder(nIndex)    // reset controlling index
+         DbGoto( LastRec() )   // update index files
+      ELSE                     // no record with deletion flag
+         DbAppend()            // is available, append new record.
+      ENDIF
+
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DbRecall().html">DbRecall()</a>
+<br>
+<a href="DELETE.html">DELETE</a>
+<br>
+<a href="PACK.html">PACK</a>
+<br>
+<a href="RECALL.html">RECALL</a>
+<br>
+<a href="SET_DELETED.html">SET DELETED</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

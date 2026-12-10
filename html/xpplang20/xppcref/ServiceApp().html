@@ -1,0 +1,192 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>ServiceApp()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-01880-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-01880-0120" href="ServiceApp()$start().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-02170-1030" href="PhysicalScreen()$setWindow().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="ServiceApp().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="ServiceApp().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('ServiceApp().html#Example')">Example</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">ServiceApp()</h1>
+<a id="REF-01880-0010"></a><p class="descr">Class function of the ServiceApp class
+
+</p>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function ServiceApp() returns the class object of the ServiceApp class.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The ServiceApp class is used to implement Service applications on
+Windows platforms capable of running services. For technical background
+information please refer to the section  Implementing services .
+
+</p><p class="Para">The class is unique in the way that it consists only of the class object
+and no instances can be created. This reflects the situation that only one
+service can be implemented in a single executable file. Therefore, only
+one object is required per service application and there are only
+class methods and class variables belonging to the class object. As a result,
+the ServiceApp class does not have a <i>:new()</i> or <i>:init()</i> method.
+
+</p><p class="Para">There are two ways of implementing a service: using callback code blocks
+or callback methods. This concept is similar to the callback implementation
+of Xbase Parts where the reaction to a particular event is programmed by
+assigning a code block to an instance variable or by overloading the
+corresponding method in a derived class. In the ServiceApp class, the
+callbacks are used to implement the reaction to a particular Control request.
+
+</p><p class="Para">A minimum of two callbacks must be implemented that contain the code for
+the task of the service and how to stop it after being started. The
+callbacks are <i>:main()</i> and <i>:stop()</i>, both of which are member
+variables or methods of the class object.
+
+</p><p class="Para"><b>Note:</b> no limitation exists for spawning multiple threads in
+a service application when concurrent tasks are to be fulfilled.
+</p><p class="Para">The class <i>ServiceApp()</i> must not be mixed up with <a id="REF-01930-0000" href="XppApplication().html">XppApplication()</a> or
+<a id="REF-01950-0000" href="XbpApplication().html">XbpApplication()</a>.
+</p>
+<h3 class="heading"><a name="REF-01880-0110">Starting a service</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-01880-0120" href="ServiceApp()$start().html">:start()</a></td>
+ <td class="Para" valign="top">This class method starts the service process.
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="heading"><a name="REF-01880-0200">Callbacks for Control requests</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">These class methods are called from the system as a response to control
+requests from a service control application. It is the programmer's
+responsibility to implement the behaviour in response of these messages.
+</p>
+<br>
+<p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-01880-0220" href="ServiceApp()continue().html">continue()</a></td>
+ <td class="Para" valign="top">This callback is executed when the service receives the Continue control
+request.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-01880-0290" href="ServiceApp()main().html">main()</a></td>
+ <td class="Para" valign="top">This callback is called when the service is started.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-01880-0380" href="ServiceApp()pause().html">pause()</a></td>
+ <td class="Para" valign="top">This callback is executed when the service receives the Pause control
+request.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-01880-0450" href="ServiceApp()stop().html">stop()</a></td>
+ <td class="Para" valign="top">This callback is executed when the service receives the Stop control
+request.
+</td>
+</tr>
+
+ </table>
+</p>
+<h3 class="Heading" id="REF-01880-0520"><a name="Example">Application implementing a service. </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// This sample demonstrates how a service can be implemented.
+// The service simply calls the function Tone() every
+// five seconds until it receives the Stop request.
+// To install and start this service see the
+// example for the ServiceController class.
+
+   #include "service.ch"
+
+   // Entry point of the executable
+   PROCEDURE Main()
+      MyService():start()
+   RETURN
+
+
+   CLASS MyService From ServiceApp
+      EXPORTED:
+      CLASS METHOD main
+      CLASS METHOD stop
+
+      HIDDEN:
+      CLASS VAR lRunning
+   ENDCLASS
+
+
+   // Entry point of the service
+   CLASS METHOD MyService:main()
+      ::lRunning := .T.
+
+      DO WHILE ::lRunning
+         Tone( 400, 9 )
+         Sleep( 500 )
+      ENDDO
+   RETURN self
+
+
+   // Entry point for Stop request
+   CLASS METHOD MyService:stop()
+      ::lRunning := .F.
+   RETURN self
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="ServiceController().html">ServiceController()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+service.ch
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+xpprt2.lib
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Break()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-03480-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-03490-0000" href="Browse().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-07430-0000" href="BOr().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="Break().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="Break().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('Break().html#Example')">Example</a>
+</li>
+<li>
+<a href="Break().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">Break()</h1>
+<a id="REF-03480-0010"></a><p class="descr">Interrupts execution of the current thread.
+
+</p>
+<a name="syntax" /><pre class="Syntax">Break( [&lt;Expression&gt;] ) --&gt; NIL
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;Expression&gt;
+</dt><dd><p class="Para"><i>&lt;Expression&gt;</i> is an expression with any value. When the optional
+RECOVER statement is included as part of the BEGIN SEQUENCE..END control
+structure, the value of <i>&lt;Expression&gt;</i> is passed to RECOVER.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of Break() is always NIL.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<a id="REF-03480-0080"></a><p class="Para">
+The function Break() is generally used only as part of error handling
+during run time of a program. It is normally called within the BEGIN
+SEQUENCE..END control structure and is identical in functionality to the
+BREAK statement. The function Break() (contrary to the BREAK statement)
+can be called from within a code block. Because of this, Break() is
+frequently used in user-defined error handling code blocks assigned to
+the Xbase++ error handling system with the function ErrorBlock().
+</p><a id="REF-03480-0090"></a><p class="Para">
+Break() interrupts the execution of the thread that calls this function.
+If it is embedded in BEGIN SEQUENCE .. END the thread resumes after the
+RECOVER or END statement, otherwise the thread will be terminated. When
+Break() is called in the very first thread outside BEGIN SEQUENCE .. END
+the program is canceled.
+</p>
+<h3 class="Heading" id="REF-03480-0100"><a name="Example">Break() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example the UDF DbfNtxUse() is illustrated. It opens
+// a DBF file along with its index files. The data for the
+// index files is passed as an array. When an index file
+// does not exist, a runtime error is generated and the function
+// Break() branches out of the error code block to the code
+// following the RECOVER statement. The missing index file is
+// created there.
+
+   #include "Error.ch"
+
+   PROCEDURE Main
+      LOCAL aIndexFiles
+
+      aIndexFiles := ;
+         { ;
+            { "custa", "custno" }, ;
+            { "custb", "Upper( lastname + firstname )" },;
+            { "custc", "zip" } ;
+         }
+
+      DbfNtxUse( "CUSTOMER", aIndexFiles )
+
+   RETURN
+
+   PROCEDURE DbfNtxUse( cDbfFile, aIndexFiles )
+      LOCAL nIndexFile, nIndexFiles, bSaveErrorBlock, oError
+      LOCAL cIndexFile, cIndexKey
+
+      USE (cDbfFile) NEW                // Open a DBF-file
+      nIndexFile := 1
+      nIndexFiles := Len( aIndexFiles )
+
+      DO WHILE nIndexFile &lt;= nIndexFiles
+
+         cIndexFile := aIndexFiles[nIndexFile,1]
+         cIndexKey  := aIndexFiles[nIndexFile,2]
+
+         oError := NIL
+         bSaveErrorBlock := ErrorBlock( {|e| Break(e)} )
+         BEGIN SEQUENCE
+
+            // A missing index file will raise an error.
+            OrdListAdd( cIndexFile )
+
+            nIndexFile++
+
+         RECOVER USING oError
+            ErrorBlock(bSaveErrorBlock)
+
+            // Handle the case of non existing files only.
+            IF .NOT. 2 == oError:OsCode
+               Break( oError )
+            ENDIF
+
+            // Create the index file and restart with first index file
+            CreateIndexAndReopen( cDbfFile, ;
+                                  cIndexKey, ;
+                                  cIndexFile )
+
+            nIndexFile := 1
+
+         END SEQUENCE
+         ErrorBlock(bSaveErrorBlock)
+
+      ENDDO
+
+   RETURN
+
+   PROCEDURE CreateIndexAndReopen( cDbfFile, cIndexKey, cIndexFile )
+
+      USE (cDbfFile) EXCLUSIVE
+
+      INDEX ON &amp;cIndexKey ;
+            TO &amp;cIndexFile
+
+      // Reopen SHARED without index files
+      USE (cDbfFile)
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="../xpplrm/BEGIN_SEQUENCE.html">BEGIN SEQUENCE</a>
+<br>
+<a href="ErrorBlock().html">ErrorBlock()</a>
+<br>
+<a href="../xppcref/Thread().html">Thread()</a>
+<br>
+<a href="SetTimerEvent().html">SetTimerEvent()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

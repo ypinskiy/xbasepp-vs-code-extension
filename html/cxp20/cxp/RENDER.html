@@ -1,0 +1,106 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>RENDER</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="CXP-00830-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CNB";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="CXP-00840-0000" href="SECTION.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="CXP-00780-0000" href="Cmd_single_line_code.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="RENDER.html#seealso">See also</a>
+</li>
+<li>
+<a href="RENDER.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">RENDER</h1>
+<p class="descr">Renders a specific section
+</p>
+<a name="syntax" /><pre class="Syntax">RENDER &lt;SectionName&gt; 
+RENDER BODY
+RENDER SCRIPTS
+</pre>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para"><a id="CXP-00830-0040" name="CXP-00830-0040"></a><span class="updated">The RENDER command is used in layout files to specify the location in which a specific
+page section is rendered. If a layout file is referenced in a page, page composition is defined 
+in the layout file. In this case, the RENDER command must be used to selectively render 
+the output defined in the content page. To do this, the name of the section must be specified. 
+</span></p><p class="Para"><a id="CXP-00830-0050" name="CXP-00830-0050"></a><span class="updated">By default, output of a content page is written to the BODY section. Therefore at least
+the RENDER BODY command has to be used in the layout file. Otherwise the output of the
+content page is lost.
+</span></p><p class="Para"><a id="CXP-00830-0060" name="CXP-00830-0060"></a><span class="updated">Section names are case-insensitive. If the &lt;SectionName&gt; does not identify a section, 
+the composition engine writes an HTML comment to the output as shown below:
+</span></p><pre class="Code">&lt;!-- Informational: RenderSection() used to write an unknown section [SectionName]! --&gt;
+</pre>
+<p class="Para"><a id="CXP-00830-0080" name="CXP-00830-0080"></a><span class="updated"><b>Sample layout file ("simplesite.layout")</b>
+</span></p><pre class="Code">&lt;html&gt;
+&lt;head&gt;
+  &lt;title&gt;MySite by @(Version())&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div style="font-size:18pt;background-color:#ff0000;color:#efefef;"&gt;
+  MyApplication
+  &lt;/div&gt;
+
+  &lt;!--- output from content page is rendered here --&gt;
+  @RENDER Body
+  &lt;div style="font-size:8pt;background-color:#0000ff;color:#efefef;"&gt;
+    &lt;!--- If the content page has defined a section with the name --&gt;
+    &lt;!--- "Footer", this section gets rendered here!              --&gt;
+    @RENDER Footer
+  &lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre>
+<p class="Para"><a id="CXP-00830-0100" name="CXP-00830-0100"></a><span class="updated"><b>CXP Page with layout reference ("layout1.cxp")</b>
+</span></p><pre class="Code">&lt;!-- We need to reference the layout file to make use of it --&gt;
+&lt;%#page layout="./simplesite.layout" %&gt;
+
+&lt;!-- Here we just define the content for the body --&gt;
+&lt;h2&gt;This text and the text in the footer are defined in page layout1.cxp&lt;/h2&gt;
+&lt;h3&gt;The heading, colors and the overall page structure are defined
+in the layout file simplesite.layout&lt;/h3&gt; 
+ 
+&lt;!-- Now we declare and switch to another section named Footer --&gt;
+&lt;!-- Subsequent HTML markup or output is collected now in the  --&gt;
+&lt;!-- Footer section instead of the body                        --&gt;
+@SECTION Footer
+&lt;p&gt;Nothing special today&lt;/p&gt;
+</pre>
+
+<a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="SECTION.html">SECTION</a>
+<br>
+<a href="CxpAbstractPage()$HasSection().html">CxpAbstractPage():hasSection()</a>
+
+</p>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>_conPut()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="SPC-00660-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CPG";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="SPC-00680-0000" href="_conPutC().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="SPC-00650-0000" href="_conParam().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="_conPut().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="_conPut().html#seealso">See also</a>
+</li>
+<li>
+<a href="_conPut().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">_conPut()</h1>
+<p class="descr">Assigns the value of a container to another container.
+</p>
+<a name="syntax" /><pre class="Syntax">ContainerHandle _conPut(ContainerHandle chDest, ContainerHandle chSrc);
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>ContainerHandle chDest
+</dt><dd><p class="Para">Handle of the destination container or NULLCONTAINER.
+</p></dd><dt>ContainerHandle chSrc
+</dt><dd><p class="Para">Handle of the container whose value is to be copied or NULLCONTAINER.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">Returns the passed (<i>chDest</i>) or a newly created container handle.
+The return value is NULLCONTAINER if an error has occurred.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">Using this function an available container can be assigned the value of
+another container regardless of its type. When the passed container
+handle <i>chDest</i> has the value NULLCONTAINER, a new container is
+created as if calling <i>_conNew()</i>. If <i>chSrc</i> is NULLCONTAINER the
+value of the destination container will be NIL.
+</p><p class="Para"><b>Note:</b>
+</p><p class="Para">When a new container is created, it must be released with _conRelease()
+when it is no longer needed.
+</p>
+<h3 class="Heading" id="SPC-00660-0130"><a name="Example"> </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">/*
+   Assignment of any container value to a parameter:
+*/
+#include &lt;xppcon.h&gt;
+
+ContainerHandle  hSrc;
+ContainerHandle  hDest;
+BOOL             isRef;
+XPPAPIRET        xr;
+
+hSrc = _conPutC(NULLCONTAINER,
+                "This container has a string");
+
+hDest = _conParam(&lt;pList&gt;, 1, &amp;isRef);
+
+if (hSrc == NULLCONTAINER || hDest == NULLCONTAINER
+    || !isRef
+    || _conPut(hDest, hSrc) == NULLCONTAINER)
+{
+   xr = _conLastError();
+   /* ... error handling */
+
+   /*
+      release parameter container
+      (if not passed by reference)
+   */
+   if (hDest != NULLCONTAINER  &amp;&amp;  !isRef)
+      _conRelease(hDest);
+}
+else
+   conRelease(hSrc);
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="_conLastError().html">_conLastError()</a>
+<br>
+<a href="_conNew().html">_conNew()</a>
+<br>
+<a href="_conPutEmptyData().html">_conPutEmptyData()</a>
+<br>
+<a href="_conRelease().html">_conRelease()</a>
+<br>
+<a href="_conReturn().html">_conReturn()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+xppcon.h
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XppRt1.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

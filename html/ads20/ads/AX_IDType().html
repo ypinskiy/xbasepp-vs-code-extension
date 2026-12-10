@@ -1,0 +1,214 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>AX_IDType()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="ADS-00470-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14B1C";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="ADS-00480-0000" href="AX_RightsCheck().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="ADS-00460-0000" href="AX_Encrypt().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="AX_IDType().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="AX_IDType().html#seealso">See also</a>
+</li>
+<li>
+<a href="AX_IDType().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">AX_IDType()</h1>
+<a id="ADS-00470-0010"></a><p class="descr">Determine if the current record is encrypted.
+
+</p>
+<a name="syntax" /><pre class="Syntax">AX_IDType() --&gt; nType
+</pre>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value corresponds to one of the following #define constants:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Return values of AX_IDType()</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Return</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2"></td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>ADS_NO_RECORD</td>
+<td>No current record</td>
+</tr>
+
+<tr>
+<td>ADS_STANDARD_RECORD</td>
+<td>Standard record</td>
+</tr>
+
+<tr>
+<td>ADS_ENCRYPTED_RECORD</td>
+<td>Encrypted record</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">This function detects if the current record
+is encrypted.
+</p>
+<h3 class="Heading" id="ADS-00470-0080"><a name="Example"> </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">   #include "ads.ch"
+
+   // Install ADSDBE as default database engine.
+   PROCEDURE DbeSys
+      IF !DbeLoad( "ADSDBE" )
+         Alert( "ADSDBE could not be installed!" )
+      ENDIF
+      DbeSetDefault( "ADSDBE" )
+   RETURN
+
+
+   PROCEDURE Main
+      // Connect to database server.
+      LOCAL cConnect := "DBE=ADSDBE;SERVER=\\ALASKA\VOL1"
+      LOCAL oSession := DacSession():new( cConnect )
+      LOCAL nCount, nType
+
+      IF .NOT. oSession:isConnected()
+         Alert( "Connection to server could not be established!" )
+         QUIT
+      ENDIF
+
+      // Open TEST.DBF, set a password for this workarea and
+      // encrypt the table.
+      USE Test NEW EXCLUSIVE
+      AX_SetPass( "Hobbit" )
+
+      IF AX_DBFEncrypt()
+         ? "Encryption ok."
+      ELSE
+         ? "Encryption FAILED!"
+      ENDIF
+
+      // Now clear the password value.
+      AX_SetPass("")
+
+      // Append some more records.
+      FOR nCount := 1 to 10
+         DbAppend()
+         Test-&gt;REMARK := "Simply a test."
+      NEXT
+
+      // Now go to the top of the database and check all records
+      // for their status.
+      DbGoTop()
+      DO WHILE !eof()
+         ? RecNo()
+
+         nType := AX_IDType()
+         DO CASE
+            CASE nType == ADS_NO_RECORD
+               ?? ": No record!"
+            CASE nType == ADS_STANDARD_RECORD
+               ?? ": Not encrypted."
+            CASE nType == ADS_ENCRYPTED_RECORD
+               ?? ": Encrypted."
+         ENDCASE
+
+         DbSkip()
+      ENDDO
+
+      // Close databases and disconnect from server.
+      DbCloseAll()
+      oSession:disconnect()
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="AX_DBFDecrypt().html">AX_DBFDecrypt()</a>
+<br>
+<a href="AX_DBFEncrypt().html">AX_DBFEncrypt()</a>
+<br>
+<a href="AX_Decrypt().html">AX_Decrypt()</a>
+<br>
+<a href="AX_Encrypt().html">AX_Encrypt()</a>
+<br>
+<a href="AX_SetPass().html">AX_SetPass()</a>
+<br>
+<a href="AX_TableType().html">AX_TableType()</a>
+<br>
+<a href="SET_PASSWORD_TO.html">SET PASSWORD TO</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+ADS.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+ADSUTIL.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+ADSUTIL.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

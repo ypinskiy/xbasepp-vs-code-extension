@@ -1,0 +1,66 @@
+<!-- \\DSSERVER02\D-Lfw\Produkthilfen\SQLExpress\Texte_E_PRGH\sqlConnection.prgH --><html>
+  <head>
+    <title>BrowseConnect</title>
+		<link rel=stylesheet type="text/css" href="format.css">
+		<style></style>
+  </head>
+  <body>
+		<table style="vertical-align:middle;">
+      <tr>
+        <td style="vertical-align:middle;" ><em><h5>Method</h5></em></td>
+				<td style="width=20;"></td>
+				<td style="vertical-align:middle;"><h3>BrowseConnect()</h3></td>
+      </tr>
+      <tr>
+				<td></td>
+				<td></td>
+      </tr>
+		  <!-- DSHELP_MEMBER_BEGIN -->
+      <tr>
+				<td><strong><em>Class:</strong></em></td>
+				<td></td>
+				<td><a HREF="SQLCONNECTION.html">SQLConnection</a></td>
+      </tr>
+			<!-- DSHELP_MEMBER_END -->
+    </table>
+    <br>
+		
+<!-- DSHELP_SYNTAX_BEGIN -->
+<STRONG><EM>Syntax:</EM><br>
+<span style="color: blue;">BrowseConnect</STRONG>(cConnectString, bConnectBlock, [lReadOnly] )</span>
+<br>
+
+
+<!-- DSHELP_SYNTAX_END -->
+
+<!-- DSHELP_ARGUMENT_BEGIN -->
+<BR>
+<STRONG><EM>Parameter:</STRONG></EM><BR>
+<TABLE><TR><TD valign="top">cConnectString</TD><TD width='30'></TD><TD> A connection request string. When passed by reference the return value will contain the completed connection string. A connection string consists of keyword-value pairs separated by a semicolon. The initial connection string must containg either a 'DSN' or 'DRIVER' keyword-value pair. For example, if the following connection request is specified: <BR><font color="#0000ff">"DRIVER=SQL Server"</font> <BR>The driver may return the following string to the bConnectBlock codeblock: <BR><font color="#0000ff">"SERVER:Server={web,dev,sales};UID:Login ID=?;PWD:Password=?;*APP:AppName=?;*WSID:WorkStation ID=?"</font> <BR>The codeblock may then modify this string as follows: <BR><font color="#0000ff">"SERVER=sales;UID=James;PWD=BlueJay;APP=;WSID="</font> <BR>The driver uses this information to connect to the sales server as James with the password BlueJay, and then returns the following string back to the codeblock: <BR><font color="#0000ff">"*DATABASE:Database={Employees,History,Orders}"</font> <BR>The codeblock modifies the string by selecting the Orders database: <BR><font color="#0000ff">"DATABASE=Orders"</font> <BR>This is the final piece of information the driver needs to connect to the data source. BrowseConnect returns .T. and cConnectString contains the completed connection string: <BR><font color="#0000ff">"DRIVER=SQL Server;SERVER=Sales;UID=James;PWD=BlueJay;APP=;WSID=;DATABASE=Orders"</font></TD></TR><TR><TD valign="top">bConnectBlock</TD><TD width='30'></TD><TD> Codeblock to execute for each iteration until a connection is established. The purpose of the codeblock is to process the connection string that is passed to it by reference from the driver. The codeblock must return a logical value, if it returns .F. then the connection request will be cancelled.</TD></TR><TR><TD valign="top">lReadOnly</TD><TD width='30'></TD><TD>    This is an optional parameter that can be set to .T. in order to establish a read only connection. This mode can be used to optimize locking strategies, transaction management, or other areas as appropriate to the driver or data source. Note that a read only connection may not be supported by all drivers.</TD></TR></TABLE>
+<!-- DSHELP_ARGUMENT_END -->
+
+<!-- DSHELP_RETURN_BEGIN -->
+<BR>
+<STRONG><EM>Return value:</STRONG></EM><BR>
+lSuccess
+<!-- DSHELP_RETURN_END -->
+
+<!-- DSHELP_DESCRIPTION_BEGIN -->
+<BR>
+<BR>
+<STRONG><EM>Description:</STRONG></EM><BR>
+BrowseConnect provides an iterative method of discovering and enumerating the attributes and attribute values required to connect to a data source. A codeblock bConnectBlock is used to process the successive levels of attributes and attribute values returned by the driver. When all levels have been enumerated, a connection to the data source is completed, cConnectString will contain the complete connection string and the method will return .T. Note; if an open connection already exists on t he current object when this method is called, the open connection will be disconnected. This method can be used to: <BR>1. Build custom dialog boxes to prompt for connection information. <BR>2. Browse the system for data sources that can be used by a particular driver, possibly in several steps. For example, the user might first browse the network for servers and, after choosing a server, browse the server for databases accessible by the driver.
+<!-- DSHELP_DESCRIPTION_END -->
+
+
+
+
+
+<!-- DSHELP_EXAMPLE_BEGIN -->
+<BR>
+<BR>
+<STRONG><EM>Example:</STRONG></EM>
+<PRE>cConnection := "DRIVER=SQL Server"oConn := SQLConnection():new()oConn:BrowseConnect( @cConnection, {|cConn| GetUserInput(@cConn)} )</PRE>
+<!-- DSHELP_EXAMPLE_END -->
+</BODY>
+

@@ -1,0 +1,126 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_popfile()</h2>
+<h3>A dialog for choosing a file</h3>
+ DC_POPFILE() is a file picker that can be called from Xbase++
+ code or in a code-block via the POPUP clause in the DCSAY..GET
+ command.
+<h3>Syntax:</h3><pre> DC_PopFile([<a href=#dc_popfile:cFileName>&#060cFileName&#062</a>], ;
+            [<a href=#dc_popfile:cDirectory>&#060cDirectory&#062</a>], ;
+            [<a href=#dc_popfile:cWildCard>&#060cWildCard&#062</a>]. ;
+            [<a href=#dc_popfile:cTitle>&#060cTitle&#062</a>], ;
+            [<a href=#dc_popfile:aFileFilters>&#060aFileFilters&#062</a>], ;
+            [<a href=#dc_popfile:lSaveAs>&#060lSaveAs&#062</a>], ;
+            [<a href=#dc_popfile:lRestoreDir>&#060lRestoreDir&#062</a>], ;
+            [<a href=#dc_popfile:lMultiple>&#060lMultiple&#062</a>], ;
+            [<a href=#dc_popfile:oParent>&#060oParent&#062</a>], ;
+            [<a href=#dc_popfile:oOwner>&#060oOwner&#062</a>] ) -&#062 cFileName
+
+</pre>
+<h3>Returns:</h3><pre> When the file dialog is closed with the "OK" pushbutton, this 
+ function returns the entire file name as a character string 
+ including the drive and directory.  If the dialog is not closed
+ using the "OK" pushbutton, the return value is the value 
+ passed as &#060cFileName&#062.
+ 
+
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_popfile:cFileName"></a>&#060cFileName&#062 is the starting file name to select in the file
+dialog window. If no value is passed then a choice of files in
+the current directory will be the default.
+
+<a name="dc_popfile:cDirectory"></a>&#060cDirectory&#062 is the name of the default directory.  If this
+argument is not passed, then the current directory is default.
+
+<a name="dc_popfile:cWildCard"></a>&#060cWildCard&#062 is a wildcard string for the type of files to 
+display in the dialog window.  The default is '*.*' (all files).
+
+<a name="dc_popfile:cTitle"></a>&#060cTitle&#062 is the title of the dialog window.
+
+<a name="dc_popfile:aFileFilters"></a>&#060aFileFilters&#062 optionally defines filters that are used to 
+show or hide certain files within the dialog. This is 
+similar to using wildcards with Shell commands and affects 
+the range of files selectable by the user. The format of 
+the array for defining file filters is as follows: 
+
+  aFileFilters := { {&#060cFilterName1&#062, &#060cExprList1&#062}, 
+                    {&#060cFilterName2&#062, &#060cExprList2&#062}, 
+                   ..., 
+                    {&#060cFilterNameN&#062, &#060cExprListN&#062} } 
+
+&#060cFilterName&#062 can be an arbitrary string that defines the 
+name of the filter in human-readable form. &#060cExprList&#062 
+is a string that defines one or more filter expressions 
+that a file must match in order to be included in the file list if the filter is active. If more than one filter expression is to be defined, individual expressions must be separated by a semicolon (;). Filter expressions may contain the asterisk (*) wildcard character but no spaces. 
+If :fileFilters contains the empty array ({}), no file 
+filters are defined. This is equivalent to the filter 
+expression "*.*" (include all files). 
+
+Example: 
+
+aFileFilters := { {"Xbase++ Sources", "*.PRG;*.CH"}, ; 
+                  {"All Files"      , "*.*"       }  } 
+
+This filter definition would cause the file dialog to 
+display two entries in its list of file filters. 
+electing the entry "Xbase++ Sources" would include all 
+.PRG- and .CH-files in the current directory in the list
+of files the user can select from. Files not matching 
+the filter pattern would not be selectable. If the filter
+"All Files" is activated, the file dialog would display 
+all files in the current folder. 
+
+<a name="dc_popfile:lSaveAs"></a>&#060lSaveAs&#062 should be a .T. when a user needs to save a file 
+(or save it under a different name). 
+
+<a name="dc_popfile:lRestoreDir"></a>&#060lRestoreDir&#062 if .TRUE. (default) will restore the system 
+directory setting.
+
+<a name="dc_popfile:lMultiple"></a>&#060lMultiple&#062 if .TRUE. will allow the user to select more than 
+one file in the file dialog.  It will return a list of files 
+selected by the user. 
+
+<a name="dc_popfile:oParent"></a>&#060oParent&#062 is the optional parent of the dialog.  If no parent
+is given then the parent is the AppDeskTop().
+
+<a name="dc_popfile:oOwner"></a>&#060oOwner&#062 is the optional owner of the dialog.  If no owner
+is given then the owner is the parent.
+
+
+ 
+
+
+
+
+
+</pre>
+<h3>Examples:</h3><pre> #include "dcdialog.ch"
+
+ FUNCTION XTest()
+
+ LOCAL GetList := {}, cFileName := Space(60), oMsgBox
+
+ DC_GUI(.t.)
+
+ @ 1,1 DCSAY 'Enter BitMap File Name' GET cFileName ;
+  POPUP {|c|DC_PopFile(c,'\bitmaps\','*.BMP')} ;
+  MESSAGE 'Click on button for file dialog' ;
+  INTO oMsgBox
+
+ @ 3,1 DCMESSAGEBOX OBJECT oMsgBox SIZE 30
+
+ DCREAD GUI FIT ADDBUTTONS
+
+ RETURN nil
+
+
+
+
+ 
+
+</pre>
+<h3>Files:</h3><pre>_DCFUNCT.PRG/.OBJ, DCLIPX.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_popdir.HTM">dc_popdir()</A>
+</pre>
+</html>

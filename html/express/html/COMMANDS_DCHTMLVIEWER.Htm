@@ -1,0 +1,210 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCHTMLVIEWER</h2>
+<h3>Create a Web Browser object for displaying with GUI reader</h3>
+ The command @..DCHTMLVIEWER creates a WebBrowser object and 
+ adds the object to the array named GETLIST which is later
+ processed by the DC_READGUI() function or by the DCREAD GUI
+ command.  The GETLIST array must be first declared and 
+ initialized to the value of {}.  The command DCREAD GUI activates 
+ the edit mode for all objects found in the GetList array. 
+ A Getlist object remains stored as long as it is referenced 
+ in an array or by a variable.  The commands CLEAR and 
+ CLEAR GETS assign an empty array to the GetList variable. 
+ This also occurs after the completion of the DCREAD command 
+ if it is called without the SAVE option, causing all Get 
+ objects referenced by the GetList array to be released. <br><br> @..DCHTMLVIEWER objects can be combined with any objects that
+ that use the DCDIALOG system, such as @..DCSAY..GET, 
+ @..DCRADIO, @..DCPUSHBUTTON or @..DCMULTILINE.<br><br>
+<h3>Syntax:</h3><pre>@ &#060nRow&#062,&#060nCol&#062 DCHTMLVIEWER &#060oObject&#062 ;
+    [<a href=#DCHTMLVIEWER:SIZE>SIZE</a> &#060nWidth&#062, &#060nHeight&#062] ;
+    [<a href=#DCHTMLVIEWER:PARENT>PARENT</a> &#060oParent&#062] ;
+    [<a href=#DCHTMLVIEWER:PARENTID>PARENTID</a> &#060cParentId&#062] ;
+    [<a href=#DCHTMLVIEWER:CARGO>CARGO</a> &#060xCargo&#062] ;
+    [<a href=#DCHTMLVIEWER:HIDE>HIDE</a> &#060bHide&#062] ;
+    [<a href=#DCHTMLVIEWER:PRESENTATION>PRESENTATION</a> &#060aPres&#062] ;
+    [<a href=#DCHTMLVIEWER:PIXEL>PIXEL</a>] ;
+    [<a href=#DCHTMLVIEWER:PREEVAL>PREEVAL</a> &#060bPreEval&#062] ;
+    [<a href=#DCHTMLVIEWER:POSTEVAL>POSTEVAL</a> &#060bPostEval&#062] ;
+    [<a href=#DCHTMLVIEWER:RELATIVE>RELATIVE</a> &#060oRel&#062] ;
+    [<a href=#DCHTMLVIEWER:ID>ID</a> &#060cId&#062] ;
+    [<a href=#DCHTMLVIEWER:TITLE>TITLE</a> &#060cTitle&#062] ;
+    [<a href=#DCHTMLVIEWER:TABSTOP>TABSTOP</a>]  ;
+    [<a href=#DCHTMLVIEWER:NOTABSTOP>NOTABSTOP</a>];
+    [<a href=#DCHTMLVIEWER:TABGROUP>TABGROUP</a> &#060nTabGroup&#062] ;
+    [<a href=#DCHTMLVIEWER:VISIBLE>VISIBLE</a>] ; 
+    [<a href=#DCHTMLVIEWER:INVISIBLE>INVISIBLE</a>] ; 
+    [<a href=#DCHTMLVIEWER:GROUP>GROUP</a> &#060cGroup&#062] ;
+    [<a href=#DCHTMLVIEWER:RESIZE>RESIZE</a> &#060aResize&#062] ;
+    [<a href=#DCHTMLVIEWER:NAVIGATE>NAVIGATE</a> &#060url&#062] ;
+    [<a href=#DCHTMLVIEWER:SETHTML>SETHTML</a> &#060html&#062] ;
+    [<a href=#DCHTMLVIEWER:BEFORENAVIGATE>BEFORENAVIGATE</a> &#060bBeforeNav&#062] ;
+    [<a href=#DCHTMLVIEWER:DOCCOMPLETE>DOCCOMPLETE</a> &#060bDocComplete&#062] ;
+    [<a href=#DCHTMLVIEWER:NAVCOMPLETE>NAVCOMPLETE</a> &#060bNavComplete&#062] ;
+    [<a href=#DCHTMLVIEWER:STATUSTEXTCHANGE>STATUSTEXTCHANGE</a> &#060bStatChange&#062] ;
+    [<a href=#DCHTMLVIEWER:PROGRESSCHANGE>PROGRESSCHANGE</a> &#060cProgChange&#062] ;
+    [<a href=#DCHTMLVIEWER:TITLECHANGE>TITLECHANGE</a> &#060bTitleChange&#062] ;
+    [<a href=#DCHTMLVIEWER:SUBCLASS>SUBCLASS</a> &#060cSubClass&#062]
+                                ;
+ 
+
+                              
+
+
+</pre>
+<h3>Arguments:</h3><pre>&#060nRow&#062, &#060nCol&#062 are the coordinates on the screen.  
+Coordinates are always relative to position 0,0 ie. Top,Left 
+<a name="DCHTMLVIEWER:RELATIVE"></a>of the parent object, unless the RELATIVE &#060oRel&#062 argument is
+used.  If no parent is assigned, then the parent is the Dialog
+<a name="DCHTMLVIEWER:PIXEL"></a>box.  IF the PIXEL option is set to .TRUE. in DCGETOPTIONS, 
+then the numbers are in pixels otherwise they are in standard 
+text-based coordinates.  You can also force the pixel
+mode by including PIXEL as a command argument.
+
+OBJECT &#060oObject&#062 is the name of the variable to assign as a 
+storage place for this object.
+
+RELATIVE &#060oRel&#062 is an optional object in the Getlist which
+determines the start coordinates of this object.  If this
+option is used, then the &#060nSrow&#062, &#060nSCol&#062 coordinates are
+relative to the starting coordinates of &#060oRel&#062 rather than
+the parent object.  
+
+<a name="DCHTMLVIEWER:SIZE"></a>SIZE &#060nWidth&#062, &#060nHeight&#062 defines the size of the object.
+If no size is given, then the object will be automatically
+sized to fit the caption.  IF the PIXEL option is set to .TRUE.
+in DCGETOPTIONS, then the numbers are in pixels otherwise they 
+are in standard text-based coordinates.  You can also force the 
+pixel mode by including PIXEL in the command.
+
+<a name="DCHTMLVIEWER:PARENT"></a>PARENT &#060oParent&#062 is the name of the variable that was assigned to
+the parent object for this object.  Only use this clause if you 
+are placing this object onto another dialogue object. If this
+argument is not passed then the parent will be the object set
+with the DCSETPARENT command. 
+
+<a name="DCHTMLVIEWER:PARENTID"></a>PARENTID &#060cParentID&#062 may be used in lieu of the PARENT &#060oParent&#062
+<a name="DCHTMLVIEWER:ID"></a>clause.  This identifies the ID of the parent instead of the
+parent's object variable name.
+
+<a name="DCHTMLVIEWER:PRESENTATION"></a>PRESENTATION &#060aPres&#062 is a two-dimensional array. If specified,
+this contains presentation parameters for the Static object.
+The first column of the array must contain #define constants 
+from the XBP.CH file starting with the prefix XBP_PP_. These 
+constants define the presentation parameters that can be set 
+for the object and include colors and fonts. The second column 
+of the array in &#060aPres&#062 contains the value for each setting. 
+These are also generally set using #define constants from the
+GRA.CH file.
+
+<a name="DCHTMLVIEWER:PREEVAL"></a>PREEVAL &#060bPreEval&#062 is a code block to be evaluated by the GUI 
+reader before the Xbase Parts object is created.  The object is
+passed to the code block.
+
+<a name="DCHTMLVIEWER:POSTEVAL"></a>POSTEVAL &#060bPostEval&#062 is a code block to be evaluated by the GUI reader
+after the Xbase Parts object is created.  The object is passed
+to the code block.
+
+<a name="DCHTMLVIEWER:CARGO"></a>CARGO &#060xCargo&#062 is any kind of data you wish to to add to the
+:cargo container for this object.  The cargo may be accessed
+at any time via the :cargo exported variable, however it will not
+be stored in the same manner it is entered.  The :cargo container
+of DCDIALOG objects is an array of at least three elements:
+
+ [1] - A numeric value that is a pointer to the Getlist array
+       for this object.
+
+ [2] - A pointer to the GetList array.
+
+ [3] - The value of &#060xCargo&#062.
+
+ [4] and up - optional values added by the GUI reader.
+
+ID &#060cId&#062 is a unique identifier for this object.  This ID is used
+with functions like DC_GETORIGUPDATED() to determine the status
+of a get object.
+
+<a name="DCHTMLVIEWER:TITLE"></a>TITLE &#060cTitle&#062 is a title to assign to this object.  The title
+is not displayed on the screen but is simply a description of the
+get object which is saved in the GetList.
+
+<a name="DCHTMLVIEWER:HIDE"></a>HIDE &#060bHide&#062 is a code block that is evaluated in the event loop.
+This code block must return a logical value.  If the value 
+returned is .TRUE. then the object will be hidden from view.  If
+the value returned is .FALSE. then the object will be displayed.
+The object is passed as a parameter to the code block.
+
+<a name="DCHTMLVIEWER:GROUP"></a>GROUP &#060cGroup&#062 is a "group" name (case-sensitive) to assign to
+this GetList object.  Assignment to a group makes it possible to
+perform operations only on GetList items which are members of a
+specified group, using functions such as DC_GetRefresh() or 
+DC_ReadGui().
+
+<a name="DCHTMLVIEWER:VISIBLE"></a>VISIBLE determines whether the object is visible immediately after
+the call to the method :create() . By default the object follows
+the VISIBLE clause of the DCGETOPTIONS command.  Use the 
+<a name="DCHTMLVIEWER:INVISIBLE"></a>INVISIBLE clause to override the VISIBLE clause of DCGETOPTIONS
+
+<a name="DCHTMLVIEWER:RESIZE"></a>RESIZE &#060aResize&#062 is an optional array of two (2) elements
+used for resizing and repositioning the object when the parent
+is resized.
+
+NOTE: RESIZE is to be used in conjunction with the RESIZE clause
+      of DCGETOPTIONS. See the RESIZE clause of DCGETOPTIONS for 
+      examples. 
+
+<a name="DCHTMLVIEWER:NAVIGATE"></a>NAVIGATE &#060url&#062 is a character string with the URL or document to
+navigate to. This parameter may be specified as an URL, 
+full-qualified path or an Universal Naming Convention (UNC) 
+location and resource name. 
+
+<a name="DCHTMLVIEWER:SETHTML"></a>SETHTML &#060html&#062 is an HTML-formatted string to the internal buffer 
+of an XbpHTMLViewer object. 
+
+<a name="DCHTMLVIEWER:BEFORENAVIGATE"></a>BEFORENAVIGATE &#060bBeforeNav&#062 is a callback that is generated when the 
+XbpHTMLViewer object is about to navigate to a new HTML page or 
+document. The method :beforeNavigate() returns a logical value 
+that specifies whether navigation is allowed to commence. To 
+prevent navigation from occuring, the application must return 
+the value .F. (FALSE). 
+
+<a name="DCHTMLVIEWER:DOCCOMPLETE"></a>DOCCOMPLETE &#060bDocComplete&#062 is a callback that is generated when 
+the XbpHTMLObject has finished loading a document.
+
+<a name="DCHTMLVIEWER:NAVCOMPLETE"></a>NAVCOMPLETE &#060bNavComplete&#062 is a callback that is generated when 
+the XbpHTMLObject has finished navigating to a link or document.
+Note: The xbeHTML_BeforeNavigate notification is a synchronous 
+event. It is sent directly to the application via the XbpHTMLViewer 
+object's :handleEvent() method. The xbeHTML_BeforeNavigate event 
+code is not normally returned by the function AppEvent(). 
+
+<a name="DCHTMLVIEWER:STATUSTEXTCHANGE"></a>STATUSTEXTCHANGE &#060bStatChange&#062 is a callback that is generated 
+whenever the status of the XbpHTMLViewer object changes. When a
+document is loaded, for example, the object uses the 
+xbeHTML_StatusTextChange notification to send continous status 
+information, which the application may use for display in its 
+status bar.  
+
+<a name="DCHTMLVIEWER:PROGRESSCHANGE"></a>PROGRESSCHANGE &#060cProgChange&#062 is a callback that informs the 
+application about a change in progress of the current operation. 
+When a document is loaded, the object uses the 
+xbeHTML_ProgressChange notification to inform the application 
+about the progress made. 
+
+<a name="DCHTMLVIEWER:TITLECHANGE"></a>TITLECHANGE &#060bTitleChange&#062 is a callback that is generated when 
+the title of the document displayed changes or becomes first 
+available. 
+
+<a name="DCHTMLVIEWER:SUBCLASS"></a>SUBCLASS &#060cSubClass&#062 is a string containing a class name that
+will be used to create the class, rather than DC_XbpHtmlViewer().
+This class should inherit from DC_XbpHtmlViewer().
+See the example in \exp19\samples\subclass.
+
+</pre>
+<h3>Notes:</h3> The object created by @ DCHTMLVIEWER is an object of the XbpHTMLViewer() class, therefore it can be manipulated with any iVar or method supported by XbpHTMLViewer().
+<h3>Examples:</h3><pre>See the example in SAMPLES\ACTIVEX\WEBBROW.PRG.</pre>
+<h3>Files:</h3><pre>DCDIALOG.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCACTIVEXCONTROL.HTM">DCACTIVEXCONTROL</A>
+</pre>
+</html>

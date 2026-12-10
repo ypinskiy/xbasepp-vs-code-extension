@@ -1,0 +1,236 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>SET RELATION</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-08960-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-08970-0000" href="SET_RUSHMORE.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-08950-0000" href="SET_PROCEDURE.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="SET_RELATION.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="SET_RELATION.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('SET_RELATION.html#Example')">Example</a>
+</li>
+<li>
+<a href="SET_RELATION.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">SET RELATION</h1>
+<a id="REF-08960-0010"></a><p class="descr">Creates a relational link between two work areas.
+
+</p>
+<a name="syntax" /><pre class="Syntax">SET RELATION TO [&lt;cRelation1&gt; | &lt;xRecordID1&gt; INTO &lt;cAlias1&gt; ;
+           [TAG  &lt;cTag1&gt;] ] ;
+         [, [TO] &lt;cRelation2&gt; | &lt;xRecordID2&gt; INTO &lt;cAlias2&gt; ;
+           [TAG  &lt;cTag2&gt;]...] ;
+         [ADDITIVE] [SELECT[IVE]]
+
+<b>Scope:</b> thread-local, current work area
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cRelation&gt;
+</dt><dd><p class="Para"><i>&lt;cRelation&gt;</i> is an expression whose value creates the link with the
+child work area. The record pointer in the child work area is
+synchronized with the record pointer in the current or parent work
+area. The return value of <i>&lt;cRelation&gt;</i> is used to search the child
+work area using DbSeek(). Since DbSeek() is employed, an appropriate
+index must be active in the child work area.
+</p></dd><dt>&lt;xRecordID&gt;
+</dt><dd><p class="Para">As an alternative to <i>&lt;cRelation&gt;</i>, an expression <i>&lt;xRecordID&gt;</i>
+can be specified whose value corresponds to a record ID in the child
+work area. A record ID is a value which uniquely identifies a data
+record. This value depends on the current database engine (DBE). With
+the DBFDBE, it is the record number (RecNo()). The synchronization of
+the record pointer in the child work area then occurs using DbGoto()
+instead of DbSeek(). This linking is used when no index file is open in
+the child work area.
+</p></dd><dt>&lt;cAlias&gt;
+</dt><dd><p class="Para"><i>&lt;cAlias&gt;</i> is the alias name of the child work area. It can be
+specified as a literal or as a character expression in parentheses.
+</p></dd><dt>&lt;cTag&gt;
+</dt><dd><p class="Para"><i>&lt;cTag&gt;</i> is a string indicating the tag name of the index in the
+child work area to be used for searching the return value of <i>&lt;cRelation&gt;</i>.
+If not specified, the tag name of the controlling index of the child 
+work area is used for <i>&lt;cTag&gt;</i>.
+</p><p class="Para">Following SET RELATION TO, a list of links can be specified, separated
+by commas. A call to SET RELATION TO without argument removes all
+defined links to child work areas from the current work area.
+</p></dd><dt>ADDITIVE
+</dt><dd><p class="Para">The option ADDITIVE adds the new link to any existing ones. If this
+option is not included, existing links are first removed and then new
+links are defined.
+</p></dd><dt>SELECTIVE | SELECT
+</dt><dd><p class="Para">If this option is specified, navigation of the record pointer in the child
+work area is restricted to those records where the expression <i>&lt;cRelation&gt;</i>
+results in the same value for both parent and child work area. 
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The command SET RELATION TO defines links between the current work area
+and one or more other work areas. The dependent, or child, work areas
+are specified by the argument <i>&lt;cAlias&gt;</i>. The controlling, or parent,
+work area is the current work area. The relation synchronizes the data
+record pointers in the child work areas with the data pointer in the
+parent work area.
+</p><p class="Para">The synchronization of the record pointer in the child work areas occurs
+using the value <i>&lt;cRelation&gt;</i>. The child work areas are automatically
+searched for this value using DbSeek() whenever the record pointer in
+the parent work area moves. This requires that the controlling index in
+the child work area have an index expression returning values that
+correspond to <i>&lt;cRelation&gt;</i>. The setting of SOFTSEEK is ignored. If
+the value of <i>&lt;cRelation&gt;</i> is not found in the controlling index of
+the child work area, the record pointer in the child work area is
+positioned after the last record and the function Eof() returns the
+value .T. (true) for this work area. If the value is found, the function
+Found() instead returns the value .T..
+</p><p class="Para">If no index is active in the child work area, synchronization occurs
+using the function DbGoto(), which attempts to set the record pointer in
+the child work area to the record ID corresponding with the value of
+<i>&lt;xRecordID&gt;</i>.
+</p><p class="Para">The range for navigating the record pointer in the child work area can
+be restricted to a subset of records by specifying the SELECT option.
+In this case, only those records
+are accessible in the child work area where the link expression
+<i>&lt;cRelation&gt;</i> results in the same value for both work areas. When
+attempting to move the record pointer in the child work area outside
+this defined range, either Bof() or Eof() is set to .T. (true). In this
+way, a time consuming filter expression can be avoided.
+</p><p class="Para"><b>Warning:</b> A parent work area may not be linked with itself directly
+or indirectly. Cyclical links are recognized and not allowed.
+</p><p class="Para">SET RELATION TO .. SELECT is identical to SET RELATION TO, but it 
+sets up a relational restriction on the child work area at the same time
+the relation is set up.  This means that whenever you select the child
+work area, only the records related to the current parent record will be
+visible.
+</p><p class="Para"><b>Notes</b>
+</p><p class="Para">It is possible to use scopes and filters when operating on the child area
+even if the child is part of a relational restriction set up with SET RELATION
+TO ... SELECT.
+</p><p class="Para">Using DbRSuspendSelect()/DbRResumeSelect() temporarily disables
+the relational restriction on the childarea to perform queries or else
+that require all records to become visible in the child work area.
+</p><p class="Para">The SELECT feature in conjunction with DbRSuspendSelect() allows 
+straightforward handling of one-to-many and one-to-one relationships, and 
+makes it possible the first time to setup a datamodel once at application 
+startup. This, in turn, makes the database kernel
+working more like a relational database system.
+</p><p class="Para">Relations cost no runtime when navigating on the parent, only when
+the child-area is accessed the relational rules are applied. Different
+parents are allowed, the last parent navigation determines the relational
+restriction on the child area (last-come first serve).
+</p><p class="Para">The functions DbSetRelation() and DbClearRelation() are the functional
+equivalents of the command SET RELATION TO.
+</p>
+<h3 class="Heading" id="REF-08960-0290"><a name="Example">SET RELATION TO </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, a link between an invoice file,
+// a part file and a customer file is created. Then
+// the invoice dates for the customers which have no
+// payments recorded are printed out. Finally, the
+// relation is removed.
+
+   PROCEDURE Main
+      USE Customer ALIAS Cust NEW EXCLUSIVE
+      INDEX ON CustNo TO CustNo
+      SET INDEX TO CustNo
+
+      USE Part ALIAS Part NEW EXCLUSIVE
+      INDEX ON PartNo TO PartNo
+      SET INDEX TO PartNo
+
+      USE Invoice ALIAS Inv NEW
+
+      SET RELATION TO CustNo INTO Cust , ;
+                   TO PartNo INTO Part
+
+      LIST Cust-&gt;CustNo  , ;
+           Cust-&gt;LName   , ;
+           Cust-&gt;FName   , ;
+           Inv -&gt;InvNo   , ;
+           Inv -&gt;InvDate , ;
+           Part-&gt;PartNo  , ;
+           Part-&gt;Part      ;
+       FOR Inv -&gt;Payment == 0 ;
+        TO PRINTER
+
+      SET RELATION TO
+
+      CLOSE DATABASES
+
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DbClearRelation().html">DbClearRelation()</a>
+<br>
+<a href="DbRelation().html">DbRelation()</a>
+<br>
+<a href="DbRSelect().html">DbRSelect()</a>
+<br>
+<a href="DbSetRelation().html">DbSetRelation()</a>
+<br>
+<a href="DbRSuspendSelect().html">DbRSuspendSelect()</a>
+<br>
+<a href="DbRResumeSelect().html">DbRResumeSelect()</a>
+<br>
+<a href="Found().html">Found()</a>
+<br>
+<a href="RecNo().html">RecNo()</a>
+<br>
+<a href="SET_INDEX.html">SET INDEX</a>
+<br>
+<a href="SET_ORDER.html">SET ORDER</a>
+<br>
+<a href="SET_SOFTSEEK.html">SET SOFTSEEK</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+STD.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

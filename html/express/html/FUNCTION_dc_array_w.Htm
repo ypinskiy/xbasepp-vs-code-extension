@@ -1,0 +1,42 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_array_w()</h2>
+<h3>Write contents of a multi-dimensional array to file</h3>
+ DC_ARRAY_W() is used to save a multi-dimensional array to
+ an array text file for later restoring with the DC_ARRAY_R()
+ function for RESTORE ARRAY command.  Only elements of the type
+ L (logical), N (numeric), C (character), D (date), A (array)
+ can be saved and restored.
+
+<h3>Syntax:</h3><pre>DC_Array_Write ( <a href=#dc_array_w:aArray>&#060aArray&#062</a>, ;
+                 <a href=#dc_array_w:cArrayFile>&#060cArrayFile&#062</a> ) -&#062 lStatus
+</pre>
+<h3>Returns:</h3><pre> .TRUE. if the array file was created, .FALSE. otherwise.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_array_w:aArray"></a>&#060aArray&#062 is the name of the multi-dimensional array to save.
+
+<a name="dc_array_w:cArrayFile"></a>&#060cArrayFile&#062 is the name of the array text file to write.
+
+</pre>
+<h3>Examples:</h3><pre> PROCEDURE XTest()
+
+ LOCAL aDir1, aDir2, cScrn
+
+ DC_Gui(.t.)
+
+ cScrn := DC_WaitOn()
+ aDir1 := directory()
+ DC_ARRAY_W( aDir1, "DIR.AR" )
+ aDir2 := dc_array_r( "DIR.AR" )
+ DC_Impl(cScrn)
+
+ DC_Achoice( 5,10,20,30, DC_AConvert( aDir2 )[1] )
+
+ RETURN
+
+</pre>
+<h3>Files:</h3><pre>_DCARRAY.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_array_r.HTM">dc_array_r()</A>
+</pre>
+</html>

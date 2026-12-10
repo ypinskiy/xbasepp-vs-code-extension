@@ -1,0 +1,175 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>XbpCrt() - The window for hybrid mode</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-01290-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BGD";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-01300-0000" href="XbpDialog()_The_window_for_GUI_mode.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-01280-0000" href="Windows_and_relationships.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">XbpCrt() - The window for hybrid mode</span>
+<a id="GUD-01290-0010"></a><p class="Para">
+The default application window used by a GUI application is an XbpCrt
+window. This type of window is a hybrid between text mode (VIO mode) and
+graphics mode. It was created for Xbase++ to allow a seamless
+migration from DOS applications (Clipper programs) to a 32bit
+operating system with graphic user interface. Within an XbpCrt window, data can be output
+using pure text oriented functions like DispOut() or QOut() as well as pure
+graphic output using functions of the GRA engine. An XbpCrt window
+combines the text mode capabilities of a VIO application with the
+graphics mode capabilities of a GUI application. This combined form is
+called "hybrid mode", and allows stepwise porting of existing DOS text
+mode applications into 32bit GUI applications.
+
+
+</p><a id="GUD-01290-0020"></a><p class="Para">
+An XbpCrt window allows graphic and text oriented output. Also, Xbase
+Parts can be displayed in XbpCrt windows so that a program originally
+developed under DOS can be transitioned step by step into a GUI
+application. Special adaptations for processing events are not required,
+since an XbpCrt window performs these tasks independently. As an
+example, consider a simple program created using a purely procedural
+approach that implements data entry using a series of Get objects. The
+current record is changed during input via the F6 and F7 function keys:
+
+</p><pre class="Code">   #include "Inkey.ch"
+
+   PROCEDURE Main
+
+      SetColor( "N/W,W+/N" )
+      CLS
+      @ MaxRow()-1, 2 SAY "&lt;F6&gt;-Next  &lt;F7&gt;-Previous"
+
+      SetKey( K_F6, {|| DbSkip( 1), RefreshGetList() } )
+      SetKey( K_F7, {|| DbSkip(-1), RefreshGetList() } )
+
+      USE Customer EXCLUSIVE
+
+      DO WHILE LastKey() &lt;&gt; K_ESC
+         @ 3,1 SAY "First Name:" GET Customer-&gt;FIRSTNAME
+         @ 5,1 SAY "Last Name :" GET Customer-&gt;LASTNAME
+         READ
+      ENDDO
+   RETURN
+
+   PROCEDURE RefreshGetList
+      AEval( GetList, {|oGet| oGet:reset() , ;
+                              oGet:display() } )
+   RETURN
+</pre>
+<a id="GUD-01290-0040"></a><p class="Para">
+The program logic for changing records is implemented via code blocks
+that are associated with function keys using SetKey(). The
+function keys that are linked to code blocks are ideal candidates for
+replacement with pushbuttons in a hybrid mode application. This would
+help give the text mode application a more GUI look. Pushbuttons are
+easily added to the XbpCrt window. The two pushbuttons just need to be
+created in the Main procedure and replace the function SetKey():
+
+</p><pre class="Code">   #include "Inkey.ch"
+
+   PROCEDURE Main
+      LOCAL oXbp
+      SetColor( "N/W,W+/N" )
+      CLS
+
+      SetMouse(.T.)
+      oXbp:= XbpPushButton():new()
+      oXbp:caption := "Next"
+      oXbp:activate:= {|| DbSkip( 1), RefreshGetList() }
+      oXbp:create( ,, {10,10}, {90,30})
+
+      oXbp:= XbpPushButton():new()
+      oXbp:caption := "Previous"
+      oXbp:activate:= {|| DbSkip(-1), RefreshGetList() }
+      oXbp:create( ,, {110,10}, {90,30})
+
+      USE Customer EXCLUSIVE
+
+      DO WHILE LastKey() &lt;&gt; K_ESC
+         @ 3,1 SAY "First Name:" GET Customer-&gt;FIRSTNAME
+         @ 5,1 SAY "Last Name :" GET Customer-&gt;LASTNAME
+         READ
+      ENDDO
+   RETURN
+</pre>
+<p class="Para">The result of this change in the example program is shown in the next
+illustration:
+</p><center class="single_bitmap"><img class="single_bitmap" src="../img/migrate4.gif"></center>
+<center><span class="Para"><i><b>Migration from text mode to a hybrid application</b></i><br>&nbsp;</span></center>
+<p class="Para">There are a couple of important points in these two examples. First,
+only control of database movement is handled by objects of the
+XbpPushButton() class. The actual logic of the data input screen is not
+changed and the program still appears to be procedural. It is now
+somewhat more event driven, but only the task of handling pushbutton
+events is assumed by the XbpCrt window. The call to the function
+SetMouse(.T.) at the start of the second example causes the Get entry
+fields to react to mouse events. This means that within the Get system
+events are retrieved using AppEvent() instead of the compatibility
+function Inkey(). This process offers a very easy way to port existing
+DOS applications into a GUI environment in a stepwise manner. As another
+example, all @...PROMPT / MENU TO commands for program control are
+easily transitioned to a menu system with a main menu appearing as a
+menu bar at the top of the XbpCrt window.
+</p><p class="Para">The modified program shows another characteristic of an XbpCrt window:
+text mode row and column coordinates with an origin in the upper left
+corner of the window can be used as well as graphic xy coordinates with
+the origin at the bottom left (the pushbuttons are positioned in the
+window based on xy coordinates). Within an XbpCrt window dialog
+functions like AChoice() or MemoEdit() can be used and their output can
+be displayed next to graphic output such as Xbase Parts, bitmaps or a
+bar chart. The XbpCrt window also supports the text mode color system
+along with graphics mode colors which means that colors can be set using
+SetColor() or GraSetColor().
+</p><p class="Para">Since an XbpCrt window also allows text oriented output, its maximum
+size is limited to the function values of MaxRow() and MaxCol(). The
+default window size is 25 text lines and 80 columns corresponding to
+the size of a text screen. On the OS/2 platform, the size of the screen
+can be reduced using the mouse, but it cannot be made larger than MaxRow()
+and MaxCol(). This is not possible on the Windows platfroms. However,
+the size of a text mode window can be set when creating an XbpCrt window
+to any number of rows and columns desired.
+
+</p><p class="Para">In summary, all commands and functions in the scope of the Clipper
+language and the additional functionality of Xbase++ and Xbase Parts can
+be used in an XbpCrt window. An XbpCrt window is created for the
+exclusive purpose of allowing an easy way to port existing DOS
+applications to the GUI environment.
+This has the advantage of allowing the seamless migration of
+existing text mode applications to GUI. The disadvantage of this
+approach is the increased memory requirement of an XbpCrt window as
+opposed to a dialog window that does not allow text based output. The
+increased memory requirement of an XbpCrt window is inevitably paid for
+in a loss of performance. For this reason, it is recommended that new
+development of applications under Xbase++ not use the XbpCrt window.
+This is accomplished by modifying the function AppSys() in APPSYS.PRG to
+create an object of the XbpDialog() class as the application window.
+
+</p></div><!-- id="content" -->
+</body>
+</html>

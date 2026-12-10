@@ -1,0 +1,251 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>SYNC</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-01580-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-01590-0000" href="VAR.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-01690-0000" href="STRUCTURE_UNION.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="SYNC.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="SYNC.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('SYNC.html#Example')">Example</a>
+</li>
+<li>
+<a href="SYNC.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">SYNC</h1>
+<a id="REF-01580-0010"></a><p class="descr">Declares a method which is synchronized across any number of threads
+
+</p>
+<a name="syntax" /><pre class="Syntax">SYNC [CLASS] METHOD &lt;MethodName&gt;
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;MethodName&gt;
+</dt><dd><p class="Para"><i>&lt;MethodName&gt;</i> is the identifier for the method to be declared.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">When an object is visible in multiple threads at the same time, the
+SYNC attribute makes sure that the program code of a method is
+executed entirely in one thread before another SYNC method of the
+same object can be executed in another thread. SYNC methods are
+automatically synchronized when executed by different threads. Therefore,
+when different SYNC methods are called for the same object (self) from
+multiple threads, they are executed in sequential order without being
+interrupted. Only one SYNC method can be executed using the same object
+(self) at any given point in time.
+</p><p class="Para">In multi-threaded programs, the SYNC attribute is necessary when a
+method performs multiple operations to achieve a consistent state of
+an object (self). This is the case, for example, when multiple
+instance variables are changed within a method and the object's
+consistency depends on all changes to be completed before the method
+is executed in another thread. The SYNC attribute guarantees that the
+program code of a method will run to completion within a single thread.
+No other thread can execute a SYNC method with the same object before
+the method has returned.
+
+</p><p class="Para"><b>SYNC methods and Signals</b>
+</p><p class="Para">There is one exception to the above stated rule. If thread A has
+suspended program execution of a SYNC method due to waiting for a signal,
+another SYNC method of the same object can be invoked in thread B. The
+suspended thread A will resume with method execution after being signalled
+only when the second SYNC method has run to completion in thread B (see
+the second example below). 
+</p>
+<h3 class="Heading" id="REF-01580-0100"><a name="Example">SYNC attribute for methods </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// A class for managing a queue is programmed in this example.
+// The queue is realized using an array that can be accessed
+// from multiple threads via the methods :put() and :get(). 
+// Four threads are started in the Main() procedure which are
+// accessing the queue. If either method :put() or :get() is
+// declared without the SYNC attribute, a runtime error will
+// occur sooner or later because the Queue object will fall
+// into an inconsistent state.
+
+   CLASS Queue
+      PROTECTED:
+      VAR aQueue
+
+      EXPORTED:
+      VAR nCount READONLY
+
+      INLINE METHOD init
+         ::aQueue := {}
+         ::nCount := 0
+      RETURN self
+
+      SYNC METHOD put, get 
+   ENDCLASS
+
+   METHOD Queue:put( xValue )
+      AAdd( ::aQueue, xValue )
+      ::nCount ++
+   RETURN self
+
+   METHOD Queue:get
+      LOCAL xReturn
+
+      IF ::nCount &gt; 0
+         xReturn := ::aQueue[1]
+         ::nCount --
+         ADel ( ::aQueue, 1 )
+         ASize( ::aQueue, ::nCount )
+      ENDIF
+   RETURN xReturn
+
+
+   ** Code to test a Queue object
+   PROCEDURE Main
+      LOCAL i, aT[4], oQueue := Queue():new() 
+      CLS
+
+      FOR i:=1 TO 4             
+         aT[i] := Thread():new()       // Create threads
+         aT[i]:start( "Test", oQueue ) // and start them
+      NEXT
+
+      FOR i:=1 TO 40000                // Write values
+         oQueue:put(i)                 // to queue
+      NEXT
+
+      ThreadWaitAll( aT )              // Wait until all threads
+   RETURN                              // have terminated
+
+
+   ** Code runs simultaneously in 4 threads
+   PROCEDURE Test( oQueue )
+      LOCAL i, nRow, nCol
+
+      nRow := ThreadID() + 10
+      nCol := 0
+                                       // Read values
+      FOR i:=1 TO 10000                // from queue
+         DispOutAt( nRow, nCol+20, oQueue:nCount )
+         DispOutAt( nRow, nCol+40, oQueue:get()  )
+      NEXT
+   RETURN
+</pre><h3 class="Heading" id="REF-01580-0110"><a name="Example">Suspending a SYNC method </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example demonstrates the program flow of two SYNC methods
+// when one SYNC method is suspended while waiting for a signal.
+
+   PROCEDURE Main
+      LOCAL oThreadA := MyThread():new()
+      LOCAL oThreadB := Thread():new()
+ 
+      oThreadA:start() 
+
+      oThreadB:start( {|| oThreadA:signal() } )
+
+      ThreadWaitAll( { oThreadA, oThreadB } )  
+
+      AEval( oThreadA:aHistory, {|a| QOut( a[1], a[2] ) } )
+   RETURN
+
+
+   CLASS MyThread FROM Thread
+      PROTECTED:
+      METHOD execute
+
+      EXPORTED:
+      VAR aHistory
+      VAR lTerminate
+      VAR oSyncSignal
+
+      SYNC METHOD add, signal
+
+      INLINE METHOD init
+         ::Thread:init()
+         ::aHistory    := {}
+         ::lTerminate  := .F.
+         ::oSyncSignal := Signal():new()
+      RETURN
+   ENDCLASS
+
+
+   METHOD MyThread:execute
+      Aadd( ::aHistory, { ThreadID(), "starting" } )
+
+      DO WHILE .NOT. ::lTerminate
+         ::add()
+      ENDDO
+
+      Aadd( ::aHistory, { ThreadID(), "terminating" } )
+      ::Quit()
+   RETURN self
+
+
+   METHOD MyThread:add
+      AAdd( ::aHistory, { ThreadId(), "suspended" } )
+      ::oSyncSignal:Wait(0)
+      AAdd( ::aHistory, { ThreadId(), "signalled" } )
+   RETURN self
+
+
+   METHOD MyThread:signal
+      AAdd( ::aHistory, { ThreadId(), "before signal" } )
+      ::oSyncSignal:signal()
+      AAdd( ::aHistory, { ThreadId(), "after signal" } )
+
+      ::lTerminate := .T.
+
+      AAdd( ::aHistory, { ThreadId(), "sleep 2 seconds" } )
+      Sleep(200)
+      AAdd( ::aHistory, { ThreadId(), "terminating"} )
+   RETURN self
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="CLASS_METHOD_(Declaration).html">CLASS METHOD (Declaration)</a>
+<br>
+<a href="METHOD_(Declaration).html">METHOD (Declaration)</a>
+<br>
+<a href="../xppcref/Signal().html">Signal()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+Xpprt1.lib
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+Xpprt1.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

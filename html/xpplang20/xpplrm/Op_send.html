@@ -1,0 +1,126 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>:</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-01110-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-01120-0000" href="Op_send_self.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-00990-0000" href="Op_divide.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="Op_send.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('Op_send.html#Example')">Example</a>
+</li>
+<li>
+<a href="Op_send.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">:</h1>
+<a id="REF-01110-0010"></a><p class="descr">Send operator (binary): sends a message to an object.
+
+</p>
+<a name="syntax" /><pre class="Syntax">&lt;Object&gt;:&lt;Message&gt;[( &lt;Arguments,...&gt; )]
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;Object&gt;
+</dt><dd><p class="Para"><i>&lt;Object&gt;</i> is an expression which returns a reference to the object
+to which a message should be sent.
+</p></dd><dt>&lt;Message&gt;
+</dt><dd><p class="Para"><i>&lt;Message&gt;</i> is the name of a member variable which is to be accessed
+or the name of a method which is to be executed.
+</p></dd><dt>&lt;Arguments,...&gt;
+</dt><dd><p class="Para"><i>&lt;Arguments,...&gt;</i> is a comma separated list of expressions
+which must be enclosed in parentheses. The values of the expressions
+are passed to the method executed by the message <i>&lt;Message&gt;</i>. When
+parentheses are not used a member variable is always accessed.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The send operator sends a message to an object. The names of member
+variables and methods which are declared in the class can be sent as
+messages. A member variable is accessed when the message <i>&lt;Message&gt;</i>
+is used without parentheses in the source code. The result of the
+message is the value or contents of the applicable member variable. A
+method is executed if the message is used with parentheses. The optional
+arguments from the list <i>&lt;Arguments,...&gt;</i> are passed to the method.
+In this case, the result of the message is the return value of the
+method.
+</p><p class="Para">Only names for member variables and methods visible at this point in the
+program can be sent as a message. Other than the code that implements
+the methods, the only member variables and methods visible are those
+declared with the visibility attribute <i>EXPORTED:</i>. The visibility
+within the source code for methods depends on the visibility attributes
+<i>HIDDEN:</i> and <i>PROTECTED:</i>. With member variables, write access
+(data assignment) can be limited, in addition to the visibility. When
+write access is limited, assignment of values to member variables can
+occur only within the source code for methods and not in the other
+source code of the Xbase++ application.
+</p><p class="Para">When the message <i>&lt;Message&gt;</i> is not declared in the class or when the
+corresponding member variable or method is not visible, a runtime error
+is generated.
+</p>
+<h3 class="Heading" id="REF-01110-0140"><a name="Example">The send operator (:) </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In this example a TBrowse object is created. The send operator
+// is demonstrated by calling methods and accessing member variables
+// of this object.
+
+   PROCEDURE Main
+      LOCAL oBrowse, oColumn, n
+
+      USE Customer NEW                 // open file
+                                       // execute class method :new()
+      oBrowse := TBrowse():new( 10, 10, 20, 60 )
+
+                                       // assign instance variables
+      oBrowse:goTopBlock    := {|| DbGoTop() }
+      oBrowse:goBottomBlock := {|| DbGoBottom() }
+      oBrowse:skipBlock     := {|n| DbSkipper(n) }
+
+      FOR n:=1 TO Fcount()             // generate TBColumn objects
+         oColumn:= TBColumn():new( FieldName(n), FieldBlock(n) )
+         oBrowse:addColumn( oColumn )  // attach TBColumn object
+      NEXT
+
+      oBrowse:forceStable()            // display data rows
+
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Op_send_self.html">::</a>
+<br>
+<a href="CLASS.html">CLASS</a>
+<br>
+<a href="METHOD_(Implementation).html">METHOD (Implementation)</a>
+<br>
+<a href="VAR.html">VAR</a>
+
+</p>
+</div><!-- id="content" -->
+</body>
+</html>

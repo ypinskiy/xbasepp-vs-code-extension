@@ -1,0 +1,223 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>GraBitBlt()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-05480-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BP9";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-05500-0000" href="GraBox().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-05490-0000" href="GraBackground().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="GraBitBlt().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="GraBitBlt().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('GraBitBlt().html#Example')">Example</a>
+</li>
+<li>
+<a href="GraBitBlt().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">GraBitBlt()</h1>
+<a id="REF-05480-0010"></a><p class="descr"><a id="REF-05480-0010" name="REF-05480-0010"></a><span class="updated">Copies section of a raster image into a presentation space
+
+(bit-blitting).
+</span></p>
+<a name="syntax" /><pre class="Syntax">GraBitBlt( [&lt;oTargetPS&gt;], ;
+           [&lt;oSourcePS&gt;], ;
+           &lt;aTargetRect&gt;, ;
+           &lt;aSourceRect&gt;, ;
+           [&lt;nRasterOP&gt;], ;
+           [&lt;nCompress&gt;]  ) --&gt; lSuccess
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;oTargetPS&gt;
+</dt><dd><p class="Para">The optional argument <i>&lt;oTargetPS&gt;</i> specifies a presentation space
+into which a raster image (bitmap) is copied. If <i>&lt;oTargetPS&gt;</i> is
+NIL, the image is copied into the current window.
+</p></dd><dt>&lt;oSourcePS&gt;
+</dt><dd><p class="Para">The optional argument <i>&lt;oSourcePS&gt;</i> specifies a presentation space
+from which a raster image is copied. If <i>&lt;oSourcePS&gt;</i> is NIL, the
+image is copied from the current window.
+</p></dd><dt>&lt;aTargetRect&gt; := { &lt;nX1&gt;, &lt;nY1&gt;, &lt;nX2&gt;, &lt;nY2&gt; }
+</dt><dd><p class="Para"><i>&lt;aTargetRect&gt;</i> identifies a rectangular area into which the raster
+image is copied. <i>&lt;nX1&gt;</i> and <i>&lt;nY1&gt;</i> indicate the point at the
+lower left corner. <i>&lt;nX2&gt;</i> and <i>&lt;nY2&gt;</i> designate the upper right
+corner of the area. The coordinates must always be given in pixels which
+means that the result of the operation is device dependent.
+</p></dd><dt>&lt;aSourceRect&gt; := { &lt;nX1&gt;, &lt;nY1&gt; [,&lt;nX2&gt;, &lt;nY2&gt;] }
+</dt><dd><p class="Para"><i>&lt;aSourceRect&gt;</i> identifies the rectangular area from which the raster
+image is copied. <i>&lt;nX1&gt;</i> and <i>&lt;nY1&gt;</i> indicate the point at the
+lower left corner. <i>&lt;nX2&gt;</i> and <i>&lt;nY2&gt;</i> designate the upper right
+corner of the area. The coordinates <i>&lt;nX2&gt;</i> and <i>&lt;nY2&gt;</i> are
+optional. If they are not specified, the area copied is exactly as large
+as the area of <i>&lt;aTargetRect&gt;</i>.
+</p></dd><dt>&lt;nRasterOP&gt;
+</dt><dd><p class="Para"><a id="REF-05480-0120" name="REF-05480-0120"></a><span class="updated">The parameter <i>&lt;nRasterOP&gt;</i> uses only constants defined in GRA.CH.
+These begin with <i>GRA_BLT_ROP_</i> and determine which of the
+various raster operations are performed during the copying of the raster
+image. The default value is GRA_BLT_ROP_SRCCOPY, which copies the raster
+image without modification from <i>&lt;oSourcePS&gt;</i> to <i>&lt;oTargetPS&gt;</i>.
+</span></p></dd><dt>&lt;nCompress&gt;
+</dt><dd><p class="Para"><a id="REF-05480-0140" name="REF-05480-0140"></a><span class="updated">The parameter <i>&lt;nCompress&gt;</i> has meaning only when the area
+<i>&lt;aTargetRect&gt;</i> is smaller than <i>&lt;aSourceRect&gt;</i>. Only #define
+constants from GRA.CH are used. These begin with <i>GRA_BLT_ROP_</i>
+and set the mode for the compression or reduction of a raster image. Pixels are
+lost during the reduction and <i>&lt;nCompress&gt;</i> specifies the mode used
+to determine which pixels are saved and which are discarded. The default
+value is GRA_BLT_BBO_OR. For color raster images, the default compression
+mode should be changed to GRA_BLT_BBO_IGNORE.
+</span></p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of GraBitBlt() is .T. (true) if the raster image was
+copied from the specified area in <i>&lt;oSourcePS&gt;</i> to <i>&lt;oTargetPS&gt;</i>,
+otherwise it is .F. (false). If the return value is equal to .F., the
+cause of the error can be determined using GraError().
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para"><a id="REF-05480-0180" name="REF-05480-0180"></a><span class="updated">The function GraBitBlt() is an efficient function for copying raster
+images (bitmaps). Unlike a vector image which consists of vector-based
+shapes, a raster image contains all the pixels that make up the image.
+</span></p><p class="Para">GraBitBlt() operations are very fast. Using GraBitBlt(), sections of
+raster images (bitmaps) are copied, enlargements and reductions are
+produced and multiple copies of a raster image are displayed very
+quickly. For example, a window background might
+be filled with a fill pattern defined in a bitmap file and copied
+repeatedly to fill the window.
+</p><p class="Para"><a id="REF-05480-0200" name="REF-05480-0200"></a><span class="updated">Raster images cannot be scaled without loss of information. Enlarging a
+bitmap causes individual pixels to be expanded, which introduces jagged
+edges that become more pronounced with increasing scale factors.
+Similarly, reducing an image in size causes pixels to be eliminated
+and hence color information to be lost. GraBitBlt()
+supports several modes which affect the way eliminated pixels are treated
+during image reduction. The desired compression mode is selected using
+the <i>&lt;nCompress&gt;</i> parameter.
+
+</span></p><p class="Para">The function GraBitBlt() can copy a raster image within a single
+presentation space or from one presentation space into another. If, for
+example, the second presentation space <i>&lt;oTarget&gt;</i> is associated with
+a printer, raster images are printed using GraBitBlt().
+More information on the display and output of raster images is found
+with the class XbpBitmap().
+
+</p><p class="Para"><b>Note:</b> A raster image can only be transferred from a presentation
+space associated with a device that supports reading raster data.
+If a presentation space associated with a printer device context is
+specified in parameter <i>&lt;oSourcePS&gt;</i>, the resulting image will be
+blank. Similarly, the image transferred from a micro presentation
+space may be clipped if only parts of the corresponding window
+are currently visible. More information can be found in section
+in the  Graphics output devices .
+</p>
+<h3 class="Heading" id="REF-05480-0230"><a name="Example">Copying bitmaps </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-05480-0230"></a><pre class="Code">// In the example a simple drawing is displayed. It is
+// copied three times by GraBitBlt(), demonstrating different
+// variations of the function.
+
+   #include "Gra.ch"
+
+   PROCEDURE Main
+      LOCAL aAttrArc, aAttrBox
+      LOCAL nX0 , nY0 , nX1, nY1, nX2, nY2, nRadius
+
+      SetColor("N/W")                     // fill window with pale gray
+      CLS
+
+      aAttrBox := ARRAY( GRA_AA_COUNT )   // attributes for rectangle
+      aAttrBox[ GRA_AA_SYMBOL ] := GRA_SYM_DIAG2
+      aAttrBox[ GRA_AA_COLOR  ] := GRA_CLR_RED
+
+      aAttrArc := ARRAY( GRA_AA_COUNT )   // attributes for circle
+      aAttrArc[ GRA_AA_SYMBOL ] := GRA_SYM_DENSE3
+      aAttrArc[ GRA_AA_COLOR  ] := GRA_CLR_BLUE
+
+      nRadius :=  40                      // radius
+      nX0     :=  20                      // lower left corner
+      nY0     := 140
+      nX1     :=  90                      // upper right corner
+      nY1     := 240                      // and circle center point
+      nX2     := nX1 + nRadius            // upper right corner
+      nY2     := nY1 + nRadius            // for copying area
+
+      GraSetAttrArea( NIL, aAttrBox )     // draw rectangle
+      GraBox( NIL, {nX0, nY0}, {nX1, nY1}, GRA_OUTLINEFILL )
+
+      GraSetAttrArea( NIL, aAttrArc )     // draw circle
+      GraArc( NIL, {nX1,nY1}, nRadius,,,, GRA_OUTLINEFILL  )
+
+      GraBitBlt( , , { nX0+150, nY0, ;    // copy 1:1
+                       nX2+150, nY2 }, ;
+                     { nX0, nY0 } )
+
+      GraBitBlt( , , { nX0+300, nY0, ;    // copy 1:1.2
+                       INT(1.2*nX2) + 300, INT(1.2*nY2) }, ;
+                     { nX0, nY0, nX2, nY2 } )
+
+      GraBitBlt( , , { nX0+450, nY0, ;    // copy 1:0.8
+                       INT(0.8*nX2)+450, INT(0.8*nY2) }, ;
+                     { nX0, nY0, nX2, nY2 } )
+
+      Inkey(0)                            // wait for key press
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="GraError().html">GraError()</a>
+<br>
+<a href="GraScale().html">GraScale()</a>
+<br>
+<a href="GraTranslate().html">GraTranslate()</a>
+<br>
+<a href="../xppcref/XbpBitmap().html">XbpBitmap()</a>
+<br>
+<a href="../xppcref/XbpPresSpace().html">XbpPresSpace()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+Gra.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPUI1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

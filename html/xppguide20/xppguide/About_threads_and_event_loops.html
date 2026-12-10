@@ -1,0 +1,632 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>About threads and event loops</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-02410-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BFU";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-02420-0000" href="Incremental_search_in_browses.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-02400-0000" href="Average_and_standard_deviation.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">About threads and event loops</span>
+<p class="Para">After we have seen how easy it is to calculate extensive statistics
+in a separate thread, or asynchronously, we have to look at ways how
+to present the results in a better way. Up to now, the examples
+have used the Qout() function (? command) to display the results which
+is not appropriate in a pure GUI application. When we choose an XbpDialog
+object as the application window, computed results are easily displayed using
+XbpStatic objects. Let us assume that a user can enter data in an XbpDialog
+window while a thread computes the statistic. When the thread is done, an
+additional window pops up and displays the result. That means, there is more
+than one thread and more than one window, or Xbase Part, involved.
+
+</p><p class="Para">If you plan to use Xbase Parts in more than one thread, there are two rules
+you have to keep in mind:
+
+</p><p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+1.
+</span>
+Each thread that creates Xbase Parts must run an event loop.
+
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+2.
+</span>
+Xbase Parts receive events only in the thread that has created them.
+
+
+</p>
+</table><br>
+<p class="Para">Both rules are equally important when you design your programs to use
+multiple windows <b>and</b> multiple threads. If you don't comply with these
+rules, your application will not work. It will rather appear to you that
+some parts of your program work while others "hang", or don't do anything
+at all. However, there are two approaches you could follow: A) one thread
+computes the statistic and displays the result, or B) one thread displays
+all windows, another computes the statistic.
+
+</p><p class="Para">You can find working examples for both approaches at the end of this section.
+We will focus on the differences in program logic rather than discussing the
+entire code (most of it is required for the user interface which is not covered
+in this chapter).
+
+</p><p class="Para"><b>One window per thread</b>
+</p><p class="Para">The first approach is programmed in MAIN1.PRG where the Main procedure
+creates the application window and a thread is started via a pushbutton.
+The thread calculates the statistic and displays the results in a window
+when the database is entirely scanned. The following diagram illustrates
+the program flow.
+
+</p><p class="Para"><b>Note:</b> Thread B stands for any number of threads
+that can be started from Thread A.
+
+
+</p><center class="single_bitmap"><img class="single_bitmap" src="../img/mt_e6.gif"></center>
+<p class="Para">Thread A (the Main() procedure) opens a database, creates the application
+window and runs an event loop. When a pushbutton is clicked,
+thread B is started via the <i>:activate</i> code block (not indicated in
+the diagram). The new thread opens a database, computes a statistic, creates
+a window and runs an event loop. Thus, we have (at least) two event loops
+running parallel. The first addresses events to the window created in
+thread A and the second loop sends events to the window of thread B. Thread B
+ends when its event loop is exited, i.e. when the second window is
+closed. The program is terminated when the application window
+is closed because this exits the event loop in thread A and ends
+the Main() procedure.
+
+</p><p class="Para"><b>Multiple windows in one thread</b>
+</p><p class="Para">Opening multiple windows in one thread is a common situation and you have
+most likely done this already. However, we have to deal now with the
+situation that we do not know how long the calculation of the statistic
+will take. That means, we have to detect when the thread ends and
+only then should a new window pop up to display the results. We cannot
+create the new window in thread B because it would not receive events
+(remember rule #1).
+
+</p><p class="Para">In the example program MAIN2.PRG this problem is solved elegantly. Have a
+look at the next diagram, which shows the program
+flow of MAIN2.PRG (by the way, it does the same as MAIN1.PRG but uses a
+different programming technique):
+
+
+</p><center class="single_bitmap"><img class="single_bitmap" src="../img/mt_e7.gif"></center>
+<p class="Para">The entire screen output is confined to thread A while thread B executes
+the invisible part of the program. As in the previous example, the new
+thread is started via <i>:activate</i> code block of a pushbutton. The thread
+does its "number crunching" task and posts a user-defined event to thread A,
+just before it ends. Well, to be exact, the event is not
+posted to thread A but to a window created in thread A: the application
+window. Let us see first how this looks in the code and discuss the
+implications afterwards (only the relevant parts are shown below):
+
+</p><pre class="Code">01:   /*
+02:    * Code running in thread A
+03:    */
+04:
+05:    #define xbeUser_Eval     xbeP_User + 1
+06:
+07:    SetAppWindow( oDlg )
+08:
+09:    DO WHILE .T.
+10:       nEvent := AppEvent( @mp1, @mp2, @oXbp )
+11:       IF nEvent == xbeUser_Eval
+12:          Eval( mp1 )
+13:       ELSE
+14:          oXbp:handleEvent( nEvent, mp1, mp2 )
+15:       ENDIF
+16:    ENDDO
+17:
+18:
+19:   /*
+20:    * Code executed at the end of thread B
+21:    */
+22:    bUser := {|| ResultWindow( &lt;...&gt; ) }
+23:
+24:    oThread:atEnd := ;
+25:     {|| DbCloseArea() , ;
+26:         PostAppEvent( xbeUser_Eval, bUser,, SetAppWindow() ) }
+</pre>
+<p class="Para">At first we define a new event constant in line #5 as a precondition for
+the program logic. This user-defined event constant must use xbeP_User as
+offset, otherwise it might interfere with events created by Xbase++. The
+application window is made accessible for all threads in line #7 where it
+is passed to SetAppWindow(). Note that <i>oDlg</i> stands for an XbpDialog
+window created in thread A before the program enters the event loop in
+lines #9 to #16. This loop runs until the program ends.
+
+</p><p class="Para">Now, what happens when thread B is done with the calculation? The code
+to be executed at thread B's end is defined as code block that is assigned
+to the <i>:atEnd</i> instance variable so that it is executed automatically.
+Within the code block in line #26, the database is closed and the
+user-defined event constant is posted to SetAppWindow(). The PostAppEvent()
+function receives as second parameter the code block defined in line #22.
+It calls a function which creates the window displaying the results of the
+statistic. Because SetAppWindow() returns a window created in thread A,
+the event is retrieved from the event queue of thread A in line #10 and
+the code block <i>bUser</i> arrives in the first message parameter <i>mp1</i>
+of the AppEvent() function. This again closes the circle: the code block
+is evaluated in line #12 which causes the result window to be created in
+thread A and to receive events in thread A's event loop.
+
+</p><p class="Para">User-defined events provide a very powerful programming technique. They can
+be used to control a single-threaded application but they show their real
+strength in a multi-threaded program. When you know which thread an
+Xbase Part was created in, you can post events along with arbitrary values
+across thread boundaries, just by using a particular Xbase Part as addressee
+of the event (remember rule #2 stated at the beginning of this section).
+
+</p><p class="Para">Here you find two samples that implement the different approaches discussed
+in this chapter. First you find source code that is common to both samples.
+Then you find those pieces of code where the approaches differ.
+
+</p><p class="Para">Source Code common to both samples:
+</p><pre class="Code">//////////////////////////////////////////////////////////////////////
+//
+//  Copyright:
+//      Alaska Software, (c) 2011. All rights reserved.
+//
+//  Contents:
+//      Build the application window for the sales statistic example
+//
+//////////////////////////////////////////////////////////////////////
+
+#include "Gra.ch"
+#include "Xbp.ch"
+#include "Appevent.ch"
+#include "Font.ch"
+#include "Controls.ch"
+
+
+FUNCTION CreateAppWindow
+   LOCAL oDlg, oXbp, drawingArea, aEditControls := {}, oXbp1, oXbp2
+   LOCAL aPos, aSize
+
+   SET DEFAULT TO ..\..\source\samples\data\misc
+
+   USE CARS.DBF
+
+   aSize := {320,215}
+   aPos  := CenterPos( aSize, AppDesktop():currentSize() )
+
+   oDlg := XbpDialog():new( AppDesktop(), ,aPos ,aSize , , .F.)
+   oDlg:border   := XBPDLG_DLGBORDER
+   oDlg:maxButton:= .F.
+   oDlg:taskList := .T.
+   oDlg:title    := "Thread example (Cars)"
+   oDlg:create()
+
+   drawingArea := oDlg:drawingArea
+   drawingArea:setFontCompoundName( FONT_HELV_SMALL )
+
+   oXbp1 := XbpStatic():new( drawingArea, , {8,40}, {160,136} )
+   oXbp1:caption := "Car sold"
+   oXbp1:clipSiblings := .T.
+   oXbp1:type := XBPSTATIC_TYPE_GROUPBOX
+   oXbp1:create()
+
+   oXbp := XbpStatic():new( oXbp1, , {16,88}, {48,24} )
+   oXbp:caption := "Producer:"
+   oXbp:options := XBPSTATIC_TEXT_VCENTER+XBPSTATIC_TEXT_RIGHT
+   oXbp:create()
+
+   oXbp := XbpSLE():new( oXbp1, , {72,88}, {72,24} )
+   oXbp:bufferLength := 15
+   oXbp:tabStop := .T.
+   oXbp:dataLink := {|x| IIf( PCOUNT()==0, Trim( CARS-&gt;PRODUCER ), CARS-&gt;PRODUCER := x ) }
+   oXbp:create():setData()
+   oXbp:setName( SLE_PRODUCER )
+   AAdd ( aEditControls, oXbp )
+
+   oXbp := XbpStatic():new( oXbp1, , {16,48}, {48,24} )
+   oXbp:caption := "Make:"
+   oXbp:options := XBPSTATIC_TEXT_VCENTER+XBPSTATIC_TEXT_RIGHT
+   oXbp:create()
+
+   oXbp := XbpSLE():new( oXbp1, , {72,48}, {72,24} )
+   oXbp:bufferLength := 15
+   oXbp:tabStop := .T.
+   oXbp:dataLink := {|x| IIf( PCOUNT()==0, Trim( CARS-&gt;MAKE ), CARS-&gt;MAKE := x ) }
+   oXbp:create():setData()
+   oXbp:setName( SLE_MAKE )
+   AAdd ( aEditControls, oXbp )
+
+   oXbp := XbpStatic():new( oXbp1, , {16,16}, {48,24} )
+   oXbp:caption := "Color:"
+   oXbp:options := XBPSTATIC_TEXT_VCENTER+XBPSTATIC_TEXT_RIGHT
+   oXbp:create()
+
+   oXbp := XbpSLE():new( oXbp1, , {72,16}, {72,24} )
+   oXbp:bufferLength := 15
+   oXbp:tabStop := .T.
+   oXbp:dataLink := {|x| IIf( PCOUNT()==0, Trim( CARS-&gt;COLOR ), CARS-&gt;COLOR := x ) }
+   oXbp:create():setData()
+   oXbp:setName( SLE_COLOR )
+   AAdd ( aEditControls, oXbp )
+
+   oXbp2 := XbpStatic():new( drawingArea, , {176,40}, {120,136} )
+   oXbp2:caption := "Sales"
+   oXbp2:clipSiblings := .T.
+   oXbp2:type := XBPSTATIC_TYPE_GROUPBOX
+   oXbp2:create()
+
+   oXbp := XbpPushButton():new( oXbp2, , {16,88}, {96,24} )
+   oXbp:caption := "Run Statistic"
+   oXbp:clipSiblings := .T.
+   oXbp:create()
+   oXbp:setName( PSHBTN_START )
+
+   oXbp := XbpCheckbox():new( oXbp2, , {16,48}, {96,24} )
+   oXbp:caption := "Include MAKE"
+   oXbp:clipSiblings := .T.
+   oXbp:create()
+   oXbp:setName( CHKBOX_MAKE )
+
+   oXbp := XbpCheckbox():new( oXbp2, , {16,16}, {96,24} )
+   oXbp:caption := "Include COLOR"
+   oXbp:clipSiblings := .T.
+   oXbp:create()
+   oXbp:setName( CHKBOX_COLOR )
+
+   oXbp := XbpPushButton():new( drawingArea, , {8,8}, {72,24} )
+   oXbp:caption := "Previous"
+   oXbp:clipSiblings := .T.
+   oXbp:create()
+   oXbp:activate := {|| DoSkip( -1, aEditControls ) }
+   oXbp:setName( PSHBTN_PREV )
+
+   oXbp := XbpPushButton():new( drawingArea, , {96,8}, {72,24} )
+   oXbp:caption := "Next"
+   oXbp:clipSiblings := .T.
+   oXbp:create()
+   oXbp:activate := {|| DoSkip( 1, aEditControls ) }
+   oXbp:setName( PSHBTN_NEXT )
+
+   oXbp := XbpPushButton():new( drawingArea, , {224,8}, {72,24} )
+   oXbp:caption := "Ok"
+   oXbp:clipSiblings := .T.
+   oXbp:create()
+   oXbp:activate := {|| DoSkip( 0, aEditControls ), PostAppEvent( xbeP_Close,,, oDlg ) }
+
+   oDlg:show()
+
+   SetAppWindow( oDlg )
+RETURN oDlg
+
+
+PROCEDURE DoSkip( nSkip, aEditControls )
+
+   IF RLock()
+      AEval( aEditControls, {|o| o:getData() } )
+      DbSkip( nSkip )
+      AEval( aEditControls, {|o| o:setData() } )
+      DbUnlock()
+   ENDIF
+
+RETURN
+
+
+FUNCTION CenterPos( aSize, aRefSize )
+RETURN { Int( (aRefSize[1] - aSize[1]) / 2 ) ;
+       , Int( (aRefSize[2] - aSize[2]) / 2 ) }
+
+
+FUNCTION ResultWindow( cProducer, cMake , cColor, ;
+                       nTotal   , nCount, nStdDev )
+
+   LOCAL oDlg, oXbp, drawingArea
+   LOCAL aPos, aSize, aPresParam := { { XBP_PP_FGCLR, GRA_CLR_BLUE } }
+
+   aSize   := {247,169}
+   aPos    := SetAppWindow():currentPos()
+   aPos[1] += SetAppWindow():currentSize()[1] + 5
+
+   oDlg := XbpDialog():new( AppDesktop(), , aPos, aSize, , .F.)
+   oDlg:taskList := .F.
+   oDlg:border   := XBPDLG_DLGBORDER
+   oDlg:title    := "Sales Statistic"
+   oDlg:create()
+
+   drawingArea := oDlg:drawingArea
+   drawingArea:setFontCompoundName( FONT_HELV_SMALL )
+
+   oXbp := XbpStatic():new( drawingArea, , {8,8}, {224,128} )
+   oXbp:clipSiblings := .T.
+   oXbp:type := XBPSTATIC_TYPE_GROUPBOX
+   oXbp:caption := cProducer
+
+   IF ! Empty( cMake )
+      oXbp:caption += ", " + cMake
+   ENDIF
+
+   IF ! Empty( cColor )
+      oXbp:caption += ", " + cColor
+   ENDIF
+   oXbp:create()
+
+   oXbp := XbpStatic():new( drawingArea, , {40,88}, {80,24} )
+   oXbp:caption := "# of cars sold:"
+   oXbp:options := XBPSTATIC_TEXT_VCENTER+XBPSTATIC_TEXT_RIGHT
+   oXbp:create()
+
+   oXbp := XbpStatic():new( drawingArea, , {40,64}, {80,24} )
+   oXbp:caption := "Gross income:"
+   oXbp:options := XBPSTATIC_TEXT_VCENTER+XBPSTATIC_TEXT_RIGHT
+   oXbp:create()
+
+   oXbp := XbpStatic():new( drawingArea, , {40,40}, {80,24} )
+   oXbp:caption := "Average price:"
+   oXbp:options := XBPSTATIC_TEXT_VCENTER+XBPSTATIC_TEXT_RIGHT
+   oXbp:create()
+
+   oXbp := XbpStatic():new( drawingArea, , {40,16}, {80,24} )
+   oXbp:caption := "Std. deviation:"
+   oXbp:options := XBPSTATIC_TEXT_VCENTER+XBPSTATIC_TEXT_RIGHT
+   oXbp:create()
+
+   oXbp := XbpStatic():new( drawingArea, , {128,88}, {72,24}, aPresParam )
+   oXbp:caption := LTrim( Str( nCount, 6, 2 ) )
+   oXbp:options := XBPSTATIC_TEXT_VCENTER+XBPSTATIC_TEXT_RIGHT
+   oXbp:create()
+
+   oXbp := XbpStatic():new( drawingArea, , {128,64}, {72,24}, aPresParam )
+   oXbp:caption := LTrim( Str( nTotal, 12, 2 ) )
+   oXbp:options := XBPSTATIC_TEXT_VCENTER+XBPSTATIC_TEXT_RIGHT
+   oXbp:create()
+
+   oXbp := XbpStatic():new( drawingArea, , {128,40}, {72,24}, aPresParam )
+   oXbp:caption := IIf( nCount == 0, "0.00", LTrim( Str( nTotal/nCount, 12, 2 ) ) )
+   oXbp:options := XBPSTATIC_TEXT_VCENTER+XBPSTATIC_TEXT_RIGHT
+   oXbp:create()
+
+   oXbp := XbpStatic():new( drawingArea, , {128,16}, {72,24}, aPresParam )
+   oXbp:caption := LTrim( Str( nStdDev, 12, 2 ) )
+   oXbp:options := XBPSTATIC_TEXT_VCENTER+XBPSTATIC_TEXT_RIGHT
+   oXbp:create()
+
+   oDlg:show()
+
+RETURN oDlg
+
+FUNCTION DbStdDev( cFieldName, bFor, bAsgn )
+   LOCAL nPos := Fieldpos( cFieldName )
+   LOCAL nSqr := 0
+   LOCAL nSum := 0
+   LOCAL nCnt := 0
+
+   DbEval( {|n| n := FieldGet( nPos ), ;
+                nSum += n            , ;
+                nSqr += n ^ 2        , ;
+                nCnt ++                ;
+           }, bFor                     )
+
+   Eval( bAsgn, nSum, nCnt )
+
+   IF nCnt &lt; 2
+      RETURN 0
+   ENDIF
+
+RETURN Sqrt( ( (nCnt*nSqr) - (nSum^2) ) / ;
+               (nCnt * (nCnt-1) ) )
+</pre>
+<p class="Para">Sample that displays the result window in a new thread:
+</p><pre class="Code">//////////////////////////////////////////////////////////////////////
+//
+//  Copyright:
+//      Alaska Software, (c) 2011. All rights reserved.
+//
+//  Contents:
+//      Example program for calculating a sales statistic and
+//      displaying the result window in the new thread
+//
+//////////////////////////////////////////////////////////////////////
+
+#include "Appevent.ch"
+#include "Controls.ch"
+
+
+
+PROCEDURE AppSys
+RETURN
+
+
+
+PROCEDURE Main
+   LOCAL nEvent, mp1, mp2, oXbp
+
+   CreateAppWindow()
+   SetAppFocus( SetAppWindow():childFromName( PSHBTN_NEXT ) )
+
+   oXbp := SetAppWindow():childFromName( PSHBTN_START )
+   oXbp:activate := {|| OneWindowPerThread() }
+
+   DO WHILE nEvent &lt;&gt; xbeP_Close
+      nEvent := AppEvent( @mp1, @mp2, @oXbp )
+      oXbp:handleEvent( nEvent, mp1, mp2 )
+   ENDDO
+RETURN
+
+
+
+PROCEDURE OneWindowPerThread
+   LOCAL oThread := Thread():new()
+
+   oThread:atStart := {|| DbUseArea(,,"Cars" ) }
+   oThread:atEnd   := {|| DbCloseArea() }
+   oThread:start( "SalesStatistic" )
+RETURN
+
+
+
+PROCEDURE SalesStatistic
+   LOCAL nEvent, mp1, mp2, oXbp
+   LOCAL cBlock, nStdDev, nTotal, nCount, bFor, bAssign
+   LOCAL oDlg      := SetAppWindow()
+   LOCAL cProducer := oDlg:childFromName( SLE_PRODUCER ):editBuffer()
+   LOCAL cMake     := oDlg:childFromName( SLE_MAKE     ):editBuffer()
+   LOCAL cColor    := oDlg:childFromName( SLE_COLOR    ):editBuffer()
+
+   cProducer  := Trim( cProducer )
+   cBlock     := "{|| Upper(FIELD-&gt;Producer)='" + Upper(cProducer) + "'"
+
+   IF oDlg:childFromName( CHKBOX_MAKE ):getData()
+      cMake   := Trim( cMake )
+      cBlock  += " .AND. Upper(FIELD-&gt;MAKE)='" + Upper(cMake) + "'"
+   ELSE
+      cMake   := ""
+   ENDIF
+
+   IF oDlg:childFromName( CHKBOX_COLOR ):getData()
+      cColor  := Trim( cColor )
+      cBlock  += " .AND. Upper(FIELD-&gt;COLOR)='" + Upper(cColor) + "'"
+   ELSE
+      cColor  := ""
+   ENDIF
+
+   bFor       := &amp;( cBlock + "}" )
+   bAssign    := {|n1,n2| nTotal:=n1, nCount:=n2 }
+
+   nStdDev    := DbStdDev( "SELLPRICE", bFor, bAssign )
+
+   oDlg       := ResultWindow( cProducer, cMake , cColor, ;
+                               nTotal   , nCount, nStdDev )
+
+   DO WHILE nEvent &lt;&gt; xbeP_Close
+      nEvent := AppEvent( @mp1, @mp2, @oXbp )
+      oXbp:handleEvent( nEvent, mp1, mp2 )
+   ENDDO
+
+   oDlg:destroy()
+RETURN
+</pre>
+<p class="Para">Sample that displays the result in the main thread:
+</p><pre class="Code">//////////////////////////////////////////////////////////////////////
+//
+//  Copyright:
+//      Alaska Software, (c) 2011. All rights reserved.
+//
+//  Contents:
+//      Example program for calculating a sales statistic and
+//      displaying multiple result windows in the main thread.
+//
+//////////////////////////////////////////////////////////////////////
+
+#include "Appevent.ch"
+#include "Controls.ch"
+
+#define  xbeUser_Eval    xbeP_User + 1
+
+PROCEDURE AppSys
+RETURN
+
+
+
+PROCEDURE Main
+   LOCAL nEvent, mp1, mp2, oXbp
+
+   oXbp          := CreateAppWindow()
+   oXbp:close    := {|| AppQuit() }
+
+   SetAppFocus( oXbp:childFromName( PSHBTN_NEXT ) )
+
+   oXbp          := oXbp:childFromName( PSHBTN_START )
+   oXbp:activate := {|| MultipleWindowsPerThread() }
+
+   DO WHILE .T.
+      nEvent := AppEvent( @mp1, @mp2, @oXbp )
+
+      IF nEvent == xbeUser_Eval
+         Eval( mp1 )
+      ELSE
+         oXbp:handleEvent( nEvent, mp1, mp2 )
+      ENDIF
+   ENDDO
+RETURN
+
+
+
+PROCEDURE AppQuit
+   CLOSE ALL
+   QUIT
+RETURN
+
+
+
+PROCEDURE MultipleWindowsPerThread
+   LOCAL cBlock, nTotal, nCount, bFor, bAssign, lExit, bUser
+   LOCAL oThread   := Thread():new()
+   LOCAL oDlg      := SetAppWindow()
+   LOCAL cProducer := oDlg:childFromName( SLE_PRODUCER ):editBuffer()
+   LOCAL cMake     := oDlg:childFromName( SLE_MAKE     ):editBuffer()
+   LOCAL cColor    := oDlg:childFromName( SLE_COLOR    ):editBuffer()
+
+   cProducer  := Trim( cProducer )
+   cBlock     := "{|| Upper(FIELD-&gt;Producer)='" + Upper(cProducer) + "'"
+
+   IF oDlg:childFromName( CHKBOX_MAKE ):getData()
+      cMake   := Trim( cMake )
+      cBlock  += " .AND. Upper(FIELD-&gt;MAKE)='" + Upper(cMake) + "'"
+   ELSE
+      cMake   := ""
+   ENDIF
+
+   IF oDlg:childFromName( CHKBOX_COLOR ):getData()
+      cColor  := Trim( cColor )
+      cBlock  += " .AND. Upper(FIELD-&gt;COLOR)='" + Upper(cColor) + "'"
+   ELSE
+      cColor  := ""
+   ENDIF
+
+   bFor       := &amp;( cBlock + "}" )
+   bAssign    := {|n1,n2| nTotal:=n1, nCount:=n2 }
+   bUser      := {|| SalesStatistic( cProducer, cMake , cColor, ;
+                                     nTotal   , nCount, oThread:result ) }
+
+   oThread:atStart := {|| DbUseArea(,,"Cars" ) }
+
+   oThread:atEnd   := {|| DbCloseArea(), ;
+                          PostAppEvent( xbeUser_Eval, bUser,, SetAppWindow() ) }
+
+   oThread:start( "DbStdDev", "SELLPRICE", bFor, bAssign )
+RETURN
+
+
+
+PROCEDURE SalesStatistic( cProducer, cMake , cColor, ;
+                          nTotal   , nCount, nStdDev )
+
+   oDlg       := ResultWindow( cProducer, cMake , cColor, ;
+                               nTotal   , nCount, nStdDev )
+
+   oDlg:close := {|mp1,mp2,obj| obj:destroy() }
+RETURN
+</pre>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>The function DbeInfo()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-00890-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BNF";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-00900-0000" href="The_function_DbInfo().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-00880-0000" href="Determine_information_about_DatabaseEngines.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">The function DbeInfo()</span>
+<p class="Para">The function DbeInfo() provides information about the current DBE.
+Therefore, it can only be executed when a DBE is loaded. It is similar
+to the functions DbInfo() and FieldInfo() that can only be called when a
+file is open in the current work area. Otherwise a runtime error occurs.
+</p><a id="GUD-00890-0020"></a><p class="Para">
+As well as returning information, DbeInfo() also allows a DBE to be
+configured in specific ways. Several settings of a DBE are changeable
+and can be redefined using DbeInfo(). As an example, the default
+extension for files can be changed:
+
+</p><pre class="Code">   #include "Dmlb.ch"
+   #include "DbfDbe.ch"
+
+   DbeLoad( "DBFDBE", .T.)
+   DbeLoad( "NTXDBE", .T.)                  // create the compound DBE
+   DbeBuild( "DBFNTX", "DBFDBE", "NTXDBE" ) // DBFNTX
+
+                                        // default extension DBF-&gt;FBD
+                                        // for database files
+   DbeInfo( COMPONENT_DATA , DBE_EXTENSION, "FBD" )
+                                        // default extension NTX-&gt;XTN
+                                        // for index files
+   DbeInfo( COMPONENT_ORDER, DBE_EXTENSION, "XTN" )
+
+   DbCreate( "Temp", { { "LName", "C", 20, 0 }, ;
+                       { "FName", "C", 20, 0 }, } )
+
+   USE Temp                             // create database and
+   INDEX ON Field-&gt;LName TO TempA       // index files
+   INDEX ON Field-&gt;FName TO TempB
+   CLOSE Temp
+                                        // display file names. Result:
+   AEval( Directory( "Temp*.*" ), ;     //   Temp.FBD
+          {|a| QOut(a[1]) } )           //   TempA.XTN
+                                        //   TempB.XTN
+</pre>
+<p class="Para">In this example, the default extensions for two different kinds of files
+are redefined using DbeInfo(). This affects the files managed by the
+DATA component of the DBFNTX DBE (the DBF file is created as a FBD file)
+and the files which are managed by the ORDER component (the NTX files
+are created as XTN files). All this happens in just two lines of the
+example:
+
+</p><pre class="Code">   DbeInfo( COMPONENT_DATA , DBE_EXTENSION, "FBD" )
+
+   DbeInfo( COMPONENT_ORDER, DBE_EXTENSION, "XTN" )
+</pre>
+<p class="Para">A special aspect of DbeInfo() is shown: if the function is called with
+parameters, the first parameter must always be a #define constant from
+the file DMLB.CH specifying one of the four components that can be
+contained in a DBE. Also, the second parameter must be a #define
+constant. There some constants that are universally valid and can be
+used with every DBE and other constants that may be used only with a
+specific DBE. The difference can be recognized by the prefix of the
+#define constant. The prefix DBE_ identifies universally valid constants
+and the prefix DBFDBE_ identifies constants which are only valid for the
+DBFDBE (more precisely, for the DATA component which manages DBF files).
+Constants containing the prefix DBFDBE_ are defined in the #include file
+DBFDBE.CH. The third parameter specifies the value which is to be set
+for the specific setting (in the example, the file extension) of a DBE.
+</p><a id="GUD-00890-0070"></a><p class="Para">
+Not all settings of a DBE are changeable, so the third parameter is only
+processed by DbeInfo() when the DBE allows the corresponding setting to
+be changed. The following table gives an overview of the universally
+valid settings that exist for all DBEs. The only setting which can be
+changed is the file extension:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="4">Universal constants for characteristics of DatabaseEngines</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">*)</td>
+
+<td class="xpprefcoltitle">Data type</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="4"> *) ro=READONLY , a=ASSIGNABLE</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>DBE_DATATYPES</td>
+<td>ro</td>
+<td>C</td>
+<td>Supported data types</td>
+</tr>
+
+<tr>
+<td>DBE_EXTENSION</td>
+<td>a</td>
+<td>C</td>
+<td>Default file extension</td>
+</tr>
+
+<tr>
+<td>DBE_MANUFACTURER</td>
+<td>ro</td>
+<td>C</td>
+<td>Producer of the DBE</td>
+</tr>
+
+<tr>
+<td>DBE_NAME</td>
+<td>ro</td>
+<td>C</td>
+<td>Name of the DBE</td>
+</tr>
+
+<tr>
+<td>DBE_VERSION</td>
+<td>ro</td>
+<td>C</td>
+<td>Version of the DBE</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">Along with these general constants, most DatabaseEngines have specific
+#define constants that can only be used for the specific DBE (more
+precisely, for a specific component). In the chapter "Database Engines"
+DBE specific constants for DbeInfo() are described.
+</p></div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,108 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_guiachoice()</h2>
+<h3>A GUI replacement for ACHOICE()</h3>
+ DC_ACHOICE() is a Dual-mode replacement for AChoice().  When
+ the GUI flag is ON, DC_ACHOICE() functions similiar to
+ AChoice() except that it is displayed in GUI mode.  When the
+ GUI flag is OFF, DC_ACHOICE() functions identical to ACHOICE()
+ except it is also activated by a mouse.  The left button of the 
+ mouse is used to select the item in the window.  The right button 
+ or double-clicking works  identical to the ENTER key.<br><br> In TEXT mode, Hot keys can be activated by passing an array of 
+ screen coordinates (mouse-buttons) and key definitions.<br><br> In TEXT mode, an options array is used to define scroll-bars, 
+ colors, exit options, title, drag options, etc.<br><br> An optional array of Help-Codes may be passed for context-
+ specific help on any selected item with the F1 key.
+
+<h3>Syntax:</h3><pre>DC_GuiAChoice ( <a href=#dc_guiachoice:nTop>&#060nTop&#062</a>, ;
+                <a href=#dc_guiachoice:nLeft>&#060nLeft&#062</a>, ;
+                <a href=#dc_guiachoice:nBottom>&#060nBottom&#062</a>, ;
+                <a href=#dc_guiachoice:nRight>&#060nRight&#062</a>, ;
+                <a href=#dc_guiachoice:aMenuItems>&#060aMenuItems&#062</a>, ;
+                [<a href=#dc_guiachoice:aSelItems>&#060aSelItems&#062</a>], ;
+                [<a href=#dc_guiachoice:cUserFunc>&#060cUserFunc&#062</a> | &#060bUserFunc&#062], ;
+                [<a href=#dc_guiachoice:nInitialItem>&#060nInitialItem&#062</a>], ;
+                [<a href=#dc_guiachoice:nWindowRow>&#060nWindowRow&#062</a>], ;
+                [<a href=#dc_guiachoice:cTitle>&#060cTitle&#062</a>], ;
+                [<a href=#dc_guiachoice:aHelpCodes>&#060aHelpCodes&#062</a>], ;
+                [<a href=#dc_guiachoice:aMenu>&#060aMenu&#062</a>], ;
+                [<a href=#dc_guiachoice:cFontName>&#060cFontName&#062</a>], ;
+                [@<a href=#dc_guiachoice:oDlg>&#060oDlg&#062</a>], ;
+                [<a href=#dc_guiachoice:lDestroy>&#060lDestroy&#062</a>], ;
+                [<a href=#dc_guiachoice:aMessage>&#060aMessage&#062</a>], ;
+                [<a href=#dc_guiachoice:cHeader>&#060cHeader&#062</a>],;
+                [<a href=#dc_guiachoice:lCenter>&#060lCenter&#062</a>] ) -&#062 nElement
+
+
+
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_guiachoice:nRight"></a><a name="dc_guiachoice:nBottom"></a><a name="dc_guiachoice:nLeft"></a><a name="dc_guiachoice:nTop"></a>&#060nTop&#062, &#060nLeft&#062, &#060nBottom&#062, &#060nRight&#062 are the screen 
+coordinates in pixels.
+
+<a name="dc_guiachoice:aMenuItems"></a>&#060aMenuItems&#062 is an array of character strings to include
+in the pick-list.
+
+<a name="dc_guiachoice:aSelItems"></a>&#060aSelItems&#062 is an array of logical values.  There is one
+element in this optional array for each element in 
+&#060aMenuItems&#062.  Each element in &#060aSelItems&#062 that is a
+.TRUE. will make the item in the window a "selectable"
+item, otherwise it will be a non-selectable item and will
+be displayed in "grayed" form.
+
+<a name="dc_guiachoice:cUserFunc"></a>&#060cUserFunc&#062 | &#060bUserFunc&#062 is the name of an optional User-Defined
+function to call on exception keystrokes.  See the Clipper 
+documentation of ACHOICE() for more information on how to use 
+a UDF.  If the parameter is passed as a character string then
+the function must be a PUBLIC, not STATIC function.
+
+<a name="dc_guiachoice:nInitialItem"></a>&#060nInitialItem&#062 is the item to high-light in the window on
+startup.
+
+<a name="dc_guiachoice:nWindowRow"></a>&#060nWindowRow&#062 is the item to display as the first item in
+the pick-list.
+
+<a name="dc_guiachoice:cTitle"></a>&#060cTitle&#062 is the title of the window.
+
+<a name="dc_guiachoice:aHelpCodes"></a>&#060aHelpCodes&#062 is an array of character string HELP CODES.
+There is one element in this optional array for each element in 
+&#060aMenuItems&#062.  The HELP CODE will be passed on to the 
+DC_HelpF1() function for context-specific help if the operator
+presses F1 on a selected item.
+
+<a name="dc_guiachoice:aMenu"></a>&#060aMenu&#062 is an array defining a Top-Bar/Pull-Down menu. This
+array must conform to the specification for the array passed
+to the DC_MENUMAIN() function.   This Top-Bar menu will be
+painted at the screen coordinates defined in the menu if 
+&#060lAttachMenu&#062 is .FALSE. or directly attached to the top of 
+the pick-list window if &#060lAttachMenu&#062 is .FALSE. (default).
+The menu will be energized if the operator presses a key
+matching one of the hightlighted characters in the menu, or
+if the mouse is clicked on one of the top-bar menu items.
+The menu array must contain code-blocks for each menu item
+to execute functions based on the menu selection.  See 
+DC_MENUMAIN() for more information.
+
+<a name="dc_guiachoice:cFontName"></a>&#060cFontName&#062 is the name of an optional font.
+
+<a name="dc_guiachoice:oDlg"></a>@&#060oDlg&#062 is a variable to store the dialog object for the
+pick-list.  
+
+<a name="dc_guiachoice:lDestroy"></a>&#060lDestroy&#062 if .TRUE. (default) will destroy the dialog
+object for the browse.  If .FALSE., the dialog will remain
+active.  Set this to .FALSE. when using DC_GUIACHOICE() in
+a loop.
+
+<a name="dc_guiachoice:aMessage"></a>&#060aMessage&#062 is an optional array of character strings to use as a
+message to be displayed in the dialog window above the pick-list.
+
+<a name="dc_guiachoice:cHeader"></a>&#060cHeader&#062 is an optional heading.
+
+<a name="dc_guiachoice:lCenter"></a>&#060lCenter&#062 if .TRUE. will center the dialog in the display.
+
+
+</pre>
+<h3>Examples:</h3><pre> </pre>
+<h3>Files:</h3><pre>_DCACHOI.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_achoice.HTM">dc_achoice()</A>
+</pre>
+</html>

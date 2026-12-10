@@ -1,0 +1,191 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>GraPathFill()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-05640-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-05650-0000" href="GraPathOutline().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-05630-0000" href="GraPathEnd().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="GraPathFill().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="GraPathFill().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('GraPathFill().html#Example')">Example</a>
+</li>
+<li>
+<a href="GraPathFill().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">GraPathFill()</h1>
+<a id="REF-05640-0010"></a><p class="descr">Fills a defined graphic path with a pattern.
+
+</p>
+<a name="syntax" /><pre class="Syntax">GraPathFill( [&lt;oPS&gt;], [&lt;nFillMode&gt;] ) --&gt; lSuccess
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;oPS&gt;
+</dt><dd><p class="Para">The argument <i>&lt;oPS&gt;</i> specifies the presentation space in
+which the graphic path is filled. If the current window
+is an XbpCrt window, <i>&lt;oPS&gt;</i> is optional. If it is NIL, the return value
+of SetAppWindow():presSpace() is used. In all other cases <i>&lt;oPS&gt;</i> is
+not optional. It must be created using XbpPresSpace():new() or a "Micro PS"
+must be requested from an Xbase Part using the method
+<a id="REF-02680-2730" href="../xppcref/XbpWindow()$lockPS().html">:lockPS()</a>. After graphic output the Micro
+PS must be released with <i>:unlockPS()</i>.
+</p></dd><dt>&lt;nFillMode&gt;
+</dt><dd><p class="Para"><i>&lt;nFillMode&gt;</i> specifies the mode for filling. This is significant
+only with complex paths. Complex paths consist of several, mutual
+overlapping areas. For this parameter, one of the two #define constants
+GRA_PATH_FILL_ALTERNATE or GRA_PATH_FILL_WINDING are used. The default
+value is GRA_PATH_FILL_ALTERNATE.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of GraPathFill() is .T. (true) when the path was
+filled, otherwise it is .F. (false). If the return value equals .F., the
+cause of error can be determined with GraError().
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function GraPathFill() fills a graphic path defined by
+GraPathBegin() / GraPathEnd() with a pattern. The fill pattern must have
+been previously selected using the function GraSetAttrArea(). After the
+call to GraPathFill() the definition of the path is discarded.
+</p>
+<h3 class="Heading" id="REF-05640-0110"><a name="Example">Filling graphic paths </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example draws a "paper airplane" which appears
+// three dimensional using different tinted areas.
+// The areas are filled with three different patterns
+// and then outlined. The drawing of the outline occurs
+// in the procedure DrawPolyLine()
+
+   #include "Gra.ch"
+
+   **************
+   PROCEDURE Main
+      LOCAL aPoints, aAttr, nX, nY
+
+      SetColor("N/W")                    // fill window with pale gray
+      CLS
+
+      nX := -100
+      nY := -100
+
+      aPoints := { {nX+550, nY+305}, ;   // coordinate for a
+                   {nX+260, nY+230}, ;   // "paper airplane"
+                   {nX+300, nY+205}, ;
+                   {nX+330, nY+185}, ;
+                   {nX+370, nY+160}, ;
+                   {nX+310, nY+155}, ;
+                   {nX+340, nY+180}  }
+
+      aAttr := Array( GRA_AA_COUNT )     // array for area attributes
+
+      GraPathBegin()                     // define path for
+         GraPos ( , aPoints[1] )         // "wing"
+         DrawPolyLine( aPoints, {2,3,1} )
+         DrawPolyLine( aPoints, {4,5,1} )
+      GraPathEnd()
+
+      aAttr [ GRA_AA_SYMBOL ] := GRA_SYM_DENSE7
+      GraSetAttrArea( NIL, aAttr )       // select light pattern
+      GraPathFill()                      // fill path
+
+      GraPos( , aPoints[1] )
+      DrawPolyLine( aPoints, {2,3,1} )   // draw border
+      DrawPolyLine( aPoints, {4,5,1} )
+
+      GraPos( , aPoints[1] )             // define path for "body"
+      GraPathBegin()
+      DrawPolyLine( aPoints, {3,6,4,1} )
+      GraPathEnd()
+
+      aAttr [ GRA_AA_SYMBOL ] := GRA_SYM_DENSE5
+      GraSetAttrArea( NIL, aAttr )        // select darker pattern
+      GraPathFill()                       // fill path
+
+      DrawPolyLine( aPoints, {3,6,4,1} )
+
+      GraPos( , aPoints[4] )              // define path for the rest
+      GraPathBegin()
+      DrawPolyLine( aPoints, {6,7,4} )
+      GraPathEnd()
+
+      aAttr [ GRA_AA_SYMBOL ] := GRA_SYM_DENSE3
+      GraSetAttrArea( NIL, aAttr )        // select dark pattern
+      GraPathFill()                       // fill path
+
+      Inkey(0)
+
+   RETURN
+
+   *********************************************
+   PROCEDURE DrawPolyLine( aPoints, aSubScript )
+      IF Valtype( aSubScript ) == "A"
+         AEval( aSubScript, {|n| GraLine(,, aPoints[n] ) } )
+      ELSE
+         AEval( aPoints, {|a| GraLine(,, a ) } )
+      ENDIF
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="GraError().html">GraError()</a>
+<br>
+<a href="GraPathBegin().html">GraPathBegin()</a>
+<br>
+<a href="GraPathClip().html">GraPathClip()</a>
+<br>
+<a href="GraPathOutline().html">GraPathOutline()</a>
+<br>
+<a href="GraSetAttrArea().html">GraSetAttrArea()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+Gra.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPUI1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

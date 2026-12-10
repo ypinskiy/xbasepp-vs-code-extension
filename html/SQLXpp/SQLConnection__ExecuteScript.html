@@ -1,0 +1,66 @@
+<!-- \\DSSERVER02\D-Lfw\Produkthilfen\SQLExpress\Texte_E_PRGH\sqlConnection.prgH --><html>
+  <head>
+    <title>ExecuteScript</title>
+		<link rel=stylesheet type="text/css" href="format.css">
+		<style></style>
+  </head>
+  <body>
+		<table style="vertical-align:middle;">
+      <tr>
+        <td style="vertical-align:middle;" ><em><h5>Method</h5></em></td>
+				<td style="width=20;"></td>
+				<td style="vertical-align:middle;"><h3>ExecuteScript()</h3></td>
+      </tr>
+      <tr>
+				<td></td>
+				<td></td>
+      </tr>
+		  <!-- DSHELP_MEMBER_BEGIN -->
+      <tr>
+				<td><strong><em>Class:</strong></em></td>
+				<td></td>
+				<td><a HREF="SQLCONNECTION.html">SQLConnection</a></td>
+      </tr>
+			<!-- DSHELP_MEMBER_END -->
+    </table>
+    <br>
+		
+<!-- DSHELP_SYNTAX_BEGIN -->
+<STRONG><EM>Syntax:</EM><br>
+<span style="color: blue;">ExecuteScript</STRONG>( cSQLScript )</span>
+<br>
+
+
+<!-- DSHELP_SYNTAX_END -->
+
+<!-- DSHELP_ARGUMENT_BEGIN -->
+<BR>
+<STRONG><EM>Parameter:</STRONG></EM><BR>
+<TABLE><TR><TD valign="top">cSQLScript</TD></TR></TABLE>
+<!-- DSHELP_ARGUMENT_END -->
+
+<!-- DSHELP_RETURN_BEGIN -->
+<BR>
+<STRONG><EM>Return value:</STRONG></EM><BR>
+lSuccess
+<!-- DSHELP_RETURN_END -->
+
+<!-- DSHELP_DESCRIPTION_BEGIN -->
+<BR>
+<BR>
+<STRONG><EM>Description:</STRONG></EM><BR>
+Execute a batch of SQL statements. Upon completion, the method returns .T. when the entire script is executed successfully and .F. otherwise.
+<!-- DSHELP_DESCRIPTION_END -->
+
+
+
+
+
+<!-- DSHELP_EXAMPLE_BEGIN -->
+<BR>
+<BR>
+<STRONG><EM>Example:</STRONG></EM>
+<PRE> TEXT INTO cScript WRAP   // find all unused lot numbers and save to a temp table   SELECT * INTO _tmpprodmstr FROM PRODMSTR WHERE PRODMSTR.PRODUCT &lt;&gt; PRODMSTR.EXTENDED   AND NOT EXISTS (SELECT BL.EXTENDED FROM BINLOCAT BL WHERE BL.EXTENDED = PRODMSTR.EXTENDED)   AND NOT EXISTS (SELECT PD.EXTENDED FROM PICKDETL PD WHERE PD.EXTENDED = PRODMSTR.EXTENDED)   AND NOT EXISTS (SELECT PL.EXTENDED FROM PICKLOC PL WHERE PL.EXTENDED = PRODMSTR.EXTENDED)   AND NOT EXISTS (SELECT RD.EXTENDED FROM RECVDETL RD WHERE RD.EXTENDED = PRODMSTR.EXTENDED)   GO   -- remove client base version from the temporary table   DELETE FROM _tmpprodmstr WHERE ( CLIENTNAME IS NOT NULL OR CLIENTNAME &lt;&gt; '' )   AND (EXTENDED = RTRIM( PRODUCT) + space(20 - len(PRODUCT)) + '/' + CLIENTNAME )   GO   -- delete unused lots from prodmstr   DELETE FROM PRODMSTR   WHERE EXISTS (SELECT * FROM _tmpprodmstr WHERE EXTENDED = PRODMSTR.EXTENDED)   GOENDTEXToConn:ExecuteScript(cScript)</PRE>
+<!-- DSHELP_EXAMPLE_END -->
+</BODY>
+

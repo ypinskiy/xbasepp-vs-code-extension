@@ -1,0 +1,168 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_guipopdate()</h2>
+<h3>A GUI pop-up calendar for selecting a date</h3>
+ DC_GUIPOPDATE() is a GUI calendar that can be called from Xbase++
+ code or in a code-block via the POPUP clause in the DCSAY..GET
+ command.
+<h3>Syntax:</h3><pre> DC_GuiPopDate( [<a href=#dc_guipopdate:dCurDate>&#060dCurDate&#062</a>],;
+             [<a href=#dc_guipopdate:nStRow>&#060nStRow&#062</a>], ;
+             [<a href=#dc_guipopdate:nStCol>&#060nStCol&#062</a>], ;
+             [@<a href=#dc_guipopdate:lOk>&#060lOk&#062</a>], ;
+             [<a href=#dc_guipopdate:cTitle>&#060cTitle&#062</a>], ;
+             [<a href=#dc_guipopdate:lModal>&#060lModal&#062</a>], ;
+             [<a href=#dc_guipopdate:nStyle>&#060nStyle&#062</a>], ;
+             [<a href=#dc_guipopdate:bHelp>&#060bHelp&#062</a>], ;
+             [<a href=#dc_guipopdate:lHide>&#060lHide&#062</a>], ;
+             [<a href=#dc_guipopdate:lInstall>&#060lInstall&#062</a>], ;
+             [@<a href=#dc_guipopdate:oDialog>&#060oDialog&#062</a>], ;
+             [@<a href=#dc_guipopdate:aGetList>&#060aGetList&#062</a>], ;
+             [<a href=#dc_guipopdate:bIsHoliday>&#060bIsHoliday&#062</a>], ;
+             [<a href=#dc_guipopdate:aColors>&#060aColors&#062</a>] ) -&#062 dDate
+
+</pre>
+<h3>Returns:</h3><pre> The date selected.
+
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_guipopdate:dCurDate"></a>&#060dCurDate&#062 is the starting date to highlight in the calendar.
+If no value is passed then the current system date will be
+the default.
+
+<a name="dc_guipopdate:nStCol"></a><a name="dc_guipopdate:nStRow"></a>&#060nStRow&#062 and &#060nStCol&#062 are the start display coordinates.  If
+no values are passed then the calendar will be displayed
+relative to the current cursor position (in TEXT mode)
+or in the center of the screen (in GUI mode).  These coordinates
+are text-based coordinates based on a home position of 0,0.
+In GUI mode they are automatically converted to GUI-based
+coordinates.
+
+<a name="dc_guipopdate:lOk"></a>@&#060lOk&#062 is a logical variable (passed by reference).  This variable
+will receive a .TRUE. if the user clicks on OK, double-clicks
+on a date. or presses ENTER.  It will receive a .FALSE. if the
+use clicks on ABORT or presses ESCape.
+
+<a name="dc_guipopdate:cTitle"></a>&#060cTitle&#062 is the title in the Dialog Window.
+
+<a name="dc_guipopdate:lModal"></a>&#060lModal&#062 if .TRUE. (default) will make the dialog window modal,
+otherwise it will be modeless.
+
+<a name="dc_guipopdate:nStyle"></a>&#060nStyle&#062 is used to determine the style of the popup calendar.
+This parameter is ignored in non-GUI mode.
+
+  &#060nStyle&#062      Description
+  ---------    ------------------------------------------------
+      1         Large Calendar (original version)
+      2         Small Calendar (with fancy buttons)
+      3         Reserved.
+      4         Small Calendar (without fancy buttons) 
+
+<a name="dc_guipopdate:bHelp"></a>&#060bHelp&#062 is a code block that is evaluated when the user presses
+the F1 key.
+
+<a name="dc_guipopdate:lHide"></a>If &#060lHide&#062 is .TRUE., the calendar dialog is not destroyed when
+exited. Instead it is hidden until DC_PopDate() is called again.  
+This provides the benefit of displaying the calendar instantly 
+after the first call to DC_PopDate().  The small calendar takes
+longer to create because there are many more objects required 
+to handle the fancy buttons.  The default is .FALSE.
+
+<a name="dc_guipopdate:lInstall"></a>&#060lInstall&#062 is used only with the &#060lHide&#062 parameter.  It should 
+be passed as .TRUE. and used only once at the beginning of the 
+program in the main thread.  It installs the calendar as a 
+hidden calendar under the main thread to prevent lockups caused
+by creating the hidden calendar in a different thread that is 
+later terminated.
+
+<a name="dc_guipopdate:oDialog"></a>@&#060oDialog&#062 is a variable, passed by reference, to store a pointer
+to the dialog window created by DC_PopDate().  This variable is
+ignored if &#060nStyle&#062 is 1 or &#060lHide&#062 is .FALSE.
+
+<a name="dc_guipopdate:aGetList"></a>@&#060aGetList&#062 is a variable, passed by reference, to store a 
+pointer to to GetList array used to create the calendar dialog.
+This variable is ignored if &#060nStyle&#062 is 1 or &#060lHide&#062 is .FALSE.
+
+<a name="dc_guipopdate:bIsHoliday"></a>&#060bIsHoliday&#062 is a code block to evaluate to determine if a date
+is a holiday.  This code block is called before painting each
+date on the calendar.  The date is passed to the code block and
+the code block must return a logical .T. if the date is a holiday
+or a .F. if it is not a holiday.  Dates which are holidays are
+<a name="dc_guipopdate:aColors"></a>displayed in the "holiday" color defined in the &#060aColors&#062 array.
+NOTE: this feature is available only in the "small calendar" - 
+style 2.
+
+&#060aColors&#062 is an array of 4 colors. Each element of the array is
+a 2-element array containing a foreground and a background color
+for the four different calendar colors.  See the below table.
+
+Array Element     Description
+-------------     -------------------------------------------
+  [1]             Normal Color 
+  [2]             Today Color (Today's date)
+  [3]             Passed-In Date Color
+  [4]             Holiday Color
+
+Example:
+
+aColors := { ;
+  { GRA_CLR_BLACK, GRA_CLR_WHITE }, ; // normal color
+  { GRA_CLR_BLUE, GRA_CLR_WHITE }, ;  // today color
+  { GRA_CLR_RED, GRA_CLR_WHITE }, ;   // passed date color
+  { GRA_CLR_GREEN, GRA_CLR_WHITE }, ; // holiday color
+}
+
+
+
+
+
+
+</pre>
+<h3>Examples:</h3><pre>#include "dcdialog.ch"
+
+FUNCTION XTest()
+
+LOCAL GetList := {}, dDate := Date(), oMsgBox
+
+@ 1,1 DCSAY 'Enter Date' GET dDate ;
+  POPUP {|d|DC_GuiPopDate(d,,,,,,3)} ;
+  MESSAGE 'Click on arrow for a calendar' ;
+  INTO oMsgBox
+
+@ 3,1 DCMESSAGEBOX OBJECT oMsgBox SIZE 30
+
+DCREAD GUI FIT ADDBUTTONS
+
+RETURN nil
+
+
+ * ------------ Display Holidays ------------- *
+
+FUNCTION XTest2()
+
+LOCAL dDate := Date()+2, cTitle, lModal, bIsHoliday, nStyle, aColors
+
+cTitle := 'Pick a Holiday'
+bIsHoliday := {|d,x|x:=Dow(d)==1,x}
+lModal := .T.
+nStyle := 2
+
+aColors := { ;
+  { GRA_CLR_BLACK, GRA_CLR_WHITE }, ; // normal color
+  { GRA_CLR_BLUE, GRA_CLR_WHITE }, ;  // today color
+  { GRA_CLR_RED, GRA_CLR_WHITE }, ;   // passed date color
+  { GRA_CLR_GREEN, GRA_CLR_WHITE }, ;           // holiday color
+}
+
+DC_GuiPopDate( dDate,,,,cTitle,lModal,nStyle,,,,,, ;
+               bIsHoliday, aColors )
+
+RETURN nil
+
+
+
+ 
+</pre>
+<h3>Files:</h3><pre>_DCCALEN.PRG/.OBJ, DCLIPX.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_popdate.HTM">dc_popdate()</A>
+</pre>
+</html>

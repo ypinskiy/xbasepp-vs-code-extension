@@ -1,0 +1,98 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>User-defined Thread classes</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-01750-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-01760-0000" href="Controlling_threads_using_wait_states.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-01740-0000" href="(De)Initialization_routines_for_Threads.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">User-defined Thread classes</span>
+<a id="GUD-01750-0010"></a><p class="Para">
+The Thread class can serve as superclass for user-defined Thread classes
+whose instances each have their own thread. Three methods are provided for
+use in derived Thread classes. They have the PROTECTED: visibility
+attribute and can therefore be used in subclasses only. These methods
+are <i>:atStart()</i>, <i>:execute()</i> and <i>:atEnd()</i>, of which at least
+the <i>:execute()</i> method must be programmed in a user-defined Thread
+class. It contains the code to be executed in the separate thread
+after the <i>:start()</i> method is called.
+</p><p class="Para">The example for the database query in the previous section is used as
+basis for the following Thread class which performs the same database
+operations:
+
+</p><pre class="Code">    oThread := CustomerList():new()
+    oThread:start( , {|| FIELD-&gt;CITY = "New York" } )
+
+    &lt;other program code which runs parallel&gt;
+
+    ******************************
+    CLASS CustomerList FROM Thread
+       PROTECTED:
+       METHOD atStart, execute, atEnd
+    ENDCLASS
+
+    // Open database file when thread starts
+    METHOD CustomerList:atStart
+       USE CUSTOMER 
+       ::setInterval( 0 )
+    RETURN self
+
+    // Perform database query
+    METHOD CustomerList:execute( bForCondition )
+       IF Eval( bForCondition )
+          QOut( FIELD-&gt;LASTNAME )
+       ENDIF
+
+       SKIP
+
+       IF Eof()
+          ::setInterval( NIL )
+       ENDIF
+    RETURN self
+
+    // Close database file before thread terminates
+    METHOD CustomerList:atEnd
+       CLOSE CUSTOMER 
+    RETURN self
+</pre>
+<p class="Para">The user-defined class is instantiated and a code block with the condition
+for the query is passed to the <i>:start()</i> method. The three methods
+<i>:atStart()</i>, <i>:atEnd()</i> and <i>:execute()</i> are then automatically
+invoked and executed within the thread. The code block passed to
+<i>:start()</i> is also passed to the method <i>:execute()</i>. The code of
+this method is repeatedly executed until the end of file is reached.
+</p><p class="Para">The example shows the methods which can or must be implemented in a
+user-defined Thread class. It uses the mechanism for time-controlled
+repeated execution of code in a thread. Instead of <i>:setInterval( 0 | NIL )</i>,
+a DO WHILE loop can be used as well.
+
+
+</p></div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,195 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DbRelease()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04320-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04330-0000" href="DbRequest().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04310-0000" href="DbRelation().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DbRelease().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DbRelease().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DbRelease().html#Example')">Example</a>
+</li>
+<li>
+<a href="DbRelease().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DbRelease()</h1>
+<a id="REF-04320-0010"></a><p class="descr">Transfers an alias name from the current work space into the Zero space.
+
+</p>
+<a name="syntax" /><pre class="Syntax">DbRelease( [&lt;nWorkArea&gt;|&lt;cAlias&gt;], [&lt;bAreaBlock&gt;] ) --&gt; lSuccess
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>area &lt;nWorkArea&gt;
+</dt><dd><p class="Para"><i>&lt;nWorkArea&gt;</i> is a positive integer specifying the work area whose
+alias name is to be transferred into the Zero space. It defaults to the
+number of the current work area.
+</p></dd><dt>&lt;cAlias&gt;
+</dt><dd><p class="Para">Alternately, <i>&lt;cAlias&gt;</i> can be specified for <i>&lt;nWorkArea&gt;</i>. If
+used, <i>&lt;cAlias&gt;</i> is a character string containing the alias name
+to transfer.
+</p></dd><dt>&lt;bAreaBlock&gt;
+</dt><dd><p class="Para">The optional argument <i>&lt;bAreaBlock&gt;</i> specifies a code block to be
+associated with the work area.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function DbRelease() returns .T. (true) when the alias name is
+successfully transferred into the Zero space, otherwise it is .F. (false).
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<a id="REF-04320-0120"></a><p class="Para">
+Together with DbRequest(), the function DbRelease() allows the utilization
+of the work space concept of Xbase++. Work spaces are used for database
+access across multiple work areas. Each thread has one work space with
+a maximum of 65.000 work areas. Within work areas, database files are
+opened and database fields can be accessed. Access to field variables
+of one database is bound to the work area where the database file
+is opened. Normally, a work area exists only in the thread where the
+database is opened (work areas are local to a thread).
+</p><p class="Para">Using DbRelease() and DbRequest() makes it possible to exchange
+alias names between two work spaces. The alias name is the reference
+to an open database. Thus, a specific work area can be accessed from
+different threads while the corresponding database is opened once.
+This allows the advantages of multi-threading in database programming
+to be utilized. For example, a complex database query can be started in
+a separate thread while the user is entering data in the main application
+thread. The user does not need to wait for the operation to finish but
+can be notified when the query is complete.
+</p><p class="Para">Exchanging alias names between work spaces always involves a virtual
+work space, the Zero space. Function DbRelease() releases the alias name
+of a work area in the current work space. It is then collected in the Zero
+space and transferred to a work area of another work space when
+DbRequest() is called. If the work area is linked to other work areas
+(SET RELATION) alias names of all child work areas are transferred as well.
+</p><p class="Para">The second parameter <i>&lt;bAreaBlock&gt;</i> is used to define an operation
+to be performed within a work area of another work space. It is a
+code block that is associated with the work area's alias name. When the
+alias name is transferred using DbRequest(), the code block is retrieved
+as well. It can then be passed to the function Eval() in order to perform
+the database operation.
+</p><p class="Para"><b>Caution:</b>
+When an alias name is transferred to the Zero space, database access in
+the corresponding work area is not possible. The work area is then not
+used and function Used() returns .F. (false). However, the database
+file is still open.
+</p>
+<h3 class="Heading" id="REF-04320-0170"><a name="Example">Perform database operations in a separate thread </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-04320-0170"></a><pre class="Code">// The example demonstrates how a database query can
+// be performed in a separate thread. The task is to count
+// all customers whose last name is Thompson. This is
+// accomplished by a thread that executes the procedure
+// DbOperation(). This procedure is called from a code block
+// which is passed to DbRelease().
+
+   PROCEDURE Main
+      LOCAL bFor    := {|| Trim(FIELD-&gt;LASTNAME) == "Thompson" }
+      LOCAL bJob    := {|| DbCount( bFor ) }
+      LOCAL oThread := Thread():new()
+
+      USE Customer                          // open database
+
+      oThread:start( "DbOperation" )        // thread executes code
+      ? "Thread started"
+      WAIT "Press a key to release work area"
+
+      DbRelease( , bJob )                   // start query
+
+      CLS
+      ? "Database operation (Query) runs in separate thread"
+      ?
+      ? "Used()", Used()                    // alias exists now
+      ? "Performing some other tasks"       // in the work space of
+                                            // the second thread.
+      DbRequest( , , @bJob, .T. )           // Get alias back
+
+      ? "Result of query:", Eval( bJob )    // display result in
+                                            // main thread and
+      CLOSE Customer                        // close database
+   RETURN
+
+   *********************
+   PROCEDURE DbOperation                    // Procedure for any
+      LOCAL bBlock, xResult                 // database operation.
+
+      IF DbRequest( , , @bBlock, .T. )      // Wait for work area.
+         xResult := Eval( bBlock )          // Perform operation.
+         DbRelease( , {|| xResult } )       // Release work area and
+      ENDIF                                 // return result within
+                                            // a code block.
+   RETURN
+
+   ************************
+   FUNCTION DbCount( bFor )                 // Count all records
+      LOCAL nCount := 0                     // that match a
+      GO TOP                                // condition.
+      DO WHILE ! Eof()
+         IF Eval( bFor )
+            nCount ++
+         ENDIF
+         SKIP
+      ENDDO
+   RETURN nCount
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DbEval().html">DbEval()</a>
+<br>
+<a href="DbJob().html">DbJob()</a>
+<br>
+<a href="DbRequest().html">DbRequest()</a>
+<br>
+<a href="../xppcref/Thread().html">Thread()</a>
+<br>
+<a href="WorkSpaceEval().html">WorkSpaceEval()</a>
+<br>
+<a href="WorkSpaceList().html">WorkSpaceList()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

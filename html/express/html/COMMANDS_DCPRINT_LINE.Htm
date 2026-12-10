@@ -1,0 +1,177 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCPRINT LINE</h2>
+<h3>Send Line to printer using @..SAY style printing</h3>
+ @..DCPRINT LINE prints a Line on the page using @..SAY 
+ style coordinates.
+
+<h3>Syntax:</h3><pre>@ &#060nSrow&#062, &#060nScol&#062, &#060nErow&#062, &#060nEcol&#062 DCPRINT LINE ;    
+  [<a href=#DCPRINTLINE:ATTRIBUTE>ATTRIBUTE</a> &#060aAttr&#062] ;
+  [<a href=#DCPRINTLINE:NOSCALE>NOSCALE</a>] [PIXEL] ;
+  [<a href=#DCPRINTLINE:WHEN>WHEN</a> &#060bWhen&#062] ;
+  [<a href=#DCPRINTLINE:COLOR>COLOR</a> &#060anColorFG&#062 [,&#060anColorBG&#062] ;
+  [<a href=#DCPRINTLINE:LINEWIDTH>LINEWIDTH</a> &#060nLineWidth&#062]
+
+</pre>
+<h3>Arguments:</h3><pre>&#060nSrow&#062, &#060nScol&#062, &#060nErow&#062, &#060nEcol&#062 are the page coordinates to
+print the box.  These are row/column text coordinates unless
+the PIXEL argument was used with the DCPRINT ON command,
+then they are pixel coordinates.
+
+PRINTER &#060oPrinter&#062 is the printer object returned by the
+DCPRINT ON command or the DC_Printer() class.  If this clause
+is not used then the printer object referenced by
+DC_PrinterObject() is the default.
+
+<a name="DCPRINTLINE:ATTRIBUTE"></a>ATTRIBUTE &#060aAttr&#062 is an array of attributes.
+
+ &#060aAttr&#062 := Array( GRA_AL_COUNT )
+
+ &#060aAttr&#062 is an array whose elements contain the attributes for
+ lines drawn by graphic functions.
+
+ #define constants of the attribute array for lines. These
+ con stants are defined in GRA.CH.
+
+ Array element   #define group    Default value
+
+ GRA_AL_COLOR    GRA_CLR_*        GRA_CLR_NEUTRAL
+ GRA_AL_MIXMODE  GRA_FGMIX_*      GRA_FGMIX_OVERPAINT
+ GRA_AL_WIDTH    GRA_LINEWIDTH_*  GRA_LINEWIDTH_NORMAL
+ GRA_AL_TYPE     GRA_LINETYPE_*   GRA_LINETYPE_SOLID
+
+
+<a name="DCPRINTLINE:NOSCALE"></a>NOSCALE or PIXEL will cause coordinates NOT to be text-based.  
+Normally, coordinates are text-based and are scaled to the 
+coordinate system defined by the UNITS command.  The scaling is
+based on the SIZE clause.
+
+<a name="DCPRINTLINE:WHEN"></a>WHEN &#060bWhen&#062 is a condition codeblock that is evaluated before 
+the command is executed during previewing and printing from
+preview.  The DC_Printer() object is passed to the code block.
+The code block must return a logical .TRUE. to enable the command.
+
+<a name="DCPRINTLINE:COLOR"></a>COLOR &#060anColorFG&#062, &#060anColorBG&#062 is the foreground and background 
+color.  Arguments may be numeric GRA* values as defined in GRA.CH
+or an array of three (3) numeric variables representing the
+Red, Green and Blue components of a RGB color (0-255).
+
+<a name="DCPRINTLINE:LINEWIDTH"></a>LINEWIDTH &#060nLineWidth&#062 is the line width in pixels or units.
+
+
+</pre>
+<h3>Examples:</h3><pre>#include "dcprint.ch"
+
+PROCEDURE XTest( lPreview )
+
+LOCAL nRow, nSaveRec, cScrn, aFor_Sale, cFontName, oPrinter, i, nStartRow
+
+USE collect
+nSaveRec := RecNo()
+GO TOP
+
+aFor_Sale := { 'No','Yes','Not Sure' }
+
+BEGIN SEQUENCE
+
+IF lPreview
+  DCPRINT ON SIZE 50,98 FONT '9.Terminal' TO oPrinter PREVIEW
+ELSE
+  DCPRINT ON SIZE 50,98 FONT '9.Terminal' TO oPrinter
+ENDIF
+
+IF Valtype(oPrinter) # 'O' .OR. !oPrinter:lActive
+  BREAK
+ENDIF
+
+cFontName := oPrinter:GetFontCompoundName()
+
+IF !lPreview
+  cScrn := DC_WaitOn('Printing..')
+ENDIF
+
+FOR i := 1 TO oPrinter:nCopies
+
+  GO TOP
+  nRow := 3
+  oPrinter:nPage := 1
+
+  DO WHILE !Eof() .AND. DC_PrinterOk()
+
+    IF nRow &#060= 3
+
+      DCPRINT FONT '14.Arial.Bold'
+
+      @ nRow-1, 5, nRow+1, 90 DCPRINT BOX
+
+      @ nRow,10 DCPRINT SAY 'My Personal Collection Inventory'
+      @ nRow,50 DCPRINT SAY 'Page ' + Alltrim(Str(oPrinter:nPage))
+      @ nRow,70 DCPRINT SAY Date()
+
+      nRow += 3
+      nStartRow := nRow
+      @ nRow+.5, 4, nRow+.5, 94 DCPRINT LINE
+
+      DCPRINT FONT '12.Arial.Bold'
+
+      @ nRow+.5,5  DCPRINT SAY 'Description'
+      @ nRow+.5,40 DCPRINT SAY 'Type'
+      @ nRow+.5,55 DCPRINT SAY 'Sub-Type'
+      @ nRow+.5,70 DCPRINT SAY 'Cond'
+      @ nRow+.5,76 DCPRINT SAY 'For Sale?'
+      @ nRow+.5,87 DCPRINT SAY 'Value'
+      nRow += 2
+
+      DCPRINT FONT cFontName
+
+    ELSE
+
+      @ nRow+.3, 4, nRow+.3, 94 DCPRINT LINE
+
+      @ nRow,5  DCPRINT SAY COLLECT-&#062descrip
+      @ nRow,40 DCPRINT SAY COLLECT-&#062type
+      @ nRow,55 DCPRINT SAY COLLECT-&#062sub_type
+      @ nRow,70 DCPRINT SAY COLLECT-&#062condition
+      @ nRow,76 DCPRINT SAY aFor_Sale[COLLECT-&#062for_sale+1]
+      @ nRow,87 DCPRINT SAY Str(COLLECT-&#062appr_value,7,2)
+      nRow++
+
+      SKIP
+
+      IF nRow &#062 ( oPrinter:nRows - 5 ) .OR. Eof()
+        nRow += .5
+        nStartRow += .5
+        @ nRow, 4, nRow, 94 DCPRINT LINE
+        @ nStartRow, 4, nRow, 4 DCPRINT LINE
+        @ nStartRow,39, nRow,39 DCPRINT LINE
+        @ nStartRow,54, nRow,54 DCPRINT LINE
+        @ nStartRow,69, nRow,69 DCPRINT LINE
+        @ nStartRow,75, nRow,75 DCPRINT LINE
+        @ nStartRow,86, nRow,86 DCPRINT LINE
+        @ nStartRow,94, nRow,94 DCPRINT LINE
+              DCPRINT EJECT
+        nRow := 3
+      ENDIF
+
+    ENDIF
+
+  ENDDO
+
+NEXT
+
+END SEQUENCE
+
+DCPRINT OFF
+
+IF !lPreview
+  DC_Impl(cScrn)
+ENDIF
+
+GO nSaveRec
+RETURN nil
+
+</pre>
+<h3>Files:</h3><pre>DCPRINT.CH</pre>
+<h3>See Also:</h3><pre></pre>
+</html>

@@ -1,0 +1,257 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Processing touch gestures</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-01420-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BBB";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="orange">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-01430-0000" href="Touch_input_in_character_mode_applications.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-01410-0000" href="Touch_gestures.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Processing touch gestures</span>
+<a id="GUD-01420-0010"></a><p class="Para">
+The following interfaces are used with touch input:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="3">Interfaces for processing touch events</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Interface</td>
+
+<td class="xpprefcoltitle">Type</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>:InputMode</td>
+<td>Member var.</td>
+<td>Controls touch behavior for an UI element</td>
+</tr>
+
+<tr>
+<td>:Gesture, Gesture()</td>
+<td>Event</td>
+<td>Notifies application about touch gestures</td>
+</tr>
+
+<tr>
+<td>IsTouchEnabled()</td>
+<td>Function</td>
+<td>Determines system capabilities</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">Setting up the application for processing touch events generally
+involves the following steps:
+
+</p><p CLASS="details" style="padding-left:3em">1. Enabling touch events on the respective UI element
+</p>
+<p CLASS="details" style="padding-left:3em">2. Configuring the touch sub-system 
+</p>
+<p CLASS="details" style="padding-left:3em">3. Writing an event handler which implements the desired behavior
+
+</p>
+</table><br>
+<p class="Para">The following paragraphs outline each of these steps in turn.
+
+</p><span class="subhead">Enabling touch events</span>
+<p class="Para">By default, the system automatically performs touch-processing 
+for certain UI elements in order to implement platform
+compatible behavior. For this reason, standard UI elements 
+such as list boxes and push buttons can be operated using touch 
+gestures without having to write additional code. 
+
+</p><p class="Para">In certain cases, however, this default behavior may have to be
+altered, or new behavior may have to be implemented for a custom
+control. In these cases, touch events must be explicitly enabled.
+This is done by assigning the constant XBP_INPUTMODE_TOUCHGESTURES 
+to the  :inputMode  member variable 
+of the respective Xbase Part.
+Afterwards, the system generates an xbeP_Gesture event whenever
+a touch gesture is performed by the user involving the respective
+Xbase Part. More information about handling 
+ xbeP_Gesture  is provided
+in subsequent paragraphs.
+
+</p><blockquote><p class="Para">Applications can use the  IsTouchEnabled()  environment
+function to determine whether a touch digitizer is installed
+in the computer, and whether touch input is enabled in the 
+operating system.
+
+</p></blockquote><p class="Para">By default, the constant XBP_INPUTMODE_SYSTEMDEFAULT is contained
+in the member variable <i>:inputMode</i> of an Xbase Part after it
+is created. In this mode, platform compatible behavior
+is active. In some cases, this behavior is implemented in the 
+corresponding Xbase Part class (using Gesture events). However, 
+often the way a certain elements reacts to touch gestures is
+due to behavior which is intrinsic to the underlying operating system
+control.
+
+</p><blockquote><p class="Para">Applications should not make assumptions on whether the system
+generates touch events for a particular UI element as part
+of the default processing. Instead, applications 
+should use the  :inputMode  
+member variable to explicitly enable touch events.
+
+
+</p></blockquote><span class="subhead">Configuring the touch sub-system</span>
+<p class="Para">The system allows for a much finer control of the touch
+feature than just enabling touch gesture events for an UI 
+element. To do this, additional constants are defined in the
+file xbp.ch which can be assigned to the <i>:inputMode</i>
+instance variable. This allows to disable individual touch 
+gestures, for example, so that xbeP_Gesture events are 
+generated only for those touch gestures the application is
+actually prepared to handle. In addition, constants exist 
+to configuring certain properties of the touch sub-system.
+See the documentation on 
+ :inputMode  member 
+variable for further details on the various options which 
+can be configured via this instance variable.
+
+</p><pre class="Code">  Example, TBD
+</pre>
+<span class="subhead">Writing an event handler</span>
+<p class="Para">If touch gesture events are enabled for one of its UI
+elements, the application gets notified whenever one of 
+the pre-defined gestures is executed. This occurs via 
+a dedicated event (xbeP_Gesture) which is generated by 
+the system.
+
+</p><p class="Para">In order to implement behavior for a certain touch gesture, 
+a suitable event handler must be implemented by the 
+application developer. This handler can coded as a code 
+block, or it can be implemented in a method of a
+user-defined Xbase Part class. If the event handler 
+is coded as a code block, it must be assigned to the
+ :gesture  callback
+slot of the Xbase Part for which the behavior is to be 
+implemented.
+
+</p><p class="Para">Note that for compatibility reasons, the gestures which
+correspond to a left-click or a right-click with the
+mouse are reported as mouse events to the application.
+No gesture event is generated in this case. This means
+that the tap gesture can be handled in the same way
+as a mouse click, for example. In fact, no additional
+code needs to be written if the application already
+contains code handling mouse events.
+
+</p><pre class="Code">Example, TBD
+</pre>
+<p class="Para">A touch gesture being performed by the user may result
+in a stream of xbeP_Gesture events being sent to the
+application, each corresponding to a certain state
+within the overall gesture. The speed with which 
+each event is processed directly affects how responsive 
+the front-end of the application feels to the user.
+For this reason, xbeP_Gesture events are sent synchronously 
+to the application. This is done by executing the 
+ :handleEvent() 
+method of the respective Xbase Part directly. This means
+that the xbeP_Gesture event code will never be retrieved
+by the function  AppEvent() , because the system 
+bypasses the application's event queue.
+
+</p><p class="Para">In Xbase++, Xbase Parts are created and maintained 
+by a special system thread called the UI thread.
+Because of their synchronous nature, the application-defined
+event handlers for processing xbeP_Gesture are executed
+in that thread. 
+
+</p><blockquote><p class="Para">Applications must assume all thread-local settings to be 
+at their default values when processing xbeP_Gesture
+events.
+
+
+</p></blockquote><span class="subhead">Gesture event routing</span>
+<p class="Para">When a touch gesture is performed by the user, the
+gesture events generated for the gesture are first 
+routed to the UI element the finger is positioned over. 
+If a touch gesture is performed over
+a group of elements which are stacked upon each other,
+the corresponding events are first sent to element
+which is in the foreground (at the top of the z-order).
+This behavior is similar to the way mouse events are 
+processed by the system.
+
+</p><p class="Para">Unlike with regular computers which tend to be 
+operated with a mouse and keyboard, however, on a 
+touch-enabled device the finger often is the sole means 
+of input. Also, touch gestures tend to have far less
+precision than the strict point-and-click methodology
+employed using a mouse. For this reason, touch gesture
+events are handled in a slightly different way. Whereas
+a mouse click occurs (and hence is handled) only on
+a single object, a gesture event travels upwards in
+the parent/child hierarchy. For example, if a pan
+gesture is performed over a push button, for example,
+the corresponding xbeP_Gesture events will cause the
+code block in the push button's <i>:gesture</i> callback 
+slot as well as its <i>:gesture()</i> callback method
+to be executed. Afterwards, the gesture event will
+be routed to the parent object and so on. This kind
+of event delegation makes it easier to implement
+behavior for compound objects such as a browse, for
+example, and also simplifies using gestures for
+triggering application-wide commands.
+
+</p><p class="Para">In some cases this scheme may cause problems, however, 
+because it introduces the risk of triggering event
+handling code several times for a single event. 
+In this case, the default processing normally performed
+by the system must be disabled to prevent gesture
+events from being routed to the parent object.
+
+</p><blockquote><p class="Para">The system default event processing can be disabled 
+via the XBP_INPUTMODEGF_NOLEGACYSUPPORT constant.
+See the documentation on the 
+ :inputMode 
+member variable for further information.
+
+
+</p></blockquote></div><!-- id="content" -->
+</body>
+</html>

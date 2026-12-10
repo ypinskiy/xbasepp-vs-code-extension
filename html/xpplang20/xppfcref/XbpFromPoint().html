@@ -1,0 +1,193 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>XbpFromPoint()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-07870-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-09770-0000" href="Xml2Var().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-07860-0000" href="WorkSpaceList().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="XbpFromPoint().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="XbpFromPoint().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('XbpFromPoint().html#Example')">Example</a>
+</li>
+<li>
+<a href="XbpFromPoint().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">XbpFromPoint()</h1>
+<a id="REF-07870-0010"></a><p class="descr">Returns the Xbase Part residing at a certain screen position.
+
+</p>
+<a name="syntax" /><pre class="Syntax">XbpFromPoint( &lt;aPt&gt;, [&lt;lInclAll&gt;] ) --&gt; &lt;oXbp&gt; | NIL
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;aPt&gt;
+</dt><dd><p class="Para"><i>&lt;aPt&gt;</i> is an array of two elements which define the
+screen position of the Xbase Part. The position is specified
+relative to the coordinate system of the desktop object.
+</p></dd><dt>&lt;lInclAll&gt;
+</dt><dd><p class="Para"><i>&lt;lInclAll&gt;</i> is a logical value which specifies whether
+hidden or invisible Xbase Parts are returned by function
+XbpFromPoint(). The parameter defaults to .F. (false)
+meaning that hidden and invisible objects are ignored
+by this function.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of XbpFromPoint() is the Xbase Part residing
+on the screen position specified. If no Xbase Part is found,
+the function returns NIL.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function XbpFromPoint() returns the Xbase Part whose bounding
+rectangle encompasses a certain screen position. The position
+must be specified relative to the desktop. See the function
+<a id="REF-03280-0000" href="AppDesktop().html">AppDesktop()</a> for further information on how to obtain
+the global desktop object. Also, consult the method
+<a id="REF-02680-2900" href="../xppcref/XbpWindow()$mapPoint().html">XbpWindow:mapPoint()</a> to learn
+more on how to convert a screen coordinate to a child-local
+coordinate and vice versa.
+
+</p><p class="Para">By default, XbpFromPoint() only respects the objects which are
+visible on the screen. Consequently, an Xbase Part that is
+marked invisible using the method
+<a id="REF-02680-2490" href="../xppcref/XbpWindow()$hide().html">XbpWindow:hide()</a> is not returned
+by XbpFromPoint(). To change this behaviour, the value .T. (true)
+must be assigned to the <i>&lt;lInclAll&gt;</i> parameter.
+
+</p><p class="Para">XbpFromPoint() is often used in conjunction with
+<a id="REF-05410-0000" href="GetPointerPos().html">GetPointerPos()</a> to determine the object over which the mouse
+pointer resides.
+
+</p><p class="Para"><b>Note:</b> Function XbpFromPoint() can only be used in GUI
+and Hybrid Mode applications (linker switch /PM:PM or GUI=yes
+in the project file).
+</p>
+<h3 class="Heading" id="REF-07870-0140"><a name="Example">XbpFromPoint() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">   // The example shows the usage of XbpFromPoint() to determine
+   // whether the mouse pointer currently resides over an Xbase
+   // Part.
+   #include "appevent.ch"
+   #include "xbp.ch"
+
+   PROCEDURE Main()
+
+    LOCAL oCrt
+    LOCAL oPb
+    LOCAL nEvent
+    LOCAL mp1 := NIL, mp2 := NIL
+    LOCAL oXbp := NIL
+
+      SetMouse( .T. )
+      SetColor( "N/W+" )
+      CLS
+
+      // Make the console window respect standard
+      // Windows key combinations such as ALT+F4.
+      // Ensure that closing the console terminates
+      // the example.
+      oCrt := SetAppWindow()
+      oCrt:UseShortCuts := .T.
+      oCrt:Close := {|| PostAppEvent(xbeP_Quit)}
+
+      // Populate the console window in order to
+      // get objects to work with. Activating the
+      // push button created initiates a search
+      // for the current object using XbpFromPoint()
+      oPb := XbpPushButton():New( oCrt )
+      oPb:Caption   := "Press SPACE..."
+      oPb:Activate  := {|| SearchXbp(GetPointerPos())}
+      oPb:Create( ,, {50,50}, {250,50} )
+
+      oXbp := XbpStatic():New( oCrt )
+      oXbp:Caption  := "Press the SPACE bar while the push button "   +;
+                       "has the input focus. This returns the Xbase " +;
+                       "Part currently under the mouse pointer. The " +;
+                       "Xbase Part is located using XbpFromPoint()."
+      oXbp:Options  := XBPSTATIC_TEXT_WORDBREAK
+      oXbp:Create( ,, {50,150}, {260,150} )
+
+      oXbp := XbpListBox():New( oCrt )
+      oXbp:Create( ,, {350,50}, {220,200} )
+
+      SetAppFocus( oPb )
+
+      nEvent := xbeP_None
+      DO WHILE nEvent != xbeP_Quit
+         nEvent := AppEvent( @mp1, @mp2, @oXbp )
+         oXbp:HandleEvent( nEvent, mp1, mp2 )
+      ENDDO
+
+      oCrt:Destroy()
+
+   RETURN
+
+   // Check whether an Xbase Part is located at
+   // the screen position passed in "aPos"
+   PROCEDURE SearchXbp( aPos )
+    LOCAL oXbp
+
+      oXbp := XbpFromPoint( aPos )
+      IF oXbp == NIL
+         RETURN
+      ENDIF
+
+      MsgBox( "The pointer resides over an object of class " +;
+              Var2Char(oXbp:ClassName()) )
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="AppDesktop().html">AppDesktop()</a>
+<br>
+<a href="GetPointerPos().html">GetPointerPos()</a>
+<br>
+<a href="../xppcref/XbpWindow().html">XbpWindow()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPUI1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPUI1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

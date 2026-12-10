@@ -1,0 +1,174 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Char2Hash()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-03520-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BPG";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-09730-0000" href="Char2UTF8().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-09870-0000" href="CertificateSelect().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="Char2Hash().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="javaScript:goTo('Char2Hash().html#Example')">Example</a>
+</li>
+<li>
+<a href="Char2Hash().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">Char2Hash()</h1>
+<a id="REF-03520-0010"></a><p class="descr">Convert a character string to a hash value
+
+</p>
+<a name="syntax" /><pre class="Syntax">Char2Hash( &lt;cString&gt; [, &lt;nBitLen&gt;] ) --&gt; cHash
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cString&gt;
+</dt><dd><p class="Para"><i>&lt;cString&gt;</i> is a character string for which the hash value
+is calculated
+</p></dd><dt>&lt;nBitLen&gt;
+</dt><dd><p class="Para"><a id="REF-03520-0060" name="REF-03520-0060"></a><span class="updated">The optional parameter <i>&lt;nBitLen&gt;</i> specifies the length of the resulting hash value in number of bits
+and also implies the algorithm to be used to calculate the hash value. <i>&lt;nBitLen&gt;</i> defaults to the
+cryptographic hash algorithm specified using the <a id="REF-08830-0000" href="SET_HASH.html">SET HASH</a> command.
+The default hash algorithm used by the Xbase++ runtime is SHA1.
+</span></p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para"><a id="REF-03520-0080" name="REF-03520-0080"></a><span class="updated">The hash value of the parameter <i>&lt;cString&gt;</i>. <i>cHash</i> is a character string 
+representing a hexadecimal number.
+</span></p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para"><a id="REF-03520-0100" name="REF-03520-0100"></a><span class="updated">The Char2Hash() function implements a cryptographic hash function. A cryptographic hash 
+function is a special class of hash function 
+which makes it suitable for use in cryptography. It is an algorithm that maps data of arbitrary 
+size to a bit string of a fixed size (the hash value), and is designed to be a one-way function.
+The only way to recreate the input data from a cryptographic hash function's 
+output is to attempt a brute-force search of possible inputs to see if they produce a match.
+
+</span></p><p class="Para">Hash algorithms are designed to have a low collision rate. This means that two similar 
+input parameters produce two completely different results:
+
+</p><pre class="Code">   Char2Hash( "Xbase++" ) == "A1F3898DAAA63E865A1BBA863A41958B46FB73C0"
+   Char2Hash( "XBase++" ) == "7BA498BD8584E8D53D314040127043BCA764FFE7"
+</pre>
+<p class="Para"><a id="REF-03520-0130" name="REF-03520-0130"></a><span class="updated">Depending on the optional parameter <i>&lt;nBitLen&gt;</i>, Char2Hash() selects a hash algorithm according 
+to the following table. The length of the return value <i>cHash</i> depends on the selected 
+algorithm.
+
+</span></p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr>
+
+<td class="xpprefcoltitle">Algorithm</td>
+
+<td class="xpprefcoltitle">nBitLen</td>
+
+<td class="xpprefcoltitle">Length of cHash</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>MD5</td>
+<td>128</td>
+<td>32</td>
+</tr>
+
+<tr>
+<td>SHA1</td>
+<td>160</td>
+<td>40</td>
+</tr>
+
+<tr>
+<td>SHA2-256</td>
+<td>256</td>
+<td>64</td>
+</tr>
+
+<tr>
+<td>SHA3-512</td>
+<td>512</td>
+<td>128</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para"><a id="REF-03520-0150" name="REF-03520-0150"></a><span class="updated">Note that the bit length of the resulting hash value implicitly indicates the level of security. A 
+greater bit length implies a higher effort required in a brute-force attack. 
+</span></p>
+<h3 class="Heading" id="REF-03520-0160"><a name="Example">Char2Hash() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// This example asks for a password and compares its hash
+// with the hash of the expected password.
+
+   PROCEDURE Main()
+     LOCAL cSecret, cHash
+
+     // Ask for the password
+     cSecret := Space( 10 )
+     @ 1, 1 SAY "Enter secret:" GET cSecret
+     READ
+
+     // Compare password with the hash of "Xbase++"
+     cHash := "A1F3898DAAA63E865A1BBA863A41958B46FB73C0"
+     IF Char2Hash( AllTrim(cSecret) ) == cHash
+        @ 2, 1 SAY "Welcome, you are a member of the club!"
+     ELSE
+        @ 2, 1 SAY "Sorry, you are not a club member!"
+     ENDIF
+
+     WAIT
+   RETURN
+</pre><a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

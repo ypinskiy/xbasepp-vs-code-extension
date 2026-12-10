@@ -1,0 +1,173 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DbInfo()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04190-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BPP";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04200-0000" href="DbJob().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04180-0000" href="DbImport().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DbInfo().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DbInfo().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DbInfo().html#Example')">Example</a>
+</li>
+<li>
+<a href="DbInfo().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DbInfo()</h1>
+<a id="REF-04190-0010"></a><p class="descr">Sets or returns information about a work area (database object).
+
+</p>
+<a name="syntax" /><pre class="Syntax">DbInfo( &lt;nDefine&gt;, [&lt;xNewSetting&gt;] ) --&gt; xOldSetting
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nDefine&gt;
+</dt><dd><p class="Para">For the parameter <i>&lt;nDefine&gt;</i>, a #define constant must be used from
+an #include file. This determines the setting selected for the current
+database object. The file DMLB.CH contains the constants valid for any
+database object. Depending on the database engine used to produce a
+database object, other specific constants can also be set. For DBF
+files, the specific constants are contained in the file DBFDBE.CH. In
+this case, the constants for <i>&lt;nDefine&gt;</i> must begin with the prefix
+DBFDBO_.
+</p></dd><dt>&lt;xNewSetting&gt;
+</dt><dd><p class="Para">For the settings of a database object that can be changed, the setting
+specified with <i>&lt;nDefine&gt;</i> is replaced by the value
+<i>&lt;xNewSetting&gt;</i>.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of DbInfo() is the value for the setting specified by
+<i>&lt;nDefine&gt;</i> in the database object. If it is a changeable setting and
+<i>&lt;xNewSetting&gt;</i> was specified, the function returns the old value.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">When a file is opened in a work area using the command USE or the
+function DbUseArea(), an instance of the current database engine (DBE)
+is automatically created. This is a database object (DBO) which manages
+the open file. The DBO also contains information about the file open in
+the work area (a DBO represents the work area).
+</p><p class="Para">The function DbInfo() allows the current value of settings to be read or
+new values assigned and is only valid for a work area in which a file is
+opened. If no file is open in the work area where DbInfo() is executed,
+a runtime error occurs. The available and changeable settings are
+dependent on the DBE from which produced the DBO. Use the following
+links to get more information about the configuration of the various
+DBEs:
+
+</p><p class="Para">No-SQL Database Engines:
+
+</p><p CLASS="details" style="padding-left:2em"> - <a id="dummy" href="mk:@MSITStore:xpplang20.chm::/xppdbes/retrieve_information_about_the_dbfdbe_with_dbinfo().html">DBF Database Engine</a>
+
+</p>
+<p CLASS="details" style="padding-left:2em"> - <a id="dummy" href="mk:@MSITStore:xpplang20.chm::/xppdbes/retrieve_information_about_the_foxdbe_with_dbinfo().html">FOX Database Engine</a>
+
+</p>
+</table><br>
+<p class="Para">Client/Server Database Engines:
+
+</p><p CLASS="details" style="padding-left:2em"> - <a id="dummy" href="mk:@MSITStore:pg20.chm::/pgdbe/Using_DbInfo()_to_configure_the_Workarea.html">Postgres Database Engine</a>
+
+</p>
+<p CLASS="details" style="padding-left:2em"> - <a id="dummy" href="mk:@MSITStore:ads20.chm::/ads/ADSDBE_and_DbInfo().html">ADS Database Engine</a>
+
+</p>
+<p CLASS="details" style="padding-left:2em"> - <a id="dummy" href="mk:@MSITStore:odbc20.chm::/odbc/Configuration_using_DbInfo().html">ODBC Database Engine</a>
+
+</p>
+</table><br>
+<p class="Para"><b>Note:</b> Information about individual fields in a work area can be
+obtained using the function FieldInfo().
+</p>
+<h3 class="Heading" id="REF-04190-0400"><a name="Example">Get information about a work area with DbInfo() </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-04190-0400"></a><pre class="Code">// In the example, a database file is opened and then various
+// #define constants are passed to DbInfo(). The return
+// value of the function DbInfo() depends on the #define
+// constant.
+
+   #include "DbfDbe.ch"
+
+   PROCEDURE Main
+
+      USE Customer ALIAS Cust
+      SET INDEX TO CustA, CustB, CustC
+
+      ? DbInfo( DBO_ALIAS )         // result: Cust
+      ? DbInfo( DBO_FILENAME )      // result:
+                                    //    c:\xpp\samples\data\misc\customer.dbf
+
+                                    // file handles
+      ? DbInfo( DBFDBO_DBFHANDLE )  // result: 8 (= DBF file)
+      ? DbInfo( DBFDBO_DBTHANDLE )  // result: 9 (= DBT file)
+
+                                    // number of available orders
+      ? DbInfo( DBO_ORDERS )        // result: 3
+
+      USE
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Alias().html">Alias()</a>
+<br>
+<a href="DbeInfo().html">DbeInfo()</a>
+<br>
+<a href="DbeLoad().html">DbeLoad()</a>
+<br>
+<a href="DbUseArea().html">DbUseArea()</a>
+<br>
+<a href="FieldInfo().html">FieldInfo()</a>
+<br>
+<a href="OrdKey().html">OrdKey()</a>
+<br>
+<a href="OrdNumber().html">OrdNumber()</a>
+<br>
+<a href="Select().html">Select()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

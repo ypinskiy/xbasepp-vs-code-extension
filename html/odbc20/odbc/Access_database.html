@@ -1,0 +1,66 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Access database</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="ODBC-00210-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CRR";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="ODBC-00220-0000" href="Excel_spread_sheet.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="ODBC-00200-0000" href="Connecting_to_specific_data_sources.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Access database</span>
+<a id="ODBC-00210-0010"></a><p class="Para">
+One MDB file of MS Access contains multiple tables which are accessible
+by their names defined in MS Access. The connection string must contain the
+MDB file name. Xbase++ then connects to the MDB file and can open individual
+tables with USE.
+
+</p><pre class="Code">   // ACCESS.PRG
+   #include "Odbcdbe.ch" 
+
+   PROCEDURE Main
+      LOCAL cConnect, oSession
+
+      cConnect := "DBE=ODBCDBE" 
+      cConnect += ";DRIVER=Microsoft Access Driver (*.mdb)" 
+      cConnect += ";FIL=MS Access"
+      cConnect += ";DBQ=testdb.mdb"
+
+      oSession := DacSession():new( cConnect )
+
+      IF oSession:isConnected()
+         USE Customer
+         Browse()
+         USE
+         oSession:disconnect()
+      ENDIF
+   RETURN
+</pre>
+<p class="Para">
+</p></div><!-- id="content" -->
+</body>
+</html>

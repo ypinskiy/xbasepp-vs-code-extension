@@ -1,0 +1,172 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Starting a thread</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-02260-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BFC";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-02270-0000" href="Stopping_a_thread.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-02250-0000" href="Identifying_program_code_for_a_thread.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Starting a thread</span>
+<p class="Para">Once the program code that can be run in a separate thread is identified,
+we can encapsulate it in a procedure and let a Thread object handle the
+program execution. A Thread object represents an additional thread,
+or execution path, so that two procedures can be executed
+at the same time. This requires only few modifications in our example
+program:
+
+</p><pre class="Code">01: // User enters data in Main
+02: PROCEDURE Main
+03:    LOCAL oXbp, aBitmaps, oThread
+<b>04:    LOCAL cFirst := "Henry  ", cLast := "Miller "</b>
+05:
+06:    Setcolor( "N/W,W+/B" )
+07:    CLS
+08:
+09:    oXbp     := XbpStatic():new( ,, {10,300}, {44,44} )
+10:    oXbp:create()
+11:
+12:    aBitmaps := PrepareAnimation( { "Phase1.bmp", ;
+13:                                    "Phase2.bmp", ;
+14:                                    "Phase3.bmp"  } )
+15:
+<b>16:    oThread := Thread():new()</b>
+<b>17:    oThread:start( "ExecuteAnimation", oXbp, aBitmaps )</b>
+18:
+<b>19:    SET CURSOR ON</b>
+<b>20:    @ 10, 10 SAY "Firstname:" GET cFirst</b>
+<b>21:    @ 12, 10 SAY " Lastname:" GET cLast</b>
+<b>22:    READ</b>
+23: RETURN
+24:
+25:
+26: // This runs in a separate thread
+<b>27: PROCEDURE ExecuteAnimation( oXbp, aBitmaps )</b>
+28:    DO WHILE .T.
+29:       Animate( oXbp, aBitmaps )
+30:       Sleep( 10 )
+31:    ENDDO
+32: RETURN
+33:
+34:
+35: // Loads bitmap files
+36: FUNCTION PrepareAnimation( aFiles )
+37:    LOCAL i, imax := Len( aFiles )
+38:    LOCAL aBitmaps:= Array( imax )
+39:
+40:    FOR i:=1 TO imax
+41:       aBitmaps[i] := XbpBitmap():new():create()
+42:       aBitmaps[i]:loadFile( CompleteFileName( aFiles[i] ) )
+43:    NEXT
+44: RETURN aBitmaps
+45:
+46:
+47: // Displays a collection of bitmaps
+48: PROCEDURE Animate( oXbp, aBitmaps )
+49:    STATIC nCurrent := 0
+50:    LOCAL  oPS
+51:
+52:    nCurrent ++
+53:    IF nCurrent &gt; Len( aBitmaps )
+54:       nCurrent := 1
+55:    ENDIF
+56:
+57:    oPS := oXbp:lockPS()
+58:    aBitmaps[ nCurrent ]:draw( oPS, {1,1} )
+59:    oXbp:unlockPS()
+60: RETURN
+61
+62
+63: // Iterate the XPPRESOURCE environment variable for the file
+64: FUNCTION CompleteFileName( cFileName )
+65:    LOCAL nAt, cPath, cEnvPath
+66:
+67:    cEnvPath := GetEnv( "XPPRESOURCE" )
+68:    DO WHILE .NOT. Empty( cEnvPath )
+69:      nAt := At( ";", cEnvPath )
+70:      cPath    := AllTrim( Left( cEnvPath, nAt-1 ) )
+71:      IF File( cPath + [\] + cFileName )
+72:        RETURN( cPath + [\] + cFileName )
+73:      ENDIF
+74:      cEnvPath := AllTrim( SubStr( cEnvPath, nAt+1 ) )
+75:    ENDDO
+76: RETURN ""
+</pre>
+<p class="Para">The effect of this program is that a user can enter data while three
+bitmaps are continuously displayed in a round robin scheme. The code for
+loading and displaying the bitmaps is not listed here because it is
+the same as discussed in <a id="GUD-02240-0000" href="The_fundamental_technique.html">The fundamental technique</a>.
+The important changes are:
+
+</p><p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+1.
+</span>
+The Main() procedure covers user interaction and allows for data entry
+using the READ command in line #22.
+
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+2.
+</span>
+The DO WHILE loop is moved to a separate procedure (line #28 through line #31),
+so that it can be executed by the Thread object created in line #16.
+
+
+</p>
+</table><br>
+<p class="Para">The example program consists now of two threads and both execute program
+code performing two completely different tasks: data entry versus display
+of bitmaps. This situation is perfect for multi-threading since both tasks
+have nothing in common. The two threads use different memory variables
+and different code which is the best (or easiest) situation a programmer
+can have in multi-threading. The only task required is creating a
+Thread object and telling it what program code to execute. This is done by
+calling the <i>:start()</i> method (line #17) which receives as first
+parameter the name of the function/procedure to be executed in the new
+thread. All following parameters passed to <i>:start()</i> are just passed on
+to the called procedure.
+
+</p><p class="Para">Since the program flow is not obvious from the program code it must be
+emphasized that the DO WHILE loop is executed <b>at the same time</b> as the
+READ command. This is something the operating system takes care of and
+clearly reveals the nature of multi-threading. It also shows the
+superiority of the multi-threaded approach over a single-threaded solution.
+It is possible to display bitmaps every 0.1 seconds while READ is executed
+in a single-threaded application. It is impossible, however, to program this
+with less code. One would have to hook into the Get system
+using a customized Get reader or would need to modify the Get system
+accordingly. Both approaches result in an unnecessary programming overhead
+and would create a logical dependency between two tasks which don't have
+anything in common.
+
+</p></div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>NetErr()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-06460-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BQL";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-06470-0000" href="Netname().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-06450-0000" href="MsgBox().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="NetErr().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="NetErr().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('NetErr().html#Example')">Example</a>
+</li>
+<li>
+<a href="NetErr().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">NetErr()</h1>
+<a id="REF-06460-0010"></a><p class="descr">Determines whether an error in a network command has occurred.
+
+</p>
+<a name="syntax" /><pre class="Syntax">NetErr( [&lt;lNewStatus&gt;] ) --&gt; lError
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;lNewStatus&gt;
+</dt><dd><p class="Para"><i>&lt;lNewStatus&gt;</i> is an optional logical value which sets the global
+status variable for errors with network commands.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of NetErr() is .T. (true) when an error has occurred
+during one of the commands USE or APPEND BLANK. Otherwise .F. (false) is
+returned.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function NetErr() reads or sets the status variable of the current
+work space which
+indicates that an error occurred during one of the commands USE,
+USE...EXCLUSIVE or APPEND BLANK in network operation. If an error occurs
+during one of these commands, a run time error is generated. The default
+error handling routine in Xbase++ handles this error by calling
+NetErr(.T.). NetErr() is set in the following situations:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Error situations covered by NetErr()</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Command</td>
+
+<td class="xpprefcoltitle">Error situation</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>APPEND BLANK</td>
+<td>File is closed or a record lock is active for the data record LastRec()+1.</td>
+</tr>
+
+<tr>
+<td>USE...EXCLUSIVE</td>
+<td>File is already opened exclusively by another user.</td>
+</tr>
+
+<tr>
+<td>USE</td>
+<td>File is already opened by another user.</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+
+<h3 class="Heading" id="REF-06460-0100"><a name="Example">NetErr() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example illustrates the various error situations
+// in which NetErr() is used.
+
+   PROCEDURE Main
+
+      USE Customer NEW EXCLUSIVE          // Exclusive use for the
+      IF ! NetErr()                       // creation of index files
+         INDEX ON CustNo                    TO CustA
+         INDEX ON Upper(Lastname+Firstname) TO CustB
+         CLOSE Customer
+      ELSE
+         ? "File is already open"
+         ? "Index files not updated"
+      ENDIF
+
+      USE Customer SHARED NEW             // SHARED use
+      IF ! NetErr()
+         SET INDEX TO CustA, CustB
+      ELSE
+         ? "File is currently locked"
+      ENDIF
+
+      IF Select("Customer") &gt; 0           // Insert new data record
+         SELECT Customer
+         APPEND BLANK
+         IF ! NetErr()
+            REPLACE CustNo WITH "123456"   ;
+                    Name   WITH "Schroeder"
+         ELSE
+            ? "File is currently locked"
+            ? "Data is not saved"
+         ENDIF
+      ENDIF
+
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="APPEND_BLANK.html">APPEND BLANK</a>
+<br>
+<a href="DbAppend().html">DbAppend()</a>
+<br>
+<a href="DbRLock().html">DbRLock()</a>
+<br>
+<a href="DbUseArea().html">DbUseArea()</a>
+<br>
+<a href="FLock().html">FLock()</a>
+<br>
+<a href="RLock().html">RLock()</a>
+<br>
+<a href="USE.html">USE</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

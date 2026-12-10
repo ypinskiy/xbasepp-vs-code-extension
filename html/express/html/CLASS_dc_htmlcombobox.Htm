@@ -1,0 +1,72 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_htmlcombobox()</h2>
+<h3>A class for creating a COMBO BOX in HTML</h3>
+DC_HtmlComboBox() is a class for creating HTML select 
+input elements.  The :writeHtml() method returns the source 
+code of the SELECT and OPTIONS tags.
+
+<h3>Syntax:</h3><pre>DC_HtmlComboBox():new( [ &#060oParent&#062 ], ;
+                       &#060aGetListItem&#062 ) -&#062 self
+</pre>
+<h3>Arguments:</h3><pre>&#060oParent&#062 is the parent object.  It must be already initialized
+and must be of the DC_Html*() class.
+
+&#060aGetListItem&#062 is the item of the GetList associated with
+this class.</pre>
+<h3>Notes:</h3>Inherits from DC_Html().Parent object may be from any DC_Html*() class.
+<h3>Examples:</h3><pre>#include "dcdialog.ch"
+#include "dchtml.ch"
+
+FUNCTION Xtest()
+
+LOCAL i, GetList[0], oForm, oHtml, oParent, cHtml, oMainHtml, ;
+      aGetListItem, bBlock, oTable, aList1, aList2, cVar1, cVar2
+
+DCFORM OBJECT oForm
+DCTABLE OBJECT oTable PARENT oForm ROWS 2 COLUMNS 1
+cVar1 := Space(10)
+cVar2 := Space(12)
+aList1 := { 'Men','Women','Dogs','Cats','Mice','Geese','Turkeys' }
+aList2 := { 'Democrat','Republican','HandyMan','Doctor','Plumber','Programmer' }
+
+@ 1,1 DCSAY 'Pick a group' PARENT oTable
+@ 1,1 DCCOMBOBOX cVar1 LIST aList1 PARENT oTable
+@ 2,1 DCSAY 'Pick a profession' PARENT oTable
+@ 2,1 DCCOMBOBOX cVar2 LIST aList2 PARENT oTable
+
+FOR i := 1 TO Len(GetList)
+  aGetListItem := GetList[i]
+  IF Valtype(bBlock := DC_GetBlock(aGetListItem[bGETLIST_PARENT])) == 'B'
+    oParent := Eval(bBlock) // get parent
+  ENDIF
+  IF aGetListItem[nGETLIST_TYPE] == GETLIST_HTMLFORM
+    oHtml := DC_HtmlForm():new(oParent,aGetListItem)
+  ELSEIF aGetListItem[nGETLIST_TYPE] == GETLIST_HTMLTABLE
+    oHtml := DC_HtmlTable():new(oParent,aGetListItem)
+  ELSEIF aGetListItem[nGETLIST_TYPE] == GETLIST_SAY
+    oHtml := DC_HtmlSay():new(oParent,aGetListItem)
+  ELSEIF aGetListItem[nGETLIST_TYPE] == GETLIST_COMBOBOX
+    oHtml := DC_HtmlComboBox():new(oParent,aGetListItem)
+  ENDIF
+  IF Empty(oMainHtml)
+    oMainHtml := oHtml
+  ENDIF
+  IF Valtype(bBlock := DC_GetBlock(aGetListItem[bGETLIST_GROUP])) == 'B'
+    Eval(bBlock,oHtml) // anchor object to variable
+  ENDIF
+NEXT
+cHtml := oMainHtml:writeHtml()
+MemoWrit('TEST.HTM',cHtml)
+
+RETURN cHtml
+
+</pre>
+<h3>Files:</h3><pre>_DCHTML.PRG</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCREAD HTML.HTM">DCREAD HTML</A>
+   <A HREF="CLASS_dc_html.HTM">dc_html()</A>
+   <A HREF="FUNCTION_dc_readhtml.HTM">dc_readhtml()</A>
+   <A HREF="COMMANDS_DCCOMBOBOX.HTM">DCCOMBOBOX</A>
+</pre>
+</html>

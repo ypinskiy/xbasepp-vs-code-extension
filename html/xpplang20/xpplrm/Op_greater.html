@@ -1,0 +1,158 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>&gt;</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-01060-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BRU";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-01070-0000" href="Op_greater_equal.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-01050-0000" href="Op_exact_equal.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="Op_greater.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('Op_greater.html#Example')">Example</a>
+</li>
+<li>
+<a href="Op_greater.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">&gt;</h1>
+<a id="REF-01060-0010"></a><p class="descr">Greater than operator (binary): size comparison of two values.
+
+</p>
+<a name="syntax" /><pre class="Syntax">&lt;Expression1&gt; &gt; &lt;Expression2&gt;
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;Expression&gt;
+</dt><dd><p class="Para"><i>&lt;Expression1&gt;</i> and <i>&lt;Expression2&gt;</i> are expressions with the same
+data type whose values are to be compared.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The greater than operator compares two values of the same data type and
+returns the result of the comparison as a logical value. The result is
+.T. (true) only when <i>&lt;Expression1&gt;</i> is larger than <i>&lt;Expression2&gt;</i>.
+Otherwise it is .F. (false).
+</p><p class="Para">Values of data type array, code block, object or NIL cannot be compared
+using this operator. A value with data type memo is handled like a value
+with data type character.
+</p><p class="Para"><b>Comparison of characters</b>
+</p><p class="Para"><a id="REF-01060-0100" name="REF-01060-0100"></a><span class="updated">The settings of SET EXACT ON | OFF and SET LEXICAL ON | OFF are taken
+into account in comparing characters or character strings (see example).
+When SET LEXICAL is set to OFF, characters are compared with
+each other based on the collation table specified via the
+<a id="REF-08640-0000" href="../xppfcref/SET_COLLATION.html">SET COLLATION</a> command. 
+</span></p><p class="Para">With SET EXACT OFF, the characters are compared up to the length of the
+right character string <i>&lt;Expression2&gt;</i>. With SET EXACT ON, the
+characters are compared up to the length of the left character string
+<i>&lt;Expression1&gt;</i> and trailing blanks are not considered. If
+<i>&lt;Expression2&gt;</i> contains a null string (""), the greater than
+operator always returns the value .F. (false) if SET EXACT OFF (unless
+both operands contain a null string), and .T. (true) with SET EXACT ON.
+</p><p class="Para">The setting SET LEXICAL ON has precedence over SET EXACT ON. With SET
+LEXICAL ON, character comparison are based on the country specific
+lexical character values defined by the operating system. The lexical value of one or
+more characters can be redefined using the function SetLexrule().
+</p><p class="Para"><b>Comparison of date values</b>
+</p><p class="Para">Values with data type date are compared with each other on a
+chronological basis.
+</p><p class="Para"><b>Comparison of logical values</b>
+</p><p class="Para">The value .T. (true) is larger than the value .F. (false).
+</p><p class="Para"><b>Comparison of numeric values </b>
+</p><p class="Para">A comparison is based on the sizes of the numeric values.
+</p>
+<h3 class="Heading" id="REF-01060-0190"><a name="Example">The greater than operator (&gt;) </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// This example illustrates the results of the greater than operator
+// with various comparison expressions.
+// The examples containing strings show the effects of
+// SET EXACT and SET LEXICAL on the comparison.
+
+   PROCEDURE Main
+      SET EXACT OFF
+                                       // character value
+      ? "A"  &gt; "Z"                     // result: .F.
+      ? "A"  &gt; "A "                    // result: .F.
+      ? "A " &gt; "A"                     // result: .F.
+      ? ""   &gt; "A"                     // result: .F.
+      ? "A"  &gt; ""                      // result: .F.
+      ? "AB" &gt; "ABC"                   // result: .F.
+      ? "ABC"&gt; "AB"                    // result: .F.
+
+      SET EXACT ON
+
+      ? "A"  &gt; "Z"                     // result: .F.
+      ? "A"  &gt; "A "                    // result: .F.
+      ? "A " &gt; "A"                     // result: .F.
+      ? ""   &gt; "A"                     // result: .F.
+      ? "A"  &gt; ""                      // result: .T.
+      ? "AB" &gt; "ABC"                   // result: .F.
+      ? "ABC"&gt; "AB"                    // result: .T.
+
+      SetLexrule( "&szlig;", "ss" )          // "&szlig;" translates to "ss"
+      ? "gro&szlig;" &gt; "gross"               // result: .T.
+
+      SET LEXICAL ON
+      ? "gro&szlig;" &gt; "gross"               // result: .F.
+
+      ? CtoD("12/31/94") &gt; ;           // date value
+        CtoD("01/01/95")               // result: .F.
+
+                                       // logical value
+      ? .T. &gt; .F.                      // result: .T.
+
+                                       // numeric value
+      ? 5 &gt; 10                         // result: .F.
+      ? 10 &gt; 5                         // result: .T.
+
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Op_dollar.html">$</a>
+<br>
+<a href="Op_less.html"><</a>
+<br>
+<a href="Op_less_equal.html"><=</a>
+<br>
+<a href="Op_not_equal_c.html"><> != #</a>
+<br>
+<a href="Op_comparison.html">= (comparison)</a>
+<br>
+<a href="Op_exact_equal.html">==</a>
+<br>
+<a href="Op_greater_equal.html">>=</a>
+<br>
+<a href="../xppfcref/SET_EXACT.html">SET EXACT</a>
+<br>
+<a href="../xppfcref/SET_LEXICAL.html">SET LEXICAL</a>
+<br>
+<a href="../xppfcref/SetLexRule().html">SetLexrule()</a>
+
+</p>
+</div><!-- id="content" -->
+</body>
+</html>

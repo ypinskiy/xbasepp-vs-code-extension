@@ -1,0 +1,155 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>ComEvalCollection()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-05000-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-03650-0000" href="ComLastError().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-03640-0000" href="ColorSelect().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="ComEvalCollection().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="javaScript:goTo('ComEvalCollection().html#Example')">Example</a>
+</li>
+<li>
+<a href="ComEvalCollection().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">ComEvalCollection()</h1>
+<p class="descr">Evaluate a collection of COM/ActiveX objects
+</p>
+<a name="syntax" /><pre class="Syntax">ComEvalCollection( &lt;oComCollection&gt;, &lt;bCodeblock&gt; ) --&gt; nElem
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;oComCollection&gt;
+</dt><dd><p class="Para"><i>&lt;oComCollection&gt;</i> is an instance of AutomationObject which is associated
+with a COM/ActiveX collection.
+</p></dd><dt>&lt;bCodeblock&gt;
+</dt><dd><p class="Para">The code block <i>&lt;bCodeblock&gt;</i> gets evaluated for each element in the collection.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function <i>ComEvalCollection</i> returns the number of elements in the
+collection as numeric value.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function <i>ComEvalCollection()</i> is used for iterating the elements of a
+COM/ActiveX collection. For each element within that collection the code block
+<i>&lt;bCodeblock&gt;</i> gets evaluated where the code block receives the collection
+element as first parameter. The index position of the collection's element
+is the second parameter of the code block.
+
+</p><p class="Para">COM/ActiveX components are often organized in so-called Collections.
+These Collections often offer interfaces (IVARs and methods)in order to access
+their elements.
+
+</p><p class="Para">Collections can be regarded similarly to an Xbase++ array. For
+Xbase++ arrays the function <a id="REF-06200-0000" href="Len().html">Len()</a> and the
+<a id="REF-01170-0000" href="../xpplrm/Op_bracket.html">index operator ([ ])</a> can be used to
+manipulate each individual element in the array.
+
+</p><p class="Para">Collections often possess the IVAR <i>:Count</i> and the method
+<i>:Items().</i> Then the <a id="REF-01300-0000" href="../xpplrm/FOR.html">FOR</a> program loop, <i>:Count</i>
+and <i>:Items()</i> can be used to iterate the elements in a Collection.
+This is illustrated in the following example:
+
+</p><pre class="Code">  // The Microsoft Excel Range collection provides the IVar :Count
+  // and the method :Item() for accessing elements within a collection,
+  // thus the collection can be iterated using a FOR loop.
+  oRange := oSheet:Range( "A1:C5" )
+  nLen := oRange:Count
+  FOR n := 1 TO nLen
+    oElem := oRange:Item(1)
+    //... do something with oElem
+  NEXT
+</pre>
+<p class="Para">In some instances methods and IVARs miss to a
+Collection to access individual elements. In these cases the
+function <i>ComEvalCollection()</i> has to be used. <i>ComEvalCollection()</i>
+is to that extent similar to the function <a id="REF-03200-0000" href="AEval().html">AEval()</a>. With
+<i>AEval()</i> a code block is executed for each element in the Xbase++ array. With
+<i>ComEvalCollection()</i> a code block is executed for each element in
+the COM/ActiveX Collection. Thus one can formulate above code example also
+as follows:
+
+</p><pre class="Code">  oRange := oSheet:Range( "A1:C5" )
+  bBlock := { |oElem, n| /*... oElem benutzen*/ }
+  ComEvalCollection( oRange, bBlock )
+</pre>
+<p class="Para">Collections, which the Windows management instrumentation (WMI)
+comes of, are examples of such Collections, which
+possess neither IVARs nor methods, in order to access individual
+elements. Therefore the FOR loop cannot be used for iterating the
+elements. In these cases the function <i>ComEvalCollection()</i> is used,
+as shown in the following example.
+</p>
+<h3 class="Heading" id="REF-05000-0180"><a name="Example">Enumerate all services installed </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">#pragma library( "ascom10.lib" )
+
+PROCEDURE main()
+  LOCAL oWmiLocator, oWmiServices, oWmiInstances
+  LOCAL bCollBlock
+
+  // Access the services collection
+  oWmiLocator   := GetObject( ,"WbemScripting.SWbemLocator" )
+  oWmiServices  := oWmiLocator:ConnectServer( "Localhost", "Root\CIMv2" )
+  oWmiInstances := oWmiServices:InstancesOf( "Win32_Service" )
+
+  // For illustration display the type of COM/ActiveX components
+  // we are working with
+  ? oWmiLocator,  oWmiLocator:interfaceName
+  ? oWmiServices, oWmiServices:interfaceName
+  ? oWmiInstances, oWmiInstances:interfaceName, oWmiInstances:Count
+
+  // Process all elements from oWmiInstance using the function
+  // ComEvalCollection() and a code block
+  bCollBlock := { |oService, n| Qout(n,                                      ;
+                                     PADR(oService:name,        30, " " ),   ;
+                                     PADR(oService:Status,       5, " " ),   ;
+                                     PADR(oService:ServiceType, 20, " " ) )}
+  ComEvalCollection( oWmiInstances, bCollBlock )
+
+  wait
+RETURN
+</pre><a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+ASCOM10.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+ASCOM10.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

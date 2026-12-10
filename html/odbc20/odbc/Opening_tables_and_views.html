@@ -1,0 +1,111 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Opening tables and views</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="ODBC-00300-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14B1J";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="ODBC-00310-0000" href="Browsing_tables.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="ODBC-00290-0000" href="Creating_tables.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Opening tables and views</span>
+<a id="ODBC-00300-0010"></a><p class="Para">
+Tables are opened in traditional Xbase programming style with the USE
+command. This is also possible when tables are managed by a SQL DBMS and
+are accessed via the ODBCDBE. However, there is a major difference between
+Xbase tables and SQL tables that require some kind of paradigm shift in
+database programming. The reason for this is given by the fact that Xbase
+tables are file-based data sources (DBF files) while SQL database tables
+are non-file-based data sources. For example:
+
+</p><pre class="Code">   USE Customer ALIAS Cust NEW   // assume: VIA "DBFNTX"
+
+   USE Customer ALIAS Cust NEW   // assume: VIA "ODBCDBE"
+</pre>
+<p class="Para">The first USE command would open a file CUSTOMER.DBF, it would require a
+file handle, and customer data would become accessible in a work area.
+
+</p><p class="Para">The second USE command does not differ from the first one, except that
+it is addressed to the ODBCDBE. This DatabaseEngine does not open a
+file, but instructs the SQL DBMS it is connected to via a DacSession
+object to prepare a resulting data set including all records
+of the Customer table. This leads to an important difference to the
+traditional Xbase programming approach: <b>USE requests the server to
+transfer data to the client</b>. The effect is the same as with a DBF table:
+data becomes accessible in a work area on the client side of an application
+and a work area is used. 
+
+</p><p class="Para">When data is managed by a SQL DBMS, the USE command submits a request to
+the server. In its simpliest form, USE can be programmed in the traditional
+Xbase way by specifying the table name. However, it has an extended
+functionality in that SQL SELECT statements can be submitted. This
+instructs the server to prepare a subset of records and/or table columns
+(fields). For example, this is legal code when using the ODBCDBE:
+
+</p><pre class="Code">   cSQL := "SELECT LastName, FirstName, Phone FROM Customer;"
+   USE (cSQL) ALIAS Cust NEW
+   Browse()
+</pre>
+<p class="Para">This SQL SELECT statement requests the server to prepare a data set of
+the Customer table including only three columns, or fields. It is coded
+as a character string which is passed to USE.
+Note the semicolon at the end of the string: it must be included as the
+last character and marks the end of the SQL SELECT statement.
+
+</p><p class="Para">The result of this code is that only a limited
+amount of customer data is transferred to the client application where it
+becomes accessible in a work area. As a matter of fact, the function
+FCount() would return 3 (since only 3 table columns are
+requested to be available in the work area), although the Customer table,
+as it is defined on the server side, may have multiple other columns
+storing data for State, Zip, City, Address etc. In turn, the Browse()
+function, which displays all fields (columns) of a used work area, would
+list only three columns.
+
+</p><p class="Para">The nature of SQL DBMS allows a server to expose tabular data not only
+in form of a single database table but also in form of a View. 
+A view may span across several individual tables but can
+be displayed like a single database table maintained by a DBMS. As a result,
+the symbolic name of a view can be passed to the USE command in order to
+display the data defined as a view on the server side (DBMS). 
+
+</p><p class="Para"><b>Conclusion</b>
+</p><p class="Para">The USE command has an extended functionality when it is processed by the
+ODBCDBE:
+
+</p><pre class="Code">   USE "single table name"
+   USE "SQL SELECT statement;"
+   USE "View defined on DBMS"
+</pre>
+<p class="Para">The result is alway the same: a request is submitted from the client
+application to the DBMS (server side). The DBMS transfers requested data
+to the client where tabular data becomes accessible in a used work area.
+
+
+</p></div><!-- id="content" -->
+</body>
+</html>

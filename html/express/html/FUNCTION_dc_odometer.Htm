@@ -1,0 +1,72 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_odometer()</h2>
+<h3>Display a progress indicator for database/index operations</h3>
+ DC_ODOMETER() displays a progress indicator odometer for
+ database operations that perform tasks on multiple records,
+ such as indexing, deleting, copying, recalling, etc.<br><br> The code block returned by DC_ODBLOCK() uses the DC_ODOMETER()
+ function to display the progress indicator.  This odometer also
+ checks the keyboard after each record and will abort the
+ operation if the ESCape key is pressed.
+
+<h3>Syntax:</h3><pre>DC_Odometer ( <a href=#dc_odometer:bForCondition>&#060bForCondition&#062</a>, ;
+              <a href=#dc_odometer:nStep>&#060nStep&#062</a>, ;
+              <a href=#dc_odometer:cMessage>&#060cMessage&#062</a>, ;
+              <a href=#dc_odometer:lForExit>&#060lForExit&#062</a>, ;
+              <a href=#dc_odometer:lWait>&#060lWait&#062</a> ) -&#062 lStatus      
+
+
+</pre>
+<h3>Returns:</h3><pre> A logical .T. until the end-of-file is reached or until the
+ ESCape key is pressed.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_odometer:bForCondition"></a>&#060bForCondition&#062 is a code block which will be evaluated for
+each record.  If the code block evaluates .TRUE. then the tally
+count in the progress indicator will be incremented by 1.
+
+<a name="dc_odometer:nStep"></a>&#060nStep&#062 is an optional parameter which is used to specify how
+often the odometer function will be called.  &#060nStep&#062 is a
+numeric value representing the number of records that will be
+processed before the odometer function will be called.
+Increasing the &#060nStep&#062 number will improve speed performance,
+however the progress indicator resolution will be lowered.
+
+<a name="dc_odometer:cMessage"></a>&#060cMessage&#062 is the the message to be displayed in the progress
+box. For example, if you are deleting records, then the message
+may be "deleted", or if you are copying records the message may
+be "copied".
+
+<a name="dc_odometer:lForExit"></a>&#060lForExit&#062 if .TRUE. will display the progress indicator until
+the &#060bForCondition&#062 evaluates .TRUE.  Use this option when
+performing an operation such as a LOCATE, where the FOR
+condition terminates the operation as soon as it evaluates
+.TRUE.
+
+<a name="dc_odometer:lWait"></a>&#060lWait&#062 if .TRUE. will leave the odometer status on the screen
+after all records are evaluated until a key is pressed.
+Default is .FALSE.
+
+
+</pre>
+<h3>Notes:</h3> Use DC_ODACTIVE(.t.) before calling your database function that invokes DC_ODOMETER() followed by DC_ODACTIVE(.f.) when the operation is completed.<br><br> DC_ODOMETER() requires that a value for all parameters is passed, no NIL arguments allowed.  Parameter validation is not included in this function to improve speed.
+<h3>Examples:</h3><pre> lOdometer := .t.
+ cFor := space(40)
+ @ 10,10 say "Enter FOR condition " get cFor
+ @ 11,10 say "Do you want a progress odometer? " get lOdometer
+ bFor := {||&cFor}
+ if lOdometer
+   bWhile := { || DC_ODOMETER( bFor,1,"Deleted",.f.,.t. ) }
+ else
+   bWhile := { || .t. }
+ endif
+ dbeval( { || dbDelete() }, bFor, bWhile )
+
+</pre>
+<h3>Files:</h3><pre>_DCODD.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_odpercent.HTM">dc_odpercent()</A>
+   <A HREF="FUNCTION_dc_odblock.HTM">dc_odblock()</A>
+   <A HREF="FUNCTION_dc_progress.HTM">dc_progress()</A>
+   <A HREF="FUNCTION_dc_working.HTM">dc_working()</A>
+</pre>
+</html>

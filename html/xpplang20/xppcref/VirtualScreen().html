@@ -1,0 +1,380 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>VirtualScreen()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-02700-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F20DF9";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-02700-0300" href="VirtualScreen()$getPhysicalScreen().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-01820-0750" href="VCrt()$setOrigin().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="VirtualScreen().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="VirtualScreen().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('VirtualScreen().html#Example')">Example</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1"><a id="REF-02700-0000" name="REF-02700-0000"></a><span class="updated">VirtualScreen()</span></h1>
+<a id="REF-02700-0010"></a><p class="descr"><a id="REF-02700-0010" name="REF-02700-0010"></a><span class="updated">The VirtualScreen() class helps to handle a multi-screen environment
+
+</span></p>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function VirtualScreen() returns the class object of the VirtualScreen
+class.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The VirtualScreen class provides interfaces for getting information about 
+and for working with the physical screens connected to the computer. With the 
+exception of special-purpose screens, these screens work together and
+form the virtual screen (desktop).
+
+</p><p class="Para"><b>The virtual screen</b>
+
+</p><p class="Para">By default, the virtual screen is comprised only of the primary screen.
+This usually is the principal display hardware which came with the 
+computer, for example, the LCD screen built into a laptop. The virtual 
+screen, however, can be extended by connecting additional physical screen to 
+the computer and these screens can be arranged next to each other in 
+all possible manners. Examples for such an arrangement are shown in 
+the following picture:
+
+</p><center class="single_bitmap"><img class="single_bitmap" src="../img/virtual-screen.png"></center>
+<center><span class="Para"><i><b>The virtual screen</b></i><br>&nbsp;</span></center>
+<p class="Para">(1) is the primary (built-in) screen, whereas (2) denotes a screen
+connected externally. So in these examples, the virtual 
+screen is comprised of two physical screens. This is where Windows 
+displays its desktop, and where applications can position their windows.
+Note how the secondary screen is arranged differently in relation to the 
+primary screen in the examples above. Note also the unused space on the 
+virtual screen which is not assigned to any physical screen. Windows 
+positioned in this area of the virtual screen would not be visible. 
+More information about each physical screen, the screen area it occupies
+on the virtual screen and its position in the screen arrangement is
+provided via the <a id="REF-02170-0000" href="PhysicalScreen().html">PhysicalScreen</a> class.
+
+</p><p class="Para"><b>Role of the primary screen</b>
+
+</p><p class="Para">The primary screen has a special role in multi-screen
+environments. It is the default area where windows are displayed in. If
+a window is created without specifying a position, for example, it is 
+opened on the primary screen. Also, if a physical screen is disconnected, 
+the windows which are currently displayed on it are relocated to the 
+primary screen. Finally, the origin of the coordinate system ({0,0}) 
+is always on the primary screen.
+
+</p><blockquote><p class="Para"><b>Desktop object in Xbase Part-based applications:</b> 
+The <a id="REF-03280-0000" href="../xppfcref/AppDesktop().html">AppDesktop()</a> object only represents the primary screen.
+Therefore, the size reported by the desktop object only corresponds to 
+the display area of the primary screen, and not to the whole screen.
+In order to position windows on another screen, the interfaces of the
+VirtualScreen class should be used instead of making assumptions 
+regarding the window position. 
+
+</p></blockquote><p class="Para"><b>Coordinate system</b>
+
+</p><p class="Para">The coordinate system spans the whole virtual screen, and therefore
+may span several physical screens. The origin of the coordinate system
+is located on the primary screen. In order to make a window appear on 
+a certain screen, the window's position must be adjusted so that it 
+is located in the respective display rectangle. The 
+<a id="REF-02170-0000" href="PhysicalScreen().html">PhysicalScreen</a> class
+can be used to determine this rectangle. The class also features 
+a dedicated method for this purpose: 
+<a id="REF-02170-1030" href="PhysicalScreen()$setWindow().html">:setWindow()</a>.
+
+</p><p class="Para"><b>Scale factor (DPI), logical points and rectangles versus device units (pixels)</b>
+
+</p><p class="Para">On modern operating systems, each physical screen may use a dedicated scale
+factor (DPI).This scale factor often needs to be adjusted by
+the user, especially on high-resolution screens. Otherwise, content 
+displayed on these screens becomes illegible because high-density 
+pixels simply are too small to be discernible. For this reason, on
+such screens the content must be scaled to the user's preferred 
+proportions. The scale factor (DPI setting) used on a certain physical 
+screen can be determined via the screen's 
+<a id="REF-02170-0420" href="PhysicalScreen()$getScaleFactor().html">scale factor</a> member variable.
+
+</p><p class="Para">Because the scale factor may differ between screens, 
+the ratio between logical (application) and device units (pixels)
+also differs. For this reason, the display rectangles as seen by the 
+application may not be consecutive. In addition, depending on how
+the screens are arranged next to each other on the virtual screen, 
+some of the coordinates may be negative. Therefore, instead of making 
+assumptions such as "adding one to the x position will move the
+window to the screen on the right", applications should use the 
+interfaces provided by the VirtualScreen class to determine
+the required window position on the virtual screen.
+
+</p><p class="Para">On screens using a different scale factor than the system default
+(100%, 96 DPI), the units used by the application, for example, 
+for specifying window positions, differ from those used by the
+operating system. Whereas the application uses logical units
+(points), device units (pixels) are used on the API-level. 
+The VirtualScreen class provides the methods 
+<a id="REF-02700-0980" href="VirtualScreen()$pointToPixel().html">:pointToPixel()</a> and 
+<a id="REF-02700-1070" href="VirtualScreen()$pixelToPoint().html">:pixelToPoint()</a> for 
+converting between these two coordinate spaces.
+
+</p><blockquote><p class="Para"><b>Scale factor (DPI) in Xbase Part-based applications:</b>
+Xbase Part-based applications
+use a fixed unit system. Each logical point on the screen 
+corresponds to a pixel on the respective physical screen and has 
+a resolution of approximately 96 DPI. On physical screens using a different 
+scale factor (DPI), the operating system automatically 
+scales the application UI to the user's preferred scale. For this
+reason, the scale factor reported to the application always is
+1.0.
+
+</p></blockquote><blockquote><p class="Para"><b>Coordinate system in Xbase Part-based applications:</b>
+Unless configured otherwise, the origin ({0,0}) is located at the 
+bottom/left corner of the coordinate system. Windows uses a 
+top/left origin, however. This means that although application units 
+(points) and device units (pixels) are identical in scale, 
+rectangles and positions as seen by the application and by the 
+operating system differ.
+</p></blockquote>
+<h3 class="heading"><a name="REF-02700-0220">Class methods</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02700-0230" href="VirtualScreen()$getPhysicalScreenCount().html">:getPhysicalScreenCount()</a></td>
+ <td class="Para" valign="top"><a id="REF-02700-0240"></a>
+Get the number of physical screens connected to the computer.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02700-0300" href="VirtualScreen()$getPhysicalScreen().html">:getPhysicalScreen()</a></td>
+ <td class="Para" valign="top"><a id="REF-02700-0310"></a>
+Get a physical screen connected to the computer.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02700-0390" href="VirtualScreen()$getPhysicalScreens().html">:getPhysicalScreens()</a></td>
+ <td class="Para" valign="top"><a id="REF-02700-0400"></a>
+Get the physical screens connected to the computer.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02700-0460" href="VirtualScreen()$getPhysicalScreenFromPos().html">:getPhysicalScreenFromPos()</a></td>
+ <td class="Para" valign="top"><a id="REF-02700-0470"></a>
+Get the physical screen containing a certain point.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02700-0660" href="VirtualScreen()$getPhysicalScreenFromWindow().html">:getPhysicalScreenFromWindow()</a></td>
+ <td class="Para" valign="top"><a id="REF-02700-0670"></a>
+Get the physical screen a certain window is being displayed on.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02700-0770" href="VirtualScreen()$getPointerPos().html">:getPointerPos()</a></td>
+ <td class="Para" valign="top"><a id="REF-02700-0780"></a>
+Get the current position of the mouse pointer 
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02700-0840" href="VirtualScreen()$getRect().html">:getRect()</a></td>
+ <td class="Para" valign="top"><a id="REF-02700-0850"></a>
+Get the rectangle encompassing the virtual screen.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02700-0910" href="VirtualScreen()$getSize().html">:getSize()</a></td>
+ <td class="Para" valign="top"><a id="REF-02700-0920"></a>
+Get the size of the virtual screen.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02700-0980" href="VirtualScreen()$pointToPixel().html">:pointToPixel()</a></td>
+ <td class="Para" valign="top"><a id="REF-02700-0990"></a>
+Convert a point from logical to system coordinates. 
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02700-1070" href="VirtualScreen()$pixelToPoint().html">:pixelToPoint()</a></td>
+ <td class="Para" valign="top"><a id="REF-02700-1080"></a>
+Convert a point from system to logical coordinates. 
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="Heading" id="REF-02700-1160"><a name="Example">Example for creating windows on the primary and a non primary screen </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-02700-1160"></a><pre class="Code">// Demonstrates using the VirtualScreen class for displaying a window on the primary and a
+// non primary screen.
+#include "xbp.ch"
+
+PROCEDURE Main
+   LOCAL oMain
+   LOCAL oExt
+   LOCAL oScreen
+   LOCAL aScreens
+   LOCAL nIdx
+
+   // Create the main form of the app. This form automatically appears on the primary screen
+   oMain := CreateForm( "Application's main window" )
+   oMain:setTitle( "Virtual Screen Example" )
+   CenterControl( oMain )
+
+   /* Get all screens and identify the first non primary screen, then set
+    * the window to it
+    */
+   aScreens := VirtualScreen():getPhysicalScreens()
+   nIdx := AScan( aScreens, {|o| !o:IsPrimary()} )
+   IF nIdx == 0
+      MsgBox( "Error - no external display!" )
+      QUIT
+   ENDIF
+   oScreen := aScreens[nIdx]
+
+   oExt := CreateForm( "Window on external screen" )
+   oScreen:setwindow( oExt )
+   oExt:setFrameState( XBPDLG_FRAMESTAT_KIOSK )
+
+   oMain:showModal()
+RETURN
+
+// Create a form with a label control displaying a specified text
+FUNCTION CreateForm( cLabel )
+   LOCAL oForm
+   LOCAL oXbp
+
+   oForm := XbpDialog():new( AppDesktop() )
+   oForm:tasklist := .T.
+   oForm:visible  := .F.
+   oForm:create( ,,, {400,400} )
+
+   oXbp := XbpStatic():new( oForm:drawingArea )
+   oXbp:caption  := cLabel
+   oXbp:autoSize := .T.
+   oXbp:create( ,, {10,10} )
+RETURN oForm
+
+PROCEDURE AppSys()
+   // Prevent creation of default Crt window
+RETURN
+</pre><h3 class="Heading" id="REF-02700-1170"><a name="Example">Example for making window cover all of the virtual screen </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-02700-1170"></a><pre class="Code">// The example demonstrates making a window cover the virtual screen.
+#include "xbp.ch"
+
+PROCEDURE Main
+   LOCAL oDlg
+   LOCAL oScreen
+   LOCAL aPos
+   LOCAL aSize
+   LOCAL oBmp
+   LOCAL aRect
+
+   // Load a bitmap for display in the form's background
+   oBmp := XbpBitmap():new():create()
+   oBmp:loadFile( GetBitmapPath() + "\ablue.bmp" )
+
+   // Create the form to display on the virtual screen. Note that
+   // the window is created borderless so that it covers everything, 
+   // including the task bar(s)
+   oDlg := XbpDialog():new( Appdesktop() )
+   oDlg:tasklist := .T.
+   oDlg:titleBar := .F.
+   oDlg:border   := XBPDLG_NO_BORDER
+   oDlg:drawingArea:bitmap := oBmp
+   oDlg:drawingArea:options:= XBP_IMAGE_SCALED
+   oDlg:visible  := .F.
+   oDlg:create(,,, {200,200})
+
+   // Get the dimensions of the virtual screen and use this to 
+   // position and size the form
+   aRect := VirtualScreen():getRect()
+   aRect := VirtualScreen():pixelToPoint( aRect )
+   aPos  := {aRect[1],aRect[2]}
+   aSize := {aRect[3]-aRect[1],aRect[4]-aRect[2]}
+   oDlg:setPos(  aPos )
+   oDlg:setSize( aSize )
+
+   oDlg:showModal()
+RETURN
+
+PROCEDURE AppSys()
+   // Prevent creation of default Crt window
+RETURN
+
+// Get path to bitmap resources from "xppresource" environment variable
+FUNCTION GetBitmapPath()
+   LOCAL nStrt
+   LOCAL nEnd
+   LOCAL cPath
+
+   cPath = GetEnv( "xppresource" )
+   nEnd := At( "\bitmap", cPath )
+   IF nEnd == 0
+      RETURN ""
+   ENDIF
+   nStrt := RAt( ";", cPath, nEnd )
+   IF nStrt == 0
+      RETURN SubStr( cPath, 1, nEnd +6 )
+   ENDIF
+RETURN SubStr(cPath, nStrt+1, nEnd +6 - nStrt)
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="../xppfcref/AppDesktop().html">AppDesktop()</a>
+<br>
+<a href="PhysicalScreen().html">PhysicalScreen()</a>
+<br>
+<a href="XbpWindow().html">XbpWindow()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+xppsys.lib
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+xppsys.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Mem2Str()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-09580-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F21DHP";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="orange">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-06310-0000" href="MemoEdit().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-06300-0000" href="MaxRow().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="Mem2Str().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="Mem2Str().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('Mem2Str().html#Example')">Example</a>
+</li>
+<li>
+<a href="Mem2Str().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1"><a id="REF-09580-0000" name="REF-09580-0000"></a><span class="updated">Mem2Str()</span></h1>
+<a id="REF-09580-0010"></a><p class="descr"><a id="REF-09580-0010" name="REF-09580-0010"></a><span class="updated">Create a character string from a memory address.
+
+</span></p>
+<a name="syntax" /><pre class="Syntax">Mem2Str( &lt;nAddress&gt; [, &lt;nLen&gt;] [, @&lt;cMem&gt;] ) --&gt; cMem | NIL
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nAddress&gt;
+</dt><dd><p class="Para">A numeric value with the memory address of the data to create the string from. 
+</p></dd><dt>&lt;nLen&gt;
+</dt><dd><p class="Para">The length of the character string to be returned. If the 
+memory pointed to by <i>&lt;nAddress&gt;</i> contains a NULL-terminated string,
+the <i>&lt;nLen&gt;</i> parameter is optional and can be omitted. In this case, 
+the returned string contains all characters up to but not including the 
+NULL-terminator.
+</p><p class="Para">If <i>&lt;nLen&gt;</i> is omitted and a buffer is passed in <i>&lt;cMem&gt;</i>, the entire 
+buffer is filled starting from address <i>&lt;nAddress&gt;</i>.
+</p></dd><dt>&lt;cMem&gt;
+</dt><dd><p class="Para">The optional parameter <i>&lt;cMem&gt;</i> can be used for specifying the buffer
+the character string is created in. In this case, <i>&lt;cMem&gt;</i> must be a string 
+large enough for storing at least <i>&lt;nLen&gt;</i> characters. The string must be
+passed by reference. If no buffer is passed, a new string 
+is created and returned by the function Mem2Str().
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">A character string with the data at the specified memory location. If a 
+buffer is passed in parameter <i>&lt;cMem&gt;</i>, however, the string is returned 
+in this buffer and Mem2Str() returns the value NIL.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function Mem2Str() returns the contents of a certain memory location as a character
+string. The function is most often used in conjunction with API functions returning 
+pointers to strings residing in memory owned by the callee.
+</p><p class="Para">The optional parameter <i>&lt;cMem&gt;</i> can be used for specifying an existing buffer
+for the resulting character string. This allows the same memory to be used in repeated
+calls to Mem2Str(), for example, in inner loops. The buffer must be large enough 
+for performing the operation. Otherwise the Mem2Str() function generates a runtime 
+error.
+</p>
+<h3 class="Heading" id="REF-09580-0150"><a name="Example">Getting the name of the client machine in a Remote Desktop session </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// This example shows using Mem2Str() for getting the name of the client machine 
+// in a Remote Desktop session.
+   #include "dll.ch"
+
+   #define WTS_CURRENT_SERVER_HANDLE 0
+   #define WTS_CURRENT_SESSION       0xffffffff
+   #define WTS_ClientName            10
+   #define SM_REMOTESESSION          0x1000
+
+   EXTERN BOOL WTSQuerySessionInformation( hServer AS UINTEGER, ;
+                                           SessionId AS UINTEGER, ;
+                                           WTSInfoClass AS UINTEGER, ;
+                                           @ppBuffer AS UINTEGER, ;
+                                           @pBytesReturned AS UINTEGER ) IN wtsapi32.dll
+   EXTERN WTSFreeMemory( pMemory AS UINTEGER ) IN wtsapi32.dll
+   EXTERN INTEGER GetSystemMetrics( nIndex AS INTEGER ) IN WIN32API
+
+   PROCEDURE Main()
+      LOCAL nBuff := 0
+      LOCAL nBytes:= 0
+      LOCAL lRet
+      LOCAL cName
+      LOCAL nBuffer
+
+      IF .NOT. IsWTSClientSession()
+         ? "Client is not running in a Remote Desktop session"
+         QUIT
+      ENDIF
+
+      lRet := WTSQuerySessionInformation( WTS_CURRENT_SERVER_HANDLE, ;
+                                          WTS_CURRENT_SESSION,       ;
+                                          WTS_ClientName,            ;
+                                          @nBuff, @nBytes )
+      IF ! lRet .OR. nBytes == 0
+         ? "Error getting the name of the client machine"
+         QUIT
+      ENDIF
+
+      cName := Mem2Str( nBuff, nBytes )
+      WTSFreeMemory( nBuff )
+
+      ? "The name of the client machine is ", cName   
+   RETURN
+
+   // Check whether the current process runs in a Remote Desktop session.
+   FUNCTION IsWTSClientSession()
+   RETURN (GetSystemMetrics(SM_REMOTESESSION) != 0)
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="EXTERN.html">EXTERN</a>
+<br>
+<a href="Bin2Mem().html">Bin2Mem()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+xpprt1.lib
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+xpprt1.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

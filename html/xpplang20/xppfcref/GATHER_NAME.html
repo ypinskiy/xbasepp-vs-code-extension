@@ -1,0 +1,140 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>GATHER NAME</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-09700-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F17C77";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="orange">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-05280-0000" href="GetActive().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-05270-0000" href="FWrite().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="GATHER_NAME.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="GATHER_NAME.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('GATHER_NAME.html#Example')">Example</a>
+</li>
+<li>
+<a href="GATHER_NAME.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1"><a id="REF-09700-0000" name="REF-09700-0000"></a><span class="updated">GATHER NAME</span></h1>
+<p class="descr">Replaces data in the current record with data in a DataObject.
+</p>
+<a name="syntax" /><pre class="Syntax">GATHER NAME &lt;oData&gt; [FIELDS &lt;FieldNameList&gt;] [IN &lt;nWorkArea&gt;|&lt;cAlias&gt;]
+GATHER NAME &lt;oData&gt; FIELDS EXCEPT &lt;SkeletonList&gt; [IN &lt;nWorkArea&gt;|&lt;cAlias&gt;]
+GATHER NAME &lt;oData&gt; FIELDS LIKE &lt;SkeletonList&gt; [EXCEPT &lt;SkeletonList&gt;] [IN &lt;nWorkArea&gt;|&lt;cAlias&gt;]
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;oData&gt;
+</dt><dd><p class="Para">The DataObject with the data to be used for the replace.
+</p></dd><dt>&lt;FieldNameList&gt;
+</dt><dd><p class="Para">A comma-separated list of field names. If no field names are specified, all
+fields are selected.
+</p></dd><dt>&lt;SkeletonList&gt;
+</dt><dd><p class="Para">A list of field names specified as string literals to be included or excluded in the operation. The list can include both
+qualified field names as well as wildcard patterns. See <a id="REF-06210-0000" href="Like().html">Like()</a> for supported wildcard patterns.
+</p></dd><dt>&lt;nWorkArea&gt;|&lt;cAlias&gt;
+</dt><dd><p class="Para">The work area to replace the data in. <i>&lt;nWorkArea&gt;</i> is a positive integer 
+with the ordinal number of the work area. <i>&lt;cAlias&gt;</i> is the alias name of the work
+area specified either as a literal string or as a character expression in parentheses.
+If no work area is specified, the current work area is selected.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The command GATHER NAME tries to transfer all data from a DataObject 
+to the current record of a work area. <i>&lt;oData&gt;</i> must have exported
+members with the same name as the fields in the work area. If no
+such member exists, no replace occurs and the record remains unchanged.
+
+</p><p class="Para">The FIELDS, FIELD EXCEPT and FIELD LIKE arguments can be used to 
+qualify the fields to be changed by the operation. In this case, only the 
+values in the specified fields are replaced provided a corresponding member
+variable exists in the data object.
+
+</p><p class="Para"><b>Note:</b> The GATHER NAME command automatically detects shared
+work areas and performs an explicit record lock prior to performing
+the operation, if required.
+</p>
+<h3 class="Heading" id="REF-09700-0150"><a name="Example">Example for GATHER NAME usage </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">/// - opens a dbf table and loads record #5 into a DataObject
+/// - changes values and closes the table
+PROCEDURE Main
+  LOCAL oCustomer
+
+  USE customer
+  GO 5
+  SCATTER NAME oCustomer
+
+  ? field-&gt;lastname           // Hellstrom
+  ? oCustomer:lastname        // Hellstrom
+
+  oCustomer:lastname := "StromFromHell"
+
+  ? field-&gt;lastname           // Hellstrom
+  GATHER NAME oCustomer
+  ? field-&gt;lastname           // StromFromHell
+
+
+  // Only firstname and lastname are updated. Street is not updated.
+  oCustomer:lastname := "Hellstrom"
+  oCustomer:street   := "Invalid"
+  GATHER NAME oCustomer FIELDS lastname, firstname 
+  ? field-&gt;lastname           // Hellstrom
+  ? field-&gt;street             // 7689 Shiffer
+
+  // Only fields with pattern ""*name" are updated. Street is not updated.
+  oCustomer:lastname := "StromFromHell"
+  oCustomer:street   := "Invalid"
+  GATHER NAME oCustomer FIELDS LIKE "*name" 
+  ? field-&gt;lastname           // StromFromHell
+  ? field-&gt;street             // 7689 Shiffer
+
+  USE
+
+RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="../xppcref/DataObject().html">DataObject()</a>
+<br>
+<a href="SCATTER_NAME.html">SCATTER NAME</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+STD.CH
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

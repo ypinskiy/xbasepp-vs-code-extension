@@ -1,0 +1,91 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_clrscope()</h2>
+<h3>Clear scoping values for the current work area</h3>
+ DC_CLRSCOPE() is used to clear both the SCOPE TOP and 
+ SCOPE BOTTOM "scoping range" values that were previously set
+ by DC_SETSCOPE().<br><br>
+<h3>Syntax:</h3><pre>dc_clrscope ( ) -&#062 Nil
+</pre>
+<h3>Returns:</h3><pre> Nil
+</pre>
+<h3>Arguments:</h3><pre> None.
+</pre>
+<h3>Notes:</h3> DC_SETSCOPE() does not establish the scoping range at the RDD-layer level, but instead is just a handy way of storing the SCOPE TOP and SCOPE BOTTOM to be retrieved by programs that can use this information such as data-entry systems and browse systems.  It does not affect the behavior of the  data-driver nor does it set any filters on the data.
+<h3>Examples:</h3><pre> #include 'dcdialog.ch'
+ #include 'appevent.ch'
+
+ PROCEDURE XTest()
+
+ LOCAL GetList := {}, oBrowse, aPres, cScopeTop, cScopeBot
+
+ USE ..\XDOC\EXPRESS INDEX ..\XDOC\EXPRESS.CDX ;
+     VIA FOXCDX ALIAS XDOC
+
+ OrdSetFocus('COMMAND')
+ DC_KeyStat(.t.)
+ DC_SETSCOPE(0,'DC_G')
+ DC_SETSCOPE(1,'DC_K')
+ DC_DbGoTop()
+
+ aPres := ;
+  { { XBP_PP_COL_HA_FGCLR, GRA_CLR_WHITE },    /*  Header FG Color  */ ;
+    { XBP_PP_COL_HA_BGCLR, GRA_CLR_DARKGRAY }, /*  Header BG Color  */ ;
+    { XBP_PP_COL_DA_ROWSEPARATOR, XBPCOL_SEP_DOTTED }, /* Row Sep  */  ;
+    { XBP_PP_COL_DA_COLSEPARATOR, XBPCOL_SEP_DOTTED }  /* Col Sep  */  ;
+  }
+
+ cScopeTop := Pad('DC_G',10)
+ cScopeBot := Pad('DC_K',10)
+
+ @ 1,1 DCSAY 'Scope Top' GET cScopeTop PICT '@!' SAYRIGHT ;
+   VALID {||DC_SetScope(0,Alltrim(cScopeTop)),;
+            oBrowse:RefreshAll(),;
+            SetAppFocus(oBrowse),.t.}
+
+ @ 1,25 DCSAY 'Scope Bottom' GET cScopeBot PICT '@!'  SAYRIGHT ;
+   VALID {||DC_SetScope(1,Alltrim(cScopeBot)),;
+            oBrowse:RefreshAll(),;
+            SetAppFocus(oBrowse),.t.}
+
+ @ 1, 65 DCPUSHBUTTON CAPTION 'Clear ~Scope' SIZE 10,1.5 ;
+   ACCELKEY xbeK_ALT_S ;
+   ACTION {||DC_CLRSCOPE(),oBrowse:RefreshAll(),;
+             SetAppFocus(oBrowse)}
+
+ @ 3,1 DCBROWSE oBrowse ALIAS 'XDOC' ;
+   SIZE 77,11.8 ;
+   FREEZELEFT {1} ;
+   PRESENTATION aPres ;
+   SCOPE
+
+ DCBROWSECOL FIELD XDOC-&#062command ;
+   HEADER "Command" PARENT oBrowse
+
+ DCBROWSECOL FIELD XDOC-&#062type  ;
+   HEADER "Type" PARENT oBrowse
+
+ DCBROWSECOL FIELD XDOC-&#062short ;
+   HEADER "Short Description" PARENT oBrowse
+
+ DCBROWSECOL FIELD XDOC-&#062module ;
+   HEADER "Module" PARENT oBrowse ;
+
+ DCBROWSECOL FIELD XDOC-&#062category ;
+   HEADER "Category" PARENT oBrowse
+
+ DCBROWSECOL FIELD XDOC-&#062see_also ;
+   HEADER "See Also" PARENT oBrowse
+
+ DCREAD GUI ;
+   FIT ;
+   ADDBUTTONS ;
+   TITLE 'Scoping Demo: DC_G thru DC_K'
+
+ RETURN
+</pre>
+<h3>Files:</h3><pre>_DCSCOPE.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_setscope.HTM">dc_setscope()</A>
+</pre>
+</html>

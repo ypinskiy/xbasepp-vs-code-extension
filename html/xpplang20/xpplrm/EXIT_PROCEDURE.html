@@ -1,0 +1,196 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>EXIT PROCEDURE</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-01270-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-01280-0000" href="EXTERNAL.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-01260-0000" href="DO_WHILE.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="EXIT_PROCEDURE.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="EXIT_PROCEDURE.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('EXIT_PROCEDURE.html#Example')">Example</a>
+</li>
+<li>
+<a href="EXIT_PROCEDURE.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">EXIT PROCEDURE</h1>
+<a id="REF-01270-0010"></a><p class="descr">Declares a procedure which is executed at the end of a program.
+
+</p>
+<a name="syntax" /><pre class="Syntax">EXIT PROCEDURE &lt;ProcedureName&gt;
+  [LOCAL &lt;VarName_L&gt; [ [:= &lt;Expression&gt;],...]]
+ [MEMVAR &lt;VarName_M,...&gt;]
+  [FIELD &lt;FieldName,...&gt; [IN &lt;AliasName&gt;]]
+
+       &lt;SourceCode&gt;
+
+ [RETURN]
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>PROCEDURE &lt;ProcedureName&gt;
+</dt><dd><p class="Para"><i>&lt;ProcedureName&gt;</i> designates the name of a procedure which is
+automatically executed when a program terminates. After executing all
+procedures declared with EXIT PROCEDURE, control returns to the
+operating system. A procedure name must start with a letter or an
+underscore (_), and consist entirely of alphanumeric characters. With
+procedure names, function names and variables, the first 255 characters
+are significant.
+</p></dd><dt>&lt;VarName_L,...&gt;
+</dt><dd><p class="Para">With the LOCAL statement, a list of variables can be declared and
+initialized. The variables belong to the LOCAL storage class. Their
+visibility and lifetime are limited to the actual function (see the
+LOCAL statement).
+</p></dd><dt>&lt;Expression&gt;
+</dt><dd><p class="Para"><i>&lt;Expression&gt;</i> is an expression whose value is assigned to the
+corresponding variable using the inline assignment operator (:=).
+</p></dd><dt>&lt;VarName_M,...&gt;
+</dt><dd><p class="Para">With the MEMVAR statement, a list of variables can be declared which
+belong to the storage class PRIVATE or PUBLIC. They must be
+subsequently created with the PRIVATE or PUBLIC statements (see the
+statements PRIVATE and PUBLIC).
+</p></dd><dt>&lt;FieldName,...&gt;
+</dt><dd><p class="Para">The FIELD statement allows a list of variables to be declared which
+belong to the storage class FIELD (see the FIELD statement). If the IN
+option is specified, unaliased references to the fields in the
+<i>&lt;AliasName&gt;</i> work area are treated as though preceded by the
+<i>&lt;AliasName&gt;</i> alias.
+</p></dd><dt>RETURN
+</dt><dd><p class="Para">The RETURN statement passes control to the next declared EXIT PROCEDURE
+or back to the operating system if it occurs in the last EXIT PROCEDURE.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The EXIT PROCEDURE statement is used to declare closing procedures that
+are automatically called before an Xbase++ program has ended and before
+control returns to the operating system. They are only called when a
+program terminates by the QUIT command or by the RETURN statement from
+the main procedure or function of a program. If a program terminates due
+to a runtime error or after pressing Alt+C, no EXIT PROCEDUREs are
+executed.
+</p><p class="Para">EXIT PROCEDURE routines have no parameters and cannot be explicitly
+called during program execution. They are only known to the system,
+which executes a list of EXIT PROCEDURE routines. The order in which
+the EXIT PROCEDURE routines are called is not predictable. After
+completion of the last exit procedure, control returns to the
+operating system. If a runtime error occurs within an exit procedure,
+the program immediately terminates.
+</p><p class="Para">With the ANNOUNCE statement, a symbol can be declared. In order to link
+existing EXIT PROCEDURE routines to a new  application, the
+corresponding program module must be explicitly requested with REQUEST.
+</p><a id="REF-01270-0190"></a><p class="Para"><b>Note:</b> Xbase++ has an implicit exit procedure AppExit() which is called each time
+
+a program ends. It can be modified to meet a user's needs (-&gt; APPEXIT.PRG).
+</p>
+<h3 class="Heading" id="REF-01270-0200"><a name="Example">EXIT PROCEDURE usage </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example shows INIT and EXIT procedures being used to time the
+// running of a program. The INIT procedure records the start time and
+// the EXIT procedure records the end time.
+
+   ANNOUNCE Logbook
+
+   INIT PROCEDURE LogIn()
+      USE Login NEW
+      APPEND BLANK
+      REPLACE Login   WITH .T.   , ;
+      REPLACE LogDate WITH Date() , ;
+              LogTime WITH Time()
+      USE
+   RETURN
+
+   EXIT PROCEDURE LogOut()
+      USE Login NEW
+      APPEND BLANK
+      REPLACE Login   WITH .F.   , ;
+      REPLACE LogDate WITH Date() , ;
+              LogTime WITH Time()
+      USE
+   RETURN
+
+   PROCEDURE Main
+      LOCAL nMenuItem
+
+      DO WHILE .T.                     // Continuous loop
+
+         CLS
+         @ 2, 1 PROMPT " DBF file "
+         @ 4, 1 PROMPT " NTX file "
+         @ 6, 1 PROMPT " Search    "
+         @ 8, 1 PROMPT " Quit     "
+
+         MENU TO nMenuItem
+         SetPos( 0, 0 )
+
+         DO CASE
+         CASE nMenuItem == 1
+            ? "Select DBF file"
+         CASE nMenuItem == 2
+            ? "Select index file"
+         CASE nMenuItem == 3
+            ? "Search data record"
+         CASE nMenuItem == 4
+            QUIT                        // Exits program
+         ENDCASE
+
+         ? "Press a key..."
+         Inkey(0)                       // Wait...
+      ENDDO
+
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="ANNOUNCE.html">ANNOUNCE</a>
+<br>
+<a href="INIT_PROCEDURE.html">INIT PROCEDURE</a>
+<br>
+<a href="REQUEST.html">REQUEST</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

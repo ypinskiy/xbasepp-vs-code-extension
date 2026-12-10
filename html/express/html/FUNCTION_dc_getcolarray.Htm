@@ -1,0 +1,103 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_getcolarray()</h2>
+<h3>Get Column array information from a DCBROWSE array browse</h3>
+ DC_GetColArray() returns information about the currently selected 
+ array element of a DCBROWSE object when browsing an array.<br><br> This function is necessary when browsing an array and the 
+ information in a column must be specially formatted in a code
+ block.<br><br>
+<h3>Syntax:</h3><pre> DC_GetColArray( [<a href=#dc_getcolarray:nElement>&#060nElement&#062</a>], ;
+                  <a href=#dc_getcolarray:oBrowse>&#060oBrowse&#062</a>, ;
+                  <a href=#dc_getcolarray:xValue>&#060xValue&#062</a> ) -&#062 xInfo
+
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_getcolarray:nElement"></a>If &#060nElement&#062 is a NIL, then the entire sub-array is returned.
+If &#060nElement&#062 is a 0, then the numeric value of the sub-array
+is returned, ie the number of the currently selected sub-array
+element.  If &#060nElement&#062 is a 1 or more, then the contents of
+the currently selected sub-array, element &#060nElement&#062 is returned.
+
+<a name="dc_getcolarray:oBrowse"></a>&#060oBrowse&#062 is a pointer to the Browse object.
+
+<a name="dc_getcolarray:xValue"></a>IF &#060xValue&#062 is passed, then &#060nElement&#062 must be a 1 or greater.
+The element &#060nElement&#062 of the selected sub-array will be assigned
+the value of &#060xValue&#062.
+
+</pre>
+<h3>Examples:</h3><pre>FUNCTION XTest()
+
+/*  ARRAY BROWSER WITH COLORS
+
+ This example demonstrates how to control the color of cells in
+ an array browser using DCBROWSE.  In this example, the color of
+ the SIZE cells is dependent on the size of the file.  The
+ function DC_GETCOLARRAY() is used as a pointer into the array
+ being browsed.
+
+*/
+
+LOCAL GetList := {}, cFileName, oFileName, oDirGroup, aDirectory, i, ;
+      aFile, oDirectory, aColors, bColor
+
+cFileName := Space(30)
+
+@ 2,2 DCGET cFileName GETSIZE 43 GETOBJECT oFileName
+
+@ 3.5,2 DCSTATIC XBPSTATIC_TYPE_RECESSEDBOX SIZE 43,13 ;
+      OBJECT oDirGroup
+
+aDirectory := Directory()
+FOR i := 1 TO Len(aDirectory)
+  ASize(aDirectory[i],5)
+  aDirectory[i,5] := .f.
+NEXT
+aFile := aDirectory[1]
+
+
+@ 2,2 DCBROWSE oDirectory PARENT oDirGroup DATA aDirectory ;
+      SIZE 297,253 PIXEL ;
+      FONT '10.Helv.Bold' ;
+      INTO aFile ;
+      DATALINK {||cFileName:=aFile[1],oFileName:SetData()} ;
+      MARK 5 ;
+      MKCOLOR 5, GRA_CLR_WHITE, GRA_CLR_BLUE
+
+aColors := { {GRA_CLR_WHITE,GRA_CLR_DARKRED}, ;
+             {GRA_CLR_WHITE,GRA_CLR_DARKBLUE}, ;
+             {GRA_CLR_BLACK,GRA_CLR_DARKGREEN}, ;
+             {GRA_CLR_BLACK,GRA_CLR_YELLOW} }
+
+bColor := {| nSize, nCase | nSize := DC_GetColArray(2,oDirectory),;
+              nCase := DC_PickCase(nSize,'&#062=',;
+                          {1000000,100000,10000,0}, ;
+                          {      1,     2,    3,4} ), aColors[nCase] }
+
+DCBROWSECOL ELEMENT 1 WIDTH 8 HEADER "Name" PARENT oDirectory
+
+DCBROWSECOL ELEMENT 2 WIDTH 5 HEADER "Size" PARENT oDirectory ;
+  EVAL { |o|o:colorBlock := bColor }
+
+DCBROWSECOL ELEMENT 3 WIDTH 5 HEADER "Date" PARENT oDirectory
+
+DCBROWSECOL ELEMENT 4 WIDTH 5 HEADER "Time" PARENT oDirectory
+
+DCBROWSECOL ELEMENT 5 WIDTH 4 HEADER "Marked" PARENT oDirectory
+
+DCREAD GUI ;
+   FIT ;
+   MODAL ;
+   BUTTONS DCGUI_BUTTON_OK + DCGUI_BUTTON_CANCEL ;
+   TITLE 'Array Browse of Directory'
+
+RETURN nil
+
+
+</pre>
+<h3>Files:</h3><pre>_DCGETBX.PRG, DCLIPX.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCBROWSE.HTM">DCBROWSE</A>
+   <A HREF="COMMANDS_DCBROWSECOL.HTM">DCBROWSECOL</A>
+   <A HREF="FUNCTION_dc_getbrowarray.HTM">dc_getbrowarray()</A>
+   <A HREF="FUNCTION_dc_browserow.HTM">dc_browserow()</A>
+</pre>
+</html>

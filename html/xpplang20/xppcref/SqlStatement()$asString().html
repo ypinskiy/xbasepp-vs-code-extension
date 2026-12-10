@@ -1,0 +1,79 @@
+<html>
+<head>
+<title>SqlStatement():asString()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link rel=stylesheet type="text/css" href="../css/xppref.css">
+</head>
+<body id="REF-02800-0310">
+<script language="JavaScript">feature_id = "F14BSS";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<a name="top"></a>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-02800-0240" href="SqlStatement()$build().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-02800-0000" href="SqlStatement().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="SqlStatement()$asString().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="Hd1">SqlStatement:asString()</h1>
+<p class="Descr">Returns the final SQL statement as a character string.
+</p>
+<a name="syntax" /><pre class="Syntax">:asString() -&gt; cSqlStatement
+</pre>
+<h3 class="Heading">Return</h3>
+<p class="Para">A character string with the final SQL statement.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The method <i>:asString()</i> returns the final SQL statement as it would be sent to the
+SQL DBMS. This method can only be called after the statement was built. Execution of
+<i>:asString()</i> without having executed the <a id="REF-02800-0240" href="SqlStatement()$build().html">:build()</a>
+method results in a runtime error because the final SQL statement was not calculated.
+</p><p class="Para">Note that SQL statements such as INSERT/UPDATE/DELETE will not reflected the actual
+parameter values. Instead, parameter numbers are used as references in the string
+returned.
+</p><pre class="Code">#include "dac.ch"
+#include "xbp.ch"
+
+PROCEDURE MAIN
+  LOCAL oStmt
+  LOCAL oBmp
+
+  oStmt := DacSqlStatement():fromChar("SELECT * FROM customers WHERE city==::SearchTerm")
+  oStmt:SearchTerm := "Berlin"
+
+  // Prints: SELECT * FROM customers WHERE city='Berlin'
+  ? oStmt:Build():asString()
+
+  oStmt := DacSqlStatement():fromChar("INSERT INTO customers(name,image) VALUES(::name, ::image)")
+  oStmt:Name := "Peter Pan"
+
+  oBmp  := XbpBitmap():new():create()
+  oBmp:loadFile("uranus.png")
+  oStmt:Image := oBmp:setBuffer(,XBPBMP_FORMAT_PNG)
+
+  // Prints: INSERT INTO customers(name,image) VALUES($1, $2)
+  ? oStmt:Build():asString()
+  WAIT
+RETURN
+</pre>
+
+<a name="Bottom">&nbsp;</a>
+</body>
+</html>

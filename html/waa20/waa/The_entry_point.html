@@ -1,0 +1,81 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>The entry point</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="WAA-00480-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CAN";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="WAA-00490-0000" href="User_interface_and_program_flow.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="WAA-00470-0000" href="Access_a_WAA_form_function.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">The entry point</span>
+<a id="WAA-00480-0010"></a><p class="Para">
+The best thing to start with when developing a new Web application is to
+design the start-up HTML page that serves as the entry point into your
+package DLL. Remember, the PRG code will be linked to a DLL that is loaded
+dynamically by the WAA server. There is no Main procedure in your PRG code
+and nothing will be executed automatically when the package DLL is
+loaded, except for the <i>_Register()</i> function which tells the WAA server
+the form-functions available in the DLL (refer to the discussion in the
+chapter <a id="WAA-00520-0000" href="My_first_Web_application.html">My first Web application</a>
+for details).
+
+</p><p class="Para">The start-up HTML page must be located in the document root directory of
+the HTTP server. This is required because the page is accessed by a
+Web browser via an URL address. The HTTP server returns the start-up page
+which must contain at least the following five lines of HTML code to
+enable the Web browser to call functions inside a package DLL:
+
+</p><pre class="Code">   &lt;FORM ACTION="/cgi-bin/waa1gate.exe" METHOD=post&gt;
+     &lt;INPUT TYPE=hidden NAME="WAA_PACKAGE" VALUE="My_Dll"&gt;
+     &lt;INPUT TYPE=hidden NAME="WAA_FORM"    VALUE="My_Function"&gt;
+     &lt;INPUT TYPE=submit VALUE="Caption"&gt;
+   &lt;/FORM&gt;
+</pre>
+<p class="Para">These lines define the name of the gateway, the package DLL, the form-function
+to invoke and a submit button. When a user clicks this button, the names
+are sent to the WAA server which invokes the corresponding function in
+your Web application (<b>Note:</b> The name of the gateway is "waa1gate.isa" when
+MS Internet Information Server is used as HTTP server).
+
+</p><p class="Para">If the form contains one or more html input tags of the type file and the file
+contents shall be uploaded to the server then it is also
+required to specify the form encoding as <i>"multipart/form-data"</i>.
+If this is omitted then only the name of the file is transferred to the
+WAA server.
+
+</p><pre class="Code">   &lt;FORM ACTION="/cgi-bin/waa1gate.exe" METHOD=post
+         ENCTYPE="multipart/form-data"&gt;
+     &lt;INPUT TYPE=hidden NAME="WAA_PACKAGE" VALUE="My_Dll"&gt;
+     &lt;INPUT TYPE=hidden NAME="WAA_FORM"    VALUE="My_Function"&gt;
+     &lt;INPUT TYPE=file   NAME="File1"&gt;
+     &lt;INPUT TYPE=submit VALUE="Caption"&gt;
+   &lt;/FORM&gt;
+</pre>
+</div><!-- id="content" -->
+</body>
+</html>

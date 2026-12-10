@@ -1,0 +1,142 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>_conCall()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="SPC-00990-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CP7";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="SPC-01000-0000" href="_conCallMethodPa().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="SPC-00980-0000" href="Eval_API.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="_conCall().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="_conCall().html#seealso">See also</a>
+</li>
+<li>
+<a href="_conCall().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">_conCall()</h1>
+<p class="descr">Calls an Xbase++ function with parameters.
+</p>
+<a name="syntax" /><pre class="Syntax">XPPAPIRET _conCall(ContainerHandle chres, char *pszFuncName,
+                    ULONG nParams, ...);
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>ContainerHandle chres
+</dt><dd><p class="Para">Handle of a container into which the result of the function call is
+written.
+</p></dd><dt>char *pszFuncName
+</dt><dd><p class="Para">NULL terminated character string which has the name of the function to
+call.
+</p></dd><dt>ULONG nParams
+</dt><dd><p class="Para">Number of parameters to pass to the function. <b>Note:</b> when calling
+functions in the Xbase++ runtime library, all non-optional parameters
+must be passed.
+</p></dd><dt>. . .
+</dt><dd><p class="Para">The remaining arguments must be of the container handle type and are
+passed as parameters to the function. Note that since the arguments are
+containers, the parameters are passed by reference, not by value.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">Returns NULL when the function is called successfully. Otherwise an
+error value is returned (XPP_ERR_...). If errors occur during execution
+of the function, the error code block is called. <b>Note:</b> If the error
+code block causes a BREAK, the return value of _conCall() is
+XPP_ERR_BREAK. If the error can be rectified by the error code block, 
+the return value is NULL.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">Using this function, all functions and procedures in an Xbase++ program
+not declared static, and all functions in the Xbase++ runtime library
+can be called. It is critical to pay attention to the number of
+parameters required by the function being called. If too few parameters
+are passed, a fatal error is generated and the process terminates.
+</p>
+<h3 class="Heading" id="SPC-00990-0150"><a name="Example"> </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">/*
+   Read a character by calling the function Inkey(0)
+*/
+#include &lt;xppcon.h&gt;
+
+ContainerHandle  chnKey, chn;
+XPPAPIRET        xr;
+LONG             nKey;
+
+
+chnKey = _conNew( NULLCONTAINER );
+chn = _conPutNL( NULLCONTAINER, 0 );
+
+if (chnKey != NULLCONTAINER  &amp;&amp;  chn != NULLCONTAINER)
+{
+   xr = _conCall( chnKey, "inkey", 1, chn );
+   if (xr == 0)
+   {
+      xr = _conGetNL( chnKey, &amp;nKey );
+      if (xr == 0)
+      {
+          /*
+             Evaluates characters ...
+          */
+      }
+   }
+   else
+   {
+      /* Error handling ... */
+   }
+   _conRelease( chnKey );
+   _conRelease( chn );
+}
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="_conEvalB().html">_conEvalB()</a>
+<br>
+<a href="_conCallPa().html">_conCallPa()</a>
+<br>
+<a href="_conCallMethodPa().html">_conCallMethodPa()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+xppcon.h
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XppRt1.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

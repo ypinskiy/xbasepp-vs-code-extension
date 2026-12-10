@@ -1,0 +1,111 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_readguihandler()</h2>
+<h3>Post a "default" event handler for DC_ReadGui()</h3>
+DC_ReadGuiHandler() is a "Get-Set" function that is used to post 
+a "default" event handler to be used with all DC_ReadGui() dialogs.  
+This function is handy for:<br><br>a. Calling UDFs that write Event transactions to an event log.
+   For example, an EVENT.DBF could contain information about user
+   activity for helping with debugging of obscure problems.<br><br>b. Calling UDFs that display a HELP screen when a new object
+   receives focus or when an action occurs.  For example, the
+   user could select "learn mode". xbeP_Activate events on
+   pushbuttons or xbeP_setInputFocus events could automatically
+   display information about this activity in a help window.<br><br>
+<h3>Syntax:</h3><pre>DC_ReadGuiHandler( [<a href=#dc_readguihandler:bHandler>&#060bHandler&#062</a>] ) -&#062 bOldHandler
+
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_readguihandler:bHandler"></a>&#060bHandler&#062 is a code block to evaluate every time an event occurs
+in DC_ReadGuiEventLoop().
+
+The DC_ReadGuiEventLoop() event handler makes a call to the 
+custom event handler before processing it's default events.
+The custom event handler uses Appevent() to get information 
+on the current event and passes the following parameters:
+
+ 1. nEvent   - The event type.
+ 2. mp1      - The first event parameter.
+ 3. mp2      - The second event parameter.
+ 4. oXbp     - A pointer to the object creating the event.
+ 5. oDlg     - A pointer to the main dialogue object.
+ 6. aGetlist - A pointer to the GetList array.
+ 7. aRef     - A pointer to an optional Reference array that
+               was passed to DC_ReadGets().
+ 8. lOk      - A logical value that is .TRUE. if the OK button
+               was clicked and .FALSE. if CANCEL was clicked.
+
+ The Function should look like this:
+
+ STATIC FUNCTION MyHandler ( nEvent, mp1, mp2, oXbp, oDlg, 
+                             aGetlist, aRef, lOk )
+
+ /* custom code */
+
+ RETURN DCGUI_NONE
+
+The function must return a numeric value which controls the 
+behavior of the event loop as follows:
+
+ Return Value          Behavior
+ ------------          --------------------------------------------
+ DCGUI_NONE            Continue processing the event
+ DCGUI_IGNORE          Ignore event
+ DCGUI_CLEAR           Ignore event and clear all events from queue
+ DCGUI_EXIT            Exit the DC_ReadGui() reader event loop
+ DCGUI_MOVE_UP         Set focus to previous object in Get List
+ DCGUI_MOVE_DOWN       Set focus to next object in Get List
+ DCGUI_MOVE_TOP        Set focus to first object in Get List
+ DCGUI_MOVE_BOTTOM     Set focus to last object in Get List
+ DCGUI_MOVE_UP_PAR     Set focus to previous object in Get List that
+                       has the same parent as the current object.
+ DCGUI_MOVE_DOWN_PAR   Set focus to next object in Get List that
+                       has the same parent as the current object.
+ DCGUI_MOVE_TOP_PAR    Set focus to first object in Get List that
+                       has the same parent as the current object.
+ DCGUI_MOVE_BOTTOM_PAR Set focus to last object in Get List that
+                       has the same parent as the current object.
+ DCGUI_NOHOTKEY        Don't activate hot key associated with
+                       the current object.
+
+
+</pre>
+<h3>Examples:</h3><pre>DC_ReadGuiHandler( {|a,b,c,d|Transaction(a,b,c,d)} )
+
+
+STATIC FUNCTION Transaction( nEvent, mp1, mp2, oXbp )
+
+//Record all button activate transactions
+IF nEvent == xbeP_Activate
+  RecordEvent( nEvent, mp1, mp2, oXbp:caption, ;
+               DC_GetCodeBlockText(oXbp:activate) )
+ENDIF
+
+RETURN DCGUI_NONE
+
+* ------------
+
+STATIC FUNCTION RecordEvent( nEvent, mp1, mp2, cDesc1, cDesc2 )
+
+LOCAL nSaveArea := Select()
+
+USE EVENTS new
+
+APPEND BLANK
+
+REPL EVENTS-&#062event with nEvent,;
+     EVENTS-&#062mp1 with DC_XtoC(mp1), ;
+     EVENTS-&#062mp2 with DC_Xtoc(mp2), ;
+     EVENTS-&#062desc1 with cDesc1, ;
+     EVENTS-&#062desc2 with cDesc2
+
+CLOSE
+
+SELE (nSaveArea)
+
+RETURN nil
+</pre>
+<h3>Files:</h3><pre>_dcgetbx.prg, DCLIPX.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_readgui.HTM">dc_readgui()</A>
+   <A HREF="FUNCTION_dc_readguieventloop.HTM">dc_readguieventloop()</A>
+</pre>
+</html>

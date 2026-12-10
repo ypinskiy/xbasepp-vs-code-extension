@@ -1,0 +1,137 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Retrieving individual HTML tags</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="HRF-00170-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CS1";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="HRF-00180-0000" href="Filling_a_multi_selection_listbox.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="HRF-00160-0000" href="HTML_tag_manipulation.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Retrieving individual HTML tags</span>
+<p class="Para">A common task in HRF usage is to create HTML pages from template files.
+Such files contain all HTML tags required for the page design, or the
+presentation of content, and can be prepared by a Web designer. The
+content is then inserted dynamically into the template. Assume we
+want to publish a HTML file displaying the current date (this
+could be done with JavaScript, but date is a good example for dynamic
+content). What must be done?
+
+</p><p class="Para">The first thing is to prepare a template file in a way that it can be
+easily processed by HRF classes, and we use the following template code
+for our discussion:
+
+</p><pre class="Code">&lt;html&gt;
+ &lt;body&gt;
+  &lt;p id="TODAY"&gt;
+  $DATE$
+  &lt;/p&gt;
+ &lt;/body&gt;
+&lt;/html&gt;
+</pre>
+<p class="Para">The paragraph tag has the ID attribute set, and it embeds the string
+$DATE$. This is the place where we insert the current date, i.e. $DATE$
+will be replaced. This means that the content of the paragraph tag does
+not matter for the template processing, but it is helpful when the
+template is designed with a visual HTML editor. In this case, the
+Web designer gets an idea of what will be displayed in the template
+file since $DATE$ is visible, while the HTML tags are hidden by the
+design tool.
+
+</p><p class="Para">The important part for HRF is the ID attribute because it is used to
+retrieve the HTMLParagraphElement() object when the template file
+is loaded:
+
+
+</p><pre class="Code">01: // TODAY.PRG
+02: #pragma Library( "HrfClass.lib" )
+03: 
+04: PROCEDURE Main
+05:    LOCAL oDocument := HTMLDocument():loadFile( "$Today.htm" )
+06:    LOCAL oTag      := oDocument:getElementByID( "TODAY" )
+07:   
+08:    oTag:childList()[1]:setContent( DtoC( Date() ) )
+09: 
+10:    oDocument:saveFile( "Today.htm" )
+11: RETURN
+</pre>
+<p class="Para">The method <i>:getElementByID()</i> is used to retrieve a particular
+HRF object from the document. It accepts a character string defining the
+value of the ID attribute. Note that this string is case sensitive, so
+it is a good idea to use consistently upper or lower case writing for
+ID values in both, PRG and HTML files.
+
+</p><p class="Para">The textual content of a paragraph tag is stored in a HRF object which
+is referenced in the first element of the <i>:childList()</i> array (line #8).
+It is an object of the HRFText() class. This class reflects text embedded
+between an opening and closing HTML tag. By calling the method <i>:setContent()</i>
+we replace $DATE$ with today's date. The changed HTML template code is then
+written into a new file.
+
+</p><p class="Para">The ID attribute is valid in all HTML tags and its value must be unique
+in a HTML document. Therefore it can be used to retrieve arbitrary
+HRF objects from the document object via <i>:getElementByID()</i> when the
+value of the attribute is known.
+
+</p><p class="Para">An alternative to ID is the NAME attribute which is valid in all HTML tags
+allowing for user input in a Web browser. Such tags must be embedded in a
+&lt;form&gt;..&lt;/form&gt; tag and can be queried using <i>:getElementByName()</i>.
+Since the NAME attribute is required to obtain input data when a HTML form
+is submitted, the additional inclusion of the ID attribute would be
+redundant. However, there is one major difference to the ID attribute:
+NAME is unique within a form and may not be unique within a HTML document.
+The method <i>:getElementsByName()</i> is available in the HTMLDocument()
+class to retrieve all tags having the same value in their NAME attribute.
+
+</p><p class="Para">The following code summarizes the methods available for retrieving
+individual HRF objects by a symbolic identifier:
+
+</p><pre class="Code">   // ID= attribute is set
+   oTag   := oDocument:getElementByID( cID )
+
+   // NAME= attribute is set
+   oTag   := oDocument:getElementByName( cName )
+
+   // Multiple tags have the same NAME= value
+   aArray := oDocument:getElementsByName( cName )
+
+   // Find a tag matching ID= or NAME=
+   oTag   := oHrfObject:getElement( cString )
+
+   // Find a tag by tag name
+   oTag   := oHrfObject:childFromTag( cHtmlTag )
+</pre>
+<p class="Para"></p><p class="Para"><b>Useful links</b>
+</p><p class="Para"><a id="HRF-00800-0000" href="HRFText().html">HRFText() class reference</a>
+</p><p class="Para"><a id="HRF-00350-0000" href="HTMLDocument().html">HTMLDocument() class reference</a>
+</p><p class="Para"><a id="HRF-00360-0000" href="HTMLElement().html">HTMLElement() class reference</a>
+</p><p class="Para"></p><p class="Para"><a id="HRF-00180-0000" href="Filling_a_multi_selection_listbox.html">Next topic</a>
+
+
+</p></div><!-- id="content" -->
+</body>
+</html>

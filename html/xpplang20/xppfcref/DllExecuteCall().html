@@ -1,0 +1,150 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DllExecuteCall()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04830-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-08290-0000" href="DLLFUNCTION.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04820-0000" href="DllCall().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DllExecuteCall().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DllExecuteCall().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DllExecuteCall().html#Example')">Example</a>
+</li>
+<li>
+<a href="DllExecuteCall().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DllExecuteCall()</h1>
+<a id="REF-04830-0010"></a><p class="descr"><a id="REF-04830-0010" name="REF-04830-0010"></a><span class="updated">Calls a function from a dynamically loaded DLL using a call-template.
+
+</span></p>
+<a name="syntax" /><pre class="Syntax">DllExecuteCall( &lt;cCallTemplate&gt; [, &lt;xParam,...&gt;] ) --&gt; xReturn
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cCallTemplate&gt;
+</dt><dd><p class="Para"><i>&lt;cCallTemplate&gt;</i> is a binary character string which is returned
+by the function DllPrepareCall().
+</p></dd><dt>&lt;xParam&gt;
+</dt><dd><p class="Para">Optionally, <i>&lt;xParam&gt;</i> is a comma-separated list of parameters that are
+passed as arguments to the DLL function. The arguments
+must have the correct data types as required by the called function. If a
+value of an illegal data type is passed, a runtime error occurs.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">DllExecuteCall() returns the return value of the executed DLL function.
+If the DLL complies with the Xbase++ calling convention, the value may
+be of any Xbase++ data type. Otherwise, the return value is of numeric
+data type.
+</p><p class="Para">In case of a runtime error, the return value can be substituted by
+the error handler.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para"><a id="REF-04830-0110" name="REF-04830-0110"></a><span class="updated"><b>Note:</b> DllExecuteCall() is a low-level function. The <a id="REF-08300-0000" href="EXTERN.html">EXTERN</a> 
+command provides a higher-level interface to the same functionality and 
+should be used in normal application scenarios. DllExecuteCall() in conjunction 
+with the <a id="REF-04860-0000" href="DllPrepareCall().html">DllPrepareCall()</a> function is intended for usage in 
+code providing specialized access to DLL functions, for example, in custom 
+application frameworks.
+
+</span></p><p class="Para">The function DllExecuteCall() is used in conjunction with DllPrepareCall() 
+which prepares a call-template for the execution of a DLL function. 
+The call-template is passed to DllExecuteCall() together with the parameters 
+for the DLL function. The call-template can be reused any number of times.
+However, call-templates can only be used by the process in which they were
+created.
+
+</p><p class="Para"><b>Notes for Xbase++ DLLs</b>
+</p><p class="Para">If a DLL file is created by Xbase++, the fastest possible way to call
+a function contained in a dynamically loaded Xbase++ DLL is provided
+by the macro-operator. The following expression is used for that purpose:
+
+</p><pre class="Code">   &amp;(&lt;cFuncName&gt;) ( [&lt;xParam,...&gt;] )
+</pre>
+<p class="Para">The macro-operator searches for the function name in the symbol table,
+the execution-operator () calls this function and passes the optional
+parameters <i>&lt;xParam&gt;</i> to it. If a DLL does not comply with the
+Xbase++ calling convention, this is not possible.
+</p><p class="Para"><b>Note:</b> When the Xbase++ DLL is loaded with a function prefix
+specified, the character expression <i>&lt;cFuncName&gt;</i> must contain
+both prefix and function name. However, this is not necessary if the function
+is called via DllCall(). In that case, the prefix of the DLL will implicitly
+be retrieved and concatenated with the parameter &lt;cFuncName&gt; to the resulting
+function name before the call is executed.
+</p>
+<h3 class="Heading" id="REF-04830-0180"><a name="Example">Execute DLL functions via call-template </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example shows the technique how to execute a DLL function
+// using a call-template. It is assumed that the file MYXPP.DLL
+// complies with the Xbase++ calling convention.
+
+   PROCEDURE Main
+      LOCAL nDllHandle, cTemplate, i, xResult
+
+      nDllHandle := DllLoad( "MYXPP.DLL" )
+      cTemplate  := DllPrepareCall( nDllHandle, , "MyFunction" )
+
+      FOR i:=1 TO 100
+         xResult := DllExecuteCall( cTemplate, "p1", "p2", i )
+         ? xResult
+      NEXT
+
+      DllUnload( nDllHandle )
+
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DllCall().html">DllCall()</a>
+<br>
+<a href="DllLoad().html">DllLoad()</a>
+<br>
+<a href="DllPrepareCall().html">DllPrepareCall()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

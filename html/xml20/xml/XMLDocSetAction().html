@@ -1,0 +1,256 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>XMLDocSetAction()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="XML-00210-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CDT";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="XML-00170-0000" href="XMLGetAttribute().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="XML-00220-0000" href="XMLDocResetAction().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="XMLDocSetAction().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="XMLDocSetAction().html#seealso">See also</a>
+</li>
+<li>
+<a href="XMLDocSetAction().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">XMLDocSetAction()</h1>
+<p class="descr">Set action code blocks for specific tags.
+</p>
+<a name="syntax" /><pre class="Syntax">XMLDocSetAction( &lt;nDocHandle&gt;, &lt;cNode&gt;, &lt;bAction&gt; ) --&gt; nTagCount
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nDocHandle&gt;
+</dt><dd><p class="Para">Numeric handle of the XML document.
+</p></dd><dt>&lt;cNode&gt;
+</dt><dd><p class="Para">A character string defining one or more nodes in the XML document. See
+description below.
+</p></dd><dt>&lt;bAction&gt;
+</dt><dd><p class="Para">A code block to be associated with the nodes in an XML document specified
+with <i>&lt;cNode&gt;</i>. This code block usually calls a user-defined function
+which implements the action for the parser engine when it finds a
+matching node. The code block receives up to four parameters:
+
+</p><pre class="Code">   {|cTagName, xTagContent, xTagAttr, nTagHandle| ... } --&gt; nAction
+</pre>
+<p class="Para">The following values are passed to the code block:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Action code block parameters</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Parameter</td>
+
+<td class="xpprefcoltitle">Value</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>cTagName</td>
+<td>Name of the tag as character string.</td>
+</tr>
+
+<tr>
+<td>xTagContent</td>
+<td>Content of XML tag as character string or NIL.</td>
+</tr>
+
+<tr>
+<td>xTagAttr</td>
+<td>Two-column array holding name/value pairs for tag attributes, or NIL if the tag has no attributes.</td>
+</tr>
+
+<tr>
+<td>nTagHandle</td>
+<td>Numeric tag handle.</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">The code block, or the user-defined function called within the code block,
+must return a value equivalent to a #define constant listed in ASXML.CH.
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Return values of action code block</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2"></td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>XML_PROCESS_ABORT</td>
+<td>Aborts execution of other action code blocks</td>
+</tr>
+
+<tr>
+<td>XML_PROCESS_CONTINUE</td>
+<td>Executes next action codeblock</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function returns the number of tags, or nodes, matching the string
+<i>&lt;cNode&gt;</i>.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">This function registers a code block in the parser engine and defines
+the nodes in the XML document for which the code block <i>&lt;bAction&gt;</i>
+must be evaluated. The code block usually calls a user-defined function
+which implements the action for the parser engine when it finds a matching
+node.
+
+</p><p class="Para">To explain the required syntax for <i>&lt;cNode&gt;</i>, the following XML code
+is used:
+
+</p><pre class="Code">&lt;?xml version="1.0"?&gt;
+
+&lt;Configuration&gt;
+
+  &lt;DatabaseEngines&gt;
+    &lt;load&gt;DBFDBE&lt;/load&gt;
+    &lt;load&gt;NTXDBE&lt;/load&gt;
+    &lt;load&gt;CDXDBE&lt;/load&gt;
+
+    &lt;build name="DBFNTX"&gt;
+      &lt;data&gt;DBFDBE&lt;/data&gt;
+      &lt;order&gt;NTXDBE&lt;/order&gt;
+    &lt;/build&gt;
+
+    &lt;build name="DBFCDX"&gt;
+      &lt;data&gt;DBFDBE&lt;/data&gt;
+      &lt;order&gt;CDXDBE&lt;/order&gt;
+    &lt;/build&gt;
+  &lt;/DatabaseEngines&gt;
+
+  &lt;DynamicDLLs&gt;
+    &lt;load&gt;MyFirstDLL&lt;/load&gt;
+    &lt;load&gt;MySecondDLL&lt;/load&gt;
+  &lt;/DynamicDLLs&gt;
+
+&lt;/Configuration&gt;
+</pre>
+<p class="Para">To pass the contents of the various XML tags to the action code block,
+the following node strings could be used for <i>&lt;cNode&gt;</i>. 
+
+</p><pre class="Code">&lt;cNode&gt;: /Configuration/DatabaseEngines/build/order 
+ Result: NTXDBE, CDXDBE
+
+&lt;cNode&gt;: //DatabaseEngines/build/order
+ Result: NTXDBE, CDXDBE
+
+&lt;cNode&gt;: //data
+ Result: DBFDBE, DBFDBE
+
+&lt;cNode&gt;: /Configuration//load
+ Result: DBFDBE, NTXDBE, DBEDBE, CDXDBE, MyFirstDLL, MySecondDLL
+
+&lt;cNode&gt;: //DynamicDLLs//load
+ Result: MyFirstDLL, MySecondDLL
+</pre>
+<p class="Para">The first node string in this example defines a complete path to the data
+embedded in the &lt;order&gt; tags. The following examples demonstrate the meaning
+of the double slash. "//" is interpreted like a wildcard that matches any
+possible path. This means that "//" alone matches all nodes, while
+"/Configuration//load" matches all &lt;load&gt; tags appearing within the
+root tag of the example. In this case, "//" matches the tags &lt;DatabaseEngines&gt;
+and &lt;DynamicDLLs&gt;.
+</p>
+<a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="">XmlSimpleParser()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+asxml.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+ASXML10.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+ASXML10.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

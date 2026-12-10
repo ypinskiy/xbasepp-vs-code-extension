@@ -1,0 +1,163 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>?|??</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-07950-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-07960-0000" href="Cmd_BOX.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+
+<li>
+<a href="Cmd_Qout.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="Cmd_Qout.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('Cmd_Qout.html#Example')">Example</a>
+</li>
+<li>
+<a href="Cmd_Qout.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">?|??</h1>
+<a id="REF-07950-0010"></a><p class="descr">Displays the results of a list of expressions on the current output
+
+device.
+</p>
+<a name="syntax" /><pre class="Syntax">? | ?? [&lt;Expression,...&gt;]
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;Expression,...&gt;
+</dt><dd><p class="Para"><i>&lt;Expression,...&gt;</i> is a comma-separated list of expressions. Each
+expression can contain any data type except object. The value of each
+expression is output on the active output device (usually the screen)
+starting at the current cursor position. Prior to the first expression
+(or if <i>&lt;Expression,...&gt;</i> is not included) the command ? also outputs
+the control characters carriage-return / line-feed (Chr(13)+Chr(10)).
+This positions the cursor at the beginning of the next output line
+before output. For each comma in <i>&lt;Expression,...&gt;</i>, a blank space is
+output.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The two commands ? and ?? are output commands. The difference between
+the two commands is that ? outputs the two control characters
+carriage-return / line-feed (Chr(13)+Chr(10)) before output of the
+expression list <i>&lt;Expression,...&gt;</i>. The result is that the output
+always starts at the beginning of a line. Output from ?? occurs at the
+current cursor position.
+</p><p class="Para">Both commands change the cursor position on the active output device.
+When the output occurs on the screen, the row and column positions of
+the screen cursor (as returned by the functions Row() and Col()) change.
+When the output is sent to a printer (for example, after SET PRINTER
+ON), the counters for the print head position are updated (as returned
+by the functions PRow() and PCol()). If <i>&lt;Expression,...&gt;</i> contains
+more than one expression, the commands ? and ?? both insert a blank
+space between each of the values output.
+</p><p class="Para">The functions QOut() and QQOut() can be used instead of the commands ?
+and ??. These functions allow output to be performed within a code
+block. This is often done when screen output should occur during
+execution of iteration functions like AEval() and DbEval().
+</p>
+<h3 class="Heading" id="REF-07950-0090"><a name="Example">? and ?? </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-07950-0090"></a><pre class="Code">// Output of various data types on the screen.
+
+   PROCEDURE Main
+
+      SetPos( 10, 10 )            // cursor at row 10, column 10
+
+      ?? .T., 10, "Xbase++"       // output begins at 10,10
+
+      ? Date(), Time(), Seconds() // output begins at 11, 0
+
+   RETURN
+
+</pre><h3 class="Heading" id="REF-07950-0100"><a name="Example">Printing with ? </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example shows a simple program which
+// outputs an address label to the printer using
+// ?. The output is re-routed to a text file.
+
+   PROCEDURE Main
+
+      USE Customer NEW
+      INDEX ON Upper(LName+Fname) TO CustA
+
+      SET PRINTER TO Label.txt
+      SET PRINTER ON
+
+      DO WHILE .NOT. Eof()
+
+         ? Address
+         ? Trim( FName ), Trim( LName )
+         ? Trim( Street )
+         ? Trim( City ) + ",", State, Zip
+
+         EJECT
+         SKIP
+
+      ENDDO
+
+      CLOSE Customer
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Cmd_SAY.html">@...SAY</a>
+<br>
+<a href="PadC()_PadL()_PadR().html">PadC() | PadL() | PadR()</a>
+<br>
+<a href="QOut()_QQOut().html">QOut() | QQOut()</a>
+<br>
+<a href="SET_ALTERNATE.html">SET ALTERNATE</a>
+<br>
+<a href="SET_CONSOLE.html">SET CONSOLE</a>
+<br>
+<a href="SET_DEVICE.html">SET DEVICE</a>
+<br>
+<a href="SET_PRINTER.html">SET PRINTER</a>
+<br>
+<a href="Transform().html">Transform()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+STD.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

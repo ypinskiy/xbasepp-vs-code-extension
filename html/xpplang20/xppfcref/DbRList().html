@@ -1,0 +1,131 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DbRList()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04360-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04370-0000" href="DbRLock().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04350-0000" href="DbResumeNotifications().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DbRList().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DbRList().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DbRList().html#Example')">Example</a>
+</li>
+<li>
+<a href="DbRList().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DbRList()</h1>
+<a id="REF-04360-0010"></a><p class="descr">
+Returns a list of relation names defined for child work areas.
+</p>
+<a name="syntax" /><pre class="Syntax">DbRList() --&gt; aRelationNames
+</pre>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function returns a one dimensional array holding strings in its
+elements. The strings are the names of relations defined for
+child work areas. When no relation is defined, the return value is an
+empty array.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function is used to determine the names of relations defined for
+all child work areas of a parent work area. If the function is called
+without alias operator, the current work area is used as parent work area.
+</p><p class="Para">Relation names are similar to alias names of work areas or tag names of
+indexes. They provide a comfortable way for programming with relations
+since a symbolic name, rather than an ordinal position, can be used to
+address a specific relation.
+</p>
+<h3 class="Heading" id="REF-04360-0080"><a name="Example">Relation names </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, three relations are defined between
+// four work areas. Then, the names of the relations are
+// displayed for all workareas. Note that the relation
+// names are the default names provided by Xbase++.
+
+   PROCEDURE Main
+      USE CUSTOMER
+
+      USE ORDERS NEW
+      SET INDEX TO OrdersA
+
+      USE DETAILS NEW
+      SET INDEX TO DetailsA
+
+      USE Parts NEW
+      SET INDEX TO Parts
+
+      SELECT DETAILS
+      SET RELATION TO Upper(PartNo) INTO PARTS
+
+      SELECT ORDERS
+      SET RELATION TO OrderNo INTO DETAILS
+
+      SELECT CUSTOMER
+      SET RELATION TO CustNo INTO ORDERS
+
+      WorkSpaceEval( {|| QOut(Select(), ":", DbRList()) } )
+
+      // Result:
+      // 1 : {CUSTOMER_ORDERS}
+      // 2 : {ORDERS_DETAILS}
+      // 3 : {DETAILS_PARTS}
+      // 4 : {}
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DbROrdName().html">DbROrdName()</a>
+<br>
+<a href="DbRSelect().html">DbRSelect()</a>
+<br>
+<a href="DbRelation().html">DbRelation()</a>
+<br>
+<a href="DbSetRelation().html">DbSetRelation()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XppRt1.Lib
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XppRt1.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

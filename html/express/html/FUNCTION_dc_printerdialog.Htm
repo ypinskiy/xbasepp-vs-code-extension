@@ -1,0 +1,199 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_printerdialog()</h2>
+<h3>A Printer Dialog for setting up printing options</h3>
+ DC_PRINTERDIALOG() is a printer dialog that allows the
+ user to choose a printer, font, and other print options
+ when using the DC_PRINTER() class or the DCPRINT commands.
+   
+
+<h3>Syntax:</h3><pre>DC_PrinterDialog ( <a href=#dc_printerdialog:aOptions>&#060aOptions&#062</a> ) -&#062 aOptions
+        
+
+</pre>
+<h3>Returns:</h3><pre> An array with the same structure as the &#060 aOptions &#062 array which
+ is passed as a parameter to DC_PrinterDialog().
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_printerdialog:aOptions"></a>&#060aOptions&#062 is an single-dimensional array of printing options.
+
+  Element   Type   Description
+ --------- ------ -------------------------------------------
+     1       C     Printer Name.  If not empty, then the user 
+                   will not be allowed to choose the printer.
+
+     2       N     From (first page #). If not empty, then 
+                   the user will not be allowed to choose
+                   the first and last page to print.
+
+     3       N     To   (last page #)
+
+     4       N     Rows (number of print rows) default is 66.
+                   If not empty, then the user will not be
+                   allowed to choose the number of print rows.
+
+     5       N     Cols (number of print cols) default is 80.
+                   If not empty, then the user will not be
+                   allowed to choose the number of print 
+                   columns.
+
+     6       N     Copies (number of copies to print) default 
+                   is 1.  If not empty, then the user will not
+                   be allowed to choose the number of copies.
+
+     7       X     Spare
+
+     8       L     Collate (default is .F.)
+
+     9       L     Print to file (default is .F.)
+
+    10       A     Paper Size (an array of 6 elements) default
+                   is ::self:PaperSize().
+
+    11      C/O    Font.  May be a character string with a 
+                   Font name or a font object.  Default is
+                   12.Courier.  If not empty, then the user 
+                   will not be allowed to choose the font.
+
+    12      X      Spare
+
+    13      L      Fixed.  If .TRUE. (default), will print each
+                   character in fixed columns (even when using
+                   proportional fonts).  IF .FALSE. will print
+                   characters in the same proportion as the
+                   chosen font.  If this parameter is passed,
+                   then the user will not be allowed to select
+                   the fixed option.
+
+    14      L      Pixel.  If. .TRUE., then coordinates will be
+                   pixel-based, otherwise they will be text-
+                   based.
+
+    15      L      Preview.  If .TRUE. will cause the printed 
+                   output to be sent to the display rather than the 
+                   print device.  This causes the methods of the 
+                   DC_PRINTER() class to write to an XbpDialog() GUI 
+                   dialog screen rather than to an XbpPrinter()
+                   object.  
+
+    16             Reserved.
+
+    17      L      All Pages.  If .TRUE. will default to printing
+                   all pages.
+
+    18             Reserved.
+    19             Reserved.
+    20             Reserved.
+    21             Reserved.
+    22             Reserved.
+    23             Reserved.
+    24             Reserved.
+    25             Reserved.
+    26             Reserved.
+    27             Reserved.
+    28             Reserved.
+    29             Reserved.
+
+    30      L      Enable Font Button.  When .TRUE. this will
+                   enable the font button for the user to select
+                   a print font.
+
+    31             Reserved.
+
+    32      N      Orientation.  1 = Portrait, 2 = Landscape
+
+    33      C      Comment (output only) from Printer driver selected
+
+    34      C      Port (output only) from Printer driver selected.
+
+    35      C      Status (output only) from Printer driver selected.
+       
+    36      AN     Margin. May be a numeric value (LEFT margin only)
+                   or an array of two numeric values (TOP and LEFT
+                   margins. May be negative and/or decimal values.
+
+    37      C      Title.  This is the title of the preview window
+                   and the document.  This title will be sent to the
+                   spooler as the name of the print job.
+
+    38      L      Stop on Eject.  If .TRUE. the print job will stop
+                   when a DCPRINT EJECT command or oPrinter:eject()
+                   method is encountered in the program and the 
+                   preview window will be displayed.  If .FALSE. 
+                   (default) the print job will continue to run and 
+                   buffer pages and will not stop until the DCPRINT OFF
+                   command or DC_PrinterOff() function is encountered 
+                   in the program.
+
+    39      L      Hide. A .TRUE. value will hide the previewer window
+                   until the command DCPRINT OFF or the function 
+                   DC_PrinterOff() are encountered in the program.  
+                   If .FALSE. (default) each page will be visible in
+                   the preview window as they are being created.
+
+
+    40      N      PaperBin. Used to instruct the printer which paper
+                   bin to use for the print job.  A #define constant 
+                   from XBPDEV.CH must be used for this value. Valid 
+                   constants have the prefix XBPPRN_PAPERBIN_.
+
+    41      N      FormSize. Used to instruct the printer what paper
+                   format is being used. Common formats are Letter, 
+                   Legal or A4. They are selected by their numeric ID 
+                   which is available as a #define constant from 
+                   XBPDEV.CH.  Valid constants have the prefix 
+                   XBPPRN_FORMSIZE_.
+
+    42      L      PrintButton.  A logical .TRUE. (default) will 
+                   paint a 'Print' button on the preview window, 
+                   thereby enabling the ability to print while 
+                   previewing.
+
+    43      L      EnableCancel. A logical .TRUE. (default) will
+                   display a dialog window during printing that 
+                   includes a CANCEL button to cancel the print job.
+
+    44      C      BusyMessage. A message to display while each 
+                   screen is being created.  Use this clause if your 
+                   application takes a long time to create a screen.
+
+    45      L      ForceDialog. A logical .TRUE. will force the 
+                   Printer dialog window to be display for choosing 
+                   a printer and/or options.  A .FALSE. (default)
+                   will suppress the display of the printer dialog
+                   if the DEFAULT printer (element 28) is selected
+                   or a PRINTER NAME (element 1) is passed.
+
+    46      L      AutoEject. If .TRUE. (default) an automatic page 
+                   eject will occurs whenever an attempt is made to 
+                   print past the last print row defined by the 
+                   SIZE &#060nRows&#062, &#060nCols&#062 command or when an :AtSay()
+                   prints text on a row that is a lower numeric 
+                   value than the last row printed.
+
+    47      L      CopyLoop. Used to disable the sending of the 
+                   request to the print driver to print multiple
+                   copies.  If the user selects copies from the
+                   print dialog screen the value selected will be 
+                   placed in the oPrinter:nCopies variable and the
+                   programmer must used this value in a FOR..NEXT 
+                   loop to print multiple copies.
+
+    48      N      DialogStyle. Allows users of eXPress++ 1.3 and 
+                   earlier versions to display the same style 
+                   dialog in their 1.5 applications as was displayed 
+                   in 1.3.  Xbase++ 1.5 introduced a new
+                   XbpPrinterDialog() class which was incorporated 
+                   in eXPress++ 1.5.  This new dialog is created by 
+                   the print driver whereas the old dialog was
+                   created by eXPress++ and also included a FONT
+                   button for selecting a print font.  Style
+                   DCPRINT_DIALOG_EXPRESS (defined in DCPRINT.CH)
+                   will display the 1.3 style printer dialog.
+
+
+</pre>
+<h3>Files:</h3><pre>_DCPRC.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCPRINT ON.HTM">DCPRINT ON</A>
+</pre>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Thread objects know the time</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-01730-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-01740-0000" href="(De)Initialization_routines_for_Threads.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-01720-0000" href="Getting_information_about_threads.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Thread objects know the time</span>
+<a id="GUD-01730-0010"></a><p class="Para">
+A thread is started by calling the <i>:start()</i> method of a Thread object.
+Normally, execution of program code within the thread begins immediately
+after the method is called. However, it is possible to define the exact
+time when the thread is to begin with program execution. This is done
+with the <i>:setStartTime()</i> method which must receive a numeric
+value indicating "seconds since midnight". Example:
+
+</p><pre class="Code">    oThread:setStartTime( 12*60*60 )  // 12 o'clock
+    oThread:start( {|| HighNoon() } )
+</pre>
+<p class="Para">A Thread object monitors the system timer. Therefore, the routine
+<i>HighNoon()</i> in the example is executed at 12 o' clock although
+the thread is started earlier. The current thread which has called the
+<i>:start()</i> method continues to run.
+</p><p class="Para">Another form of time-dependent execution of program code is provided
+by the <i>:setInterval()</i> method. It defines a time interval for
+repeated execution of program code by a Thread object. Each time
+the interval expires, the Thread object automatically restarts its
+thread. This functionality is also provided in a simplified form
+by the function SetTimerEvent(). A typical example for this is
+the continuous display of the current time which can be programmed
+in different ways:
+
+</p><pre class="Code">    // -------------------  Example 1 ---------------------------
+    SetTimerEvent( 100, {|| DispOutAt( 0, 0, Time() ) } )
+
+    // -------------------  Example 2 ---------------------------
+    oThread:start( "ShowTime_A" )
+
+    PROCEDURE ShowTime_A
+       DO WHILE .T.
+          DispOutAt( 0, 0, Time() )          
+          Sleep( 100 )
+       ENDDO
+    RETURN
+
+    // -------------------  Example 3 ---------------------------
+    oThread:setInterval( 100 )
+    oThread:start( "ShowTime_B" )
+
+    PROCEDURE ShowTime_B
+       DispOutAt( 0, 0, Time() )          
+    RETURN
+</pre>
+<p class="Para">The result of all three examples is identical: the time is displayed
+once a second in the upper left corner of the screen (the unit for
+the time interval is 1/100ths of a second). The easiest implementation
+is given by the SetTimerEvent() function which repeatedly evaluates
+a code block.
+</p><p class="Para">A comparison of the procedures ShowTime_A() and ShowTime_B() reveals
+an important implication which results from using the method <i>:setInterval()</i>. 
+Example #2 uses a DO WHILE loop and an explicit wait state
+(function Sleep()) for continuous display, while example #3 works
+continuously without a DO WHILE loop. In example #3, a time interval
+which is monitored by the Thread object is defined. Therefore, the
+procedure ShowTime_B() is executed each time the interval elapses, and
+the thread implicitly enters a wait state in between two execution
+cycles.
+
+</p></div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>METHOD (Implementation)</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-01560-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-01570-0000" href="PROTECTED$.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-01550-0000" href="METHOD_(Declaration).html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="METHOD_(Implementation).html#fileinfo">File info</a>
+</li>
+<li>
+<a href="METHOD_(Implementation).html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('METHOD_(Implementation).html#Example')">Example</a>
+</li>
+<li>
+<a href="METHOD_(Implementation).html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">METHOD (Implementation)</h1>
+<a id="REF-01560-0010"></a><p class="descr">Prefaces the source code for a method of a class
+
+</p>
+<a name="syntax" /><pre class="Syntax">METHOD [&lt;ClassName&gt;:] &lt;MethodName&gt; [( [&lt;Parameters,...&gt;] )]
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;ClassName&gt;
+</dt><dd><p class="Para"><i>&lt;ClassName&gt;:</i> is the name of the class in which the class method is
+declared. When only one class is declared in the PRG file, the class name
+is optional. Otherwise <i>&lt;ClassName&gt;:</i> is required.
+</p></dd><dt>&lt;MethodName&gt;
+</dt><dd><p class="Para"><i>&lt;MethodName&gt;</i> is the name of the declared method whose source code
+is being implemented. It must be identical with a method name in the
+class declaration.
+</p></dd><dt>&lt;Parameters,...&gt;
+</dt><dd><p class="Para"><i>&lt;Parameters,...&gt;</i> is a comma separated list which contains the names
+of the formal method parameters. Variables passed to the method are
+LOCAL to the method. These variables are assigned the values passed to
+the method when it is called.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">When the declaration METHOD is positioned in the source code outside of
+the class declaration (outside the CLASS...ENDCLASS statements), it
+introduces the source code for a declared method. Methods are
+programmed like procedures or user defined functions, but they are
+called differently. An object of the applicable class must first be
+created by calling the class method <i>:new()</i>. The method name is
+then sent to this object using the send operator (the colon). The
+object executes the source code of the method.
+</p><p class="Para">Just like functions or procedures, methods can receive arguments whose
+values are assigned to the variables declared in the parameter list
+<i>&lt;Parameters,...&gt;</i>. These variables are LOCAL and are visible only
+within the source code of the method. A special feature of methods (as
+opposed to functions) is the LOCAL variable <i>self</i>, which implicitly
+exists within each method. It always references the object executing
+the method. Within methods the variable <i>self</i> can neither be
+explicitly declared nor have a value assigned to it.
+</p><p class="Para">Instead of sending a message to the object with <i>self:</i>, the operator
+<i>::</i> can be used. The operator <i>::</i> represents an abbreviation for
+<i>self:</i> and can be used to access member variables or to call
+methods of the object.
+</p><p class="Para">As with functions and procedures the source code of a method ends with
+the RETURN statement and the object returns the RETURN value. When a
+method has no other meaningful RETURN value, <i>self</i> should be
+returned. In this way, a chained set of messages to an object is
+possible (for example, <i>object:method1():method2():method3()</i>).
+</p>
+<h3 class="Heading" id="REF-01560-0140"><a name="Example">METHOD implementation </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">//
+// Class declaration
+//
+   CLASS Label
+     EXPORTED:                         // Globally visible
+        VAR     nRow, nCol, cLabel, cColor
+        METHOD  init, Show
+   ENDCLASS
+//
+// Initializes object with default values when
+// no arguments were passed to with Label():new()
+//
+   METHOD Label:init( nRow, nCol, cLabel, cColor )
+      ::nRow   := IIF( nRow == NIL, Row(), nRow )
+      ::nCol   := IIF( nCol == NIL, Col(), nCol )
+      ::cLabel := IIF( cLabel==NIL, "" , cLabel )
+      ::cColor := IIF( cColor==NIL, SetColor(), cColor )
+   RETURN self
+//
+// Displays label
+//
+   METHOD Label:Show
+      @ ::nRow, ::nCol SAY ::cLabel COLOR ::cColor
+   RETURN self
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="../xppcref/Abstract()$init().html">Abstract():init()</a>
+<br>
+<a href="CLASS.html">CLASS</a>
+<br>
+<a href="CLASS_METHOD_(Implementation).html">CLASS METHOD (Implementation)</a>
+<br>
+<a href="FUNCTION.html">FUNCTION</a>
+<br>
+<a href="METHOD_(Declaration).html">METHOD (Declaration)</a>
+<br>
+<a href="PROCEDURE.html">PROCEDURE</a>
+<br>
+<a href="VAR.html">VAR</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

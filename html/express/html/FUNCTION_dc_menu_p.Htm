@@ -1,0 +1,291 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_menu_p()</h2>
+<h3>A nested, moused pull-down menu-system</h3>
+ DC_MENU_P() is a menu-system that creates pull-down, pop-up, or
+ AT..PROMPT style menus with optional "high-lighted" characters,
+ separator lines, "grayed (non-selectable)" items, message
+ lines, and optional code-block evaluation.<br><br> DC_MENU_P() automatically supports both keyboard and mouse
+ input. If the menu is a pop-up or pull-down menu, then clicking
+ the mouse outside the menu prompt area is equivalent to
+ pressing the escape key.   The left button of the mouse is used
+ to select the menu item.  Press the ENTER key, the right mouse
+ button, or double-click the left mouse button to invoke the 
+ selected item.<br><br> Menus may be "nested" to provide sub-menus and sub-sub-menus.<br><br> If a sub-array of Help-Messages is passed, then a more
+ descriptive message about the prompt can be displayed (based
+ on options) in a fixed window area on the screen or in a
+ window that connects to the bottom of the pull-down menu.
+ 
+ If a sub-array of Help-Codes is passed, then a context-
+ specific help screen in the DCHELP.DBF database will displayed
+ when the F1 key is pressed or the mouse is clicked in the
+ help-message area.<br><br>
+<h3>Syntax:</h3><pre>DC_Menu_P ( <a href=#dc_menu_p:nRow>&#060nRow&#062</a>, ;
+            <a href=#dc_menu_p:nCol>&#060nCol&#062</a>, ;
+            [<a href=#dc_menu_p:cTitle>&#060cTitle&#062</a>], ;
+            [<a href=#dc_menu_p:cColor>&#060cColor&#062</a>], ;
+            [<a href=#dc_menu_p:cType>&#060cType&#062</a>], ;
+            [<a href=#dc_menu_p:lBar>&#060lBar&#062</a>], ;
+            [<a href=#dc_menu_p:lRetVal>&#060lRetVal&#062</a>], ;
+            [@<a href=#dc_menu_p:nStart>&#060nStart&#062</a>], ;
+            <a href=#dc_menu_p:aPrompt>&#060aPrompt&#062</a>, ;
+            [<a href=#dc_menu_p:aBlock>&#060aBlock&#062</a>], ;
+            [<a href=#dc_menu_p:aCoord>&#060aCoord&#062</a>], ;
+            [<a href=#dc_menu_p:aMsg>&#060aMsg&#062</a>], ;
+            [<a href=#dc_menu_p:aMsgOpt>&#060aMsgOpt&#062</a>], ;
+            [<a href=#dc_menu_p:cExit>&#060cExit&#062</a>], ;
+            [<a href=#dc_menu_p:lRestScrn>&#060lRestScrn&#062</a>], ;
+            [<a href=#dc_menu_p:lShadow>&#060lShadow&#062</a>], ;
+            [<a href=#dc_menu_p:aMouse>&#060aMouse&#062</a>], ;
+            [<a href=#dc_menu_p:lSticky>&#060lSticky&#062</a>], ;
+            [<a href=#dc_menu_p:aHelp>&#060aHelp&#062</a>] ) -&#062 cCode               
+
+
+</pre>
+<h3>Returns:</h3><pre> If &#060lReturnVal&#062 is .FALSE. (default) the hot-key character of the
+ selected menu item will be returned.  If &#060lReturnVal&#062 is .TRUE.,
+ the CHR() value of the menu choice will be returned.   For example,
+ if the 4th menu item is selected, then CHR(4) will be returned.
+
+ A null string is returned if the ESCape key is pressed.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_menu_p:nRow"></a>&#060nRow&#062 is the upper-left row (for pull-downs), or lower-left
+row (for pop-up menus).
+
+<a name="dc_menu_p:nCol"></a>&#060nCol&#062 is the upper-left column (for pull-downs), or lower-left
+column for pop-up menus).
+
+<a name="dc_menu_p:cTitle"></a>&#060cTitle&#062 is an Optional title to be displayed centered on the
+top or bottom line of the box (depending on if it's a pull-down
+or a pop-up box.)  If no title is desired use a null string
+("").
+
+<a name="dc_menu_p:cColor"></a>&#060cColor&#062 is a single string of 5 colors (separated by
+commas) to be used for the frame, menu items, hi-lited letters,
+select bar, grayed items respectively.  If no argument is
+passed, then the dCLIP default colors will be used.
+
+<a name="dc_menu_p:cType"></a>&#060cType&#062 is a single character defining the type of menu:
+
+   A - Pull-down menu
+   B - Pop-up menu
+   C - Plain menu, no borders (default)
+
+<a name="dc_menu_p:lBar"></a>&#060lBar&#062  if .TRUE. (default) will make the menu resemble a
+MENU TO, with a select bar.  If you do not want a select bar,
+and just want the items to be chosen by pressing the hot-key
+letter only, set this to .FALSE.
+
+<a name="dc_menu_p:lRetVal"></a>&#060lRetVal&#062 if .FALSE. (default) will return the hot-key
+character of the selected menu item.  If .TRUE., the CHR()
+value of the menu choice will be returned.   For example, if
+the 4th menu item is selected, then CHR(4) will be returned.
+This parameter should also be set to .TRUE. if you are
+passing code-blocks to be evaluated and want to return from
+the menu after evaluating the code-block.
+
+<a name="dc_menu_p:nStart"></a>&#060nStart&#062 is a numeric or character value to determine which
+element to start on.  If the type is numeric, then the starting
+element is the number, if the type is character then the
+starting element is the first item whose highlighted character
+matches the &#060nStart&#062 character.  The number of the menu item 
+selected will be stored in the value referenced by @&#060nStart&#062.
+
+<a name="dc_menu_p:aPrompt"></a>&#060aPrompt&#062 is an array of menu prompts to be displayed.  The
+first letter of each menu item will be hilited and will be
+designated as that menu item's "hot-key".  If a different
+hot-key letter is desired for a item, precede the desired
+hot-key letter with a tilde (~).   If the item is a
+"gray-scale" item (i.e. it displays only but is not
+selectable), it must be preceded by an "*" character.  If the
+item is a separator line, it must be passed as an "@"
+character.  If the item is a separator line with a sub-title,
+then it must be passed as a "@" character plus the sub-title
+string. "Nesting" of sub-menus is accomplished by passing an
+array of sub-menu information rather than a character string.
+&#060aPrompt&#062 may contain any mixture of character strings 
+(single items) or arrays (nested items).  Selection of a 
+nested item will pop-up a sub-menu.  To create nested items
+pass an array with the following structure:
+
+ Element  Type   Description
+ -------  ----   ---------------------------------
+   [1]   C     Menu prompt
+   [2]   A     Array of sub-menu items
+   [3]   A     Array of sub-menu code-blocks (optional)
+   [4]     A     Array of sub-menu messages (optional)
+   [5]     A     Array of sub-menu help-codes (optional)
+
+<a name="dc_menu_p:aBlock"></a>&#060aBlock&#062 is an optional array of code blocks.  Must be one
+code block for each item in &#060aPrompt&#062.  If a code block array
+is passed then the code block will be evaluated when the item
+is selected and the user presses enter.
+
+<a name="dc_menu_p:aCoord"></a>&#060aCoord&#062 is an optional ragged array of Row/Column positions
+for each item in &#060aPrompts&#062.  If a Row/Column array is not
+passed then the prompts will be placed vertically starting at
+&#060nRow&#062 and &#060nCol&#062.
+
+<a name="dc_menu_p:aMsg"></a>&#060aMsg&#062 is an optional array of messages to be displayed for
+each item in &#060aPrompt&#062.  Each item in this array is a
+character string which will be displayed in a box or a single
+line depending on the values in &#060aMsgOpt&#062.
+
+<a name="dc_menu_p:aMsgOpt"></a>&#060aMsgOpt&#062 is an array of options on how to display the
+message for the selected prompt.
+
+Element Type  Description
+------- ----- -----------------------------------------------
+  [1]    N    Display Row if TYPE 0
+  [2]    N    Display Column if TYPE 0 (-1 to center message)
+  [3]    N    Message TYPE (0-Line, 1-Box, 2-Add to Pull-Down
+  [4]    N    Start Row if TYPE 0,1 or Height if TYPE 2
+  [5]    N    Start Column if TYPE 0,1 (-1 to center message)
+              or Width if TYPE 2
+  [6]    N    End Row if TYPE 1
+  [7]    N    End Column if TYPE 1
+
+<a name="dc_menu_p:cExit"></a>&#060cExit&#062 is a string containing the character value of any
+keys that will exit the menu and return the pressed key value.
+The ESCape key always exits.  If any "exit key" is pressed that
+is not a menu item "hot key", then the key character value will
+be returned.
+
+<a name="dc_menu_p:lRestScrn"></a>&#060lRestScrn&#062 if .TRUE. (default) will restore the previous
+screen after exiting the menu.  If .FALSE. the menu and
+highlighted selection will remain on the screen.
+
+<a name="dc_menu_p:lShadow"></a>&#060lShadow&#062 if .TRUE. (default only if &#060cType&#062 is "A") will
+display a shadow on the menu. 
+
+<a name="dc_menu_p:aMouse"></a>&#060aMouse&#062 is a multi-dimensional array of mouse-buttons
+to active outside the menu area.  See DC_MOUSEKEY() for
+specifications.
+
+<a name="dc_menu_p:lSticky"></a>&#060lSticky&#062 is used to modify the behavior of DC_MENU_P() only
+when a selected item has an associated code-block.  If 
+&#060lSticky&#062 is true, the code-block will be evaluated while the
+menu is still displayed on the screen. If .FALSE., then the 
+screen will be restored (only if &#060lRestoreScreen&#062 is .TRUE.) 
+followed by the evaluation of the code-block.
+
+<a name="dc_menu_p:aHelp"></a>&#060aHelp&#062 is an optional array of Help-Codes for each prompt
+item in &#060aPrompts&#062.  Each help-code is a character string
+of up to 15 characters in length which matches the value in
+the PROC_NAME field of the DCHELP.DBF database. The 
+concatenated values in the DCHELP.DBF memo fields will be
+displayed in a memo window whenever the F1 key is pressed
+after selecting a prompt.  See the function DC_HELPF1() for
+more information on setting up context-specific help.
+
+
+</pre>
+<h3>Notes:</h3> The behavior of DC_MENU_P() depends on the current setting of the DC_WINMODE() function.  
+<h3>Examples:</h3><pre> -- Example 1 --
+
+ // This example demonstrates using DC_MENU_P() to return a
+ // code letter based on a user menu selection
+
+ local aPrompts, cMenuCode
+
+ aPrompts :=  { 'Open File',;
+                'Close File',;
+                'Edit File',;
+                'Save File',;
+                'View File',;
+                'Print File',;
+                'Run Program',;
+                'DOS ~Shell'  }
+
+ cMenuCode := ;
+   DC_MENU_P( 24, 28, ' File Options ', ;
+     'bg+/rb,n/bg,w+/bg,w+/r,n+/bg', 'B', .t., .f., 'O', ;
+     aPrompts )
+
+ do case
+   case cMenuCode = 'O'
+     openfile()
+   case cMenuCode = 'C'
+     closefile()
+   case cMenuCode = 'E'
+     editfile()
+   case cMenuCode = 'S'
+     savefile()
+   case cMenuCode = 'S'
+     viewfile()
+   case cMenuCode = 'P'
+     printfile()
+   case cMenuCode = 'R'
+     runexe()
+   case cMenuCode = 'S'
+     rundos()
+ endcase
+ return
+
+
+ -- Example 2 --
+
+ // This example demonstrates using DC_MENU_P() to execute a
+ // code block  based on a user menu selection
+
+ local aPrompts, aBlocks
+
+ aPrompts :=  { 'Open File',;
+                'Close File',;
+                'Edit File',;
+                'Save File',;
+                'View File',;
+                'Print File',;
+                'Run Program',;
+                'DOS ~Shell'  }
+
+ aBlocks := { {||openfile()},;
+              {||closefile()},;
+              {||editfile()},;
+              {||savefile()},;
+              {||viewfile()},;
+              {||printfile()},;
+              {||runexe()},;
+              {||rundos()}     }
+
+ DC_MENU_P( 24, 28, ' File Options ', ;
+   'bg+/rb,n/bg,w+/bg,w+/r,n+/bg', 'B', .t., .f., 'O', ;
+   aPrompts, aBlocks )
+
+ return
+
+
+ -- Example 3 --
+
+ // This example shows how to "nest" sub-menus.
+ // In the below example, selecting item 2 (File Options) of 
+ // the main menu will pop-up a sub-menu.  Selecting Item 1 
+ // (Delete a File) will pop-up another sub-menu.  Selecting 
+ // Item 2 (Binary File) will return "FDB".  
+
+ LOCAL aSubPrompt, aSubBlock, aMainPrompt, aSubSubPrompt
+
+ aSubSubPrompt := {'ASCII File','Binary File','EXE File'}
+
+ aSubPrompt := { ;
+     {'Delete a file',aDelPrompt},;
+      'Copy a file', ;
+      'Move a file' }
+
+ aSubBlock  := { , {||copyafile()}, {||moveafile()} }
+
+ aMainPrompt := { ;
+    'Edit Options',;
+   {'File Options', aSubPrompt, aSubBlock },;
+    'Search Options',;
+    'Print Options' }
+
+ cSelection := ;
+  DC_Menu_P ( 10, 10, , , 'B', , , , aPrompt, , , , , , , , ,  )
+</pre>
+<h3>Files:</h3><pre>_DCMENU2.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_menupull.HTM">dc_menupull()</A>
+   <A HREF="FUNCTION_dc_menumain.HTM">dc_menumain()</A>
+</pre>
+</html>

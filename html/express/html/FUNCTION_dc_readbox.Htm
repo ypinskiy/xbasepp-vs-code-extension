@@ -1,0 +1,85 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_readbox()</h2>
+<h3>Create a modal dialog box and Mouse Buttons for DC_ReadModal()</h3>
+ DC_READBOX() which is used to explode an area of the screen 
+ and create an array of mouse buttons to draw on the perimeter
+ of the box and to pass on to DC_ReadModal().  This functions 
+ works identical to DC_EXPL() except it also adds the following 
+ mouse buttons of the perimeter of the box:<br><br>   [þ]          - Stuffs ESCape (27 )key
+   [F10:Save]   - Stuffs F-10 (-9) key
+   [ESC:Cancel] - Stuffs ESCape (27) key
+   [F1:Help]    - Stuffs F-1 (28) key
+ 
+ DC_READBOX() also stores the coordinates of the box interior
+ to a static array which is later monitored by DC_GETDEVOUT(),
+ DC_GETDISPLAY(), and DC_READMODAL() to prevent @SAY..GETS
+ from being displayed outside the window region.  Such GETS
+ will be added to the Get List but will only be accessible
+ when the Get List is "scrolled" by bumping against the 
+ scroll boundaries with a cursor key.
+
+<h3>Syntax:</h3><pre>DC_ReadBox ( <a href=#dc_readbox:nStRow>&#060nStRow&#062</a>, ;
+             <a href=#dc_readbox:nEnRow>&#060nEnRow&#062</a>, ;
+             <a href=#dc_readbox:nStCol>&#060nStCol&#062</a>, ;
+             <a href=#dc_readbox:nEnCol>&#060nEnCol&#062</a>, ;
+             [<a href=#dc_readbox:cTitle>&#060cTitle&#062</a>], ;
+             @<a href=#dc_readbox:aActiveArea>&#060aActiveArea&#062</a>, ;
+             [<a href=#dc_readbox:aHotKeys>&#060aHotKeys&#062</a>] ) -&#062 cSaveScreen 
+
+
+</pre>
+<h3>Returns:</h3><pre> A character string that is a "composite" of the coordinates,
+ colors, etc. to be used later to restore the screen with 
+ DC_IMPL().
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_readbox:nEnCol"></a><a name="dc_readbox:nStCol"></a><a name="dc_readbox:nEnRow"></a><a name="dc_readbox:nStRow"></a>&#060nStRow&#062, &#060nStCol&#062, &#060nEnRow&#062, &#060nEnCol&#062 are the active 
+coordinates of the modal dialogue box.
+
+<a name="dc_readbox:cTitle"></a>&#060cTitle&#062 is the title of the box.
+
+<a name="dc_readbox:aActiveArea"></a>@&#060aActiveArea&#062 is the name of the variable to store the array 
+created by DC_READBOX() which will later be passed to 
+DC_ReadModal().
+
+<a name="dc_readbox:aHotKeys"></a>&#060aHotKeys&#062 is a multi-dimensional array of hotkeys.  The 
+information in this array will be used to paint mouse buttons 
+on the perimeter of the box to pass-on a portion of this 
+information to DC_ReadModal().  If no array is passed then the
+following default array will be created:
+
+&#060aHotKeys[1]&#062 :
+
+ { {'[Ý]',K_ESC,&#060nStCol&#062+2 } } 
+
+&#060aHotKeys[2]&#062 :
+
+ { {'[F10:Save]',K_F10,&#060nStCol&#062+2} ;
+   {'[ESC:Cancel]',K_ESC,&#060nStCol&#062+15},;
+   {'[F1:Help]',K_F1,&#060nStCol&#062+30}  }
+
+&#060aHotKeys[1]&#062 is an array of buttons to place on the top of 
+the dialogue box.
+
+&#060aHotKeys[2]&#062 is an array of buttons to place on the bottom of 
+the dialogue box.
+
+
+</pre>
+<h3>Examples:</h3><pre>LOCAL GetList := {}, aReadArea, cSaveScreen
+
+cSaveScreen := DC_READBOX( 10, 10, 19, 70,, @aReadArea )
+@ 12,15 say 'Customer Number ' GET cust_nmbr
+@ 13,15 say '  Customer Name ' GET cust_name
+@ 14,15 say '         Street ' GET street
+@ 15,15 say '           City ' GET city
+@ 16,15 say '          State ' GET state
+@ 17,15 say '            Zip ' GET zip
+DC_ReadModal( GetList, 2, aReadArea )
+
+</pre>
+<h3>Files:</h3><pre>_DCGETSY.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_readmodal.HTM">dc_readmodal()</A>
+</pre>
+</html>

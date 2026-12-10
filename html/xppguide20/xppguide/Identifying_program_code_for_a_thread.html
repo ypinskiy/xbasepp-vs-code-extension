@@ -1,0 +1,75 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Identifying program code for a thread</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-02250-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BFB";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-02260-0000" href="Starting_a_thread.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-02240-0000" href="The_fundamental_technique.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Identifying program code for a thread</span>
+<p class="Para">The example program cannot be used for anything but loading and
+displaying bitmaps. As a matter of fact, the program cannot be stopped
+unless you press Alt+C. So, what is its purpose in the
+multi-threading area? The answer lies in the question: Why is the program
+code separated into <i>PrepareAnimation()</i> and <i>Animate()</i>? The whole
+animation could have been programmed in <i>Main()</i>. To find the
+answer, take the <i>program logic</i> point of view and think what
+makes <i>PrepareAnimation()</i> logically different from <i>Animate()</i>?
+The difference is that <i>PrepareAnimation()</i> is called once
+while <i>Animate()</i> is called multiple times, and this is how the example
+program is structured: The part which needs to be called once is separated
+entirely from the part that must be called multiple times. This again
+leads to a key question you have to answer when using
+multi-threading: <b>how often is a procedure or function called?</b> Answering
+this  "key question" will help to structure your multi-threaded programs.
+
+</p><p class="Para">To make the example a bit more useful we will allow for user input while
+bitmaps are being displayed. The easiest way to accomplish this is @..SAY..GET
+followed by the READ command, which is as good as any other approach for
+obtaining user input in this discussion. We add a new level of complexity
+to the program and it consists now of two completely different things:
+
+</p><pre class="Code">   <u>User input</u>                     <u>Animation</u>
+
+   @ 10, 10 SAY "X" GET varX      DO WHILE .T.
+   @ 12, 10 SAY "Y" GET varY         Animate( oXbp, aBitmaps )
+                                     Sleep( 10 )
+   READ                           ENDDO
+</pre>
+<p class="Para">This is an ideal situation: something requires user input and something else
+does not. In fact, an animation must run independently of user interaction
+and this makes it a perfect candidate for a separate thread. The main thread
+allows for data entry in the program while a second thread is busy
+with displaying bitmaps. The second thread, however, will execute only that
+part of the animation which must be executed repeatedly.
+
+
+</p></div><!-- id="content" -->
+</body>
+</html>

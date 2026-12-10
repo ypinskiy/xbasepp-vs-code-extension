@@ -1,0 +1,131 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Error management walkthrough</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="CXP-00400-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CJR";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="CXP-00410-0000" href="Tracing_and_logging_with_CXP.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="CXP-00390-0000" href="Error_management_and_tracing_logging.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Error management walkthrough</span>
+<p class="Para">The CXP infrastructure knows about different error types. Each error type is
+demonstrated by the <i>Error-handling</i> sample on the intro tab. Clicking on the
+sample's name will show instructions and more information abouth the example
+in a second browser window or tab.
+
+</p><p class="Para"><b>Compiler error</b>
+</p><p class="Para">The following steps provoke a typical error that is detected by the compiler. 
+</p><p CLASS="details" style="padding-left:3em">Open the file errors.cxp in the folder &lt;wwwroot&gt;/samples with a text editor.
+</p>
+<p CLASS="details" style="padding-left:3em">Modify the first line in the following code section by replacing #if 0 with #if 1.
+</p>
+<pre class="Code"><p class="Code"><pre style="padding-left:3em;">00: // compile
+01: #if 0
+02:   SD SD
+03:   FOR x:=1 TO 10
+04:     ? "TaTa"
+05:   ENDIF
+06: #endif
+</pre></p></pre>
+<p CLASS="details" style="padding-left:3em">Save the file errors.cxp.
+</p>
+<p CLASS="details" style="padding-left:3em">In the web browser, click on the heading <i>Error-handling</i>. This will 
+reload the errors.cxp page.
+</p>
+</table><br>
+<p class="Para">Explanation:
+</p><p class="Para">By replacing the <i>#if 0</i> preprocessor statement with <i>#if 1</i>, subsequent
+lines are made visible to the compiler. However, line #2 does not contain a valid 
+Xbase++ expression which causes the compiler to raise an error. 
+In addition, the <i>ENDIF</i> statement in line #5 has no matching <i>IF</i> statement. 
+As a result, a descriptive error page including detailed information about the
+nature of the errors is provided by the CXP infrastructure.
+</p><p class="Para">Fix the compiler error as follows:
+</p><p CLASS="details" style="padding-left:3em">Comment out line #2.
+</p>
+<p CLASS="details" style="padding-left:3em">Replace <i>ENDIF</i> with <i>NEXT</i> in line #05.
+
+</p>
+</table><br>
+<p class="Para"><b>Linker error</b>
+</p><p class="Para">The CXP infrastructure is also able to detect errors which are raised by
+the linker. The following procedure demonstrates this type of error.
+</p><p CLASS="details" style="padding-left:3em">Modify the first line in the following code section by replacing #if 0 with #if 1.
+</p>
+<pre class="Code"><p class="Code"><pre style="padding-left:3em;">00: // link
+01: #if 0
+02:   TaTa()
+03: #endif
+</pre></p></pre>
+<p CLASS="details" style="padding-left:3em">Save the file errors.cxp.
+</p>
+<p CLASS="details" style="padding-left:3em">In the web browser, click on the heading <i>Error-handling</i>. This will 
+again reload the errors.cxp page.
+</p>
+</table><br>
+<p class="Para">Explanation:
+</p><p class="Para">The line #2 contains a <i>TaTa()</i> function call. As this function is not
+defined, the symbol <i>TaTa</i> cannot be resolved by the linker. Therefore,
+the CXP infrastructure aborts the build and provides you with information 
+about the problem in an error page.
+</p><p class="Para">Fix the linker error as follows:
+</p><p CLASS="details" style="padding-left:3em">Comment out line #2
+
+</p>
+</table><br>
+<p class="Para"><b>Runtime error</b>
+</p><p class="Para">Some errors cannot be detected by the CXP build environment. These
+errors are raised while the CXP page is executed and therefore are
+named runtime errors. Follow the instructions below to provoke a runtime 
+error and see how the CXP infrastructure deals with it.
+</p><p CLASS="details" style="padding-left:3em">Modify the first line in the following code section by replacing #if 0 with #if 1.
+</p>
+<pre class="Code"><p class="Code"><pre style="padding-left:3em;">00: // runtime error
+01: #if 0
+02:   ? test test
+03: #endif
+</pre></p></pre>
+<p CLASS="details" style="padding-left:3em">Save the file errors.cxp
+</p>
+<p CLASS="details" style="padding-left:3em">In the web browser, click the heading <i>Error-handling</i> to force a
+reload of the CXP page.
+</p>
+</table><br>
+<p class="Para">Explanation:
+</p><p class="Para">In line #2 the symbol test is accessed. Because test cannot be resolved
+by the CXP runtime environment, a descriptive error page is returned
+from the CXP infrastructure.
+</p><p class="Para">Fix the runtime error as follows:
+</p><p CLASS="details" style="padding-left:3em">Correct the runtime error in line #2 by adding string delimiters to form 
+a legal character expression.
+
+
+</p>
+</div><!-- id="content" -->
+</body>
+</html>

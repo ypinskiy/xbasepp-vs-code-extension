@@ -1,0 +1,352 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCGROUP</h2>
+<h3>Create a GROUP object for displaying with GUI reader</h3>
+ The command @..DCGROUP creates a new Group object and 
+ adds the object to the array named GETLIST which is later
+ processed by the DC_READGUI() function or by the DCREAD GUI
+ command.  The GETLIST array must be first declared and 
+ initialized to the value of {}.  The command DCREAD GUI activates 
+ the edit mode for all objects found in the GetList array. 
+ A Getlist object remains stored as long as it is referenced 
+ in an array or by a variable.  The commands CLEAR and 
+ CLEAR GETS assign an empty array to the GetList variable. 
+ This also occurs after the completion of the DCREAD command 
+ if it is called without the SAVE option, causing all Get 
+ objects referenced by the GetList array to be released. <br><br> A "Group" object is used to group other objects together,
+ for example, Radio-Buttons must be part of a group to 
+ function properly as a set.  A "Group" object is also used
+ to draw a box around a set of objects and provide a means
+ to reference all the objects to the home position 0,0 of
+ the group.<br><br> @..DCGROUP objects can be combined with any objects that
+ that use the DCDIALOG system, such as @..DCSAY..GET, 
+ @..DCRADIO, @..DCPUSHBUTTON or @..DCMULTILINE.<br><br>
+
+<h3>Syntax:</h3><pre>@ &#060nSRow&#062,&#060nSCol&#062 DCGROUP &#060oGroup&#062 ;
+    [<a href=#DCGROUP:BOX>BOX</a> &#060cBox&#062] ;
+    [<a href=#DCGROUP:SIZE>SIZE</a> &#060nWidth&#062, &#060nHeight&#062] ;
+    [<a href=#DCGROUP:PARENT>PARENT</a> &#060oParent&#062] ;
+    [<a href=#DCGROUP:PARENTID>PARENTID</a> &#060cParentId&#062] ;
+    [<a href=#DCGROUP:CAPTION>CAPTION</a> &#060cText&#062] ;
+    [<a href=#DCGROUP:WHEN>WHEN</a> &#060bWhen&#062] ;
+    [<a href=#DCGROUP:HIDE>HIDE</a> &#060bHide&#062] ;
+    [<a href=#DCGROUP:FONT>FONT</a> &#060bocFont&#062] ;
+    [<a href=#DCGROUP:MESSAGE>MESSAGE</a> &#060bcMsg&#062 [INTO &#060oMsgBox&#062]] ;  
+    [<a href=#DCGROUP:COLOR>COLOR</a> &#060bncFgC&#062 [,&#060ncBgC&#062] ] ;
+    [<a href=#DCGROUP:HELPCODE>HELPCODE</a> &#060cHelpCode&#062] ;
+    [<a href=#DCGROUP:PRESENTATION>PRESENTATION</a> &#060aPres&#062] ;
+    [<a href=#DCGROUP:PIXEL>PIXEL</a>] ;
+    [<a href=#DCGROUP:TOOLTIP>TOOLTIP</a> &#060bcToolTip&#062] ;
+    [<a href=#DCGROUP:CURSOR>CURSOR</a> &#060naCursor&#062] ;
+    [<a href=#DCGROUP:CARGO>CARGO</a> &#060xCargo&#062] ;
+    [<a href=#DCGROUP:PREEVAL>PREEVAL</a> &#060bPreEval&#062] ;
+    [<a href=#DCGROUP:EVAL>EVAL</a> &#060bEval&#062] ;
+    [<a href=#DCGROUP:RELATIVE>RELATIVE</a> &#060oRel&#062] ;
+    [<a href=#DCGROUP:ID>ID</a> &#060cId&#062] ;
+    [<a href=#DCGROUP:TITLE>TITLE</a> &#060cTitle&#062] ;
+    [<a href=#DCGROUP:ACCELKEY>ACCELKEY</a> &#060anAccel&#062] ;
+    [<a href=#DCGROUP:GOTFOCUS>GOTFOCUS</a> &#060bGotFocus&#062] ;
+    [<a href=#DCGROUP:LOSTFOCUS>LOSTFOCUS</a> &#060bLostFocus&#062] ;
+    [<a href=#DCGROUP:TABSTOP>TABSTOP</a>]  ;
+    [<a href=#DCGROUP:NOTABSTOP>NOTABSTOP</a>];
+    [<a href=#DCGROUP:TABGROUP>TABGROUP</a> &#060nTabGroup&#062] ;
+    [<a href=#DCGROUP:GROUP>GROUP</a> &#060cGroup&#062] ;
+    [<a href=#DCGROUP:VISIBLE>VISIBLE</a>] ;
+    [<a href=#DCGROUP:INVISIBLE>INVISIBLE</a>] ;
+    [<a href=#DCGROUP:RESIZE>RESIZE</a> &#060aResize&#062 [SCALEFONT] ] ;
+    [<a href=#DCGROUP:DRAG>DRAG</a> &#060bDrag&#062 [DIALOG &#060bDD&#062] ;
+    [<a href=#DCGROUP:DROP>DROP</a> &#060bDrop&#062 [CURSOR &#060nDropCursor&#062] ;
+    [<a href=#DCGROUP:SUBCLASS>SUBCLASS</a> &#060cSubClass&#062]
+
+
+ 
+
+</pre>
+<h3>Arguments:</h3><pre>&#060nSRow&#062, &#060nSCol&#062 are the coordinates on the screen.  
+Coordinates are always relative to position 0,0 ie. Top,Left
+<a name="DCGROUP:RELATIVE"></a>of the parent object, unless the RELATIVE argument is used.
+If no parent is assigned, then the parent is the Dialog box.
+
+&#060oGroup&#062 is the name of the variable to assign as a storage
+place for this object.
+
+<a name="DCGROUP:BOX"></a>BOX &#060cBox&#062 is used only in text mode.  &#060cBox&#062 is a character
+string of eight characters defining the box used for the 
+group.
+
+RELATIVE &#060oRel&#062 is an optional object in the Getlist which
+determines the start coordinates of this object.  If this
+option is used, then the &#060nSrow&#062, &#060nSCol&#062 coordinates are
+relative to the starting coordinates of &#060oRel&#062 rather than
+the parent object.  
+
+<a name="DCGROUP:PIXEL"></a>IF the PIXEL option is set to .TRUE. in DCGETOPTIONS, then
+the numbers are in pixels otherwise they are in standard 
+text-based coordinates.  You can also force the pixel
+mode by including PIXEL as a command argument.
+
+<a name="DCGROUP:HIDE"></a>HIDE &#060bHide&#062 is a code block that is evaluated in the event loop.
+This code block must return a logical value.  If the value 
+returned is .TRUE. then the object will be hidden from view.  If
+the value returned is .FALSE. then the object will be displayed. 
+The object is passed as a parameter to the code block.
+
+<a name="DCGROUP:WHEN"></a>WHEN &#060bWhen&#062 is a code block that is evaluated in the event loop.
+This code block must return a logical value.  If the value 
+returned is .FALSE. then the object will be disabled and grayed.
+If the value returned is .TRUE. then the object will be enabled. 
+The object is passed as a parameter to the code block.
+
+<a name="DCGROUP:SIZE"></a>SIZE &#060nWidth&#062, &#060nHeight&#062 defines the size of the group.
+If no size is given, then the group will be automatically
+sized to fit the parent window.  IF the PIXEL option is set to 
+.TRUE. in DCGETOPTIONS, then the numbers are in pixels, 
+otherwise they are in standard text-based coordinates.  You 
+can also force the pixel mode by including PIXEL in the command.
+
+<a name="DCGROUP:CAPTION"></a>CAPTION &#060cCaption&#062 is the caption to place on the group.
+
+<a name="DCGROUP:PARENT"></a>PARENT &#060oParent&#062 is the name of the variable that was assigned to
+the parent object for this object.  Only use this clause if you 
+are placing this object onto another dialogue object.  If this
+argument is not passed then the parent will be the object set
+with the DCSETPARENT command. 
+
+<a name="DCGROUP:PARENTID"></a>PARENTID &#060cParentID&#062 may be used in lieu of the PARENT &#060oParent&#062
+<a name="DCGROUP:ID"></a>clause.  This identifies the ID of the parent instead of the
+parent's object variable name.
+
+<a name="DCGROUP:MESSAGE"></a>MESSAGE &#060bcMsg&#062 is the message you want to display in the
+message area of the dialogue screen defined by the DCMESSAGEBOX
+command when the object is in focus.  Optionally, INTO &#060oMsgBox&#062
+will designate which message box to display the message into. 
+If the INTO clause is not used, then the last message box in the
+GetList is the default. &#060oMsgBox&#062 may also be any object that
+supports the :setCaption() method.  If &#060bcMsg&#062 is a code-block, 
+it must return a character string.
+
+<a name="DCGROUP:FONT"></a>FONT &#060cFont&#062 is a character string defining an optional font.
+The font string must conform to the Xbase++ standard, ie.
+"10.Courier Bold". It may also be a font object or a code block 
+that returns a character string or a font object to later 
+refresh with DC_GetRefresh().
+
+<a name="DCGROUP:HELPCODE"></a>HELPCODE &#060cHelp&#062 is a character string that is passed to the
+DC_HelpF1() function if F1 is pressed when the mouse is placed
+over any area of the Group that does not contain an object.
+The help code is used by the Help system to override the 
+passing of the Procedure and Varname for more specific 
+context-help.
+
+<a name="DCGROUP:PRESENTATION"></a>PRESENTATION &#060aPres&#062 is a two-dimensional array. If specified,
+this contains presentation parameters for the Group object.
+The first column of the array must contain #define constants 
+from the XBP.CH file starting with the prefix XBP_PP_. These 
+constants define the presentation parameters that can be set 
+for the object and include colors and fonts. The second column 
+of the array in &#060aPres&#062 contains the value for each setting. 
+These are also generally set using #define constants from the
+GRA.CH file.
+
+<a name="DCGROUP:TOOLTIP"></a>TOOLTIP &#060bcToolTip&#062 is a character string which will display
+as a "Tool Tip" next to the object when the cursor is passed 
+over the object. A semi-colon within the text indicates a new
+line.  If &#060bcToolTip&#062 is a code-block, it must return a character
+string.  NOTE: The Tooltip painting method is run in another 
+thread, therefore the codeblock should not run code that points
+to the current work area.  It may however, contain local, public
+or private variables.
+
+<a name="DCGROUP:CURSOR"></a>CURSOR &#060naCursor&#062 may be either a numeric value or an array of 
+3 elements which defines an optional mouse pointer to use for 
+this object.  System mouse pointers start with 
+XBPWINDOW_POINTERTYPE_ and are defined in XPB.CH.  The default
+pointer is XBPWINDOW_POINTERTYPE_POINTER.  &#060naCursor&#062 may be a 
+numeric resource ID that points to a Bit-Map that has been 
+compiled with the resource compiler and linked to the .EXE. 
+&#060naCursor&#062 may be a 3-element array described as follows:
+
+  Element  Type  Description
+  -------  ---- ---------------------------------------------
+    [1]      C   Optional name of .DLL containing the pointer
+                 resource.
+
+    [2]      N   The numeric resource ID of the pointer.  If 
+                 element 1 is a NIL, then this resource must be
+                 linked into the .EXE.
+
+    [3]      N   The type of resource as defined in XBP.CH. 
+
+<a name="DCGROUP:COLOR"></a>COLOR &#060ncFGc&#062, &#060ncBGc&#062 are foreground and background colors.
+They may be character strings representing valid text-based
+colors supported by SetColor() or they may be numeric constants
+which begin with either the prefix GRA_CLR_ or the prefix 
+XBPSYSCLR_ as defined in GRA.CH or XBP.CH. If &#060bncFGc&#062 is a 
+code block is must return a 2-element array containing a 
+foreground and background color.
+
+ID &#060cId&#062 is a unique identifier for this object.  This ID is used
+with functions like DC_GETORIGUPDATED() to determine the status
+of a get object.
+
+<a name="DCGROUP:CARGO"></a>CARGO &#060xCargo&#062 is any kind of data you wish to to add to the
+:cargo container for this object.  The cargo may be accessed
+at any time via the :cargo exported variable, however it will not
+be stored in the same manner it is entered.  The :cargo container
+of DCDIALOG objects is an array of at least three elements:
+
+ [1] - A numeric value that is a pointer to the Getlist array
+       for this object.
+
+ [2] - A pointer to the GetList array.
+
+ [3] - The value of &#060xCargo&#062.
+
+ [4] and up - optional values added by the GUI reader.
+
+<a name="DCGROUP:PREEVAL"></a>PREEVAL &#060bPreEval&#062 is a code block to be evaluated by the GUI 
+reader before the Xbase Parts object is created.  The object is
+passed to the code block.
+
+<a name="DCGROUP:EVAL"></a>EVAL &#060bEval&#062 is a code block to be evaluated by the GUI reader
+after the Xbase Parts object is created.  The object is passed
+to the code block.
+
+<a name="DCGROUP:TITLE"></a>TITLE &#060cTitle&#062 is a title to assign to this object.  The title
+is not displayed on the screen but is simply a description of the
+get object which is saved in the GetList.
+
+<a name="DCGROUP:ACCELKEY"></a>ACCELKEY &#060anAccel&#062 is a numeric "hot-key" assignment that will set
+focus to the checkbox object when the hot-key is pressed.  The key
+must be a valid key with the prefix xbeK_*.  These keys are 
+defined in APPEVENT.CH.  &#060anAccel&#062 may also be an array of numeric
+values to assign more than one key to the object.
+
+<a name="DCGROUP:GOTFOCUS"></a>GOTFOCUS &#060bGotFocus&#062 is a code block that is evaluated when this
+object receives input focus.  &#060bGotFocus&#062 := {|uNIL1,uNIL2,self|...}
+
+<a name="DCGROUP:LOSTFOCUS"></a>LOSTFOCUS &#060bLostFocus&#062 is a code block that is evaluated when this
+object loses input focus.  &#060bLostFocus&#062 := {|uNIL1,uNIL2,self|...}
+
+<a name="DCGROUP:TABSTOP"></a>TABSTOP will cause the object (Xbase Part) to be set when using 
+the Tab key.  Note: When logical groups are defined in a dialog
+<a name="DCGROUP:TABGROUP"></a>using TABGROUP &#060nTabGroup&#062, TABSTOP is usually set to .T. (true)
+for the first dialog element in the group.  This allows the first 
+dialog element of a group to be activated using the Tab key.
+
+<a name="DCGROUP:NOTABSTOP"></a>NOTABSTOP will cause the object (Xbase Part) to be ignored when
+using the Tab key. This clause is needed only to override any
+default setting of TabStop by the DCGETOPTIONS [TABSTOP] command.
+
+TABGROUP &#060nTabGroup&#062 allows objects (Xbase Parts) that are created
+immediately after one another in the GetList to be combined into 
+logical groups. This allows the user to navigate within a dialog
+from group to group by pressing the Tab key.  Within a group of 
+dialog elements navigation is performed using the cursor keys. 
+
+Only constants defined in the XBP.CH file can be used as values
+for this instance variable.  The following table lists the 
+available constants: 
+
+#define constants for &#060nTabGroup&#062:
+
+ Constant             Description                                  
+
+ XBP_NO_GROUP     *)  Dialog element does not belong to a group    
+ XBP_BEGIN_GROUP      Dialog element is the first in a group       
+                      (this begins the definition of the group)    
+ XBP_WITHIN_GROUP     Dialog element is within a group             
+ XBP_END_GROUP        Dialog element is the last in a group        
+                      (this ends the definition of the group)      
+
+*) Default value
+
+<a name="DCGROUP:GROUP"></a>GROUP &#060cGroup&#062 is a "group" name (case-sensitive) to assign to
+this GetList object.  Assignment to a group makes it possible to
+perform operations only on GetList items which are members of a
+specified group, using functions such as DC_GetRefresh() or 
+DC_ReadGui().
+
+<a name="DCGROUP:VISIBLE"></a>VISIBLE determines whether the object is visible immediately after
+the call to the method :create() . By default the object follows
+the VISIBLE clause of the DCGETOPTIONS command.  Use the 
+<a name="DCGROUP:INVISIBLE"></a>INVISIBLE clause to override the VISIBLE clause of DCGETOPTIONS
+
+<a name="DCGROUP:RESIZE"></a>RESIZE &#060aResize&#062 is an optional array of two (2) elements
+used for resizing and repositioning the object when the parent
+is resized.
+
+NOTE: RESIZE is to be used in conjunction with the RESIZE clause
+      of DCGETOPTIONS. See the RESIZE clause of DCGETOPTIONS for 
+      examples. 
+
+      The optional SCALEFONT clause will automatically scale the 
+      font size up or down when the object is resized.
+
+<a name="DCGROUP:DRAG"></a>DRAG &#060bDrag&#062 is a codeblock to evaluate when the left mouse button
+is clicked in the object and the drag is started.  The return 
+value of the code block will be stored in memory to be later
+retrieved by the Drop operation. A pointer to the clicked on
+object is passed to the code block.
+
+DIALOG &#060bDD&#062 is a codeblock that will evaluate when the drag is
+started.  This is used to call a function that will create a 
+dialog window which will move with the mouse during the drag.
+The dialog window will be destroyed upon the drop operation
+or the release of the mouse.
+
+Ex: DRAG {|o|o:getData()} DIALOG {|mp1,mp2,oXbp|DragDialog(mp1,mp2,oXbp)} ;
+
+<a name="DCGROUP:DROP"></a>DROP &#060bDrop&#062 is a codeblock to evaluate when the left mouse button
+is released in the object and the drag is ended.  A pointer to
+the object and the value stored in memory at the start of the
+Drag are passed to the code block.
+
+CURSOR &#060nDropCursor&#062 is the mouse cursor that will show when it
+is moved over this object during a drag operation.
+
+Ex: DROP {|o,x|o:setData(x),o:invalidateRect()} ;
+       CURSOR CURSOR POINTER_DATADROP_ASSIGN 
+
+<a name="DCGROUP:SUBCLASS"></a>SUBCLASS &#060cSubClass&#062 is a string containing a class name that
+will be used to create the class, rather than DC_XbpStatic().
+This class should inherit from DC_XbpStatic().
+See the example in \exp19\samples\subclass.
+
+</pre>
+<h3>Notes:</h3> The group object created by @ DCGROUP is an object of the XbpStatic() class, therefore it can be manipulated with any iVar or method supported by XbpStatic().
+<h3>Examples:</h3><pre>  #include "dcdialog.ch"
+
+  PROCEDURE Xtest()
+
+  LOCAL GetList := {}, GetOptions, cOption, oMyGroup
+
+  cOption := 'P'
+
+  @ 4,10 DCGROUP oMyGroup CAPTION "Select an Operation" ;
+    SIZE 40,8
+
+  @ 1,2 DCRADIO cOption PROMPT 'Save to Dictionary' VALUE 'D' ;
+        PARENT oMyGroup
+
+  @ 2,2 DCRADIO cOption PROMPT 'Save to Source Code' VALUE 'S' ;
+        PARENT oMyGroup
+
+  @ 3,2 DCRADIO cOption PROMPT 'Make a Backup file' VALUE 'B' ;
+        PARENT oMyGroup
+
+  @ 4,2 DCRADIO cOption PROMPT 'Pack the File' VALUE 'P' ;
+        PARENT oMyGroup
+
+  DCREAD GUI ;
+    TITLE 'My Dialogue' ;
+    FIT ;
+    ADDBUTTONS
+
+  RETURN
+
+
+</pre>
+<h3>Files:</h3><pre>DCDIALOG.CH</pre>
+</html>

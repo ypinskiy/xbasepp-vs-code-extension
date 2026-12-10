@@ -1,0 +1,94 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Page/view syntax</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="CXP-00120-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CH2";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="CXP-00130-0000" href="CXP_file_types_and_usage.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="CXP-00110-0000" href="Technical_Concepts.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Page/view syntax</span>
+<p class="Para">The page or view syntax is designed to mix imperative and declarative programming.
+</p><p class="Para">Xbase++ code sections - the imperative part - start with &lt;% tag and end with %&gt; tag.
+In addition, arbitrary expressions can easily be embedded into the declarative part 
+of your view using the @(&lt;expression&gt;) inline syntax.
+</p><p class="Para">There also is a single-line syntax which marks a line in your view as
+code. Just use the @ marker as the first character of a line to mark it as
+a line of code.
+</p><p class="Para">The code below shows the previously outlined syntactical elements. The
+picture further down shows the result produced when requesting the 
+CXP view from within your browser.
+
+</p><pre class="Code">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;body style="background-color:CornflowerBlue ;color:MintCream"&gt;
+&lt;!-- just HTML markup --&gt;
+&lt;h1&gt;Hello World&lt;/h1&gt;
+
+&lt;!-- inline syntax inside HTML markup--&gt;
+&lt;p&gt;Today is @(Date())!&lt;/p&gt;
+
+&lt;!-- using single-line syntax and inline sytnax instead of a code section --&gt;
+&lt;h1&gt;Again ASCII codes from 39-44&lt;/h2&gt;
+&lt;p&gt;
+@FOR n:=39 TO 44
+ &lt;!-- since this is markup we need to use HTML comments --&gt;
+ CodePoint:@(StrZero(n,2)) &lt;b&gt;IS:&lt;/b&gt; @(Chr(n))&lt;br&gt;
+@NEXT n
+&lt;/p&gt;
+
+&lt;h1&gt;ASCII codes from 33-38&lt;/h2&gt;
+&lt;!-- code section start/end tag. output rendering via ? --&gt;
+&lt;p&gt;
+&lt;%
+ FOR n:=33 TO 38
+  // Normal Xbase++ syntax must be used for code and
+  // comments in the code sections
+  ? "CodePoint:",StrZero(n,2)," &lt;b&gt;IS:&lt;/b&gt;",Chr(n),"&lt;/br&gt;"
+ NEXT n
+%&gt;
+&lt;/p&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;
+</pre>
+<center class="single_bitmap"><img class="single_bitmap" src="../img/hello-world.png"></center>
+<p class="Para">The general idea behind the different syntaxes is to increase readability of 
+your code and markup. The following are considered best-practice rules for coding in CXP:
+</p><div class='block'><span class='block'>&nbsp;</span><p class="Para">Use the &lt;% %&gt; tags only for pure Xbase++ code. Do not output HTML inside Xbase++ code sections using ?/??.
+</p></div><div class='block'><span class='block'>&nbsp;</span><p class="Para">Use the @() inline expression syntax in your views to output data, and for binding models to views.
+</p></div><div class='block'><span class='block'>&nbsp;</span><p class="Para">Use the @ single-line marker only for defining the start and end of iterators such as FOR/WHILE,
+and for conditional sections in your markup enclosed in IF/ELSE/ENDIF
+</p></div><div class='block'><span class='block'>&nbsp;</span><p class="Para">Try to avoid writing business logic mixed with markup. Use
+<a id="dummy" href="mk:@MSITStore:cxp20.chm::/cxp/Code_locality_in_CXP_pages.html">code locality tags</a>
+instead for
+isolating your logic code from view markup.
+
+</p></div></div><!-- id="content" -->
+</body>
+</html>

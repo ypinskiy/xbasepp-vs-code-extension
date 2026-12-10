@@ -1,0 +1,136 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCHOTKEY</h2>
+<h3>Set a Hot-Key for action by the GUI Reader</h3>
+ The command DCHOTKEY creates a new Hot-Key object and 
+ adds the object to the array named GETLIST which is later
+ processed by the DC_READGUI() function or by the DCREAD GUI
+ command.  The GETLIST array must be first declared and 
+ initialized to the value of {}.  The command DCREAD GUI activates 
+ the edit mode for all objects found in the GetList array. 
+ A Getlist object remains stored as long as it is referenced 
+ in an array or by a variable.  The commands CLEAR and 
+ CLEAR GETS assign an empty array to the GetList variable. 
+ This also occurs after the completion of the DCREAD GUI command 
+ if it is called without the SAVE option, causing all Get 
+ objects referenced by the GetList array to be released.<br><br> DCHOTKEY objects are used to set establish hot-keys which will
+ execute pre-defined code-blocks from within the event loop of 
+ the GUI reader. <br><br>
+  <br><br>
+<h3>Syntax:</h3><pre> DCHOTKEY &#060anAccel&#062 ;                                                ;
+          [<a href=#DCHOTKEY:ACTION>ACTION</a> &#060bAction&#062] ;
+          [<a href=#DCHOTKEY:PARENT>PARENT</a> &#060oParent&#062] ;  
+          [<a href=#DCHOTKEY:PARENTID>PARENTID</a> &#060cParentId&#062] ;                                       ;
+          [<a href=#DCHOTKEY:WHEN>WHEN</a> &#060bWhen&#062] ;
+          [<a href=#DCHOTKEY:ID>ID</a> &#060cId&#062] ;
+          [<a href=#DCHOTKEY:TITLE>TITLE</a> &#060cTitle&#062] ;
+          [<a href=#DCHOTKEY:GROUP>GROUP</a> &#060cGroup&#062]
+
+</pre>
+<h3>Arguments:</h3><pre>&#060anAccel&#062 is a numeric "hot-key" assignment that will activate
+the &#060bAction&#062 codeblock the hot-key is pressed.  The key must be
+a valid key with the prefix xbeK_*.  These keys are defined in
+APPEVENT.CH.  &#060anAccel&#062 may also be an array of numeric values
+to assign more than one key to an action.
+
+<a name="DCHOTKEY:ACTION"></a>ACTION &#060bAction&#062 is the code block to evaluate when the key
+is pressed in the DC_ReadGUI() event loop.  The code block 
+should look like so:
+
+ { | uNIL1, uNIL2, oXbp | ... }
+
+<a name="DCHOTKEY:PARENT"></a>PARENT &#060oParent&#062 is an optional parent object that is tied to
+this key.  If this option is used, then the &#060bAction&#062 code block
+will be evaluated only if the &#060nAccel&#062 key is pressed when the
+parent object is in focus.
+
+<a name="DCHOTKEY:PARENTID"></a>PARENTID &#060cParentID&#062 may be used in lieu of the PARENT &#060oParent&#062
+<a name="DCHOTKEY:ID"></a>clause.  This identifies the ID of the parent instead of the
+parent's object variable name.
+
+<a name="DCHOTKEY:WHEN"></a>WHEN &#060bWhen&#062 is a code block that is evaluated in the event loop.
+This code block must return a logical value.  If the value 
+returned is .FALSE. then the hot-key will be disabled.  If the
+value returned is .TRUE. then the hot-key will be enabled.
+The object is passed as a parameter to the code block.
+
+ID &#060cID&#062 is a unique ID code to assign to this object.
+
+<a name="DCHOTKEY:TITLE"></a>TITLE &#060cTitle&#062 is a title to assign to this object.  The title
+is not displayed on the screen but is simply a description of the
+get object which is saved in the GetList.
+
+<a name="DCHOTKEY:GROUP"></a>GROUP &#060cGroup&#062 is a "group" name (case-sensitive) to assign to
+this GetList object.  Assignment to a group makes it possible to
+perform operations only on GetList items which are members of a
+specified group, using functions such as DC_GetRefresh() or 
+DC_ReadGui().
+
+
+</pre>
+<h3>Examples:</h3><pre>  #include "dcdialog.ch"
+  #include "appevent.ch"
+
+  PROCEDURE Xtest()
+
+  LOCAL GetList := {}, GetOptions, cOption, oRadio1, oRadio2, ;
+        oRadio3, oRadio4
+
+  cOption := 'P'
+
+  @ 1,2 DCRADIO cOption PROMPT 'Save to &Dictionary' VALUE 'D' ;
+    OBJECT oRadio1
+
+  @ 2,2 DCRADIO cOption PROMPT '&Save to Source Code' VALUE 'S' ;
+    OBJECT oRadio2
+
+  @ 3,2 DCRADIO cOption PROMPT 'Make a &Backup file' VALUE 'B' ;
+    OBJECT oRadio3
+
+  @ 4,2 DCRADIO cOption PROMPT '&Pack the File' VALUE 'P' ;
+    OBJECT oRadio4
+
+  DCHOTKEY xbeK_ALT_D ACTION {||SetAppFocus(oRadio1), ;
+                                   oRadio2:SetData(.f.), ;
+                                   oRadio3:SetData(.f.), ;
+                                   oRadio4:SetData(.f.), ;
+                                   oRadio1:SetData(.t.), ;
+                                   cOption := 'D' }
+
+  DCHOTKEY xbeK_ALT_S ACTION {||SetAppFocus(oRadio2), ;
+                                   oRadio1:SetData(.f.), ;
+                                   oRadio3:SetData(.f.), ;
+                                   oRadio4:SetData(.f.), ;
+                                   oRadio2:SetData(.t.), ;
+                                   cOption := 'S' }
+
+  DCHOTKEY xbeK_ALT_B ACTION {||SetAppFocus(oRadio3), ;
+                                   oRadio1:SetData(.f.), ;
+                                   oRadio2:SetData(.f.), ;
+                                   oRadio4:SetData(.f.), ;
+                                   oRadio3:SetData(.t.), ;
+                                   cOption := 'B' }
+
+
+  DCHOTKEY xbeK_ALT_P ACTION {||SetAppFocus(oRadio4), ;
+                                   oRadio1:SetData(.f.), ;
+                                   oRadio2:SetData(.f.), ;
+                                   oRadio3:SetData(.f.), ;
+                                   oRadio4:SetData(.t.), ;
+                                   cOption := 'P' }
+
+  DCREAD GUI ;
+    TITLE 'Hot-Key Demo';
+    FIT ;
+    ADDBUTTONS
+
+  DC_MsgBox({cOption})
+
+  RETURN
+
+
+
+</pre>
+<h3>Files:</h3><pre>DCDIALOG.CH</pre>
+</html>

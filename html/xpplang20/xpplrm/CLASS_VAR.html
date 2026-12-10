@@ -1,0 +1,199 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>CLASS VAR</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-01490-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-01500-0000" href="DEFERRED.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-01480-0000" href="CLASS_METHOD_(Implementation).html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="CLASS_VAR.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="CLASS_VAR.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('CLASS_VAR.html#Example')">Example</a>
+</li>
+<li>
+<a href="CLASS_VAR.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">CLASS VAR</h1>
+<a id="REF-01490-0010"></a><p class="descr">Declaration of class variables (variables of the class object)
+
+</p>
+<a name="syntax" /><pre class="Syntax">CLASS VAR &lt;VarName,...&gt; ;
+      [SHARED] [READONLY] [ASSIGNMENT HIDDEN | PROTECTED | EXPORTED]
+
+or
+
+CLASS VAR &lt;MessageName&gt; [IS &lt;VarName&gt;] [IN &lt;SuperClass&gt;] ;
+      [SHARED] [READONLY] [ASSIGNMENT HIDDEN | PROTECTED | EXPORTED]
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;VarName,...&gt;
+</dt><dd><p class="Para"><i>&lt;VarName,...&gt;</i> is a comma separated list with the names of the
+member variables (class variables) for the class object. The name for a
+class variable follows the same convention as normal variable names. It
+must begin with an underscore or a letter and must contain alpha numeric
+characters. The first 255 characters are significant.
+</p></dd><dt>&lt;MessageName&gt;
+</dt><dd><p class="Para"><i>&lt;MessageName&gt;</i> designates the message which must be sent to a class
+object in order to access the class variables with the name
+<i>&lt;VarName&gt;</i>. This defines an alternative name for a class variable.
+<i>&lt;MessageName&gt;</i> is then used in the source code instead of
+<i>&lt;VarName&gt;</i>. The use of <i>&lt;MessageName&gt;</i> is generally used when
+several superclasses are available in the class hierarchy with class
+variables having the same name.
+</p></dd><dt>&lt;VarName&gt;
+</dt><dd><p class="Para">When the option IS is used, a list of variable names cannot be declared.
+In this case, only a single name <i>&lt;VarName&gt;</i> for a class variable is
+permitted in the statement CLASS VAR.
+</p></dd><dt>&lt;SuperClass&gt;
+</dt><dd><p class="Para">When multiple superclasses have the same class variable <i>&lt;VarName&gt;</i>
+it can be specified explicitly from which superclass a class variable is
+to be accessed when an object receives the message <i>&lt;MessageName&gt;</i>.
+Only class variables in a superclass that are visible (which are not
+declared in the superclass with the attribute HIDDEN:) can be
+referenced.
+</p></dd><dt>SHARED
+</dt><dd><p class="Para">The option SHARED causes the value or contents of a class variable to be
+available in future subclasses. Without this option each subclass
+receives their own class variables with the name <i>&lt;VarName&gt;</i> or
+<i>&lt;MessageName&gt;</i> and access their own values. The value of a SHARED
+class variable exists only once for the declared class and all its
+subclasses. The options SHARED and ASSIGNMENT HIDDEN are mutually
+exclusive, since SHARED releases a class variable for the common use of
+subclasses, but ASSIGNMENT HIDDEN limits the assignment right to the
+current object class.
+</p></dd><dt>READONLY
+</dt><dd><p class="Para">The option READONLY limits data assignment for a class variable. The
+assignment of a value to a READONLY class variable is permitted within
+the methods of the class. If the class variable has global visibility
+(visibility attribute EXPORTED:), assignments can be made within methods
+of the class and its subclasses. With the visibility attribute
+PROTECTED:,  READONLY limits the assignment to only the methods of the
+declared class.
+</p></dd><dt>ASSIGNMENT
+</dt><dd><p class="Para">The option ASSIGNMENT allows write access for a class variable to be
+defined independent of its visibility. When the write access is defined
+as HIDDEN, assigning values to the variable is permitted only within the
+methods of the declared class. When the write access is PROTECTED,
+assignment to the variable is confined to the methods of the declared
+class and its subclasses. With EXPORTED assignemt is also allowed
+outside of the source code of methods. EXPORTED is the default setting.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The declaration CLASS VAR is used within the class declaration (between
+the CLASS...ENDCLASS statements). It declares a member variable as a
+class variable. A class variable is a member variable of the class
+object and it exists only once per class. Its value is the same for all
+instances of the class. When an instance of the class (an object)
+receives the message for a class variable, it forwards the message on to
+a class object.
+</p><p class="Para">With <i>&lt;MessageName&gt;</i> the message (or name) used for accessing a class
+variable can be changed. It defines an alternative name for a class
+variable. If a <i>&lt;MessageName&gt;</i> is defined, the variable
+<i>&lt;VarName&gt;</i> can only be accessed using <i>&lt;MessageName&gt;</i>.
+</p><p class="Para"><i>&lt;MessageName&gt;</i> can be defined when a class variable exists only in
+one of the superclasses to the class incorporating <i>&lt;MessageName&gt;</i>.
+When two or more superclasses exist which have the same names for class
+variables it is recommended that alternative names be declared for
+accessing class variables in each superclass. In this case the
+declaration is used in the form CLASS VAR..IS..IN.
+</p><p class="Para">The visibility of a class variable is determined by the visibility
+attribute set with one of the keywords EXPORTED:, PROTECTED:
+or HIDDEN: (see the section on each visibility attribute for more
+information). Write access that is specified by the options READONLY or
+ASSIGNMENT is not dependent on the visibility of a class variable. The
+following table contains the meaningful combinations between visibility
+attributes and data assignment:
+
+</p><center class="single_bitmap"><img class="single_bitmap" src="../img/visibty.gif"></center>
+<center><span class="Para"><i><b>Visibility and assignment</b></i><br>&nbsp;</span></center>
+<p class="Para">If a class variable is declared with the option SHARED, the value or
+contents of this class variable is also used in future subclasses. In
+this case, the class variable exists only in the declared class and its
+contents are accessable by all future subclasses (the value is the
+same). Without the option SHARED, each subclass receives its own copy
+of the class variable and accesses its own value for the class variable
+(see declaration CLASS).
+</p>
+<h3 class="Heading" id="REF-01490-0250"><a name="Example">CLASS VAR implementation </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example illustrates the procedure for the initialization
+// of class variables. The class method :initClass() is
+// first declared and then programmed.
+
+    CLASS Window
+       CLASS VAR Stack
+       CLASS METHOD initClass          // Declares class method
+
+       EXPORTED:
+       VAR    nTop, nLeft, nBottom, nRight
+       METHOD Hide, Show, Move, Resize, Close
+    ENDCLASS
+
+    CLASS METHOD Window:initClass      // Code for class method
+       ::Stack := {}                   // Initializes
+    RETURN self                        // class variables
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="CLASS.html">CLASS</a>
+<br>
+<a href="CLASS_METHOD_(Declaration).html">CLASS METHOD (Declaration)</a>
+<br>
+<a href="EXPORTED$.html">EXPORTED:</a>
+<br>
+<a href="HIDDEN$.html">HIDDEN:</a>
+<br>
+<a href="METHOD_(Declaration).html">METHOD (Declaration)</a>
+<br>
+<a href="PROTECTED$.html">PROTECTED:</a>
+<br>
+<a href="VAR.html">VAR</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

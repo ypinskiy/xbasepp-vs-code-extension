@@ -1,0 +1,88 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Reference operator</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-00620-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-00630-0000" href="Alias_operator.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-00610-0000" href="Grouping_expressions.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Reference operator</span>
+<a id="REF-00620-0010"></a><p class="Para">
+When a variable is passed as an argument to a procedure or user-defined
+function, the default is to pass the variable by value. Within the
+called subroutine, the passed value can be changed in any way without
+changes to this value being reflected in the variable within the
+calling routine.
+
+</p><pre class="Code">   **************
+   PROCEDURE Main
+      LOCAL cString := "Xbase++"
+
+      ? cString                       // result: Xbase++
+      NewString( cString )            // passing as a value
+      ? cString                       // result: Xbase++
+
+   RETURN
+
+   *************************
+   PROCEDURE NewString(cVar)
+      cVar := "James Bond"
+   RETURN
+</pre>
+<p class="Para">Using the reference operator <i>@</i>, variables can be passed to a
+subroutine by reference instead of by value. If passed by reference, any
+change made to the value of the variable within the called subroutine is
+also reflected in the value of the variable within the calling routine
+when the subroutine terminates:
+
+</p><pre class="Code">   **************
+   PROCEDURE Main
+      LOCAL cString := "Xbase++"
+
+      ? cString                       // result: Xbase++
+      NewString( @cString )           // pass by reference
+      ? cString                       // result: James Bond
+
+   RETURN
+
+   *************************
+   PROCEDURE NewString(cVar)
+      cVar := "James Bond"
+   RETURN
+</pre>
+<p class="Para">The reference operator <i>@</i> allows the values of variables passed as
+arguments to UDFs or procedures to be changed. In this way, the value of
+lexical variables (which are otherwise not even visible in the
+subroutine) can be changed in a subroutine. Several variables can also
+be changed at one time by calling a single procedure or function and
+passing several variables by reference.
+
+</p></div><!-- id="content" -->
+</body>
+</html>

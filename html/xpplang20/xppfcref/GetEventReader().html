@@ -1,0 +1,188 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>GetEventReader()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-05330-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-05340-0000" href="GetHandleEvent().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-05320-0000" href="Getenv().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="GetEventReader().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="GetEventReader().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('GetEventReader().html#Example')">Example</a>
+</li>
+<li>
+<a href="GetEventReader().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">GetEventReader()</h1>
+<a id="REF-05330-0010"></a><p class="descr">Implements the default READ behavior of a single Get object for the
+
+event code returned by AppEvent().
+</p>
+<a name="syntax" /><pre class="Syntax">GetEventReader( &lt;oGet&gt; ) --&gt; NIL
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;oGet&gt;
+</dt><dd><p class="Para"><i>&lt;oGet&gt;</i> is the Get object having input focus.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of GetEventReader() is always NIL.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">GetEventReader() implements the default READ behavior of individual Get
+objects and handles mouse and keyboard events. Events are handled by
+calling GetHandleEvent(). In addition, GetEventReader() takes care of
+the data validation before and after input.
+</p><p class="Para">For compatibility reasons, the keyboard is read by Inkey() by default,
+and the mouse is not active. In order to handle events in the Get system
+using GetEventReader(), SetMouse(.T.) must be called before the first
+call to READ or ReadModal(). Alternatively, GetEventReader() can be
+activated by calling GetEnableEvents(.T.). Note that
+GetEnableEvents(.T.) only causes GetEventReader() to be used for
+handling data input. It does not activate the mouse, so without
+SetMouse(.T.), no mouse events will be handled by GetEventReader().
+</p><p class="Para">User-defined Get readers can be used to replace the default reader of
+the Xbase++ Get system by specifying a function call within a code
+block that replaces GetEventReader() as the input handler. This code
+block is assigned to the instance variable <i>oGet:reader</i>. If the
+instance variable contains a code block, the code block is evaluated
+and its function executed with the Get object as its parameter,
+replacing GetEventReader().
+</p>
+<h3 class="Heading" id="REF-05330-0110"><a name="Example">AppEvent() usage in a user-defined Get reader </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-05330-0110"></a><pre class="Code">// The example implements a user-defined Get reader
+// when using AppEvent() instead of Inkey(). No special
+// character input with READ is allowed. German umlauts
+// and the " " are translated to two characters in the
+// reader NoUmlauts(). All other events are handled
+// by the default mechanism GetHandleEvent().
+
+   #include "Get.ch"
+
+   **************
+   PROCEDURE Main
+      LOCAL cName1 := Space(20),  cName2 := Space(20)
+
+      SetMouse(.T.)                            // Activates mouse
+
+      @  8,10 SAY "Input without umlauts and  "
+
+      @ 10,10 SAY "First name:" GET cName1 ;  // Defines Get reader
+                               SEND reader := {|o| NoUmlauts(o) }
+      @ 12,10 SAY " Last name:" GET cName2 ;
+                               SEND reader := {|o| NoUmlauts(o) }
+      READ
+
+   RETURN
+
+   ***************************
+   PROCEDURE NoUmlauts( oGet )
+      LOCAL bBlock, cChar, nEvent, mp1, mp2, oXbp
+
+      IF GetPreValidate( oGet )           // Prevalidate GET
+         oGet:setFocus()                  // Set input focus
+
+         bBlock := {|o,n1,n2| ;           // Translate to two
+            GetHandleEvent(o,n1),;        // characters in the code
+            IIf( o:typeOut, ;             // block
+                 NIL, ;
+                 GetHandleEvent(o,n2) ) }
+
+         DO WHILE oGet:exitState == GE_NOEXIT
+
+            IF oGet:typeOut               // No editable characters
+               oGet:exitState := GE_ENTER // to the right of the cursor
+            ENDIF
+                                          // Read events
+            DO WHILE oGet:exitState == GE_NOEXIT
+               nEvent:= AppEvent( @mp1, @mp2, @oXbp, 0 )
+               cChar := Chr(nEvent)
+
+               DO CASE                    // Translate special
+                                          // characters
+               CASE cChar == " "
+                  Eval( bBlock, oGet, Asc("A"), Asc("e") )
+               CASE cChar == " "
+                  Eval( bBlock, oGet, Asc("O"), Asc("e") )
+               CASE cChar == " "
+                  Eval( bBlock, oGet, Asc("U"), Asc("e") )
+               CASE cChar == " "
+                  Eval( bBlock, oGet, Asc("a"), Asc("e") )
+               CASE cChar == " "
+                  Eval( bBlock, oGet, Asc("o"), Asc("e") )
+               CASE cChar == " "
+                  Eval( bBlock, oGet, Asc("u"), Asc("e") )
+               CASE cChar == " "
+                  Eval( bBlock, oGet, Asc("s"), Asc("s") )
+               OTHERWISE
+                  GetHandleEvent( oGet, nEvent, mp1, mp2, oXbp )
+               ENDCASE
+
+            ENDDO
+
+            IF ! GetPostValidate( oGet )
+               oGet:exitState:= GE_NOEXIT    // Post-validation failed
+            ENDIF
+         ENDDO
+
+         oGet:killFocus()                    // Set back input focus
+
+      ENDIF
+
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Cmd_GET.html">@...GET</a>
+<br>
+<a href="../xppcref/Get().html">Get()</a>
+<br>
+<a href="GetHandleEvent().html">GetHandleEvent()</a>
+<br>
+<a href="READ.html">READ</a>
+<br>
+<a href="ReadModal().html">ReadModal()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

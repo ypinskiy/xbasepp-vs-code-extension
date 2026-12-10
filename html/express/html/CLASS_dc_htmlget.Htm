@@ -1,0 +1,71 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_htmlget()</h2>
+<h3>A class for creating a GET in HTML</h3>
+DC_HtmlGet() is a class for creating HTML text type 
+input elements.  The :writeHtml() method returns the source 
+code of the INPUT tag.
+
+<h3>Syntax:</h3><pre>DC_HtmlGet():new( [ &#060oParent&#062 ], ;
+                  &#060aGetListItem&#062 ) -&#062 self
+</pre>
+<h3>Arguments:</h3><pre>&#060oParent&#062 is the parent object.  It must be already initialized
+and must be of the DC_Html*() class.
+
+&#060aGetListItem&#062 is the item of the GetList associated with
+this class.</pre>
+<h3>Notes:</h3>Inherits from DC_Html().Parent object may be from any DC_Html*() class.<br><br>
+<h3>Examples:</h3><pre>#include "dcdialog.ch"
+#include "dchtml.ch"
+
+FUNCTION Xtest()
+
+LOCAL i, GetList[0], oForm, oHtml, oParent, cHtml, oMainHtml, ;
+      aGetListItem, bBlock, oTable, cUserId, cPassword
+
+DCFORM OBJECT oForm
+DCTABLE OBJECT oTable PARENT oForm ROWS 2 COLUMNS 2 WIDTH '200'
+
+cUserId := Space(10)
+cPassword := Space(10)
+
+@ 1,1 DCSAY 'User ID' PARENT oTable
+@ 1,2 DCGET cUserId PARENT oTable NAME 'App.User'
+@ 2,1 DCSAY 'Password' PARENT oTable
+@ 2,2 DCGET cUserId PARENT oTable NAME 'App.Password' PASSWORD
+
+FOR i := 1 TO Len(GetList)
+  aGetListItem := GetList[i]
+  IF Valtype(bBlock := DC_GetBlock(aGetListItem[bGETLIST_PARENT])) == 'B'
+    oParent := Eval(bBlock) // get parent
+  ENDIF
+  IF aGetListItem[nGETLIST_TYPE] == GETLIST_HTMLFORM
+    oHtml := DC_HtmlForm():new(oParent,aGetListItem)
+  ELSEIF aGetListItem[nGETLIST_TYPE] == GETLIST_HTMLTABLE
+    oHtml := DC_HtmlTable():new(oParent,aGetListItem)
+  ELSEIF aGetListItem[nGETLIST_TYPE] == GETLIST_SAY
+    oHtml := DC_HtmlSay():new(oParent,aGetListItem)
+  ELSEIF aGetListItem[nGETLIST_TYPE] == GETLIST_GET
+    oHtml := DC_HtmlGet():new(oParent,aGetListItem)
+  ENDIF
+  IF Empty(oMainHtml)
+    oMainHtml := oHtml
+  ENDIF
+  IF Valtype(bBlock := DC_GetBlock(aGetListItem[bGETLIST_GROUP])) == 'B'
+    Eval(bBlock,oHtml) // anchor object to variable
+  ENDIF
+NEXT
+cHtml := oMainHtml:writeHtml()
+MemoWrit('TEST.HTM',cHtml)
+
+RETURN cHtml
+
+</pre>
+<h3>Files:</h3><pre>_DCHTML.PRG</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCREAD HTML.HTM">DCREAD HTML</A>
+   <A HREF="CLASS_dc_html.HTM">dc_html()</A>
+   <A HREF="FUNCTION_dc_readhtml.HTM">dc_readhtml()</A>
+   <A HREF="COMMANDS_DCGET.HTM">DCGET</A>
+</pre>
+</html>

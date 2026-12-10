@@ -1,0 +1,197 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>SymbolInfo()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-07520-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-07930-0000" href="Table().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-09090-0000" href="SUM.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="SymbolInfo().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="SymbolInfo().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('SymbolInfo().html#Example')">Example</a>
+</li>
+<li>
+<a href="SymbolInfo().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">SymbolInfo()</h1>
+<a id="REF-07520-0010"></a><p class="descr">Retrieves information about registered symbols.
+
+</p>
+<a name="syntax" /><pre class="Syntax">SymbolInfo( [&lt;nDefine&gt;] ) --&gt; aReturn
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nDefine&gt;
+</dt><dd><p class="Para">A #define constant from MEMVAR.CH must be used for <i>&lt;nDefine&gt;</i>.
+The parameter defaults to SYMBOL_FUNCTION (see below).
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function returns a one- or two-dimensional array filled with information
+about entities registered in the symbol table at runtime of a
+program. The returned array depends on the passed #define constant:
+
+</p><p class="Para">MEMVAR_PRIVATE
+</p><p CLASS="details" style="padding-left:3em">The function returns a two-dimensional array with three columns:
+</p>
+<pre class="Code"><p class="Code"><pre style="padding-left:3em;">   { { cSymbol, xValue, lVisible }, ... }
+</pre></p></pre>
+<p CLASS="details" style="padding-left:3em">The first column contains character strings indicating the symbolic
+names of PRIVATE variables, the second column holds their values and
+the third column contains a logical value. If this value is .T. (true),
+the PRIVATE variable is visible when SymbolInfo() is called, otherwise
+it is hidden by a variable of the same name.
+
+</p>
+</table><br>
+<p class="Para">MEMVAR_PUBLIC
+</p><p CLASS="details" style="padding-left:3em">The function returns a two-dimensional array with two columns:
+</p>
+<pre class="Code"><p class="Code"><pre style="padding-left:3em;">   { { cSymbol, xValue }, ... }
+</pre></p></pre>
+<p CLASS="details" style="padding-left:3em">The columns contain the symbolic name and the value of PUBLIC variables.
+
+</p>
+</table><br>
+<p class="Para">SYMBOL_CLASSFUNC
+</p><p CLASS="details" style="padding-left:3em">The return value is a one-dimensional array holding the symbolic names
+of CLASS functions as character strings.
+
+</p>
+</table><br>
+<p class="Para">SYMBOL_BUILTIN_CLASSFUNC
+</p><p CLASS="details" style="padding-left:3em">The return value is a one-dimensional array holding the symbolic names
+of built-in CLASS functions as character strings.
+
+</p>
+</table><br>
+<p class="Para">SYMBOL_FUNCTION
+</p><p CLASS="details" style="padding-left:3em">The return value is a one-dimensional array holding the symbolic names
+of FUNCTIONs and PROCEDUREs as character strings.
+
+</p>
+</table><br>
+<p class="Para">SYMBOL_BUILTIN_FUNCTION
+</p><p CLASS="details" style="padding-left:3em">The return value is a one-dimensional array holding the symbolic names
+of built-in FUNCTIONs as character strings.
+</p>
+
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function is used to obtain information about entities registered in
+the symbol table at runtime of a program. This applies to dynamic memory
+variables, functions, procedures and class functions. The corresponding
+declarations are MEMVAR, PRIVATE, PUBLIC, FUNCTION, PROCEDURE and CLASS.
+</p><p class="Para">Symbols declared as STATIC or LOCAL are resolved at compile time and
+cannot be retrieved with SymbolInfo(), no matter whether it is a static
+variable, function, procedure or class. Symbols of FIELD variables are
+not registered in a program's symbol table and cannot be retrieved either
+with this function.
+</p><p class="Para"><b>Note:</b> SymbolInfo() lists all registered symbols, regardless of
+whether they are declared in the EXE or in a DLL. If functions are
+implemented in a dynamically loaded DLL, the symbols of exported functions
+are listed including a possible function prefix
+specified as second parameter of the DllLoad() function.
+The original function name can be obtained with the DllInfo() function.
+</p>
+<h3 class="Heading" id="REF-07520-0270"><a name="Example">Listing PRIVATE variables </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example demonstrates how to obtain a list of
+// all PRIVATE variables of a program. Note that
+// the PRIVATEs declared in Main() are overloaded
+// in Test().
+
+   #include "Memvar.ch"
+
+   PROCEDURE Main
+
+      PRIVATE x := "Hello"
+      PRIVATE y := Date()
+      Test()
+
+   RETURN
+
+   PROCEDURE Test
+      LOCAL aSymbols, i
+
+      PRIVATE x := "World"
+      PRIVATE y := 12345.67
+
+      aSymbols := SymbolInfo( MEMVAR_PRIVATE )
+
+      FOR i:=1 TO Len( aSymbols )
+         ? aSymbols[i,1], "=", Var2Char(aSymbols[i,2])
+         IF aSymbols[i,3]
+            ?? " visible"
+         ELSE
+            ?? " hidden"
+         ENDIF
+      NEXT
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DbStruct().html">DbStruct()</a>
+<br>
+<a href="FieldName().html">FieldName()</a>
+<br>
+<a href="DllInfo().html">DllInfo()</a>
+<br>
+<a href="IsFieldVar().html">IsFieldVar()</a>
+<br>
+<a href="IsMemvar().html">IsMemvar()</a>
+<br>
+<a href="IsFunction().html">IsFunction()</a>
+<br>
+<a href="Type().html">Type()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+Memvar.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

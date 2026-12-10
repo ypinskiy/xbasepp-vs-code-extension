@@ -1,0 +1,59 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_fieldwdebug()</h2>
+<h3>Enable debug window for Get/Set field code blocks</h3>
+DC_FieldWDebug() is used to establish the debugging mode when
+using DC_FieldWBlock() for creating Get/Set code blocks.<br><br>
+<h3>Syntax:</h3><pre>DC_FieldWDebug( <a href=#dc_fieldwdebug:lDebugOn>&#060lDebugOn&#062</a>, ;
+                [<a href=#dc_fieldwdebug:cFieldName>&#060cFieldName&#062</a>], ;
+                [<a href=#dc_fieldwdebug:lWriteOnly>&#060lWriteOnly&#062</a>] ) -&#062 lStatus
+
+</pre>
+<h3>Returns:</h3><pre>NIL.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_fieldwdebug:lDebugOn"></a>&#060lDebugOn&#062 is a logical .TRUE. to turn the debug window ON, a
+logical .FALSE. to turn it OFF.
+
+<a name="dc_fieldwdebug:cFieldName"></a>&#060cFieldName&#062 is an optional character string.  This is the name
+of a field to debug when there are many code blocks that all
+use DC_FieldWBlock() and you only want to see Get/Set transactions
+that relate to a specific field, otherwise all Get/Set transactions
+will be echoed to the debug window.
+
+<a name="dc_fieldwdebug:lWriteOnly"></a>&#060lWriteOnly&#062 is an optional logical value.  Set this to .TRUE.
+if you want to only see Get/Set transactions that write to the
+field.
+
+
+
+</pre>
+<h3>Examples:</h3><pre>/* In this example, every time the field COLLECT-&#062TYPE
+   is updated during cell-editing, information about
+   the field will be echoed to the debug window */
+
+FUNCTION Xtest()
+
+LOCAL GetList := {}, oBrowse
+
+USE COLLECT VIA DBFNTX
+DC_FieldWDebug(.t.,'TYPE',.t.)
+
+@ 0,0 DCBROWSE oBrowse ALIAS 'COLLECT' SIZE 50,9 ;
+   EDIT xbeBRW_ItemSelected
+
+DCBROWSECOL DATA DC_FieldWBlock( 'descrip', 'collect' ) ;
+   PARENT oBrowse WIDTH 20 HEADER 'Description'
+
+DCBROWSECOL DATA DC_FieldWBlock( 'type', 'collect' ) ;
+   PARENT oBrowse WIDTH 10 HEADER 'Type'
+
+DCREAD GUI FIT ADDBUTTONS
+
+RETURN nil
+
+</pre>
+<h3>Files:</h3><pre>_DCFUNCT.PRG, DCLIPX.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_fieldwblock.HTM">dc_fieldwblock()</A>
+</pre>
+</html>

@@ -1,0 +1,180 @@
+<html>
+<head>
+<title>XbpDialog():showModal()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link rel=stylesheet type="text/css" href="../css/xppref.css">
+</head>
+<body id="REF-02150-2240">
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<a name="top"></a>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-02150-1200" href="XbpDialog()$sysMenu.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-02150-2990" href="XbpDialog()$setTitle().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="XbpDialog()$showModal().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="Hd1">XbpDialog:showModal()</h1>
+<a id="REF-02150-2250"></a><p class="Descr">Displays the XbpDialog object as a modal dialog.
+
+</p>
+<a name="syntax" /><pre class="Syntax"><a id="REF-02150-2260" name="REF-02150-2260"></a><span class="updated">:showModal( [&lt;oXbpFocus&gt;] ) --&gt; xResult
+</span></pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;oXbpFocus&gt;
+</dt><dd><p class="Para"><a id="REF-02150-2280" name="REF-02150-2280"></a><span class="updated">Specifies the input element which is to receive the input focus 
+in the dialog. The object must be derived from the 
+<a id="REF-02680-0000" href="XbpWindow().html">XbpWindow()</a> class, and it must be a child object of the 
+dialog. By default, <i>:showModal()</i> sets the input focus to 
+the modal dialog itself after the dialog is visible.
+</span></p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">This method returns the result of the modal dialog. This is the value
+assigned to the <i>:modalResult</i> instance variable.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The method <i>:showModal()</i> displays an XbpDialog object as a modal
+form. Contrary to the <i>:show()</i> method, <i>:showModal()</i> does 
+not terminate until one of the following conditions is met:
+
+</p><p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+-
+</span>
+The dialog is closed by the user
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+-
+</span>
+The dialog's default button is selected
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+-
+</span>
+The dialog's cancel button is selected
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+-
+</span>
+The dialog object is hidden by application code
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+-
+</span>
+A value other than XBP_MRESULT_NONE is assigned to the 
+<i>:modalResult</i> instance variable
+
+
+</p>
+</table><br>
+<p class="Para">The method <i>:showModal()</i> is ideal for showing dialogs
+designed to return a result of a certain kind. These dialogs
+typically have an Ok and Cancel push button and must be closed
+by the user before being able to work with other dialogs of the 
+application. Internally, <i>:showModal()</i> uses the method 
+<a id="REF-02680-3000" href="XbpWindow()$setModalState().html">XbpWindow:setModalState()</a>
+to disable the Xbase Part specified in parameter <i>&lt;oOwner&gt;</i>
+to method <i>:new()</i> or <i>:create()</i>. 
+
+</p><p class="Para">The method <i>:showModal()</i> uses an internal event loop
+that dispatches events while the modal XbpDialog window is being
+displayed. The event loop ensures that the application
+continues to function, even though its standard event
+loop is not executed until <i>:showModal()</i> returns.
+The event loop executes until the user either closes the 
+XbpDialog object using its close, default or cancel 
+buttons, or if the application terminates the dialog by 
+assigning a result value to the instance variable 
+<i>:modalResult</i>. See the documentation on 
+<i>:modalResult</i> for further information. Also see
+the <i>:default</i> and <i>:cancel</i> instance variables
+of the <a id="REF-02410-0000" href="XbpPushButton().html">XbpPushbutton</a> class
+to learn more about defining default buttons for a modal
+dialog.
+
+</p><pre class="Code">  //
+  // Example for using :showModal()
+  //
+  #include "AppEvent.CH"
+  #include "XBP.CH"
+
+  PROCEDURE Main()
+   LOCAL oDlg
+   LOCAL oBtn
+   LOCAL nResult
+
+    //
+    // Create application's main dialog
+    //
+    oDlg := XbpDialog():new( Appdesktop() )
+    oDlg:title 	  := "Modal Dialog Example"
+    oDlg:taskList := .T.
+    oDlg:close    := {|| PostAppEvent(xbeP_Quit,,, oDlg) }
+    oDlg:create( ,, {50,50}, {600,400},, .F. )
+ 
+    //
+    // Create default push buttons ("Ok" and
+    // "Cancel")
+    //
+    oBtn  := XbpPushButton():new( oDlg:drawingArea )
+    oBtn:caption := "Ok"
+    oBtn:default := .T.
+    oBtn:tabStop := .T.
+    oBtn:create( ,, {360,20},{100,30} )
+
+    oBtn  := XbpPushButton():new( oDlg:drawingArea )
+    oBtn:caption := "Cancel"
+    oBtn:cancel  := .T.
+    oBtn:tabStop := .T.
+    oBtn:create( ,, {470,20},{100,30} )
+
+    //
+    // Display the modal dialog 
+    //
+    nResult := oDlg:showModal()
+
+    DO CASE
+       CASE nResult == XBP_MRESULT_OK
+          Msgbox( "The Ok button was pressed." )
+       CASE nResult == XBP_MRESULT_CANCEL
+          Msgbox( "You cancelled the dialog." )
+    ENDCASE
+     
+    oDlg:destroy()
+  RETURN
+
+  // Overloaded AppSys() procedure to prevent
+  // creation of the default XbpCrt window
+  PROCEDURE AppSys()
+  RETURN
+</pre>
+
+<a name="Bottom">&nbsp;</a>
+</body>
+</html>

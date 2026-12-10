@@ -1,0 +1,136 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>OrdFor()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-06580-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-06590-0000" href="OrdInfo().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-06570-0000" href="OrdDestroy().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="OrdFor().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="OrdFor().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('OrdFor().html#Example')">Example</a>
+</li>
+<li>
+<a href="OrdFor().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">OrdFor()</h1>
+<a id="REF-06580-0010"></a><p class="descr">Returns the FOR condition of an index.
+
+</p>
+<a name="syntax" /><pre class="Syntax">OrdFor( [&lt;cTagName&gt;|&lt;nIndex&gt;] ) --&gt; cForExpression
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cTagName&gt;
+</dt><dd><p class="Para"><i>&lt;cTagName&gt;</i> is a character string specifying the name of an index
+whose FOR condition is to be returned. <i>&lt;cTagName&gt;</i> is comparable
+to the alias name of a work area.
+</p></dd><dt>&lt;nIndex&gt;
+</dt><dd><p class="Para"><i>&lt;nIndex&gt;</i> is a positive integer specifying the ordinal position in a
+work area of the index whose FOR condition is returned. The indexes are
+numbered in the order that they were opened with OrdListAdd() or SET
+INDEX TO.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of OrdFor() is a character string containing the FOR
+condition used to create the index. If no FOR condition was specified
+when the index was created or no index file is open, the function
+returns a null string ("").
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The index function OrdFor() is similar to OrdKey(), but returns the FOR
+condition used in creating the index instead of the index expression. If
+the function is called without the alias operator, it returns the FOR
+condition for an index in the current work area.
+</p><p class="Para">The ability to manage several indexes in a single index file depends on
+whether the active database engine (DBE) supports multiple indexes.
+If the current DBE
+does not support multiple indices, a recoverable runtime error occurs.
+</p>
+<h3 class="Heading" id="REF-06580-0120"><a name="Example">OrdFor() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, two indexes are created for a customer file.
+// The indexes are divided alphabetically from A-K and L-Z.
+
+   PROCEDURE Main
+      USE Customer NEW EXCLUSIVE
+
+      INDEX ON Upper(LASTNAME+FIRSTNAME) ;
+           TAG A_to_K ;
+           FOR Asc( Upper(LASTNAME) ) &lt; Asc("L") ;
+            TO CustA
+
+      INDEX ON Upper(LASTNAME+FIRSTNAME) ;
+           TAG L_to_Z ;
+           FOR Asc( Upper(LASTNAME) ) &gt; Asc("K") ;
+            TO CustB
+
+      SET INDEX TO CustA, CustB
+
+      ? OrdFor()          // result: Asc( Upper(LASTNAME) ) &lt; Asc("L")
+
+      ? OrdFor("L_to_Z")  // result: Asc( Upper(LASTNAME) ) &gt; Asc("K")
+      ? OrdFor(1)         // result: Asc( Upper(LASTNAME) ) &lt; Asc("L")
+
+      CLOSE Customer
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="INDEX.html">INDEX</a>
+<br>
+<a href="OrdCreate().html">OrdCreate()</a>
+<br>
+<a href="OrdKey().html">OrdKey()</a>
+<br>
+<a href="OrdName().html">OrdName()</a>
+<br>
+<a href="OrdNumber().html">OrdNumber()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

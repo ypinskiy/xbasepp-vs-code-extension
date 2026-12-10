@@ -1,0 +1,117 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>SET OPTIMIZE</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-08910-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BJX";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-08920-0000" href="SET_ORDER.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-08900-0000" href="SET_NULLVALUE.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="SET_OPTIMIZE.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="SET_OPTIMIZE.html#seealso">See also</a>
+</li>
+<li>
+<a href="SET_OPTIMIZE.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">SET OPTIMIZE</h1>
+<a id="REF-08910-0010"></a><p class="descr">Enables/Disables expression optimizer of database-kernel
+
+</p>
+<a name="syntax" /><pre class="Syntax">SET OPTIMIZE ON | off | &lt;lToggle&gt;
+
+<b>Scope:</b> thread-local, current work space
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;lToggle&gt;
+</dt><dd><p class="Para"><i>&lt;lToggle&gt;</i> is a logical expression which must appear in parentheses.
+Instead of the logical expression, the option ON can be specified
+for the value .T. (true) or OFF for the value .F. (false). The default
+setting is ON.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">With SET OPTIMIZE ON, the database kernel analyzes and executes
+expressions defined for a work area using its specialized expression
+optimization engine. This affects all commands and functions that usually
+specify a subset of database records via a logical expression, such as
+SET FILTER, or all database commands and functions supporting a FOR or
+WHILE clause, such as DbEval() or DbLocate().
+</p><p class="Para">The optimized expression engine knows exactly to which work area an
+expression belongs and which database engine is involved. As a consequence,
+an expression is typically executed two times faster than without
+optimization. In addition, the expression optimizer uses its knowledge
+about the data model to rearrange complex and compound expressions, thus
+reducing the workload or CPU usage.
+</p><p class="Para">If optimization is set to OFF, or .F. (false), all expressions are executed
+in the traditional way by the generic code block execution machine of the
+Xbase++ kernel. This provides for highest flexibility and access to
+enhanced features like detached locals, late-binding of hosting variables
+and embedding of user-defined functions. This generic approach, however,
+leads to "higher costs" for determining the result of an expression.
+This can lead to a reduced performance, especially in the context of
+database operations where the result of the expression is often of logcial
+type, or the expression gains its values from the current database record
+only.
+</p><p class="Para">The setting defaults to ON since the expression optimizer detects if an
+expression includes detached locals or user-defined functions and then
+switches automatically to code block execution. 
+</p><p class="Para">More details about the different optimization technologies and their
+dependecies can be found at SET RUSHMORE.
+</p>
+<a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="SET_RUSHMORE.html">SET RUSHMORE</a>
+<br>
+<a href="SET_SMARTFILTER.html">SET SMARTFILTER</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+STD.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

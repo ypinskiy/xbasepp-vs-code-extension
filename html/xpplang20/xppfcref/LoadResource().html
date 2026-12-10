@@ -1,0 +1,438 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>LoadResource()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-06220-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F15CX9";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-06230-0000" href="LocaleConfigure().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-08400-0000" href="LIST.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="LoadResource().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="LoadResource().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('LoadResource().html#Example')">Example</a>
+</li>
+<li>
+<a href="LoadResource().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">LoadResource()</h1>
+<a id="REF-06220-0010"></a><p class="descr">Loads a resource from a linked resource file or from a DLL.
+
+</p>
+<a name="syntax" /><pre class="Syntax">LoadResource( &lt;nResId&gt;|&lt;cResId&gt;, [&lt;nDll|cDll&gt;], [&lt;nRestype&gt;|&lt;cResType&gt;], &lt;nLanguageId|cLanguageId&gt; ) --&gt; xResource
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt> &lt;nResId|cResId&gt;
+</dt><dd><p class="Para"><i>&lt;nResId&gt;</i> is a numeric resource ID. The same number must be used
+to link a resource to an EXE or DLL file using ARC.EXE.
+<i>&lt;cResId&gt;</i> is a named resource ID of the type character. The same name
+number must be used in the ARC file.
+<b>Note:</b> <i>&lt;cResId&gt;</i> is case-sensitive. Because the lookup of a named resource
+depends on the operating system, we recommend to use upper case letters
+both in the ARC file and the <i>&lt;cResId&gt;</i> parameter.
+</p></dd><dt>&lt;cDll|nDll&gt;
+</dt><dd><p class="Para">This optional parameter must be used when the requested resource
+is linked into a DLL file rather than into the EXE file. If
+this parameter is omitted, the resource is searched for in the main
+executable file. If a character string is passed for
+<i>&lt;cDll&gt;</i>, it must contain the file name of the DLL. If passed as a numeric,
+the value of <i>&lt;nDll&gt;</i> must be a valid DLL handle as it is returned by
+the DllLoad() function, or a #define constant from DLL.CH listed in the
+next table:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Predefined constants for &lt;nDll&gt;</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2"> *) default</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>XPP_MOD_EXE  *)</td>
+<td>The current EXE file</td>
+</tr>
+
+<tr>
+<td>XPP_MOD_NLS</td>
+<td>The Xbase++ nation DLL XppNat.dll</td>
+</tr>
+
+<tr>
+<td>XPP_MOD_RT1</td>
+<td>The Xbase++ runtime DLL XppRt1.dll</td>
+</tr>
+
+<tr>
+<td>XPP_MOD_UI1</td>
+<td>The Xbase++ runtime DLL XppUi1.dll</td>
+</tr>
+
+<tr>
+<td>XPP_MOD_UI2</td>
+<td>The Xbase++ runtime DLL XppUi2.dll</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</dd><dt>&lt;nResType|cResType&gt;
+</dt><dd><p class="Para"><i>&lt;nResType&gt;</i> is an optional numeric value to tell what resource
+type should be loaded. Its either RES_STRING, RES_RAWSTRING, RES_VERSION
+or RES_VERSIONFIXED. The default value is RES_STRING. If the resource is
+of the type USERDEF, the type must be passed as character (<i>&lt;cResType&gt;</i>).
+Note that <i>&lt;cResType&gt;</i> is case-sensitive. Because the lookup of a named resource
+type depends on the operating system, we recommend to use upper case letters
+both in the ARC file and the <i>&lt;cResType&gt;</i> parameter.
+</p></dd><dt>&lt;nLanguageId|cLanguageId&gt;
+</dt><dd><p class="Para">The optional parameter <i>&lt;nLanguageId|cLanguageId&gt;</i> is used to
+determine the language of the resource. The language identifier is
+either a composite numeric value built of the primary and the sublanguage
+identifiers or a language code string according to ISO 639-1. The use
+of the string identifiers is recommended, because the numeric values are operating
+system dependent.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function returns the content of the requested resource. If the resource
+could not be found, NIL will be returned. The error condition can be determined
+using <a id="REF-04880-0000" href="DosError().html">DosError()</a>.
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="3">Return values</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">&lt;nResType&gt;</td>
+
+<td class="xpprefcoltitle">data type</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>RES_STRING</td>
+<td>C</td>
+<td>String resource as CHARACTER converted to the current CHARSET coding</td>
+</tr>
+
+<tr>
+<td>RES_RAWSTRING</td>
+<td>C</td>
+<td>String resource as CHARACTER not converted</td>
+</tr>
+
+<tr>
+<td>RES_VERSION</td>
+<td>A</td>
+<td>Version information in a two-dimensional ARRAY</td>
+</tr>
+
+<tr>
+<td>RES_VERSIONFIXED</td>
+<td>A</td>
+<td>fixed version information in a one-dimensional ARRAY</td>
+</tr>
+
+<tr>
+<td>&lt;userdef&gt;</td>
+<td>C</td>
+<td>data as defined in the resource file</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">LoadResource() loads resource data created using a resource compiler like
+ARC.EXE and that is linked to the main executable file (EXE) or a dynamic
+library (DLL). If resources of a DLL are to be loaded, the DLL must
+already be accessible, either by linking the DLL to the main executable
+file or by loading the DLL using the DllLoad() function.
+</p><p class="Para">The main reason for storing data in resource files rather than hardcoding
+them in application's code is that the application can be configured later
+without the need to recompile and link. An example for this is multiple-language
+support. Another reason is to be able to request data from the application
+without running it, or simply to be able to deliver all required data within
+one single file.
+</p><p class="Para">If a <b>version resource</b> is requested the resource identifier
+is assumed to be numeric 1 because there is only one VERSION resource
+allowed per file. If <i>&lt;nResId&gt;</i> equals to RES_VERSION the return value is
+a two-dimensional array.
+The sub-arrays have the following string elements:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Version Information array (RES_VERSION)</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">SubArray element</td>
+
+<td class="xpprefcoltitle">Meaning</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>RES_VERSION_KEY</td>
+<td>version key name as CHARACTER</td>
+</tr>
+
+<tr>
+<td>RES_VERSION_VALUE</td>
+<td>version value as CHARACTER</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">If RES_VERSIONFIXED is requested, the one-dimensional array consists of
+numeric elements. The sole purpose of having the version numbers as numerical
+values is to be able to safely compare the values for a version check.
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Fixed Version Information returned array (RES_VERSIONFIXED)</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Array element</td>
+
+<td class="xpprefcoltitle">Meaning</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>RES_PRODVER_LS</td>
+<td>lower 32 bit of the product version number</td>
+</tr>
+
+<tr>
+<td>RES_PRODVER_MS</td>
+<td>higher 32 bit of the product version number</td>
+</tr>
+
+<tr>
+<td>RES_FILEVER_LS</td>
+<td>lower 32 bit of the file version number</td>
+</tr>
+
+<tr>
+<td>RES_FILEVER_MS</td>
+<td>higher 32 bit of the file version number</td>
+</tr>
+
+<tr>
+<td>RES_FILETIME_LS</td>
+<td>lower 32 bit of the file time</td>
+</tr>
+
+<tr>
+<td>RES_FILETIME_MS</td>
+<td>higher 32 bit of the file time</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">For an explanation of the VERSION resource, see
+ Alaska Resource Compiler .
+
+</p>
+<h3 class="Heading" id="REF-06220-0230"><a name="Example">Loading character data from a resource DLL </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, the resource ID 1000 was linked to
+// a DLL called "msgs.dll". The content will be displayed.
+
+   PROCEDURE Main
+      LOCAL cValue
+
+      // retrieve resource, the DLL must be linked to the
+      // EXE file or be loaded using DllLoad() before
+      cValue := LoadResource(1000,"msgs.dll")
+
+      // display the value
+      ? cValue
+   RETURN
+</pre><h3 class="Heading" id="REF-06220-0240"><a name="Example">About-Box using version resources </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// Use version resources to display information
+// about the product/file
+   #include "dll.ch"
+   PROCEDURE Main
+      LOCAL aVersion
+      LOCAL cMsg
+
+      // retrieve resource, the DLL must be linked to the
+      // EXE file or be loaded using DllLoad() before
+      aVersion := LoadResource(1, XPP_MOD_EXE, RES_VERSION)
+      cMsg := ""
+      AEval(aVersion, {|e| cMsg += e[RES_VERSION_KEY] +": "+;
+                                   e[RES_VERSION_VALUE] +";"})
+      cMsg[-1]:=" "
+      Alert(cMsg,,"B+/W,W+/G")
+   RETURN
+
+// use this ARC file to define the version resource
+// compile with arc and link the .res-file to the .exe
+   #ifdef __ARC__
+     VERSION
+         "CompanyName"      = "Stock Analysts Inc."
+         "ProductName"      = "SA-Quick "
+         "ProductVersion"   = " 5.0"
+         "FileVersion"      = " 5.001.893"
+         "FileDescription"  = "Analyze stock markets"
+         "InternalName"     = "SAQ5"
+         "LegalCopyright"   = "Copyright   Stock Analysts Inc. 2001"
+         "OriginalFilename" = "SAQ.DLL"
+         "Comment"          = ""
+   #endif
+</pre><h3 class="Heading" id="REF-06220-0250"><a name="Example">Loading localized user-defined resources </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, a user-defined resource will be loaded.
+   PROCEDURE Main
+      LOCAL cValue
+      LOCAL cLangId
+
+      // this hypothetic function would retrieve the language
+      // of the client, for example the web browser
+      cLangId := ClientLangId()
+      // now retrieve some fixed data depending on the language
+      cValue := LoadResource("TITLE", XPP_MOD_EXE,"HTML", cLangId)
+
+      // use the value for further processing
+      ? cValue
+   RETURN
+
+// use this ARC file to define the version resource
+// compile with arc and link the .res-file to the .exe
+   #ifdef __ARC__
+      LANGUAGE="en"
+      USERDEF HTML
+           TITLE = "This is the page title"
+      LANGUAGE="de"
+      USERDEF HTML
+           TITLE = "Das ist der Seitentitel."
+      LANGUAGE="neutral"
+      USERDEF HTML
+           TITLE = "This is the page title"
+   #endif
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="LocaleConfigure().html">LocaleConfigure()</a>
+<br>
+<a href="SetLocale().html">SetLocale()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+Dll.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

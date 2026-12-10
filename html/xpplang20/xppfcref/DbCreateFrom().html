@@ -1,0 +1,281 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DbCreateFrom()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-03980-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-03990-0000" href="DbCreateIndex().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-03970-0000" href="DbCreateExtStruct().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DbCreateFrom().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DbCreateFrom().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DbCreateFrom().html#Example')">Example</a>
+</li>
+<li>
+<a href="DbCreateFrom().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DbCreateFrom()</h1>
+<a id="REF-03980-0010"></a><p class="descr">Creates and opens a new file from a structure extended file.
+
+</p>
+<a name="syntax" /><pre class="Syntax">DbCreateFrom( &lt;cNewFilename&gt;, ;
+             [&lt;cNewDbeName&gt;], ;
+              &lt;cStructFile&gt;, ;
+             [&lt;cStructDbeName&gt;], ;
+             [&lt;lNewArea&gt;], ;
+             [&lt;cAlias&gt;] ) --&gt; NIL
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cNewFilename&gt;
+</dt><dd><p class="Para"><i>&lt;cNewFilename&gt;</i> is a character string containing the name of the
+file to be created. When the file name is specified without a file
+extension, the default extension predetermined by the current database
+engine (DBE) is used. The default file extension of the DBFDBE is
+".DBF".
+</p></dd><dt>&lt;cNewDbeName&gt;
+</dt><dd><p class="Para">The optional argument <i>&lt;cNewDbeName&gt;</i> specifies the database engine
+used to manage the new file. <i>&lt;cNewDbeName&gt;</i> is a character string
+containing the name of a database engine. By default, the file
+<i>&lt;cNewFilename&gt;</i> is managed by the database engine set with
+DbeSetDefault().
+</p></dd><dt>&lt;cStructFile&gt;
+</dt><dd><p class="Para"><i>&lt;cStructFile&gt;</i> is a character string containing the name of the
+structure extended file containing the field definitions for the file
+<i>&lt;cNewFilename&gt;</i>.
+</p></dd><dt>&lt;cStructDbeName&gt;
+</dt><dd><p class="Para">The optional argument <i>&lt;cStructDbeName&gt;</i> specifies the database
+engine used to manage the file containing the structure data.
+<i>&lt;cStructDbeName&gt;</i> is a character string containing the name of a
+database engine. By default, the file <i>&lt;cStructFilename&gt;</i> is managed
+by the database engine set with DbeSetDefault().
+</p></dd><dt>&lt;lNewArea&gt;
+</dt><dd><p class="Para"><i>&lt;lNewArea&gt;</i> is a logical expression specifying whether a new work
+area is selected before the new file is opened. Including
+<i>&lt;lNewArea&gt;</i> is optional, the default value is .F. (false). When
+<i>&lt;lNewArea&gt;</i> has the value .T. (true), the new file is opened in a
+free work area. Otherwise all open files in the current work area are
+closed and the file <i>&lt;cNewFilename&gt;</i> is opened there.
+</p></dd><dt>&lt;cAlias&gt;
+</dt><dd><p class="Para">The optional argument <i>&lt;cAlias&gt;</i> specifies the alias name for the
+work area where the new file is opened. If included, it should be a
+character value. When <i>&lt;cAlias&gt;</i> is not included, the alias name is
+created from the file name <i>&lt;cNewFilename&gt;</i>.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of DbCreateFrom() is always NIL.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The database function DbCreateFrom() reads the field definitions for the
+new file from the structure extended file <i>&lt;cStructFile&gt;</i> and creates
+a new database named <i>&lt;cNewFilename&gt;</i> from it. The created file is
+opened after the operation is completed. If the value .T. (true) is
+specified for <i>&lt;lNewArea&gt;</i>, the file is opened in a free work area.
+</p><p class="Para">A structure extended file has at least four fields. Each record
+contains information about a field. The following table lists the fields
+which must be included in a structure extended file:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="4">Structure of an extended file</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Field name</td>
+
+<td class="xpprefcoltitle">Field type</td>
+
+<td class="xpprefcoltitle">Field length</td>
+
+<td class="xpprefcoltitle">Decimal places</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>FIELD_NAME</td>
+<td>Character</td>
+<td>10</td>
+<td>0</td>
+</tr>
+
+<tr>
+<td>FIELD_TYPE</td>
+<td>Character</td>
+<td> 1</td>
+<td>0</td>
+</tr>
+
+<tr>
+<td>FIELD_LEN</td>
+<td>Numeric</td>
+<td> 5</td>
+<td>0</td>
+</tr>
+
+<tr>
+<td>FIELD_DEC</td>
+<td>Numeric</td>
+<td> 4</td>
+<td>0</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">If additional fields are present in the structure extended file, they
+are ignored by DbCreateFrom().
+
+</p><p class="Para"><b>Note:</b> A file can also be created using the function DbCreate() and field
+definitions contained in a two dimensional array.
+</p><p class="Para">Contrary to dBase or CA Clipper the length of the field FIELD_LEN is not
+3 but 5. The length of a character field with more than 999 characters
+can be entered directly and no longer needs to be encoded using the
+decimal places FIELD_DEC.
+</p>
+<h3 class="Heading" id="REF-03980-0240"><a name="Example">Changes file structure using DbCreateFrom() </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-03980-0240"></a><pre class="Code">// In this example, modifying the structure of a file is
+// demonstrated. A new field is added to an address file. The
+// structure of the address file is copied into a structure
+// extended file "Struct". A new record is appended to the file
+// "Struct" and the file "Temp" is created from it. All data
+// records from the source file "Address" are copied into the
+// file "Temp". The source file is renamed so that a backup copy
+// exists and the file "Temp" is renamed "Address".
+
+   PROCEDURE Main
+
+      DbUseArea( .T.,,"Address" )
+      DbCopyExtStruct( "Struct" )      // create and open
+                                       // structure extended
+      DbUseArea( ,,"Struct" )          // file
+      DbAppend()                       // add new record
+
+      FIELD-&gt;FIELD_NAME := "FAXNO"     // new field definition
+      FIELD-&gt;FIELD_TYPE := "C"
+      FIELD-&gt;FIELD_LEN  := 15
+      FIELD-&gt;FIELD_DEC  := 0
+
+      DbCloseArea()
+      DbCreateFrom( "Temp", "Struct" ) // create temporary file
+      DbImport( "Address" )            // import records
+      DbCloseArea()                    // from previous file
+
+                                       // rename files
+      FRename( "Address.dbf", "Address.bak" )
+      FRename( "Address.dbt", "Address.tbk" )
+                                       // rename temporary file
+      FRename( "Temp.dbf", "Address.dbf" )
+      FRename( "Temp.dbt", "Address.dbt" )
+      FErase( "Struct.dbf" )           // delete extended file
+   RETURN
+</pre><h3 class="Heading" id="REF-03980-0250"><a name="Example">Defines the structure for a DBF file in an ASCII file </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-03980-0250"></a><pre class="Code">// The file shows how an ASCII file in delimited format
+// can contain the structure definition of a database file.
+// The ASCII file is opened using the DEL database engine.
+// The DELDBE must be set to multi field mode.
+// The DBF file TEST.DBF is created using the information
+// from the ASCII file STRUCT.TXT.
+
+/* ASCII file STRUCT.TXT in delimited format (Multi-Field)
+
+FIELD_NAME,FIELD_TYPE,FIELD_LEN,FIELD_DEC
+"CHAR","C",10,0
+"NUM","N",6,2
+"LOGICAL","L",1,0
+"DATUM","D",8,0
+"MEMO","M",10,0
+
+*/
+
+   #include "Deldbe.ch"
+
+   PROCEDURE Main
+
+      DbeLoad( "DELDBE" )              // load DELDBE and
+      DbeSetDefault( "DELDBE" )        // set Multi-Field mode
+      DbeInfo( COMPONENT_DATA, DELDBE_MODE, DELDBE_MULTIFIELD )
+
+      DbeSetDefault( "DBFNTX" )        // create database file
+                                       // from TXT file
+      DbCreateFrom( "Test.dbf"  , "DBFNTX", ;
+                    "Struct.txt", "DELDBE", ;
+                    .T. )
+      ? Alias()                        // result: TEST
+      ? Fieldname(1)                   // result: CHAR
+
+      WAIT
+      Browse()
+      CLOSE ALL
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="CREATE_FROM.html">CREATE FROM</a>
+<br>
+<a href="DbCopyExtStruct().html">DbCopyExtStruct()</a>
+<br>
+<a href="DbCreate().html">DbCreate()</a>
+<br>
+<a href="DbCreateExtStruct().html">DbCreateExtStruct()</a>
+<br>
+<a href="DbStruct().html">DbStruct()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

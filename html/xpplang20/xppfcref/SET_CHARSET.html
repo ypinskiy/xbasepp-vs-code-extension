@@ -1,0 +1,135 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>SET CHARSET</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-08620-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-08640-0000" href="SET_COLLATION.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-08630-0000" href="SET_CENTURY.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="SET_CHARSET.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="SET_CHARSET.html#seealso">See also</a>
+</li>
+<li>
+<a href="SET_CHARSET.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">SET CHARSET</h1>
+<a id="REF-08620-0010"></a><p class="descr">Selects the default character set
+
+</p>
+<a name="syntax" /><pre class="Syntax">SET CHARSET TO ansi | OEM
+
+<b>Scope:</b> thread-local
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>ANSI
+</dt><dd><p class="Para">This option selects a character set which complies with the ANSI standard.
+</p></dd><dt>OEM
+</dt><dd><p class="Para">This option selects a character set which complies with the OEM standard
+(default).
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The command selects the character set to be used for character values
+by the Xbase++ runtime libraries. OEM and ANSI character sets differ
+especially for country-specific special characters, such as German umlauts,
+for example. The default character set depends on the operating system
+and the application type. For example, OS/2 and DOS use an OEM character
+set, while Windows uses an ANSI character set for GUI applications and an
+OEM character set for text mode applications. 
+
+</p><p class="Para"><b>Automatic ANSI-OEM conversion under Windows</b>
+</p><p class="Para">Text data can be stored in a database file using an OEM character set, but
+a Windows GUI application displays data always with an ANSI character
+set. To ensure a correct display in both text mode and GUI applications,
+Xbase++ provides for an automatic ANSI-OEM conversion between database
+file, runtime library and display. The automatic conversion covers
+eight different situations which depend on the DatabaseEngine, the
+application type and the SET CHARSET setting.
+
+</p><center class="single_bitmap"><img class="single_bitmap" src="../img/oem_eng.gif"></center>
+<p class="Para">The default character set (OEM) and DatabaseEngine (DBFNTX) ensure that
+data created with DOS Clipper applications is processed with no conversion
+if the application runs in text mode (figure A). The required conversion to
+the ANSI character set is achieved by linking the program as a GUI application,
+not by changing the SET CHARSET setting.
+
+</p><p class="Para"></p><center class="single_bitmap"><img class="single_bitmap" src="../img/ansi_eng.gif"></center>
+<p class="Para">When the ANSI character set is selected, data created on Windows platforms
+is processed with no conversion if a DatabaseEngine is used that supports
+the ANSI character set (figure D).
+
+</p><p class="Para">Refer to <a id="REF-09940-0000" href="../xppdbes/NoSQL_(DBF_DBT_FPT_NTX_CDX_IDX).html">Specifications of the DatabaseEngines</a>
+for information on how the SET CHARSET setting is treated by the
+different DatabaseEngines.
+
+</p><p class="Para"><b>Multi-threading issues</b>
+</p><p class="Para">The SET CHARSET setting has thread-local scope which means that
+character strings are manipulated in memory according to the setting
+of the current thread. If strings are displayed on screen, however, the
+SET CHARSET setting of the main thread is taken. It is not possible
+to display strings in two windows having different SET CHARSET settings.
+If two threads use different character sets and display strings, the
+strings must be converted either with ConvToAnsiCP() or ConvToOemCP()
+according to the character set used in the main thread before they are
+displayed.
+</p>
+<a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="ConvToAnsiCP().html">ConvToAnsiCP()</a>
+<br>
+<a href="ConvToOemCP().html">ConvToOemCP()</a>
+<br>
+<a href="SET_COLLATION.html">SET COLLATION</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+Collat.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

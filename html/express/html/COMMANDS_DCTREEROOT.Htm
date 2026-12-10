@@ -1,0 +1,344 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCTREEROOT</h2>
+<h3>Create a Root object for a Tree View</h3>
+ The command DCTREEROOT creates a new TreeView root object and 
+ adds the object to the array named GETLIST which is later
+ processed by the DC_READGUI() function or by the DCREAD GUI
+ command.  The GETLIST array must be first declared and 
+ initialized to the value of {}.  The command DCREAD GUI activates 
+ the edit mode for all objects found in the GetList array. 
+ A Getlist object remains stored as long as it is referenced 
+ in an array or by a variable.  The commands CLEAR and 
+ CLEAR GETS assign an empty array to the GetList variable. 
+ This also occurs after the completion of the DCREAD command 
+ if it is called without the SAVE option, causing all Get 
+ objects referenced by the GetList array to be released. <br><br> DCTREEROOT is used with the DCTREEITEM command to create 
+ a TreeView system for viewing any kind of data.
+
+<h3>Syntax:</h3><pre>@ &#060nRow&#062, &#060nCol&#062 DCTREEROOT  ;
+     [ PARENT &#060oParent&#062 ] ;
+     [ COLOR &#060fgC&#062 [, &#060bgC&#062 ] ] ;
+     [ FONT &#060bocFont&#062 ] ;
+     [ SIZE &#060nWidth&#062 [, &#060nHeight&#062] ] ;
+     [ HIDE &#060bHide&#062 ] ;
+     [ WHEN &#060bWhen&#062 ] ;
+     [ PREEVAL &#060bPreEval&#062 ] ;
+     [ EVAL &#060bEval&#062 ] ;
+     [ RELATIVE &#060oRel&#062 ] ;
+     [ OBJECT &#060oObject&#062 ] ;
+     [ ID &#060cId&#062 ] ;
+     [ TOOLTIP &#060cToolTip&#062 ] ;
+     [ TITLE &#060title&#062 ] ;
+     [ ACCELKEY &#060anAccel&#062 ] ;
+     [ HASBUTTONS ] ;
+     [ HASLINES ] ;
+     [ ALWAYSSHOWSELECTION ] ;
+     [ GOTFOCUS &#060bGotFocus&#062 ] ;
+     [ LOSTFOCUS &#060bLostFocus&#062 ] ;
+     [ TABSTOP ] ;
+     [ NOTABSTOP ] ;
+     [ VISIBLE ] ;
+     [ INVISIBLE ] ;
+     [ TABGROUP &#060nTabGroup&#062 ] ;
+     [ GROUP &#060cGroup&#062 ] ;
+     [ ITEMCOLLAPSED &#060bItemCollapsed&#062 ] ;
+     [ ITEMEXPANDED &#060bItemExpanded&#062 ] ;
+     [ ITEMMARKED &#060bItemMarked&#062 ] ;
+     [ ITEMSELECTED &#060bItemSelected&#062 ] ;
+     [ DRAG &#060bDrag&#062 [DIALOG &#060bDD&#062 ] ;
+     [ DROP &#060bDrop&#062 [CURSOR &#060nDropCursor&#062 ] ;
+     [ SUBCLASS &#060cSubClass&#062 ]
+      
+
+</pre>
+<h3>Arguments:</h3><pre>&#060nRow&#062 and &#060nCol&#062 are the row and column of the screen.
+Coordinates are always relative to position 0,0 ie. Top,Left 
+of the parent object, unless the RELATIVE argument is used.
+If no parent is assigned, then the parent is the Dialog box.
+IF the PIXEL option is set to .TRUE. in DCGETOPTIONS, then
+the numbers are in pixels otherwise they are in standard 
+text-based coordinates.  You can also force the pixel
+mode by including PIXEL as a command argument.
+
+SIZE &#060nWidth&#062,&#060nHeight&#062 is the width and height of the TreeView 
+window.  If the PIXEL option is set to .TRUE. in DCGETOPTIONS, 
+then the numbers are in pixels otherwise they are in standard 
+text-based numbers. 
+
+PARENT &#060oParent&#062 is the name of the variable that was assigned to
+the parent object for this object.  Only use this clause if you 
+are placing this object onto another dialogue object. If this
+argument is not passed then the parent will be the object set
+with the DCSETPARENT command. 
+
+OBJECT &#060oObject&#062 is the variable to use as a container for the
+object after it is created by the GUI reader.
+
+FONT &#060cFont&#062 is a character string defining an optional font.
+The font string must conform to the Xbase++ standard, ie.
+"10.Courier Bold". It may also be a font object or a code block 
+that returns a character string or a font object to later 
+refresh with DC_GetRefresh().
+
+MESSAGE &#060bcMsg&#062 is the message you want to display in the
+message area of the dialogue screen defined by the DCMESSAGEBOX
+command when the object is in focus.  Optionally, INTO &#060oMsgBox&#062
+will designate which message box to display the message into. 
+If the INTO clause is not used, then the last message box in the
+GetList is the default.
+
+WHEN &#060bWhen&#062 is a code block that is evaluated in the event loop.
+This code block must return a logical value.  If the value 
+returned is .FALSE. then the object will be disabled and grayed.
+If the value returned is .TRUE. then the object will be enabled.
+The object is passed as a parameter to the code block.
+
+HIDE &#060bHide&#062 is a code block that is evaluated in the event loop.
+This code block must return a logical value.  If the value 
+returned is .TRUE. then the object will be hidden from view.  If
+the value returned is .FALSE. then the object will be displayed.
+The object is passed as a parameter to the code block.
+
+HELPCODE &#060cHelp&#062 is a character string that is passed to the
+DC_HelpF1() function if F1 is pressed or the HELP button
+is clicked when this GET has focus.  This HELPCODE allows
+the Help system to override the passing of the Procedure and
+Varname for more specific context-help.
+
+PRESENTATION &#060aPres&#062 is a two-dimensional array. If specified,
+this contains presentation parameters for the ComboBox object.
+The first column of the array must contain #define constants 
+from the XBP.CH file starting with the prefix XBP_PP_. These 
+constants define the presentation parameters that can be set 
+for the object and include colors and fonts. The second column 
+of the array in &#060aPres&#062 contains the value for each setting. 
+These are also generally set using #define constants from the
+GRA.CH file.
+
+TOOLTIP &#060bcToolTip&#062 is a character string which will display
+as a "Tool Tip" next to the object when the cursor is passed 
+over the object. A semi-colon within the text indicates a new
+line.  If &#060bcToolTip&#062 is a code-block, it must return a character
+string.  NOTE: The Tooltip painting method is run in another 
+thread, therefore the codeblock should not run code that points
+to the current work area.  It may however, contain local, public
+or private variables.
+
+CURSOR &#060naCursor&#062 may be either a numeric value or an array of 
+3 elements which defines an optional mouse pointer to use for 
+this object.  System mouse pointers start with 
+XBPWINDOW_POINTERTYPE_ and are defined in XPB.CH.  The default
+pointer is XBPWINDOW_POINTERTYPE_POINTER.  &#060naCursor&#062 may be a 
+numeric resource ID that points to a Bit-Map that has been 
+compiled with the resource compiler and linked to the .EXE. 
+&#060naCursor&#062 may be a 3-element array described as follows:
+
+  Element  Type  Description
+  -------  ---- ---------------------------------------------
+    [1]      C   Optional name of .DLL containing the pointer
+                 resource.
+
+    [2]      N   The numeric resource ID of the pointer.  If 
+                 element 1 is a NIL, then this resource must be
+                 linked into the .EXE.
+
+    [3]      N   The type of resource as defined in XBP.CH. 
+
+PREEVAL &#060bPreEval&#062 is a code block to be evaluated by the GUI 
+reader before the Xbase Parts object is created.  The object is
+passed to the code block.
+
+EVAL &#060bEval&#062 is a code block to be evaluated by the GUI reader
+after the Xbase Parts object is created.  The object is passed
+to the code block.
+
+RELATIVE &#060oRel&#062 is an optional object in the Getlist which
+determines the start coordinates of this object.  If this
+option is used, then the &#060nSrow&#062, &#060nSCol&#062 coordinates are
+relative to the starting coordinates of &#060oRel&#062 rather than
+the parent object.  
+
+CARGO &#060xCargo&#062 is any kind of data you wish to to add to the
+:cargo container for this object.  The cargo may be accessed
+at any time via the :cargo exported variable, however it will not
+be stored in the same manner it is entered.  The :cargo container
+of DCDIALOG objects is an array of at least three elements:
+
+ [1] - A numeric value that is a pointer to the Getlist array
+       for this object.
+
+ [2] - A pointer to the GetList array.
+
+ [3] - The value of &#060xCargo&#062.
+
+ [4] and up - optional values added by the GUI reader.
+
+COLOR &#060ncFGc&#062, &#060ncBGc&#062 are foreground and background colors.
+They may be character strings representing valid text-based
+colors supported by SetColor() or they may be numeric constants
+which begin with either the prefix GRA_CLR_ or the prefix 
+XBPSYSCLR_ as defined in GRA.CH or XBP.CH.  IF &#060bncFGc&#062 is a 
+code block is must return a 2-element array containing a 
+foreground and background color.
+
+ID &#060cId&#062 is a unique identifier for this object.  This ID is used
+with functions like DC_GETORIGUPDATED() to determine the status
+of a get object.
+
+TITLE &#060cTitle&#062 is a title to assign to this object.  The title
+is not displayed on the screen but is simply a description of the
+get object which is saved in the GetList.
+
+ACCELKEY &#060anAccel&#062 is a numeric "hot-key" assignment that will set
+focus to the checkbox object when the hot-key is pressed.  The key
+must be a valid key with the prefix xbeK_*.  These keys are 
+defined in APPEVENT.CH.  &#060anAccel&#062 may also be an array of numeric
+values to assign more than one key to the object.
+
+GOTFOCUS &#060bGotFocus&#062 is a code block that is evaluated when this
+object receives input focus.  &#060bGotFocus&#062 := {|uNIL1,uNIL2,self|...}
+
+LOSTFOCUS &#060bLostFocus&#062 is a code block that is evaluated when this
+object loses input focus.  &#060bLostFocus&#062 := {|uNIL1,uNIL2,self|...}
+
+TABSTOP will cause the object (Xbase Part) to be set when using 
+the Tab key.  Note: When logical groups are defined in a dialog
+using TABGROUP &#060nTabGroup&#062, TABSTOP is usually set to .T. (true)
+for the first dialog element in the group.  This allows the first 
+dialog element of a group to be activated using the Tab key.
+
+NOTABSTOP will cause the object (Xbase Part) to be ignored when
+using the Tab key. This clause is needed only to override any
+default setting of TabStop by the DCGETOPTIONS [TABSTOP] command.
+
+TABGROUP &#060nTabGroup&#062 allows objects (Xbase Parts) that are created
+immediately after one another in the GetList to be combined into 
+logical groups. This allows the user to navigate within a dialog
+from group to group by pressing the Tab key.  Within a group of 
+dialog elements navigation is performed using the cursor keys. 
+
+Only constants defined in the XBP.CH file can be used as values
+for this instance variable.  The following table lists the 
+available constants: 
+
+#define constants for &#060nTabGroup&#062:
+
+ Constant             Description                                  
+
+ XBP_NO_GROUP     *)  Dialog element does not belong to a group    
+ XBP_BEGIN_GROUP      Dialog element is the first in a group       
+                      (this begins the definition of the group)    
+ XBP_WITHIN_GROUP     Dialog element is within a group             
+ XBP_END_GROUP        Dialog element is the last in a group        
+                      (this ends the definition of the group)      
+
+*) Default value
+
+GROUP &#060cGroup&#062 is a "group" name (case-sensitive) to assign to
+this GetList object.  Assignment to a group makes it possible to
+perform operations only on GetList items which are members of a
+specified group, using functions such as DC_GetRefresh() or 
+DC_ReadGui().
+
+VISIBLE determines whether the object is visible immediately after
+the call to the method :create() . By default the object follows
+the VISIBLE clause of the DCGETOPTIONS command.  Use the 
+INVISIBLE clause to override the VISIBLE clause of DCGETOPTIONS
+
+HASBUTTONS causes the TreeView to display a Plus or Minus sign
+at each node of the tree. This indicates whether the next level
+of the tree can be expanded or suppressed. 
+
+HASLINES causes the TreeView to display lines between the nodes
+of the tree and their leaves. This results in a more readable
+display. 
+
+ALWAYSSHOWSELECTION displays the selected item always highlighted, 
+even if the tree view has no input focus.
+
+ITEMCOLLAPSED &#060bItemCollapsed&#062 is a code block that is evaluated
+after the sub-items of a DCTREEITEM object are suppressed in
+the display. This is achieved by clicking the Minus sign with 
+the left mouse button, or when the Minus key or left arrow key
+is pressed. 
+
+ITEMEXPANDED &#060bItemExpanded&#062 is a code block that is evaluated 
+after the sub-items of a DCTREEITEM object became visible in 
+the display. This is achieved by clicking the Plus sign with the
+left mouse button, or when the Plus key or right arrow key is
+pressed. 
+
+ITEMMARKED &#060bItemMarked&#062 is a code block that is evaluated after
+an item is marked within the tree view. This occurs while
+navigating with the cursor keys or when an item is clicked. 
+
+ITEMSELECTED &#060bItemSelected&#062 is a code block that is evaluated 
+after an item is selected. This occurs when an item is double
+clicked or by pressing the Return key. 
+
+DRAG &#060bDrag&#062 is a codeblock to evaluate when the left mouse button
+is clicked in the object and the drag is started.  The return 
+value of the code block will be stored in memory to be later
+retrieved by the Drop operation. A pointer to the clicked on
+object is passed to the code block.
+
+DIALOG &#060bDD&#062 is a codeblock that will evaluate when the drag is
+started.  This is used to call a function that will create a 
+dialog window which will move with the mouse during the drag.
+The dialog window will be destroyed upon the drop operation
+or the release of the mouse.
+
+Ex: DRAG {|o|o:getData()} DIALOG {|mp1,mp2,oXbp|DragDialog(mp1,mp2,oXbp)} ;
+
+DROP &#060bDrop&#062 is a codeblock to evaluate when the left mouse button
+is released in the object and the drag is ended.  A pointer to
+the object and the value stored in memory at the start of the
+Drag are passed to the code block.
+
+CURSOR &#060nDropCursor&#062 is the mouse cursor that will show when it
+is moved over this object during a drag operation.
+
+Ex: DROP {|o,x|o:setData(x),o:invalidateRect()} ;
+       CURSOR CURSOR POINTER_DATADROP_ASSIGN 
+
+SUBCLASS &#060cSubClass&#062 is a string containing a class name that
+will be used to create the class, rather than DC_XbpTreeView().
+This class should inherit from DC_XbpTreeView().
+See the example in \exp19\samples\subclass. 
+</pre>
+<h3>Notes:</h3> The object created by @ DCTREEROOT is an object of the XbpTreeView() class, therefore it can be manipulated with any iVar or method supported by XbpTreeView().
+<h3>Examples:</h3><pre>#include "dctree.ch"
+
+PROCEDURE Xtest()
+
+LOCAL GetList := {}, oTree, oSubTree1, oSubTree2, cSelected
+
+@ 1,1 DCTREEROOT SIZE 30,10 OBJECT oTree CAPTION 'Tree Root' ;
+  HASLINES ;
+  HASBUTTONS ;
+  ITEMSELECTED {|o| cSelected := o:caption, ;
+                    DC_ReadGuiEvent(DCGUI_EXIT_OK,GetList)}
+
+DCTREEITEM CAPTION 'SubTree 1' PARENT oTree OBJECT oSubTree1
+  DCTREEITEM CAPTION 'Sub-SubTree 1/1' PARENT oSubTree1
+  DCTREEITEM CAPTION 'Sub-SubTree 1/2' PARENT oSubTree1
+  DCTREEITEM CAPTION 'Sub-SubTree 1/3' PARENT oSubTree1
+
+DCTREEITEM CAPTION 'SubTree 2' PARENT oTree OBJECT oSubTree2
+  DCTREEITEM CAPTION 'Sub-SubTree 2/1' PARENT oSubTree2
+  DCTREEITEM CAPTION 'Sub-SubTree 2/2' PARENT oSubTree2
+  DCTREEITEM CAPTION 'Sub-SubTree 2/3' PARENT oSubTree2
+
+DCREAD GUI FIT ADDBUTTONS
+
+DC_MsgBox({'You Selected:',cSelected})
+
+RETURN nil
+
+</pre>
+<h3>Files:</h3><pre>DCTREE.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCTREEITEM.HTM">DCTREEITEM</A>
+</pre>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Selecting file formats</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="ADS-00230-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BY4";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="ADS-00240-0000" href="Special_ADT_table_format_considerations.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="ADS-00220-0000" href="Connection_Session_management.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Selecting file formats</span>
+<p class="Para">The ADS Server handles Clipper compatible and FoxPro 
+compatible file formats (DBT, NTX versus FPT, CDX files) and when using ADS Server
+Version 6.xx or higher the properitary ADT file format. However when using
+the later, it must be considered that the resulting files can not be
+accessed using other xBase tools. Import of data into excel-sheet or query
+of data from within reporting tools will neither be possible using the 
+ADT file format.
+</p><p class="Para">The desired file format can be selected by configuring the ADSDBE as 
+outlined below. After configuring the ADSDBE_TBL_MODE all following
+DbCreate() operations create files according to the configured file format.
+Opening a table or index file requires that the file to be opened conforms
+with the configured file format. If this is not the case an open error is
+generated.
+Check the section about <a id="ADS-00280-0000" href="Configuration_of_the_ADSDBE.html">Configuration of the ADSDBE</a> for details about ADSDBE configuration parameters.
+
+</p><p class="Para">1. DBFNTX configuration
+</p><pre class="Code">01 DbeInfo( COMPONENT_DATA , ADSDBE_TBL_MODE, ADSDBE_NTX ) 
+02 DbeInfo( COMPONENT_ORDER, ADSDBE_TBL_MODE, ADSDBE_NTX ) 
+</pre>
+<p class="Para">2. DBFCDX configuration
+</p><pre class="Code">01 DbeInfo( COMPONENT_DATA , ADSDBE_TBL_MODE, ADSDBE_CDX ) 
+02 DbeInfo( COMPONENT_ORDER, ADSDBE_TBL_MODE, ADSDBE_CDX ) 
+</pre>
+<p class="Para">3. ADT/ADI configuration
+</p><pre class="Code">01 DbeInfo( COMPONENT_DATA , ADSDBE_TBL_MODE, ADSDBE_ADT ) 
+02 DbeInfo( COMPONENT_ORDER, ADSDBE_TBL_MODE, ADSDBE_ADT ) 
+</pre>
+<p class="Para"><b>Autosensing file formats</b>
+</p><p class="Para">The Advantage database server is not able to automatically detect
+the file type when performing USE/DbUseArea() operations. However 
+when being connected to a Database Dictionary the information stored
+in the dictionary is used by the ADS Server to decide which file format 
+is needed to open the table. The following code shows how this can be 
+achieved.
+</p><pre class="Code">01 // load database engine and make it the default one
+02 DbeLoad("ADSDBE")
+03 DbeSetDefault("ADSDBE")
+04
+05 // configure the DBE to use the dictionary for file format specification
+06 DbeInfo( COMPONENT_DATA , ADSDBE_TBL_MODE, ADSDBE_DATABASE ) 
+07 DbeInfo( COMPONENT_ORDER, ADSDBE_TBL_MODE, ADSDBE_DATABASE )
+08
+09 // connect to a dictionary namend ProductGroup
+10 oSession := DacSession():New("DBE=ADSDBE;SERVER=\\ALASKA01\ProductGroup")
+11
+12 // all future DbUseArea() or DbCreate() functions now use the
+13 // the information from the dictionary to decide which file format
+14 // must be used to open / create the table.
+</pre>
+</div><!-- id="content" -->
+</body>
+</html>

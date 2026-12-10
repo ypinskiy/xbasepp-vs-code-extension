@@ -1,0 +1,277 @@
+<html>
+<head>
+<title>XbpPushButton()xbeP_Draw</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link rel=stylesheet type="text/css" href="../css/xppref.css">
+</head>
+<body id="REF-02410-1480">
+<script language="JavaScript">feature_id = "F14CSC";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<a name="top"></a>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-02420-0000" href="XbpQuickBrowse().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-02410-1380" href="XbpPushButton()xbeP_Activate.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="XbpPushButton()xbeP_Draw.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="Hd1">xbeP_Draw (XbpPushButton)</h1>
+<a id="REF-02410-1490"></a><p class="Descr">Informs the application that an owner-drawn pushbutton object needs to
+be redrawn.
+
+</p>
+<a name="syntax" /><pre class="Syntax">:draw := {| oPS, aInfo, self | ... }
+:draw( oPS, aInfo ) --&gt; self | lDefaultDraw
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;oPS&gt;
+</dt><dd><p class="Para">Parameter <i>&lt;oPS&gt;</i> contains a Micro Presentation Space object that
+must be used to draw the pushbutton object. It can be used with the
+GRA functions to define the button's imagery.
+</p></dd><dt>&lt;aInfo&gt; := {nItem, nAction, nState, aRect}
+</dt><dd><p class="Para"><i>&lt;aInfo&gt;</i> is an array with four elements with information about
+the operation which caused the redraw as well as about the pushbutton's
+current selection state and bounding rectangle. 
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para"><a id="REF-02410-1560" name="REF-02410-1560"></a><span class="updated">This method returns the object executing the method (self).
+The XbpPushbutton class also supports a logical value to be returned from 
+the method <i>:draw()</i>, or from a code block assigned to the member <i>:draw</i>. 
+Returning the value .T. (true) causes the object to perform default 
+rendering. This depends on the drawing mode specified in 
+<a id="REF-02410-0770" href="XbpPushButton()$drawMode.html">:drawMode</a>, as well as on the current 
+state of the push button object. See below for further information.
+</span></p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The xbeP_Draw event is generated whenever an owner-drawn pushbutton must
+be redrawn. During processing of this event, the method 
+<i>:draw()</i> is executed automatically to issue a redraw by the Xbase++ 
+application. If a code block is assigned to the <i>:draw</i> instance
+variable, that code block is also evaluated. Processing of the 
+xbeP_Draw event can be done within the <i>:draw()</i> method, or
+within the code block in <i>:draw</i>. The method is executed first, then
+the code block is evaluated. The owner-drawing
+feature is controlled via the 
+<a id="REF-02410-0770" href="XbpPushButton()$drawMode.html">:drawMode</a>
+instance variable of an XbpPushbutton object. 
+
+</p><p class="Para"><a id="REF-02410-1590" name="REF-02410-1590"></a><span class="updated">Prior to drawing a pushbutton's current state, an Xbase++ application
+is expected to examine the information passed in the parameter
+<i>&lt;aInfo&gt;</i>. The elements in the array specify the object's current
+state and dimensions, as well as the operation which caused the redraw
+of the XbpPushbutton object. The columns of the <i>&lt;aInfo&gt;</i> array 
+can be identified using symbolic constants defined in the file "xbp.ch".
+
+</span></p><a id="REF-02410-1600" name="REF-02410-1600"></a><span class="updated"><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="3">Elements of the array in parameter &lt;aInfo&gt;</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Element</td>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>nItem</td>
+<td>XBP_DRAWINFO_ITEM</td>
+<td>This element is not used with XbpPushbutton objects and can be ignored</td>
+</tr>
+
+<tr>
+<td>nAction</td>
+<td>XBP_DRAWINFO_ACTION</td>
+<td>Action or operation which caused xbeP_Draw event</td>
+</tr>
+
+<tr>
+<td>nState</td>
+<td>XBP_DRAWINFO_STATE</td>
+<td>Current state of the XbpPushbutton object</td>
+</tr>
+
+<tr>
+<td>aRect</td>
+<td>XBP_DRAWINFO_RECT</td>
+<td>Bounding rectangle for the drawing operation, a 4-element array of the form { nX1, nY1, nX2, nY2 } with the lower left and upper right corner points of the rectangle</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</span><p class="Para">Element nAction is a numerical value and can be a combination of the
+following values:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Constants used with element nAction of &lt;aInfo&gt; array</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2"> *) Generated in XBP_DRAW_OWNERADVANCED drawing mode only!</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>XBP_DRAWACTION_DRAWALL</td>
+<td>The whole object must be redrawn</td>
+</tr>
+
+<tr>
+<td>XBP_DRAWACTION_SELCHANGE</td>
+<td>The selected state of the object has changed</td>
+</tr>
+
+<tr>
+<td>XBP_DRAWACTION_FOCUSCHANGE</td>
+<td>The object has gained or lost input focus</td>
+</tr>
+
+<tr>
+<td>XBP_DRAWACTION_DRAWBG *)</td>
+<td>The system is about to draw the background of the push button. By default, the style image corresponding to the current button state is drawn whenever a visual style is assigned. Otherwise, a frame is drawn that represents the current button state. The value .F. (false) must be returned by the application to prevent the system from performing these actions.</td>
+</tr>
+
+<tr>
+<td>XBP_DRAWACTION_DRAWFG *)</td>
+<td>The system is about to draw the button foreground. The default processing for this action draws a focus rectangle inside the push button if the button currently has the input focus. If the application draws a custom caption in response to this action, care must be taken to prevent the focus rectangle from overwriting the caption. To do this, the caption should be placed in the center of the button area. If a focus indicator is drawn by the application as part of the the custom caption, the application should return .F. to prevent the system from performing default processing for this action.</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">Element nState is a numerical value and can be a combination of the
+following values:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Constants used with element nState of &lt;aInfo&gt; array</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>XBP_DRAWSTATE_SELECTED</td>
+<td>Object is currently selected (pressed)</td>
+</tr>
+
+<tr>
+<td>XBP_DRAWSTATE_DISABLED</td>
+<td>Object is currently disabled</td>
+</tr>
+
+<tr>
+<td>XBP_DRAWSTATE_FOCUS</td>
+<td>Object currently has input focus</td>
+</tr>
+
+<tr>
+<td>XBP_DRAWSTATE_DEFAULTITEM</td>
+<td>Object is the default button of the form</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">The callback method in the XbpPushbutton class does not execute any
+code. Instead, the method is provided for overloading in user-defined subclasses.
+If owner-drawing is to be used with the XbpPushbutton class itself
+(not a derived class), a code block must be assigned to the <i>:draw</i>
+callback slot.
+
+</p><p class="Para">The xbeP_Draw event is sent synchronously by the
+<i>:handleEvent()</i> method of an XbpPushbutton object. This implies
+that xbeP_Draw events will not be retrieved by the <i>AppEvent()</i>
+function. The event is generated while the operating system
+redraws an application's user interface. Therefore,  it is not advisable
+to perform lengthy operations during processing of xbeP_Draw.
+Otherwise, responsiveness of the application's user interface may be slow.
+
+</p><p class="Para"><a id="REF-02410-1670" name="REF-02410-1670"></a><span class="updated"><b>Note:</b> In Xbase++, Xbase Parts are created and maintained
+by a special system thread called the UI thread. Both the
+<i>:draw()</i> callback method and the <i>:draw</i> callback code
+block are executed on that thread. Therefore, during processing of an 
+xbeP_Draw
+message, the application must assume that all thread-local settings
+will contain default values. For instance, a work area opened in an application
+thread may not be available. It is recommended to prepare all the
+data required for rendering before the pushbutton object is created. This
+ensures fast processing of xbeP_Draw events and prevents
+thread-dependencies.
+</span></p>
+<a name="Bottom">&nbsp;</a>
+</body>
+</html>

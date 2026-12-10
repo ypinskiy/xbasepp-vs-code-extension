@@ -1,0 +1,172 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>User interface and program flow</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="WAA-00490-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CAP";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="WAA-00500-0000" href="Debugging_Web_applications.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="WAA-00480-0000" href="The_entry_point.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">User interface and program flow</span>
+<a id="WAA-00490-0010"></a><p class="Para">
+When the submit button is clicked in the start-up page, your Web application
+will create the response and return an HTML page to the Web browser. This
+is what you program in PRG code using the HTML3 object and a Context object,
+if necessary. Both objects are passed to a form-function and must be used
+to prepare and return the response. The HTML3 object is the one you will
+use most frequently because its task is to assemble the HTML page. For
+this, it has a variety of methods for creating standard HTML code. However,
+the individual design of an HTML page is up to you and you should be
+familiar with the HTML format and the most common HTML tags. How to design
+HTML pages is beyond the scope of this discussion (there are many good books
+about this), and we will concentrate on PRG code and focus on logical
+issues.
+
+</p><p class="Para">The important part of an assembled HTML page is the user interface, or how
+a user can interact with your Web application. This is analogous to any
+Xbase++ application running on a single computer. You would use the
+@..SAY..GET command or a single line edit control (XbpSLE) to obtain user
+input, assign input data to a variable when the user hits the Enter key
+and finally process the data in your program. This all happens in the
+memory of one computer, and it is the point where the similarity between a
+"normal" Xbase++ program and a HTML based Web application ends.
+
+</p><p class="Para">In a Web application, the user interface is provided by the Web browser
+and you are limited to the input controls supported in the HTML tag
+language. However, the most important difference is the fact that you
+cannot declare a LOCAL or PRIVATE variable in your Web application for
+holding a value that is edited in a Web browser. Instead, the name of a
+variable and its value must be bound to the HTML page sent to the remote
+computer. Let us see now what this means in terms of PRG code:
+
+</p><pre class="Code">01:   FUNCTION _Register( oPackage )
+02:      oPackage:registerForm( "My_Function" )
+03:      oPackage:registerForm( "UserName"    )
+04:   RETURN .T.
+05:
+06:
+07:   FUNCTION My_Function( oHtml, oContext )
+08:      oHtml:header()
+09:
+10:      oHtml:formStart()
+11:
+12:      oHtml:setVar( "WAA_PACKAGE"   , "My_Dll"    )
+13:      oHtml:setVar( "WAA_FORM"      , "UserName"  )
+14:      oHtml:SLE( "Enter your name:" , "USER_NAME" )
+15:      oHtml:submitButton( "Send it" )
+16:
+17:      oHtml:formEnd()
+18:
+19:      oHtml:footer()
+20:   RETURN .T.
+21:
+22:
+23:   FUNCTION UserName( oHtml, oContext )
+24:      LOCAL cUserName := oHtml:getVar( "USER_NAME" )
+25:
+26:      oHtml:header()
+27:      oHtml:put( "&lt;H1&gt;Hello, " + cUserName + "&lt;/H1&gt;" )
+28:      oHtml:footer()
+20:   RETURN .T.
+</pre>
+<p class="Para">Note that the functions <i>_Version()</i> and <i>_Copyright()</i> are omitted
+in this code example for simplicity. Only the <i>_Register()</i> function
+is included which registers two form-functions that can be invoked
+by the WAA server. The first function <i>My_Function()</i> is called from
+the start-up page as described in the previous section. It prepares the
+initial response and assembles an HTML page displaying an input field
+(line #14) and a submit button (line #15). Both controls form the user
+interface for this Web application and are displayed by the Web browser when
+<i>My_function()</i> returns. To be HTML compliant, the definition of the two
+controls must be embedded in the method calls <i>:header()</i> / <i>:formStart()</i>
+and <i>:formEnd()</i> / <i>:footer()</i>. If these methods are not called, the
+Web browser will not display a correct HTML page, and there is no way to
+find out, if the HTML page assembled by <i>My_Function()</i> is received
+correctly or received at all (this is something you have to test on your
+development computer).
+
+</p><p class="Para">For the Web application's program logic, there are three variables bound
+to the HTML page: WAA_PACKAGE, WAA_FORM and USER_NAME (lines #12-#14). The
+values "My_Dll" and "UserName" are assigned to WAA_PACKAGE and WAA_FORM, respectively,
+while the variable USER_NAME has no value. It will receive what a user
+types into the SLE control. However, the values of these variables
+become only important when the user clicks the submit button defined in
+line #15. Then, the HTML page is returned back to the WAA server which
+uses the values of WAA_PACKAGE and WAA_FORM to call the corresponding
+function in your package DLL. In this example, the funtion <i>UserName()</i>
+would be called, where the value of the variable USER_NAME is retrieved
+from the HTML object (line #24) and included in a new HTML page as a
+response (line #27). Since no further input controls are included in this
+HTML page, it would be the end, or last page, of this Web application.
+
+</p><p class="Para">The following statements summarize this discussion:
+
+</p><p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+1.
+</span>
+The user interface of a Web application is created by a Web browser
+from HTML code and only those input controls supported by
+HTML are available. The HTML3 object has a variety of methods for
+creating input controls in HTML pages (refer to a reference of
+the <a id="WAA-00590-0000" href="Html3().html">HTML3 object</a> for a complete method
+overview).
+
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+2.
+</span>
+Data entered into input controls can only be retrieved if a variable
+is defined for the control and bound to the HTML page.
+
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+3.
+</span>
+The program flow of a Web application relies on the two reserved variables
+WAA_PACKAGE and WAA_FORM which are defined using the <i>:setVar()</i> method
+of the HTML3 object.
+
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+4.
+</span>
+Each HTML page containing input controls must have a submit button for
+returning that page to the Web application.
+
+
+</p>
+</div><!-- id="content" -->
+</body>
+</html>

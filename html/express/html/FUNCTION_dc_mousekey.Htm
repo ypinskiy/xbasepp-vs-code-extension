@@ -1,0 +1,91 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_mousekey()</h2>
+<h3>Scan array of mouse buttons and stuff keyboard or evaluate</h3>
+ DC_MOUSEKEY() will scan an array of mouse button definitions
+ and stuff the keyboard or evaluate a code-block with a
+ pre-defined value if the mouse was clicked in a designated
+ area.
+
+<h3>Syntax:</h3><pre>DC_MouseKey( <a href=#dc_mousekey:aButtons>&#060aButtons&#062</a>, ;
+             <a href=#dc_mousekey:lStuff>&#060lStuff&#062</a> ) -&#062 cCode  
+
+
+</pre>
+<h3>Returns:</h3><pre> The CHR() value in element 5 of the &#060aButtons&#062 array if 
+ the mouse was clicked in the coordinate area.  If the mouse 
+ was not clicked in an area designated by one of the sub-
+ arrays, a null "" string will be returned.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_mousekey:aButtons"></a>&#060aButtons&#062 is a multi-dimensional array with coordinates and
+Keyboard Codes, Inkey values or Code Blocks for establishing
+mouse buttons.  Each button in the main array is a sub-array of
+7 elements:
+
+Element   Type   Description
+-------   ----   ---------------------------------
+  1        N     Top Row of button
+  2        N     Left Column of button
+  3        N     Bottom Row of button   (optional)
+  4        N     Right Column of button (optional)
+  5        C     Keyboard character to stuff
+          or N   Keyboard INKEY value to stuff
+          or B   Code block to evaluate
+  6        N     Secondary INKEY value to stuff (optional)
+  7        N     Number of seconds to pause (optional).  Use
+                 this parameter to specify the amount of
+                 delay between key stuffings when the
+                 operator holds down the mouse.
+
+If Element 3 is a NIL, then the value of Element 1 will be
+used.
+
+IF Element 4 is a NIL, then the value of Element 2 will be
+used.
+
+<a name="dc_mousekey:lStuff"></a>&#060lStuff&#062 if .TRUE. (default) will stuff the keyboard character
+into the keyboard buffer if the mouse was clicked in the button
+coordinate area defined by elements 1-4.  If .FALSE. the value
+of element 5 will be returned only, not stuffed in the
+keyboard.
+
+
+</pre>
+<h3>Examples:</h3><pre> @ 10,0 to 12,6
+ @ 11,2 SAY CHR(24)+' '+CHR(25)
+ @ 10,20 to 12,25
+ @ 11,21 say 'Kill'
+ @ 10,40 to 12,45
+ @ 11,41 say 'Add'
+ @ 10,60 to 12,65
+ @ 11,61 say 'Quit'
+
+ aButtons := { { 10,20,12,25,'K' },;
+               { 10,40,12,45,'A' },;
+               { 10,60,12,65,K_ESC },;
+               { 10,2,,,K_UP,,.5 },;
+               { 10,4,,,K_DOWN,,.5 } }
+
+ do while .t.
+   nInkey := dc_inkey(0)
+   do case
+     case nInkey = -101 .AND !empty(DC_MOUSEKEY(aButtons))
+     case nInkey = 'K'
+       do kill
+     case nInkey = 'A'
+       do add
+     case nInkey = K_UP
+       skip -1
+     case nInkey = K_DOWN
+       skip
+     case nInkey = K_ESC
+       exit
+   endcase
+ enddo
+
+
+
+</pre>
+<h3>Files:</h3><pre>_DCMOUSE.PRG/.OBJ, DCLIPX.LIB</pre>
+</html>

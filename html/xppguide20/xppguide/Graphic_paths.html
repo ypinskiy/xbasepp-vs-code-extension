@@ -1,0 +1,157 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Graphic paths</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-01490-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-01500-0000" href="Graphic_transformations_and_raster_operations.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-01480-0000" href="Graphic_segments.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Graphic paths</span>
+<a id="GUD-01490-0010"></a><p class="Para">
+A graphic path is very similar to a graphic segment. It is initiated
+using the function GraPathBegin() and terminated using GraPathEnd().
+Graphic primitives which are called between these two functions
+describe the graphic path. The graphic path is defined in a manner
+similar to the definition of a graphic segment but it has an entirely
+different purpose: it defines the borders of an area.
+
+</p><p class="Para">After a graphic path is defined, the area described by it can be made
+visible by any one of three path operations. An overview of path
+operations is presented in the next table:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Functions for graphic paths</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Function</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>GraPathBegin()</td>
+<td>Initiates definition of graphic path</td>
+</tr>
+
+<tr>
+<td>GraPathEnd()</td>
+<td>Terminates definition of graphic path</td>
+</tr>
+
+<tr>
+<td>GraPathFill()</td>
+<td>Fills graphic path</td>
+</tr>
+
+<tr>
+<td>GraPathOutline()</td>
+<td>Outlines graphic path</td>
+</tr>
+
+<tr>
+<td>GraPathClip()</td>
+<td>Specifies graphic path as a clipping path</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">Graphic primitives that are called between GraPathBegin() and
+GraPathEnd() define the outline of an area that forms the graphic path.
+The primitives are not drawn and remain hidden. The defined area can
+then be filled with a color and/or pattern using GraPathFill(). The
+attributes for areas set with GraSetAttrArea() are used. The border of
+the defined area can be drawn using GraPathOutline() which makes the
+primitives visible. In this case, the line attributes set with
+GraSetAttrLine() are used.
+</p><p class="Para">After one of the two path operations (GraPathFill() or GraPathOutline())
+are executed, the graphic path is discarded and is no longer available.
+When an area is to be outlined as well as filled, a graphic path can be
+defined within a graphic segment. The path can then be redefined using
+GraSegDraw(). Example:
+</p><pre class="Code">   nSegmentID := GraSegOpen()             // open segment
+
+      GraPathBegin()                      // initiate path
+      /* execute graphic primitives */
+      GraPathEnd()                        // end path
+
+   GraSegClose()                          // close segment
+
+   GraPathFill()                          // fill area
+
+   GraSegDraw( , nSegmentID )             // redefine path
+
+   GraPathOutline()                       // outline path
+</pre>
+<p class="Para">Unlike GraPathOutline(), the path operation GraPathFill() requires that
+the area described by the path be closed. If this is not the case, the
+entire window is filled by GraPathFill().
+</p><p class="Para">A special path operation is performed using GraPathClip(). Anything
+drawn in the window is limited to the area defined by the graphic path.
+Output outside this area is not possible while the clipping path is set.
+This includes all graphic functions as well as the functions available
+in hybrid mode, like QOut() and Alert(). The clipping path is activated
+using GraPathClip(, .T.) and must be deactivated using
+GraPathClip(, .F.).
+
+</p><center class="single_bitmap"><img class="single_bitmap" src="../img/path3.gif"></center>
+<center><span class="Para"><i><b>Graphic paths</b></i><br>&nbsp;</span></center>
+<a id="GUD-01490-0110"></a><p class="Para">
+This illustration shows some of the ways in which graphic paths can be
+used. On the left a clip path is defined by two concentric circles
+(using the function GraArc()). Within the clip path, a character string
+is drawn several times using GraStringAt(). The "paper airplane"
+consists of only seven points. The points are connected to each other
+using GraLine() and the graphic paths are defined and then outlined and
+filled with various patterns. Three fill patterns are used to illustrate
+the separate graphic paths, (the two "wings" are one graphic path). The
+text "Alaska" is drawn between GraPathBegin() and GraPathEnd() and then
+filled with a pattern using GraPathFill().
+This shows that a graphic path itself can consist of several
+individually enclosed areas. Each letter forms a separate closed area.
+
+
+</p></div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>GraGradient()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-05530-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-05540-0000" href="GraIsRGBColor().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-05520-0000" href="GraGetRGBIntensity().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="GraGradient().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="GraGradient().html#seealso">See also</a>
+</li>
+<li>
+<a href="GraGradient().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">GraGradient()</h1>
+<a id="REF-05530-0010"></a><p class="descr">
+Draws a shape filled with a gradient.
+</p>
+<a name="syntax" /><pre class="Syntax">GraGradient( [&lt;oPS&gt;], [&lt;aStart&gt;], &lt;aVertices&gt;, [&lt;aColors&gt;], [&lt;nMode&gt;] ) --&gt; lSuccess
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;oPS&gt;
+</dt><dd><p class="Para">The argument <i>&lt;oPS&gt;</i> specifies the presentation space in
+which the gradient is drawn. If the current window is an XbpCrt window, <i>&lt;oPS&gt;</i>
+is optional. If it is NIL, the return value of SetAppWindow():presSpace()
+is used. In all other cases <i>&lt;oPS&gt;</i> is not optional. It must be
+created either using XbpPresSpace():new() or a "Micro PS" must be
+requested from an Xbase Part using the method <i>:lockPS()</i>. After
+graphic output the Micro PS must be released with <i>:unlockPS()</i>.
+</p></dd><dt>&lt;aStart&gt; := { &lt;nX1&gt;, &lt;nY1&gt; }
+</dt><dd><p class="Para"><i>&lt;aStart&gt;</i> is an array of two elements which determines the
+coordinates for the lower left corner of the gradient. The first
+element <i>&lt;nX1&gt;</i> designates the x coordinate and the second element
+<i>&lt;nY1&gt;</i> the y coordinate. The unit for the coordinates depends on the
+coordinate system defined for the presentation space. If no presentation
+space is specified, the values for the coordinates are given in pixels,
+which is the unit for a window. The origin for the coordinates (point
+{0,0}) is at the lower left. If <i>&lt;aStart&gt;</i> is not specified, the
+lower left corner of the rectangle is the current pen position.
+</p></dd><dt>&lt;aVertices&gt; := {{&lt;nX2&gt;,&lt;nY2&gt;}} | {{&lt;nX2&gt;,&lt;nY2&gt;},{&lt;nX3&gt;,&lt;nY3&gt;}}
+</dt><dd><p class="Para"><i>&lt;aVertices&gt;</i> contains an array which defines subsequent coordinates
+for the gradient. If a shaded rectangle is drawn, the end point for the
+rectangle must be specified in the format {{&lt;nX2&gt;,&lt;nY2&gt;}}.
+
+</p><p class="Para">If a triangle is to be filled with a gradient, two subsequent coordinates
+must be passed in <i>&lt;aVertices&gt;</i>. The array {&lt;nX2&gt;,&lt;nY2&gt;} defines the
+apex of the triangle whereas {&lt;nX3&gt;,&lt;nY3&gt;} specifies the end point for
+the operation.
+</p></dd><dt>aColors [&lt;aColors&gt;]
+</dt><dd><p class="Para">Parameter <i>&lt;aColors&gt;</i> specifies the colors used for the gradient fill.
+The parameter is optional. If nothing is assigned to <i>&lt;aColors&gt;</i>,
+GraGradient()
+uses the colors specified using function <a id="REF-05800-0000" href="GraSetAttrArea().html">GraSetAttrArea()</a>. If a
+rectangle
+is drawn, two colors are used to define the gradient. In this mode,
+<i>&lt;aColors&gt;</i> contains two elements and is of the format {&lt;xColor1&gt;,&lt;xColor2&gt;}.
+If a triangle is drawn, three colors are used instead. In that case,
+<i>&lt;aColors&gt;</i> has the format {&lt;xColor1&gt;,&lt;xColor2&gt;,&lt;xColor3&gt;}.
+
+</p><p class="Para">The array elements may be specified using one of the predefined colors from
+the file GRA.CH, one of the system colors defined in XBP.CH, or using an
+RGB-triplet. See <a id="REF-05590-0000" href="GraMakeRGBColor().html">GraMakeRGBColor()</a> for further information.
+
+</p><p class="Para">If parameter <i>&lt;aColors&gt;</i> is omitted, the default colors are determined
+using the following elements of the area attribute specification array:
+{GRA_AA_COLOR,GRA_AA_BACKCOLOR,GRA_AA_COLOR}.
+</p></dd><dt>nMode [&lt;nMode&gt;]
+</dt><dd><p class="Para"><i>&lt;nMode&gt;</i> specifies one of the operating modes listed in the following
+table.
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Operating modes for GraGradient()</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2"> *) Default</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>GRA_GRADIENT_HORIZONTAL *)</td>
+<td>Draws a rectangle with a horizontal gradient</td>
+</tr>
+
+<tr>
+<td>GRA_GRADIENT_VERTICAL</td>
+<td>Draws a rectangle with a vertical gradient</td>
+</tr>
+
+<tr>
+<td>GRA_GRADIENT_TRIANGLE</td>
+<td>Draws a shaded triangle</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</dd></dl>
+<h3 class="Heading">Return</h3>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">Function GraGradient() draws a shape filled with a gradient. The function
+can be used to draw either shaded rectangles or triangles.
+</p>
+
+<a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="GraBox().html">GraBox()</a>
+<br>
+<a href="../xppcref/XbpPresSpace().html">XbpPresSpace()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+Gra.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>ReadInsert()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-06950-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-06960-0000" href="ReadKey().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-06940-0000" href="ReadExit().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="ReadInsert().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="ReadInsert().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('ReadInsert().html#Example')">Example</a>
+</li>
+<li>
+<a href="ReadInsert().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">ReadInsert()</h1>
+<a id="REF-06950-0010"></a><p class="descr">Reads/sets insertion mode for GET input fields or MemoEdit().
+
+</p>
+<a name="syntax" /><pre class="Syntax">ReadInsert( [&lt;lToggle&gt;] ) --&gt; lInsert
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;lToggle&gt;
+</dt><dd><p class="Para">The logical expression <i>&lt;lToggle&gt;</i> determines whether characters are
+inserted or overwritten during GET input or with MemoEdit(). When
+<i>&lt;lToggle&gt;</i> is .T. (true), the insertion mode is turned on, and when
+.F. (false) it is turned off.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">When ReadInsert() is called without an argument, it returns the current
+setting as a logical value. If <i>&lt;lToggle&gt;</i> is passed, it becomes the
+new setting and the old setting is returned.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">ReadInsert() returns and optionally sets the insertion mode for data
+input. If ReadInsert() returns .T. (true), new characters are inserted
+by keyboard input in a GET field or by MemoEdit(), otherwise, characters
+are overwritten.
+</p>
+<h3 class="Heading" id="REF-06950-0090"><a name="Example">Saving the insert setting with ReadInsert() </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-06950-0090"></a><pre class="Code">// In the example, the current setting from ReadInsert() is saved and
+// set to .T. in the same call. Then a half block cursor is displayed.
+
+   #include  "Setcurs.ch"
+
+   PROCEDURE Main
+      LOCAL cVar1 := "The insertion mode"
+      LOCAL cVar2 := "is"
+      LOCAL cVar3 := "turned on"
+      LOCAL lSave := ReadInsert(.T.)   // Saves old value, sets new
+                                       // value
+
+      CLS
+      SetCursor( SC_SPECIAL2 )
+      @ 10,10 SAY "Value1:" GET cVar1
+      @ 11,10 SAY "Value2:" GET cVar2
+      @ 12,10 SAY "Value3:" GET cVar3
+      READ
+
+      SetCursor( SC_NONE )
+      ReadInsert( lSave )              // Sets back old value
+
+   RETURN
+
+</pre><h3 class="Heading" id="REF-06950-0100"><a name="Example">Change cursor shape when the insert key is pressed </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, a very frequent use of
+// ReadInsert() is illustrated:
+//
+//     Toggling the cursor form and insert mode
+//     automatically when the insert key is pressed.
+//
+// In insert mode, a full block cursor is displayed; in
+// overwrite mode, the cursor is a normal underscore.
+// This occurs in a code block which is executed when the insert key
+// is pressed. MemoEdit() is used as the data input function.
+
+   #include "Inkey.ch"
+   #include "Setcurs.ch"
+
+   PROCEDURE Main
+      LOCAL cText, bBlock
+
+      cText  := MemoRead("TEST.TXT")
+
+      bBlock := ;
+         {|| SetCursor( ;                         // Changes cursor form
+              IIf( ReadInsert( ! ReadInsert() ),; // Inserts .T.|.F.
+                   SC_NORMAL, SC_SPECIAL1 ;       // value for
+             )   ) ;                              // Setcursor()
+         }
+
+
+      SET SCOREBOARD OFF
+      SetKey( K_INS, bBlock )         // Assigns code block to key
+      cText := MemoEdit( cText, 5, 5, 20, 75 )    // Edits
+      MemoWrit( "TEST.TXT", cText )
+
+      SET SCOREBOARD ON
+      SetKey( K_INS, NIL )                        // Reset
+
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Cmd_GET.html">@...GET</a>
+<br>
+<a href="MemoEdit().html">MemoEdit()</a>
+<br>
+<a href="READ.html">READ</a>
+<br>
+<a href="ReadExit().html">ReadExit()</a>
+<br>
+<a href="Set().html">Set()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

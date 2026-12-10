@@ -1,0 +1,132 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Inheritance and override</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-01040-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BGB";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-01050-0000" href="The_concept_of_SUPER.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-01030-0000" href="Initialization_of_objects_the_method_init().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Inheritance and override</span>
+<a id="GUD-01040-0010"></a><p class="Para">
+The term <i>inheritance</i> describes a very important mechanism in OOP.
+Using inheritance, a new class can be declared based on previously
+defined classes. The new class is derived from the existing class and
+assumes the entire structure of the existing class, including its member
+variables and all the program code of its methods. The new class has
+access to the program code of the existing class. This code does not
+have to be available as source code but can be in a compiled form in a
+LIB or DLL file. The following two class declarations show the basic
+mechanism of inheritance:
+
+</p><pre class="Code">   ************
+   CLASS ClassA                        // declare "ClassA"
+      EXPORTED:
+      VAR     iVar
+      METHOD  init, show
+   ENDCLASS
+
+   METHOD ClassA:init
+      ::iVar := "A"                    // initialize instance variable
+   RETURN self
+
+   METHOD ClassA:show
+      ? ::iVar                         // display instance variable
+   RETURN self
+
+   **************************
+   CLASS ClassB  FROM  ClassA          // derive class "ClassB"
+      EXPORTED:                        // from "ClassA"
+      METHOD  init                     // redeclare only method "init"
+   ENDCLASS
+
+   METHOD ClassB:init
+      ::iVar := "B"                    // initialize instance variable
+   RETURN self
+</pre>
+<p class="Para">The class <i>ClassB</i> is derived from the class <i>ClassA</i> and inherits
+its <i>:show()</i> method and the <i>:iVar</i> instance variable.
+<i>ClassB</i> has its own <i>:init()</i> method which initializes the
+inherited instance variable with a different value than the value
+assigned in the <i>:init()</i> method of <i>ClassA</i>. Objects of
+<i>ClassB</i> can execute the method <i>:show()</i>, even though the
+corresponding program code is in <i>ClassA</i>. The following program code
+illustrates this relationship:
+
+</p><pre class="Code">   LOCAL objectA, objectB
+
+      objectA := ClassA():new()
+      objectB := ClassB():new()
+
+      objectA:show()                     // result: A
+      objectB:show()                     // result: B
+</pre>
+<p class="Para"><i>ObjectB</i> executes the <i>:show()</i> method of <i>ClassA</i>, because
+<i>ClassB</i> is derived from this class. In <i>ClassB</i> the <i>:init()</i>
+method is redefined and it is this method that is executed after
+<i>objectB</i> is created, rather than the <i>:init()</i> method from
+<i>ClassA</i>. The <i>:init()</i> method from <i>ClassA</i> has been
+overridden in <i>ClassB</i>. The <i>:iVar</i> in <i>objectB</i> contains the
+character "B" which is output on the screen using the method
+<i>:show()</i>. Since <i>ClassB</i> inherits the methods of <i>ClassA</i>,
+objects of <i>ClassB</i> can also execute the <i>:init()</i> method of
+<i>ClassA</i> as shown below:
+
+</p><pre class="Code">   LOCAL objectA, objectB
+
+      objectA := ClassA():new()
+      objectB := ClassB():new()
+
+      objectA:show()                     // result: A
+      objectB:show()                     // result: B
+
+      objectB:ClassA:init()
+      objectB:show()                     // result: A
+</pre>
+<p class="Para">When inherited methods are overridden, the method in the superclass can
+be executed if the corresponding superclass name is sent to the object
+before the name of the method. In the code above, <i>ClassA</i> is the
+superclass of <i>ClassB</i> as shown in the earlier examples.
+
+</p><p class="Para">Sending the name of the superclass to an instance is called a <i>cast</i>.
+A <i>cast</i> changes the calling context of a method call to one
+of the superclasses of the instance.
+A cast is not a member variable. Attempting to save a cast implicitly 
+reverts the cast back to the original instance:
+</p><pre class="Code">   LOCAL o
+      o := objectB:ClassA
+      // is equal to objectB now
+</pre>
+<p class="Para">Because the cast is created for a specific context, it is
+usable in this context only. Saving casts is prevented
+to avoid unpredictable behavior if executed in a different 
+calling context.
+
+</p></div><!-- id="content" -->
+</body>
+</html>

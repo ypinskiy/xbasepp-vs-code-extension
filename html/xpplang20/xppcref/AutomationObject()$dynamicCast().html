@@ -1,0 +1,99 @@
+<html>
+<head>
+<title>AutomationObject():dynamicCast()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link rel=stylesheet type="text/css" href="../css/xppref.css">
+</head>
+<body id="REF-01830-0570">
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<a name="top"></a>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-01830-1120" href="AutomationObject()$getIDsOfNames().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-01830-0460" href="AutomationObject()$destroy().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="AutomationObject()$dynamicCast().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="Hd1">AutomationObject:dynamicCast()</h1>
+<p class="Descr">Converts (casts) an AutomationObject instance to another class.
+</p>
+<a name="syntax" /><pre class="Syntax">:dynamicCast( &lt;xClass&gt; ) --&gt; o
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;xClass&gt;
+</dt><dd><p class="Para">Parameter <i>&lt;xClass&gt;</i> specifies the class the object (self) should
+be cast to. The class may be specified by passing either a character
+string with the class' name or by using the return of the class'
+class function, eg. ActiveXObject().
+
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">This method returns the object cast to the automation class specified.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The class AutomationObject is the generic base class for all automation
+and ActiveX objects. Instances of the AutomationObject class are used 
+to connect to a COM/ActiveX component in order to access its methods and
+properties. Likewise, of a COM object is returned as the result of a
+method call, it is returned as an object of the AutomationObject
+class.
+
+</p><p class="Para">When working with COM/ActiveX components, an application often uses
+subclasses of the AutomationObject class to communicate with the
+COM/ActiveX component. If the application needs to respond to COM events,
+for example, an object of class ActiveXObject is required. Likewise,
+writing wrapper classes for COM/ActiveX objects often involves exposing
+specialized methods or instance variables. This introduces the requirement
+to cast an AutomationObject to an instance of another automation class.
+For this, the method <i>:dynamicCast()</i> can be used.
+
+</p><p class="Para">The method <i>:dynamicCast()</i> creates an instance of the class
+passed in parameter <i>&lt;xClass&gt;</i> and connects it to the COM/ActiveX
+object.
+
+</p><p class="Para"><b>Note:</b> After an AutomationObject was cast to another class, it can no
+longer be used to communicate with the COM/ActiveX component it was
+connected to!
+
+</p><pre class="Code">   //
+   // Example for using :dynamicCast() to react to an
+   // event exposed by a COM object created via :CreateObject()
+   //
+   #PRAGMA LIBRARY("ASCOM10.LIB")
+
+   PROCEDURE Main()
+
+    LOCAL oObj
+
+      // Cast an AutomationObject to an instance of the ActiveXObject class
+      oObj := CreateObject( "Word.Application" )
+      oObj := oObj:dynamicCast( ActiveXObject() )
+      oObj:visible := .T.
+
+      oObj:quit := {|| MsgBox("Word Application has closed!")}
+
+      WAIT
+   RETURN
+</pre>
+
+<a name="Bottom">&nbsp;</a>
+</body>
+</html>

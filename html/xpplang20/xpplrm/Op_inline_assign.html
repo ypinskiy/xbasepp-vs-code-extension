@@ -1,0 +1,120 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>:=</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-00890-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-01010-0000" href="Op_less.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-01120-0000" href="Op_send_self.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="Op_inline_assign.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('Op_inline_assign.html#Example')">Example</a>
+</li>
+<li>
+<a href="Op_inline_assign.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">:=</h1>
+<a id="REF-00890-0010"></a><p class="descr">Inline assignment (binary): assigns a value to one or more variables.
+
+</p>
+<a name="syntax" /><pre class="Syntax">&lt;VarName&gt; := &lt;Expression&gt;
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;VarName&gt;
+</dt><dd><p class="Para"><i>&lt;VarName&gt;</i> designates a memory variable of any storage class or a
+member variable which is to be assigned a value. If <i>&lt;VarName&gt;</i> is
+not explicitly declared, a variable of the storage class PRIVATE is
+created.
+</p></dd><dt>&lt;Expression&gt;
+</dt><dd><p class="Para"><i>&lt;Expression&gt;</i> is an expression resulting in a value of any data type
+whose value is assigned to the variable <i>&lt;VarName&gt;</i>.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The inline assignment operator (:=) assigns a value to one or more
+variables. The expression <i>&lt;Expression&gt;</i> on the right side of the
+operator is evaluated and the value is assigned to the variable
+<i>&lt;VarName&gt;</i>. The result of the operation is the assigned value.
+</p><p class="Para">The inline assignment operator differs from the simple assignment
+operator (=) in that it can be used to make an assignment within an
+expression. It can be used in a variable declaration to assign an
+initial value to a variable. Also, several variables can be assigned the
+same value in a single program line.
+</p><p class="Para">The variable may belong to any storage class. If the variable is a field
+variable, the data types which can be assigned to the field variable
+depends on the active data base engine (DBE). Note that values of data
+type array, code block, object or NIL cannot be assigned with
+DBFDBE. For DBFDBE, only values with the data type character,
+numeric, logical or date can be assigned to field variables.
+</p><p class="Para">When the variable <i>&lt;VarName&gt;</i> is referenced but is undeclared, and an
+explicit alias name is not used, it is considered by the compiler to be
+of storage class MEMVAR. If the variable does not exist, it is created
+at runtime as a PRIVATE variable.
+</p><p class="Para">If, at the time of assignment, both a field variable and an undeclared
+memory variable exist with the same name (the same symbol), the default
+behavior is to assign the value to the field variable. This default
+behavior can be changed by using the compiler switch /V.
+</p>
+<h3 class="Heading" id="REF-00890-0140"><a name="Example">The inline assignment operator (:=) </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// This example illustrates various possibilities of an
+// inline assignment.
+
+   PROCEDURE Main
+      LOCAL nRow:=0, nCol:=0           // assignment in declaration
+      LOCAL aArray[10]                 // no assignment possible
+      LOCAL cFile, n1, n2, n3
+
+      IF File(cFile := "CUSTOMER.DBF") // assignment in an expression
+         USE (cFile) ALIAS Cust        // (before calling function)
+      ENDIF
+
+      MEMVAR-&gt;Name := Cust-&gt;Name       // assignment to an
+                                       // undeclared variable
+
+      Cust-&gt;Name := "Miller"           // assignment to field variable
+
+      n1 := n2 := n3 := 100            // multiple assignment
+
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Op_increment.html">++</a>
+<br>
+<a href="Op_decrement.html">--</a>
+<br>
+<a href="Op_simple_assign.html">= (assignment)</a>
+<br>
+<a href="Op_combined_assign.html">= (compound assignment)</a>
+
+</p>
+</div><!-- id="content" -->
+</body>
+</html>

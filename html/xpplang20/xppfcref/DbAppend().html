@@ -1,0 +1,134 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DbAppend()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-03820-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-03830-0000" href="DbCargo().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-03810-0000" href="Day().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DbAppend().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DbAppend().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DbAppend().html#Example')">Example</a>
+</li>
+<li>
+<a href="DbAppend().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DbAppend()</h1>
+<a id="REF-03820-0010"></a><p class="descr">Creates a new record.
+
+</p>
+<a name="syntax" /><pre class="Syntax">DbAppend( [&lt;nLockMode&gt;] ) --&gt; NIL
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nLockMode&gt;
+</dt><dd><p class="Para">If the value 1 is specified for <i>&lt;nLockMode&gt;</i> all existing record
+locks remain active when DbAppend() is called. Otherwise existing record
+locks are released prior to appending a new record to a database.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of DbAppend() is always NIL.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The database function DbAppend() creates a new, empty record at the end
+of a database file. The record pointer is positioned on the new (last) data
+record, regardless of active filter or index conditions. When the
+functions is called without the alias operator, the new record is
+appended to the database open in the current work area.
+</p><p class="Para">The command APPEND BLANK can be used instead of DbAppend(). APPEND BLANK
+is only effective in the current work area.
+</p><p class="Para"><b>Multi-user access:</b> When the file is opened on a network or
+simultaneously by two Xbase++ applications on a single computer,
+DbAppend() automatically attempts to lock the new record. If the
+record cannot be locked, the append is not successful. A runtime
+error is generated which is caught by a default error routine and
+nothing in the file is changed. The default error handling routine
+handles this error by changing the value returned by NetErr() to .T.
+(true) and allowing the application to continue.
+</p><p class="Para">By default DbAppend() calls function RLock() to lock the new record. This
+releases all existing record locks. If the value 1 is passed, DbAppend()
+uses DbRLock() to lock the new record and all existing record locks
+remain active.
+</p>
+<h3 class="Heading" id="REF-03820-0120"><a name="Example">DbAppend() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, data for a new record is first
+// input to memory variables and then an attempt is
+// made to create a new record. If it could be
+// created, the data is copied into the file.
+
+   PROCEDURE Main
+      LOCAL cItemNo := Space(10), cItem := Space(50)
+
+      USE InvItem INDEX InvItemA, InvItemB ALIAS Items NEW
+
+      CLS
+      @ 10,5 SAY "Item number     :" GET cItemNo
+      @ 11,5 SAY "Item description:" GET cItem
+      READ
+
+      IF .NOT. Empty( cItemNo + cItem )
+         DbAppend()
+         IF NetErr()
+            ? "record could not be created"
+         ELSE
+            REPLACE Items-&gt;ItemNo WITH cItemNo  , ;
+                    Items-&gt;Item   WITH cItem
+         ENDIF
+      ENDIF
+
+      USE
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="APPEND_BLANK.html">APPEND BLANK</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

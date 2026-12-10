@@ -1,0 +1,149 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>SET EXACT</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-08770-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-08780-0000" href="SET_EXCLUSIVE.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-08760-0000" href="SET_ESCAPE.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="SET_EXACT.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="SET_EXACT.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('SET_EXACT.html#Example')">Example</a>
+</li>
+<li>
+<a href="SET_EXACT.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">SET EXACT</h1>
+<a id="REF-08770-0010"></a><p class="descr">Sets whether comparison of character strings will be exact.
+
+</p>
+<a name="syntax" /><pre class="Syntax">SET EXACT on | OFF | &lt;lToggle&gt;
+
+<b>Scope:</b> thread-local
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;lToggle&gt;
+</dt><dd><p class="Para"><i>&lt;lToggle&gt;</i> is a logical expression which must appear in parentheses.
+Instead of the logical expression, the option ON can be specified
+for the value .T. (true) or OFF for the value .F. (false). When .T. or
+ON is specified, the comparison of two character strings includes
+consideration of the length of the two strings.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The command SET EXACT exists only for compatibility reasons and should
+no longer be used. The command SET LEXICAL is better suited when
+approximate comparisons are to be performed between character strings.
+</p><p class="Para">SET EXACT defines the rules for comparisons of two character strings
+using the comparison operators (=, &gt;, &lt;, =&gt; and =&lt;). When SET EXACT is
+set to OFF, the expression <i>cLeftString = cRightString</i> is evaluated
+according to the following rules:
+</p><p class="Para">When <i>cRightString</i> contains a null string (""), the expression
+returns the value .T. (true).
+</p><p class="Para">When <i>cRightString</i> contains more characters than <i>cLeftString</i>,
+the expression returns the value .F. (false).
+</p><p class="Para">In all other cases, the expression returns the value .T. (true) if the
+characters in <i>cRightString</i> match with the characters in
+<i>cLeftString</i> up to the length of <i>cRightString</i>. Otherwise, .F.
+(false) is returned.
+</p><p class="Para">When SET EXACT is set to ON, comparison of two character strings with
+the comparison operators (=, &gt;, &lt;, =&gt; and =&lt;) returns the value .T.
+(true), when their characters match except for any blank spaces
+appearing at the end.
+</p><p class="Para">The exact equals operator == additionally considers any blank spaces
+appearing at the end when comparing character strings.
+</p><p class="Para">The setting SET LEXICAL ON has precedence over the setting SET EXACT ON.
+If lexical comparison rules are defined with SetLexRule() the strings
+are transformed before a comparison is made according to SET EXACT.
+</p>
+<h3 class="Heading" id="REF-08770-0140"><a name="Example">SET EXACT </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example shows the effect of SET EXACT on the comparison
+// of character strings using the simple comparison operator.
+
+   PROCEDURE Main
+
+      SET EXACT OFF
+      ? "Abc"   = "Abcde"           // result: .F.
+
+      ? "Abcde" = "Abc"             // result: .T.
+      ? "Abc"   = ""                // result: .T.
+
+      ? ""      = "Abc"             // result: .F.
+      ? "Abc"   = "Abc  "           // result: .F.
+
+      SET EXACT ON
+      ? "Abc"   = "Abcde"           // result: .F.
+
+      ? "Abcde" = "Abc"             // result: .F.
+      ? "Abc"   = ""                // result: .F.
+
+      ? ""      = "Abc"             // result: .F.
+      ? "Abc"   = "Abc  "           // result: .T.
+
+                                    // exact equals operator
+      ? "Abc"  == "Abc  "           // result: .F.
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="SET_COLLATION.html">SET COLLATION</a>
+<br>
+<a href="SET_LEXICAL.html">SET LEXICAL</a>
+<br>
+<a href="Set().html">Set()</a>
+<br>
+<a href="SetLexRule().html">SetLexRule()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+STD.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>ErrorLevel()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04970-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04980-0000" href="ErrorNew().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04960-0000" href="ErrorBlock().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="ErrorLevel().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="ErrorLevel().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('ErrorLevel().html#Example')">Example</a>
+</li>
+<li>
+<a href="ErrorLevel().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">ErrorLevel()</h1>
+<a id="REF-04970-0010"></a><p class="descr">Sets the return code for an Xbase++ application.
+
+</p>
+<a name="syntax" /><pre class="Syntax">ErrorLevel( [&lt;nReturnCode&gt;] ) --&gt; nLastReturnCode
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nReturnCode&gt;
+</dt><dd><p class="Para"><i>&lt;nReturnCode&gt;</i> is a positive integer which can be examined on the
+operating system level after the program ends. The default value is
+zero. If ErrorLevel() is called without a parameter, the function
+returns the current return code.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of ErrorLevel() is the current return code of the
+Xbase++ application. The default value is zero.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">Using the environment function ErrorLevel(), the return code of an
+Xbase++ application can be retrieved and/or redefined. It works like the
+function Set(). This means that if <i>&lt;nReturnCode&gt;</i> is specified, the
+function returns the old return code and inserts the new value as the
+current return code. When no argument is passed, the function provides
+the current return code. After completion of an Xbase++ application this
+value can be retrieved at the operating system level using ERRORLEVEL
+within a batch file.
+</p><p class="Para">By default the return code of an Xbase++ application is 0 when the
+program terminates normally. If a runtime error occurs, the return code
+is set to 1 by the default error handling routine before the program is
+terminated with QUIT.
+</p>
+<h3 class="Heading" id="REF-04970-0100"><a name="Example">ErrorLevel() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example three files are shown. The first is a
+// command file TEST.BAT which starts an XBASE++ application.
+// called TEST.EXE. When TEST.EXE is exited using the "Y"
+// key, the return code is set to 111 and SAVEDATA.EXE is
+// called from the command file
+
+   @ECHO OFF
+   REM This is the command file TEST.BAT
+   REM Start Xbase++ application
+   TEST
+
+   IF ERRORLEVEL 111 GOTO Backup
+   GOTO Exit
+
+   :Backup
+   ECHO Start saving data
+   SAVEDATA
+
+   :Exit
+   ECHO Xbase++ application is terminated
+   REM *EOF* TEST.BAT
+
+
+   **********************
+   * Program: TEST.EXE *
+   **********************
+   PROCEDURE Main
+      ? "press &lt;Y&gt; to save data"
+      ?
+      Inkey(0)
+      IF Upper(Chr(LastKey())) == "Y"
+         ErrorLevel(111)
+      ENDIF
+   RETURN
+
+
+   **************************
+   * Program: SAVEDATA.EXE *
+   **************************
+   PROCEDURE Main
+      ? "The data saver is running. Press a key..."
+      ?
+      Inkey(0)
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Getenv().html">Getenv()</a>
+<br>
+<a href="QUIT.html">QUIT</a>
+<br>
+<a href="RunRexx().html">RunRexx()</a>
+<br>
+<a href="RunShell().html">RunShell()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,223 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Building WAP sites</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="WAA-00650-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CSY";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="WAA-00660-0000" href="Configuring_a_HTTP_server_for_WAP.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="WAA-00640-0000" href="WAA_and_mobile_devices_(WAP).html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Building WAP sites</span>
+<p class="Para">The major difference between WAP applications and Web applications
+is the mark-up language required for the presentation of content.
+HTML (Hyper Text Markup Language) is the mark-up language for the Web,
+while WML (Wireless Markup Language) is the one for WAP devices. WML
+is easy to learn and there are some very good tutorials and crash courses
+available in the Internet that give you a complete picture about this
+language in almost no time (refer to
+<a id="WAA-00670-0000" href="WAP_and_WML_related_online_resources.html">WAP and WML related online resources</a>).
+Therefore, we are not going to explain WML in depth but will concentrate
+on some major WML topics and what else must be known to build a WAP site. 
+
+</p><p class="Para">The most important part to understand in WML is that one WML document
+may contain several pages. This is different to HTML where one HTML
+file contains one page to be displayed in a browser. A WML file, in
+contrast, contains so called "cards" (pages) which make up a "card-deck"
+(document). This is pretty comfortable compared to HTML since
+several pages can be combined in one WML file. In addition, WML allows
+a programmer to define the sequence of card display, or how a user may 
+navigate through a card-deck.
+
+</p><p class="Para">Before you start thinking now "Great, I can put an entire WAP site into
+one file", be warned: you can't, unless it is a small one. The
+reason is that you are dealing with WAP devices that have a limited
+amount of memory and may support only a limited transfer rate of 9600
+baud. Another limitation is that WAP devices don't come with a 17 inch
+monitor supporting a 1280x1024 resolution. Instead, a WAP developer deals
+with something like modest 90x65 pixel LCD screens that fit into a mobile
+phone and may not be able to display more than four lines of text without
+scrolling.
+
+</p><p class="Para">It is the limitation of the hardware that caused the language designers
+to introduce the card/card-deck functionality into WML and it makes real
+good sense. Just imagine how much information can be transfered with
+5 kB of data. This amount can be transfered in reasonable time at a 9600
+baud transmission rate and it can include more text than you have read
+so far from the beginning of this chapter. As a matter of fact, the first
+five paragraphs of this chapter make up 2782 bytes (white space included). 
+
+</p><p class="Para">If you were to include these five paragraphs in a WAP site, you could
+organize them in one WML file and use a card for each paragraph. The WML
+file (including mark-up) would not exceed 5 kB in size so that it could be
+transfered entirely to a mobile phone in a reasonable time. The user could
+then display the text by skipping through the card-deck and scrolling the
+contents of each card in the LCD display without the need to connect to
+a WAP provider each time the next paragraph, or card, is requested.
+
+</p><p class="Para">However, it would not be a good idea to include so much text in a card
+that is to be displayed in a mobile phone. In contrast, if the WAP device
+was a PDA (Personal Digital Assistant, hand held computer) the text of one
+paragraph could fit into the display and the one paragraph/one card
+approach could be appropriate. 
+
+</p><p class="Para">This introductory discussion should make you aware of a variety of issues
+that must be taken into consideration when planning and designing WAP
+sites. "What are the hardware limitations of the WAP device?" and "How much
+text can be displayed?" are the most important questions to be answered.
+The most restrictive device in this context is a mobile phone and that's
+why we are using it as the candidate for discussing basic WML principles.
+
+
+</p><center class="single_bitmap"><img class="single_bitmap" src="../img/twohandys.gif"></center>
+<p class="Para">These illustrations are screen shots of the M3Gate WAP browser that emulates
+a mobile phone not only visually but also in user interaction. It is a great
+tool for testing a WAP site during development without a WAP phone since
+M3Gate exposes all characteristics of a mobile phone (Note: M3Gate can also
+be run in PDA mode). The two phones display a WML document consisting of
+two cards, and this is the WML code used to produce the screen shots:
+ 
+</p><pre class="Code">01: &lt;?xml version="1.0"?&gt;
+02: &lt;!DOCTYPE wml PUBLIC "-//WAPFORUM//DTD WML 1.1//EN"
+03:          "http://www.wapforum.org/DTD/wml_1.1.xml"&gt;
+04: &lt;wml&gt;
+05:  &lt;card id="card1" newcontext="true"&gt;
+06:   &lt;do type="accept" label="Enter"&gt;
+07:    &lt;go href="#card2"/&gt;
+08:   &lt;/do&gt;
+09:   
+10:   &lt;p align="center"&gt;
+11:     &lt;img src="alaska.wbmp" alt="Alaska Software"/&gt;
+12:   &lt;/p&gt;
+13:  
+14:   &lt;p align="center"&gt;&lt;br/&gt;
+15:     WAA meets WAP
+16:   &lt;/p&gt;
+17:  &lt;/card&gt;
+18:  
+19:  &lt;card id="card2"&gt;
+20:   &lt;do type="accept" label="Back"&gt;
+21:    &lt;go href="#card1"/&gt;
+22:   &lt;/do&gt;
+23:   &lt;p&gt;
+24:    Welcome to the world
+25:    of mobile computing.
+26:   &lt;/p&gt;
+27:  &lt;/card&gt;
+28: &lt;/wml&gt;
+</pre>
+<p class="Para">WML is implemented in XML (eXtensible Markup Language) and that's why
+each WML file must begin with the code shown in lines #1-3. However, this
+is just informational and nothing you are bothered with when using the
+WML classes of WAA. The code is structured by tags -just as in HTML- and
+begins/ends always with &lt;wml&gt; .. &lt;/wml&gt;.
+
+</p><p class="Para">The characteristical WML tags are &lt;card&gt; (lines #5 and #19) and the
+&lt;do&gt;&lt;go&gt;&lt;/go&gt;&lt;/do&gt; tags. The former separate the contents of individual
+cards in the card-deck while the latter define navigational tasks, which is
+unknown in HTML. A task is executed when the user activates a label being
+displayed in the WAP device, and the document specified in the "href="
+attribute of the &lt;go&gt; tag is loaded/displayed as a result.
+
+</p><p class="Para">This is about all you need to know at the beginning about WML and we
+look now into the PRG source code you would use in a WAA package DLL
+to create the same result:
+
+</p><pre class="Code">01: FUNCTION MyWMLFunc( oWMLDeck, oContext )
+02:    LOCAL oWMLCard := oWMLDeck:newCard()
+03: 
+04:    oWMLCard:put( '&lt;p&gt;' )
+05:    oWMLCard:img( 'alaska.wbmp', 'Alaska Software' )
+06:    oWMLCard:put( '&lt;/p&gt;' )
+07:    oWMLCard:paragraph( '&lt;/br&gt;WAA meets WAP', 'center' )
+08: 
+09:    oWMLCard := oDeck:newCard()
+10:    oWMLCard:paragraph( 'Welcome to the world of mobile computing.' )
+11: RETURN .T.
+</pre>
+<p class="Para">This function gets passed from the WAA a WMLDeck object which represents
+a WML card-deck. The individual cards are created by <i>:newCard()</i> which
+returns a new WMLCard object. Contents and attributes for WML tags are
+then defined using methods of WMLCard objects. That's all about WML class
+usage. The required WML header is built into the classes as well as
+default tasks for navigating through a card-deck.
+
+</p><p class="Para">The only thing left to know is how to instruct the WAA to instantiate
+the WMLDeck class and pass the object to your DLL. This is easiest been
+done by this PRG code:
+
+</p><pre class="Code">01: #pragma Library( "WAA1WAP.LIB" )
+02: 
+03: PROCEDURE Main
+04:    LOCAL oWMLDeck := WMLDeck():new()
+05:    LOCAL oWMLCard := oWMLDeck:newCard()
+06: 
+07:    oWMLCard:setWaa( "MyDLL", "MyWMLFunc" )
+08:    oWMLCard:setTimeOut( 0, oWMLCard:getWAALink() )
+09: 
+10:    SET ALTERNATE TO Index.wml
+11:    SET ALTERNATE ON
+12:
+13:    ? oWMLDeck:toWML()
+14: RETURN
+</pre>
+<p class="Para">The code's sole purpose is to create the initial WML file that is returned
+by a HTTP server to a WAP device when a user starts visiting a WAP site.
+It creates the file <i>Index.wml</i> which serves as the entry point into
+a WAA controlled WAP site. The name of a package DLL and the function to
+invoke are defined in line #7. Both are required for the <i>:getWaaLink()</i>
+method in line #8. This method simply returns a character string containing
+the link required for accessing the WAA. The link is passed to the
+method <i>:setTimeOut()</i>, which, in turn, creates the WML code for a timer.
+When the time-out period is reached, the WAP device loads automatically
+the WML document specified with the link. Since the time-out value
+is set to 0, the DLL function defined in line #7 is immediately invoked
+when <i>Index.wml</i> is loaded into a WAP device.
+
+</p><p class="Para">The resulting <i>Index.wml</i> file must then be stored in the HTTP server's
+document root directory. It contains this WML code:
+
+</p><pre class="Code">01: &lt;?xml version="1.0"?&gt;
+02: &lt;!DOCTYPE wml PUBLIC "-//WAPFORUM//DTD WML 1.1//EN"
+03:          "http://www.wapforum.org/DTD/wml_1.1.xml"&gt;
+04: &lt;wml&gt;
+05:  &lt;card id="card1" ontimer="/cgi-bin/waa1gate.exe?
+06:                           WAA_HTML3CLASS=WMLDeck&amp;amp;
+07:                           WAA_PACKAGE=MyDll&amp;amp;
+08:                           WAA_FORM=MyWMLFunc"&gt;
+09:   &lt;timer value="0"/&gt;
+10:  &lt;/card&gt;
+11: &lt;/wml&gt;
+</pre>
+<p class="Para">The class to be instantiated by the WAA server is encoded in the CGI string
+which is returned to the HTTP server when the time-out period is reached.
+The CGI variable WAA_HTML3CLASS holds the name of that class.
+
+
+</p></div><!-- id="content" -->
+</body>
+</html>

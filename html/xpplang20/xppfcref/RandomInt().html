@@ -1,0 +1,172 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>RandomInt()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-06910-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-06920-0000" href="RandomKey().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-08450-0000" href="QUIT.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="RandomInt().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="RandomInt().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('RandomInt().html#Example')">Example</a>
+</li>
+<li>
+<a href="RandomInt().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">RandomInt()</h1>
+<a id="REF-06910-0010"></a><p class="descr">Calculate a random numeric value
+
+</p>
+<a name="syntax" /><pre class="Syntax">RandomInt( [&lt;nInt&gt;[,&lt;nInt2&gt;]] ) --&gt; nRand
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nInt&gt;
+</dt><dd><p class="Para">The optional numeric parameter <i>&lt;nInt&gt;</i> states the range of 1 to
+<i>&lt;nInt&gt;</i> from which a random number shall be calculated.
+</p></dd><dt>&lt;nInt2&gt;
+</dt><dd><p class="Para">If the optional numeric parameter <i>&lt;nInt2&gt;</i> is passed, then the first
+parameter <i>&lt;nInt&gt;</i> is mandatory. The return value is
+a random number in the range of <i>&lt;nInt&gt;</i> to <i>&lt;nInt2&gt;</i>.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para"><a id="REF-06910-0080" name="REF-06910-0080"></a><span class="updated">The parameters determine a range from which a random numeric value
+is returned. If the function <i>RandomInt()</i> is called
+without any parameters then the return value is 0 or 1. If only the
+first parameter is passed then the return value is a numeric value
+of the range 1 to <i>&lt;nInt&gt;</i>. If the second parameter <i>&lt;nInt2&gt;</i>
+is passed then the first parameter is mandatory and the return value
+is of the range <i>&lt;nInt&gt;</i> to <i>&lt;nInt2&gt;</i>.
+</span></p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para"><a id="REF-06910-0100" name="REF-06910-0100"></a><span class="updated">With the function <i>RandomInt()</i> a numeric value can be calculated
+that follows stochastic (random) principals. This can be useful to
+fill database fields with random values and to set up unit tests where
+coincidence shall play a role.
+</span></p><p class="Para"><a id="REF-06910-0110" name="REF-06910-0110"></a><span class="updated">The algorithm used is based on a pseudo random generator. This
+kind of generator always creates the same sequence of evenly distributed
+random numbers when it is initialized with the same seed. However, in
+Xbase++ the random number generator is automatically initialized on each
+thread by using the operating system's cryptoprovider.
+</span></p><p class="Para"><b>Note:</b> A cryptoprovider is available on Windows XP / Windows 2003 and
+higher. On older operating systems the seed for initializing the
+generator is created based on time, process ID and thread ID.
+</p>
+<h3 class="Heading" id="REF-06910-0130"><a name="Example">Floating point numbers with RandomInt() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code"><a id="REF-06910-0130" name="REF-06910-0130"></a><span class="updated">// Use RandomInt() to create 10 random floating
+// point numbers in the range from 0 to 1 with
+// 3 decimals
+   PROCEDURE Main()
+      LOCAL n
+      // Display 3 decimals
+      SET DECIMALS TO 3
+      // Create random number from 0.000 to 1.000
+      FOR n := 1 to 10
+         ? RandomInt( 0, 1000 ) / 1000
+      NEXT
+      WAIT
+   RETURN
+</span></pre><h3 class="Heading" id="REF-06910-0140"><a name="Example"><a id="REF-06910-0140" name="REF-06910-0140"></a><span class="updated">Use RandomInt() to paint a fractal</span> </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code"><a id="REF-06910-0140" name="REF-06910-0140"></a><span class="updated">   #define NUM_FRACTAL 4
+   #define NUM_POINTS  5000
+   #define NUM_EDGE    3
+   PROCEDURE Main()
+      LOCAL aThread
+      CLS
+      // Start several threads which execute the function Fractal
+      aThread := Array(NUM_FRACTAL)
+      AEval( aThread, { |t| t := Thread():new() }, , , .T. )
+      AEval( aThread, { |t| t:start("Fractal") } )
+      ThreadWaitAll( aThread )
+      wait
+   RETURN
+   //
+   // Paint a fractal
+   //
+   PROCEDURE Fractal()
+      LOCAL aEdges, TmpEdge, OldPoint, k, n
+      // Three point in the CRT Window is the triangle
+      aEdges := Array( NUM_EDGE )
+      AEval( aEdges, { |e| e := RandPoint() }, , , .T. )
+      // Set the starting point
+      OldPoint := RandPoint()
+      GraLine( , OldPoint, OldPoint )
+      FOR n := 1 to NUM_POINTS
+         // Set a color
+         GraSetColor(, RandColor())
+         // Any point of the of the triangle
+         TmpEdge := aEdges[RandomInt(NUM_EDGE)]
+         // New Point is half the way to the edge
+         OldPoint[1] := (TmpEdge[1]+OldPoint[1])/2
+         OldPoint[2] := (TmpEdge[2]+OldPoint[2])/2
+         // Draw Point
+         GraLine(, OldPoint, OldPoint)
+      NEXT
+   RETURN
+   // Return a point at a random position
+   STATIC FUNCTION RandPoint()
+      STATIC aSize := NIL
+      IF aSize == NIL
+         aSize := SetAppWindow():currentSize()
+      ENDIF
+   RETURN {RandomInt(0,aSize[1]),RandomInt(0,aSize[2])}
+   // Create a color with random RGB values
+   STATIC FUNCTION RandColor()
+      LOCAL nColor
+      nColor := GraMakeRGBColor( { RandomInt(0,255), ;
+                                   RandomInt(0,255), ;
+                                   RandomInt(0,255)})
+   RETURN nColor
+</span></pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="RandomKey().html">RandomKey()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>The concept of SELF</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-01020-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BGA";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-01030-0000" href="Initialization_of_objects_the_method_init().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-01010-0000" href="Access_to_member_variables_and_methods.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">The concept of SELF</span>
+<a id="GUD-01020-0010"></a><p class="Para">
+ As already outlined earlier  in this chapter, a message is passed 
+ to an object (receiver) which then carries out an action by executing 
+ a method or accessing an member variable. In situations when it is 
+ necessary to access the receiver object within a method body,
+ a "pseudo-variable" SELF is used. SELF is like an ordinary variable,
+ only it need not to be declared and cannot be modified. SELF can be
+ used inside of methods as if it refers to the object the message
+ is sent to. 
+</p><p class="Para"> This behavior is shown in the code below. The message <i>bark</i> is
+ send to an object of class <i>Output</i>. The object receives the message and
+ decides which method is to be executed. In this case, the method <i>:Bark()</i>
+ of the class <i>Output</i> is executed. The method <i>:Bark()</i> in turn uses
+ <i>SELF:Say(...)</i> to send the message <i>say</i> to the same object the message
+ <i>bark</i> was sent to. In other words, <i>SELF</i> in method <i>:Bark()</i> 
+ references the same object instance as the variable <i>oOutput</i> in 
+ the procedure <i>Main()</i>.
+</p><pre class="Code">  CLASS Output
+    EXPORTED:
+    INLINE METHOD Bark()
+      SELF:Say("WuffWuff")
+    RETURN
+    INLINE METHOD Say(cText)
+      ? cText
+    RETURN
+  ENDCLASS
+
+  PROCEDURE Main
+    LOCAL oOutput
+    oOutput := Output():New()
+    oOutput:Bark()
+  RETURN
+</pre>
+<p class="Para">The operator <i>::</i> is an abbreviated way of writing <i>SELF:</i>. It is used to 
+send messages only to the object <i>SELF</i>. The <i>::</i> operator and <i>SELF</i> can
+both be used only inside a method implementation. 
+
+
+</p></div><!-- id="content" -->
+</body>
+</html>

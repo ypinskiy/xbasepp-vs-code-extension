@@ -1,0 +1,139 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Pre-requisites for program logic</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-02310-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BFJ";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-02320-0000" href="Creating_an_Animation_object.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-02300-0000" href="Specifications.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Pre-requisites for program logic</span>
+<p class="Para">The specifications are detailed enough for declaring and implementing
+the Animation class. The key for this class to work properly is the
+built-in Thread class which enables objects of the Animation class to
+manage their own thread. As a matter of fact, each Animation object is a
+thread that knows how to display bitmaps. An Animation object uses data
+stored in member variables and processes them in its methods. For a
+better understanding of the implementation of the Animation class, let
+us first see how an object of this class is used:
+
+</p><pre class="Code">01: // User enters data in Main
+02: PROCEDURE Main
+03:    LOCAL cFirst := "Henry  ", cLast := "Miller "
+04:    LOCAL oXbp, oThread
+05:
+06:    Setcolor( "N/W,W+/B" )
+07:    CLS
+08:
+09:    oXbp := XbpStatic():new(,, {10,300},{44,44} )
+10:    oXbp:create()
+11:
+<b>12:   oThread := Animation():new( { CompleteFileName("Phase1.bmp" ), ;</b>
+<b>13:                                 CompleteFileName("Phase2.bmp" ), ;</b>
+<b>14:                                 CompleteFileName("Phase3.bmp" ) } )</b>
+<b>15:    oThread:start( , oXbp )</b>
+16:
+17:    SET CURSOR ON
+18:    @ 10, 10 SAY "Firstname:" GET cFirst
+19:    @ 12, 10 SAY " Lastname:" GET cLast
+20:    READ
+21:
+<b>22:    oThread:stop()</b>
+23:
+24:    WAIT "Thread has stopped"
+25: RETURN
+</pre>
+<p class="Para">The effect of this program is the same as in the previous example
+program: a series of three bitmaps is shown in the XbpStatic object
+created in line #9 and #10, while the user can enter data due to the
+READ command in line #20. The object representing the second thread is
+referenced in a LOCAL variable which enables us to start and stop
+the thread as desired.
+
+</p><p class="Para">The usage of an Animation object is very simple. It is created in
+line #12 where an array of bitmap file names is passed to the <i>:new()</i>
+method. The animation is started in line #15 and stopped in line #22.
+That means: we need to call only three (!) methods in a program for
+effectively using an Animation object. These methods are <i>:new()</i>,
+<i>:start()</i> and <i>:stop()</i>. What happens with the member variables
+and other methods shown in the table listing the Specification of an
+Animation class? Well, they are used internally by the Animation object
+and provide for its "intelligence". There is something going on behind
+the scenes when calling <i>:start()</i> and <i>:stop()</i>. You cannot
+see this in the example code, but you must understand it for
+the implementation of the Animation class:
+
+
+</p><center class="single_bitmap"><img class="single_bitmap" src="../img/mt_e2.gif"></center>
+<p class="Para">When an Animation object executes the <i>:start()</i> method, it loads
+the bitmaps when thread B begins with executing program code
+or displaying bitmaps. The bitmaps are displayed in a round
+robin scheme while thread B is running and they are released before
+thread B terminates.
+
+</p><p class="Para">This circumscribes three vital stages of a thread that must be understood
+for successfully implementing user-defined Thread classes, such as the
+Animation class: a thread <i>starts</i>, it <i>runs</i> and it <i>ends</i>. The
+Thread class has three pre-defined methods that are to
+be used in user-defined Thread classes for the three stages:
+
+</p><p CLASS="details" style="padding-left:9em">
+<span CLASS="label" style="white-space:nowrap; min-width:9em;margin-left:-9em">
+:atStart()
+</span>
+This method is called once. It is called automatically before a thread
+runs the <i>:execute()</i> method. An Animation object uses the <i>:atStart()</i>
+method to create XbpBitmap objects which actually load the bitmap files
+required for the animation.
+
+
+</p>
+<p CLASS="details" style="padding-left:9em">
+<span CLASS="label" style="white-space:nowrap; min-width:9em;margin-left:-9em">
+:execute()
+</span>
+This method may be called repeatedly as long as the thread runs. It is
+called automatically after <i>:atStart()</i> and implements the code which
+is executed in the new thread. An Animation object displays bitmaps in
+the <i>:execute()</i> method.
+
+
+</p>
+<p CLASS="details" style="padding-left:9em">
+<span CLASS="label" style="white-space:nowrap; min-width:9em;margin-left:-9em">
+:atEnd()
+</span>
+This method is is called once. It is called automatically before a thread
+terminates code execution. An Animation object uses the <i>:atEnd()</i> method
+to release XbpBitmap objects and their system resources.
+
+
+</p>
+</div><!-- id="content" -->
+</body>
+</html>

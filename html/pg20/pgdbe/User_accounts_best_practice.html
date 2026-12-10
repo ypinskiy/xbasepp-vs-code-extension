@@ -1,0 +1,94 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>User accounts best practice</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="PGDB-00370-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14B2J";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="PGDB-00380-0000" href="Read_Only_Users.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="PGDB-00360-0000" href="Connecting_to_the_server.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">User accounts best practice</span>
+<p class="Para">Using an application-specific user for a PostgreSQL client application is considered best practice for several reasons:
+
+</p><p class="Para"><b>Security:</b>
+</p><p class="Para">Limited Permissions: An application-specific user can be granted only the necessary permissions, reducing the risk of
+accidental or malicious changes to the database.
+</p><p class="Para">Credential Management: Centralized management of a single set of credentials is simpler and more secure than managing
+multiple end-user credentials.
+
+</p><p class="Para"><b>Consistency:</b>
+</p><p class="Para">Stable Access Control: Using a single application-specific user ensures consistent access policies across all users of the application.
+</p><p class="Para">Simplified Auditing: Tracking and auditing database access is easier with one application user rather than multiple end-user
+accounts from an application context. Auditing generally shall be delegated to the application level as only then the operative
+context is known.
+
+</p><p class="Para"><b>Performance:</b>
+</p><p class="Para">Connection Pooling: Connection pooling is more efficient with a single application user, reducing the overhead of establishing
+and tearing down connections for multiple end-users.
+
+</p><p class="Para"><b>Scalability:</b>
+</p><p class="Para">Resource Optimization: It is more scalable to manage a few application users rather than numerous individual end-user accounts,
+especially in high-traffic applications.
+
+</p><blockquote><p class="Para">It is considered best practice to have a single application user (appusr) consistently used by all your application instances to
+connect to the database server instead of having all your end users credentials propagated to the PostgreSQL server.
+
+
+</p></blockquote><span class="subhead">Setting up an application-specific user</span>
+<p class="Para">To set up an application-specific user for a CRM database, follow the steps below. At first create the user and then
+adapt the Xbase++ connection string to use the credentials of that user.
+
+</p><div class='block'><span class='block'>&nbsp;</span><p class="Para">Connect to the PostgreSQL server using a superuser account (e.g., `postgres`).
+
+</p></div><div class='block'><span class='block'>&nbsp;</span><p class="Para">Run the following SQL commands to create a new user and grant necessary permissions:
+
+</p></div><pre class="Code">     CREATE USER crm_app_user WITH PASSWORD 'secure_password';
+     GRANT CONNECT ON DATABASE crm_database TO crm_app_user;
+     GRANT USAGE ON SCHEMA public TO crm_app_user;
+     -- required for existing objects of crm database
+     GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO crm_app_user;
+     GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO crm_app_user;
+     -- only required for future objects of crm database
+     ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE, CREATE ON TABLES TO crm_app_user;
+     ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT EXECUTE ON FUNCTIONS TO crm_app_user;
+</pre>
+<div class='block'><span class='block'>&nbsp;</span><p class="Para">Replace the default `postgres` user credentials with the new application-specific user credentials in your connection string.
+</p></div><div class='block'><span class='block'>&nbsp;</span><p class="Para">Here is the updated connection string using `crm_app_user`:
+
+</p></div><pre class="Code">     cConnStr := "DBE=pgdbe;SERVER=localhost;"
+     cConnStr += "DB=crm_database;UID=crm_app_user;PWD=secure_password"
+
+     oSession := DacSession():New(cConnStr)
+     IF(!oSession:IsConnected())
+       MsgBox("Connection failed ("+Var2Char(oSession:GetLastMessage())+")")
+       QUIT
+     ENDIF
+</pre>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>MemoTran()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-06350-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-06360-0000" href="MemoWrit().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-06340-0000" href="Memory().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="MemoTran().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="MemoTran().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('MemoTran().html#Example')">Example</a>
+</li>
+<li>
+<a href="MemoTran().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">MemoTran()</h1>
+<a id="REF-06350-0010"></a><p class="descr">Replaces hard and soft returns in a character string or memo field.
+
+</p>
+<a name="syntax" /><pre class="Syntax">MemoTran( &lt;cString&gt;    , ;
+         [&lt;cNewHardCR&gt;], ;
+         [&lt;cNewSoftCR&gt;]  ) --&gt; cNewString
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cString&gt;
+</dt><dd><p class="Para"><i>&lt;cString&gt;</i> is a character string or the contents of a memo field in
+which the return characters are replaced.
+</p></dd><dt>&lt;cNewHardCR&gt;
+</dt><dd><p class="Para"><a id="REF-06350-0060" name="REF-06350-0060"></a><span class="updated">The character <i>&lt;cNewHardCR&gt;</i> is used to replace
+all hard returns (Chr(13)+Chr(10)). By default a semicolon (;) is used.
+</span></p></dd><dt>&lt;cNewSoftCR&gt;
+</dt><dd><p class="Para"><a id="REF-06350-0080" name="REF-06350-0080"></a><span class="updated">The character <i>&lt;cNewSoftCR&gt;</i> is used to replace
+all soft returns (Chr(141)+Chr(10)). By default a blank space (Chr(32))
+is used.
+</span></p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of MemoTran() is a copy of <i>&lt;cString&gt;</i> in which the
+returns are replaced.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function MemoTran() changes the formatting characters for returns to
+printable characters. When automatic word wrap is on, MemoEdit() inserts
+the control characters (Chr(141)+Chr(10)) into the text. These
+characters (soft returns) must be deleted before output of the text to a
+printer.
+</p><p class="Para">The control characters Chr(13)+Chr(10) (hard return) are inserted by
+MemoEdit() into the text when the user presses the Return key. Hard
+returns must be deleted when the contents of a memo field are to be
+printed as a block paragraph.
+</p>
+<h3 class="Heading" id="REF-06350-0140"><a name="Example">MemoTran() </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-06350-0140"></a><pre class="Code">// In the example, addresses from an address file are listed
+// and the notes (a memo field) are printed in a block paragraph.
+// The Epson control characters for block paragraph are sent
+// to the printer.
+
+   PROCEDURE Main
+      USE Address NEW
+
+      SET PRINTER ON
+      SET CONSOLE OFF
+
+      DO WHILE .NOT. Eof()
+         ? LastName, FirstName
+         ? Street
+         ? City + ",", State,  Zip
+         ? Chr(27)+Chr(97)+Chr(3)       // Epson control characters for
+                                        // block paragraph
+         ?? MemoTran( Notes, " ", " " ) // deletes all returns
+                                        // and outputs memo field
+         ?? Chr(27)+Chr(97)+Chr(0)      // Epson control characters for
+                                        // left justified paragraph
+         SKIP
+      ENDDO
+
+      SET PRINTER OFF
+      SET CONSOLE ON
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="HardCR().html">HardCR()</a>
+<br>
+<a href="StrTran().html">StrTran()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

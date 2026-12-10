@@ -1,0 +1,126 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>OrdWildSeek()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-06780-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BQP";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-06790-0000" href="Os().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-06770-0000" href="OrdSetFocus().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="OrdWildSeek().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="javaScript:goTo('OrdWildSeek().html#Example')">Example</a>
+</li>
+<li>
+<a href="OrdWildSeek().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">OrdWildSeek()</h1>
+<a id="REF-06780-0010"></a><p class="descr">Search for a single or subset of records matching a specific wildcard
+pattern.
+
+</p>
+<a name="syntax" /><pre class="Syntax">OrdWildSeek( &lt;cSkeletonExpr&gt; ) --&gt; lMatch
+OrdWildSeek() -&gt; nRecord
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cSkeletonExpr&gt;
+</dt><dd><p class="Para">Specifies the character expression to be searched for in the active
+index of the current work area. &lt;cSkeletonExpr&gt; can contain wildcards
+such as * and ?. The question mark (?) matches any single character
+and the asterisk (*) matches any number of characters. Any number of
+wildcards in any combination can be mixed in &lt;cSkeletonExpr&gt;.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function OrdWildSeek( &lt;cSkeletonExpr&gt; ) returns .T. (true) if one or
+more records matching the &lt;cSkeletonExpr&gt; could be found in the active
+index of the current work area.
+</p><p class="Para">The function OrdWildSeek() navigates to the next record of the current
+table matching the initial search condition. If no more records could be
+found the function OrdWildSeek() returns .F. (false) and navigates to the
+ghost record.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function OrdWildSeek() can be used to efficiently determine subsets of a
+work area based on an index and search pattern. The function OrdWildSeek() uses
+the active index of the current work area for its search operation. A runtime error
+is raisen if the index is not of character type.
+</p><p class="Para"><a id="REF-06780-0100" name="REF-06780-0100"></a><span class="updated">If the function OrdWildSeek( &lt;cSkeletonExpr&gt; ) return .T. it has succesfully
+found one or more matching records. Found() returns .T. (true) in that case, and
+the record pointer of the current workarea is positioned to the first matching record.
+</span></p><p class="Para">Subsequent calls of OrdWildSeek() without any parameter advance the record pointer
+to the next matching record and return .T. (true). If the last matching record is
+reached a call to OrdWildSeek() will return .F. (false) and the record pointer is
+positioned at the ghost record.
+</p><p class="Para">If the function OrdWildSeek( &lt;cSkeletonExpr&gt; ) does not find any matching record,
+it does not reposition the record pointer and returns .F. (false).
+</p><p class="Para"><b>Note:</b> OrdWildSeek() is supported by the NTXDBE and CDXDBE DatabaseEngines only.
+If used with other DBEs a runtime error "Operation not supported" is generated.
+</p>
+<h3 class="Heading" id="REF-06780-0140"><a name="Example">OrdWildSeek() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">  PROCEDURE Main
+
+    USE Customer
+    INDEX ON LASTNAME TO LAST.NTX
+
+    ? OrdWildSeek("Wa*r?")   // result: .T.
+    ? "DbFound:",Found()     // result: .T.
+
+    // result:
+    // Hit:               6 Key: Walter
+    // Hit:              22 Key: Waters
+    DO WHILE Found()
+      ? "Hit:",RecNo(),"Key:",&amp;(OrdKey())
+      OrdWildSeek()
+    ENDDO
+    CLOSE ALL
+  RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href=""></a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

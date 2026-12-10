@@ -1,0 +1,66 @@
+<!-- \\DSSERVER02\D-Lfw\Produkthilfen\SQLExpress\Texte_E_PRGH\sqlConnection.prgH --><html>
+  <head>
+    <title>RollbackTransaction</title>
+		<link rel=stylesheet type="text/css" href="format.css">
+		<style></style>
+  </head>
+  <body>
+		<table style="vertical-align:middle;">
+      <tr>
+        <td style="vertical-align:middle;" ><em><h5>Method</h5></em></td>
+				<td style="width=20;"></td>
+				<td style="vertical-align:middle;"><h3>RollbackTransaction()</h3></td>
+      </tr>
+      <tr>
+				<td></td>
+				<td></td>
+      </tr>
+		  <!-- DSHELP_MEMBER_BEGIN -->
+      <tr>
+				<td><strong><em>Class:</strong></em></td>
+				<td></td>
+				<td><a HREF="SQLCONNECTION.html">SQLConnection</a></td>
+      </tr>
+			<!-- DSHELP_MEMBER_END -->
+    </table>
+    <br>
+		
+<!-- DSHELP_SYNTAX_BEGIN -->
+<STRONG><EM>Syntax:</EM><br>
+<span style="color: blue;">RollbackTransaction</STRONG>()</span>
+<br>
+
+
+<!-- DSHELP_SYNTAX_END -->
+
+<!-- DSHELP_ARGUMENT_BEGIN -->
+<BR>
+<STRONG><EM>Parameter:</STRONG></EM><BR>
+<TABLE><TR><TD valign="top">None</TD></TR></TABLE>
+<!-- DSHELP_ARGUMENT_END -->
+
+<!-- DSHELP_RETURN_BEGIN -->
+<BR>
+<STRONG><EM>Return value:</STRONG></EM><BR>
+lSuccess
+<!-- DSHELP_RETURN_END -->
+
+<!-- DSHELP_DESCRIPTION_BEGIN -->
+<BR>
+<BR>
+<STRONG><EM>Description:</STRONG></EM><BR>
+Void all pending database changes made after calling :BeginTransaction()
+<!-- DSHELP_DESCRIPTION_END -->
+
+
+
+
+
+<!-- DSHELP_EXAMPLE_BEGIN -->
+<BR>
+<BR>
+<STRONG><EM>Example:</STRONG></EM>
+<PRE>oConn:BeginTransaction()oStmt := oConn:NewStatement()oStmt:OnError := {||Break()}BEGIN SEQUENCE   // move order into history tables   oStmt:SQLString := "INSERT INTO ORD_HIST SELECT * FROM ORD WHERE ORD_NUM='12345'"   oStmt:Execute()   oStmt:SQLString := "INSERT INTO ORD_DETAIL_HIST SELECT * FROM ORD_DETAIL WHERE ORD_NUM='12345'"   oStmt:Execute()   // delete the order   oStmt:SQLString := "DELETE FROM ORD WHERE ORD_NUM='12345'"   oStmt:Execute()   oStmt:SQLString := "DELETE FROM ORD_DETAIL WHERE ORD_NUM='12345'"   oStmt:Execute()   // if we get here, commit the transaction   oConn:CommitTransaction()RECOVER   // an error occured, void transaction and log error   oConn:RollbackTransaction()   SQLErrorLog("ERROR: Delete order failed, transaction rolled back")ENDSEQUENCEoConn:EndTransaction()oStmt:Destroy()</PRE>
+<!-- DSHELP_EXAMPLE_END -->
+</BODY>
+

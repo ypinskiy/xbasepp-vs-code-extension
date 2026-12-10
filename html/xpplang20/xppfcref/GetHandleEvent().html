@@ -1,0 +1,139 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>GetHandleEvent()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-05340-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-05350-0000" href="GetKillActive().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-05330-0000" href="GetEventReader().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="GetHandleEvent().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="GetHandleEvent().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('GetHandleEvent().html#Example')">Example</a>
+</li>
+<li>
+<a href="GetHandleEvent().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">GetHandleEvent()</h1>
+<a id="REF-05340-0010"></a><p class="descr">Applies events to the active Get object.
+
+</p>
+<a name="syntax" /><pre class="Syntax">GetHandleEvent( &lt;oGet&gt;, &lt;nEvent&gt;, [&lt;mp1&gt;], [&lt;mp2&gt;], [&lt;oXbp&gt;]) --&gt; NIL
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;oGet&gt;
+</dt><dd><p class="Para"><i>&lt;oGet&gt;</i> is the active Get object that receives events.
+</p></dd><dt>&lt;nEvent&gt;
+</dt><dd><p class="Para"><i>&lt;nEvent&gt;</i> is the event code returned from AppEvent().
+</p></dd><dt>&lt;mp1&gt;
+</dt><dd><p class="Para"><i>&lt;mp1&gt;</i> is the first message parameter of AppEvent().
+</p></dd><dt>&lt;mp2&gt;
+</dt><dd><p class="Para"><i>&lt;mp2&gt;</i> is the second message parameter of AppEvent().
+</p></dd><dt>&lt;oXbp&gt;
+</dt><dd><p class="Para"><i>&lt;oXbp&gt;</i> is an Xbase Part to which the event should apply instead
+of the active Get object. This parameter is only relevant when Xbase
+Parts are used in a program. This parameter is provided by AppEvent()
+(see AppEvent()).
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of GetHandleEvent() is always NIL.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">GetHandleEvent() implements the standard behavior of Get objects
+when using AppEvent(). It is to be used in place of the compatibility
+function GetApplyKey() when events are handled by the Get system.
+Switching between keyboard input using Inkey(), and event
+handling using AppEvent() can be done by calling GetEnableEvents(.T.|.F.).
+
+</p><p class="Para">GetHandleEvent() is usually not needed when programming Get objects, and
+is called automatically within the Xbase++ Get system as soon as an event
+occurs.
+</p><p class="Para">The standard input behavior for Get objects can be changed by a user-
+defined Get reader. A reader is a function in the form of a code block
+that is assigned to the Get object's <i>:reader</i> instance variable. For
+example, the reader can redefine several input keys, while the remaining
+keys are handled by GetHandleEvent() (see example).
+</p><a id="REF-05340-0190"></a><p class="Para"><b>Data validation after mouse click</b>
+
+</p><p class="Para">When the parameter <i>&lt;oXbp&gt;</i> is an Xbase++ Part (for example, a
+pushbutton), the event is applied to it instead of to the Get object.
+This occurs only with mouse events. Before an Xbase++ Part can handle
+the event, the actual Get object must lose input focus, which is
+accomplished with GetKillActive(). This causes the Get object to
+complete a data validation before it is allowed to lose focus (-&gt; VALID
+Option in @...GET). If, for example, a pushbutton was clicked on and the
+active Get object has invalid data in its edit buffer, the changed data
+is discarded and the previous buffer contents are restored before the
+Get object loses input focus (see the source code for GetHandleEvent()
+and GetKillActive() in the file GETSYS.PRG).
+</p><p class="Para">If the event is associated with a code block, the event is not applied
+to the Get object. Instead, the code block is executed (see
+GetDoSetkey()).
+</p>
+<h3 class="Heading" id="REF-05340-0220"><a name="Example">GetHandleEvent() usage </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// An extensive example of changing the default Get system behavior
+// with GetHandleEvent() is found in the function
+// GetEventReader(). It shows a user-defined Get reader using
+// AppEvent().
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Cmd_GET.html">@...GET</a>
+<br>
+<a href="AppEvent().html">AppEvent()</a>
+<br>
+<a href="../xppcref/Get().html">Get()</a>
+<br>
+<a href="GetDoSetkey().html">GetDoSetkey()</a>
+<br>
+<a href="GetEventReader().html">GetEventReader()</a>
+<br>
+<a href="GetKillActive().html">GetKillActive()</a>
+<br>
+<a href="READ.html">READ</a>
+<br>
+<a href="ReadModal().html">ReadModal()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

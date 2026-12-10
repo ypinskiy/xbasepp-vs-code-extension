@@ -1,0 +1,889 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>High-speed browsing of record subsets</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-02450-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BF1";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-02460-0000" href="A_personal_reminder.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-02440-0000" href="Combo_boxes_and_database_fields.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">High-speed browsing of record subsets</span>
+<p class="Para">The browse display of a subset of records stored in a database is one of
+the most challenging programming problems in database applications, and
+there are many approaches to achieve a high performance in creating a subset
+and accessing it with a browser. Conditional indexes, for example, provide
+for one of the fastest ways of accessing a subset of records, since a FOR
+condition is monitored by a Database Engine (DBE), and only those records included
+in an index file can be accessed in the database file (INDEX ON expression
+FOR condition TO file). The fastest possibility for data access is to create
+a temporary database file that holds only those records which fit into the
+subset (COPY TO file FOR condition), while the easiest way is to use a filter
+so that only records matching a condition are visible (SET FILTER TO
+condition). However, each approach has advantages and disadvantages in terms of
+performance, flexibility and ease of maintenance which must be weighed
+depending on the size of the database, the amount of data a subset may
+include, and whether or not it is suitable in a multi-user environment.
+
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="3">Advantages and Disadvantages of creating subsets</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Approach</td>
+
+<td class="xpprefcoltitle">Pro</td>
+
+<td class="xpprefcoltitle">Contra</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>INDEX ON .. FOR ..</td>
+<td>Fast data access</td>
+<td>Not flexible</td>
+</tr>
+
+<tr>
+<td>&nbsp;</td>
+<td>Easy to maintain</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>COPY TO .. FOR ..</td>
+<td>Fastest data access</td>
+<td>Slow creation of subset</td>
+</tr>
+
+<tr>
+<td>&nbsp;</td>
+<td>Index not required</td>
+<td>Duplication of data leads to high programming overhead in multi-user environments when data is edited</td>
+</tr>
+
+<tr>
+<td>SET FILTER TO ..</td>
+<td>Very flexible</td>
+<td>Slow access</td>
+</tr>
+
+<tr>
+<td>&nbsp;</td>
+<td>Definition "on the fly"</td>
+<td>Unsuitable for large databases</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">The table lists only a few pro/con arguments for the standard approaches
+available to create subsets, but it includes the major points: Speed,
+Flexibility and Ease of maintenance. For example, SET FILTER is extremely
+flexible but it is also very slow, especially when a filter is defined
+for a large database and the resulting subset contains only few records.
+This scenario leads to a poor performance if the subset is displayed with
+a browser because database navigation takes place and the DBE
+evaluates the filter condition for each record until a matching record is
+found.
+
+</p><p class="Para">Creating a conditional index file leads to high speed on the browser display
+but limits the flexibility of defining a subset to the index expression.
+That means: there is no flexibility to change the subset during runtime
+unless conditional index files are created (and deleted). If a user wants
+to define the subset during runtime, for example, the conditional index
+approach becomes unsuitable for large databases since the index file must
+be created "on the fly" and this implies that the user has to wait until
+the index file is created.
+
+</p><p class="Para">The COPY TO approach has the advantage of fastest data access in a multi-user
+environment since data can be copied from a server to a client
+station. This can be done easily at runtime, but the creation of the temporary
+database file needs time and data must be copied back to the server when it
+is edited. This leads to a high programming overhead.
+
+</p><p class="Para">These standard approaches for creating subsets of records can be combined
+so that data access within a browser is optimized in terms of Speed,
+Flexibility and Ease of maintenance. The solution is to create an array
+"on the fly" that holds the record numbers of all records being part of
+a subset, and to tell a browser to use this array for database navigation.
+This way, it is possible to achieve the flexibility of a SET FILTER command
+while keeping the speed of a conditional index.
+
+
+</p><p class="Para"><b>The programming problem</b>
+</p><p class="Para">The major programming problem to solve is not the collection of record
+numbers in an array for all records being part of a subset, the problem to
+solve is to do this "behind the scenes". For example, if a user selects a
+menu option that invokes the browse display of the subset, the user wants to
+see the browser immediately. That means: there is little or no time to
+create the subset "on the fly". We must present the subset of records as
+fast as possible.
+
+</p><p class="Para">Assume a database has 20000 records but the subset to display has only
+1000 records. How do we present this subset as fast as possible? The answer
+is: we use a 2-step approach for collecting the matching record
+numbers. In the first step, only the number of records are collected in an
+array as the browser can display. The second step completes the collection
+while the user can view data already included in the initial subset. For
+example, if the browser can display 50 records, we prepare the subset to
+include 50 records, display the browser, and continue with the collection
+of the remaining 950 record numbers. This way, the user can start with
+browsing data and the application has time to collect the rest of the
+subset while the user is reading  -not browsing-  data.
+
+</p><p class="Para"><b>The programming solution</b>
+</p><p class="Para">The 2-step approach becomes possible when we split the programming task
+into two threads: the first thread displays the browser and the second
+thread prepares the array holding record numbers of the subset. This leads
+to a very powerful and flexible solution. However, the implementation
+is quite complex because the program flow in the first thread depends on
+an intermediate result of the second thread: the first thread can display
+the browser only after the second thread has collected a number of records
+sufficient to fill the browse display. That means: the first thread
+starts the second one and must wait until a sufficient number of records
+is collected before the browser can be built. In other words, the
+second thread must tell the first thread "Ok, I have found enough records
+to keep the user busy. You can build the browser now!", i.e. the second
+thread controls the program flow of the first thread.
+
+</p><p class="Para">Controlling the program flow between threads is possible using Signal
+objects. If two threads use the same Signal object, one thread can wait
+for a signal until another thread triggers the signal. The waiting thread
+suspends program execution and resumes when the other thread triggers the
+signal. This is basically the key-logic of a user-defined DbSubset class
+which allows for flexible high-speed browsing of record subsets. The
+subset creation, or collection of record numbers, can be done in two steps
+so that the user can see an initial part of the subset quickly, and the
+program can complete the subset while the user is busy with viewing the
+initial part of the subset.
+
+
+</p><center class="single_bitmap"><img class="single_bitmap" src="../img/mt_e11.gif"></center>
+<p class="Para">The diagram illustrates the program flow within the two required threads:
+Thread A opens a database, starts thread B and suspends program
+execution. Thread B opens the same database and collects record numbers
+while thread A is waiting for a signal. The signal is triggered in thread B
+when enough records are found to fill the browser. Thread A resumes program
+execution in turn, while thread B is waiting until the browser is displayed.
+Then, both threads are running parallel. Thread A runs an event loop while
+thread B scans the remaining records and terminates when the last record
+of the database is reached.
+
+</p><p class="Para"><b>The DbSubset class</b>
+</p><p class="Para">A solution for the programming problem is the user-defined DbSubset class
+whose usage is quite simple:
+
+</p><pre class="Code">   USE database
+   SET INDEX TO file
+
+   oSubset := DbSubset():new( {|| FOR condition } )
+   oSubset:prepare( 50 )
+
+   &lt; creation and display of browser &gt;
+
+   oSubset:finish()
+</pre>
+<p class="Para">The DbSubset object receives the knowledge what record numbers to collect
+on instantiation by passing a FOR condition defined as a code block to the
+<i>:new()</i> method. The initial subset is created in the <i>:prepare()</i>
+method, the browser is displayed, and the subset is completed within <i>:finish()</i>.
+
+</p><p class="Para">The browser uses methods of the DbSubset object for database navigation which
+is quite similar to a standard browse solution where a browser displays an
+entire database. Just compare the navigation code blocks of a browser below:
+
+</p><pre class="Code">   <u>Standard solution</u>
+      oBrowse:skipBlock     := {|n| DbSkipper(n) }
+      oBrowse:goTopBlock    := {| | DbGoTop()    }
+      oBrowse:goBottomBlock := {| | DbGoBottom() }
+
+   <u>Subset solution</u>
+      oBrowse:skipBlock     := {|n| oSubset:skip(n)    }
+      oBrowse:goTopBlock    := {| | oSubset:goTop()    }
+      oBrowse:goBottomBlock := {| | oSubset:goBottom() }
+</pre>
+<p class="Para">It is obvious that the only difference in browsing an entire database vs.
+browsing a subset lies within the navigation code blocks of the browse
+object. Instead of calling functions for database navigation directly in
+the code blocks, there is one level of indirection and the DbSubset object
+effectively takes care of record pointer movement. Since it knows which
+records are part of a subset it can limit database navigation to exactly
+these records.
+
+</p><p class="Para">All that is left to discuss now is "How does the DbSubset object know of
+the subset?". For this we look into the class implementation (Note:
+you should be familiar with the terms Client-side and Server-side of a
+Thread object. Client-side methods are executed in thread A, server-side
+methods are executed in thread B. Refer
+to <a id="GUD-02370-0000" href="The_two_sides_of_a_Thread_object.html">The two sides of a Thread object</a>
+if you are not sure. ).
+
+</p><pre class="Code">01: CLASS DbSubset FROM Thread
+02:    PROTECTED:
+03:    VAR cDbfFile, cIndexFile
+04:    VAR aRecno  , nRecno, nLastRec
+05:    VAR oSignal , nPrepare
+06:
+07:    METHOD atStart, execute, atEnd      // server-side methods
+08:
+09:    EXPORTED:
+10:    VAR    alias, area
+11:    VAR    subsetBlock
+12:                                        // client-side methods:
+13:    METHOD init, prepare, finish, clear // for subset creation
+14:
+15:    METHOD bof , eof , recno, lastRec   // for dbf-state and
+16:    METHOD skip, goto, goTop, goBottom  // record navigation
+17: ENDCLASS
+</pre>
+<p class="Para">A DbSubset object knows which database (and index file) to use (line #3),
+the record numbers of the subset, the current record and the size of the
+subset (#line 4). There are three groups of methods: the server-side
+methods collect record numbers in the array <i>:aRecno</i>, which is done
+in the thread managed by a DbSubset object. On the client-side, the methods
+declared in line #13 are required for initialization and subset creation,
+while those in line #15 and #16 provide for database navigation.
+
+</p><p class="Para">The initialization of the object and the preparation of the initial part
+of the subset is the task of the methods <i>:init()</i> and <i>:prepare()</i>.
+Both are client-side methods:
+
+</p><pre class="Code">18: METHOD DbSubset:init( bSubset )
+19:    SUPER
+20:    ::subsetBlock := bSubset
+21:    ::nRecno      := 0
+22:    ::nLastRec    := 0
+23:    ::oSignal     := Signal():new()
+24: RETURN self
+25:
+26:
+27: METHOD DbSubset:prepare( nFirstSubset )
+28:    IF Valtype( nFirstSubset ) &lt;&gt; "N"
+29:       nFirstSubset := 25
+30:    ENDIF
+31:
+32:    ::alias      := Alias()
+33:    ::area       := Select()
+34:
+35:    ::nPrepare   := nFirstSubset
+36:    ::cDbfFile   := DbInfo( DBO_FILENAME )
+37:    ::cIndexFile := OrdbagName( OrdNumber() )
+38:    ::aRecno     := Array( ::nPrepare )
+49:
+40:    ::start()
+41:    ::oSignal:wait()
+42:
+43:    ::goTop()
+44: RETURN self
+</pre>
+<p class="Para">The integral logic for a DbSubset object is provided by the code block <i>:subsetBlock</i>,
+which defines the condition for records to be included in the subset, and the
+Signal object created in line #23. When the <i>:prepare()</i> method is
+called (in thread A), a DbSubset object collects alias, work area and file
+information (lines #32-37) of the current work area and starts its own
+thread in line #40 (thread B). The method then suspends program execution in
+line #41 and waits for the signal to be triggered by a server-side method
+running in the started thread. The methods executed at the start/end of
+the thread simply open/close the database in a work area of the
+thread's work space that corresponds to the client-side work area:
+
+</p><pre class="Code">45: METHOD DbSubset:atStart
+46:    DbSelectArea( ::area )
+47:    USE (::cDbfFile) ALIAS (::alias) SHARED
+48:    IF .NOT. Empty( ::cIndexFile )
+49:       SET INDEX TO (::cIndexFile)
+50:    ENDIF
+51: RETURN self
+52:
+53:
+54: METHOD DbSubset:atEnd
+55:    DbCloseAll()
+56: RETURN self
+</pre>
+<p class="Para">At this point of the program, we have thread A waiting for a signal in line #41
+to resume program execution, and thread B running the <i>:execute()</i>
+method. This method uses DbLocate() / DbContinue() to search for records
+matching the condition of <i>:subsetBlock</i>:
+
+</p><pre class="Code">57: METHOD DbSubset:execute
+58:    LOCAL nStep  := 500
+59:    LOCAL nMax   := Len( ::aRecno )
+60:    LOCAL nCount
+61:
+62:    DbLocate( ::subsetBlock )
+63:    ::nLastRec := 0
+64:    nCount     := 0
+65:
+66:    DO WHILE Found()
+67:       IF ++ nCount &gt; nMax
+68:          ASize( ::aRecno, nMax += nStep )
+69:       ENDIF
+70:       ::aRecno[ nCount ] := Recno()
+71:
+72:       ::nLastRec ++
+73:       DbContinue()
+74:
+75:       IF ::nLastrec == ::nPrepare
+76:          ::oSignal:signal()
+77:          ::oSignal:wait(500)
+78:       ENDIF
+79:    ENDDO
+80:
+81:    ASize( ::aRecno, ::nLastRec )
+82:    ::oSignal:signal()
+83: RETURN self
+</pre>
+<p class="Para">The search is initiated in line #62 and all numbers of records matching
+the condition are subsequently stored in the array <i>:aRecno</i> within
+the DO WHILE Found() loop. Note that the array's size is incremented in
+steps of 500 elements (line #68) when the number of found records exceeds
+the number of available array elements. This is by far more efficient than
+using the AAdd() function for each found record. A final adjustment of
+the <i>:aRecno</i> array is then required in line #81 when the loop has ended.
+
+</p><p class="Para">When the number of found records has reached the number of records required
+for displaying the initial subset, the signal is triggered in line #76 and
+<i>:execute()</i> suspends program execution in line #77.
+This way, the client-side method <i>:prepare()</i> resumes and
+positions the record pointer in the client-side work area to the first
+record of the subset by calling <i>:goTop()</i> in line #43. As a result,
+the record pointer is already positioned correctly when the browser is
+built in thread A.
+
+</p><p class="Para">The browser is created when <i>:prepare()</i> has finished. This is not part
+of the DbSubset class but the task of another routine that creates a browser.
+However, browser creation takes place while thread B waits for the signal
+in line #77. It could be the following code, for example, that is executed
+in thread A while thread B is suspended:
+
+</p><pre class="Code">   // Creating a browser 
+   oBrowse := GuiBrowseDb( oParent,,, oSubSet )
+   FOR i:=1 TO FCount()
+      cField := FieldName( i )
+      oBrowse:addColumn( FieldBlock(cField), , cField )
+   NEXT
+
+   oBrowse:show()
+
+   oSubSet:finish()
+</pre>
+<p class="Para">Once the browser has executed its <i>:show()</i> method, the initial subset
+is visible and thread B can resume. This is accomplished by calling
+the <i>:finish()</i> method in thread A:
+
+</p><pre class="Code">84: METHOD DbSubset:finish
+85:    ::oSignal:signal()
+86: RETURN self
+</pre>
+<p class="Para">The only task of this method is to trigger the signal thread B is waiting
+for in line #77 of the <i>:execute()</i> method. That means, thread B resumes,
+completes the DO WHILE Found() loop and closes the server-side work area
+upon thread termination in line #55. From here on, only client-side methods
+for database navigation are called via navigation code blocks of the browser:
+
+</p><pre class="Code">      oBrowse:skipBlock     := {|n| oSubset:skip(n)    }
+      oBrowse:goTopBlock    := {| | oSubset:goTop()    }
+      oBrowse:goBottomBlock := {| | oSubset:goBottom() }
+</pre>
+<p class="Para">The navigation methods of the DbSubset class include access to internal
+state variables used to determine the current record of the subset,
+the entire number of records and whether or not the record pointer is
+moved in front of the first (bof) or behind the last record (eof).
+
+</p><pre class="Code">87: METHOD DbSubset:bof
+88: RETURN ::nRecno &lt; 1
+89:
+90: METHOD DbSubset:eof
+91: RETURN ::nRecno &gt; ::nLastRec
+92:
+93: METHOD DbSubset:recno
+94: RETURN ::nRecno
+95:
+96: METHOD DbSubset:lastRec
+97: RETURN ::nLastRec
+98:
+99: METHOD DbSubset:gotop
+100: RETURN ::goto( 1 )
+101:
+102: METHOD DbSubset:goBottom
+103: RETURN ::goto( ::nLastRec )
+104:
+105: METHOD DbSubset:skip( nSkip )
+106:    IF Valtype( nSkip ) &lt;&gt; "N"
+107:       nSkip := 1
+108:    ENDIF
+110:
+110:   IF ::nRecno &lt; 1
+111:      ::nRecno := 1
+112:   ELSEIF ::nRecno &gt; ::nLastRec
+113:      ::nRecno := ::nLastRec + 1
+114:   ENDIF
+115: RETURN ::goto( ::nRecno + nSkip )
+</pre>
+<p class="Para">Since the navigation operates on an array of physical record numbers, a
+DbSubset object maintains a virtual record number in its instance variable
+<i>:nRecno</i> which points to the array element of <i>:aRecno</i> holding the
+current physical record number. Therefore, the navigation to the top/bottom
+of the subset is easily done in line #100 and #103 by passing the values for
+the virtual record number to the <i>:goto()</i> method. The same approach
+is implemented in the <i>:skip()</i> method which validates the value for
+the virtual record number before passing it along with the desired
+number of records to skip to <i>:goto()</i>. It is this method
+where physical record pointer movement effectively takes place:
+
+</p><pre class="Code">116: METHOD DbSubset:goto( nRecno )
+117:    LOCAL nOldRec := ::nRecno
+118:    LOCAL nSkipped
+119:
+120:    ::nRecno := nRecno
+121:
+122:    IF ::bof()
+123:       nSkipped := 1 - nOldRec
+124:       ::nRecno := 0
+125:       IF ::nLastRec &gt; 0
+126:          DbGoto( ::aRecno[1] )
+127:       ELSE
+128:          DbGoto( LastRec()+1 )
+129:       ENDIF
+130:
+131:    ELSEIF ::eof()
+132:       nSkipped := ::nLastRec - Min( nOldRec, ::nLastRec )
+133:       ::nRecno := ::nLastRec + 1
+134:       DbGoto( LastRec()+1 )
+135:
+136:    ELSE
+137:       nSkipped := ::nRecno - nOldRec
+138:       DbGoto( ::aRecno[ ::nRecno ] )
+139:    ENDIF
+140: RETURN nSkipped
+</pre>
+<p class="Para">The record pointer of the browsed work area on the client-side is moved
+using the DbGoto()
+function so that only those records become visible in the browser whose
+record numbers are stored in the <i>:aRecno</i> array (line #138). If the
+virtual record pointer is moved outside the subset's boundaries, the
+physical record pointer is positioned either to the first record of the
+subset (line #126) or to the ghost record of the work area (line #128 or #134).
+
+</p><p class="Para">The most important part of the <i>:goto()</i> method, however, is its
+return value. It indicates the number of records that could be skipped.
+This, again, is required by the browser for correct incremental display.
+In other words, the browser passes the number of records it wants to skip
+to its <i>:skipBlock</i> which must return the actual number of records
+that could be skipped. This is vital when the top/bottom of the browse
+display is reached during the stabilization cycle of the browser.
+
+</p><p class="Para">This ends the discussion of the DbSubset class and it might be valuable
+to summarize its powerful features:
+
+</p><p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+1.
+</span>
+The client-side methods of a DbSubset object can be
+used by a browser for database navigation.
+
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+2.
+</span>
+The server-side methods collect record numbers of a subset of records.
+
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+3.
+</span>
+A Signal object provides for an automatic "hand shake protocol" between two
+threads so that database access for browse display and subset collection
+is optimized.
+
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+4.
+</span>
+Subsets can be defined for indexed or non-indexed databases.
+
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+5.
+</span>
+The flexibility of subset definition is the same as with SET FILTER.
+
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+6.
+</span>
+The speed for browsing a subset is the same as with an entire database,
+once the record numbers for the subset are collected.
+
+
+</p>
+</table><br>
+<p class="Para">As a conclusion, the DbSubset class is a pretty sophisticated example for
+applied multi-threading technology. It creates a table of
+record numbers "on the fly" in an optimized manner. The optimization is
+achieved by a Signal object so that database access only takes place in
+either of two threads until a sufficient number of records is collected for
+initial display. This way, an initial part of data can be presented to the
+user quickly so that a program can respond fast, no matter how large a
+database may be. Well, to be precise: the approach is not suitable if the
+subset would contain one million records. In this case, the array holding
+record numbers would grow to one million elements. This may exhaust main
+memory so that the operating system is forced to start swapping.
+
+</p><p class="Para">Another advantage of the DbSubset class is the fact that it does no matter
+whether a subset is created on an indexed or non-indexed database. A DbSubset
+object maintains a virtual record pointer for database navigation and it
+knows the first and last record, plus the number of records in the subset.
+This makes it easy to navigate the subset with a browser's scroll bar,
+for example. Also, the DbSubset class can easily be extended with client-side
+methods that allow for adding/deleting record numbers to/from the internal
+array. This way, a browser can assume the functionality of a multi-selection
+listbox by using the navigation methods of a DbSubset object.
+
+</p><p class="Para">The following sample aggregates the different pieces of code discussed
+in this chapter:
+
+</p><pre class="Code">//////////////////////////////////////////////////////////////////////
+//
+//    Test routine for the DbSubset class.
+//
+//////////////////////////////////////////////////////////////////////
+
+#include "Appevent.ch"
+#include "Common.ch"
+
+#pragma Library( "XppUi2.lib" )
+
+PROCEDURE AppSys
+RETURN
+
+PROCEDURE Main( cSubset )
+   LOCAL nEvent, mp1, mp2, oXbp, oBrowse, cField, i, oSubset
+   LOCAL time1, cDefault, cMsg
+
+   cDefault := "..\..\source\samples\data\misc"
+   SET DEFAULT TO (cDefault)
+   IF ! File( cDefault + "\Cars.ntx" )
+      USE Cars EXCLUSIVE
+      INDEX ON PRODUCER TO (cDefault + "\Cars")
+   ENDIF
+
+   USE Cars SHARED
+   SET INDEX TO Cars
+
+   oSubSet := DbSubSet():new( {|| Left(FIELD-&gt;PRODUCER,1) $ "BFMP" } )
+   oSubSet:prepare( 30 )
+
+   // Create a hidden dialog window
+   oXbp := GuiStdDialog( "Standard GUI Browser for DBF" )
+
+   // Create browser in the window
+   oBrowse := GuiBrowseDb( oXbp:drawingArea,,, oSubSet )
+
+   // Add columns for Recno() and all fields of the database
+   oBrowse:addColumn( {|| PadL( oSubset:physRecno(), 6 ) }, , "Recno")
+
+   FOR i:=1 TO FCount()
+      cField := FieldName( i )
+      oBrowse:addColumn( FieldBlock(cField), , cField )
+   NEXT
+
+   // The browser always fills the entire window after :resize()
+   oXbp:drawingArea:resize := ;
+      {|mp1,mp2,obj| obj:childList()[1]:setSize(mp2) }
+
+   oXbp:show()
+   SetAppWindow( oXbp )
+
+   oBrowse:show()
+
+   oSubSet:finish()
+
+   cMsg := ""
+   cMsg += "Browser displays a subset of "
+   cMsg += LTrim(str(LastRec())) +" records" + Chr(13)
+   cMsg += "of an indexed database"
+   MsgBox( cMsg )
+
+   SetAppFocus( oBrowse )
+   DO WHILE nEvent &lt;&gt; xbeP_Close
+      nEvent := AppEvent( @mp1, @mp2, @oXbp )
+      oXbp:handleEvent( nEvent, mp1, mp2 )
+   ENDDO
+RETURN
+
+
+******************************************************************
+* Create a GUI browser with navigation code blocks for a database
+******************************************************************
+FUNCTION GuiBrowseDB( oParent, aPos, aSize, oSubSet )
+   LOCAL oBrowse
+
+   oBrowse := XbpBrowse():new( oParent,, aPos, aSize ):create()
+
+   // Navigation code blocks for the browser using a DbSubSet object
+   oBrowse:skipBlock     := {|n| oSubSet:Skip(n)    }
+   oBrowse:goTopBlock    := {| | oSubSet:GoTop()    }
+   oBrowse:goBottomBlock := {| | oSubSet:GoBottom() }
+
+   oBrowse:phyPosBlock   := {| | oSubset:Recno()    }
+
+   // Navigation code blocks for the vertical scroll bar
+   oBrowse:posBlock      := {| | oSubSet:Recno()    }
+   oBrowse:lastPosBlock  := {| | oSubSet:LastRec()  }
+   oBrowse:firstPosBlock := {| | 1                  }
+RETURN oBrowse
+
+
+******************************************************************
+* Create a hidden dialog window
+******************************************************************
+
+FUNCTION GuiStdDialog( cTitle )
+   LOCAL oDlg, oParent
+
+   DEFAULT cTitle TO "Standard Dialog Window"
+
+   oParent := AppDesktop()
+
+   oDlg          := XbpDialog():new( oParent,,{10,60},{600,400},, .F.)
+   oDlg:icon     := 1
+   oDlg:taskList := .T.
+   oDlg:title    := cTitle
+   oDlg:create()
+   oDlg:drawingArea:setFontCompoundName( "8.Helv" )
+
+RETURN oDlg
+
+
+//////////////////////////////////////////////////////////////////////
+//
+//  DBSUBSET.PRG
+//
+//  Copyright:
+//      Alaska Software GmbH, (c) 1999. All rights reserved.
+//
+//  Contents:
+//      The DbSubset class.
+//
+//////////////////////////////////////////////////////////////////////
+
+#include "Dmlb.ch"
+
+CLASS DbSubset FROM Thread
+   PROTECTED:
+   VAR cDbfFile, cIndexFile
+   VAR aRecno  , nRecno, nLastRec
+   VAR oSignal , nPrepare
+
+   METHOD atStart, execute, atEnd         // server-side methods
+
+   EXPORTED:
+   VAR    alias, area
+   VAR    subsetBlock
+                                          // client-side methods:
+   METHOD init, prepare, finish           // for subset creation
+
+   METHOD recno, lastRec, skip, physRecno // for dbf state and
+   METHOD goto, goTop, goBottom, goGhost  // record navigation
+ENDCLASS
+
+
+/*
+ * Client-side methods for subset creation
+ */
+METHOD DbSubset:init( bSubset )
+   ::thread:init()
+   ::subsetBlock := bSubset
+   ::nRecno      := 0
+   ::nLastRec    := 0
+   ::oSignal     := Signal():new()
+RETURN self
+
+
+METHOD DbSubset:prepare( nFirstSubset )
+   IF Valtype( nFirstSubset ) &lt;&gt; "N"
+      nFirstSubset := 25
+   ENDIF
+
+   ::alias      := Alias()
+   ::area       := Select()
+
+   ::nPrepare   := nFirstSubset
+   ::cDbfFile   := DbInfo( DBO_FILENAME )
+   ::cIndexFile := OrdbagName( OrdNumber() )
+   ::aRecno     := Array( ::nPrepare )
+
+   ::start()
+   ::oSignal:wait()
+
+   ::goTop()
+RETURN self
+
+
+METHOD DbSubset:finish()
+   ::oSignal:signal()
+RETURN self
+
+
+/*
+ * Methods for server-side work area
+ */
+METHOD DbSubset:atStart()
+   DbSelectArea( ::area )
+   USE (::cDbfFile) ALIAS (::alias) SHARED
+   IF .NOT. Empty( ::cIndexFile )
+      SET INDEX TO (::cIndexFile)
+   ENDIF
+RETURN self
+
+
+METHOD DbSubset:atEnd()
+   DbCloseAll()
+RETURN self
+
+
+METHOD DbSubset:execute()
+   LOCAL nStep  := 500
+   LOCAL nMax   := Len( ::aRecno )
+   LOCAL nCount
+
+   DbLocate( ::subsetBlock )
+   ::nLastRec := 0
+   nCount     := 0
+
+   DO WHILE Found()
+      IF ++ nCount &gt; nMax
+         ASize( ::aRecno, nMax += nStep )
+      ENDIF
+      ::aRecno[ nCount ] := Recno()
+
+      // This may only be incremented after the Recno() assignment.
+      // Otherwise, the class is not thread safe due to
+      //    DbGoto( ::aRecno[ ::nRecno ] ) in the :goto() method
+      ::nLastRec ++
+      DbContinue()
+
+      IF ::nLastrec == ::nPrepare
+         ::oSignal:signal()
+         ::oSignal:wait()
+      ENDIF
+   ENDDO
+
+   ASize( ::aRecno, ::nLastRec )
+   ::oSignal:signal()
+RETURN self
+
+
+/*
+ * State and navigation methods for client-side work area
+ */
+METHOD DbSubset:recno()
+RETURN ::nRecno
+
+METHOD DbSubset:physRecno()
+RETURN ::aRecno[ ::nRecno ]
+
+
+METHOD DbSubset:lastRec()
+RETURN ::nLastRec
+
+
+METHOD DbSubset:gotop()
+RETURN ::nRecno := 1
+
+
+METHOD DbSubset:goBottom()
+RETURN ::nRecno := ::nLastRec
+
+METHOD DbSubset:skip( nSkip )
+   IF Valtype( nSkip ) &lt;&gt; "N"
+      nSkip := 1
+   ENDIF
+RETURN ::goto( ::nRecno + nSkip )
+
+
+METHOD DbSubset:goto( nRecno )
+   LOCAL nSkipped
+
+   IF nRecno &lt; 1
+      nSkipped := 1 - ::nRecno
+      IF ::nLastRec &gt; 0
+         DbGoto( ::aRecno[1] )
+      ELSE
+         ::goGhost()
+      ENDIF
+      ::nRecno := 1
+
+   ELSEIF nRecno &gt; ::nLastRec
+      nSkipped := ::nLastRec - Min( ::nRecno, ::nLastRec )
+      ::goGhost()
+      ::nRecno := ::nLastRec
+
+   ELSE
+      nSkipped := nRecno - ::nRecno
+      DbGoto( ::aRecno[ nRecno ] )
+      ::nRecno := nRecno
+   ENDIF
+
+RETURN nSkipped
+
+METHOD DbSubset:goGhost()
+   DO WHILE .NOT. Eof()
+      DbGoto( LastRec()+1 )
+   ENDDO
+RETURN self
+</pre>
+</div><!-- id="content" -->
+</body>
+</html>

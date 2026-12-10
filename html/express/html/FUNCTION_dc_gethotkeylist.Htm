@@ -1,0 +1,68 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_gethotkeylist()</h2>
+<h3>Retrieve a list of hotkeys that have been set</h3>
+ DC_GETHOTKEYLIST() is used to return an array of HotKeys that 
+ have been set either by using the DCHOTKEY command, the ACCELKEY
+ clause of DC* commands or the SetKey() function.<br><br>
+<h3>Syntax:</h3><pre>DC_GetHotKeyList( [<a href=#dc_gethotkeylist:aGetList>&#060aGetList&#062</a>] ) -&#062 aHotKeys
+</pre>
+<h3>Returns:</h3><pre> An array with information about the Hotkeys.  Each element of
+ the array contains 3 sub-elements:
+
+ Element  Type  Description
+ -------  ----- ------------------------------------------
+    1       C   The character-string definition of the hotkey
+    2       N   The numeric value of the hotkey
+    3       B   Tha action code block associated with the hotkey
+
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_gethotkeylist:aGetList"></a>&#060aGetList&#062 is the GetList for the dialog window which contains 
+DCHOTKEY commands or ACCELKEY clauses of DC* commands.  If 
+&#060aGetList&#062 is not passed then an array of information about
+hotkeys created with the SetKey() function is returned.
+
+
+
+</pre>
+<h3>Examples:</h3><pre>#include "dcdialog.ch"
+#include "appevent.ch"
+#include "inkey.ch"
+
+-- Example 1 --
+
+FUNCTION XTest()
+
+LOCAL GetList[0]
+
+@ 1,1 DCPUSHBUTTON CAPTION 'Test' ACTION {||MsgBox('test T')} ;
+      ACCELKEY xbeK_ALT_T
+
+DCHOTKEY xbeK_ALT_Z ACTION {||MsgBox('test Z')}
+
+DCREAD GUI FIT SAVE
+
+DC_ArrayView( DC_GetHotKeyList(GetList) )
+
+RETURN nil
+
+-- Example 2 --
+
+FUNCTION XTest()
+
+SetKey(K_ALT_T,{||MsgBox('test T')})
+SetKEy(K_ALT_Z,{||MsgBox('text Z')})
+
+DC_ArrayView( DC_GetHotKeyList() }
+
+RETURN nil
+
+
+
+
+
+
+</pre>
+<h3>Files:</h3><pre>_DCPUTK.PRG/.OBJ, DCLIPX.LIB</pre>
+</html>

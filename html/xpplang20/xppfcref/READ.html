@@ -1,0 +1,427 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>READ</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-08460-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-06940-0000" href="ReadExit().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-06930-0000" href="RAt().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="READ.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="READ.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('READ.html#Example')">Example</a>
+</li>
+<li>
+<a href="READ.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">READ</h1>
+<a id="REF-08460-0010"></a><p class="descr">Activates editing mode for the current Get objects.
+
+</p>
+<a name="syntax" /><pre class="Syntax">READ [SAVE]
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>SAVE
+</dt><dd><p class="Para">The option SAVE causes the GetList array to be retained at the end of
+the READ command. This allows the Get objects in the array to be edited
+again by a later call to READ. If this option is not specified, an
+empty array is assigned to the GetList array when the READ terminates,
+and all Get objects within the array are lost.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The dialog command READ activates the Xbase++ Get system and handles
+keyboard input, events and cursor navigation during data entry by the
+user. Data input occurs using Get objects which are contained in the
+array <i>GetList</i>. The command @...GET creates Get objects and adds
+them to the array referenced by the variable <i>GetList</i>. If no array
+<i>GetList</i> is declared, Get objects are added to the array referenced
+by the default variable <i>GetList</i>, which is implicitly declared as
+PUBLIC.
+</p><p class="Para">The command READ is translated by the preprocessor as a call to the
+function ReadModal(). This function is passed the array referenced by
+the variable <i>GetList</i>. This array contains all Get objects created
+by the command @...GET and added to the GetList array since the last
+execution of one of the commands CLEAR, CLEAR ALL, CLEAR GETS or READ.
+</p><p class="Para">Global definition of Get objects is possible using the array
+<i>GetList</i>. This array forms the basis for the Xbase++ Get system.
+GETSYS.PRG contains the source code for the Get system. A detailed
+description of the Get system and a description of interactive data
+input using the commands @...GET and READ can be found in the
+discussion of the function ReadModal().
+</p><p class="Para">During the execution of READ, the user can move between entry fields
+(Get objects). Each time the user changes the entry field, data
+validation can be performed. If the WHEN option of the @...GET command
+specifies a condition, the corresponding Get object receives input focus
+only when this condition returns the value .T. (true). If this condition
+is specified and does not return the value true, the data buffer of this
+Get object cannot be edited and input focus is set to the next Get
+object. If the VALID or RANGE options of the @...GET command are used to
+specify a validation condition, the validation condition must return the
+value .T. (true) for the active Get object to lose input focus. If the
+data validation fails, the Get object can be exited only by using the
+Esc key, which discards the data input as invalid. If valid data is
+entered or if no validation condition is specified, the Get object can
+be exited using one of the termination keys listed in the table below.
+The Get object then loses input focus and the data in the edit buffer is
+assigned to the corresponding variable. If the edit buffer of any Get
+object is changed during the execution of the READ command, the function
+Updated() returns the value .T. (true).
+</p><a id="REF-08460-0100"></a><p class="Para">The following table lists the keys processed during the READ command and
+the actions they cause:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Cursor navigation keys</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Key</td>
+
+<td class="xpprefcoltitle">Action</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>Left Arrow</td>
+<td>1 character to the left</td>
+</tr>
+
+<tr>
+<td>Right Arrow</td>
+<td>1 character to the right</td>
+</tr>
+
+<tr>
+<td>Ctrl+Left Arrow</td>
+<td>1 word to the left</td>
+</tr>
+
+<tr>
+<td>Ctrl+Right Arrow</td>
+<td>1 word to the right</td>
+</tr>
+
+<tr>
+<td>Up Arrow</td>
+<td>Previous GET</td>
+</tr>
+
+<tr>
+<td>Down Arrow</td>
+<td>Next GET</td>
+</tr>
+
+<tr>
+<td>Home</td>
+<td>First character</td>
+</tr>
+
+<tr>
+<td>Ctrl+Home</td>
+<td>First character in the first GET</td>
+</tr>
+
+<tr>
+<td>End</td>
+<td>Last character</td>
+</tr>
+
+<tr>
+<td>Period | Comma</td>
+<td>Skip behind decimal point (only for numeric values)</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Editing keys</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Key</td>
+
+<td class="xpprefcoltitle">Action</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>Delete</td>
+<td>Deletes character at the cursor position</td>
+</tr>
+
+<tr>
+<td>Insert</td>
+<td>Turns insert mode on/off</td>
+</tr>
+
+<tr>
+<td>Backspace</td>
+<td>Deletes character to the left of cursor</td>
+</tr>
+
+<tr>
+<td>Ctrl+Backspace</td>
+<td>Deletes word to the left of cursor</td>
+</tr>
+
+<tr>
+<td>Ctrl+T</td>
+<td>Deletes word to the right of cursor</td>
+</tr>
+
+<tr>
+<td>Ctrl+Y</td>
+<td>Deletes characters from cursor to end of GET</td>
+</tr>
+
+<tr>
+<td>Ctrl+U</td>
+<td>Resets the original value of the GET</td>
+</tr>
+
+<tr>
+<td>ASCII characters</td>
+<td>Are placed in the edit buffer (dependent on PICTURE format)</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">READ termination keys</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Key</td>
+
+<td class="xpprefcoltitle">Action</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>Ctrl+W  | Page Up |</td>
+<td>Terminates READ and stores the</td>
+</tr>
+
+<tr>
+<td>Page Down</td>
+<td>Current GET value</td>
+</tr>
+
+<tr>
+<td>Return</td>
+<td>Terminates READ (only for the last GET)</td>
+</tr>
+
+<tr>
+<td>Esc</td>
+<td>Terminates READ and does not store the current GET value</td>
+</tr>
+
+<tr>
+<td>Up Arrow</td>
+<td>Terminates READ (only on the first GET and when ReadExit() is .T.)</td>
+</tr>
+
+<tr>
+<td>Down Arrow</td>
+<td>Terminates READ (only on the last GET and when ReadExit() is .T.)</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">Along with the keyboard, the mouse can be used for navigation. Mouse
+navigation must be activated by calling the function SetMouse(.T.).
+Movement from one entry field to another can occur when the user clicks
+the left mouse button in an entry field. If the VALID condition of the
+entry field being exited fails, or the WHEN condition of the clicked
+entry field fails, the new entry field is not activated.
+</p><p class="Para">The READ command can be nested if it is executed again in a user defined
+function or procedure specified by a SET KEY TO command or within the
+WHEN or VALID option of the @...GET command. For this to work correctly,
+a new empty GetList array must be declared in the UDF to hold the Get
+objects generated by @...GET. The edit mode is activated using another
+READ which edits the Get objects in the new GetList array. After the
+procedure terminates, the new GetList array is released and the original
+one is again visible.
+</p><p class="Para"><b>Important:</b>
+When the mouse is activated for navigation using SetMouse(.T.), code
+blocks set with SetKey() or SET KEY TO are no longer evaluated. Instead,
+code blocks linked to specific events by SetAppEvent() are evaluated
+(see the function ReadModal()).
+</p><p class="Para">The READ command can be terminated at any time by executing BREAK,
+CLEAR, CLEAR ALL or CLEAR GETS in a user defined function or procedure.
+The function call can be specified by the SET KEY TO command or by the
+WHEN or VALID option of the @...GET command.
+</p><p class="Para"><b>Note:</b>
+</p><p class="Para">Instead of using the command READ, the function <i>ReadModal( GetList,
+&lt;nStartGet&gt; )</i> can be called. This function call also allows
+specification of the entry field (Get object) to receive the input focus
+first. Normally, data input begins with the first Get object
+(GetList[1]).
+</p>
+<h3 class="Heading" id="REF-08460-0200"><a name="Example">READ </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-08460-0200"></a><pre class="Code">// The example shows the procedure for creating a Get object using
+// @...GET and READ. Three variables can be edited. Each value is
+// automatically validated.
+
+   PROCEDURE Main
+      LOCAL cString := "String   "
+      LOCAL nNumber := 10
+      LOCAL dDate   := Date()
+
+      @ 5, 10 SAY "Character:" GET cString VALID .NOT. Empty(cString)
+      @ 6, 10 SAY "Number   :" GET nNumber RANGE 0, 100
+      @ 7, 10 SAY "Date     :" GET dDate   RANGE Date(),Date()+365
+      READ
+
+   RETURN
+</pre><h3 class="Heading" id="REF-08460-0210"><a name="Example">Nested READ command </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example shows how the READ command can be nested.
+// A new, empty GetList array is declared in a user
+// defined function. The UDF is called from the
+// VALID option.
+
+   PROCEDURE Main
+      LOCAL cDevice := "LPT1", lOk := .T.
+
+      @ 10,12 SAY     "Output to the printer [Y/N] ?" ;
+              GET     lOk ;
+              PICTURE "Y" ;
+              VALID   IIf( .NOT. lOK, ;
+                            GetFileName( @cDevice ), .T.)
+                                      // pass variable
+                                      // by reference
+      READ
+
+      SET PRINTER TO (cDevice)
+      ? "Printer output to", cDevice
+      SET PRINTER TO
+
+   RETURN
+
+   *********************************
+   FUNCTION GetFileName( cFileName )
+      LOCAL GetList := {}             // declare new GetList array
+      LOCAL cBuffer := Space(12)
+
+      @ 11,12 SAY "Enter file name:" GET cBuffer
+      READ
+
+      IF Updated()
+         cFilename := Trim( cBuffer )
+      ENDIF
+   RETURN .T.                          // new GetList array is
+                                       // released
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Cmd_GET.html">@...GET</a>
+<br>
+<a href="Cmd_SAY.html">@...SAY</a>
+<br>
+<a href="CLEAR_GETS.html">CLEAR GETS</a>
+<br>
+<a href="../xppcref/Get().html">Get()</a>
+<br>
+<a href="LastKey().html">LastKey()</a>
+<br>
+<a href="ReadModal().html">ReadModal()</a>
+<br>
+<a href="SetAppEvent().html">SetAppEvent()</a>
+<br>
+<a href="SetMouse().html">SetMouse()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+STD.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Excel spread sheet</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="ODBC-00220-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CRR";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="ODBC-00230-0000" href="Oracle_8_1.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="ODBC-00210-0000" href="Access_database.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Excel spread sheet</span>
+<a id="ODBC-00220-0010"></a><p class="Para">
+
+If data in a spread sheet is organized in a continuous row/column scheme it
+can be accessed like a database table. The name of the table is the name of
+a cell range in the spread sheet (cell ranges are named using Insert-&gt;Names
+from Excel's menu). This means that one spread sheet may contain multiple
+tables from the ODBC point of view. The first row of the cell range
+contains character strings describing the name of each column. The column
+names are used as the field names of the table when it is opened with the
+USE command in Xbase++.
+
+
+</p><pre class="Code">   // EXCEL.PRG
+   #include "Odbcdbe.ch"
+
+   PROCEDURE Main
+      LOCAL cConnect, oSession
+   
+      cConnect := "DBE=ODBCDBE" 
+      cConnect += ";DRIVER=Microsoft Excel Driver (*.xls)" 
+      cConnect += ";FIL=excel 8.0"
+      cConnect += ";UID=Admin"
+      cConnect += ";DBQ=testdb.xls"
+
+      oSession := DacSession():new( cConnect )
+   
+      IF oSession:isConnected()
+         USE Customer
+         Browse()
+         USE
+         oSession:disconnect()
+      ENDIF
+   RETURN
+</pre>
+<p class="Para">If the cell range's name is unknown or if it is not named, it can be
+addressed using Excel's naming convention for cell ranges:
+</p><pre class="Code">   USE "A1:E22" ALIAS Customer
+   Browse()
+</pre>
+<p class="Para">Note, however, that an alias name must be specified when opening a table in
+this way. Also, the first row of the specified cell range is used as
+field names. If the addressed cells don't contain data which can be used
+as valid field names, any further operation can fail.
+
+</p><p class="Para">If a cell range of another worksheet in the same document is to be accessed
+the cell range must be preceded by the name of the worksheet and the dollar sign.
+Also, the whole name must be enclosed by double quotas.
+</p><pre class="Code">   USE ('"Worksheet$A1:E22"') ALIAS Customer
+   Browse()
+</pre>
+<p class="Para">Note, however, that an alias name must be specified when opening a table in
+this way.
+
+</p><p class="Para">Use the following statement if a cell range of another worksheet in the same 
+document is to be accessed but should not be limited by any cell range.
+</p><pre class="Code">   USE ('"Worksheet$"') ALIAS Customer
+   Browse()
+</pre>
+<p class="Para">DbDelete() may cause an error because there is no physical recoed concept, thus
+a physical deletion is not possible. The content of a cell can be deleted by 
+assigning an empty string, for example.
+
+</p><p class="Para">Excel supports not all data types. For example, there is no character type, only
+the memo type. 
+
+
+</p></div><!-- id="content" -->
+</body>
+</html>

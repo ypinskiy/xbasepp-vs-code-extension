@@ -1,0 +1,125 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_inkey()</h2>
+<h3>Moused replacement for INKEY()</h3>
+ DC_INKEY() is used to return the integer numeric value of a key
+ pressed or mouse button.  This is designed as a replacement for
+ INKEY() when it is required that a procedure be called if a
+ function key is pressed by the operator or a mouse is being
+ used.<br><br> DC_INKEY() will evaluate any functions which have been
+ previously established by the SET KEY command or SetKey()
+ function.<br><br> DC_INKEY() is also designed for use with a context-specific
+ help system and the procedures which have been loaded into
+ function keys by the KEY LOAD command or DC_KEYLOAD().
+
+<h3>Syntax:</h3><pre>DC_Inkey ( [<a href=#dc_inkey:nSeconds>&#060nSeconds&#062</a>], ;
+           [@<a href=#dc_inkey:nMouRow>&#060nMouRow&#062</a>], ;
+           [@<a href=#dc_inkey:nMouCol>&#060nMouCol&#062</a>], ;
+           [<a href=#dc_inkey:lWaitRele>&#060lWaitRele&#062</a>], ;
+           [<a href=#dc_inkey:lWinMode>&#060lWinMode&#062</a>], ;
+           [<a href=#dc_inkey:lGetReader>&#060lGetReader&#062</a>], ;
+           [<a href=#dc_inkey:lNoDblClick>&#060lNoDblClick&#062</a>], ;
+           [<a href=#dc_inkey:lDragMode>&#060lDragMode&#062</a>], ;
+           [<a href=#dc_inkey:cHelpCode>&#060cHelpCode&#062</a>], ;
+           [<a href=#dc_inkey:aMouseHelp>&#060aMouseHelp&#062</a>] ) -&#062 nInkeyValue     
+
+
+</pre>
+<h3>Returns:</h3><pre> 0 if no key is pressed before timeout.
+
+ The numeric value of the key pressed (same as INKEY() )
+
+ -101 if the left mouse button is pressed
+ -102 if the right mouse button is pressed
+ -104 if the right mouse button is released, the left
+      mouse button is double-clicked, or the left mouse
+      button in released when in "Windows" compatible
+      mode.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_inkey:nSeconds"></a>&#060nSeconds&#062 is the number of seconds to wait for a key press or
+mouse click.  If 0 (default) then DC_INKEY() will wait forever.
+
+<a name="dc_inkey:nMouCol"></a><a name="dc_inkey:nMouRow"></a>@&#060nMouRow&#062 and @&#060nMouCol&#062 are memory variables passed by
+reference to store the current row and column location of the
+mouse if a mouse button is pressed.
+
+<a name="dc_inkey:lWaitRele"></a>&#060lWaitRele&#062 if .TRUE. will wait until the mouse button is
+released before processing any more mouse actions.  If this
+parameter is not passed, then the last call to DC_INKEYRELE()
+will establish the default mode.
+
+<a name="dc_inkey:lWinMode"></a>&#060lWinMode&#062 if .TRUE. will cause DC_INKEY() to behave more like
+Windows programs. Normally, the right-button must be pressed
+or the left-button double-clicked for DC_INKEY() to return a
+-104 value.  If DC_INKEYWIN(.t.) is called in your setup 
+program and the &#060lWinMode&#062 parameter is passed to DC_INKEY(),
+then simply releasing the left button will return the -104 value 
+to invoke the menu selection.
+
+<a name="dc_inkey:lGetReader"></a>&#060lGetReader&#062 is reserved.
+
+<a name="dc_inkey:lNoDblClick"></a>&#060lNoDblClick&#062 if .TRUE. will disable mouse double-click from
+returning a -104 but instead will return a -101 (same as single
+click).  The default is .FALSE.
+
+<a name="dc_inkey:lDragMode"></a>&#060lDragMode&#062 if .TRUE. will return a value of 13 (K_ENTER) if
+the left mouse button is pressed.  The default is .FALSE.
+
+<a name="dc_inkey:cHelpCode"></a>&#060cHelpCode&#062 is a code of up to 22 characters to pass to the
+DC_HELPF1() function in the event that the F1 or ALT-F1 keys
+are pressed.
+
+<a name="dc_inkey:aMouseHelp"></a>&#060aMouseHelp&#062 is an array of information to display on the
+screen if the mouse is moved over specified areas (icons) on
+the screen.  This optional array allows for displaying of help
+information when the mouse is placed over a screen area.  This
+is a 2-dimensional array that consists of a sub-array of screen
+coordinates for displaying the message and another sub-array 
+consisting of a sub-sub-array for each mouse icon area.
+
+&#060aMouseHelp[1]&#062 is defined as follows:
+
+ Element   Type    Description
+ -------   ---- -------------------------------------
+   [1]      N      Start Message display row
+   [2]      N      Start Message display column
+   [3]      N      End Message display row
+   [4]      N      End Message display column
+
+&#060aMouseHelp[2]&#062 contains one array for each icon and is defined
+as follows:
+
+ Element   Type    Description
+ -------   ---- -------------------------------------
+   [1]      N      Start Icon display row
+   [2]      N      Start Icon display column
+   [3]      N      End Icon display row (if element is a NIL
+                   then element [1] is the default)
+   [4]      N      End Icon display column (if element is a NIL
+                   then element [2] is the default)
+   [5]      C      Message to display when mouse is placed
+                   over element 1-4 screen coordinates
+   [6]      B      Optional code-block to disable the message
+                   for this item.  Must return a logical .T.
+                   to enable message or .F. to disable message.
+                   The default is .TRUE.
+
+
+</pre>
+<h3>Examples:</h3><pre> local nRow, nCol
+
+ set key -1 to myfunc1
+ set key -2 to myfunc2
+
+ // Call HELP("MYFUNC") if F1 is pressed
+ // Call MYFUNC1() if F2 is pressed
+ // Call MYFUNC2() if F3 is pressed
+ nInkey := DC_INKEY( 'MYFUNC', 0, @nRow, @nCol )
+</pre>
+<h3>Files:</h3><pre>_DCINKEY.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="INTERP_INKEY.HTM">INKEY</A>
+   <A HREF="FUNCTION_dc_inkeydsp.HTM">dc_inkeydsp()</A>
+   <A HREF="FUNCTION_dc_tbinkey.HTM">dc_tbinkey()</A>
+</pre>
+</html>

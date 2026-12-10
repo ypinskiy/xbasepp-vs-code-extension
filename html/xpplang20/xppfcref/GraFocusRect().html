@@ -1,0 +1,139 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>GraFocusRect()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-05570-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-05520-0000" href="GraGetRGBIntensity().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-05510-0000" href="GraError().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="GraFocusRect().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="GraFocusRect().html#seealso">See also</a>
+</li>
+<li>
+<a href="GraFocusRect().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">GraFocusRect()</h1>
+<a id="REF-05570-0010"></a><p class="descr">Draws a rectangle using imagery that denotes input focus.
+
+</p>
+<a name="syntax" /><pre class="Syntax">GraFocusRect( [&lt;oPS&gt;], [&lt;aStartPoint&gt;], [&lt;aEndPoint&gt;] ) --&gt; lSuccess
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;oPS&gt;
+</dt><dd><p class="Para">The argument <i>&lt;oPS&gt;</i> specifies the presentation space in
+which the focus rectangle is drawn. If the current window is an XbpCrt
+window, <i>&lt;oPS&gt;</i> is optional. If it is NIL, the return value of
+SetAppWindow():presSpace() is used. In all other cases <i>&lt;oPS&gt;</i> is
+not optional. It must be created either by using XbpPresSpace():new() or
+a "Micro PS" must be requested from an Xbase Part using the method
+<i>:lockPS()</i>. After graphic output is complete, the Micro PS must
+be released with <i>:unlockPS()</i>.
+</p></dd><dt>&lt;aStartPoint&gt; := { &lt;nXStart&gt;, &lt;nYStart&gt; }
+</dt><dd><p class="Para"><i>&lt;aStartPoint&gt;</i> is an array of two elements which determines the
+coordinates for the origin of the focus rectangle. The first element <i>&lt;nXStart&gt;</i>
+specifies the x coordinate and the second element <i>&lt;nYStart&gt;</i>
+specifies the y coordinate. The unit for the coordinates depends on the
+coordinate system defined for the presentation space. If no presentation
+space is defined, the values for the coordinates are given in pixels,
+which is the unit for a window.
+
+</p><p class="Para">The Parameter <i>&lt;aStartPoint&gt;</i> is optional whenever a Micro Presentation Space
+is passed in <i>&lt;oPS&gt;</i>. If <i>&lt;aStartPoint&gt;</i> is omitted, the origin of the
+focus rectangle is set to the lower-left corner of the corresponding Xbase
+Part. Note that if a Visual Style is used with the Xbase Part, the start
+point given in <i>&lt;StartPoint&gt;</i> may be offset by an amount defined within
+the style.
+</p></dd><dt>&lt;aEndPoint&gt; := { &lt;nXEnd&gt;, &lt;nYEnd&gt; }
+</dt><dd><p class="Para"><i>&lt;aEndPoint&gt;</i> is an array of two elements which contains the
+coordinates of the end point of the rectangle.
+
+</p><p class="Para">The Parameters <i>&lt;aEndPoint&gt;</i> is optional whenever a Micro Presentation Space
+is passed in <i>&lt;oPS&gt;</i>. If this parameter is omitted, the end point of
+the rectangle corresponds to the upper-left corner of the Xbase Part.
+Note that if a Visual Style is applied to the Xbase Part, the end point
+may be offset by an amount defined within the style.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of GraFocusRect() is .T. (true) if the rectangle
+is drawn, otherwise it is .F. (false).
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function GraFocusRect() is a graphic primitive which draws a
+rectangle in a presentation space. The rectangle is rendered using
+the default imagery for rectangles that denote input focus.
+GraFocusRect() draws in XOR mode. This means that a focus rectangle
+can be removed from the screen by executing GraFocusRect() again
+using identical call parameters.
+
+</p><p class="Para">The function GraFocusRect() is intended primarily for usage with
+Micro Presentation Spaces. It cannot be used in graphic segments.
+Furthermore, GraFocusRect() neither uses nor updates the current cursor
+position.
+
+</p><p class="Para"><b>Note:</b> On Windows 2000 and newer, the focus rectangle is displayed
+only if visual focus indicators (visual cues) are permanently enabled,
+or if the user currently works with the keyboard. Depending
+on system configuration, no output may be produced by GraFocusRect(),
+if input is currently made solely with the mouse. See the
+method <a id="REF-02680-4990" href="../xppcref/XbpWindow()$isUICueActive().html">XbpWindow:IsUICueActive()</a>
+for further information.
+</p>
+<a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="SetAppFocus().html">SetAppFocus()</a>
+<br>
+<a href="GraBox().html">GraBox()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+Gra.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPUI1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

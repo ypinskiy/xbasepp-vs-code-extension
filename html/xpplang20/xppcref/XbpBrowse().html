@@ -1,0 +1,1030 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>XbpBrowse()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-02050-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BGX";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-02050-2570" href="XbpBrowse()$addColumn().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-02030-1050" href="XbpBitmap()$ySize.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="XbpBrowse().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="XbpBrowse().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('XbpBrowse().html#Example')">Example</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">XbpBrowse()</h1>
+<a id="REF-02050-0010"></a><p class="descr">Class function of the XbpBrowse class
+
+</p>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function XbpBrowse() returns the class object of the XbpBrowse class.
+</p>
+<h3 class="Heading">Superclass</h3>
+<p class="Para">
+<a id="REF-02520-0000" href=XbpStatic().html class="OutLink">XbpStatic()</a>, 
+<a id="REF-01750-0000" href=DataRef().html class="OutLink">DataRef()</a>
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para"><b>General description:</b> The XbpBrowse class is used to create a GUI
+browser to display data organized in table form. These can be databases
+or arrays. An XbpBrowse object on its own is a container for XbpColumn
+objects which are necessary to display a single column of a table.
+An XbpColumn object has a data code block to retrieve data,
+for example from a database field, and displays it on the screen.
+</p><p class="Para">Similar to the TBrowse class (text mode browser), the <i>:addColumn()</i>
+method is used to add a table column, or XbpColumn object, to an
+XbpBrowse object. The latter is not able to display table data on its own,
+it rather navigates through a table and positions columns on the screen.
+</p><p class="Para"><b>Navigation:</b> An XbpBrowse object navigates through a table by
+means of a browse cursor that can be configured optionally as a
+row cursor or a cell cursor. The browse cursor corresponds to the
+record pointer of the underlying data source, and both are automatically
+synchronized during navigation. To enable an XbpBrowse object to
+navigate, seven code blocks must be assigned to the object, three of
+which are used to configure a vertical scroll bar (see the example).
+</p><p class="Para"><b>Display:</b> Data is displayed on screen when an XbpBrowse object
+executes its <i>:forceStable()</i> method. Normally, this method need not
+be called in a program explicitly. It is executed automatically
+when an XbpBrowse object processes the xbeBRW_ForceStable event. This
+event is created by navigation methods, such as <i>:up()</i>, <i>:left()</i>
+or <i>:pageDown()</i>. This means, an XbpBrowse object has a default
+behaviour to react to keyboard or mouse events.
+</p><p class="Para"><b>Difference to TBrowse:</b> For an XbpBrowse object to display a table,
+it is sufficient to assign navigation code blocks to the object. This
+is a major difference between the TBrowse and XbpBrowse class. A TBrowse
+object requires code to be implemented for display
+(DO WHILE .NOT. oBrowse:stabilize()) and to process keyboard input.
+This is not the case with an XbpBrowse object, because it displays data
+and processes events within the event loop
+(nEvent := AppEvent() ; oBrowse:handleEvent(nEvent)).
+</p><p class="Para"><b>Event handling:</b> The next table lists all keys which are recognized
+by an XbpBrowse object for navigation:
+
+</p><a id="REF-02050-0120" name="REF-02050-0120"></a><span class="updated"><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Keys which are processed by XbpBrowse</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Key</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>Left Arrow</td>
+<td>One column to the left</td>
+</tr>
+
+<tr>
+<td>Right Arrow</td>
+<td>One column to the right</td>
+</tr>
+
+<tr>
+<td>Up Arrow</td>
+<td>Previous record</td>
+</tr>
+
+<tr>
+<td>Down Arrow</td>
+<td>Next record</td>
+</tr>
+
+<tr>
+<td>Ctrl+Up Arrow</td>
+<td>Scrolls the display down a line</td>
+</tr>
+
+<tr>
+<td>Ctrl+Down Arrow</td>
+<td>Scrolls the display up a line</td>
+</tr>
+
+<tr>
+<td>Page Up</td>
+<td>Previous screen</td>
+</tr>
+
+<tr>
+<td>Page Down</td>
+<td>Next screen</td>
+</tr>
+
+<tr>
+<td>Ctrl+Page Up</td>
+<td>First record</td>
+</tr>
+
+<tr>
+<td>Ctrl+Page Down</td>
+<td>Last record</td>
+</tr>
+
+<tr>
+<td>Home</td>
+<td>First column</td>
+</tr>
+
+<tr>
+<td>End</td>
+<td>Last column</td>
+</tr>
+
+<tr>
+<td>Return</td>
+<td>Evaluates :itemSelected code block</td>
+</tr>
+
+<tr>
+<td>Left click</td>
+<td>Moves browse cursor to mouse pointer</td>
+</tr>
+
+<tr>
+<td>Left double click</td>
+<td>Evaluates :itemSelected code block</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</span><p class="Para"><b>Configuration:</b> The appearance of a table on screen can be configured
+very detailed by means of presentation parameters. When an XbpBrowse
+object is created presentation parameters
+can be specified, too, which are valid for XbpColumn objects. These
+settings are then used by all XbpColumn objects subsequently added to the
+XbpBrowse object.
+</p>
+<h3 class="heading"><a name="REF-02050-0140">Class methods</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-0150" href="XbpBrowse()$new().html">:new()</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-0160"></a>Creates instances of the XbpBrowse class.
+
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="heading"><a name="REF-02050-0350">Configuration</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">The instance variables in this group configure system resources. If
+changes are made to these values, they must either be made before the
+<i>:create()</i> method is executed or the <i>:configure()</i> method must
+be used to activate the changes.
+</p>
+<br>
+<p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-0380" href="XbpBrowse()$cursorMode.html">:cursorMode</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-0410"></a>Selects the cursor mode of the browser.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-0450" href="XbpBrowse()$drawMode.html">:drawMode</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-0480"></a>Specifies the drawing mode of the browse object.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-0560" href="XbpBrowse()$hScroll.html">:hScroll</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-0590"></a>Display a horizontal scroll bar
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-0620" href="XbpBrowse()$navigationMode.html">:navigationMode</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-0650" name="REF-02050-0650"></a><span class="updated">Sets the navigation mode.
+</span></td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-0700" href="XbpBrowse()$sizeCols.html">:sizeCols</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-0730"></a>Allow the width of columns to be changed with the mouse.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-0770" href="XbpBrowse()$softTrack.html">:softTrack</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-0800"></a>Scroll the display only when the left mouse button is released.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-0830" href="XbpBrowse()$useVisualStyle.html">:useVisualStyle</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-0860"></a>Determines whether the object uses Visual Styles for display.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-0930" href="XbpBrowse()$vScroll.html">:vScroll</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-0960"></a>Display a vertical scroll bar
+
+</td>
+</tr>
+
+ </table>
+</p>
+<h3 class="heading"><a name="REF-02050-0990">Runtime</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-1000" href="XbpBrowse()$colCount.html">:colCount</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-1030"></a>Contains the number of columns (XbpColumn objects) in the XbpBrowse object.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-1060" href="XbpBrowse()$colPos.html">:colPos</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-1090"></a>Contains the current column position of the browse cursor.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-1120" href="XbpBrowse()$hScrollObject.html">:hScrollObject</a></td>
+ <td class="Para" valign="top">The object displaying the horizontal scroll bar.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-1180" href="XbpBrowse()$rowCount.html">:rowCount</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-1210"></a>Contains the number of visible rows in the data area of the browser.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-1250" href="XbpBrowse()$rowPos.html">:rowPos</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-1280"></a>Contains the current row position of the browse cursor.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-1340" href="XbpBrowse()$rowPhyPos.html">:rowPhyPos</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-1370"></a><a id="REF-02050-1370" name="REF-02050-1370"></a><span class="updated">Contains the physical position of the browse cursor.
+
+</span></td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-1420" href="XbpBrowse()$vScrollObject.html">:vScrollObject</a></td>
+ <td class="Para" valign="top">The object displaying the vertical scroll bar.
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="heading"><a name="REF-02050-1480">Code blocks for navigation</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-1490" href="XbpBrowse()$firstPosBlock.html">:firstPosBlock</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-1520"></a>Code block returning the lower limit for the vertical scroll bar.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-1550" href="XbpBrowse()$goBottomBlock.html">:goBottomBlock</a></td>
+ <td class="Para" valign="top">Code block which moves the record pointer to the end of a table.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-1620" href="XbpBrowse()$goPosBlock.html">:goPosBlock</a></td>
+ <td class="Para" valign="top">Code block which moves the record pointer via the vertical scroll bar.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-1690" href="XbpBrowse()$goPhyPosBlock.html">:goPhyPosBlock</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-1720" name="REF-02050-1720"></a><span class="updated">Code block which moves the record pointer to a physical position.
+</span></td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-1770" href="XbpBrowse()$goTopBlock.html">:goTopBlock</a></td>
+ <td class="Para" valign="top">Code block which moves the record pointer to the beginning of a table.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-1830" href="XbpBrowse()$hitBottomBlock.html">:hitBottomBlock</a></td>
+ <td class="Para" valign="top">Code block, evaluated when the record pointer hits the end of a table.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-1900" href="XbpBrowse()$hitTopBlock.html">:hitTopBlock</a></td>
+ <td class="Para" valign="top">Code block, evaluated when the record pointer hits the beginning of a table.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-1970" href="XbpBrowse()$lastPosBlock.html">:lastPosBlock</a></td>
+ <td class="Para" valign="top">Code block returning the upper linit for the vertical scroll bar
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-2040" href="XbpBrowse()$phyPosBlock.html">:phyPosBlock</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-2070"></a>Code block returning the physical position of the record pointer.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-2100" href="XbpBrowse()$posBlock.html">:posBlock</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-2130"></a>Code block returning the logical position of the record pointer.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-2170" href="XbpBrowse()$skipBlock.html">:skipBlock</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-2200"></a>Code block that calls a routine moving the record pointer
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-2240" href="XbpBrowse()$stableBlock.html">:stableBlock</a></td>
+ <td class="Para" valign="top">Indicates that the display of the browse is stable
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="heading"><a name="REF-02050-2300">Life cycle</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-2310" href="XbpBrowse()$create().html">:create()</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-2320"></a>Requests system resources for the XbpBrowse object.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-2400" href="XbpBrowse()$configure().html">:configure()</a></td>
+ <td class="Para" valign="top">Reconfigures the XbpBrowse object after <i>:create()</i> has been
+executed.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-2490" href="XbpBrowse()$destroy().html">:destroy()</a></td>
+ <td class="Para" valign="top">Releases the system resources of the XbpBrowse object.
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="heading"><a name="REF-02050-2560">Methods for columns</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-2570" href="XbpBrowse()$addColumn().html">:addColumn()</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-2580"></a>Attaches a column (XbpColumn object) to an XbpBrowse object.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-2870" href="XbpBrowse()$delColumn().html">:delColumn()</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-2880"></a>Deletes a column (XbpColumn object) from an XbpBrowse object.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-2970" href="XbpBrowse()$getColumn().html">:getColumn()</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-2980"></a>Retrieves a reference to a column (XbpColumn object ) in an XbpBrowse
+
+object.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-3060" href="XbpBrowse()$insColumn().html">:insColumn()</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-3070"></a>Inserts a column  (XbpColumn object) into an XbpBrowse object.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-3180" href="XbpBrowse()$setColumn().html">:setColumn()</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-3190"></a>Replaces a column (XbpColumn object) within an XbpBrowse object.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-3310" href="XbpBrowse()$setLeftFrozen().html">:setLeftFrozen()</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-3320"></a>Freeze table columns on the left side of the browse window.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-3400" href="XbpBrowse()$setRightFrozen().html">:setRightFrozen()</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-3410"></a>Freeze table columns on the right side of the browse window.
+
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="heading"><a name="REF-02050-3480">Cursor Navigation and Scrolling</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-3500" href="XbpBrowse()$down().html">:down()</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-3510"></a>Moves the browse cursor down one line.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-3590" href="XbpBrowse()$firstCol().html">:firstCol()</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-3600"></a>Moves the browse cursor to the first column defined in the XbpBrowse.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-3650" href="XbpBrowse()$goBottom().html">:goBottom()</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-3660"></a>Positions the record pointer to the last data record in the data source.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-3710" href="XbpBrowse()$goTop().html">:goTop()</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-3720"></a>Positions record pointer to the first data record of the data source.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-3770" href="XbpBrowse()$lastCol().html">:lastCol()</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-3780"></a>Moves the browse cursor to the last column defined in the XbpBrowse.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-3840" href="XbpBrowse()$left().html">:left()</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-3850"></a>Moves the browse cursor one column to the left.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-3910" href="XbpBrowse()$pageDown().html">:pageDown()</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-3920"></a>Moves the browse cursor one page down.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-3990" href="XbpBrowse()$pageUp().html">:pageUp()</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-4000"></a>Moves the browse cursor one page up.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-4070" href="XbpBrowse()$panDown().html">:panDown()</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-4080"></a><a id="REF-02050-4080" name="REF-02050-4080"></a><span class="updated">Scrolls down one line.
+
+</span></td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-4170" href="XbpBrowse()$panEnd().html">:panEnd()</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-4180"></a>Scrolls to the last column defined in the XbpBrowse.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-4230" href="XbpBrowse()$panHome().html">:panHome()</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-4240"></a>Scrolls to the first column defined in the XbpBrowse.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-4300" href="XbpBrowse()$panLeft().html">:panLeft()</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-4310"></a>Scrolls the browse window one column to the left.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-4360" href="XbpBrowse()$panPageDown().html">:panPageDown()</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-4370"></a><a id="REF-02050-4370" name="REF-02050-4370"></a><span class="updated">Scrolls one page down.
+
+</span></td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-4440" href="XbpBrowse()$panPageUp().html">:panPageUp()</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-4450"></a><a id="REF-02050-4450" name="REF-02050-4450"></a><span class="updated">Scrolls one page up.
+
+</span></td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-4530" href="XbpBrowse()$panRight().html">:panRight()</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-4540"></a>Scrolls the browse window one column to the right.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-4590" href="XbpBrowse()$panUp().html">:panUp()</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-4600"></a><a id="REF-02050-4600" name="REF-02050-4600"></a><span class="updated">Scrolls down up line.
+
+</span></td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-4700" href="XbpBrowse()$right().html">:right()</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-4710"></a>Moves the browse cursor one column to the right.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-4770" href="XbpBrowse()$up().html">:up()</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-4780"></a>Moves the browse cursor one row up.
+
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="heading"><a name="REF-02050-4860">Display methods</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-4870" href="XbpBrowse()$deHilite().html">:deHilite()</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-4880"></a>Displays browse cursor in normal color.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-4940" href="XbpBrowse()$forceStable().html">:forceStable()</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-4950"></a>Forces complete stabilization of the display.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-5000" href="XbpBrowse()$hilite().html">:hilite()</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-5010"></a>Displays the browse cursor in highlight color.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-5060" href="XbpBrowse()$refreshAll().html">:refreshAll()</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-5070"></a>Refreshes all data rows in the browse window.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-5120" href="XbpBrowse()$refreshCurrent().html">:refreshCurrent()</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-5130"></a>Refreshes the current data row in the browse window.
+
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="heading"><a name="REF-02050-5180">Data access</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-5190" href="XbpBrowse()$getData().html">:getData()</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-5200"></a>Retrieves data from the current cell or row of the browser.
+
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="heading"><a name="REF-02050-5250">Asynchronous events</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-5260" href="XbpBrowse()xbeBRW_FooterRbDown.html">xbeBRW_FooterRbDown</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-5270"></a>Right button is pressed in the footing of a column
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-5370" href="XbpBrowse()xbeBRW_HeaderRbDown.html">xbeBRW_HeaderRbDown</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-5380"></a>Right button is pressed in the heading of a column
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-5480" href="XbpBrowse()xbeBRW_ItemMarked.html">xbeBRW_ItemMarked</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-5490"></a>Left mouse button is pressed on a data row of the browser
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-5570" href="XbpBrowse()xbeBRW_ItemRbDown.html">xbeBRW_ItemRbDown</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-5580"></a>Right button is pressed on a data row of a column
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-5680" href="XbpBrowse()xbeBRW_ItemSelected.html">xbeBRW_ItemSelected</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-5690"></a>Left double click or return key is pressed
+
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="heading"><a name="REF-02050-5750">Synchronous events</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">Callback code blocks for synchronous messages differ from other
+callback code blocks by their return value. If the return value is NIL,
+the XbpBrowse object performs no further action. For any other
+return value, the XbpBrowse object shows its default behaviour after the
+code block is evaluated. Therefore, returning NIL suppresses the
+default behaviour of an XbpBrowse object.
+</p>
+<br>
+<p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-5780" href="XbpBrowse()xbeBRW_ForceStable.html">xbeBRW_ForceStable</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-5790"></a>Forces complete stabilization of the display.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-5870" href="XbpBrowse()xbeBRW_Navigate.html">xbeBRW_Navigate</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-5880"></a>The browse cursor must be navigated.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-6020" href="XbpBrowse()xbeBRW_Pan.html">xbeBRW_Pan</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-6030"></a>Scroll the browse window horizontally.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-6150" href="XbpBrowse()xbeBRW_Scroll.html">xbeBRW_Scroll</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-6160"></a><a id="REF-02050-6160" name="REF-02050-6160"></a><span class="updated">Scroll the browse window vertically.
+
+</span></td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02050-6300" href="XbpBrowse()xbeP_CustomDrawCell.html">xbeP_CustomDrawCell</a></td>
+ <td class="Para" valign="top"><a id="REF-02050-6310"></a><a id="REF-02050-6310" name="REF-02050-6310"></a><span class="updated">A cell within an owner-drawn browse object needs to
+be redrawn.
+
+</span></td>
+</tr>
+
+ </table>
+</p>
+<h3 class="Heading" id="REF-02050-6510"><a name="Example">Graphic browser for databases </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-02050-6510"></a><pre class="Code">// In the example, the user defined function GuiBrowseDB() is
+// programmed. It assigns all navigation code blocks to an 
+// XbpBrowse object which are necessary to browse a database.
+// Table columns are created within a FOR..NEXT loop.
+// The browser is displayed in the event loop.
+
+   #include "Appevent.ch"
+   #include "Common.ch"
+   
+   PROCEDURE AppSys
+   // Desktop remains application window
+   RETURN
+
+
+   PROCEDURE Main
+      LOCAL nEvent, mp1, mp2, oXbp, oBrowse, cField, i
+   
+      USE Customer NEW
+   
+      // Create a hidden dialog window
+      oXbp := GuiStdDialog( "Standard GUI Browser for DBF" )
+
+      // Create browser in the window
+      oBrowse := GuiBrowseDb( oXbp:drawingArea )
+
+      // Add columns for all fields of the database
+      FOR i:=1 TO FCount()
+         cField := FieldName( i )
+         oBrowse:addColumn( FieldBlock(cField), , cField )
+      NEXT
+   
+      // The browser always fills the entire window after :resize()
+      oXbp:drawingArea:resize := ;
+         {|mp1,mp2,obj| obj:childList()[1]:setSize(mp2) }
+
+      oXbp:show()
+      oBrowse:show()
+      SetAppFocus( oBrowse )
+   
+      DO WHILE nEvent &lt;&gt; xbeP_Close
+         nEvent := AppEvent( @mp1, @mp2, @oXbp )
+         oXbp:handleEvent( nEvent, mp1, mp2 )
+      ENDDO
+   RETURN
+   
+   
+   ******************************************************************
+   * Create a GUI browser with navigation code blocks for a database
+   ******************************************************************
+   FUNCTION GuiBrowseDB( oParent, aPos, aSize )
+      LOCAL oBrowse
+   
+      oBrowse := XbpBrowse():new( oParent,, aPos, aSize ):create()
+
+      // Navigation code blocks for the browser   
+      oBrowse:skipBlock     := {|n| DbSkipper(n) }
+      oBrowse:goTopBlock    := {| | DbGoTop()    }
+      oBrowse:goBottomBlock := {| | DbGoBottom() }
+      oBrowse:phyPosBlock   := {| | Recno()      }
+      oBrowse:goPhyPosBlock := {|n| DbGoto(n)    }
+
+      // Navigation code blocks for the vertical scroll bar
+      oBrowse:posBlock      := {| | DbPosition()    }
+      oBrowse:goPosBlock    := {|n| DbGoPosition(n) }
+      oBrowse:lastPosBlock  := {| | 100             }
+      oBrowse:firstPosBlock := {| | 0               }
+   
+   RETURN oBrowse
+
+
+   ******************************************************************
+   * Create a hidden dialog window
+   ******************************************************************
+   FUNCTION GuiStdDialog( cTitle )
+      LOCAL oDlg
+   
+      DEFAULT cTitle TO "Standard Dialog Window"
+
+      oDlg          := XbpDialog():new( ,,{10,10}, {600,400},, .F. )
+      oDlg:icon     := 1
+      oDlg:taskList := .T.
+      oDlg:title    := cTitle
+      oDlg:create()
+      oDlg:drawingArea:setFontCompoundName( "8.Helv" )
+
+   RETURN oDlg
+</pre><h3 class="Heading" id="REF-02050-6520"><a name="Example">Example for browsing an array </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// This example illustrates how XbpBrowse objects can be used for 
+// browsing an array. In addition, the example shows how the
+// visualization of the browse can be adjusted for platforms which
+// support visual styles. This is important for computers running
+// Windows XP or newer.
+
+   ******************************************************************
+   * IMPORTANT: A manifest file or resource must be added to the
+   * example! More information on defining manifests can be found
+   * in the documentation of the function "IsThemeActive()".
+   ******************************************************************
+
+   #include "xbp.ch"
+   #include "appevent.ch"
+
+   #PRAGMA LIBRARY( "XPPUI2.LIB" )
+
+   // Global variables for maintaining
+   // the data source (array)
+   STATIC aData
+   STATIC nLastRec 
+   STATIC nRecno   
+
+   PROCEDURE Main()
+
+    LOCAL oBrowse
+    LOCAL nEvent
+    LOCAL oXbp := NIL
+    LOCAL mp1  := NIL
+    LOCAL mp2  := NIL
+    LOCAL oCol
+    LOCAL nWidth
+    LOCAL oGroup
+
+      // Configure the application window (XbpCrt)
+      SetMouse( .T. )
+      SetColor( "N/W+" )
+      CLS
+      SetAppWindow():UseShortCuts := .T.
+ 
+      // Create group box as backdrop for the
+      // browse
+      oGroup := XbpStatic():New()
+      oGroup:Type    := XBPSTATIC_TYPE_GROUPBOX
+      oGroup:Caption := "Inventory"
+      oGroup:Create( ,,, {440,250} )
+
+      CenterControl( oGroup )
+
+      // Initialize array data for the browse as
+      // well as associated status variables 
+      aData    := { {"Magazines",  133, .T.},;
+                    {"Newspapers", 15,  .T.},;
+                    {"Books",      32,  .T.},;
+                    {"Postcards",  833, .F.} }
+      nLastRec := Len(aData)
+      nRecno   := 1
+
+      // Create the browse and associate it with the
+      // data source. Note that visual styles are
+      // switched off to ensure that cell frames are
+      // displayed as configured, irrespective of the
+      // operating system being used
+      oBrowse := XbpBrowse():New( oGroup ) 
+      oBrowse:SkipBlock     := {|nSkip,oBrowse| DoSkip(nSkip,oBrowse) }
+      oBrowse:GoBottomBlock := {||  nRecno := Len(aData) }
+      oBrowse:GoTopBlock    := {||  nRecno := 1 }
+      oBrowse:PosBlock      := {||  nRecno }
+      oBrowse:PhyPosBlock   := {||  nRecno }
+      oBrowse:GoPhyPosBlock := {|n| nRecno := n }
+
+      oBrowse:LastPosBlock  := {|| Len(aData) }
+      oBrowse:FirstPosBlock := {|| 1 }
+      oBrowse:CursorMode    := XBPBRW_CURSOR_ROW
+      oBrowse:UseVisualStyle := .F.
+      oBrowse:Create( ,, {20,20}, {400,200},, .F. )
+
+      // Add columns to the browse
+      oBrowse:AddColumn( {|| aData[nRecno,1]}, 15, "Publication" )
+      oBrowse:AddColumn( {|| aData[nRecno,2]}, 5,  "In Stock" )
+      oBrowse:AddColumn( {|| aData[nRecno,3]}, 1,  "Web Shop" )
+
+      // Enable visual styles for the scroll
+      // bars. This way, the data area remains 
+      // fully configurable while the scroll 
+      // bars use platform-default visuals.
+      oBrowse:HScrollObject:UseVisualStyle  := .T.
+      oBrowse:VScrollObject:UseVisualStyle  := .T.
+
+      oBrowse:Show()
+      SetAppFocus( oBrowse )
+
+      nEvent := xbeP_None
+      DO WHILE nEvent != xbeP_Close
+         nEvent := AppEvent( @mp1, @mp2, @oXbp )
+         oXbp:HandleEvent( nEvent, mp1, mp2 )
+      ENDDO
+ 
+      oBrowse:Destroy()
+
+   RETURN
+
+   ****************************************************************** 
+   * Skipper function that moves the record pointer through the
+   * data source (array)
+   ****************************************************************** 
+   FUNCTION DoSkip( nSkip )
+
+    LOCAL nCanSkip
+
+      IF nRecno + nSkip &lt; 1             // "BoF"
+         nCanSkip := 1 - nRecno
+      ELSEIF nRecno + nSkip &gt; nLastRec  // "EoF"
+         nCanSkip := nLastRec - nRecno
+      ELSE
+         nCanSkip := nSkip
+      ENDIF
+
+      nRecno += nCanSkip
+
+   RETURN nCanSkip
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="../xppfcref/AppEvent().html">AppEvent()</a>
+<br>
+<a href="../xppfcref/DbPosition().html">DbPosition()</a>
+<br>
+<a href="../xppfcref/DbGoPosition().html">DbGoPosition()</a>
+<br>
+<a href="../xppfcref/DbSkipper().html">DbSkipper()</a>
+<br>
+<a href="TBrowse().html">TBrowse()</a>
+<br>
+<a href="XbpColumn().html">XbpColumn()</a>
+<br>
+<a href="XbpQuickBrowse().html">XbpQuickBrowse()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+Xbp.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPDUI.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPDUI.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

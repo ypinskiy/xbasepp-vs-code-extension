@@ -1,0 +1,173 @@
+<html>
+<head>
+<title>XbpBrowse()xbeBRW_Scroll</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link rel=stylesheet type="text/css" href="../css/xppref.css">
+</head>
+<body id="REF-02050-6150">
+<script language="JavaScript">feature_id = "F14BGX";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<a name="top"></a>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-02050-6300" href="XbpBrowse()xbeP_CustomDrawCell.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-02050-6020" href="XbpBrowse()xbeBRW_Pan.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="XbpBrowse()xbeBRW_Scroll.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="Hd1">xbeBRW_Scroll (XbpBrowse)</h1>
+<a id="REF-02050-6160"></a><p class="Descr"><a id="REF-02050-6160" name="REF-02050-6160"></a><span class="updated">Scroll the browse window vertically.
+
+</span></p>
+<a name="syntax" /><pre class="Syntax">:scroll := {| @nScroll, mp2, self | ... }
+:scroll ( &lt;nScroll&gt;, &lt;mp2&gt; ) --&gt; self 
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nScroll&gt;
+</dt><dd><p class="Para"><i>&lt;nScroll&gt;</i> is a numeric value which indicates the direction in which
+to scroll the browse window.
+
+It corresponds to constants defined in XBP.CH,
+which are listed below:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">First message parameter for :scroll</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Scroll</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2"></td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>XBPBRW_Scroll_Up</td>
+<td>One line up</td>
+</tr>
+
+<tr>
+<td>XBPBRW_Scroll_Down</td>
+<td>One line down</td>
+</tr>
+
+<tr>
+<td>XBPBRW_Scroll_PageUp</td>
+<td>One page up</td>
+</tr>
+
+<tr>
+<td>XBPBRW_Scroll_PageDown</td>
+<td>One page down</td>
+</tr>
+
+<tr>
+<td>XBPBRW_Scroll_Top</td>
+<td>To the beginning of the data</td>
+</tr>
+
+<tr>
+<td>XBPBRW_Scroll_Bottom</td>
+<td>To the end of the data</td>
+</tr>
+
+<tr>
+<td>XBPBRW_Scroll_Pos</td>
+<td>To certain percentage position, see :goPosBlock</td>
+</tr>
+
+<tr>
+<td>XBPBRW_Scroll_Track</td>
+<td>To position according to vertical scroll bar</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</dd><dt>&lt;mp2&gt;
+</dt><dd><p class="Para">The second message parameter indicates how many rows the 
+visible area is scrolled. The parameter is only used when
+scrolling to a specific position.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The method returns a reference to the XbpBrowse object.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The xbeBRW_Scroll event is created whenever the data area of the
+browse must be scrolled in a vertical direction. The first message 
+parameter indicates the direction in which the data area is 
+scrolled. If the operation involves a position which is to be
+reached by the scroll, this position is specified in second message 
+parameter.
+
+</p><p class="Para">Unlike the operation triggered by the 
+<a id="REF-02050-5870" href="XbpBrowse()xbeBRW_Navigate.html">xbeBRW_Navigate</a> event,
+scrolling does not reposition the browse cursor. 
+Browse objects may generate both scroll and navigate events 
+depending on the operations performed by the user.
+For example, pressing the Ctrl and Page Down keys together 
+generates an xbeBRW_Scroll events However, pressing just the Arrow 
+Down key generates an xbeBRW_Navigate event instead. 
+This is because the Arrow Down key moves the browse
+cursor whereas Ctrl + Page Down just scrolls (pans) the visible 
+display.
+
+</p><p class="Para">Default handling of the xbeBRW_Scroll event automatically executes 
+the <i>:scroll()</i> method to scroll the visible area of the browse.
+The default handling can be overriden by assigning the value NIL to the 
+<i>&lt;nScroll&gt;</i> parameter passed to the code block. If NIL is
+contained in <i>&lt;nScroll&gt;</i> when the code block returns, the 
+method <i>:scroll()</i> is not automatically executed. This is useful 
+for applications which implement custom scroll behavior using the 
+:scroll code block.
+
+</p><p class="Para"><b>Note:</b> The navigational behavior of an XbpBrowse object
+depends on the value in the 
+<a id="REF-02050-0620" href="XbpBrowse()$navigationMode.html">:navigationMode</a> 
+instance variable. If this is set to XBPBRW_NAVIGATION_1XCOMPATIBLE, 
+no xbeBRW_Scroll events are generated. Instead, vertical movement
+within the browse generates xbeBRW_Navigate events and hence moves
+the browse cursor. 
+</p>
+<a name="Bottom">&nbsp;</a>
+</body>
+</html>

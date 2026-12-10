@@ -1,0 +1,81 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>TAG</h2>
+<h3>Build or add to a Record Tag Array</h3>
+ TAG is used to add or remove record numbers from an array of
+ record numbers that can be used with all database commands for
+ performing database operations on records that are "tagged".   <br><br> TAG will first check for a logical field in the database named
+ "TAG" and will operate on this field.  If this field does not
+ exist, it will operate on a PUBLIC array named DCTAGS.<br><br> A manifest symbol named TAGGED may be used in any expression
+ at the dot-prompt.  This symbol is automatically translated
+ to DC_TAGGED() which is the function used to test whether or
+ not a record has been tagged.  This allows for simple use of
+ the tagging system by easy-to-enter commands.<br><br>
+
+<h3>Syntax:</h3><pre> TAG [<a href=#TAG:TO>TO</a> &#060aTags&#062] ;
+     [<a href=#TAG:CLEAR>CLEAR</a>] ;
+     [ FOR &#060for&#062 ] ;
+     [ WHILE &#060while&#062 ] ;
+     [ NEXT &#060n&#062 ] ;
+     [ ALL ] ;
+     [ REST ] ;
+     [ RECORD &#060rec&#062 ]
+                                                          
+
+
+</pre>
+<h3>Returns:</h3><pre> A pointer to an array of tagged numbers.
+
+</pre>
+<h3>Arguments:</h3><pre><a name="TAG:CLEAR"></a>CLEAR will remove record numbers from the tag array that
+meet the specified conditions, otherwise records will be 
+added.
+
+<a name="TAG:TO"></a>TO &#060aTags&#062 is an existing array of record numbers which will
+display the TAG marker in the browse display.  If no
+argument is given then the public DCTAGS array will be
+used.
+
+The following clauses follow the conventions for database commands
+documented in the Xbase++ help file:
+
+FOR &#060for&#062
+WHILE &#060while&#062
+NEXT &#060n&#062
+ALL
+REST
+RECORD &#060rec&#062
+
+
+
+
+
+
+</pre>
+<h3>Notes:</h3> CAUTION: The eXPress++ tagging system is designed for ad-hoc  tagging of records using simple menu selection and database commands.  You will notice a gradual speed detioration as you add more records to the tag array when browsing.  This is  because the DC_TAGGED() function must scan more records in the array.  It is recommend that you refrain from tagging more than 1000 records or you may experience unacceptable slowness  during browsing.<br><br> If you need a tagging system that will support a much larger number of records, it is recommended that you add a TAG  (logical) field to your database.<br><br>
+<h3>Examples:</h3><pre>  . select customer
+  . TAG CLEAR ALL
+  . go 113
+  . ? TAGGED
+ .F.
+  . TAG
+  . ? TAGGED
+ .T.
+  . TAG CLEAR
+  . ? TAGGED
+ .F.
+  . TAG FOR balance&#0620
+  . TAG FOR zip='92001'
+  . TAG CLEAR FOR balance&#0601000
+  . count for TAGGED
+  . label form customer for TAGGED to print
+
+
+
+</pre>
+<h3>Files:</h3><pre>DCSTD.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_rectag.HTM">dc_rectag()</A>
+   <A HREF="INTERP_TAG CLEAR.HTM">TAG CLEAR</A>
+</pre>
+</html>

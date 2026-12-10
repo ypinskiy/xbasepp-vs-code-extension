@@ -1,0 +1,374 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCAPPEDIT</h2>
+<h3>Create an APPLICATION EDIT object for displaying with GUI reader</h3>
+ DCAPPEDIT is an adaption of the Xbase Application Parts command
+ APPEDIT in the DCDIALOG Getlist system.  APPEDIT is a very 
+ powerful command that allows to program standardized edit dialogs 
+ for databases in a comfortable way.  It creates an object of the 
+ AppEdit class and adds Xbase Parts, which access database fields 
+ (note: an AppEdit object is a container for Xbase Parts). 
+ Although the command has many options it is easy to use.  The 
+ minimum requirements to display an edit dialog are two lines of 
+ code: <br><br>    USE Customer NEW 
+    DCAPPEDIT 
+    DCREAD GUI ADDBUTTONS FIT<br><br> These two lines open a database (USE) and add an AppEdit object 
+ (DCAPPEDIT) to the GetList for later display by the DCREAD GUI
+ command.  The AppEdit window contains edit controls for all 
+ fields of the database.  In addition, pushbuttons are included 
+ for database navigation.  All other options of the DCAPPEDIT 
+ command are used to configure the edit window in detail or to 
+ specify the fields and pushbuttons to be displayed. <br><br> Options for display <br><br>  Key word  Description                                          <br><br>  PARENT    Defines the parent                                   
+  POSITION  Positions the AppBrowse window within the parent     
+  SIZE      Defines the size of the AppBrowse window             
+  TITLE     Character string to be displayed in the title bar    
+  COLOR     Defines colors for table columns                     
+  FONT      Defines font for table columns                       
+  HEADING   Defines colors, font and alignment of a heading      
+  CAPTION   Defines colors, font and alignment for captions      <br><br>  STYLE     Defines display style                                
+  NOACTION  Suppresses default controls                          
+  BITMAP    Defines a background bitmap                          <br><br> See the APPEDIT command in the Xbase++ documentation for more
+ information.
+
+<h3>Syntax:</h3><pre>DCAPPEDIT INTO &#060oEdit&#062 ;    
+  [ PARENT &#060oParent&#062 ] ;    
+  [ FIELDS &#060fields,...&#062 ] ;    
+  [ COLOR &#060fgC&#062 [, &#060bgC&#062 ] ] ;    
+  [ FONT &#060(font)&#062 ] ;    
+  [ POSITION &#060nRow&#062 [, &#060nCol&#062] ] ;    
+  [ SIZE &#060nWidth&#062 [, &#060nHeight&#062] [&#060per:PERCENT&#062] ] ;    
+  [ TITLE &#060title&#062 ] ;    
+  [ CAPTION [ FONT &#060(cFont)&#062] ;    
+  [ ALIGN &#060cAlign:LEFT,CENTER,RIGHT&#062 ] ] ;    
+  [ HEADING &#060(head)&#062 ] ;   
+  [ STYLE &#060style&#062 ] ;    
+  [ NOACTION &#060suppress&#062 ] ;    
+  [ ALIAS &#060(alias)&#062 ] ;    
+  [ SEEK &#060bSeek&#062 ] ;    
+  [ FOR &#060bFor&#062 ] ;    
+  [ WHILE &#060bWhile&#062 ] ;    
+  [ TRIGGER &#060bDelete&#062 [ON] DELETE ] ;    
+  [ TRIGGER &#060bInsert&#062 [ON] INSERT ] ;    
+  [ TRIGGER &#060bUpdate&#062 [ON] UPDATE ] ;    
+  [ BITMAP &#060bitmap&#062 ;
+  [ &#060fit:FIT&#062 ]  ;    
+  [ EVAL &#060bEval&#062 ] ;    
+  [ RELATIVE &#060oRel&#062 ] ;
+  [ GROUP &#060cGroup&#062 ] ;
+  [ ID &#060cId&#062 ] ;
+  [ VISIBLE ] ;
+  [ INVISIBLE ]
+
+                                                                                                                                                                                                                                                         
+
+</pre>
+<h3>Arguments:</h3><pre>INTO &#060oEdit&#062 is the name of the memory variable that gets the 
+AppEdit object assigned which is created by the DCAPPEDIT command. 
+If the INTO clause is used it must appear as the first option of 
+the DCAPPEDIT command.  If it is not used the object is assigned 
+to the variable appObject. 
+
+PARENT &#060oParent&#062 is the name of the variable that was assigned to
+the parent object for this object.  Only use this clause if you 
+are placing this object onto another dialogue object.  If this 
+clause is not used, then the object will be displayed in the 
+top-level dialogue screen.
+
+FIELDS &#060fields,...&#062 specifies a comma-separated list of field 
+names to be edited in the AppEdit window. The field names can be 
+specified as literals or as character expressions in parentheses. 
+If particular fonts or colors should be used for single fields 
+the DCAPPFIELD command must be used for field specification.
+This is also the case when calculation fields are to be 
+displayed. 
+
+If neither the FIELDS option nor command DCAPPFIELD is used, all 
+fields of the current work area are displayed in the AppEdit 
+window. 
+
+POSITION &#060pos1&#062 [, &#060pos2&#062] positions an AppEdit window.  If not 
+specified the AppEdit window is displayed at the point {0,0} 
+(bottom left corner of the parent). 
+
+There are three possibilities to position an AppEdit object. 
+Depending on the data types used for &#060pos1&#062 and/or &#060pos2&#062 the 
+AppEdit window can be positioned absolute or relative in its 
+parent window.  In addidion, text orientde (row, column) or 
+graphic coordinates (x,y) may be used: 
+
+Coordinates to position an AppEdit window 
+
+ &#060pos1&#062    Value    &#060pos2&#062    Value   Description                           
+
+ Array     {nX,nY}  n.a.      NIL     &#060pos1&#062 is an array containing         
+                                      grafic coordinates for the            
+                                      AppEdit window                        
+ Numeric   nRow     Numeric   nCol    &#060pos1&#062 is a numeric value             
+                                      used as row coordinate,               
+                                      and &#060pos2&#062 specifies the              
+                                      column coordinate according           
+
+                                      to a text mode window                 
+ Key word  TOP      Key word  TOP     The AppEdit window is displayed       
+ Key word  LEFT     Key word  LEFT    at the top, left, bottom, right       
+ Key word  BOTTOM   Key word  BOTTOM  and/or centered within its parent,    
+ Key word  RIGHT    Key word  RIGHT   according to the keywords used        
+ Key word  CENTER   Key word  CENTER  for positioning                       
+
+The key word SIZE defines the size of an AppEdit window. As with 
+POSITION, the size can be specified using graphic or text oriented 
+coordinates. Additionaly, percentage values may be used. The next 
+table shows different possibilities: 
+
+Coordinates used for size definition of an AppEdit window 
+
+ &#060size1&#062  Value            &#060size2&#062  Value   Description                        
+
+ Array    {nXsize,nYsize}  n.a.     NIL     A two element array defines        
+                                            the size in pixel.                 
+ Numeric  nHeight          Numeric  nWidth  Two numeric values specify         
+                                            the number of rows and columns     
+                                            according to a text mode window    
+
+If a numeric value is used for &#060size1&#062 and/or &#060size2&#062 in conjunction 
+with the key word PERCENT, the values are interpreted as percentage 
+of the parent window's height and/or width. 
+
+TITLE &#060cTitle&#062 is a character expression which is displayed in the 
+title bar of an AppEdit window.  It defaults to the alias name of 
+the current work area. 
+
+COLOR &#060nForeGround&#062 [, &#060nBackGround&#062 ] specifies foreground and 
+background color for the :drawingArea of the AppEdit window. 
+#define constants from XBP.CH or GRA.CH must be used 
+(XBPSYSCLR_* or GRA_CLR_*). 
+
+FONT &#060cFontCompoundName&#062 optionally specifies a character string 
+defining the compound name of the font to be selected for the 
+:drawingArea of the AppEdit window (see also the 
+:setFontCompoundName() method of Xbase Parts). 
+
+HEADING &#060headingOptions&#062 initiates the definition of a heading 
+to be displayed in the AppEdit Window.  The minimum requirement 
+for &#060headingOptions&#062 is a character string to be used as heading. 
+Optionally, the COLOR clause can be used to define a foreground 
+and shadow color, a font can be selected with FONT, and the 
+heading can be aligned with ALIGN LEFT|CENTER|RIGHT. The complete 
+HEADING otpions are: 
+
+    HEADING &#060cHeadingText&#062 ; 
+    [ COLOR &#060nForeGround&#062 [, &#060nShadow&#062] ] ; 
+    [ ALIGN LEFT | CENTER | RIGHT ] ; 
+
+    [  FONT &#060cFontCompoundName&#062 ] 
+
+CAPTION &#060captionOptions&#062 defines color, font and alignment for 
+the captions of edit controls. The complete CAPTION options are: 
+
+    CAPTION ; 
+    [ COLOR &#060nForeGround&#062 [, &#060nShadow&#062] ] ; 
+    [ ALIGN LEFT | CENTER | RIGHT ] ; 
+
+    [  FONT &#060cFontCompoundName&#062 ] 
+
+NOACTION &#060nSuppress&#062 allows to suppress single or all default 
+controls of an AppEdit window.  Values for &#060nSuppress&#062 are 
+#define constants that must be added.  The following table lists 
+all possible constants: 
+
+Constants to suppress default controls 
+
+ Constant                Description                                  
+
+ APPACTION_NOGOTOP       Pushbutton "First" is suppressed             
+ APPACTION_NOPREVIOUS    Pushbutton "Previous" is suppressed          
+ APPACTION_NONEXT        Pushbutton "Next" is suppressed              
+ APPACTION_NOGOBOTTOM    Pushbutton "Last" is suppressed              
+ APPACTION_NOINSERT      Pushbutton "New" is suppressed               
+ APPACTION_NODELETE      Pushbutton "Delete" is suppressed            
+ APPACTION_NOCANCEL      Pushbutton "Cancel" is suppressed            
+
+ APPACTION_NOEDIT        Pushbutton "Edit" is suppressed              
+ APPACTION_NOSEEK        Pushbutton "Seek" is suppressed              
+ APPACTION_NONAVIGATION  Pushbuttons for navigation are suppressed    
+ APPACTION_NOMODIFY      Pushbuttons for editing are suppressed       
+ APPACTION_NONE          No pushbuttons are displayed                 
+ APPACTION_NOFIELDS      Fields are not automatically created         
+
+BITMAP &#060nBitmapID&#062 [ FIT ] specifies the resource ID of a 
+bitmap which is to be displayed in the background of an AppEdit 
+window.  Without the option FIT, the bitmap is displayed 
+repeatedly until it has filled the entire display area.  If FIT 
+is used, the bitmap is displayed once, and scaled to the size of 
+the display area of the AppEdit window. 
+
+STYLE 3D | PLAIN | FANCY | &#060nStyle&#062 defines the style, or the 
+appearance, of an AppEdit window.  Default styles are selected 
+specifying either option 3D, PLAIN, or FANCY.  Optionally, styles 
+can be defined by adding constants listed in the next table, and 
+using the result for &#060nStyle&#062 : 
+
+Constants for style definition of an AppEdit window 
+
+ Constant                  Description                                                       
+
+ APPSTYLE_FANCY            Is equal to STYLE FANCY                                           
+ APPSTYLE_3D               Is equal to STYLE 3D                                              
+ APPSTYLE_PLAIN            Is equal to STYLE PLAIN                                           
+ APPSTYLE_NOBORDER         The border of the dialog window is suppressed                     
+ APPSTYLE_NOTITLEBAR       The title of the dialog window is suppressed                      
+
+ APPSTYLE_NOFRAMECONTROLS  Control elements in the title bar are suppressed                  
+                           (maximize, minimize button and system menu)                       
+ APPSTYLE_NOHEADING        The heading of the AppEdit window is suppressed                   
+ APPSTYLE_NOSTATUS         The status bar is suppressed                                      
+ APPSTYLE_ACTIONICONS      Pushbuttons are displayed as icons                                
+
+ APPSTYLE_ACTIONTEXT       Pushbuttons have text captions                                    
+ APPSTYLE_ACTIONTOP        Pushbuttons are displayed at the top of the AppEdit window        
+ APPSTYLE_ACTIONLEFT       Pushbuttons are displayed on the left in the AppEdit window       
+ APPSTYLE_ACTIONBOTTOM     Pushbuttons are displayed at the bottom of the AppEdit window     
+ APPSTYLE_ACTIONRIGHT      Pushbuttons are displayed on the right in the AppEdit window      
+
+ APPSTYLE_RAISED           Frames appear in raised style                                     
+ APPSTYLE_HORIZONTAL       Fields are positioned horizontally row by row                     
+
+ALIAS &#060cAlias&#062 specifies the alias name for the work area to be 
+used for database navigation by the AppEdit object.  It defaults 
+to the current work area. 
+
+FOR &#060lForCondition&#062 is an optional logical expression defining a 
+condition, or a code block with a logical return value.  Only 
+records for which  &#060lForCondition&#062 returns the value .T. (true) 
+can be edited.  This allows to edit a subset of database records. 
+
+WHILE &#060lWhileCondition&#062 is an optional logical expression defining 
+a condition, or a code block with a logical return value.  It is 
+evaluated after database navigation.  The AppEdit window is 
+automatically closed when &#060lWhileCondition&#062 yields .F. (false). 
+
+SEEK &#060exprSeek&#062 is a literal numeric expression or a code block 
+with a numeric return value.  It is evaluated after the "Seek" 
+pushbutton is clicked.  This allows to embed user defined search 
+routines into the AppEdit window.  The numeric return value of 
+&#060exprSeek&#062 must correspond to an APPOP_* #define constant
+(see below). 
+
+TRIGGER &#060deleteFunc&#062 ON DELETE is a character string with the 
+name of a user defined function.  It is called when the "Delete" 
+pushbutton is clicked.  Alternately, a code block can be 
+specified for &#060deleteFunc&#062.  The return value of the function, or 
+code block, must correspond to an APPOP_* #define constant 
+(see below). 
+
+TRIGGER &#060insertFunc&#062 ON INSERT is a character string with the 
+name of a user defined function.  It is called when the "Save"
+pushbutton is clicked while the AppEdit window is in INSERT 
+mode.  This mode is activated by clicking the "New" pushbutton. 
+Alternately, a code block can be specified for &#060insertFunc&#062. 
+The return value of the function, or code block, must correspond 
+to an APPOP_* #define constant (see below). 
+
+TRIGGER &#060updateFunc&#062 ON UPDATE is a character string with the 
+name of a user defined function.  It is called when the "Save" 
+pushbutton is clicked while an existing record is edited.  
+Alternately, a code block can be specified for &#060updateFunc&#062. 
+The return value of the function, or code block, must correspond 
+to an APPOP_* #define constant (see below). 
+
+ID &#060cId&#062 is a unique identifier for this object.  This ID is used
+with functions like DC_GETOBJECT() to determine the status
+of a get object.
+
+TITLE &#060cTitle&#062 is a title to assign to this object.  The title
+is not displayed on the screen but is simply a description of the
+get object which is saved in the GetList.
+
+GROUP &#060cGroup&#062 is a "group" name (case-sensitive) to assign to
+this GetList object.  Assignment to a group makes it possible to
+perform operations only on GetList items which are members of a
+specified group, using functions such as DC_GetRefresh() or 
+DC_ReadGui().
+
+VISIBLE determines whether the object is visible immediately after
+the call to the method :create() . By default the object follows
+the VISIBLE clause of the DCGETOPTIONS command.  Use the 
+INVISIBLE clause to override the VISIBLE clause of DCGETOPTIONS
+
+</pre>
+<h3>Examples:</h3><pre> #include "dcapp.ch"
+ #include "xbp.ch"
+ #include "gra.ch"
+ #include "appevent.ch"
+
+ PROCEDURE Xtest()
+
+ LOCAL GetList := {}, GetOptions, oTabPage1, oTabPage2, oTabPage3, ;
+       oStatic1, oStatic2, oStatic3, oToolBar, oAppEdit1, oAppEdit2, ;
+       oAppEdit3
+
+
+ USE COLLECT NEW SHARED
+
+ /* ---- Tab Page #1 ---- */
+
+ @  0,0 DCTABPAGE oTabPage1 CAPTION 'Plain' ;
+    SIZE 80,20.5 PREOFFSET 0 POSTOFFSET 85 ;
+    COLOR GRA_CLR_BLUE
+
+ @  1.5,1 DCSTATIC XBPSTATIC_TYPE_RAISEDBOX SIZE 78,18.5 ;
+    GROUP oStatic1 PARENT oTabPage1
+
+ DCAPPEDIT INTO oAppEdit1 STYLE PLAIN POSITION 0,0 PARENT oStatic1
+
+ /* ---- Tab Page #2 ---- */
+
+ @  0,0 DCTABPAGE oTabPage2 CAPTION '3D' ;
+    RELATIVE oTabPage1 ;
+    COLOR GRA_CLR_RED
+
+ @  1.5,1 DCSTATIC XBPSTATIC_TYPE_RAISEDBOX SIZE 78,18.5 ;
+    GROUP oStatic2 PARENT oTabPage2
+
+ DCAPPEDIT INTO oAppEdit2 STYLE 3D POSITION 0,0 PARENT oStatic2
+
+
+ /* ---- Tab Page #3 ---- */
+
+ @  0,0 DCTABPAGE oTabPage3 CAPTION 'Fancy' ;
+    RELATIVE oTabPage2 ;
+    COLOR GRA_CLR_YELLOW
+
+ @  1.5,1 DCSTATIC XBPSTATIC_TYPE_RAISEDBOX SIZE 78,18.5 ;
+    GROUP oStatic3 PARENT oTabPage3
+
+ DCAPPEDIT INTO oAppEdit3 STYLE FANCY POSITION 0,0 PARENT oStatic3
+
+
+ /* ---- Tool Bar ---- */
+
+ DCTOOLBAR oToolBar ALIGN TOOLBAR_RIGHT SIZE 7.1
+
+ DCADDBUTTON CAPTION '&Exit' ;
+             PARENT oToolBar ;
+             SIZE 7,1 ;
+             ACTION {||DC_ReadGuiEvent(DCGUI_EXIT_OK)}
+
+ DCGETOPTIONS WINDOW HEIGHT 440 ;
+               WINDOW WIDTH 620
+
+ DCREAD GUI ;
+   OPTIONS GetOptions ;
+   TITLE 'Application Edit Demo'
+
+ CLOSE collect
+
+ RETURN
+
+</pre>
+<h3>Files:</h3><pre>DCAPP.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCREAD GUI.HTM">DCREAD GUI</A>
+   <A HREF="FUNCTION_dc_readgui.HTM">dc_readgui()</A>
+</pre>
+</html>

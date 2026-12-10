@@ -1,0 +1,91 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Controlling threads using wait states</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-01760-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-01770-0000" href="Controlling_threads_using_signals.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-01750-0000" href="User_defined_Thread_classes.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Controlling threads using wait states</span>
+<a id="GUD-01760-0010"></a><p class="Para">
+In multi-threaded programs, each thread can be viewed as a separate
+execution path in which different parts of a program may be executed
+at the same time. It is also possible to run one and the same part of
+a program simultaneously in multiple threads. A DO WHILE loop, for example,
+can be programmed once but may be executed 10 times at the same time.
+Therefore, all language elements which control program flow in one thread
+are not appropriate for controlling the program flow between multiple
+threads. This applies to statements like FOR..NEXT, DO WHILE..ENDDO,
+IF..ENDIF, DO CASE..ENDCASE or BEGIN SEQUENCE..ENDSEQUENCE. All of
+these control structures are translated by the compiler at compile time
+and are only valid for one thread.
+
+</p><p class="Para">The possibilities for coordinating different threads begin with halting
+the current thread until one or more other threads have terminated.
+The functions ThreadWait(), ThreadWaitAll() and the method <i>:synchronize()</i>
+of the Thread class are used for this purpose. Whenever one of these
+functions or the method is called, the current thread stops program
+execution and enters a wait state. The thread waits for the end of
+one or more other threads and resumes afterwards. While waiting, the
+thread consumes no CPU resoures. The following scheme demonstrates this:
+
+</p><pre class="Code">   Thread A             Thread B
+
+   running
+      |                     
+   oThreadB:start()      
+      |                 running
+      |                    |           // simultaneous execution
+      |                    |           // of program code
+   oThreadB:synchronize(0) |
+                           |           // thread B executes code
+   wait state              |
+                        RETURN         // thread B terminates
+   running                             // thread A resumes
+      |
+</pre>
+<p class="Para">Thread A starts thread B and waits for its end at a particular point in
+the program by calling the <i>:synchronize()</i> method. It is not possible
+to terminate thread B explicitly from thread A.
+</p><p class="Para">Normally, the coordination of threads via wait states is necessary if
+one thread A needs the result of another thread B. For example, the
+calculation of extensive statistics can be done in multiple threads
+where each thread collects data from a particular database and calculates
+just one part of the statistic. The consolidation of the entire statistic
+then occurs in one single thread which needs to wait for the results
+of all other threads. In this scenario, all threads execute different
+parts of a program at the same time and must be coordinated
+or synchronized at a particular point in the program. The coordination
+can be implemented by one thread waiting for all others, or by one thread
+telling other threads to leave their wait state. The latter possibility
+requires a Signal object for communication between threads.
+
+</p></div><!-- id="content" -->
+</body>
+</html>

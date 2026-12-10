@@ -1,0 +1,70 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_getprogress()</h2>
+<h3>Update a Progress bar object</h3>
+ DC_GETPROGRESS() is used in conjunction with @..DCPROGRESS to
+ display a progress bar any type of operation.  The progress bar 
+ will fill in the specified area with a graphic progress bar.
+
+<h3>Syntax:</h3><pre>DC_GetProgress ( <a href=#dc_getprogress:oProgress>&#060oProgress&#062</a>, ;
+                 <a href=#dc_getprogress:nCurrCount>&#060nCurrCount&#062</a>, ;
+                 <a href=#dc_getprogress:nMaxCount>&#060nMaxCount&#062</a>, ;
+                 <a href=#dc_getprogress:nEvery>&#060nEvery&#062</a> ) -&#062 .T.
+</pre>
+<h3>Returns:</h3><pre> A logical .TRUE.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_getprogress:oProgress"></a>&#060oProgress&#062 is the Progress bar object created by the
+@..DCPROGRESS command.
+
+<a name="dc_getprogress:nCurrCount"></a>&#060nCurrCount&#062 is the current count.  For example, when updating
+a progress bar while copying records, this would be RecNo().
+
+<a name="dc_getprogress:nMaxCount"></a>&#060nMaxCount&#062 is the maximum count.  For example, when updating a
+progress bar while copying records, this would be RecCount().
+
+<a name="dc_getprogress:nEvery"></a>&#060nEvery&#062 is the number of records that are traversed before the
+progress bar is updated.
+
+
+</pre>
+<h3>Examples:</h3><pre> #include 'dcdialog.ch'
+ #include 'gra.ch'
+
+ PROCEDURE XTest()
+
+ LOCAL Getlist := {}, oProgress, oDialog
+
+ USE customer
+
+ DC_Gui(.t.)
+
+ @ 2,5 DCSAY 'Exporting Data to JUNK.DBF'
+
+ @ 4,5 DCPROGRESS oProgress ;
+       SIZE 60,1.5 ;
+       MAXCOUNT RecCount() COLOR GRA_CLR_BLUE
+
+ DCREAD GUI TITLE 'My Test Dialog' ;
+   PARENT @oDialog ;
+   FIT ;
+   EXIT
+
+ oDialog:show()
+
+ COPY TO junk WHILE DC_GetProgress( oProgress, RecNo() )
+
+ DC_MsgBox('Done')
+
+ oDialog:Destroy()
+
+ RETURN
+
+
+</pre>
+<h3>Files:</h3><pre>_DCGETBX.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCPROGRESS.HTM">DCPROGRESS</A>
+   <A HREF="FUNCTION_dc_progress.HTM">dc_progress</A>
+   <A HREF="FUNCTION_dc_working.HTM">dc_working</A>
+</pre>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>SocketSelect()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="ASIN-00760-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CDN";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="ASIN-00770-0000" href="SocketSend().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="ASIN-00750-0000" href="SocketRecvStr().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="SocketSelect().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="SocketSelect().html#seealso">See also</a>
+</li>
+<li>
+<a href="SocketSelect().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">SocketSelect()</h1>
+<a id="ASIN-00760-0010"></a><p class="descr"><a id="ASIN-00760-0010" name="ASIN-00760-0010"></a><span class="updated">
+Determines the status of one or more sockets and waits, if necessary.
+</span></p>
+<a name="syntax" /><pre class="Syntax">SocketSelect( [&lt;nReadFD&gt;]  , ;
+              [&lt;nWriteFD&gt;] , ;
+              [&lt;nExceptFD&gt;], ;
+              [&lt;aTimeOut&gt;] , ;
+              [@&lt;nError&gt;]    ) --&gt; nNumberOfSockets
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nReadFD&gt;
+</dt><dd><p class="Para">Numeric handle of a descriptor set of sockets to be checked for readability.
+</p></dd><dt>&lt;nWriteFD&gt;
+</dt><dd><p class="Para">Numeric handle of a descriptor set of sockets to be checked for writability.
+</p></dd><dt>&lt;nExceptFD&gt;
+</dt><dd><p class="Para">Numeric handle of a descriptor set of sockets to be checked for exceptions.
+</p></dd><dt>&lt;aTimeOut&gt; := { nSeconds, nMicroSeconds }
+</dt><dd><p class="Para">The maximum time for the function to wait can be specified as an array
+with two elements. The first element is an integer number specifying the
+seconds, and the second element specifies a timeout period in microseconds.
+</p></dd><dt>&lt;nError&gt;
+</dt><dd><p class="Para">If this parameter is passed by reference to the function, it gets assigned
+a numeric error code when the function fails. #define constants beginning
+with WSAE are available in the file SOCKET.CH to identify an error
+condition.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function returns the total number of sockets that are ready and
+contained in the descriptor sets, or zero if the time limit expired.
+When an error occurs, a value of SOCKET_ERROR is returned.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">This function monitors activity on groups of sockets to see if any
+sockets are ready for reading or writing, or if exceptional messages are
+pending (out-of-band data). Sockets are grouped by descriptor sets
+whose handles must be provided as parameters. 
+
+</p><p class="Para">The parameter <i>&lt;nReadFD&gt;</i> identifies those sockets of the descriptor
+set which are to be checked for readability. Readability is given
+under the following conditions:
+
+</p><p CLASS="details" style="padding-left:3em">1. When a socket is listening to incoming connections and a connection is
+pending, SocketAccept() will complete without blocking. 
+
+</p>
+<p CLASS="details" style="padding-left:3em">2. If data is available for reading (includes OOB data if SO_OOBINLINE is
+enabled), the functions SocketRecv...() are guaranteed not to block. 
+
+</p>
+<p CLASS="details" style="padding-left:3em">3. Connection has been closed, reset or terminated. In this case SocketRecv()
+will not block, but no data will be read.
+
+</p>
+</table><br>
+<p class="Para">The parameter <i>&lt;nWriteFD&gt;</i> identifies the sockets to be checked
+for writability. 
+
+</p><p CLASS="details" style="padding-left:3em">1. If a nonblocking socket is connecting, writability
+means that SocketConnect() successfully completed.
+
+</p>
+<p CLASS="details" style="padding-left:3em">2. If the socket is not in the process of connecting, writability means
+that the functions SocketSend...() can be called successfully.
+
+</p>
+</table><br>
+<p class="Para">The presence of out-of-band data or any exceptional error conditions
+is checked for the sockets identified by <i>&lt;nExceptFD&gt;</i>. This
+applies to:
+
+</p><p CLASS="details" style="padding-left:3em">1. SocketConnect() failed.
+
+</p>
+<p CLASS="details" style="padding-left:3em">2. Out-of-band data is available for reading (only if SO_OOBINLINE is
+disabled). 
+
+</p>
+
+<a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="SocketFDSetNew().html">SocketFDSetNew()</a>
+<br>
+<a href="SocketRecv().html">SocketRecv()</a>
+<br>
+<a href="SocketSend().html">SocketSend()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+socket.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+xpprt1.lib
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+xpprt1.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

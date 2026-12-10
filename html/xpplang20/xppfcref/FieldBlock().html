@@ -1,0 +1,125 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>FieldBlock()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-05110-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-05120-0000" href="FieldGet().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-05100-0000" href="FExists().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="FieldBlock().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="FieldBlock().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('FieldBlock().html#Example')">Example</a>
+</li>
+<li>
+<a href="FieldBlock().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">FieldBlock()</h1>
+<a id="REF-05110-0010"></a><p class="descr">Creates a set/get code block for a database field.
+
+</p>
+<a name="syntax" /><pre class="Syntax">FieldBlock( &lt;cFieldName&gt; ) --&gt; bFieldBlock
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cFieldName&gt;
+</dt><dd><p class="Para"><i>&lt;cFieldName&gt;</i> is a character string containing the name of the field
+whose data the code block will read or modify.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of FieldBlock() is a code block which accesses the data
+of a field when executed.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The code block function FieldBlock() creates a code block that accesses
+a field in the current work area when it is executed. When the code is
+evaluated and no value is passed to block, it retrieves the current
+value of the field <i>&lt;cFieldName&gt;</i> and returns it. Otherwise it writes
+the passed value into the field and returns this new value.
+</p><p class="Para">The code block of FieldBlock() works only for field names. When the
+field name exists in multiple work areas, the code block returns the
+value from the field in the work area current when the block is
+evaluated. To create a set/get code block inherently tied to a specific
+work area, the function FieldWBlock() must be used.
+</p><p class="Para">When FieldBlock() is called, no file needs to be open in the work area.
+A file containing a field with the name <i>&lt;cFieldName&gt;</i> only needs to
+be open in the current work area when the code block is evaluated. If
+the field <i>&lt;cFieldName&gt;</i> does not exist when the code block is
+evaluated, a runtime error occurs.
+</p>
+<h3 class="Heading" id="REF-05110-0110"><a name="Example">FieldBlock() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example illustrates the effect of the code
+// block created by FieldBlock() when it is evaluated
+// with and without an argument.
+
+   PROCEDURE Main
+      LOCAL bBlock
+
+      USE Customer NEW
+      USE Address  NEW
+
+      bBlock := FieldBlock( "LastName" )
+
+      SELECT Customer
+      ? LastName                         // result: King
+      ? Eval( bBlock )                   // result: King
+      ? Eval( bBlock, "KING" )           // result: KING
+      ? LastName                         // result: KING
+
+      SELECT Address
+      ? LastName                         // result: Bell
+      ? Eval( bBlock )                   // result: Bell
+      ? Eval( bBlock, "BELL" )           // result: BELL
+      ? LastName                         // result: BELL
+
+      CLOSE DATABASES
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="FieldWBlock().html">FieldWBlock()</a>
+<br>
+<a href="MemvarBlock().html">MemvarBlock()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

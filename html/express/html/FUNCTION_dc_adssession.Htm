@@ -1,0 +1,107 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_adssession()</h2>
+<h3>Create or return Ads DacSession for current thread</h3>
+DC_AdsSession is used to create an ADSDBE DacSession for the 
+current thread to be later used by DC_AdsStatement() or a 
+regular dbUseArea().<br><br>All sessions for all threads are stored in a static multi-dimensional
+array.<br><br>
+<h3>Syntax:</h3><pre>DC_AdsSession( [<a href=#dc_adssession:ocSession>&#060ocSession&#062</a>], ;
+               [<a href=#dc_adssession:nWhich>&#060nWhich&#062</a>], ;
+               [<a href=#dc_adssession:lReturnAll>&#060lReturnAll&#062</a>] ) -&#062 oDacSession
+</pre>
+<h3>Returns:</h3><pre>A DacSession() object.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_adssession:ocSession"></a>&#060ocSession&#062 may be a connect string or a DacSession() object.
+
+If it is a character string then it must be a valid connection 
+string to send to ADS.  It may be the drive/path where the databases 
+reside or the drive path of an ADS data-dictionary file.  A connect
+string will cause a new ADS connect to be created.
+
+If it is a DacSession() object, then no new connection will be
+created and the passed object will be stored in the connection
+array.
+
+<a name="dc_adssession:nWhich"></a>&#060nWhich&#062 is the number of the session to store for the current
+thread.  The default is 1.  For example, each thread could have
+2 Ads Session objects stored, 1 for Free Table connections, and
+another for Data-Dictionary connections.
+
+<a name="dc_adssession:lReturnAll"></a>&#060lReturnAll&#062 if .TRUE. will return the entire multi-dimensional
+array.
+
+</pre>
+<h3>Notes:</h3>The ADSDBE must be loaded before calling this function.
+<h3>Examples:</h3><pre>FUNCTION Xtest()
+
+LoadDbes()
+
+cServer := DC_Path(AppName(.t.)) + 'sample.add'
+
+oSession := DC_AdsSession( cServer )
+
+TEXT INTO cStatement
+SELECT * FROM XTEST
+ENDTEXT
+
+oStatement := DC_AdsStatement():new(cStatement)
+cAlias := oStatement:execute()
+Browse()
+
+oStatement:close()
+oSession:disConnect()
+
+
+RETURN nil
+
+* -----------------
+
+FUNCTION LoadDbes()
+
+LOCAL cSession, aDbeList := dbeList()
+
+IF ! DbeLoad( "ADSDBE" )
+  DC_WinAlert( "Unable to load ADSDBE", "ADS Server",, ;
+		XBPMB_WARNING + XBPMB_APPMODAL )
+ELSE
+
+  DbeSetDefault( "ADSDBE" )
+
+  DbeInfo( COMPONENT_DATA, ADSDBE_TBL_MODE, ADSDBE_CDX )
+  DbeInfo( COMPONENT_ORDER, ADSDBE_TBL_MODE, ADSDBE_CDX )
+  DbeInfo( COMPONENT_DATA, ADSDBE_LOCK_MODE, ADSDBE_PROPRIETARY_LOCKING  )
+
+  cSession := "DBE=ADSDBE;SERVER=" + scDictServer
+  soAdsSessionDict := DacSession():new(cSession)
+  IF !soAdsSessionDict:isConnected()
+    MsgBox( "Unable to establish DICTIONARY connection to ADS Server" + Chr(13) + ;
+             cSession + Chr(13) + ;
+             "Error Code: " + Alltrim(Str(soAdsSessionDict:getLastError())) + Chr(13) + ;
+              soAdsSessionDict:getLastMessage() )
+  ELSE
+    DC_AdsSession( soAdsSessionDict,1 )
+  ENDIF
+
+  cSession := "DBE=ADSDBE;SERVER=" + scFreeServer
+  soAdsSessionFree := DacSession():new(cSession)
+  IF !soAdsSessionFree:isConnected()
+    MsgBox( "Unable to establish FREE connection to ADS Server" + Chr(13) + ;
+            cSession + Chr(13) + ;
+            "Error Code: " + Alltrim(Str(soAdsSessionFree:getLastError())) + Chr(13) + ;
+             soAdsSessionFree:getLastMessage() )
+  ELSE
+    DC_AdsSession( soAdsSessionFree, 2 )
+  ENDIF
+
+ENDIF
+
+RETURN nil
+
+
+</pre>
+<h3>Files:</h3><pre>_DCADS.PRG, DCLIPX.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="CLASS_dc_adsstatement.HTM">dc_adsstatement()</A>
+</pre>
+</html>

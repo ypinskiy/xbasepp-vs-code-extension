@@ -1,0 +1,116 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>_momLock()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="SPC-01190-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CQK";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="SPC-01200-0000" href="_momResize().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="SPC-01180-0000" href="_momFree().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="_momLock().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="_momLock().html#seealso">See also</a>
+</li>
+<li>
+<a href="_momLock().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">_momLock()</h1>
+<p class="descr">Fixes a memory object for access and returns the pointer to the data.
+</p>
+<a name="syntax" /><pre class="Syntax">BYTE *_momLock(MomHandle mhObj);
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>MomHandle mhObj
+</dt><dd><p class="Para">Handle of a memory object created with <i>_momAlloc()</i>, whose memory
+area is to be accessed.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">Pointer to the first byte of the memory object.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para"><i>_momLock()</i> is used to access the data of a memory object. As long
+as a memory object is not locked, its position in memory can be changed
+by <i>_momResize()</i> or at any time by internal memory packing. The call
+to <i>_momLock()</i> prevents moving of the object. The data of the memory
+object can be read and changed via the returned pointer.
+</p><p class="Para"><i>_momLock()</i> also coordinates access of several threads to a memory
+object. If an object is locked from a different thread, <i>_momLock()</i>
+waits until <i>_momUnlock()</i> is called and then locks the object for
+this individual thread.
+</p>
+<h3 class="Heading" id="SPC-01190-0100"><a name="Example"> </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">/*
+   Generate a memory object and initialize with NULLs.
+*/
+#include "xppcon.h"
+
+MomHandle  hNew;
+BYTE      *pNew;
+LONG       size = 50;
+
+hNew = _momAlloc(size);
+if (hNew != MOM_NULLHANDLE)
+{
+   pNew = _momLock(hNew);
+
+   while (size-- &gt; 0)
+          *pNew++ = 0;
+
+   /* Note: after the following call the value of pNew is invalid */
+   _momUnlock(hNew);
+}
+else
+{
+   /* ... error handling */
+}
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="_momUnlock().html">_momUnlock()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+xppcon.h
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XppRt1.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

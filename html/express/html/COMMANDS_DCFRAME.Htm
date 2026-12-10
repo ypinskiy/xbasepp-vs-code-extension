@@ -1,0 +1,156 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCFRAME</h2>
+<h3>A command for creating FRAME tags in HTML</h3>
+ The command DCFRAME creates an HTML FRAME definition and 
+ adds the definition to the array named GETLIST which is later
+ processed by the DC_READHTML() function or by the DCREAD HTML
+ command.  The GETLIST array must be first declared and 
+ initialized to the value of {}.  The command DCREAD HTML
+ creates all the DC_Html*() objects from the GetList array
+ and then invokes the :writeHtml() method of the topmost
+ parent object to generate the HTML code.<br><br> A Getlist object remains stored as long as it is referenced 
+ in an array or by a variable.  The commands CLEAR and 
+ CLEAR GETS assign an empty array to the GetList variable. 
+ This also occurs after the completion of the DCREAD command 
+ if it is called without the SAVE option, causing all  
+ objects referenced by the GetList array to be released.
+
+<h3>Syntax:</h3><pre>DCFRAME                                                           ;
+      [<a href=#DCFRAME:OBJECT>OBJECT</a> &#060oObject&#062]           ;
+      [<a href=#DCFRAME:PARENT>PARENT</a> &#060oParent&#062]           ;
+      [<a href=#DCFRAME:PARENTID>PARENTID</a> &#060cPID&#062]            ;
+      [<a href=#DCFRAME:NAME>NAME</a> &#060cName&#062]               ;
+      [<a href=#DCFRAME:MARGINHEIGHT>MARGINHEIGHT</a> &#060nMarginHeight&#062]  ;
+      [<a href=#DCFRAME:MARGINWIDTH>MARGINWIDTH</a> &#060nMarginWidth&#062]    ;
+      [<a href=#DCFRAME:NORESIZE>NORESIZE</a>]                   ;
+      [<a href=#DCFRAME:NOSCROLL>NOSCROLL</a>]                   ; 
+      [<a href=#DCFRAME:SRC>SRC</a>,SOURCE &#060src&#062]           ;
+      [<a href=#DCFRAME:FRAMEBORDER>FRAMEBORDER</a> &#060nFrameBorder&#062] ;
+      [<a href=#DCFRAME:BORDERCOLOR>BORDERCOLOR</a> &#060cBorderColor&#062] ;
+      [<a href=#DCFRAME:CARGO>CARGO</a> &#060xCargo&#062]             ;
+      [<a href=#DCFRAME:HIDE>HIDE</a> &#060bHide&#062]               ;
+      [<a href=#DCFRAME:EVAL>EVAL</a> &#060bEval&#062]               ;
+      [<a href=#DCFRAME:PRE>PRE</a>,<a href=#DCFRAME:PRE>PRE</a>TEXT &#060bcPreText&#062]    ;
+      [<a href=#DCFRAME:POST>POST</a>,<a href=#DCFRAME:POST>POST</a>TEXT &#060bcPostText&#062] ;
+      [<a href=#DCFRAME:TITLE>TITLE</a> &#060cTitle&#062]             ;
+      [<a href=#DCFRAME:ID>ID</a> &#060cId&#062]                   ;
+      [<a href=#DCFRAME:GROUP>GROUP</a> &#060cGroup&#062]             ;
+
+</pre>
+<h3>Arguments:</h3><pre><a name="DCFRAME:NAME"></a>NAME &#060cName&#062 labels the frame for later reference by the
+"target" attribute of other HTML elements.
+
+<a name="DCFRAME:SRC"></a>SRC &#060src&#062 is the URL of the document that is to be 
+displayed in the frame.  There is no other way to provide
+content for a frame.
+
+<a name="DCFRAME:MARGINWIDTH"></a><a name="DCFRAME:MARGINHEIGHT"></a>MARGINHEIGHT &#060nMarginHeight&#062 and MARGINWIDTH &#060nMarginWidth&#062 
+are used to put space (in pixels) between the edge of the 
+frame and its contents.
+
+<a name="DCFRAME:NORESIZE"></a>NORESIZE freezes the relative proportions of the frame
+so it may not be resized.
+
+<a name="DCFRAME:NOSCROLL"></a>NOSCROLL suppresses vertical and horizontal scrollbars
+with frames whose contents exceed the allotted window
+space.
+
+<a name="DCFRAME:FRAMEBORDER"></a>FRAMEBORDER &#060nFrameBorder&#062 is used to determine whether 
+or not there is a frame border.  A value of 1 turns on 
+the border.  A value of 0 turns off the border.
+
+<a name="DCFRAME:BORDERCOLOR"></a>BORDERCOLOR &#060cBorderColor&#062 is the color of the frame border.
+Color may be an RGB color value (#XXXXXX) , a standard color 
+name, an RGB 3-element array or a numeric value defined in 
+GRA.CH.
+
+<a name="DCFRAME:OBJECT"></a>OBJECT &#060oLink&#062 is the name of the variable to assign as a 
+storage place for this object.
+
+<a name="DCFRAME:PARENT"></a>PARENT &#060oParent&#062 is the name of the variable that was 
+assigned to the parent of this object. If this argument 
+is not passed then the parent will be the object set with 
+the DCSETPARENT command. 
+
+<a name="DCFRAME:PARENTID"></a>PARENTID &#060cParentID&#062 may be used in lieu of the PARENT &#060oParent&#062
+<a name="DCFRAME:ID"></a>clause.  This identifies the ID of the parent instead of the
+parent's object variable name.
+
+<a name="DCFRAME:CARGO"></a>CARGO &#060xCargo&#062 is any kind of data you wish to to add to the
+:cargo container of object created by this definition.  
+
+<a name="DCFRAME:PRE"></a>PRE,PRETEXT &#060bcPreHTML&#062 is a character string or a code block
+that returns a character string containing any HTML text
+that will precede the opening &#060table&#062 tag in the source
+that is written.
+
+<a name="DCFRAME:POST"></a>POST,POSTTEXT &#060bcPostHTML&#062 is a character string or a code block
+that returns a character string containing any HTML text
+that will follow the closing &#060/table&#062 tag in the source
+that is written.
+
+<a name="DCFRAME:HIDE"></a>HIDE &#060bHide&#062 is a code block that is evaluated at the
+time the :writeHtml() method is called for the class that
+supports this command.  If the code block returns a .TRUE.,
+then no HTML code will be written.
+
+<a name="DCFRAME:EVAL"></a>EVAL &#060bEval&#062 is a code block that is evaluated after the
+object is created in DC_ReadHtml().  A pointer to the
+object associated with this command is passed as an
+argument to the code block.
+
+ID &#060cId&#062 is a unique identifier for this object.  This ID is used
+with functions like DC_GETOBJECT() to determine the status
+of a get object.  
+
+<a name="DCFRAME:TITLE"></a>TITLE &#060cTitle&#062 is a title to assign to this object.  The title
+is not used in the HTML output but is simply a description of the
+get object which is saved in the GetList.
+
+<a name="DCFRAME:GROUP"></a>GROUP &#060cGroup&#062 is a "group" name (case-sensitive) to assign to
+this GetList object.  Assignment to a group makes it possible to
+perform operations only on GetList items which are members of a
+specified group.
+
+
+
+
+</pre>
+<h3>Notes:</h3>DCFRAME creates an object of the DC_HtmlFrame() class.<br><br>
+<h3>Examples:</h3><pre>#include "dcdialog.ch"
+#include "dchtml.ch"
+
+FUNCTION Xtest()
+
+LOCAL i, GetList[0], cHtml, oFrameSet
+
+DCFRAMESET OBJECT oFrameSet ;
+      ROWS '60%,*'
+
+DCFRAME ;
+     PARENT  oFrameSet ;
+     NAME 'donnay' ;
+     SRC 'http://donnay-software.com'
+
+DCFRAME ;
+     PARENT oFrameSet ;
+     FRAMEBORDER 0 ;
+     NAME 'google' ;
+     SRC 'http://www.google.com'
+
+DCREAD HTML TO cHtml
+
+MemoWrit('TEST.HTM',cHtml)
+
+RETURN cHtml
+
+</pre>
+<h3>Files:</h3><pre>DCHTML.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCREAD HTML.HTM">DCREAD HTML</A>
+   <A HREF="CLASS_dc_html.HTM">dc_html()</A>
+   <A HREF="FUNCTION_dc_readhtml.HTM">dc_readhtml()</A>
+   <A HREF="CLASS_dc_htmlframe.HTM">dc_htmlframe()</A>
+</pre>
+</html>

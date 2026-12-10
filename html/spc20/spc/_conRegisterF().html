@@ -1,0 +1,137 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>_conRegisterF()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="SPC-01070-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="SPC-01100-0000" href="_conUnRegisterDll().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="SPC-01090-0000" href="_conRegisterDll().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="_conRegisterF().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="_conRegisterF().html#seealso">See also</a>
+</li>
+<li>
+<a href="_conRegisterF().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">_conRegisterF()</h1>
+<p class="descr">Registers C-API functions at runtime
+</p>
+<a name="syntax" /><pre class="Syntax">XPPAPIRET XPPAPIENTRY _conRegisterF(XppRegisterFunction *funcs,
+                                    int numOfFuncs,
+                                    XppRegisterTable *tbl);
+
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>XppRegisterFunction *funcs
+</dt><dd><p class="Para">The table containing symbols and addresses of the functions to be
+registered.
+</p></dd><dt>int numOfFuncs
+</dt><dd><p class="Para">The number of functions in the table.
+</p></dd><dt>XppRegisterTable *tbl
+</dt><dd><p class="Para">Information required later by the function _conUnregisterF().
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function returns a value &gt; 0 when the registration is successful.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function _conRegisterF() registers symbolic names of C-API functions
+at runtime of an Xbase++ application. This is required when C-API
+functions are linked into a DLL which is loaded dynamically with DllLoad().
+In this case, REQUEST declarations cannot be used in the PRG code for
+declaring symbols for the linker. If REQUEST is used to declare a
+symbolic name, the DLL must be linked statically.
+</p><p class="Para"><b>Note:</b> before a dynamically loaded DLL is released using DllUnload(),
+all dynamically registered function symbols must be released first with
+_conUnRegisterF().
+</p>
+<h3 class="Heading" id="SPC-01070-0140"><a name="Example"> </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// ---------------------------------------------
+// Xbase++ PRG code for dynamic registration of
+// C-API function symbols
+//
+
+   #include "DLL.CH"
+
+
+   DllLoad( "F2BIN.DLL" )
+   DllCall( "F2BIN.DLL", DLL_CDECL, "my_register" )
+
+
+// ----------------------------------------------
+// C-API code for dynamic registration of symbols
+//
+
+/*
+ * Functions declared in static table
+ */
+XppRegisterFunction MyFuncs = { { "F2BIN", F2BIN } ,
+                                { "BIN2F", BIN2F } };
+
+/*
+ * Static structure to store all information required
+ * for later unregistration with _conUnregisterF()
+ */
+XppRegisterTable MyFuncsInfo;
+
+/* Function which encapsulates registration. It can be called
+ * from the DLL startup routine or via DllCall().
+ */
+int my_register() {
+    return _conRegisterF(&amp;MyFuncs,
+                         sizeof(MyFuncs) / sizeof(XppRegisterFunction),
+                         &amp;MyFuncsInfo);
+}
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="_conUnRegisterF().html">_conUnRegisterF()</a>
+<br>
+<a href="_conRegisterDll().html">_conRegisterDll()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+xppcon.h
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XppRt1.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

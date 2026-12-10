@@ -1,0 +1,557 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Basics of Xbase Parts</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-01270-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BBK";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-01280-0000" href="Windows_and_relationships.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-01260-0000" href="Applications_in_graphics_mode_(GUI_mode).html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Basics of Xbase Parts</span>
+<p class="Para">Programming graphical user interfaces for applications 
+is easily performed using the
+Xbase++ object model and system resources available on the Xbase++
+language level. Through its "Xbase Parts" (XBPs), Xbase++ offers ways
+for the programmer still thinking in procedural terms to create
+programs with graphical user interfaces. Xbase Parts provide graphic
+dialog elements, like pushbuttons and checkboxes, that can be
+integrated into character based applications as well as into pure
+graphic applications. All Xbase Parts are based on operating
+system resources and fit into the event driven design of the
+operating system. In order
+to use Xbase Parts the program must be linked for GUI mode. All Xbase
+Parts use the same basic mechanisms which are described in this
+section.
+
+</p><p class="Para"><b>What are Xbase Parts?</b>
+</p><a id="GUD-01270-0030"></a><p class="Para">
+XBPs are objects that provide the complex mechanisms of the operating
+system on the
+Xbase++ language level. A distinction can be made between Xbase Parts
+(XBPs) designed for screen interaction with the user and those that are
+used only for graphic output or are not visible. The second group of
+XBPs is described in the chapter <a id="GUD-01440-0000" href="The_Xbase_Graphics_Engine_(GRA).html">"The Xbase++ Graphics Engine (GRA)"</a>
+and is not discussed in this chapter. The XBPs for user interaction each
+provide a single dialog element as a graphic component. For this reason,
+XBPs can only be used in a program that is linked for the GUI mode. In
+Xbase++, there are Xbase Parts for windows, pushbuttons, checkboxes,
+data entry fields, etc., as well as standard dialogs for such tasks as
+selecting fonts or files.
+</p><p class="Para"><b>The life cycle of Xbase-Parts</b>
+</p><a id="GUD-01270-0050"></a><p class="Para">
+All XBPs are subject to what is called the "life cycle", which
+distinguishes them from other objects like TBrowse objects or Thread
+objects. All objects, including XBP objects are created from their class
+object using the method <i>:new()</i>. However, if the object is an XBP
+object it is not yet capable of doing anything except requesting system
+resources from the operating system. This is done using the method <i>:create()</i>. An
+XBP is operational only after execution of the <i>:create()</i> method.
+The following program code is an example of this process for a
+pushbutton:
+
+</p><pre class="Code">   // create object for XBP and specify coordinates
+   oButton := XbpPushButton():new( , , {10,20}, {80,30} )
+
+   // define variables for configuring system resources: in this
+   // case the text which is displayed on the pushbutton
+   oButton:caption := " Delete "
+
+   // request system resource
+   oButton:create()
+</pre>
+<p class="Para">These lines show the basic process for creating an operational XBP. The
+object is first created using the class method <i>:new()</i>. Then values
+are assigned to the instance variables used to configure the system
+resource, and finally <i>:create()</i> is used to request the system
+resource from the operating system (in this case, a pushbutton). It is important to
+distinguish between <i>:new()</i> and <i>:create()</i>. Both methods must be
+called to generate an operational Xbase Part. The <i>:new()</i> method
+generates the object and the <i>:create()</i> method requests system
+resources. Most XBPs use instance variables only to configure
+the system resource. Assigning values to instance variables used for
+configuration must occur before the <i>:create()</i> method is called.
+</p><p class="Para">The system resource can be reconfigured after an XBP is created and has
+requested the system resource from the operating system. If new values
+are assigned to
+the instance variables used for configuration of the system resource,
+the method <i>:configure()</i> must be called to implement the changes.
+The following shows an example:
+
+</p><pre class="Code">// reconfigure a loaded system resource
+   oButton:caption := " Recall "
+   oButton:configure()
+</pre>
+<p class="Para">The text (or caption) displayed on the pushbutton is part of the
+"pushbutton" system resource. In order to change it, the system resource
+must be reconfigured. The XBP method <i>:configure()</i> is used to
+accomplish this (and is one of the "life cycle" methods of an XBP).
+</p><p class="Para">The last method in the "life cycle" of an XBP is <i>:destroy()</i>. This
+method releases the system resources that were requested from the
+operating system by the method <i>:create()</i>. This renders the XBP
+non-operational but it remains in existence and can request system
+resources again. In other words, the method <i>:destroy()</i> has no
+influence on the object created using <i>:new()</i>, but releases the
+system resources requested using <i>:create()</i>. The following diagram
+illustrates the "life cycle" of an Xbase Part and clarifies when each of
+the methods are called:
+
+</p><center class="single_bitmap"><img class="single_bitmap" src="../img/xbpcycle.gif"></center>
+<p class="Para">The method <i>:destroy()</i> is generally not needed. However, it can be
+used to explicitly release memory intensive system resources (for
+example, bitmaps). System resources are implicitly released as soon as
+there are no further references to the Xbase Part object. In this case,
+an Xbase Part is handled like any other memory variable and is removed
+from memory by the garbage collector.
+
+</p><p class="Para"><b>Important:</b> As long as the <i>:create()</i> method has not been called
+an XBP is unable to execute any other method (there are some rare
+exceptions which are explicitly outlined). Immediately after the call to
+<i>:new()</i> it is only possible to assign values to instance variables
+which are used to configure system resources. Only after the system
+resource has been retrieved from the operating system using <i>:create()</i>
+an XBP is fully functional. Then it can execute all available methods
+except <i>:create()</i>. This method can be called again only after a call
+to the <i>:destroy()</i> method which releases system resources.
+
+</p><p class="Para"><b>Xbase Parts and events</b>
+</p><a id="GUD-01270-0160"></a><p class="Para">
+XBPs are seamlessly inserted into the message stream used to control a
+GUI application. Messages identify the events that have taken
+place. Examples of events that a program would receive are keyboard
+entry and mouse clicks. Events such as these are read using the function
+AppEvent(), which returns a numeric event code
+(see <a id="GUD-01210-0000" href="Keyboard_and_mouse.html">"Keyboard and mouse"</a>
+in the section "Applications in character mode" of this chapter). The
+function AppEvent() plays a central role in controlling the Xbase Parts
+that provide graphic dialog elements. The following program code shows
+the basic relationship:
+
+</p><pre class="Code">   #include "Appevent.ch"
+
+   PROCEDURE Main
+      LOCAL nEvent, mp1, mp2, oXbp
+
+      // create first pushbutton
+      oXbp:= XbpPushButton():new()
+      oXbp:caption := "A"
+      oXbp:create( , , {10,20}, {100,40} )
+      oXbp:activate := {|| QOut( "Pushbutton A" ) }
+
+      // create second pushbutton
+      oXbp := XbpPushButton():new()
+      oXbp:caption := "B"
+      oXbp:create( , , {150,20}, {100,40} )
+      oXbp:activate := {|| QOut( "Pushbutton B" ) }
+
+      // Event loop
+      nEvent := 0
+      DO WHILE nEvent &lt;&gt; xbeP_Close
+         nEvent := AppEvent( @mp1, @mp2, @oXbp )
+         oXbp:HandleEvent( nEvent, mp1, mp2 )
+      ENDDO
+   RETURN
+</pre>
+<a id="GUD-01270-0180"></a><p class="Para">
+In this example, two pushbuttons are created and the entire program
+control lies within a single DO WHILE loop (the event loop). In this
+event loop, events are read from the event queue using AppEvent(). The
+third parameter passed by reference to the function is assigned a
+reference to the addressee for the event. The addressee might be the
+window or one of the pushbuttons. The event is processed in the
+<i>:handleEvent()</i> method of this addressee object. Each pushbutton has
+an "activate" code block that is automatically executed within the
+<i>:handleEvent()</i> method when a pushbutton is clicked with the mouse.
+Within these code blocks a character is output on the screen using
+QOut(). The following illustration shows what the output on the screen
+might look like if each of the two pushbuttons were clicked several
+times:
+
+</p><center class="single_bitmap"><img class="single_bitmap" src="../img/event1.gif"></center>
+<center><span class="Para"><i><b>Output from the example program</b></i><br>&nbsp;</span></center>
+<p class="Para">An important point shown in the example program is that the function
+AppEvent() in the event loop not only reads the event from the event
+queue, but also determines the addressee for the event. The addressee
+is always an Xbase Part and each XBP  includes the method
+<i>:handleEvent()</i>. Three parameters are always passed by reference to
+the <i>:handleEvent()</i> method: the numeric event code and the two
+message parameters. When the message is processed within the
+<i>:handleEvent()</i> method, the code block stored in the <i>:activate</i>
+instance variable of the pushbutton is executed. This code block
+contains the XBP's reaction to the specific event. When the left mouse
+button is clicked on a pushbutton, the xbeP_Activate event is generated
+and the numeric event code (corresponding to a #define constant) is
+returned by AppEvent(). When this numeric code is passed on to
+<i>:handleEvent()</i>, the method executes the code block contained in
+the instance variable <i>:activate</i>.
+
+</p><a id="GUD-01270-0220"></a><p class="Para">
+For each XBP there are many instance variables that can contain code
+blocks that are executed in response to specific events. The event is
+first read from the event queue using AppEvent(). Then the reaction
+occurs when the code block provided for the event is executed. This
+sequence of events is called a "callback" approach. For this reason, all
+instance variables that contain code blocks defining reactions to events
+are referred to as "callback slots". A callback slot contains either the
+value NIL or a code block to be executed by the <i>:handleEvent()</i>
+method when the specific event occurs. The following tables list the
+#define constants of predefined events for user interaction and the
+corresponding callback slots available for all XBPs:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="3">Default events which are processed by Xbase Parts - Mouse events</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Event code</td>
+
+<td class="xpprefcoltitle">Callback slot</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>xbeM_LbClick</td>
+<td>:LbClick</td>
+<td>Click left button</td>
+</tr>
+
+<tr>
+<td>xbeM_LbDblClick</td>
+<td>:LbDblClick</td>
+<td>Double click left button</td>
+</tr>
+
+<tr>
+<td>xbeM_LbDown</td>
+<td>:LbDown</td>
+<td>Left button pressed</td>
+</tr>
+
+<tr>
+<td>xbeM_LbUp</td>
+<td>:LbUp</td>
+<td>Left button released</td>
+</tr>
+
+<tr>
+<td>xbeM_MbClick</td>
+<td>:MbClick</td>
+<td>Click middle button</td>
+</tr>
+
+<tr>
+<td>xbeM_MbDblClick</td>
+<td>:MbDblClick</td>
+<td>Double click middle button</td>
+</tr>
+
+<tr>
+<td>xbeM_MbDown</td>
+<td>:MbDown</td>
+<td>Middle button pressed</td>
+</tr>
+
+<tr>
+<td>xbeM_MbUp</td>
+<td>:MbUp</td>
+<td>Middle button released</td>
+</tr>
+
+<tr>
+<td>xbeM_Motion</td>
+<td>:Motion</td>
+<td>Mouse moved</td>
+</tr>
+
+<tr>
+<td>xbeM_RbClick</td>
+<td>:RbClick</td>
+<td>Click right button</td>
+</tr>
+
+<tr>
+<td>xbeM_RbDblClick</td>
+<td>:RbDblClick</td>
+<td>Double click right button</td>
+</tr>
+
+<tr>
+<td>xbeM_RbDown</td>
+<td>:RbDown</td>
+<td>Right button pressed</td>
+</tr>
+
+<tr>
+<td>xbeM_RbUp</td>
+<td>:RbUp</td>
+<td>Right button released</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="3">Default events which are processed by Xbase Parts - Other events</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Event code</td>
+
+<td class="xpprefcoltitle">Callback slot</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>xbeP_Keyboard</td>
+<td>:Keyboard</td>
+<td>Keyboard entry occurred</td>
+</tr>
+
+<tr>
+<td>xbeP_HelpRequest</td>
+<td>:HelpRequest</td>
+<td>Help requested</td>
+</tr>
+
+<tr>
+<td>xbeP_SetInputFocus</td>
+<td>:SetInputFocus</td>
+<td>Input focus granted</td>
+</tr>
+
+<tr>
+<td>xbeP_KillInputFocus</td>
+<td>:KillInputFocus</td>
+<td>Input focus lost</td>
+</tr>
+
+<tr>
+<td>xbeP_Move</td>
+<td>:Move</td>
+<td>XBP moved</td>
+</tr>
+
+<tr>
+<td>xbeP_Paint</td>
+<td>:Paint</td>
+<td>XBP redrawn</td>
+</tr>
+
+<tr>
+<td>xbeP_Quit</td>
+<td>:Quit</td>
+<td>Application terminated</td>
+</tr>
+
+<tr>
+<td>xbeP_Resize</td>
+<td>:Resize</td>
+<td>Size of XBP changed</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">The callback slots in this table are included in all XBPs and allow user
+interaction by processing events. Many XBPs have additional callback
+slots for events that only occur with specific XBPs. For example,
+pushbuttons have the <i>:activate</i> callback slot, that can contain a
+code block to execute in response to the xbeP_Activate event. This
+callback slot is not present in other XBPs.
+</p><p class="Para">In summary, the example program above shows the basic process for
+programming using Xbase Parts. An XBP is created and receives the
+"knowledge" of how it should react to events through the code blocks
+that are assigned to the callback slots. The <i>:handleEvent()</i> method
+processes events and executes the corresponding code block. The program
+is controlled in the event loop where events are read using AppEvent().
+This function also determines which Xbase Part is to process each
+event. In the end, the application is controlled entirely by the user
+who generates the events.
+
+</p><p class="Para"><b>Callback methods for processing events</b>
+</p><p class="Para">The preceding section presents the basic approach to processing events
+with XBPs and describes the simple model where the reaction to an event
+is defined by a code block assigned to one of the predefined callback
+slots. Xbase++ also offers a second model. Although this model is more
+complicated, it has broader capabilities for processing events. This
+approach utilizes callback methods. Along with each callback slot, Xbase
+Parts contains a callback method of the same name that is executed
+instead of the code block contained in the callback slot. Like the
+callback code block, the corresponding callback method is also executed
+by the method <i>:handleEvent()</i> for each event it receives. Callback
+methods within the predefined XBPs do not execute any code. They are
+available for user-defined XBPs where the reaction to an event is
+programmed as a method rather than as a code block. The following
+example program demonstrates this approach. Its effect is the same as
+the example in the previous section and it displays the same results on
+the screen:
+
+</p><pre class="Code">   #include "Appevent.ch"
+
+   PROCEDURE Main
+      LOCAL nEvent, mp1, mp2, oXbp
+      SetColor("N/W")
+      CLS
+
+      // create user-defined pushbuttons
+      MyPushButton():new( "A", { 10,20}, {100,40} ):create()
+      MyPushButton():new( "B", {150,20}, {100,40} ):create()
+
+      // Event loop
+      nEvent := 0
+      DO WHILE nEvent &lt;&gt; xbeP_Close
+         nEvent := AppEvent( @mp1, @mp2, @oXbp )
+         oXbp:HandleEvent( nEvent, mp1, mp2 )
+      ENDDO
+   RETURN
+
+   // user-defined pushbutton
+   CLASS MyPushbutton FROM XbpPushbutton
+      EXPORTED:
+      METHOD init, activate
+   ENDCLASS
+
+   // initialize superclass and self
+   METHOD MyPushbutton:init( cCaption, aPos, aSize )
+      ::XbpPushButton:init(,, aPos, aSize )
+      ::caption := cCaption
+   RETURN self
+
+   // callback method for the event xbeP_Activate
+   METHOD MyPushbutton:activate
+      QOut( "Pushbutton ", ::caption )
+   RETURN self
+</pre>
+<p class="Para">This program differs from the example in the previous section in a
+couple of ways. The Main procedure is abbreviated and the MyPushButton
+class is instantiated instead of the XbpPushButton class. The method
+<i>:activate()</i> has been redefined in the user-defined class
+MyPushButton to produce output using QOut(). In the previous example,
+the output was programmed within callback code blocks. The role of the
+callback code blocks in the previous example is replaced by the
+callback method <i>:activate()</i> in this example. The method
+<i>:activate()</i> is then executed when the left mouse button is clicked
+on either one of the two pushbuttons. Callback methods are used to
+process events in user-defined Xbase Parts that are inherited from
+existing XBPs. They generally replace the code in callback code blocks
+and require that the new class be derived from an existing Xbase Part.
+The callback method of the new class contains the program code that is
+executed when a specific event occurs. When a callback method is
+defined, a code block generally should not also be assigned to the
+callback slot of the same name, since it would then be executed after
+the callback method.
+
+</p><p class="Para"><b>Instance variables and methods existing in all Xbase Parts</b>
+</p><a id="GUD-01270-0320"></a><p class="Para">
+All Xbase Parts, even those that do not process events or have a visual
+representation, include the instance variable <i>:cargo</i>. This instance
+variable is not used by any Xbase Part but allows user-defined data to
+be contained in the XBP without requiring that a new class be created.
+</p><p class="Para">XBPS also include the <i>:status()</i> method, which returns the current
+condition of an XBP in its life cycle. This method returns a numeric
+value corresponding to a #define constant from the XBP.CH file. The
+possible return values are listed in the following table:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Constants for the return value of :status()</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>XBP_STAT_INIT</td>
+<td>Xbase Part initialized</td>
+</tr>
+
+<tr>
+<td>XBP_STAT_CREATE</td>
+<td>System resources request successful</td>
+</tr>
+
+<tr>
+<td>XBP_STAT_FAILURE</td>
+<td>System resources could not be provided</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">The method <i>:status()</i> is mainly useful for debugging purposes. It can be
+called after the method <i>:create()</i> to determine whether the system
+resources were provided for an Xbase Part.
+
+</p></div><!-- id="content" -->
+</body>
+</html>

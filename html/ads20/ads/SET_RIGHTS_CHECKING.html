@@ -1,0 +1,130 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>SET RIGHTS CHECKING</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="ADS-00380-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CSX";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="ADS-00410-0000" href="ADS_Database_Engine_Functions.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="ADS-00390-0000" href="SET_PASSWORD_TO.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="SET_RIGHTS_CHECKING.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="SET_RIGHTS_CHECKING.html#seealso">See also</a>
+</li>
+<li>
+<a href="SET_RIGHTS_CHECKING.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">SET RIGHTS CHECKING</h1>
+<a id="ADS-00380-0010"></a><p class="descr">Set the security method used to open or create files.
+
+</p>
+<a name="syntax" /><pre class="Syntax">SET RIGHTS CHECKING ON|OFF
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>
+</dt><dd><p class="Para">The parameter ON|OFF determines wether to use the access
+rights of the connected user (ON) or not (OFF). The default
+setting is ON, what results in a usage of the connected user's rights.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">This command allows to enable or disable the usage of connected user's access
+rights. By setting <i>ON</i>, the usage will be enabled, setting <i>OFF</i> forces
+ADS Server to ignore the connected user's rights and use its own 
+access rights instead to perform File I/O operations on the file server.
+</p><p class="Para">Note that changing this setting will only affect newly opened workareas.
+Therefore it is possible to determine the method of security on a per-workarea
+basis.
+</p><p class="Para">See the function AX_RightsCheck() for further details.
+</p>
+<h3 class="Heading" id="ADS-00380-0090"><a name="Example"> </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">   #include "ads.ch"
+
+
+   // Load ADSDBE as default database engine.
+   PROCEDURE DbeSys
+      IF !DbeLoad( "ADSDBE" )
+         Alert( "ADSDBE could not be loaded!" )
+      ENDIF
+      DbeSetDefault( "ADSDBE" )
+   RETURN
+
+
+   PROCEDURE Main
+      // Connect to database server.
+      LOCAL cConnect := "DBE=ADSDBE;SERVER=\\ALASKA\VOL1"
+      LOCAL oSession := DacSession():new( cConnect )
+
+      IF .NOT. oSession:isConnected()
+         Alert( "Connection to server could not be established!" )
+         QUIT
+      ENDIF
+
+      SET RIGHTS CHECKING OFF   // Use access rights of ADS Server
+      USE TEST1 NEW
+
+      SET RIGHTS CHECKING ON    // Use access rights of connected user
+      USE TEST2 NEW
+
+      /*
+       * Operations...
+       */
+
+      // Close databases and disconnect from server.
+      DbCloseAll()
+      oSession:disconnect()
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="AX_RightsCheck().html">AX_RightsCheck()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+ADS.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+ADSUTIL.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+ADSUTIL.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,56 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_printimage()</h2>
+<h3>WYSIWIG print of a selected GUI object</h3>
+DC_PrintImage() is a WYSIWIG function that prints the screen image
+of an object.
+
+<h3>Syntax:</h3><pre>DC_PrintImage( <a href=#dc_printimage:oXbp>&#060oXbp&#062</a>, ;
+               [<a href=#dc_printimage:nMode>&#060nMode&#062</a>] ) -&#062 nil
+</pre>
+<h3>Returns:</h3><pre>Nil.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_printimage:oXbp"></a>&#060oXbp&#062 is the object to print.
+
+<a name="dc_printimage:nMode"></a>&#060nMode&#062 if a 1 (default) will print only the selected object.
+&#060nMode&#062 if a 2 will print all the tabpages within a group,
+provided that &#060oXbp&#062 is an object of the type XbpTabPage.
+
+</pre>
+<h3>Examples:</h3><pre>Run XDEMO.EXE then place the mouse over any object and press 
+the middle mouse button.
+
+* -----------
+
+STATIC FUNCTION Xdemo_Handler( nEvent, mp1, mp2, oXbp, oDlg, aGetList )
+
+LOCAL oPrintMenu, GetList[0]
+
+IF nEvent == xbeM_MbDown
+
+  DCSUBMENU oPrintMenu PARENT oXbp
+
+    DCMENUITEM 'Print WYSIWYG (Current Object)' PARENT oPrintMenu ;
+      ACTION {||DC_PrintImage(oXbp,1)} ;
+      WHEN {||!oXbp:isDerivedFrom('XbpDialog')}
+
+    DCMENUITEM 'Print WYSIWYG (All TabPages)' PARENT oPrintMenu ;
+      ACTION {||DC_PrintImage(oXbp,2)} ;
+      WHEN {||oXbp:isDerivedFrom('XbpDialog')}
+
+   DCREAD GUI PARENT AppDeskTop() EXIT
+
+   oPrintMenu:popup( oXbp, mp1, 1 , XBPMENU_PU_DEFAULT + XBPMENU_PU_MOUSE_RBDOWN )
+
+   RETURN DCGUI_IGNORE
+
+ENDIF
+
+RETURN DC_HelpHandler( nEvent, mp1, mp2, oXbp, oDlg, GetList )
+
+</pre>
+<h3>Files:</h3><pre>_DCPRC.PRG, DCLIPX.LIB, DCLIPX.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCPRINT ON.HTM">DCPRINT ON</A>
+</pre>
+</html>

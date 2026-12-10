@@ -1,0 +1,49 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_printerok()</h2>
+<h3>Test whether or not the user aborted the Print process</h3>
+DC_PRINTEROK() is used to test whether the user clicked on "Abort"
+when printing or previewing a report.  
+<h3>Syntax:</h3><pre>DC_PrinterOk( [<a href=#dc_printerok:oPrinter>&#060oPrinter&#062</a>] ) -&#062 lStatus
+</pre>
+<h3>Returns:</h3><pre>A Logical .FALSE. if the user aborted the print/preview, otherwise
+a logical .TRUE.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_printerok:oPrinter"></a>&#060oPrinter&#062 is the printer object.  If no parameter is passed then
+the STATIC printer object created by the last DCPRINT ON command
+is the default.
+
+</pre>
+<h3>Examples:</h3><pre>#include 'dcprint.ch'
+
+PROCEDURE Xtest( lPreview )
+
+LOCAL nSaveRec
+
+USE COLLECT NEW SHARED
+
+nSaveRec := RecNo()
+GO TOP
+
+IF lPreview
+  DCREPORT FORM collect XBP FONT '10.Courier' ;
+        TITLEFONT '10.Helv.Bold' HEADFONT '10.Courier.Bold' PREVIEW ;
+        WHILE {||DC_PRINTEROK()}
+ELSE
+  DCREPORT FORM collect XBP FONT '10.Courier' ;
+        TITLEFONT '10.Helv.Bold' HEADFONT '10.Courier.Bold' ;
+        WHILE {||DC_PRINTEROK()}
+ENDIF
+
+GO nSaveRec
+
+RETURN
+
+
+
+</pre>
+<h3>Files:</h3><pre>_DCPRC.PRG, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCPRINT ON.HTM">DCPRINT ON</A>
+</pre>
+</html>

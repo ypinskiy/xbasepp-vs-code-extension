@@ -1,0 +1,382 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>TBHandleEvent()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-07550-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-07560-0000" href="TBrowseDb().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-07540-0000" href="TBColumnNew().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="TBHandleEvent().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="TBHandleEvent().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('TBHandleEvent().html#Example')">Example</a>
+</li>
+<li>
+<a href="TBHandleEvent().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">TBHandleEvent()</h1>
+<a id="REF-07550-0010"></a><p class="descr">Processes event codes (such as those returned by the function
+
+AppEvent()) for a TBrowse object.
+</p>
+<a name="syntax" /><pre class="Syntax">TBHandleEvent( &lt;oTBrowse&gt;, &lt;nEvent&gt;, ;
+               [&lt;mp1&gt;], [&lt;mp2&gt;], [&lt;oXbp&gt;]) --&gt; nBrowseDirection
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;oTBrowse&gt;
+</dt><dd><p class="Para"><i>&lt;oTBrowse&gt;</i> is a TBrowse object which is to process the event code.
+</p></dd><dt>&lt;nEvent&gt;
+</dt><dd><p class="Para"><i>&lt;nEvent&gt;</i> is the numeric event returned from the function
+AppEvent().
+</p></dd><dt>&lt;mp1&gt;
+</dt><dd><p class="Para"><i>&lt;mp1&gt;</i> is the first message parameter of the function AppEvent().
+</p></dd><dt>&lt;mp2&gt;
+</dt><dd><p class="Para"><i>&lt;mp2&gt;</i> is the second message parameter of the function AppEvent().
+</p></dd><dt>&lt;oXbp&gt;
+</dt><dd><p class="Para"><i>&lt;oXbp&gt;</i> is an Xbase Part which is to process the event instead of
+the TBrowse object (addressee of an event). This parameter is only
+relevant when Xbase Parts are used in the program. This parameter is
+provided by the function AppEvent() (see AppEvent()).
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function TBHandleEvent() returns a numeric code which identifies the
+direction in which the TBrowse cursor will be moved in the next
+stabilization cycle. The return value orients itself at the numeric
+keypad (2 means "down", 6 means "to the right", 1 means "lower left,"
+etc). When the event code is not processed, the return value is zero and
+the Tbrowse cursor is not moved. If the event <i>&lt;nEvent&gt;</i> is linked to
+a code block by the function SetAppEvent(), the code block is evaluated
+and the function returns -1.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function TBHandleEvent() implements the default behavior of TBrowse
+objects for the processing events such as those returned by the function
+AppEvent(). To handle mouse events it calls the function TBtoMousePos().
+TBHandleEvent() is a service function for programming with TBrowse
+objects and its source code is contained in the file BROWUTIL.PRG. To
+process events using TBHandleEvent(), the function AppEvent() must be
+used in the code handling the Tbrowse object.
+</p><a id="REF-07550-0170"></a><p class="Para">The default behavior for keyboard navigation of TBrowse objects
+implemented in the function TBHandleEvent() is listed in the following
+table:
+
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="3">Event processing with Tbrowse objects</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Key</td>
+
+<td class="xpprefcoltitle">Event constant</td>
+
+<td class="xpprefcoltitle">Action</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>Up Arrow</td>
+<td>xbeK_UP</td>
+<td>Previous row</td>
+</tr>
+
+<tr>
+<td>Down Arrow</td>
+<td>xbeK_DOWN</td>
+<td>Next row</td>
+</tr>
+
+<tr>
+<td>Left Arrow</td>
+<td>xbeK_LEFT</td>
+<td>One column to the left</td>
+</tr>
+
+<tr>
+<td>Right Arrow</td>
+<td>xbeK_RIGHT</td>
+<td>One column to the right</td>
+</tr>
+
+<tr>
+<td>Home</td>
+<td>xbeK_HOME</td>
+<td>Left column in the window</td>
+</tr>
+
+<tr>
+<td>End</td>
+<td>xbeK_END</td>
+<td>Right column in the window</td>
+</tr>
+
+<tr>
+<td>Page Up</td>
+<td>xbeK_PGUP</td>
+<td>Previous screen</td>
+</tr>
+
+<tr>
+<td>Page Down</td>
+<td>xbeK_PGDN</td>
+<td>Next screen</td>
+</tr>
+
+<tr>
+<td>Ctrl+Left Arrow</td>
+<td>xbeK_CTRL_LEFT</td>
+<td>Scrolls columns left</td>
+</tr>
+
+<tr>
+<td>Ctrl+Right Arrow</td>
+<td>xbeK_CTRL_RIGHT</td>
+<td>Scrolls columns right</td>
+</tr>
+
+<tr>
+<td>Ctrl+Home</td>
+<td>xbeK_CTRL_HOME</td>
+<td>First column</td>
+</tr>
+
+<tr>
+<td>Ctrl+End</td>
+<td>xbeK_CTRL_END</td>
+<td>Last column</td>
+</tr>
+
+<tr>
+<td>Ctrl+Page Up</td>
+<td>xbeK_CTRL_PGUP</td>
+<td>First row of table</td>
+</tr>
+
+<tr>
+<td>Ctrl+Page Down</td>
+<td>xbeK_CTRL_PGDN</td>
+<td>Last row of table</td>
+</tr>
+
+<tr>
+<td>Left mouse button</td>
+<td>xbeM_LbClick</td>
+<td>TBrowse cursor is moved to the mouse pointer</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">The return value of TBHandleEvent() gives information about the
+direction in which the TBrowse cursor will be moved in the next
+stabilization cycle. Possible return values are as follows:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Return values of TBHandleEvent()</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Return value</td>
+
+<td class="xpprefcoltitle">Direction for TBrowse cursor</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2"></td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>9</td>
+<td>Right up</td>
+</tr>
+
+<tr>
+<td>8</td>
+<td>Up</td>
+</tr>
+
+<tr>
+<td>7</td>
+<td>Left up</td>
+</tr>
+
+<tr>
+<td>6</td>
+<td>Right</td>
+</tr>
+
+<tr>
+<td>5</td>
+<td>Mouse click in the TBrowse cursor, TBrowse cursor is not moved</td>
+</tr>
+
+<tr>
+<td>4</td>
+<td>Left</td>
+</tr>
+
+<tr>
+<td>3</td>
+<td>Right down</td>
+</tr>
+
+<tr>
+<td>2</td>
+<td>Down</td>
+</tr>
+
+<tr>
+<td>1</td>
+<td>Left down</td>
+</tr>
+
+<tr>
+<td>0</td>
+<td>Unknown event, TBrowse cursor is not moved</td>
+</tr>
+
+<tr>
+<td>-1</td>
+<td>TBrowse cursor is not moved, a SetAppEvent() code block is evaluated</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+
+<h3 class="Heading" id="REF-07550-0210"><a name="Example">TBHandleEvent() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example generates a TBrowse object and illustrates
+// how TBHandleEvent() can be used for navigating a TBrowse
+// object.
+
+   #include "Appevent.ch"
+
+   PROCEDURE Main
+      LOCAL oTB, nDirection, nEvent, mp1, mp2, oXbp
+
+      USE Address                      // open file
+      SetMouse(.T.)
+
+      oTB := TBrowseDB( 2, 2, 22, 78 ) // creates TBrowse
+      AEval( DbStruct(), {|a| oTB:AddColumn(             ;
+                                 TBColumn():new( a[1],   ;
+                                    FieldBlock(a[1]) ) ) } )
+
+      nEvent     := 0
+      CLS
+      @ 1,1 TO 23,79 DOUBLE
+      oTB:forceStable()                // display complete TBrowse
+
+
+      DO WHILE nEvent &lt;&gt; xbeK_ESC      // terminate on Esc key
+
+         DO WHILE ! oTB:stabilize()    // incremental display
+            nEvent:= AppEvent( @mp1, @mp2, @oXbp, .01 )
+            IF nEvent  &gt; xbe_None     .AND. ;
+               nEvent &lt;&gt; xbeM_Motion
+               EXIT
+            ENDIF
+         ENDDO
+
+         IF oTB:stable                  // TBrowse is stable
+            nEvent := xbeM_Motion       // filter out event
+            DO WHILE nEvent == xbeM_Motion  // "mouse is moved"
+               nEvent := AppEvent( @mp1, @mp2, @oXbp, 0 )
+            ENDDO
+         ENDIF
+                                        // process event
+         nDirection := TBHandleEvent( oTB, nEvent, mp1, mp2, oXbp )
+
+         @ MaxRow(),0                   // display browse direction
+         QQOut( "Browse direction:", nDirection )
+
+      ENDDO
+
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="AppEvent().html">AppEvent()</a>
+<br>
+<a href="TBApplyKey().html">TBApplyKey()</a>
+<br>
+<a href="../xppcref/TBrowse().html">TBrowse()</a>
+<br>
+<a href="TBtoMousePos().html">TBtoMousePos()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

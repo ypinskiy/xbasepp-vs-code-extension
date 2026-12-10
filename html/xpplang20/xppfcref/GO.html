@@ -1,0 +1,175 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>GO</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-08340-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BJJ";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-05470-0000" href="GraArc().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-09900-0000" href="GetWindowRestorePlacement().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="GO.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="GO.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('GO.html#Example')">Example</a>
+</li>
+<li>
+<a href="GO.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1"><a id="REF-08340-0000" name="REF-08340-0000"></a><span class="updated">GO</span></h1>
+<a id="REF-08340-0010"></a><p class="descr"><a id="REF-08340-0010" name="REF-08340-0010"></a><span class="updated">Positions the record pointer to a specific record in the current or in the specified workarea
+
+</span></p>
+<a name="syntax" /><pre class="Syntax">GO[TO] &lt;xRecordID&gt; | BOTTOM | TOP [IN &lt;nWorkArea&gt; | &lt;cAlias&gt; ]
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;xRecordID&gt;
+</dt><dd><p class="Para"><i>&lt;xRecordID&gt;</i> is an expression used to clearly identify the data
+record. Its meaning depends on the database engine managing the
+database file. For DBFDBE files, <i>&lt;xRecordID&gt;</i> is a numeric value
+indicating the record number (RecNo()) referenced by the record
+pointer.
+</p></dd><dt>BOTTOM
+</dt><dd><p class="Para">The option BOTTOM positions the record pointer on the last logical
+record in the current work area.
+</p></dd><dt>TOP
+</dt><dd><p class="Para">The option TOP positions the record pointer on the first logical
+record in the current work area.
+</p></dd><dt><a id="REF-08340-0090" name="REF-08340-0090"></a><span class="updated">IN &lt;nWorkArea&gt;</span>
+</dt><dd><p class="Para"><a id="REF-08340-0100" name="REF-08340-0100"></a><span class="updated"><i>&lt;nWorkArea&gt;</i> is a positive integer specifying the ordinal number of
+the work area being selected.
+</span></p></dd><dt><a id="REF-08340-0110" name="REF-08340-0110"></a><span class="updated">IN &lt;cAlias&gt;</span>
+</dt><dd><p class="Para"><a id="REF-08340-0120" name="REF-08340-0120"></a><span class="updated">This argument is either a literal alias name or a character expression
+containing the alias name in parentheses. The alias name indicates
+the work area whose files are to be closed.
+</span></p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The file command GO (or GOTO) positions the record pointer in the
+current work area or in the work area specified using th eIN clause. 
+A value must be specified for <i>&lt;xRecordID&gt;</i> to
+clearly identify the desired record. For DBF files, this is the
+record number (RecNo()). For another file format, it might have a
+different basis, such as the value of the primary key.
+</p><p class="Para">The function works with the physical records in a file and does not
+consider logical records. Therefore, each record can be jumped
+to with GO, even if the record does not match the current filter
+condition or the record is marked as "Deleted" and SET DELETED ON
+is set. If the value for <i>&lt;xRecordID&gt;</i> is not found in the file, GO
+positions the record pointer on the "phantom record" (for DBF
+files, it is LastRec()+1). The function Eof() returns the value .T.
+(true) and, if the file is empty, the function Bof() also returns .T.
+(true).
+</p><p class="Para">Specifying the option TOP or BOTTOM positions the record pointer to the
+first or last logical record in the current work area. If no filter
+is active and no index file is open, the record pointer is positioned to
+the first or last physical record.
+</p><p class="Para">The functions DbGoto(), DbGoTop() and DbGoBottom() are the functional
+equivalents of the command GO.
+</p><p class="Para"><b>Note:</b> GO RecNo() causes the file buffers in the work area to be
+written to the corresponding files. In multi-user operation on a
+network, changed data is then visible to other work stations.
+</p>
+<h3 class="Heading" id="REF-08340-0190"><a name="Example">GO </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example shows different ways to call the GO command.
+
+   PROCEDURE Main
+      LOCAL  nRecordID := 69
+
+      USE Customer NEW
+
+      ? LastRec()             // result: 100
+
+      GO 50
+      ? RecNo()               // result: 50
+
+      GO 150                  // record is &gt; LastRec()
+      ? RecNo()               // result: 101
+      ? Eof()                 // result: .T.
+
+      GO TOP
+      ? RecNo()               // result: 1
+
+      GO 7 + 15
+      ? RecNo()               // result: 22
+
+      GO BOTTOM
+      ? RecNo()               // result: 100
+
+      GO nRecordID            // specify variable
+      ? RecNo()               // result: 69
+
+      CLOSE Customer
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Bof().html">Bof()</a>
+<br>
+<a href="DbGoto().html">DbGoto()</a>
+<br>
+<a href="Eof().html">Eof()</a>
+<br>
+<a href="LastRec().html">LastRec()</a>
+<br>
+<a href="RecNo().html">RecNo()</a>
+<br>
+<a href="SET_DELETED.html">SET DELETED</a>
+<br>
+<a href="SET_FILTER.html">SET FILTER</a>
+<br>
+<a href="SET_RELATION.html">SET RELATION</a>
+<br>
+<a href="SKIP.html">SKIP</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+STD.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

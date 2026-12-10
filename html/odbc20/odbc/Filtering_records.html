@@ -1,0 +1,68 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Filtering records</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="ODBC-00340-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14B1P";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="ODBC-00360-0000" href="Technical_Reference.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="ODBC-00330-0000" href="Deleting_records.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Filtering records</span>
+<p class="Para">A typical task for database applications is to process only a subset
+of data stored in a database table. Subsets can be created in different ways,
+one of which is provided by the SET FILTER command. It defines a logical
+condition for records to become visible in a work area. Records that do
+not match the filter condition remain existent but become invisible. 
+
+</p><p class="Para">The creation of subsets is greatly enhanced by SQL DBMSs so that SET
+FILTER can be assumed to be obsolete, although this command can still
+be used: 
+
+</p><pre class="Code">   cSQL := "SELECT * FROM Customer WHERE State='NY';"
+   USE (cSQL)
+
+   SET FILTER TO FIELD-&gt;LASTNAME &gt; "M"
+   Browse()
+</pre>
+<p class="Para">The effect of this code is that the DBMS prepares a subset of records
+matching the WHERE clause of the SQL SELECT statement (all customers
+living in New York). This means that the subset is prepared on the
+server side of the application and only a limited amount of data
+is transferred to the client. An additional filter condition defined with
+SET FILTER is then executed on the client side of the application
+and reduces the visible data of the subset further.
+
+</p><p class="Para">As a result, the creation of subsets of data should be done on the server
+side, if possible. This reduces the amount of data transferred to the
+client, which, in turn, leads to less network traffic and speeds up the
+response time of the client/server application. An additional SET FILTER
+command can be used in this case to create sub-subsets efficiently since
+the initial subset is sent only once from the server to the client.
+</p></div><!-- id="content" -->
+</body>
+</html>

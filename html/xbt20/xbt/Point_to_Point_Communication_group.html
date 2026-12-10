@@ -1,0 +1,272 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Point to Point Communication group</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="XBT-00410-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="XBT-00420-0000" href="Printer_and_Forms_group.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="XBT-00400-0000" href="Miscellaneous_Network_Functions_group.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Point to Point Communication group</span>
+<p class="Para">Functions in this group are used to establish direct communication between
+client workstations in a network using NetBIOS datagram or session services.
+Datagrams provide a simple transmission service with powerful broadcast
+capabilities. They can be sent to a named entity like a single workstation,
+a group of stations or to all users in a network. However, they are not
+reliable since they are not acknowleged or tracked through an
+identification number. They may or may not be received. For a secure
+point to point communication NetBIOS sessions can be used where exchanged
+data is acknowledged and tracked.
+</p><p class="Para">Before using NetBIOS datagram or session services function NbReset() must
+be called in order to allocate rescources for a process's exclusive use
+from the NetBIOS environment. Then logical names for workstations and
+groups must be added to the local name table using NbAddName() or
+NbAddGroup(). Note that the local name table is visible to all workstations
+in a network which use NetBIOS services. Function NbAddName() is used
+to define a unique logical name for a workstation. If this name exists
+already in a network it will not be added to the local name table.
+However, multiple workstations may add the same group name to the name
+table using NbAddGroup().
+</p><p class="Para">NetBIOS communication is based on handles (like file handles). Use
+function NbDOpen() to obtain a communication handle for datagram services,
+or functions NbSCall() and NbSListCon() to get handles for session
+services. While NbSCall() attempts to open a session with a specified
+workstation the function NbSListCon() allows to accept remote session
+requests (it listens for a connection), either from a named partner or
+from any station in the network. 
+</p><p class="Para">Once a connection is established you can use Ppc..() functions, like
+PpcRead() and PpcWrite(), to exchange data via the communication handle.
+Outgoing data is copied to the send buffer and incoming data is stored
+in the receive buffer. Both buffers are limited to 64kByte in size so
+data can get lost if either buffer is full. Functions PpcRecCnt()/PpcSndCnt()
+and PpcRecFree()/PpcSndFree() are used to determine how many bytes are
+stored in the buffers and how many free space is left respectively.
+</p><p class="Para"><b>Important</b> 
+</p><p class="Para">When your program calls NetBIOS functions in conjunction with multiple
+threads (Xbase++ Thread objects) you can use a communication handle
+obtained with NbdOpen(), NbSCall() or NbSListCon() only in the thread that
+has executed either of these functions. As a consequence, a particular
+communication handle can be used only by one thread. However, you may
+establish multiple connections from multiple threads between the
+same workstations.
+
+</p><p class="Para"></p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Point to Point Communication</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Function</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>NbAddGroup()</td>
+<td>Adds a NetBIOS group name to the local name table.</td>
+</tr>
+
+<tr>
+<td>NbAddName()</td>
+<td>Adds the NetBIOS name of the workstation to the local name table.</td>
+</tr>
+
+<tr>
+<td>NbDelName()</td>
+<td>Deletes a NetBIOS name from the local name table.</td>
+</tr>
+
+<tr>
+<td>NbDOpen()</td>
+<td>Opens NetBIOS send and receive buffers for datagram services.</td>
+</tr>
+
+<tr>
+<td>NbError()</td>
+<td>Retrieves the error code of the last NetBIOS call.</td>
+</tr>
+
+<tr>
+<td>NbName()</td>
+<td>Reads NetBIOS names from a workstation's name table.</td>
+</tr>
+
+<tr>
+<td>NbNameCnt()</td>
+<td>Determines the number of NetBIOS names in the name table.</td>
+</tr>
+
+<tr>
+<td>NbNameNum()</td>
+<td>Retrieves the number of a NetBIOS name.</td>
+</tr>
+
+<tr>
+<td>NbNameStat()</td>
+<td>Determines the status of a NetBIOS name.</td>
+</tr>
+
+<tr>
+<td>NbReset()</td>
+<td>Resets the NetBIOS adapter.</td>
+</tr>
+
+<tr>
+<td>NbSCall()</td>
+<td>Opens the NetBIOS session buffers.</td>
+</tr>
+
+<tr>
+<td>NbSConTarg()</td>
+<td>Determines the connected target station during a NetBIOS session.</td>
+</tr>
+
+<tr>
+<td>NbSListCon()</td>
+<td>Opens NetBIOS session buffers and listens for remote connection requests.</td>
+</tr>
+
+<tr>
+<td>PpcBufTyp()</td>
+<td>Determines a communication buffer's type.</td>
+</tr>
+
+<tr>
+<td>PpcCancel()</td>
+<td>Closes a communication handle and deletes associated buffers.</td>
+</tr>
+
+<tr>
+<td>PpcConAct()</td>
+<td>Checks whether a NetBIOS session is active.</td>
+</tr>
+
+<tr>
+<td>PpcRead()</td>
+<td>Reads data from a communication receive buffer.</td>
+</tr>
+
+<tr>
+<td>PpcRecCnt()</td>
+<td>Retrieves the number of bytes waiting in the receive buffer.</td>
+</tr>
+
+<tr>
+<td>PpcRecDisc()</td>
+<td>Determines the number of discarded data packages.</td>
+</tr>
+
+<tr>
+<td>PpcRecErr()</td>
+<td>Retrieves the last receive error code.</td>
+</tr>
+
+<tr>
+<td>PpcRecFail()</td>
+<td>Determines the number of received data packages with errors.</td>
+</tr>
+
+<tr>
+<td>PpcRecFlsh()</td>
+<td>Flushes the receive buffer.</td>
+</tr>
+
+<tr>
+<td>PpcRecFree()</td>
+<td>Determines the number of unused bytes in the receive buffer.</td>
+</tr>
+
+<tr>
+<td>PpcRecSize()</td>
+<td>Determines the size of the receive buffer.</td>
+</tr>
+
+<tr>
+<td>PpcRecTot()</td>
+<td>Determines the total received data packages.</td>
+</tr>
+
+<tr>
+<td>PpcSndCnt()</td>
+<td>Determines the number of bytes waiting in the send buffer.</td>
+</tr>
+
+<tr>
+<td>PpcSndErr()</td>
+<td>Retrieves the last send error code.</td>
+</tr>
+
+<tr>
+<td>PpcSndFail()</td>
+<td>Determines the number of sent data packages with errors.</td>
+</tr>
+
+<tr>
+<td>PpcSndFlsh()</td>
+<td>Flushes the send buffer.</td>
+</tr>
+
+<tr>
+<td>PpcSndFree()</td>
+<td>Determines the number of unused bytes in the send buffer.</td>
+</tr>
+
+<tr>
+<td>PpcSndSize()</td>
+<td>Determines the size of the send buffer.</td>
+</tr>
+
+<tr>
+<td>PpcSndTot()</td>
+<td>Determines the total sent data packages.</td>
+</tr>
+
+<tr>
+<td>PpcWrite()</td>
+<td>Writes data to the send buffer.</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</div><!-- id="content" -->
+</body>
+</html>

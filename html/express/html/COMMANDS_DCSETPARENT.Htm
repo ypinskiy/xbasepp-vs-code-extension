@@ -1,0 +1,53 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCSETPARENT</h2>
+<h3>Set the Parent object for successive DC* commands</h3>
+ The command DCSETPARENT creates a new Parent object definition 
+ adds the definition to the array named GETLIST which is later
+ processed by the DC_READGUI() function or by the DCREAD GUI
+ command.  DCSETPARENT is used to set the default object to be
+ used for all successive DC* commands when the PARENT clause is
+ not used.
+
+<h3>Syntax:</h3><pre>DCSETPARENT [<a href=#DCSETPARENT:TO>TO</a>] [&#060oParent&#062]
+
+
+</pre>
+<h3>Arguments:</h3><pre><a name="DCSETPARENT:TO"></a>TO &#060oParent&#062 is the variable that points to the object to set as
+the default parent.  If this parameter is not used, then the
+parent is set to the main dialog window.
+
+
+</pre>
+<h3>Examples:</h3><pre>#include "dcdialog.ch"
+
+PROCEDURE Xtest()
+
+LOCAL oTabPage1, oTabPage2, GetList := {}
+
+@ 1,1 DCTABPAGE oTabPage1 CAPTION 'Page 1' SIZE 50,10
+
+DCSETPARENT TO oTabPage1
+
+@ 2,2 DCSAY 'This goes on Tab Page ONE'
+@ 4,2 DCSAY 'This goes on Tab Page ONE too!'
+@ 6,2 DCSAY 'This goes on Tab Page ONE too!'
+
+DCSETPARENT TO
+
+@ 0,0 DCTABPAGE oTabPage2 CAPTION 'Page 2' RELATIVE oTabPage1
+
+DCSETPARENT TO oTabPage2
+
+@ 2,2 DCSAY 'This goes on Tab Page TWO'
+@ 4,2 DCSAY 'This goes on Tab Page TWO too!'
+@ 6,2 DCSAY 'This goes on Tab Page TWO too!'
+
+DCREAD GUI FIT ADDBUTTONS TITLE 'Example of DCSETPARENT command'
+
+RETURN nil
+
+</pre>
+<h3>Files:</h3><pre>DCDIALOG.CH</pre>
+</html>

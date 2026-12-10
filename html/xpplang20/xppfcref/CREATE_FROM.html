@@ -1,0 +1,297 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>CREATE FROM</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-08230-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-03740-0000" href="CreateDir().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-08220-0000" href="CREATE.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="CREATE_FROM.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="CREATE_FROM.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('CREATE_FROM.html#Example')">Example</a>
+</li>
+<li>
+<a href="CREATE_FROM.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">CREATE FROM</h1>
+<a id="REF-08230-0010"></a><p class="descr">Creates and opens a new database from a structure extended file.
+
+</p>
+<a name="syntax" /><pre class="Syntax">CREATE &lt;cDbFile&gt; FROM &lt;cStructFile&gt; ;
+[ALIAS &lt;cAlias&gt;] ;
+  [VIA &lt;cDbeName&gt;] ;
+  [NEW]
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cDbFile&gt;
+</dt><dd><p class="Para"><i>&lt;cDbFile&gt;</i> specifies the name of the file to create. The name must
+contain the drive and path if they are necessary. It can be specified
+either as a literal file name or as a character expression in
+parentheses. If the file name is specified without a file extension,
+the default file extension predetermined by the current database engine
+(DBE)is used. The default file extension of the DBFDBE is ".DBF".
+</p></dd><dt>&lt;cStructFile&gt;
+</dt><dd><p class="Para"><i>&lt;cStructFile&gt;</i> specifies the name of the file containing the field
+definitions used to create the new file. The name must contain the drive
+and path if they are necessary. It can be specified either as a literal
+file name or as a character expression in parentheses. If the file
+name is specified without a file extension, the default extension
+predetermined by the current database engine (DBE) is used.
+</p></dd><dt>&lt;cAlias&gt;
+</dt><dd><p class="Para">The option ALIAS specifies the alias name for the work area where the
+new file is opened. The alias name can be specified either as literal or
+as a character expression in parentheses. Alias names must begin with
+a letter and each may be used only once. If the option ALIAS is not
+included, the file name is used as the alias name.
+</p></dd><dt>&lt;cDbeName&gt;
+</dt><dd><p class="Para">The option VIA specifies the database engine (DBE) used to manage the
+new file. <i>&lt;cDbeName&gt;</i> is a character string containing the name of
+the DBE. It can be specified as a literal or as a character expression
+in parentheses. By default, the new file is managed by the database
+engine selected using DbeSetDefault().
+</p></dd><dt>NEW
+</dt><dd><p class="Para">The option NEW specifies that the new file <i>&lt;cDbFile&gt;</i> is opened in
+the next free work area and this area is activated. If NEW is not
+included, the new file is opened in the current work area. If files are
+already open in the current work area, they are first closed.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The command CREATE FROM uses the field definitions from the structure
+extended file <i>&lt;cStructFile&gt;</i> to create a new database named
+<i>&lt;cDbFile&gt;</i>. This new file is opened after it is created. If the
+option NEW is specified, the file is opened in a free work area.
+</p><p class="Para">A structure extended file has at least four fields. Each record
+contains information about the fields of a separate database file. The
+following table lists the fields which must be available in a valid
+structure extended file:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="4">Structure of an extended file</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Field name</td>
+
+<td class="xpprefcoltitle">Field type</td>
+
+<td class="xpprefcoltitle">Field length</td>
+
+<td class="xpprefcoltitle">Decimal places</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>FIELD_NAME</td>
+<td>Character</td>
+<td>10</td>
+<td>0</td>
+</tr>
+
+<tr>
+<td>FIELD_TYPE</td>
+<td>Character</td>
+<td> 1</td>
+<td>0</td>
+</tr>
+
+<tr>
+<td>FIELD_LEN</td>
+<td>Numeric</td>
+<td> 5</td>
+<td>0</td>
+</tr>
+
+<tr>
+<td>FIELD_DEC</td>
+<td>Numeric</td>
+<td> 4</td>
+<td>0</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">If additional fields are included in the structure extended file, they
+are ignored by CREATE FROM.
+</p><p class="Para"><b>Note:</b> A file can also be created using the function DbCreate() which requires
+field definitions in the form of a two dimensional array.
+</p><p class="Para">Contrary to dBase or CA Clipper, the length of the field FIELD_LEN is
+not 3 but 5. The length of a character field with more than 999
+characters can be entered directly and no longer needs to be encoded
+using the decimal places FIELD_DEC.
+</p><p class="Para">The functional equivalent of CREATE FROM is DbCreateFrom().
+</p>
+<h3 class="Heading" id="REF-08230-0210"><a name="Example">CREATE FROM </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, a simple UDF is programmed which
+// allows DBF files to be interactively created.
+
+   #include "Inkey.ch"
+
+   PROCEDURE Main
+
+      DbfNew( "Address" )
+
+      Browse()
+
+      CLOSE
+   RETURN
+
+   PROCEDURE DbfNew( cDbFile )
+      LOCAL cScreen, nCursor, lReadExit
+
+      cScreen  := SaveScreen()
+      nCursor  := SetCursor(1)
+      lReadExit:= ReadExit(.T.)
+      CLS
+
+      ?? "Create file with Ctrl+End, terminate with Esc"
+
+      CREATE Struct                   // create and open
+                                      // structure file
+
+      DO WHILE .T.                    // entry field
+         IF Eof()                     // specifications
+            APPEND BLANK
+         ENDIF
+         @ 10, 0 SAY "Field name   : " GET Field_name  PICTURE "@!" ;
+                                     VALID .NOT. Empty( Field_name )
+
+         @ 11, 0 SAY "Field type   : " GET Field_type  PICTURE "!" ;
+                                     VALID Field_type $ "CDLMN"
+
+         @ 12, 0 SAY "Field length : " GET Field_len ;
+                                     VALID ValidLength()
+
+         @ 13, 0 SAY "Decimal places: " GET Field_dec ;
+                                      VALID ValidLength()
+         READ
+
+         IF LastKey() == K_UP
+            SKIP -1
+         ELSEIF LastKey() == K_DOWN  .OR. ;
+                LastKey() == K_ENTER
+            SKIP 1
+         ELSEIF LastKey() == K_CTRL_END
+            EXIT
+         ENDIF
+      ENDDO
+
+      CLOSE
+
+      IF LastKey() &lt;&gt; K_ESC
+         CREATE (cDbFile) FROM Struct   // create DBF file
+      ENDIF
+      ERASE Struct.dbf                  // delete structure file
+
+      RestScreen(,,,,cScreen)
+      SetCursor(nCursor)
+      ReadExit(lReadExit)
+
+   RETURN
+
+   STATIC FUNCTION ValidLength()        // validate field length
+      LOCAL lValid := .T.               // and decimal places
+      FIELD Field_name, Field_type, Field_len, Field_dec
+
+      DO CASE
+      CASE Field_type == "C"
+           lValid := ( Field_len &gt; 0 .AND. Field_dec == 0 )
+      CASE Field_type == "D"
+           Field_len  := 8
+           Field_dec  := 0
+      CASE Field_type == "L"
+           Field_len  := 1
+           Field_dec  := 0
+      CASE Field_type == "M"
+           Field_len  := 10
+           Field_dec  := 0
+      CASE Field_type == "N"
+           lValid := ( Field_len &gt; 0 .AND. Field_len &lt;= 15 ) .AND. ;
+                     ( Field_len &gt; Field_dec+1 )
+      ENDCASE
+      IF .NOT. lValid
+         Tone( 1000 )
+      ENDIF
+   RETURN lValid
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="COPY_STRUCTURE.html">COPY STRUCTURE</a>
+<br>
+<a href="COPY_STRUCTURE_EXTENDED.html">COPY STRUCTURE EXTENDED</a>
+<br>
+<a href="CREATE.html">CREATE</a>
+<br>
+<a href="DbCreate().html">DbCreate()</a>
+<br>
+<a href="DbCreateFrom().html">DbCreateFrom()</a>
+<br>
+<a href="DbStruct().html">DbStruct()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+STD.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Xml2Var()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-09770-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F18C9W";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-09790-0000" href="XmlSimpleParser().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-07870-0000" href="XbpFromPoint().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="Xml2Var().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="Xml2Var().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('Xml2Var().html#Example')">Example</a>
+</li>
+<li>
+<a href="Xml2Var().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">Xml2Var()</h1>
+<a id="REF-09770-0010"></a><p class="descr">Converts an XML-encoded character string back to the original value.
+
+</p>
+<a name="syntax" /><pre class="Syntax">Xml2Var( &lt;cXmlFragment&gt; ) --&gt; xValue
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cXmlFragment&gt;
+</dt><dd><p class="Para"><i>&lt;cXmlFragment&gt;</i> is an XML-encoded character string representing any supported value.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function Xml2Var() returns the XML-encoded value in a native Xbase++ data type.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">Xml2Var() is the inverse function of Var2Xml(). An XML-encoded character string
+is converted back to the original value with Xml2Var(). The XML
+string may also be created manually or modified after being created by Var2Xml(), but
+it must follow the syntax used by <a id="REF-09750-0000" href="Var2Xml().html">Var2Xml()</a>.
+
+</p><a id="REF-09770-0090"></a><p class="Para">
+<b>Restoring character strings:</b> Characters specified using numeric character references 
+in decimal or hexadecimal notation (eg. &amp;#38; or &amp;#xE4;) are not supported, and will
+not be converted back to their original character value.
+Xml2Var() will also remove all leading white-space, tab and carriage return/linefeed 
+characters. All other characters, including trailing white-space characters, will be
+kept and returned in the converted string.
+
+</p><p class="Para"><b>Restoring Objects:</b> The <b>classname</b> attribute of the XML start tag specifies the 
+class name of the object. If the class specified in the <i>&lt;object&gt;</i> tag's classname 
+attribute isn't available at runtime, Xml2Var() will instead create a <i>DataObject()</i> 
+with the named instance variables.
+
+</p><p class="Para"><b>Note:</b> The Xml2Var() function will not automatically call the <i>:notifyLoaded()</i> method of
+the class to handle non-persistent object data, while the Bin2Var() function calls this method
+automatically.
+</p>
+<h3 class="Heading" id="REF-09770-0120"><a name="Example">Sample of XML fragment, value of variable cXML in example below </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">&lt;object classname="TestObject"&gt;
+  &lt;undefined name="undefined"/&gt;
+  &lt;codeblock name="codeblock"&gt;{|x| x + 1}&lt;/codeblock&gt;
+  &lt;logical name="logical"&gt;true&lt;/logical&gt;
+  &lt;character name="character"&gt;String with &amp;lt; &amp;amp; &amp;gt; &amp;apos; &amp;quot;&lt;/character&gt;
+  &lt;numeric name="number"&gt;123.456&lt;/numeric&gt;
+  &lt;array name="array"&gt;
+    &lt;numeric&gt;123&lt;/numeric&gt;
+    &lt;character&gt;Text&lt;/character&gt;
+    &lt;date&gt;20180125&lt;/date&gt;
+  &lt;/array&gt;
+  &lt;object classname="DataObject" name="object"&gt;
+    &lt;character name="test"&gt;Test of Data Object in Test Object&lt;/character&gt;
+    &lt;array name="array"&gt;
+      &lt;array&gt;
+        &lt;numeric&gt;1&lt;/numeric&gt;
+        &lt;numeric&gt;2&lt;/numeric&gt;
+        &lt;numeric&gt;3&lt;/numeric&gt;
+      &lt;/array&gt;
+      &lt;array&gt;
+        &lt;logical&gt;true&lt;/logical&gt;
+        &lt;character&gt;Some Text&lt;/character&gt;
+        &lt;date&gt;20180125&lt;/date&gt;
+      &lt;/array&gt;
+      &lt;array&gt;
+        &lt;codeblock&gt;{|x| x ^ 2}&lt;/codeblock&gt;
+      &lt;/array&gt;
+    &lt;/array&gt;
+  &lt;/object&gt;
+  &lt;date name="date_var"&gt;20160123&lt;/date&gt;
+&lt;/object&gt;
+</pre><h3 class="Heading" id="REF-09770-0130"><a name="Example">Convert XML-encoded strings to original values </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-09770-0130"></a><pre class="Code">// The example shows how to restore values from XML-encoded strings
+// using Xml2Var().
+
+   PROCEDURE Main()
+      LOCAL cXml, oCopy
+      LOCAL oData := TestObject():new()
+
+      oData:array        := {123, 'Text', Date()}
+      oData:codeblock    := {|x| x + 1}
+      oData:character    := "String with &lt; &amp; &gt; ' " + Chr(34)
+      oData:date_var     := CtoD('01/23/2016')
+      oData:logical      := .t.
+      oData:number       := 123.456
+      oData:undefined    := NIL
+
+      oData:object       := DataObject():new()
+      oData:object:test  := 'Test of Data Object in Test Object'
+      oData:object:array := {{1, 2, 3}, {.t., "Some Text", Date()}, {{|x| x ^ 2}}}
+
+      cXml := Var2Xml(oData)    // cXml now describes the TestObject oData
+      ? cXml
+      WAIT
+
+      oCopy := Xml2Var(cXml)    
+      ? oCopy:character
+      ? oCopy:object:test
+      WAIT
+   RETURN
+
+   CLASS TestObject
+      EXPORTED:
+      VAR array
+      VAR codeblock
+      VAR character
+      VAR date_var
+      VAR logical
+      VAR number
+      VAR object
+      VAR undefined
+   ENDCLASS
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Var2Xml().html">Var2Xml()</a>
+<br>
+<a href="../xppcref/DataObject().html">DataObject()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+xpprtl.lib
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+xpprtl.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

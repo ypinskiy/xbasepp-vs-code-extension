@@ -1,0 +1,133 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>SCATTER NAME</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-09690-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F17C77";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="orange">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-07160-0000" href="Scroll().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-07150-0000" href="SaveScreen().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="SCATTER_NAME.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="SCATTER_NAME.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('SCATTER_NAME.html#Example')">Example</a>
+</li>
+<li>
+<a href="SCATTER_NAME.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1"><a id="REF-09690-0000" name="REF-09690-0000"></a><span class="updated">SCATTER NAME</span></h1>
+<p class="descr">Copies data from the current record to a DataObject.
+</p>
+<a name="syntax" /><pre class="Syntax">SCATTER [FIELDS &lt;FieldNameList] NAME &lt;oData&gt;  [IN &lt;nWorkArea&gt;|&lt;cAlias&gt;] [ADDITIVE]
+SCATTER FIELDS EXCEPT &lt;SkeletonList&gt; NAME &lt;oData&gt;  [IN &lt;nWorkArea&gt;|&lt;cAlias&gt;] [ADDITIVE]
+SCATTER FIELDS LIKE &lt;SkeletonList&gt; [EXCEPT &lt;SkeletonList&gt;] NAME &lt;oData&gt;  [IN &lt;nWorkArea&gt;|&lt;cAlias&gt;] [ADDITIVE]
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;FieldNameList&gt;
+</dt><dd><p class="Para">A comma-separated list of field names. If no fields are specified, all fields in the
+current record are selected.
+</p></dd><dt>&lt;nWorkArea&gt;|&lt;cAlias&gt;
+</dt><dd><p class="Para">The work area to copy the data from. <i>&lt;nWorkArea&gt;</i> is a positive integer 
+with the ordinal number of the work area. <i>&lt;cAlias&gt;</i> is the alias name of the work
+area specified either as a literal string or as a character expression in parentheses.
+If no work area is specified, the current work area is selected.
+</p></dd><dt>&lt;SkeletonList&gt;
+</dt><dd><p class="Para">A list of field names specified as string literals to be included or excluded in the operation. The list can include both
+qualified field names as well as wildcard patterns. See <a id="REF-06210-0000" href="Like().html">Like()</a> for supported wildcard patterns.
+</p></dd><dt>&lt;oData&gt;
+</dt><dd><p class="Para">The variable with the DataObject the data is copied to. 
+</p></dd><dt>ADDITIVE
+</dt><dd><p class="Para">If this option is used, the data is copied to the existing data object passed
+in <i>&lt;oData&gt;</i>. By default, a new data object is created instead and assigned 
+to the variable.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The command SCATTER NAME copies data from the current record of a work area 
+to a data object. By default, SCATTER NAME first creates a new DataObject, 
+and then adds an exported member variable for each field selected via the
+FIELDS, FIELDS EXCEPT or FIELDS LIKE argument. If no fields are specified, 
+all fields in the current record are copied.
+
+</p><p class="Para">The ADDITIVE option can be used to copy the data to an
+existing data object. In this case, the value in each field is copied to 
+the corresponding member variable of the data object. If none exists, a
+new member variable is added. Other member variables of the data object
+are left unchanged. If ADDITIVE is not used or if no data object is specified
+in the <i>&lt;oData&gt;</i> argument, a new DataObject is created by SCATTER NAME
+which only has the data from the fields specified to the command.
+</p>
+<h3 class="Heading" id="REF-09690-0160"><a name="Example">Example for SCATTER NAME usage </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">/// - opens a dbf table and loads record #5 into a DataObject
+/// - closes table and shows data stored in DataObject
+PROCEDURE Main
+  LOCAL oCustomer
+
+  USE customer
+  GO 5
+  SCATTER NAME oCustomer
+
+  ? FCount()            // 13
+
+  ? oCustomer:lastname  // Hellstrom
+  ? oCustomer:custNo    // 5
+  ? Len( oCustomer )    // 13
+
+  SCATTER FIELDS lastname, firstname NAME oCustomer
+  ? oCustomer:lastname        // Hellstrom
+  ? oCustomer:custNo          // NIL (undefined/not copied)
+
+  SCATTER FIELDS EXCEPT "notes", "*name" NAME oCustomer
+  ? oCustomer:lastname        // NIL (undefined/not copied)
+  ? oCustomer:custNo          // 5
+  USE
+
+RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="../xppcref/DataObject().html">DataObject()</a>
+<br>
+<a href="GATHER_NAME.html">GATHER NAME</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+STD.CH
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

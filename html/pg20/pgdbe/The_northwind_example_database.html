@@ -1,0 +1,200 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>The northwind example database</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="PGDB-00240-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14B2D";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="PGDB-00250-0000" href="Using_northwind_programatically.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="PGDB-00230-0000" href="Setting_up_pgAdmin.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2"><a id="PGDB-00240-0000" name="PGDB-00240-0000"></a><span class="updated">The northwind example database</span></span>
+<p class="Para">Xbase++ comes with a sample data model named <i>northwind</i>. The data model is
+available for the PostgreSQL server, for free dbf tables, Visual FoxPro dbc, 
+ADS dictionary and SQLite databases.
+Two steps are required to load this sample database into a PostgreSQL server. 
+First of all, an empty database must be created. As a second step,
+the tables need to be defined and the data needs to be loaded into the 
+new database.
+</p><p class="Para"><b>Hint:</b> Alternatively, the Upsizing Tool can be used to upsize the 
+free dbf tables from the northwind data model to the PostgreSQL server.
+The <i>northwind.upsize</i> configuration file is provided for just
+this purpose. 
+
+</p><p class="Para"><b>Creating the empty database</b>
+</p><p class="Para">A database refers to the entire set of data belonging to a problem domain. 
+Multiple databases can be handled by a single database server. 
+By default, each PostgreSQL server installation comes with a default database 
+which is named "postgres". In order to create an empty database using the
+pgAdmin administrative tool, double-click the server in the object browser, 
+then open the context menu of the <i>Database</i> node as shown below.
+
+</p><center class="single_bitmap"><img class="single_bitmap" src="../img/pgadmin-new-database-menu.png"></center>
+<center><span class="Para"><i><b>Context menu of the Database node</b></i><br>&nbsp;</span></center>
+<p class="Para">Select <i>New database</i> in the context menu to open the 
+<i>New Database</i> dialog. First, enter the name "northwind" into
+the <i>Name</i> entry field. Note that the PostgreSQL sever is case-sensitive 
+when it comes to database, table and column names. It is considered good 
+practice to specify all names in lowercase to make them easily 
+readable within larger SQL statements.
+
+</p><center class="single_bitmap"><img class="single_bitmap" src="../img/pgadmin-new-database-dialog.png"></center>
+<center><span class="Para"><i><b>Creating a new database</b></i><br>&nbsp;</span></center>
+<p class="Para">Second, it is important to ensure that the new database uses the proper 
+encoding. This is specified on the 
+<i>Definition</i> tab in the <i>New Database</i> dialog. The <i>Encoding</i> 
+needs to be set to <i>UTF-8</i>. If another encoding is
+active, select UTF.8 instead. The default encoding is determined 
+during installation of the PostgreSQL server. In the context of Xbase++
+it is assumed that the server stores all data in UTF-8. This guarantees 
+that all different types of character sets can be stored in a 
+database and its tables without loss of information. 
+
+</p><center class="single_bitmap"><img class="single_bitmap" src="../img/pgadmin-new-database-definition-tab.png"></center>
+<center><span class="Para"><i><b>Selecting the correct database encoding</b></i><br>&nbsp;</span></center>
+<p class="Para">Clicking on the <i>Ok</i> button creates the database. Once created, 
+the new database "northwind" is listed under the <i>Database</i>
+node in the object browser of the pgAdmin tool. Expanding the 
+corresponding node reveals
+a number of child elements. In general, the following child nodes are 
+relevant in the context of Xbase++.
+
+</p><center class="single_bitmap"><img class="single_bitmap" src="../img/pgadmin-new-northwind-database.png"></center>
+<center><span class="Para"><i><b>The empty northwind database</b></i><br>&nbsp;</span></center>
+<p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Child nodes of the database</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Node</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>Catalogs-&gt;ANSI (information_schema)</td>
+<td>The information schema is the meta data catalog of the database</td>
+</tr>
+
+<tr>
+<td>Schemas-&gt;public-&gt;Functions</td>
+<td>Lists the functions (stored procedures) defined for the database</td>
+</tr>
+
+<tr>
+<td>Schemas-&gt;public-&gt;Sequences</td>
+<td>Lists the sequences defined for the database. Sequences are auto-incrementing integer values</td>
+</tr>
+
+<tr>
+<td>Schemas-&gt;public-&gt;Tables</td>
+<td>Lists the tables defined for the database</td>
+</tr>
+
+<tr>
+<td>Schemas-&gt;public-&gt;Trigger Functions</td>
+<td>Lists the triggers defined for the database</td>
+</tr>
+
+<tr>
+<td>Schemas-&gt;public-&gt;Views</td>
+<td>Lists the views defined for the database</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para"><b>Filling the database with data</b>
+</p><p class="Para">The simplest way to define the data model and to add data to an empty database
+is by executing an SQL script which does the job. A proper SQL script for the
+northwind sample data model is provided in the sample collection which ships with 
+Xbase++. The script contains all the CREATE TABLE and INSERT statements required 
+to create the data model and to insert the data.
+
+</p><p class="Para">In order to execute the script, the northwind database first needs to be 
+selected in pgAdmin's object browser. Afterwards, clicking the <i>SQL</i> 
+button opens an SQL editor which is already connected to the database. 
+Performing these steps should produce a screen similar to the one shown 
+below.
+
+</p><center class="single_bitmap"><img class="single_bitmap" src="../img/pgadmin-northwind-sql-editor.png"></center>
+<center><span class="Para"><i><b>The SQL editor</b></i><br>&nbsp;</span></center>
+<p class="Para">Next, the SQL script needs to be loaded into the SQL Editor. To 
+do this, use the File-&gt;Open menu item to open the file dialog and browse 
+to the user's <i>Documents</i> folder. Afterwards, find and select the file 
+<i>northwind.postgresql.sql</i> which is located in the 
+<i>\xbase++\source\samples\data\northwind</i> sub-directory.  
+Once it is loaded, the script can be executed by clicking the <i>Execute</i>
+button. The script may take several seconds to execute depending 
+on workstation/server performance. 
+
+</p><center class="single_bitmap"><img class="single_bitmap" src="../img/pgadmin-northwind-sql-editor-execute.png"></center>
+<center><span class="Para"><i><b>Executing an SQL script in the SQL editor</b></i><br>&nbsp;</span></center>
+<p class="Para"><b>Hint:</b> In the event you are unable to locate the specified folder 
+in your Xbase++ installation, just start the Xbase++ Worbench and select 
+Help-&gt;Desktop Samples in the menu bar. This will open the samples folder 
+in Windows Explorer so you can copy the path to that folder from the 
+Explorer's address bar. The <i>data\northwind</i> folder is a sub-directory
+of the samples folder.
+
+</p><p class="Para"><b>Executing your first SQL query</b>
+</p><p class="Para">Now that test data is available in the northwind database, queries can
+be run against it using the SQL Editor. First, clear the editor by clicking 
+on the eraser icon in the tool bar of the SQL Editor.
+</p><p class="Para">The SQL statement shown below runs a query which returns all employees 
+from northwind's employees table who live in the USA. To execute this
+query, enter its code into the editor and press F5.
+
+</p><pre class="Code">SELECT firstname,lastname,city,country FROM employees WHERE country='USA'
+</pre>
+<center class="single_bitmap"><img class="single_bitmap" src="../img/pgadmin-first-northwind-sql-query.png"></center>
+<center><span class="Para"><i><b>Browsing query results in the SQL editor</b></i><br>&nbsp;</span></center>
+<p class="Para"><b>Summary:</b>
+</p><p class="Para">In this chapter, a sample database was created and loaded with a data 
+model and data using the pgAdmin tool. In addition, an SQL SELECT query
+was performed on the database. The                   
+<a id="PGDB-00250-000" href="Using_northwind_programatically.html">next chapter</a> 
+shows how to connect to the database and how to perform SQL operations 
+using Xbase++ and the PostgreSQL DatabaseEngine.
+
+</p></div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Pagelets explained</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="CXP-00200-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BBS";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="CXP-00210-0000" href="Internationalization_support.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="CXP-00190-0000" href="Nested_layouts.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Pagelets explained</span>
+<p class="Para">While layouts are used to give different CXP pages the same structure and for sharing content, pagelets
+are like functions. Pagelets act like independent HTML content and provide discrete access to this content. 
+Pagelets can be included in any number of pages or layouts. Also, pagelets can be used for breaking up 
+complex pages into smaller reusable units.
+</p><p class="Para">A pagelet can be included in the calling page via the <i>:renderPage()</i> method as shown below. The first
+parameter is the relative URL of the CXP page implementing the pagelet. Subsequent parameters provided
+in the call are simply passed on to the pagelet, and can be retrieved using PValue()/PCount() or via 
+the <a id="CXP-00560-0710" href="CxpAbstractPage()$Params.html">:params</a> collection of the CXP page.
+
+</p><pre class="Code">&lt;!-- main.cxp --&gt;
+&lt;h1&gt;Random collection of quotes!&lt;/h1&gt;
+&lt;%
+ FOR n:=1 TO 5
+   ::RenderPage(".\pagelet.cxp", "Quote #"+AllTrim(Str(n))+" of the day!" )
+ NEXT n
+%&gt;
+</pre>
+<pre class="Code">&lt;!-- pagelet.cxp --&gt;
+&lt;%
+ aTips := {}
+ AAdd( aTips, {"One of my most productive days was throwing away 1000 lines of code.","Ken Thompson" } )
+ AAdd( aTips, {"Simplicity is the ultimate sophistication.","Leonardo da Vinci"} )
+ AAdd( aTips, {"Controlling complexity is the essence of computer programming.","Brian Kernigan"} )
+ AAdd( aTips, {"Simplicity is prerequisite for reliability.","Edsger W. Dijkstra"} )
+ AAdd( aTips, {"The crazier the theory, the more likely it is to be correct.","Niels Bohr"} )
+
+ nIdx   := RandomInt(1,Len(aTips))
+ cTitle := PValue(1)
+%&gt;
+&lt;div style="font-family: 'Segoe UI Light', 'Segoe UI', Verdana, Arial, Helvetica;font-size:9pt;color:white;background-color:#efefef;width:20em;padding:0px;margin:0px;"&gt;
+&lt;h1 style="background-color:#13346e; color:#efefef;padding-left:5px;font-size:11pt; margin-bottom:5px;" &gt;@(cTitle)&lt;/h1&gt;
+&lt;div style="padding-left:5px; padding-top:2px; padding-bottom:2px; padding-right:1px;color:#13346e;"&gt;
+  &lt;a href="#" style="text-decoration:none"&gt;
+  @(aTips[nIdx][1])&lt;br&gt;
+  &lt;small&gt;@(aTips[nIdx][2])&lt;/small&gt;
+  &lt;/a&gt;
+&lt;/div&gt;
+&lt;div style="margin:0px 0px 1px 0px"&gt;&amp;nbsp;&lt;/div&gt;
+&lt;/div&gt;
+</pre>
+</div><!-- id="content" -->
+</body>
+</html>

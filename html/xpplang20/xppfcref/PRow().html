@@ -1,0 +1,151 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>PRow()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-06880-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-06890-0000" href="PValue().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-06870-0000" href="ProcName().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="PRow().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="PRow().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('PRow().html#Example')">Example</a>
+</li>
+<li>
+<a href="PRow().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">PRow()</h1>
+<a id="REF-06880-0010"></a><p class="descr">Determines the row position of the print head.
+
+</p>
+<a name="syntax" /><pre class="Syntax">PRow() --&gt; nRow
+</pre>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of PRow() is a positive integer which corresponds to
+the current print row. The first row position has the value zero.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The row position of the print head is determined using the environment
+function PRow(). The function manages an internal counter which is only
+updated when output to a printer occurs due to SET DEVICE TO PRINTER or
+SET PRINTER ON. The internal counter has the value zero at the start of
+the program. Following the command EJECT the counter is set back to
+zero. Otherwise PRow() works like the function Row(), except that it
+tracks the printer and not the screen.
+</p><p class="Para">The internal counter is updated to correspond with the print row when
+characters are output with ?, QOut() or @..SAY. When control characters
+like Line-Feed (Chr(10)) or Form-Feed (Chr(12)) are sent to the printer
+and directly change the row position of the print head, the internal
+counter of PRow() differs from the current position of the print head.
+PRow() does not recognize these control characters. In this case the
+value of PRow() must be set to the correct value using the function
+SetPrc().
+</p><p class="Para">The function PRow() is used along with the function PCol() for
+formatting the output of forms or tables where the print position occurs
+relative to the last position of the print head.
+</p>
+<h3 class="Heading" id="REF-06880-0090"><a name="Example">PRow() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example shows a print program for address labels
+// which are printed using SetPrc(), PRow() and PCol().
+
+   PROCEDURE Main
+
+      USE Customer NEW EXCLUSIVE
+      INDEX ON Upper(Lastname+Firstname) TO CustA
+
+      SET DEVICE TO PRINTER
+      SetPrc( 2, 0 )
+
+      DO WHILE .NOT. Eof()
+
+         @ PRow()   , 0        SAY Trim( Firstname )
+         @ PRow()   , PCol()+1 SAY Trim( Lastname )
+         @ PRow()+1 , 0        SAY Address
+         @ PRow()+1 , 0        SAY Trim( City ) + ","
+         @ PRow()   , PCol()+1 SAY Trim( State )
+         @ PRow()   , PCol()+1 SAY Zip
+
+         SKIP
+         SetPrc( 2, 0 )
+      ENDDO
+
+      SET DEVICE TO SCREEN
+
+      CLOSE Customer
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Cmd_Qout.html">?|??</a>
+<br>
+<a href="Cmd_SAY.html">@...SAY</a>
+<br>
+<a href="Col().html">Col()</a>
+<br>
+<a href="EJECT.html">EJECT</a>
+<br>
+<a href="IsPrinter().html">IsPrinter()</a>
+<br>
+<a href="PadC()_PadL()_PadR().html">PadC() | PadL() | PadR()</a>
+<br>
+<a href="PCol().html">PCol()</a>
+<br>
+<a href="QOut()_QQOut().html">QOut() | QQOut()</a>
+<br>
+<a href="Row().html">Row()</a>
+<br>
+<a href="SET_DEVICE.html">SET DEVICE</a>
+<br>
+<a href="SET_PRINTER.html">SET PRINTER</a>
+<br>
+<a href="SetPrc().html">SetPrc()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

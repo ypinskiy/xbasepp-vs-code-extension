@@ -1,0 +1,179 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>PRIVATE</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-01370-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-01380-0000" href="PROCEDURE.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-01360-0000" href="PARAMETERS.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="PRIVATE.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="PRIVATE.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('PRIVATE.html#Example')">Example</a>
+</li>
+<li>
+<a href="PRIVATE.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">PRIVATE</h1>
+<a id="REF-01370-0010"></a><p class="descr">PRIVATE-Creates and initializes memory variables of the storage class
+PRIVATE.
+
+</p>
+<a name="syntax" /><pre class="Syntax">PRIVATE &lt;VarName&gt; [[:= &lt;Expression&gt;], ... ]
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;VarName&gt;
+</dt><dd><p class="Para"><i>&lt;VarName&gt;</i> designates the name of a PRIVATE variable which is to be
+created. If the array element operator [] immediately follows
+<i>&lt;VarName&gt;</i>, an array is assigned to the variable. The array can be
+sized by specifying a number within the element operator brackets, as
+in:
+</p><pre class="Code">   PRIVATE &lt;aArray&gt;[&lt;nDimension1&gt;, &lt;nDimension2&gt;,...] // or
+   PRIVATE &lt;aArray&gt;[&lt;nDimension1&gt;][&lt;nDimension2&gt;]...
+</pre>
+<p class="Para">If an array is declared in this form, all array elements are assigned
+the value NIL.
+</p></dd><dt>&lt;Expression&gt;
+</dt><dd><p class="Para"><i>&lt;Expression&gt;</i> is any legal expression whose value can optionally be
+assigned to the variable using the inline assignment operator (:=). If
+no assignment is made, the variable is initialized with the value NIL.
+If the variable was initialized as an array in the above described form,
+no assignment is can be made.
+</p><p class="Para">Several variables may be declared, as long as the variables, including
+assignment, are separated with commas.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The PRIVATE statement creates memory variables of the storage class
+PRIVATE. Storage classes define the lifetime and the visibility of
+variables. With the PRIVATE statement, so-called "dynamic" memory
+variables are created at runtime and whose references the compiler does
+not resolve. The PRIVATE statement belongs to the executable statements
+and must always follow variable declarations such as MEMVAR, FIELD,
+LOCAL or STATIC.
+</p><p class="Para">The declaration of a PRIVATE variable takes place with the declaration
+MEMVAR. The generation of such a variable explicitly takes place with
+the PRIVATE statement or implicitly with assignment of a value to an
+undeclared variable. PRIVATE variables can also be created from
+character string expressions using the macro operator (&amp;) at runtime.
+Since the symbolic variable name of PRIVATE variables exists at
+runtime, they can be saved in files and restored at runtime. This is
+not possible with LOCAL or STATIC variables.
+</p><p class="Para"><i>&lt;VarName&gt;</i> may occur only once within a function. This includes
+variables which are declared as STATIC or LOCAL. If a PRIVATE or PUBLIC
+variable of the name <i>&lt;VarName&gt;</i> already exists in a calling
+function, the existing variable is hidden and is no longer visible
+within the function or procedure in which the new PRIVATE variable of
+the same name was declared.
+</p><p class="Para">The length of a variable name is unlimited, but only the first 255
+characters are significant. A variable consists of alphanumeric
+characters, and the first character may not be numeric. The underscore
+(_) is permitted as a special character.
+</p><p class="Para">The lifetime of a PRIVATE variable extends implicitly to the lifetime of
+the function or procedure in which the variable was created. It is
+released after the function terminates, but can also be deleted with one
+of the commands CLEAR ALL, CLEAR MEMORY or RELEASE. A private variable
+remains visible in called functions and procedures until, if necessary,
+a new variable is created with the same name as the variable in the
+calling function or procedure.
+</p><p class="Para">A PRIVATE variable can be initialized when it is declared, meaning the
+value of any expression can be assigned to it with help of the inline
+assignment operator (:=), or it can be initialized by use of the array
+element operator [] with any dimension and size. If no assignment is
+done, PRIVATE variables have the value NIL after generation. When they
+are initialized as an array, no further assignment is possible and all
+the array elements have the value NIL.
+</p>
+<h3 class="Heading" id="REF-01370-0170"><a name="Example">PRIVATE variable declaration and usage </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-01370-0170"></a><pre class="Code">// In the example, PRIVATE variables are created at the beginning
+// explicitly with the PRIVATE statement. In the FOR...NEXT loop,
+// implicit PRIVATE variables are created by assignment, and the
+// variable name is established using the macro operator (10 PRIVATE
+// variables with the name xValue1 to xValue10).
+
+   PROCEDURE Main
+      PRIVATE cVar, nNumber                // Variables with value NIL
+      PRIVATE aArray[10]                   // Array with NIL elements
+      PRIVATE dDate := Date(), cString := "xValue"
+
+      FOR nNumber := 1 TO 10
+          aArray[nNumber] := 10 * nNumber  // Initializes array elements
+
+          cVar := cString + ;              // Generates variable
+                  LTrim( Str(nNumber) )    // name ("xValue1..10")
+
+          &amp;cVar:= nNumber                  // Generates variable
+      NEXT                                 // by assignment
+
+      SAVE TO Test ALL LIKE xValue*        // Stores dynamically
+                                           // generated variables
+      RELEASE ALL                          // Deletes all PRIVATEs
+
+      RESTORE FROM Test                    // Rereads dynamically
+                                           // generated variables
+
+
+      ? xValue1                            // Result: 1
+      ? xValue10                           // Result: 10
+
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="FIELD.html">FIELD</a>
+<br>
+<a href="LOCAL.html">LOCAL</a>
+<br>
+<a href="MEMVAR.html">MEMVAR</a>
+<br>
+<a href="PUBLIC.html">PUBLIC</a>
+<br>
+<a href="STATIC.html">STATIC</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>SetAppEvent()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-07190-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-07200-0000" href="SetAppFocus().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-07180-0000" href="Set().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="SetAppEvent().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="SetAppEvent().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('SetAppEvent().html#Example')">Example</a>
+</li>
+<li>
+<a href="SetAppEvent().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">SetAppEvent()</h1>
+<a id="REF-07190-0010"></a><p class="descr">Associates a code block with an event.
+
+</p>
+<a name="syntax" /><pre class="Syntax">SetAppEvent( &lt;nEvent&gt;, [&lt;bNewBlock&gt;] ) --&gt; bOldBlock
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nEvent&gt;
+</dt><dd><p class="Para"><i>&lt;nEvent&gt;</i> is the numeric event code for the event to link to the
+code block. Symbolic constants are defined in the #include file
+Appevent.ch for the event codes.
+</p></dd><dt>&lt;bNewBlock&gt;
+</dt><dd><p class="Para"><i>&lt;bNewBlock&gt;</i> is a code block which is attached to the event with the
+code <i>&lt;nEvent&gt;</i>. The code block should have three parameters for
+receiving the message parameters from AppEvent():
+</p><pre class="Code">    {|mp1, mp2, oXbp| ...Code... }
+</pre>
+<p class="Para">The association between the event and the code block is removed when
+the value NIL is explicitly specified for <i>&lt;bNewBlock&gt;</i>.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">If SetAppEvent() is called without the argument <i>&lt;bNewBlock&gt;</i>, the
+function returns the code block currently linked to the event. If the
+event with the code <i>&lt;nEvent&gt;</i> is not currently linked to a code
+block, NIL is returned. If <i>&lt;bNewBlock&gt;</i> is specified, the new code
+block is attached to the event and the old code block or NIL is
+returned.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function SetAppEvent() associates a code block with a specific event
+or returns the code block currently associated with the event. The code
+block is then automatically executed by certain functions and commands
+which independently process events. These include input commands like
+ACCEPT and READ as well as the dialog functions like MemoEdit(). If code
+blocks are associated with the same key using SetKey() and
+SetAppEvent(), both code blocks are automatically executed one at a
+time.
+</p><p class="Para">Most functions or commands do not provide automatic event processing.
+In this case a code block which is associated with an event must be
+retrieved with SetAppEvent() and evaluated with Eval().
+
+</p><p class="Para"><b>Suppressing default event handling in text-mode functions</b>
+</p><p class="Para">The return value of the SetAppEvent() code block influences the default
+event handling of all functions and commands that evaluate this code block
+automatically on their own. This applies only to text-mode commands and
+functions such as Achoice() or Memoedit(). If the code block returns 0
+or a non-numeric
+value, the event associated with the code block is not processed further,
+i.e. a default event processing can be disabled in this way. If the code
+block returns a valid event code, this event will be processed. This way,
+a default bahavior for a given event can be mapped to a different
+behavior.
+</p>
+<h3 class="Heading" id="REF-07190-0160"><a name="Example">SetAppEvent() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, a code block is linked with the event "left
+// mouse click". A click of the left button displays the message
+// parameters of AppEvent().
+
+   #include "Appevent.ch"
+
+   PROCEDURE Main
+      LOCAL mp1, mp2, oXbp, nEvent, bBlock
+      SetMouse(.T.)
+
+      CLS
+      ? "Left mouse click tests SetAppEvent()"
+      ? "Exit with right mouse button"
+
+      SetAppEvent( xbeM_LbClick, ;
+                  {|mp1,mp2,obj| CheckEvent(mp1,mp2,obj) } )
+
+      DO WHILE .T.
+         nEvent := AppEvent( @mp1, @mp2, @oXbp, 0 )
+
+         IF (bBlock := SetAppEvent(nEvent)) &lt;&gt; NIL
+             Eval( bBlock, mp1, mp2, oXbp )
+
+         ELSEIF nEvent &lt; xbeB_Event
+             ?? Chr( nEvent )
+
+         ELSEIF nEvent == xbeM_RbClick
+            QUIT
+
+         ENDIF
+      ENDDO
+
+   RETURN
+
+   **************************************
+   PROCEDURE CheckEvent( mp1, mp2, oXbp )
+
+      ? "First message parameter:", mp1
+      ? "Second message parameter:", mp2
+
+      IF Valtype( oXbp ) == "O"
+         ? "Xbase-Part:", oXbp:className()
+      ENDIF
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="AppEvent().html">AppEvent()</a>
+<br>
+<a href="LastAppEvent().html">LastAppEvent()</a>
+<br>
+<a href="NextAppEvent().html">NextAppEvent()</a>
+<br>
+<a href="PostAppEvent().html">PostAppEvent()</a>
+<br>
+<a href="SetKey().html">SetKey()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

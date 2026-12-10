@@ -1,0 +1,86 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_dbgoposition()</h2>
+<h3>Moves the record pointer to a percent position in a work area</h3>
+ DC_DBGOPOSITION() is a replacement (wrapper) for the Xbase++
+ function dbGoPosition().  This corrects a problem in 
+ dbGoPosition() in which the record pointer can be moved to a
+ deleted or filtered record thereby causing deleted or filtered
+ records to appear in a browse when the vertical scroll thumb
+ is used.<br><br>
+
+<h3>Syntax:</h3><pre>DC_DbGoPosition( <a href=#dc_dbgoposition:nPercent>&#060nPercent&#062</a> ) -&#062 nil
+
+
+</pre>
+<h3>Returns:</h3><pre> NIL
+
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_dbgoposition:nPercent"></a>&#060nPercent&#062 is a numeric value in the range between 0 and 100. 
+Zero is equivalent to the first record and 100 indicates the 
+last record in a work area.
+</pre>
+<h3>Notes:</h3>
+<h3>Examples:</h3><pre> #include 'dcdialog.ch'
+ #include 'appevent.ch'
+
+ PROCEDURE XTest()
+
+ LOCAL GetList := {}, oBrowse, aPres
+
+ USE ..\XDOC\EXPRESS INDEX ..\XDOC\EXPRESS.CDX ;
+     VIA FOXCDX ALIAS XDOC
+
+ OrdSetFocus('COMMAND')
+
+ @ 3,1 DCBROWSE oBrowse ALIAS 'XDOC' ;
+   SIZE 77,11.8 ;
+   FREEZELEFT {1}
+
+
+ DCBROWSECOL FIELD XDOC-&#062command ;
+   HEADER "Command" PARENT oBrowse
+
+ DCBROWSECOL FIELD XDOC-&#062type  ;
+   HEADER "Type" PARENT oBrowse
+
+ DCBROWSECOL FIELD XDOC-&#062short ;
+   HEADER "Short Description" PARENT oBrowse
+
+ DCBROWSECOL FIELD XDOC-&#062module ;
+   HEADER "Module" PARENT oBrowse ;
+
+ DCBROWSECOL FIELD XDOC-&#062category ;
+   HEADER "Category" PARENT oBrowse
+
+ DCBROWSECOL FIELD XDOC-&#062see_also ;
+   HEADER "See Also" PARENT oBrowse
+
+ DCREAD GUI ;
+   FIT ;
+   ADDBUTTONS ;
+   EVAL {||_SetNavBlocks(oBrowse),;
+           DC_DbGoTop(),;
+           oBrowse:RefreshAll() }
+
+ RETURN
+
+ /* -------------------- */
+
+ STATIC PROCEDURE _SetNavBlocks( oBrowse )
+
+ oXbp:firstPosBlock := {| | 1 }
+ oXbp:lastPosBlock  := {| | 100 }
+ oXbp:PosBlock      := {| |DC_DbPosition()   }
+ oXbp:GoPosBlock    := {|n|DC_DbGoPosition(n)}
+ oXbp:skipBlock     := {|n|DC_DbSkipper(n)   }
+ oXbp:goTopBlock    := {| |DC_DbGoTop()      }
+ oXbp:goBottomBlock := {| |DC_DbGoBottom()   }
+ oXbp:phyPosBlock   := {| |Recno()           }
+
+ RETURN
+
+</pre>
+<h3>Files:</h3><pre>_DCSCOPE.PRG/.OBJ, DCLIPX.LIB</pre>
+</html>

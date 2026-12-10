@@ -1,0 +1,144 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DbPack()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04250-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04260-0000" href="DbPosition().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04240-0000" href="DbLocked().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DbPack().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DbPack().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DbPack().html#Example')">Example</a>
+</li>
+<li>
+<a href="DbPack().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DbPack()</h1>
+<a id="REF-04250-0010"></a><p class="descr">Physically removes records marked as deleted from a file.
+
+</p>
+<a name="syntax" /><pre class="Syntax">DbPack() --&gt; NIL
+</pre>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of DbPack() is always NIL.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The database function DbPack() reorganizes a file open in a work area
+by physically removing all records marked as deleted.
+
+</p><p class="Para">A record is marked as deleted with the function DbDelete() and is
+unmarked as deleted (the record is recalled) using the function
+DbRecall(). records with a deletion flag are logically filtered out and
+made not visible by the command SET DELETED ON. But they can be made
+visible again using DbRecall(). After DbPack() completes, records can
+no longer be "undeleted" with DbRecall() since they are physically
+removed from the file.
+
+</p><p class="Para"><b>Note:</b> If a DBF file has memo fields, the matching DBT file containing the
+contents of the memo fields is not rebuilt. To reorganize a DBT file,
+use the function DbExport() or the command COPY TO.
+</p>
+<h3 class="Heading" id="REF-04250-0090"><a name="Example">DbPack() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example shows the use of DbPack(). All records
+// marked for deletion are removed from a file. In this
+// example, assume seven records are so marked.
+
+   PROCEDURE Main
+      USE Address EXCLUSIVE
+      ? LastRec()                      // result: 100
+
+      DbPack()
+      ? LastRec()                      // result: 93
+
+      USE
+   RETURN
+</pre><h3 class="Heading" id="REF-04250-0100"><a name="Example">Reorganize memo files </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-04250-0100"></a><pre class="Code">// The example demonstrates how memo files can be reorganized.
+// The file "Address.dbf" contains memo fields whose contents
+// are stored in the file "Address.dbt". The records are
+// copied into a temporary file. The original files are
+// renamed as a backup copy and the temporary files are renamed
+// prior to the end of the program.
+   PROCEDURE Main
+      LOCAL lDeleted := Set( _SET_DELETED, .T. )
+                                       // set/save deleted flag
+      DbUseArea(.T.,, "Address" )      // open DBF and DBT file
+      DbGoTop()                        // select first, not
+                                       // deleted record
+      DbExport( "Temp" )               // export records
+
+      DbCloseArea()                    // create backup copies
+      FRename( "Address.dbf", "Address.bak" )
+      FRename( "Address.dbt", "Address.tbk" )
+
+                                       // rename temporary files
+      FRename( "Temp.dbf", "Address.dbf" )
+      FRename( "Temp.dbt", "Address.dbt" )
+      Set( _SET_DELETED, lDeleted )
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DbDelete().html">DbDelete()</a>
+<br>
+<a href="DbRecall().html">DbRecall()</a>
+<br>
+<a href="DbSetFilter().html">DbSetFilter()</a>
+<br>
+<a href="DbZap().html">DbZap()</a>
+<br>
+<a href="Deleted().html">Deleted()</a>
+<br>
+<a href="PACK.html">PACK</a>
+<br>
+<a href="SET_DELETED.html">SET DELETED</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

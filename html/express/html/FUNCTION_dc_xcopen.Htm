@@ -1,0 +1,129 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_xcopen()</h2>
+<h3>Open an X2CLIP session for database operations</h3>
+ DC_XCOPEN() is used to open an X2CLIP session for database 
+ operations.  The X2CLIP interface is an API that uses a Clipper
+ program which is run in the background and synchronized with the
+ Xbase++ program to perform database operations faster than the
+ Xbase++ DBE system.<br><br> DC_XCOpen() opens X2CLIP.DBF in shared mode and searches for
+ an inactive record.  This record becomes the "handle" of the
+ information workspace which is used to pass information between
+ the Xbase++ program and the Clipper program.  The handle is
+ passed to X2CLIP.EXE which is launched in the background.  The
+ X2CLIP.EXE program then runs a main loop which waits for
+ instructions based on calls to DC_XCCall().  Instructions can
+ include anything from opening databases and indexes or creating
+ indexes to running any custom program linked into X2CLIP.EXE.
+ The X2CLIP.EXE runs until it receives an instruction to terminate
+ by calling DC_XCClose().<br><br> X2CLIP.EXE sends information back to the Xbase++ program about
+ its current status such as pointers needed for updating progress
+ bars.  <br><br>
+<h3>Syntax:</h3><pre>DC_XCOpen ( [<a href=#dc_xcopen:nTimeOut>&#060nTimeOut&#062</a>], ;
+            [<a href=#dc_xcopen:lErrorMsg>&#060lErrorMsg&#062</a>], ;
+            [<a href=#dc_xcopen:cExeName>&#060cExeName&#062</a>] ) -&#062 nHandle
+</pre>
+<h3>Returns:</h3><pre> A numeric file handle to be used by the other DC_XC*() functions.
+ If communication could not be established with X2CLIP.EXE the
+ value 0 will be returned.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_xcopen:nTimeOut"></a>&#060nTimeOut&#062 is the timeout (in seconds) to establish a 
+communcation with the X2CLIP.EXE program.  The default is 5
+seconds.  If no communication is established within the timeout
+period, DC_XCOPEN() will return a valid handle otherwise it will
+return 0.
+
+<a name="dc_xcopen:lErrorMsg"></a>&#060lErrorMsg&#062 if .TRUE. will display a message in the event that
+communication could not be established.  The default is .FALSE.
+
+<a name="dc_xcopen:cExeName"></a>&#060cExeName&#062 is the name of the Clipper EXEcutable program.  The
+default is X2CLIP.EXE.
+
+
+
+</pre>
+<h3>Notes:</h3> If X2CLIP.DBF does not exist it will be created in the  DEFAULT directory of the Xbase++ program.  The default directory is passed to the X2CLIP.EXE program to insure that the same X2CLIP.DBF is used by the Clipper program.
+<h3>Examples:</h3><pre>#include "dcxtoc.ch"
+
+PROCEDURE XTest()
+
+/*
+This example demonstrates a re-indexing
+progress bar which using the X2CLIP interface.
+This interface spawns a Clipper
+program to create the index.
+*/
+
+LOCAL aParams, nHandle, lStatus := .t., aIndex, oDlg, ;
+      oSay, oProgress, bEval, lOk := .t., GetList := {}, ;
+      i, nSeconds
+
+nHandle := DC_XCOPEN()
+IF nHandle &#060= 0
+  RETURN .f.
+ENDIF
+
+@ 1,1 DCSAY 'Creating Indexes'
+@ 2,1 DCSAY '' SAYOBJECT oSay SAYSIZE 40
+@ 4,1 DCPROGRESS oProgress SIZE 40,1.2 ;
+      COLOR GRA_CLR_RED PERCENT ;
+      EVERY IIF( nMode=1,100,1 )
+
+DCREAD GUI EXIT FIT PARENT @oDlg ;
+   TITLE "Indexing Example"
+
+BEGIN SEQUENCE
+
+aParams := DC_XCArray()
+aParams[XC_ARRAY_DEFAULT] := 'C:\express\sample'
+aParams[XC_ARRAY_DATABASE] := 'XTEST.DBF'
+aParams[XC_ARRAY_RDD] := 'DBFCDX'
+aParams[XC_ARRAY_OPERATION] := XC_OPENDATA
+IF !DC_XCCall( nHandle, aParams )
+  lOk := .f.
+  BREAK
+ENDIF
+
+aIndex := { ;
+   { 'AREACODE','AREACODE',nil,.f.,.f.}, ;
+   { 'EXCHANGE','EXCHANGE',nil,.f.,.f.}, ;
+   { 'CITY',    'CITY',nil,.f.,.f.}      ;
+  }
+
+bEval := {|nCurr,nMax|DC_GetProgress(oProgress,nCurr,nMax)}
+
+nSeconds := Seconds()
+
+FOR i := 1 TO Len(aIndex)
+  oSay:setCaption('Creating Tag ' + aIndex[i,2])
+  aParams := DC_XCArray()
+  aParams[XC_ARRAY_DEFAULT] := 'C:\express\sample'
+  aParams[XC_ARRAY_INDEX] := 'XTEST.CDX'
+  aParams[XC_ARRAY_OPERATION] := XC_CREATEINDEX
+  aParams[XC_ARRAY_TAG] := aIndex[i,1]
+  aParams[XC_ARRAY_KEY] := aIndex[i,2]
+  aParams[XC_ARRAY_FOR] := aIndex[i,3]
+  aParams[XC_ARRAY_UNIQUE] := aIndex[i,4]
+  aParams[XC_ARRAY_DESCEND] := aIndex[i,5]
+  IF !DC_XCCall( nHandle, aParams, bEval, 5 )
+    lOk := .f.
+    BREAK
+  ENDIF
+NEXT
+
+END SEQUENCE
+
+oDlg:Destroy()
+
+DC_XCClose( nHandle )
+
+RETURN lOk
+
+
+
+</pre>
+<h3>Files:</h3><pre>_DCXTOC.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_xcclose.HTM">dc_xcclose()</A>
+</pre>
+</html>

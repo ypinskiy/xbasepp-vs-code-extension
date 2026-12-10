@@ -1,0 +1,85 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_struupdate()</h2>
+<h3>Modify the structure of a database</h3>
+ DC_STRUUPDATE() is used to update the structure of the current 
+ work area in the event that the database structure required
+ by the program may be different from existing databases.<br><br> This function makes it easy to have your program automatically 
+ update the structure of existing databases in the event that 
+ fields have been added, deleted or re-sized.  If you open your 
+ databases with DC_DBFILE() and pass it a structure array, then 
+ the databases will automatically be updated the first time the 
+ new program is run.<br><br><br><br>
+<h3>Syntax:</h3><pre> DC_StruUpdate ( <a href=#dc_struupdate:aStructure>&#060aStructure&#062</a>, ;
+                [<a href=#dc_struupdate:cNewFileName>&#060cNewFileName&#062</a>], ;
+                [<a href=#dc_struupdate:lChangedType>&#060lChangedType&#062</a>], ;             
+                [<a href=#dc_struupdate:lChangedName>&#060lChangedName&#062</a>], ;
+                [<a href=#dc_struupdate:lPrompt>&#060lPrompt&#062</a>] ) -&#062 lStatus                                   
+
+
+
+
+
+</pre>
+<h3>Returns:</h3><pre> A logical .TRUE. if the file was successfully updated, .FALSE.
+ if the operation was aborted by the user or otherwise failed.
+
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_struupdate:aStructure"></a>&#060aStructure&#062 is a multi-dimensional array with one sub-array 
+for each database field.  This may be a standard Clipper 
+structure array or an enhanced array with information about
+previous field type(s) and field name(s).
+
+ Element  Type   Description
+ ------   ----   ------------------------
+   [1]     C     Field Name
+   [2]     C     Field Type
+   [3]     N     Field Length
+   [4]     N     Field Decimals
+   [5]     C     Old Field Type (optional)
+   [6]     C     Old Field Name (optional)
+   [7]     X     Default Value for new fields (optional)
+                 Must be same value as new field.
+
+<a name="dc_struupdate:cNewFileName"></a>&#060cNewFileName&#062 is the name of the new file to create.  If
+parameter is not passed, then the new file will be given the
+same name as the old file.
+
+<a name="dc_struupdate:lChangedType"></a>&#060lChangedType&#062 if .TRUE. will use a "slower" method of update
+to insure that data is properly restored.  Pass this flag if
+the type of one or more fields has changed and the array 
+does not contain the old information (element 5).
+
+<a name="dc_struupdate:lChangedName"></a>&#060lChangedName&#062 if .TRUE. will use a "slower" method of update
+to insure that data is properly restored.  Pass this flag if
+the name of one or more fields has changed and the array
+does not contain the old information (element 6).
+
+<a name="dc_struupdate:lPrompt"></a>&#060lPrompt&#062 if .TRUE. (default) will prompt the user with the
+option of erasing the backup file(s) after the structure 
+update.  If .FALSE. the backup files will not be erased and
+the user will not be prompted.
+
+
+
+</pre>
+<h3>Examples:</h3><pre> aStru := { ;
+   { 'CUST_NAME','C',25,0 },;
+   { 'CUST_NMBR','C',10,0 },;
+   { 'LAST_DATE','D',8,0  } }
+
+ use customer 
+ if .not. dc_isstru( aStru )
+   DC_STRUUPDATE( aStru )
+ endif
+
+
+
+</pre>
+<h3>Files:</h3><pre>_DCSTRU.PRG, DCLIP2.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_modstru.HTM">dc_modstru()</A>
+   <A HREF="FUNCTION_dc_dbfile.HTM">dc_dbfile()</A>
+   <A HREF="FUNCTION_dc_isstru.HTM">dc_isstru()</A>
+</pre>
+</html>

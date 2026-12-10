@@ -1,0 +1,83 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_progload()</h2>
+<h3>Load a Program from the Program Dictionary to an Array</h3>
+ DC_PROGLOAD() is used to load a program from the DCPROG.DBF
+ Program Catalog file into an array for later processing with
+ DC_INTERPRET().<br><br>
+<h3>Syntax:</h3><pre>DC_ProgLoad( [<a href=#dc_progload:cProgName>&#060cProgName&#062</a>], ;
+             [<a href=#dc_progload:lMessage>&#060lMessage&#062</a>], ;
+             [<a href=#dc_progload:lCache>&#060lCache&#062</a>], ;
+             [@<a href=#dc_progload:cProgram>&#060cProgram&#062</a>] ) -&#062 aProgram
+
+
+
+
+</pre>
+<h3>Returns:</h3><pre> If the program is to be interpreted, a multi-dimensional array
+ containing the program commands, compiler pointers, etc. is
+ returned, otherwise a NIL is returned.
+
+
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_progload:cProgName"></a>&#060cProgName&#062 is the Tag Name of the program in the DCPROG.DBF
+Program Catalog file.  If no parameter is passed, then a pick-
+list of available programs will be displayed.  
+
+<a name="dc_progload:lMessage"></a>&#060lMessage&#062 if .TRUE. (default) will display an error message
+if the program could not be found in the DCPROG.DBF
+dictionary.  If .FALSE., then no message will be displayed.
+
+<a name="dc_progload:cProgram"></a>@&#060cProgram&#062 is an optional character string (memo text)
+containing the program to convert to an array. If the program
+is found in the dictionary the text of the program will be
+stored in this variable.
+
+<a name="dc_progload:lCache"></a>&#060lCache&#062 if .TRUE. (default) will store the output array into 
+a cache memory for faster loading of the program if it is 
+called again.  If &#060lCache&#062 is .FALSE. or if DC_MEMCACHE() 
+is set to 0, then the program will be loaded each time from
+the dictionary file.
+
+ @&#060lCompile&#062 is an optional variable that will contain a .TRUE.
+ if the loaded program is to be compiled and a .FALSE. if the
+ loaded program is to be interpreted.
+
+</pre>
+<h3>Examples:</h3><pre> -- Example 1 --
+
+ /* Program stored in 'TEST' record of DCPROG.DBF :
+
+ PARAMETERS a,b,c,d
+ CLS
+ USE CUSTOMER
+ nReceivables := 0
+ DO WHILE !EOF()
+   ? 'Record',RecNo()
+   ?? FieldGet(a)
+   ?? FieldGet(b)
+   ?? FieldGet(c)
+   ?? FieldGet(d)
+   IF !EMPTY(phone1)
+     ?? phone1
+   ELSEIF !EMPTY(phone2)
+     ?? phone2
+   ENDIF
+   nReceivables += balance
+ ENDDO
+ RETURN nReceivables
+ */
+
+ aProgram := DC_PROGLOAD('TEST')
+ nMoneyDue := DC_Interpret( aProgram, { 3, 5, 6, 9 } )
+ ? nMoneyDue
+ wait
+
+
+</pre>
+<h3>Files:</h3><pre>_DCPROG.PRG</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_interpret.HTM">dc_interpret()</A>
+   <A HREF="FUNCTION_dc_progmaint.HTM">dc_progmaint()</A>
+</pre>
+</html>

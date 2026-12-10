@@ -1,0 +1,170 @@
+<html>
+<head>
+<title>XbpScrollBar()xbeM_Wheel</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link rel=stylesheet type="text/css" href="../css/xppref.css">
+</head>
+<body id="REF-02450-1160">
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<a name="top"></a>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-02450-1340" href="XbpScrollBar()xbeSB_Scroll.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-02450-0470" href="XbpScrollBar()$type.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="XbpScrollBar()xbeM_Wheel.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="Hd1">xbeM_Wheel (XbpScrollBar)</h1>
+<a id="REF-02450-1170"></a><p class="Descr">Mouse wheel is activated.
+
+</p>
+<a name="syntax" /><pre class="Syntax">:wheel := {| aPos, aWheel, self | ... }
+:wheel( &lt;aPos&gt;, &lt;aWheel&gt; ) --&gt; self
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;aPos&gt;
+</dt><dd><p class="Para"><i>&lt;aPos&gt;</i> is an array containing two elements { nX, nY } that specify
+the current position of the mouse pointer. By default, the coordinates
+are relative to the lower left corner of the scroll bar object receiving 
+the message.
+</p></dd><dt>&lt;aWheel&gt;
+</dt><dd><p class="Para"><i>&lt;aWheel&gt;</i> is an array with five elements {nKeyMask, nDistance, nLines, nOffset, nLinesToScroll}.
+
+</p><p class="Para">The first element (nKeyMask) is a numeric value indicating special keys pressed
+while the user rotates the mouse wheel. The value of this element is either 0 (no
+special key is pressed) or the result of one or more of the following #define
+constants listed in XBP.CH.
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Constants for key states</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2"></td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>XBP_MK_LBUTTON</td>
+<td>Left mouse button is pressed</td>
+</tr>
+
+<tr>
+<td>XBP_MK_MBUTTON</td>
+<td>Middle mouse button is pressed</td>
+</tr>
+
+<tr>
+<td>XBP_MK_RBUTTON</td>
+<td>Right mouse button is pressed</td>
+</tr>
+
+<tr>
+<td>XBP_MK_CONTROL</td>
+<td>Ctrl key is pressed</td>
+</tr>
+
+<tr>
+<td>XBP_MK_SHIFT</td>
+<td>Shift key is pressed</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">The second element (nDistance) indicates the distance the wheel is rotated,
+expressed in multiples or divisions of 120. The value is positive when the
+wheel is rotated up and negative when it is rotated down. Each multiple of
+120 represents one "notch" on the mouse wheel, and typically corresponds
+to one line to be scrolled in the Xbase Part associated with the scroll
+bar. Note that higher resolution pointing devices and trackpads generate a
+larger number of xbeM_Wheel events with smaller values in the nDistance
+array element. These values directly correspond to the rotation distance
+reported by the hardware (driver), and are intended primarily for
+implementing custom scrolling behavior.
+
+</p><p class="Para">The third array element (nLines) specifies the number of lines to be
+scrolled. This is a computed value which takes into account previous mouse
+wheel operations, causing fractional rotations to be accumulated towards
+the next full line. The nLines element is non-zero only if one
+or more lines must be scrolled. For example, a mouse wheel being spun
+upwards so that approximately 1/3 of a line is reported with each xbeM_Wheel
+event might have the following sequence of values in the third array
+element: 0, 0, 1, 0, ... The nLines element is intended for implementing
+line-wise scrolling which may be required when displaying lines of text,
+for example.
+
+</p><p class="Para">The fourth array element (nOffset) contains the scroll offset in pixels.
+This is a computed value which takes into account previous mouse
+wheel operations, causing fractional rotations to be accumulated towards
+the next pixel. The scroll offset is based on the height
+of the default GUI font (XBPSYSFNT_GUIDEFAULT, see
+<a id="REF-02200-1810" href="XbpFont()$create().html">XbpFont:create()</a>); one "notch" on the mouse
+wheel is roughly equivalent to two times the height of this font.
+The nOffset element is intended for implementing
+pixel-wise scrolling required when displaying images, for example.
+
+</p><p class="Para">The fifth array element (nLinesToScroll) specifies the system's "lines to
+scroll" setting, which is a setting configurable in Control Panel. This
+setting specifies a factor which applications should respect when performing
+scrolling operations. nLinesToScroll either contains a value greater than
+zero (number of lines to scroll per virtual line), or -1 if the user has
+configured page-wise scrolling.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">This method returns the object executing the method (self).
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The xbeM_Wheel event is generated when the user rotates the mouse wheel,
+while the XbpScrollbar object has the input focus. The input focus 
+is set to an XbpScrollbar object using the function 
+<a id="REF-07200-0000" href="../xppfcref/SetAppFocus().html">SetAppFocus()</a>.
+
+</p><p class="Para">More information on the xbeM_Wheel event can be found in the
+documentation on <a id="REF-02680-6510" href="XbpWindow()xbeM_Wheel.html">XbpWindow:wheel</a>.
+</p>
+<a name="Bottom">&nbsp;</a>
+</body>
+</html>

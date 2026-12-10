@@ -1,0 +1,246 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCPRINT BOX</h2>
+<h3>Send Box to printer using @..SAY style printing</h3>
+ @..DCPRINT BOX prints a Box on the page using @..SAY 
+ style coordinates.
+
+<h3>Syntax:</h3><pre>@ &#060nSrow&#062, &#060nScol&#062, &#060nErow&#062, &#060nEcol&#062 DCPRINT BOX ;    
+  [<a href=#DCPRINTBOX:FILL>FILL</a> &#060nFill&#062] ;    
+  [<a href=#DCPRINTBOX:HRADIUS>HRADIUS</a> &#060nHRadius&#062] ;    
+  [<a href=#DCPRINTBOX:VRADIUS>VRADIUS</a> &#060nVRadius&#062] ;
+  [<a href=#DCPRINTBOX:PRINTER>PRINTER</a> &#060oPrinter&#062] ;
+  [<a href=#DCPRINTBOX:AREAATTR>AREAATTR</a> &#060aAreaAttr&#062] ;
+  [<a href=#DCPRINTBOX:LINEATTR>LINEATTR</a> &#060aLineAttr&#062] ;
+  [<a href=#DCPRINTBOX:LINEWIDTH>LINEWIDTH</a> &#060nLineWidth&#062] ;
+  [<a href=#DCPRINTBOX:NOSCALE>NOSCALE</a>] [PIXEL] ;
+  [<a href=#DCPRINTBOX:WHEN>WHEN</a> &#060bWhen&#062] ;
+  [<a href=#DCPRINTBOX:LINECOLOR>LINECOLOR</a> &#060anLineColorFG&#062 [,&#060anLineColorBG&#062] ;
+  [<a href=#DCPRINTBOX:COLOR>COLOR</a> &#060anLineColorFG&#062, [,&#060anLineColorBG&#062]
+  [<a href=#DCPRINTBOX:AREACOLOR>AREACOLOR</a> &#060anAreaColorFG&#062 [,&#060anAreaColorBG&#062] ;
+  [<a href=#DCPRINTBOX:GRAY>GRAY</a> &#060nGrayPct&#062] ;
+  [<a href=#DCPRINTBOX:PIXEL>PIXEL</a>] ;
+
+
+
+
+
+
+</pre>
+<h3>Arguments:</h3><pre>&#060nSrow&#062, &#060nScol&#062, &#060nErow&#062, &#060nEcol&#062 are the page coordinates to
+print the box.  These are row/column text coordinates unless
+<a name="DCPRINTBOX:PIXEL"></a>the PIXEL argument was used with the DCPRINT ON command, 
+then they are pixel coordinates.
+
+<a name="DCPRINTBOX:FILL"></a>FILL &#060nFill&#062 specifies whether the rectangle is drawn as an 
+outline or is filled.  The following table shows the #define 
+constants from the GRA.CH file to use for &#060nFill&#062 : 
+
+ Constant         Description                         
+
+ GRA_FILL         Fills rectangle                     
+ GRA_OUTLINE (*)  Only draws rectangle border         
+ GRA_OUTLINEFILL  Draws rectangle border and fills    
+
+ (*) Default value
+
+ The parameters &#060nHRad&#062 and &#060nVRad&#062 determine how much to round 
+ the corners of the rectangle.  Both are positive integers 
+ which, taken together, determine the distance (radius of 
+ curvature) from a corner to the middle o fthe rectangle. This 
+ distance provides the measure from which the corners are 
+ rounded. &#060nHRad&#062 indicates the horizontal distance.  When 
+ &#060nHRad&#062 is equal to &#060nVRad&#062 , the corners are rounded by 
+ a 90 degree arc.
+
+<a name="DCPRINTBOX:PRINTER"></a> PRINTER &#060oPrinter&#062 is the printer object returned by the
+ DCPRINT ON command or the DC_Printer() class.  If this clause
+ is not used then the printer object referenced by 
+ DC_PrinterObject() is the default. 
+
+<a name="DCPRINTBOX:AREAATTR"></a>AREAATTR &#060aAreaAttr&#062 is an array of area attributes. 
+
+&#060aAreaAttr&#062 := Array( GRA_AA_COUNT )
+
+&#060aAreaAttr&#062 is an array whose elements contain the attributes for 
+areas later drawn by @..DCPRINT BOX.
+
+ #define constants of the attribute array for areas 
+
+ Array element     #define | value  Default value           
+
+ GRA_AA_COLOR      GRA_CLR_*        GRA_CLR_NEUTRAL         
+ GRA_AA_BACKCOLOR  GRA_CLR_*        GRA_CLR_BACKGROUND      
+ GRA_AA_MIXMODE    GRA_FGMIX_*      GRA_FGMIX_OVERPAINT     
+ GRA_AA_BGMIXMODE  GRA_BGMIX_*      GRA_BGMIX_LEAVEALONE    
+ GRA_AA_SYMBOL     GRA_SYM_*        GRA_SYM_SOLID    
+
+
+<a name="DCPRINTBOX:LINEATTR"></a>LINEATTR &#060aLineAttr&#062 is an array of line attributes. 
+
+&#060aLineAttr&#062 := Array( GRA_AL_COUNT )
+
+&#060aLineAttr&#062 is an array whose elements contain the attributes for 
+lines later drawn by @..DCPRINT BOX.
+
+ #define constants of the attribute array for lines 
+
+ Array element     #define | value  Default value           
+
+ GRA_AL_COLOR      GRA_CLR_*        GRA_CLR_NEUTRAL         
+ GRA_AL_BACKCOLOR  GRA_CLR_*        GRA_CLR_BACKGROUND      
+ GRA_AL_MIXMODE    GRA_FGMIX_*      GRA_FGMIX_OVERPAINT     
+ GRA_AL_BGMIXMODE  GRA_BGMIX_*      GRA_BGMIX_LEAVEALONE    
+ GRA_AL_SYMBOL     GRA_SYM_*        GRA_SYM_SOLID  
+
+<a name="DCPRINTBOX:HRADIUS"></a>HRADIUS &#060nHRadius&#062 indicates the horizontal distance. When 
+&#060nHRadius&#062 is equal to &#060nVRadius&#062 , the corners are rounded by 
+a 90o arc. 
+
+<a name="DCPRINTBOX:VRADIUS"></a>VRADIUS &#060nVRadius&#062 determines the vertical curvature radius for
+rounding the corners. For rounded corners, both parameters 
+&#060nHRadius&#062 and &#060nVRadius&#062 must be greater than 0.
+
+<a name="DCPRINTBOX:LINEWIDTH"></a>LINEWIDTH &#060nLineWidth&#062 is the thickness (in units) of the box
+perimeter.  The default is 1.
+ 
+The parameters &#060nHRadius&#062 and &#060nVRadius&#062 determine how much to 
+round the corners of the rectangle. Both are positive integers 
+which, taken together, determine the distance (radius of 
+curvature) from a corner to the middle of the rectangle. This 
+distance provides the measure from which the corners are 
+rounded. 
+       
+<a name="DCPRINTBOX:NOSCALE"></a>NOSCALE or PIXEL will cause coordinates NOT to be text-based.  
+Normally, coordinates are text-based and are scaled to the 
+coordinate system defined by the UNITS command.  The scaling is
+based on the SIZE clause.
+
+<a name="DCPRINTBOX:WHEN"></a>WHEN &#060bWhen&#062 is a condition codeblock that is evaluated before 
+the command is executed during previewing and printing from
+preview.  The DC_Printer() object is passed to the code block.
+The code block must return a logical .TRUE. to enable the command.
+
+<a name="DCPRINTBOX:COLOR"></a><a name="DCPRINTBOX:LINECOLOR"></a>LINECOLOR / COLOR &#060anLineColorFG&#062, &#060anLineColorBG&#062 is the foreground 
+and background color of the lines that make up the box.  Arguments 
+may be numeric GRA* values as defined in GRA.CH or an array of 
+three (3) numeric variables representing the Red, Green and Blue
+components of a RGB color (0-255).
+
+<a name="DCPRINTBOX:AREACOLOR"></a>AREACOLOR &#060anAreaColorFG&#062, &#060anAreaColorBG&#062 is the foreground and 
+background color of the area within the box.  Arguments may be 
+numeric GRA* values as defined in GRA.CH or an array of three (3) 
+numeric variables representing the Red, Green and Blue components 
+of a RGB color (0-255).
+
+<a name="DCPRINTBOX:GRAY"></a>GRAY &#060nGrayPct&#062 will gray the area within the box.  For a lighter
+gray use a smaller number.  For a darker gray use a larger number.
+
+
+</pre>
+<h3>Examples:</h3><pre>#include "dcprint.ch"
+
+PROCEDURE XTest( lPreview )
+
+LOCAL aFor_Sale, oPrinter, i, nLineCount, cMemo, cMemoLine, ;
+      cScrn, aAttr
+
+lPreview := IIF( Valtype(lPreview)='L',lPreview,.t.)
+
+USE collect NEW
+
+aFor_Sale := { 'No','Yes','Not Sure' }
+
+BEGIN SEQUENCE
+
+IF lPreview
+  DCPRINT ON SIZE 60,100 TO oPrinter FONT '12.Courier' PREVIEW
+ELSE
+  DCPRINT ON SIZE 60,100 TO oPrinter FONT '12.Courier'
+ENDIF
+
+IF Valtype(oPrinter) # 'O' .OR. !oPrinter:lActive
+  BREAK
+ENDIF
+
+DC_Gui(.t.)
+
+IF !lPreview
+  cScrn := DC_WaitOn()
+ENDIF
+
+DO WHILE !Eof()
+
+  @ 2,0,20,45 DCPRINT BITMAP COLLECT-&#062bitmap1
+  @ 2,50,20,95 DCPRINT BITMAP COLLECT-&#062bitmap2
+
+  DCPRINT FONT '12.Courier'
+
+  aAttr := Array(GRA_AL_COUNT)
+  aAttr[GRA_AL_COLOR] := GRA_CLR_RED
+  @ 23, 5, 37, 90 DCPRINT BOX LINEATTR aAttr
+
+  @ 24,10 DCPRINT SAY '    Description:'
+  @ 25,10 DCPRINT SAY '           Type:'
+  @ 26,10 DCPRINT SAY '       Sub-Type:'
+  @ 27,10 DCPRINT SAY '      Condition:'
+  @ 28,10 DCPRINT SAY '       Location:'
+  @ 29,10 DCPRINT SAY '      For Sale?:'
+  @ 30,10 DCPRINT SAY '  Original Date:'
+  @ 31,10 DCPRINT SAY '  Acquired Date:'
+  @ 32,10 DCPRINT SAY ' Original Price:'
+  @ 33,10 DCPRINT SAY 'Appraised Value:'
+  @ 34,10 DCPRINT SAY '       Comments:'
+  @ 35,10 DCPRINT SAY '      Bit Map 1:'
+  @ 36,10 DCPRINT SAY '      Bit Map 2:'
+
+  DCPRINT FONT '14.Terminal'
+
+  @ 24,32 DCPRINT SAY COLLECT-&#062descrip
+  @ 25,32 DCPRINT SAY COLLECT-&#062type
+  @ 26,32 DCPRINT SAY COLLECT-&#062sub_type
+  @ 27,32 DCPRINT SAY COLLECT-&#062condition
+  @ 28,32 DCPRINT SAY COLLECT-&#062location
+  @ 29,32 DCPRINT SAY aFor_Sale[COLLECT-&#062for_sale+1]
+  @ 30,32 DCPRINT SAY COLLECT-&#062date_orig
+  @ 31,32 DCPRINT SAY COLLECT-&#062date_acqu
+  @ 32,32 DCPRINT SAY COLLECT-&#062orig_price
+  @ 33,32 DCPRINT SAY COLLECT-&#062appr_value
+  @ 34,32 DCPRINT SAY COLLECT-&#062comments
+  @ 35,32 DCPRINT SAY COLLECT-&#062bitmap1
+  @ 36,32 DCPRINT SAY COLLECT-&#062bitmap2
+
+  DCPRINT FONT '12.Arial'
+
+  cMemo := Alltrim(COLLECT-&#062memo)
+  nLineCount := MLCount(cMemo)
+  FOR i := 1 TO nLineCount - 1
+    cMemoLine := MemoLine( cMemo, nil, i )
+    IF Empty(cMemoLine)
+      EXIT
+    ENDIF
+    @ 40+i,10 DCPRINT SAY cMemoLine
+  NEXT
+
+  DCPRINT EJECT
+
+  SKIP
+
+ENDDO
+
+IF !lPreview
+  DC_Impl(cScrn)
+ENDIF
+
+END SEQUENCE
+
+DCPRINT OFF
+
+RETURN
+
+
+</pre>
+<h3>Files:</h3><pre>DCPRINT.CH</pre>
+<h3>See Also:</h3><pre></pre>
+</html>

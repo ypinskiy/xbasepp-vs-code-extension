@@ -1,0 +1,155 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DbSetNullValue()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04540-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04550-0000" href="DbSetOrder().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04530-0000" href="DbSetIndex().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DbSetNullValue().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DbSetNullValue().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DbSetNullValue().html#Example')">Example</a>
+</li>
+<li>
+<a href="DbSetNullValue().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DbSetNullValue()</h1>
+<a id="REF-04540-0010"></a><p class="descr">Toggles NULL/NIL value support of a work area
+
+</p>
+<a name="syntax" /><pre class="Syntax">DbSetNullValue([&lt;lNullAllowed&gt;]) -&gt; lNullAllowed
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;lNullAllowed&gt;
+</dt><dd><p class="Para"><i>&lt;lNullAllowed&gt;</i> is a optional logical value. When .T. (true) is
+specified, NULL/NIL values are supported when accessing a database field. If
+.F., NULL values are automatically transformed to empty values.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function DbSetNullValue() returns the value of the function
+prior to this call of DbSetNullValue()
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">DbSetNullValue() explicitly toggles NULL/NIL value support on
+a per work area basis. The default setting for handling null values is
+determined by the SET NULLVALUE command. For a more comprehensive explanation
+about null value hidding/transformation see <a id="REF-08900-0000" href="SET_NULLVALUE.html">SET NULLVALUE</a>.
+</p><p class="Para">With DbSetNullValue(), NULL/NIL value support on the language level
+can be toggled at any time. This enables the programmer to disable NULL/NIL values
+for an XbpBrowse() object to automatically show empty values to the end user.
+In general enabling NULL/NIL values for business logic and disabling NULL/NIL
+values for displaying data is generally considered as a good practice.
+</p>
+<h3 class="Heading" id="REF-04540-0100"><a name="Example">DbSetNullValue() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The sample illustrates how DbSetNullValue()
+// affects the Null value representation of a
+// field which is nullable.
+PROCEDURE Main()
+  LOCAL aStructure := {}
+
+  AAdd( aStructure , { "LASTNAME" , "C" , 20 , 0 } )
+  AAdd( aStructure , { "REVENUE"  , "N" ,  8 , 2 , "nullable" } )
+  AAdd( aStructure , { "CONTACT"  , "D" ,  8 , 0 , "nullable" } )
+
+  DbCreate("Customer",aStructure,"FOXCDX")
+  USE Customer EXCLUSIVE VIA FOXCDX
+
+  DbAppend()
+  FIELD-&gt;LASTNAME := "Joe Doe"
+
+  // result: "Joe Doe                       0   .  .  "
+  //
+  DbSetNullValue(.F.)
+  ? FIELD-&gt;LASTNAME, FIELD-&gt;REVENUE, FIELD-&gt;CONTACT
+
+  // result: "Joe Doe              NIL NIL"
+  //
+  DbSetNullValue(.T.)
+  ? FIELD-&gt;LASTNAME, FIELD-&gt;REVENUE, FIELD-&gt;CONTACT
+
+  FIELD-&gt;CONTACT := Date()
+  FIELD-&gt;REVENUE := 1000
+  DbCommit()
+
+  // result: "Joe Doe               1000,00 04.08.2005"
+  //
+  ? FIELD-&gt;LASTNAME, FIELD-&gt;REVENUE, FIELD-&gt;CONTACT
+
+  DbSetNullValue(.F.)
+  FIELD-&gt;CONTACT := NIL
+  DbCommit()
+
+  // result: "Joe Doe               1000,00   .  .  "
+  //
+  ? FIELD-&gt;LASTNAME, FIELD-&gt;REVENUE, FIELD-&gt;CONTACT
+
+  // result:  "Joe Doe               1000,00 NIL"
+  //
+  DbSetNullValue(.T.)
+  ? FIELD-&gt;LASTNAME, FIELD-&gt;REVENUE, FIELD-&gt;CONTACT
+
+  CLOSE ALL
+RETURN
+
+PROCEDURE DbeSys()
+  DbeLoad("FOXDBE")
+  DbeLoad("CDXDBE")
+  DbeBuild("FOXCDX","FOXDBE","CDXDBE")
+  IF(DbeSetDefault()!="FOXCDX")
+    Alert("FOXCDX DatabaseEngine not loaded/or build")
+  ENDIF
+RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="SET_NULLVALUE.html">SET NULLVALUE</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

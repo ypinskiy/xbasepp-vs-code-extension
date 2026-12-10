@@ -1,0 +1,983 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Data types and mappings</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="PGDB-00180-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14B14";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="PGDB-00190-0000" href="Choosing_the_proper_data_type.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="PGDB-00170-0000" href="Introduction.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Data types and mappings</span>
+<p class="Para"><a id="PGDB-00180-0010" name="PGDB-00180-0010"></a><span class="updated">This chapter begins with an overview of the data types supported by the PostgreSQL DBMS.
+First we outline the data definition (DDL) mappings used to create PostgreSQL Tables.  We
+then look into how the data types are mapped to the Xbase++ language for data access and 
+manipulation. Finally, we outline mappings used by the Xbase++ Upsize Tool.
+
+</span></p><p class="Para"><b>PostgreSQL available data types</b>
+</p><p class="Para"><a id="PGDB-00180-0030" name="PGDB-00180-0030"></a><span class="updated">The PostgreSQL server comes with a rich set of built-in data types. We call these 
+types built-in to distinguish them from user-defined-types or user-defined-domains.
+The current version of the PostgreSQL DatabaseEngine does not support 
+user-defined-types, but domains are supported. However, a discussion about these 
+concepts is beyond the purpose of this chapter. The following table lists all 
+data types supported by the PostgreSQL DatabaseEngine:
+
+</span></p><a id="PGDB-00180-0040" name="PGDB-00180-0040"></a><span class="updated"><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Built-in general purpose data types</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Type-Name</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>bigint</td>
+<td>signed eight-byte integer</td>
+</tr>
+
+<tr>
+<td>bigserial</td>
+<td>autoincrementing eight-byte integer</td>
+</tr>
+
+<tr>
+<td>bit[ (n) ]</td>
+<td>fixed-length bit string</td>
+</tr>
+
+<tr>
+<td>bit varying[ (n) ]</td>
+<td>variable-length bit string</td>
+</tr>
+
+<tr>
+<td>boolean</td>
+<td>logical boolean (true/false)</td>
+</tr>
+
+<tr>
+<td>box</td>
+<td>rectangular box in the plane</td>
+</tr>
+
+<tr>
+<td>bytea</td>
+<td>binary data (byte array)</td>
+</tr>
+
+<tr>
+<td>character varying([n])</td>
+<td>variable-length character string with max length</td>
+</tr>
+
+<tr>
+<td>character[ (n) ]</td>
+<td>fixed-length character string, padded with blanks</td>
+</tr>
+
+<tr>
+<td>circle</td>
+<td>circle in the plane</td>
+</tr>
+
+<tr>
+<td>date</td>
+<td>calendar date (year, month, day)</td>
+</tr>
+
+<tr>
+<td>double precision</td>
+<td>double precision floating-point number</td>
+</tr>
+
+<tr>
+<td>integer</td>
+<td>signed four-byte integer</td>
+</tr>
+
+<tr>
+<td>interval[ (n) ]</td>
+<td>time span</td>
+</tr>
+
+<tr>
+<td>line</td>
+<td>infinite line in the plane</td>
+</tr>
+
+<tr>
+<td>lseg</td>
+<td>line segment in the plane</td>
+</tr>
+
+<tr>
+<td>money</td>
+<td>currency amount</td>
+</tr>
+
+<tr>
+<td>numeric</td>
+<td>exact numeric of selectable precision</td>
+</tr>
+
+<tr>
+<td>path</td>
+<td>geometric path in the plane</td>
+</tr>
+
+<tr>
+<td>point</td>
+<td>geometric point in the plane</td>
+</tr>
+
+<tr>
+<td>polygon</td>
+<td>closed geometric path in the plane</td>
+</tr>
+
+<tr>
+<td>real</td>
+<td>single precision floating-point number</td>
+</tr>
+
+<tr>
+<td>smallint</td>
+<td>signed two-byte integer</td>
+</tr>
+
+<tr>
+<td>serial</td>
+<td>autoincrementing four-byte integer</td>
+</tr>
+
+<tr>
+<td>text</td>
+<td>variable-length character string</td>
+</tr>
+
+<tr>
+<td>time [ (p) ] [ without time zone ]</td>
+<td>time of day</td>
+</tr>
+
+<tr>
+<td>time [ (p) ] with time zone</td>
+<td>time of day, including time zone</td>
+</tr>
+
+<tr>
+<td>timestamp [ (p) ] [ without time zone ]</td>
+<td>date and time</td>
+</tr>
+
+<tr>
+<td>timestamp [ (p) ] with time zone</td>
+<td>date and time, including time zone</td>
+</tr>
+
+<tr>
+<td>tsquery</td>
+<td>text search query</td>
+</tr>
+
+<tr>
+<td>tsvector</td>
+<td>text search document</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</span><p class="Para"><a id="PGDB-00180-0170" name="PGDB-00180-0170"></a><span class="updated">The sheer amount of available data types for the PostgreSQL DBMS is impressive.  However, not all
+data types supported by the DatabaseEngine should be used when designing your own tables. There
+are data types such as smallint or real which are there only for historical reasons. Other data 
+types such as inet, cidr and mac are proprietary to the PostgreSQL DBMS and make no sense for
+the average user. For a discussion on how to choose the proper data type for your own tables, 
+please see the next chapter.
+
+</span></p><p class="Para"><b>Data Definition mappings</b>
+</p><p class="Para"><a id="PGDB-00180-0190" name="PGDB-00180-0190"></a><span class="updated">When a table is created by an Xbase++ application, the table structure is defined in an array 
+having four columns. The second column of the array contains letters representing the DDL-types 
+for the table columns. However, not all PostgreSQL built-in data types are supported by the 
+DbCreate() function. The supported PostgreSQL built-in types and their corresponding ddl-type 
+mappings are listed in the following table. Please note that some types require a precision to 
+distinguish them, such as between a 2-byte-signed, 4-byte-signed or 8-byte-signed integer.  If 
+no ddl-precision is given, the Xbase++ ddl-type "I" maps to the SQL integer type which is a 
+4-byte-signed-integer.
+
+</span></p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="4">DDL mappings</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">PostgreSQL-type</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+<td class="xpprefcoltitle">ddl-type</td>
+
+<td class="xpprefcoltitle">ddl-precision</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>bigint</td>
+<td>signed eight-byte integer</td>
+<td>I</td>
+<td>8</td>
+</tr>
+
+<tr>
+<td>bigserial</td>
+<td>autoincrementing eight-byte integer</td>
+<td>S</td>
+<td>8</td>
+</tr>
+
+<tr>
+<td>boolean</td>
+<td>logical boolean (true/false)</td>
+<td>L</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>bytea</td>
+<td>binary data (byte array)</td>
+<td>V</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>character varying([n])</td>
+<td>variable-length character string with max length</td>
+<td>R</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>character[ (n) ]</td>
+<td>fixed-length character string, padded with blanks</td>
+<td>N</td>
+<td>Length+(Decimals*256)</td>
+</tr>
+
+<tr>
+<td>date</td>
+<td>calendar date (year, month, day)</td>
+<td>D</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>double precision</td>
+<td>double precision floating-point number</td>
+<td>F</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>integer</td>
+<td>signed four-byte integer</td>
+<td>I</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>interval[ (n) ]</td>
+<td>time span</td>
+<td>E</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>money</td>
+<td>currency amount</td>
+<td>Y</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>numeric(p,s)</td>
+<td>exact numeric of selectable precision</td>
+<td>N</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>real</td>
+<td>single precision floating-point number</td>
+<td>F</td>
+<td>4</td>
+</tr>
+
+<tr>
+<td>smallint</td>
+<td>signed two-byte integer</td>
+<td>I</td>
+<td>2</td>
+</tr>
+
+<tr>
+<td>serial</td>
+<td>autoincrementing four-byte integer</td>
+<td>S</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>text</td>
+<td>variable-length character string</td>
+<td>M</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>time [ (p) ]</td>
+<td>time of day without timezone</td>
+<td>H</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>timestamp [ (p) ] with time zone</td>
+<td>date and time, including time zone</td>
+<td>T</td>
+<td>&nbsp;</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para"><b>Notes:</b>
+</p><p class="Para"><a id="PGDB-00180-0220" name="PGDB-00180-0220"></a><span class="updated">There is no support for the time with timezone and for timestamps without timezone. 
+This is by design. Even so, the SQL standard requires, and PostgreSQL supports, the 
+time with timezone data type.  In reality this type is useless for a simple reason: 
+timezones may shift the date if time wraps after or before midnight.  Therefore a 
+time with timezone is not able to reflect the correct time either way.
+
+</span></p><p class="Para"><a id="PGDB-00180-0230" name="PGDB-00180-0230"></a><span class="updated">There is no support for varbinary ('Z') and binary ('X') data types, as is the case with the Visual FoxPro
+Database Engine.  This is right now a limitation of the PostgreSQL server, as it does not support binary and 
+varbinary data types.
+
+</span></p><p class="Para"><a id="PGDB-00180-0240" name="PGDB-00180-0240"></a><span class="updated">The NUMERIC(p,s) data type is mapped to the Xbase++ Numeric ddl-type. The SQL standard defines precision (p)
+and scale (s) in a way which is different than the xBase Numeric( length, decimals ) definition. The Engine
+uses the following algorithm to calculate the precision and scale based on given length:
+
+</span></p><pre class="Code"><a id="PGDB-00180-0250" name="PGDB-00180-0250"></a><span class="updated"> // If decimals are given we need to remove the decimal point
+ // from the length to get the precision.
+ IF (decimals &gt; 0)
+   precision = (length - 1) 
+   scale     = decimals
+ ELSE
+   precision = length
+   scale     = 0
+ ENDIF
+</span></pre>
+<p class="Para"><b>Data manipulation mappings</b>
+</p><p class="Para"><a id="PGDB-00180-0270" name="PGDB-00180-0270"></a><span class="updated">In the following table we outline the data manipulation and data access 
+mappings. This is the type a variable has after the value of a field is 
+assigned to it. These mapping are consistent over the different access 
+methods. In other words, DML mappings are identical between the result-sets of
+a Universal SELECT statement, a pass-through SELECT, and the USE command. 
+The DbStruct() function can be used to determine the DDL mappings for any 
+of these access methods.
+
+</span></p><a id="PGDB-00180-0280" name="PGDB-00180-0280"></a><span class="updated"><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="3">Built-in types mapped to Xbase++ ValType() function's return value</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Type Name</td>
+
+<td class="xpprefcoltitle">DML Type</td>
+
+<td class="xpprefcoltitle">Comment</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>bigint</td>
+<td>N</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>bigserial</td>
+<td>N</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>bit[ (n) ]</td>
+<td>C</td>
+<td>Bit data type is represented as string of 0 and 1</td>
+</tr>
+
+<tr>
+<td>bit varying[ (n) ]</td>
+<td>C</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>boolean</td>
+<td>L</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>box</td>
+<td>O</td>
+<td>Object of class GeoBox</td>
+</tr>
+
+<tr>
+<td>bytea</td>
+<td>C</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>character varying([n])</td>
+<td>C</td>
+<td>transformation from unicode to runtime charset occurs automatically</td>
+</tr>
+
+<tr>
+<td>character[ (n) ]</td>
+<td>C</td>
+<td>transformation from unicode to runtime charset occurs automatically</td>
+</tr>
+
+<tr>
+<td>cidr</td>
+<td>C</td>
+<td>IPv4 or IPv6 host address and optional subnet. 192.168.1.0 or 192.168.1.3/32</td>
+</tr>
+
+<tr>
+<td>circle</td>
+<td>O</td>
+<td>Object of class GeoCircle</td>
+</tr>
+
+<tr>
+<td>date</td>
+<td>D</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>double precision</td>
+<td>N</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>inet</td>
+<td>C</td>
+<td>IPv4 or IPv6 host address and optional subnet. 192.168.1.0 or 192.168.1.3/32</td>
+</tr>
+
+<tr>
+<td>integer</td>
+<td>N</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>interval[ (n) ]</td>
+<td>C</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>line</td>
+<td>O</td>
+<td>Object of class GeoLine</td>
+</tr>
+
+<tr>
+<td>lseg</td>
+<td>O</td>
+<td>Object of class GeoLineSegment</td>
+</tr>
+
+<tr>
+<td>macaddr</td>
+<td>C</td>
+<td>Format: xx:xx:xx:xx:xx:xx</td>
+</tr>
+
+<tr>
+<td>money</td>
+<td>N</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>numeric</td>
+<td>N</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>path</td>
+<td>O</td>
+<td>Object of class GeoPath</td>
+</tr>
+
+<tr>
+<td>point</td>
+<td>O</td>
+<td>Object of class GeoPoint</td>
+</tr>
+
+<tr>
+<td>polygon</td>
+<td>O</td>
+<td>Object of class GeoPolygon</td>
+</tr>
+
+<tr>
+<td>real</td>
+<td>N</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>smallint</td>
+<td>N</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>serial</td>
+<td>N</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>text</td>
+<td>C</td>
+<td>transformation from unicode to runtime charset occurs automatically</td>
+</tr>
+
+<tr>
+<td>time [ (p) ] [ without time zone ]</td>
+<td>C</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>time [ (p) ] with time zone</td>
+<td>C</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>timestamp [ (p) ] [ without time zone ]</td>
+<td>C</td>
+<td>Range 4713 BC - 5874897 AD, resolution 1 microsecond</td>
+</tr>
+
+<tr>
+<td>timestamp [ (p) ] with time zone</td>
+<td>C</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>tsquery*)</td>
+<td>&nbsp;</td>
+<td>unclear text search query</td>
+</tr>
+
+<tr>
+<td>tsvector*)</td>
+<td>&nbsp;</td>
+<td>unclear text search document</td>
+</tr>
+
+<tr>
+<td>uuid</td>
+<td>C</td>
+<td>Format: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx,</td>
+</tr>
+
+<tr>
+<td>xml</td>
+<td>C</td>
+<td>xml data transformed to runtime charset</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</span><p class="Para"><a id="PGDB-00180-0370" name="PGDB-00180-0370"></a><span class="updated"><b>Note:</b> *) The tsquery and tsvector data types are supported by means of SQL commands.  In practice there 
+is no need to use them in the context of fields, as the PostgreSQL built-in function to_tsvector() 
+is used to create the to_vector to be searched, and to_tsquery() is used to create the search pattern. 
+In fact, even to_tsvector() is mostly not needed in applications because in general a full-text-search 
+index is created using the to_tsvector() function for performance reasons. For more details about this
+subject see the chapter about Full-Text-Search.
+</span></p><p class="Para"><a id="PGDB-00180-0380" name="PGDB-00180-0380"></a><span class="updated"><b>Note:</b> The GeoXXX classes are used to abstract the rather complex Geo-Spatial data types of the PostgreSQL
+server. More details about their features, usage, and how to create geo-spatial queries in general
+can be found in the chapter about Geo-Spatial-Data.
+
+</span></p><p class="Para"><a id="PGDB-00180-0390" name="PGDB-00180-0390"></a><span class="updated"><b>Upsize Tool mappings</b>
+</span></p><p class="Para"><a id="PGDB-00180-0400" name="PGDB-00180-0400"></a><span class="updated">The Xbase++ Upsize Tool uses dedicated mappings when upsizing existing DBF/DBT or DBF/FPT
+tables to the PostgreSQL server. The following tables give an overview about these fixed mappings
+with respect to the DBFDBE and FOXDBE Database Engines. In addition, a table with the Visual FoxPro
+ddl-types is provided for those cases in which a Visual FoxPro data model is migrated over to
+the PostgreSQL server.
+
+</span></p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="3">Upsize mappings of DBF/DBT tables</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Dbf ddl-Type</td>
+
+<td class="xpprefcoltitle">PostgreSQL built-in-type</td>
+
+<td class="xpprefcoltitle">Comment</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>L, Logical</td>
+<td>boolean</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>C, Character</td>
+<td>character</td>
+<td>converted to UTF-8</td>
+</tr>
+
+<tr>
+<td>D, Date</td>
+<td>date</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>M, Memo</td>
+<td>text</td>
+<td>converted to UTF-8, no binary data allowed</td>
+</tr>
+
+<tr>
+<td>N, Numeric</td>
+<td>numeric</td>
+<td>&nbsp;</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para"><a id="PGDB-00180-0420" name="PGDB-00180-0420"></a><span class="updated">For DBF/FPT tables created with Visual FoxPro or Xbase++ using the FOXDBE
+DatabaseEngine, the following ddl-type mappings are applied by the Upsize Tool 
+in addition to the previous ones. 
+
+</span></p><a id="PGDB-00180-0430" name="PGDB-00180-0430"></a><span class="updated"><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="3">Upsize mappings of DBF/FPT tables for Xbase++ users</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Dbf DDL Type</td>
+
+<td class="xpprefcoltitle">PostgreSQL built-in Type</td>
+
+<td class="xpprefcoltitle">Comment</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>F, Float</td>
+<td>double precision</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>X, Binary</td>
+<td>bytea</td>
+<td>length is ignored</td>
+</tr>
+
+<tr>
+<td>I, Int</td>
+<td>integer</td>
+<td>default to 4 byte signed integer</td>
+</tr>
+
+<tr>
+<td>V, Blob</td>
+<td>bytea</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>T, Timestamp</td>
+<td>timestamp with timezone</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>Y, Currency</td>
+<td>money</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>R, Varchar</td>
+<td>character varying(n)</td>
+<td>if decimals&gt;0, n = length+(decimals*256)</td>
+</tr>
+
+<tr>
+<td>Z, Varbinary</td>
+<td>bytea</td>
+<td>length is ignored</td>
+</tr>
+
+<tr>
+<td>S, Sequence</td>
+<td>serial</td>
+<td>defaults to 4 byte signed integer serial</td>
+</tr>
+
+<tr>
+<td>E, Interval</td>
+<td>interval</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>O, Generic</td>
+<td>bytea</td>
+<td>&nbsp;</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</span><p class="Para"><a id="PGDB-00180-0460" name="PGDB-00180-0460"></a><span class="updated">The following table shows the mappings the Upsize Tool uses with respect to the
+Visual FoxPro ddl-type as defined by Visual FoxPro.
+
+</span></p><a id="PGDB-00180-0470" name="PGDB-00180-0470"></a><span class="updated"><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="3">Upsize mappings of DBF/FPT tables for Visual FoxPro users</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">ddl-Type</td>
+
+<td class="xpprefcoltitle">PostgreSQL built-in-type</td>
+
+<td class="xpprefcoltitle">Comment</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>W, Blob</td>
+<td>bytea</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>C, Char, Character</td>
+<td>character(n)</td>
+<td>if decimals&gt;0, n=length+(decimals*256)</td>
+</tr>
+
+<tr>
+<td>Y, Currency</td>
+<td>money</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>D, Date</td>
+<td>date</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>T, DateTime</td>
+<td>timestamp with timezone</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>B, Double</td>
+<td>double precision</td>
+<td>Precision with FoxPro is only a display hint, therefore ignored</td>
+</tr>
+
+<tr>
+<td>G, General</td>
+<td>bytea</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>I, Int, Integer</td>
+<td>integer</td>
+<td>4-byte-signed-integer</td>
+</tr>
+
+<tr>
+<td>L, Logical</td>
+<td>boolean</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>M, Memo</td>
+<td>text</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>N, Num, Numeric</td>
+<td>numeric</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>F, Float</td>
+<td>double precision</td>
+<td>Length and decimals are ignored, VFP display only</td>
+</tr>
+
+<tr>
+<td>Q, Varbinary</td>
+<td>bytea</td>
+<td>length is ignored</td>
+</tr>
+
+<tr>
+<td>V, Varchar</td>
+<td>character varying</td>
+<td>&nbsp;</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</span><p class="Para"><a id="PGDB-00180-0480" name="PGDB-00180-0480"></a><span class="updated"><b>Note:</b> The Upsize Tool ensures that all upsized fields are not nullable and defines 
+a default value conforming to the xBase language behavior. For fields which are explicitly marked
+as nullable, such as can be the case with DBF/FPT tables, the nullable state is preserved and no default
+value is associated with the field. Of course the DatabaseEngine is able to deal with both cases,
+nullable and not nullable fields, in a table.
+
+</span></p></div><!-- id="content" -->
+</body>
+</html>

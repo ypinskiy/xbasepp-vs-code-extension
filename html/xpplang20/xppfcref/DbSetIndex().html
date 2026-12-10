@@ -1,0 +1,158 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DbSetIndex()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04530-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04540-0000" href="DbSetNullValue().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04520-0000" href="DbSetFound().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DbSetIndex().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DbSetIndex().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DbSetIndex().html#Example')">Example</a>
+</li>
+<li>
+<a href="DbSetIndex().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DbSetIndex()</h1>
+<a id="REF-04530-0010"></a><p class="descr">Opens an index file in a work area.
+
+</p>
+<a name="syntax" /><pre class="Syntax">DbSetIndex( &lt;cIndexFile&gt; ) --&gt; NIL
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cIndexFile&gt;
+</dt><dd><p class="Para"><i>&lt;cIndexFile&gt;</i> is a character string containing the file name of the
+index file to open. The file name can be specified without the path or
+file extension.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of DbSetIndex() is always NIL.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function DbSetIndex() exists for compatibility reasons. The function
+OrdListAdd() should be used instead of DbSetIndex().
+</p><p class="Para">The index function DbSetIndex() opens an index file in a work area.
+When the function is used without the alias operator, DbSetIndex()
+opens the index file in the current work area. If no index file is open
+in the work area, the newly opened index becomes the controlling index
+for the database file in the work area. If other index files are
+already open, the controlling index remains unchanged. The record
+pointer is always positioned on the first logical record of the
+controlling index by DbSetIndex().
+</p><p class="Para">When an index file is opened in a work area, the records of the
+database file are logically sorted in the order specified in the index
+file.
+</p><p class="Para">The command SET INDEX or the option INDEX in the USE command can be used
+instead of DbSetIndex(). These commands are effective only in the
+current work area. The command SET INDEX closes all open files in the
+work area before the new one is opened.
+</p>
+<h3 class="Heading" id="REF-04530-0120"><a name="Example">DbSetIndex() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, two index files are created for
+// a customer file and then closed. The effect of the
+// function DbSetIndex() is illustrated.
+
+   PROCEDURE Main
+
+      USE Customer NEW EXCLUSIVE
+      INDEX ON CustNo                    TO CustA
+      INDEX ON Upper(LastName+FirstName) TO CustB
+
+      DbClearIndex()
+      DbGoTop()
+                                // ** no index
+      ? RecNo()                 // result: 1
+      ? IndexKey(IndexOrd())    // result:   null string ("")
+      ? LastName                // result: King
+
+      DbSetIndex("CustB")       // ** CustB becomes controlling
+                                // ** index, record pointer changes
+
+      ? RecNo()                 // result: 13
+      ? IndexKey(IndexOrd())    // result: Upper(LastName+FirstName)
+      ? LastName                // result: Anderson
+
+      SKIP 20
+      ? RecNo()                 // result: 21
+      ? LastName                // result: Leiffer
+
+      DbSetIndex("CustA")       // ** CustA is opened,
+                                // ** controlling index remains
+                                // ** record pointer changes
+
+      ? RecNo()                 // result: 13
+      ? IndexKey(IndexOrd())    // result: Upper(LastName+FirstName)
+      ? LastName                // result: Anderson
+
+      CLOSE Customer
+
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DbClearIndex().html">DbClearIndex()</a>
+<br>
+<a href="DbCreateIndex().html">DbCreateIndex()</a>
+<br>
+<a href="DbReindex().html">DbReindex()</a>
+<br>
+<a href="DbSetOrder().html">DbSetOrder()</a>
+<br>
+<a href="OrdCreate().html">OrdCreate()</a>
+<br>
+<a href="OrdListAdd().html">OrdListAdd()</a>
+<br>
+<a href="OrdListClear().html">OrdListClear()</a>
+<br>
+<a href="SET_INDEX.html">SET INDEX</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

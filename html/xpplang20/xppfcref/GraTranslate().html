@@ -1,0 +1,244 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>GraTranslate()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-05880-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-05890-0000" href="HardCR().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-05870-0000" href="GraStringAt().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="GraTranslate().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="GraTranslate().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('GraTranslate().html#Example')">Example</a>
+</li>
+<li>
+<a href="GraTranslate().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">GraTranslate()</h1>
+<a id="REF-05880-0010"></a><p class="descr">Calculates translation (shift) transformation for a matrix.
+
+</p>
+<a name="syntax" /><pre class="Syntax">GraTranslate( [&lt;oPS&gt;], &lt;aMatrix&gt;, ;
+              &lt;nXDiff&gt;, &lt;nYDiff&gt;, [&lt;nMode&gt;] ) --&gt; lSuccess
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;oPS&gt;
+</dt><dd><p class="Para">The argument <i>&lt;oPS&gt;</i> specifies the presentation space whose
+coordinate system is used to calculate the translation transformation.
+If the current window is an XbpCrt window, <i>&lt;oPS&gt;</i>
+is optional. If it is NIL, the return value of SetAppWindow():presSpace()
+is used. In all other cases <i>&lt;oPS&gt;</i> is not optional. It must be
+created either using XbpPresSpace():new() or a "Micro PS" must be
+requested from an Xbase Part using the method <i>:lockPS()</i>.
+After graphic output the Micro PS must be released with <i>:unlockPS()</i>.
+</p></dd><dt>&lt;aMatrix&gt; := GraInitMatrix()
+</dt><dd><p class="Para">The parameter <i>&lt;aMatrix&gt;</i> is a three dimensional array that holds the
+transformation matrix. It must first be created by GraInitMatrix().
+</p></dd><dt>&lt;nXDiff&gt;
+</dt><dd><p class="Para"><i>&lt;nXDiff&gt;</i> is a numeric value which determines the translation
+(shift) in the x direction.
+</p></dd><dt>&lt;nYdiff&gt;
+</dt><dd><p class="Para"><i>&lt;nYdiff&gt;</i> is a numeric value which determines the translation
+(shift) in the y direction.
+</p></dd><dt>&lt;nMode&gt;
+</dt><dd><p class="Para">For the optional parameter <i>&lt;nMode&gt;</i>, only the #define constants
+listed in the following table can be used:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Constants for graphic transformations</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2"> The default value is GRA_TRANSFORM_REPLACE.</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>GRA_TRANSFORM_REPLACE</td>
+<td>Replaces the &lt;aMatrix&gt; transformation after the transformation</td>
+</tr>
+
+<tr>
+<td>GRA_TRANSFORM_ADD</td>
+<td>Keeps the existing  &lt;aMatrix&gt; transformation and calculates an additional transformation</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of GraTranslate() is .T. (true) if the translation
+transformation was calculated, otherwise it is .F. (false). If the
+return value equals .F., the cause of error can be determined using
+GraError().
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function GraTranslate() completes the matrix calculations required
+for the translation (shift) of graphic segments. A matrix must be passed
+to the function to hold the values resulting from the calculations. This
+matrix is a three dimensional array which must first be created by
+GraInitMatrix() before it can be used for matrix calculations.
+</p><p class="Para">Graphic segments moved by a specific amount must have been previously
+created with graphic primitives. The functions GraSegOpen() and
+GraSegClose() are used to define a graphic segment. GraTranslate()
+calculates the shift and the function GraSegDraw() makes the shift
+visible.
+</p><p class="Para"><b>Note:</b> No matrix transformations can be calculated for raster images
+(bitmaps). To move raster images the function GraBitBlt() must be used.
+</p>
+<h3 class="Heading" id="REF-05880-0200"><a name="Example">Moving a graphic segment </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-05880-0200"></a><pre class="Code">// The example demonstrates how a graphic segment is shifted
+// by a translation. The segment draws a character string.
+// It is displayed first in the lower left of the window.
+// Then the segment is output at the upper right and the
+// character string is moved from the bottom.
+
+   #include "Gra.ch"
+   #include "Xbp.ch"
+
+   PROCEDURE Main
+      LOCAL aAttr  , oFont , aTextBox, aMatrix
+      LOCAL cString, nXDiff, nYDiff  , nXMax, nYMax, nSegment, i
+
+      #ifdef __OS2__                   // create font object
+         oFont := XbpFont():new():create( "12.Helv.normal" )
+      #else
+         oFont := XbpFont():new():create( "12.Arial.normal" )
+      #endif
+      GraSetFont( NIL, oFont )
+
+      aAttr := ARRAY( GRA_AS_COUNT )   // set various attributes
+      aAttr [ GRA_AS_COLOR ] := GRA_CLR_RED
+      aAttr [ GRA_AS_BOX   ] := { 30, 40 }
+      aAttr [ GRA_AS_EXTRA ] := 10
+      GraSetAttrString( NIL, aAttr )
+
+      cString  := "XBASE++"            // establish coordinates for
+      aTextBox := GraQueryTextBox( NIL, cString ) // string
+
+      aMatrix  := GraInitMatrix()      // get transformation matrix
+      nSegment := GraSegOpen()         // create segment
+         GraStringAt( NIL, {0,5}, cString )
+      GraSegClose()                    // string is displayed at
+                                       // lower left
+                                       // Size in x and y direction
+      nXMax  := SetAppWindow():currentSize()[1]
+      nYMax  := SetAppWindow():currentSize()[2]
+      nXDiff := nXMax-aTextBox[3,1]    // draw string upper right
+      nYDiff := nYMax-aTextBox[1,2]    // replace matrix transformation
+      GraTranslate( NIL, aMatrix, nXDiff, nYdiff, GRA_TRANSFORM_REPLACE)
+      GraSegDraw( NIL, nSegment, aMatrix )
+
+      aAttr [ GRA_AS_MIXMODE ] := GRA_FGMIX_XOR
+      GraSetAttrString( NIL, aAttr )   // set mix attributes
+
+      nXDiff := nXMax / 2              // draw string at
+      nYDiff := 0                      // lower middle
+      GraTranslate( NIL, aMatrix, nXDiff, nYdiff, GRA_TRANSFORM_REPLACE)
+      GraSegDraw( NIL, nSegment, aMatrix )
+
+      nXDiff := 0                      // shift middle string to top
+      nYDiff := 4                      // calculate matrix
+      FOR i:=1 TO 45                   // by addition
+         GraSegDraw( NIL, nSegment, aMatrix ) // delete string
+         GraTranslate( NIL, aMatrix, nXDiff, nYDiff, GRA_TRANSFORM_ADD)
+         GraSegDraw( NIL, nSegment, aMatrix ) // display string
+         Sleep(10)
+      NEXT
+
+      Inkey(0)
+
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="GraError().html">GraError()</a>
+<br>
+<a href="GraRotate().html">GraRotate()</a>
+<br>
+<a href="GraScale().html">GraScale()</a>
+<br>
+<a href="GraSegDraw().html">GraSegDraw()</a>
+<br>
+<a href="GraSegOpen().html">GraSegOpen()</a>
+<br>
+<a href="../xppcref/XbpPresSpace().html">XbpPresSpace()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+Gra.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPUI1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

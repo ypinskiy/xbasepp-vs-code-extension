@@ -1,0 +1,63 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_html()</h2>
+<h3>A base class for creating any HTML element</h3>
+DC_Html() is a class for creating HTML elements from
+a set of properties.  The :writeHtml() method returns the 
+source code of the element tag and all of its child 
+elements.<br><br>DC_Html() is the base class for all DC_Html*() classes.
+All other DC_Html*() classes inherit from DC_Html().<br><br>
+<h3>Syntax:</h3><pre>DC_Html():new( [ &#060oParent&#062 ], ;
+               &#060aGetListItem&#062 ) -&#062 self
+
+</pre>
+<h3>Returns:</h3><pre>Self
+</pre>
+<h3>Arguments:</h3><pre>&#060oParent&#062 is the parent object.  It must be already initialized
+and must be of the DC_Html*() class.
+
+&#060aGetListItem&#062 is the item of the GetList associated with
+this class.</pre>
+<h3>Notes:</h3>Parent object may be from any DC_Html*() class.Child objects may be from any DC_Html*() class.
+<h3>Examples:</h3><pre>#include "dcdialog.ch"
+#include "dchtml.ch"
+
+FUNCTION Main()
+
+LOCAL i, GetList[0], oTable, oHtml, oParent, cHtml, oMainHtml, ;
+      aGetListItem, bBlock
+
+DCTABLE OBJECT oTable ROWS 5 COLS 4
+@ 2,3 DCHTML TEXT 'This is some text' PARENT oTable
+@ 4,4 DCHTML TEXT 'This is some more text' PARENT oTable
+
+FOR i := 1 TO Len(GetList)
+  aGetListItem := GetList[i]
+  IF Valtype(bBlock := aGetListItem[bGETLIST_PARENT]) == 'B'
+    oParent := Eval(bBlock) // get parent
+  ENDIF
+  IF aGetListItem[nGETLIST_TYPE] == GETLIST_HTML
+    oHtml := DC_Html():new(oParent,aGetListItem)
+  ELSEIF aGetListItem[nGETLIST_TYPE] == GETLIST_HTMLTABLE
+    oHtml := DC_HtmlTable():new(oParent,aGetListItem)
+  ENDIF
+  IF Empty(oMainHtml)
+    oMainHtml := oHtml
+  ENDIF
+  IF Valtype(bBlock := aGetListItem[bGETLIST_GROUP]) == 'B'
+    Eval(bBlock,oHtml) // anchor object to variable
+  ENDIF
+NEXT
+
+cHtml := oMainHtml:writeHtml()
+MemoWrit('TEST.HTM',cHtml)
+
+RETURN cHtml
+
+</pre>
+<h3>Files:</h3><pre>_DCHTML.PRG</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCREAD HTML.HTM">DCREAD HTML</A>
+   <A HREF="COMMANDS_DCHTML.HTM">DCHTML</A>
+</pre>
+</html>

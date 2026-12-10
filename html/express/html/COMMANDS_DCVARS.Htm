@@ -1,0 +1,135 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCVARS</h2>
+<h3>A command for managing HIDDEN variables in HTML</h3>
+DCVARS is a command for creating and replicating hidden
+variables in HTML forms.<br><br>The command DCVARS creates an HTML element definition and 
+adds the definition to the array named GETLIST which is later
+processed by the DC_READHTML() function or by the DCREAD HTML
+command.  The GETLIST array must be first declared and 
+initialized to the value of {}.  The command DCREAD HTML
+creates all the DC_Html*() objects from the GetList array
+and then invokes the :writeHtml() method of the topmost
+parent object to generate the HTML code.<br><br>A Getlist object remains stored as long as it is referenced 
+in an array or by a variable.  The commands CLEAR and 
+CLEAR GETS assign an empty array to the GetList variable. 
+This also occurs after the completion of the DCREAD command 
+if it is called without the SAVE option, causing all  
+objects referenced by the GetList array to be released.<br><br>
+
+<h3>Syntax:</h3><pre>DCVARS                                 ;
+       [<a href=#DCVARS:OBJECT>OBJECT</a> &#060oVars&#062]                ;
+       [<a href=#DCVARS:PARENT>PARENT</a> &#060oParent&#062]              ;
+       [<a href=#DCVARS:PARENTID>PARENTID</a> &#060cPID&#062]               ;
+       [<a href=#DCVARS:CARGO>CARGO</a> &#060xCargo&#062]                ;
+       [<a href=#DCVARS:HIDE>HIDE</a> &#060bHide&#062]                  ;
+       [<a href=#DCVARS:INCLUDE>INCLUDE</a> &#060aInclude&#062]            ;
+       [<a href=#DCVARS:REPLICATE>REPLICATE</a> &#060aVars&#062]             ;
+       [<a href=#DCVARS:EXCLUDE>EXCLUDE</a> &#060aExclude&#062]            ;
+       [<a href=#DCVARS:PRE>PRE</a>,<a href=#DCVARS:PRE>PRE</a>TEXT &#060bcPreText&#062]       ;
+       [<a href=#DCVARS:POST>POST</a>,<a href=#DCVARS:POST>POST</a>TEXT &#060bcPostText&#062]    ;
+       [<a href=#DCVARS:EVAL>EVAL</a> &#060bEval&#062]                  ;
+       [<a href=#DCVARS:ID>ID</a> &#060cId&#062]                      ;
+       [<a href=#DCVARS:GROUP>GROUP</a> &#060cGroup&#062]                ;
+
+</pre>
+<h3>Arguments:</h3><pre><a name="DCVARS:PARENT"></a>PARENT &#060oParent&#062 is the name of the variable that was 
+assigned to the parent of this object. If this argument 
+is not passed then the parent will be the object set with 
+the DCSETPARENT command. 
+
+<a name="DCVARS:PARENTID"></a>PARENTID &#060cParentID&#062 may be used in lieu of the PARENT &#060oParent&#062
+<a name="DCVARS:ID"></a>clause.  This identifies the ID of the parent instead of the
+parent's object variable name.
+
+<a name="DCVARS:REPLICATE"></a>REPLICATE &#060aVars&#062 is a 2-dimensional array containing all the
+system variables passed in to the application from the
+HTTP handler.
+
+<a name="DCVARS:INCLUDE"></a>INCLUDE &#060aInclude&#062 is a 2-dimensional array containing any 
+additional vars.
+
+<a name="DCVARS:EXCLUDE"></a>EXCLUDE &#060aExclude&#062 is a 1-dimensional array containing the 
+names of vars in &#060sysVars&#062 to exclude.  This array may contain
+names with * wildcard characters.  Names are case sensitve.
+
+<a name="DCVARS:OBJECT"></a>OBJECT &#060oVars&#062 is the name of the variable to assign as a 
+storage place for this object.
+
+<a name="DCVARS:CARGO"></a>CARGO &#060xCargo&#062 is any kind of data you wish to to add to the
+:cargo container of object created by this definition.  
+
+<a name="DCVARS:PRE"></a>PRE,PRETEXT &#060bcPreHTML&#062 is a character string or a code block
+that returns a character string containing any HTML text
+that will precede the opening &#060table&#062 tag in the source
+that is written.
+
+<a name="DCVARS:POST"></a>POST,POSTTEXT &#060bcPostHTML&#062 is a character string or a code block
+that returns a character string containing any HTML text
+that will follow the closing &#060/table&#062 tag in the source
+that is written.
+
+<a name="DCVARS:HIDE"></a>HIDE &#060bHide&#062 is a code block that is evaluated at the
+time the :writeHtml() method is called for the class that
+supports this command.  If the code block returns a .TRUE.,
+then no HTML code will be written.
+
+<a name="DCVARS:EVAL"></a>EVAL &#060bEval&#062 is a code block that is evaluated after the
+object is created in DC_ReadHtml().  A pointer to the
+object associated with this command is passed as an
+argument to the code block.
+
+ID &#060cId&#062 is a unique identifier for this object.  This ID is used
+with functions like DC_GETOBJECT() to determine the status
+of a get object.  
+
+TITLE &#060cTitle&#062 is a title to assign to this object.  The title
+is not used in the HTML output but is simply a description of the
+get object which is saved in the GetList.
+
+<a name="DCVARS:GROUP"></a>GROUP &#060cGroup&#062 is a "group" name (case-sensitive) to assign to
+this GetList object.  Assignment to a group makes it possible to
+perform operations only on GetList items which are members of a
+specified group.
+</pre>
+<h3>Notes:</h3>DCVARS creates an object of the DC_HtmlVars() class.<br><br>
+<h3>Examples:</h3><pre>#include "dcdialog.ch"
+#include "dchtml.ch"
+
+FUNCTION Xtest()
+
+LOCAL i, GetList[0], cHtml, aVars, oForm
+
+aVars := { { 'App.Text.1', 'some text' }, ;
+           { 'App.Text.2', 'more text' }, ;
+           { 'App.Text.3', 'still more text' }, ;
+           { 'App.Checkbox', 'on' }, ;
+           { 'App.RadioButton', 'Mint' }, ;
+           { 'App.Memo', 'lots of text' }, ;
+           { 'App.RecordNumber', '12' }, ;
+           { 'App.Database', 'CUSTOMER' }, ;
+           { 'App.Account', '40055' } }
+
+DCFORM OBJECT oForm
+
+DCVARS ;
+   PARENT oForm ;
+   REPLICATE aVars ;
+   EXCLUDE { 'App.Text.*','App.Memo' } ;
+   INCLUDE { { 'App.Date', Date() }, ;
+             { 'App.Time', Time() } }
+
+DCREAD HTML TO cHtml
+MemoWrit('TEST.HTM',cHtml)
+
+RETURN cHtml
+
+</pre>
+<h3>Files:</h3><pre>DCHTML.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCREAD HTML.HTM">DCREAD HTML</A>
+   <A HREF="CLASS_dc_html.HTM">dc_html()</A>
+   <A HREF="FUNCTION_dc_readhtml.HTM">dc_readhtml()</A>
+   <A HREF="CLASS_dc_htmlvars.HTM">dc_htmlvars()</A>
+</pre>
+</html>

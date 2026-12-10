@@ -1,0 +1,580 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>XbpBitmap()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-02030-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CRL";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-02030-0510" href="XbpBitmap()$bits.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-01950-0510" href="XbpApplication()xbeP_SystemPropertyChanged.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="XbpBitmap().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="XbpBitmap().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('XbpBitmap().html#Example')">Example</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">XbpBitmap()</h1>
+<a id="REF-02030-0010"></a><p class="descr">Class function of the XbpBitmap class.
+
+</p>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function XbpBitmap() returns the class object of the XbpBitmap
+class.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The XbpBitmap class provides objects that can display and manage 
+graphic images. Images that exist only in memory should be
+distinguished from those that are saved in a file. Bitmap files must be
+linked to the EXE file using the resource compiler in order for the
+bitmap to be loaded using the <i>:load()</i> method of the XbpBitmap
+object. The <i>:make()</i> method requests the required memory space for
+raster images that are created as bitmaps in memory.
+
+</p><p class="Para">The creation of an XbpBitmap object using the method <i>:create()</i>
+needs a presentation space to be specified that is already associated
+with an output device. This is generally the PS of the active window or
+a PS that is linked to a printer.  Specifying the PS in the call to
+this method ensures that the XbpBitmap object is compatible with the
+corresponding PS and its output device. The image is displayed using
+the method <i>:draw()</i> that must specify the PS where the output is to
+take place.
+
+</p><p class="Para"><b>Supported image formats</b>
+</p><p class="Para">An XbpBitmap object is able to process and display not only raster images
+(bitmaps, BMP format) but also images stored in different graphics formats.
+In addition to BMP formats, GIF (Graphics Interchange Format), JPEG (Joined
+Photographic Experts Group) and PNG (Portable Network Graphics) images
+can be processed. 
+
+</p><p class="Para"><a id="REF-02030-0090" name="REF-02030-0090"></a><span class="updated"><b>Transparency</b>
+</span></p><p class="Para"><a id="REF-02030-0100" name="REF-02030-0100"></a><span class="updated">XbpBitmap objects support several ways of achieving transparency in 
+raster images:
+
+</span></p><p class="Para"><a id="REF-02030-0110" name="REF-02030-0110"></a><span class="updated"><i>Background masking (chroma keying)</i>
+
+</span></p><p class="Para"><a id="REF-02030-0120" name="REF-02030-0120"></a><span class="updated">This involves defining a key color for identifying the parts in the image which 
+should be replaced with background
+information by the <i>:draw()</i> method. Image formats such as PNG or GIF support
+saving the key color along with the actual image data. In this case, the image
+will automatically be displayed transparent after it is loaded. The key 
+color can also be application-supplied, for example, for using image formats 
+which do not support transparency. See the method 
+<a id="REF-02030-1450" href="XbpBitmap()$getDefaultBGColor().html">:getDefaultBgColor()</a> for further
+information.
+
+</span></p><p class="Para"><a id="REF-02030-0130" name="REF-02030-0130"></a><span class="updated"><i>Per-pixel transparency (alpha channel)</i>
+
+</span></p><p class="Para"><a id="REF-02030-0140" name="REF-02030-0140"></a><span class="updated">In images using an alpha channel 
+transparency information is saved for each pixel along with the pixel's
+color value. Per-pixel transparency is supported in PNG images with 32 bit 
+color depth. See 
+<a id="REF-02030-0640" href="XbpBitmap()$hasAlphaChannel.html">:hasAlphaChannel</a> for further
+information.
+
+</span></p><p class="Para"><a id="REF-02030-0150" name="REF-02030-0150"></a><span class="updated"><b>Note:</b> Background masking (chroma keying) is not supported for images with an 
+alpha channel. This means that the key color value in 
+<a id="REF-02030-0910" href="XbpBitmap()$transparentClr.html">:transparentClr</a> is 
+ignored in this case.
+
+</span></p><p class="Para"><a id="REF-02030-0160" name="REF-02030-0160"></a><span class="updated"><b>Blending</b>
+
+</span></p><p class="Para"><a id="REF-02030-0170" name="REF-02030-0170"></a><span class="updated">This involves applying a constant opacity factor for the whole
+image during output. Blending is supported irrespective of whether transparent 
+areas are defined in the image itself. See the member variable
+<a id="REF-02030-0840" href="XbpBitmap()$transparency.html">:transparency</a> for information.
+</span></p>
+<h3 class="heading"><a name="REF-02030-0180">Class methods</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02030-0190" href="XbpBitmap()$new().html">:new()</a></td>
+ <td class="Para" valign="top"><a id="REF-02030-0200"></a>Creates an instance of the XbpBitmap class.
+
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="heading"><a name="REF-02030-0240">Life cycle</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02030-0250" href="XbpBitmap()$create().html">:create()</a></td>
+ <td class="Para" valign="top">Requests system resources for the XbpBitmap object.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02030-0350" href="XbpBitmap()$configure().html">:configure()</a></td>
+ <td class="Para" valign="top">Reconfigures the XbpBitmap object after <i>:create()</i> has been
+executed.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02030-0440" href="XbpBitmap()$destroy().html">:destroy()</a></td>
+ <td class="Para" valign="top">Releases the system resources of the XbpBitmap object.
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="heading"><a name="REF-02030-0500">Runtime data</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02030-0510" href="XbpBitmap()$bits.html">:bits</a></td>
+ <td class="Para" valign="top"><a id="REF-02030-0540"></a>The number of bits per color.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02030-0570" href="XbpBitmap()$bufferOffset.html">:bufferOffset</a></td>
+ <td class="Para" valign="top">Specifies the start of the raster image in the buffer.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02030-0640" href="XbpBitmap()$hasAlphaChannel.html">:hasAlphaChannel</a></td>
+ <td class="Para" valign="top"><a id="REF-02030-0670" name="REF-02030-0670"></a><span class="updated">Specifies whether the image has an alpha channel.
+</span></td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02030-0760" href="XbpBitmap()$planes.html">:planes</a></td>
+ <td class="Para" valign="top"><a id="REF-02030-0790"></a>Number of bit planes per pixel.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02030-0840" href="XbpBitmap()$transparency.html">:transparency</a></td>
+ <td class="Para" valign="top"><a id="REF-02030-0870"></a>Level of transparency to apply to the image.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02030-0910" href="XbpBitmap()$transparentClr.html">:transparentClr</a></td>
+ <td class="Para" valign="top"><a id="REF-02030-0940"></a>Transparent color in the image.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02030-0990" href="XbpBitmap()$xSize.html">:xSize</a></td>
+ <td class="Para" valign="top"><a id="REF-02030-1020"></a>The number of pixels in x direction (width).
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02030-1050" href="XbpBitmap()$ySize.html">:ySize</a></td>
+ <td class="Para" valign="top"><a id="REF-02030-1080"></a>The number of pixels in y direction (height).
+
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="heading"><a name="REF-02030-1110">Manipulation</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02030-1120" href="XbpBitmap()$draw().html">:draw()</a></td>
+ <td class="Para" valign="top"><a id="REF-02030-1130"></a>Displays a bitmap.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02030-1350" href="XbpBitmap()$getColorTable().html">:getColorTable()</a></td>
+ <td class="Para" valign="top"><a id="REF-02030-1360"></a>Retrieves the color table of a bitmap.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02030-1450" href="XbpBitmap()$getDefaultBGColor().html">:getDefaultBGColor()</a></td>
+ <td class="Para" valign="top"><a id="REF-02030-1460"></a>Retrieves the default background color of a bitmap.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02030-1530" href="XbpBitmap()$getProperty().html">:getProperty()</a></td>
+ <td class="Para" valign="top"><a id="REF-02030-1540"></a><a id="REF-02030-1540" name="REF-02030-1540"></a><span class="updated">Retrieves a property from an image.
+
+</span></td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02030-1630" href="XbpBitmap()$load().html">:load()</a></td>
+ <td class="Para" valign="top"><a id="REF-02030-1640"></a>Loads a bitmap from a resource file linked to the executable file.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02030-1750" href="XbpBitmap()$loadFile().html">:loadFile()</a></td>
+ <td class="Para" valign="top"><a id="REF-02030-1760"></a>Loads an image file from disk
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02030-1850" href="XbpBitmap()$make().html">:make()</a></td>
+ <td class="Para" valign="top"><a id="REF-02030-1860"></a>Requests memory for a new bitmap.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02030-2010" href="XbpBitmap()$presSpace().html">:presSpace()</a></td>
+ <td class="Para" valign="top"><a id="REF-02030-2020"></a>Sets or returns the presentation space linked to the XbpBitmap object.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02030-2100" href="XbpBitmap()$saveFile().html">:saveFile()</a></td>
+ <td class="Para" valign="top"><a id="REF-02030-2110"></a>Saves a bitmap image in a file.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02030-2290" href="XbpBitmap()$setBuffer().html">:setBuffer()</a></td>
+ <td class="Para" valign="top"><a id="REF-02030-2300"></a>Sets or returns the buffer containing the image data.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02030-2480" href="XbpBitmap()$setProperty().html">:setProperty()</a></td>
+ <td class="Para" valign="top"><a id="REF-02030-2490"></a><a id="REF-02030-2490" name="REF-02030-2490"></a><span class="updated">Modifies a property of an image.
+
+</span></td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02030-2610" href="XbpBitmap()$getIPicture().html">:getIPicture()</a></td>
+ <td class="Para" valign="top"><a id="REF-02030-2620"></a>Returns the image as an IPicture automation object.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02030-2680" href="XbpBitmap()$setIPicture().html">:setIPicture()</a></td>
+ <td class="Para" valign="top"><a id="REF-02030-2690"></a>Initializes the bitmap through an IPicture automation object.
+
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="Heading" id="REF-02030-2780"><a name="Example">Declare, load and display a bitmap as a resource </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-02030-2780"></a><pre class="Code">// This example demonstrates the basic process of creating
+// bitmaps and displaying them in a window. The bitmap is
+// loaded and displayed using the resource ID 2000. At the
+// end of the example code, an example of a resource file
+// containing the bitmap as a resource is shown.
+   PROCEDURE Main
+      LOCAL oBMP, oPS
+
+      SetColor( "N/W" )
+      CLS
+
+      oPS := SetAppWindow():presSpace()
+      oBMP:= XbpBitmap():new():create( oPS )
+
+      oBMP:load( NIL, 2000 )
+      oBMP:draw( oPS, {50,50} )
+
+      WAIT
+
+   RETURN
+
+   /* Resource file containing the bitmap declaration
+      TEST.ARC
+   */
+      ICON     1     =  "XPPPMT.ICO"
+      POINTER  2     =  "XPPPOINT.PTR"
+
+      BITMAP   2000  =  "SHARK.BMP"
+</pre><h3 class="Heading" id="REF-02030-2790"><a name="Example">Print bitmap </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-02030-2790"></a><pre class="Code">// This example demonstrates the process of how bitmaps can
+// be output to a printer. A presentation space that is linked
+// to a printer device context is created in the user defined
+// function PrinterPS(). The bitmap is scaled to fill the
+// entire paper size during printing. This means that the
+// printing takes some time. The bitmap is loaded and printed
+// using the resource ID 2000.
+
+   #include "Gra.ch"
+
+   PROCEDURE Main
+      LOCAL oPrinterPS, oBitmap, aRect, aSize
+
+      oPrinterPS := PrinterPS()
+      oBitmap    := XbpBitmap():new():create( oPrinterPS )
+
+                                         // Determine paper size
+      aSize      := oPrinterPS:device():paperSize()
+      aRect      := { 0, 0, aSize[1], aSize[2] }
+
+      oBitmap:load( NIL, 2000 )          // Load bitmap
+
+      oPrinterPS:device():startDoc()     // Activate spooler
+
+      oBitmap:draw( oPrinterPS, aRect )  // Spool print job
+
+      oPrinterPS:device():endDoc()       // Close spooler
+
+      DestroyDevice( oPrinterPS )        // Release resources
+      oBitmap:destroy()
+
+   RETURN
+
+   // Create the presentation space for a printer
+   FUNCTION PrinterPS()
+      LOCAL oPS, oDC := XbpPrinter():new():create()
+
+      oPS:=XbpPresSpace():new()
+      oPS:create( oDC, oDC:paperSize(), GRA_PU_LOMETRIC )
+   RETURN oPS
+
+   // Release printer device context
+   PROCEDURE DestroyDevice( oPS )
+      LOCAL oDC := oPS:device()
+
+      IF .NOT. oDC == NIL
+         oPS:configure()          // Configure to release
+         oDC:destroy()            // device context from PS
+      ENDIF
+   RETURN
+</pre><h3 class="Heading" id="REF-02030-2800"><a name="Example">Save and restore screen in the graphics mode </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-02030-2800"></a><pre class="Code">// In the example, the two user defined functions
+// GraSaveScreen() and GraRestScreen() are programmed
+// that allow graphic displays in a window to be saved.
+// This is similar to the functions SaveScreen() and
+// RestScreen(). The Main procedure demonstrates the use
+// of these two functions by drawing a box, saving it,
+// and redisplaying it at 10 different places.
+
+   PROCEDURE Main
+      LOCAL oBitmap, oPS
+
+      SetColor( "N/W" )
+      CLS
+      oPS := SetAppWindow():presSpace()
+
+      GraBox( oPS, {10,10}, {100,100} )
+      oBitmap := GraSaveScreen( oPS, {10,10}, {91,91} )
+
+      WAIT "Box was saved in bitmap. Press any key..."
+      CLS
+      WAIT "Box will be redisplayed 10 times. Press any key..."
+
+      FOR i:=0 TO 9
+         GraRestScreen( oPS, {10+20*i,10+10*i}, oBitmap )
+      NEXT
+      oBitmap:destroy()
+
+      WAIT "Done. Press any key..."
+   RETURN
+
+// The function GraSaveScreen() creates a bitmap in memory
+// where the specified section of a window is copied. The
+// area to be saved is defined by the parameter aPos {nX,nY}
+// and aSize {nXsize, nYsize}. The presentation space
+// oSourcePS is the PS of a window and contains the screen
+// information to be saved. It is copied into oTargetPS using
+// GraBitBlt(). oTargetPS is the presentation space for the
+// bitmap and must be assigned to the XbpBitmap object before
+// the memory space for the raster image is requested using
+// :make().
+
+   FUNCTION GraSaveScreen( oSourcePS, aPos, aSize )
+      LOCAL oBitmap   := XbpBitmap():new():create( oSourcePS )
+      LOCAL oTargetPS := XbpPresSpace():new():create()
+      LOCAL aSourceRect[4], aTargetRect
+
+      aSourceRect[1] := aSourceRect[3] := aPos[1]
+      aSourceRect[2] := aSourceRect[4] := aPos[2]
+      aSourceRect[3] += aSize[1]
+      aSourceRect[4] += aSize[2]
+
+      aTargetRect    := {0, 0, aSize[1], aSize[2]}
+
+      oBitmap:presSpace( oTargetPS )
+      oBitmap:make( aSize[1], aSize[2] )
+
+      GraBitBlt( oTargetPS, oSourcePS, aTargetRect, aSourceRect )
+   RETURN oBitmap
+
+// The function GraRestScreen() redisplays a saved
+// section of screen. It just uses the :draw() method
+
+   FUNCTION GraRestScreen( oTargetPS, aPos, oBitmap )
+      oBitmap:draw( oTargetPS, aPos )
+   RETURN NIL
+</pre><h3 class="Heading" id="REF-02030-2810"><a name="Example">Accessing image properties embedded in an image file </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-02030-2810"></a><pre class="Code">// This example loads a JPEG file from disk and displays
+// some properties such as the author and copyright information
+// from the image's meta data.
+#include "gra.ch"
+
+   PROCEDURE Main
+      LOCAL oBitmap
+      LOCAL cFile
+      LOCAL cAuthor
+      LOCAL cTitle
+      LOCAL cSubject
+      LOCAL cCopyright
+      LOCAL oBmp
+
+      SetColor( "N/W" )
+      CLS
+
+      // The JPEG file used in the example is loaded from
+      // the image collection installed with Xbase++. The
+      // corresponding directory is located using the
+      // XPPRESOURCE environment variable normally set by
+      // the installer.
+      cFile := GetImageDir()
+      IF Empty(cFile)
+         ? "Error - XPPRESOURCE env. variable must point to installed images!"
+         WAIT
+         QUIT
+      ENDIF
+      cFile += "\asky_fhd.jpg"
+
+      oBmp  := XbpBitmap():new():create()
+      IF !oBmp:loadFile(cFile)
+         WAIT "Error loading image. Please press a key."
+         QUIT
+      ENDIF
+
+      // Display a preview of the image for reference
+      oBmp:draw( , {300,20,600,280},,, GRA_BLT_BBO_IGNORE )
+
+      // Read exemplary properties from the image and
+      // display them for demonstration purposes
+      cTitle     := Coalesce( oBmp:getProperty("System.Title"),     "(empty)" )
+      cSubject   := Coalesce( oBmp:getProperty("System.Subject"),   "(empty)" )
+      cAuthor    := Coalesce( oBmp:getProperty("System.Author"),    "(empty)" )
+      cCopyright := Coalesce( oBmp:getProperty("System.Copyright"), "(empty)" )
+
+      ?
+      ? "Title:     ", cTitle
+      ? "Subject:   ", cSubject
+      ?
+      ? "Author:    ", cAuthor
+      ? "Copyright: ", cCopyright
+      ?
+
+      WAIT "Done. Press any key..."
+   RETURN
+
+   // Get the directory containing the images installed with 
+   // Xbase++.
+   FUNCTION GetImageDir()
+      LOCAL cEnv
+      LOCAL nIdx
+      LOCAL cTmp
+      LOCAL cRet := ""
+
+      cEnv := GetEnv( "XPPRESOURCE" )
+      IF Empty(cEnv)
+         RETURN ""
+      ENDIF
+
+      // Extract the image directory from the list
+      // of semicolon-separated directories
+      DO WHILE Len(cEnv) &gt; 0
+         nIdx := At( ";", cEnv )
+         IF nIdx != 0
+            cTmp := Left( cEnv, nIdx -1 )
+            cEnv := SubStr( cEnv, nIdx + 1)
+         ELSE
+            cTmp := cEnv
+            cEnv := ""
+         ENDIF
+
+         IF At("BITMAP", Upper(cTmp)) != 0
+            cRet := cTmp
+            EXIT
+         ENDIF
+
+         IF nIdx == 0
+            EXIT
+         ENDIF
+      ENDDO
+   RETURN cRet
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="../xppfcref/GraBitBlt().html">GraBitBlt()</a>
+<br>
+<a href="XbpMetaFile().html">XbpMetaFile()</a>
+<br>
+<a href="XbpPresSpace().html">XbpPresSpace()</a>
+<br>
+<a href="XbpPrinter().html">XbpPrinter()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+Xbp.ch
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPUI1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

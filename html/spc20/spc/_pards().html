@@ -1,0 +1,128 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>_pards()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="SPC-01300-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CQW";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="SPC-01310-0000" href="_parl().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="SPC-01290-0000" href="_parclen().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="_pards().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="_pards().html#seealso">See also</a>
+</li>
+<li>
+<a href="_pards().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">_pards()</h1>
+<p class="descr">Writes a date value as a character string into a passed buffer.
+</p>
+<a name="syntax" /><pre class="Syntax">void _pards(CHAR cBuffer[8],
+            XppParamList pList, ULONG ulIndex, ...);
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>CHAR cBuffer[8]
+</dt><dd><p class="Para">Pointer to a buffer into which the date character string is to be
+written. The character string is always 8 characters long. Note,
+that it is not terminated with a NULL character.
+</p></dd><dt>XppParamList pList
+</dt><dd><p class="Para">Pointer to the Xbase++ parameter list, which is used to provide
+access to the parameter.
+</p></dd><dt>ULONG ulIndex
+</dt><dd><p class="Para">Position of the parameter containing the date value (first
+parameter is 1).
+</p></dd><dt>...
+</dt><dd><p class="Para">The remaining arguments must be of ULONG type and are only considered
+when the parameter &lt;ulIndex&gt; is an array. In this case, an index is
+specified for each array dimension to specify the element which contains
+the date.
+<b>Note:</b>
+The end of the array index list must be indicated by incorporating a
+NULL as the last value in the list.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">No return value.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">_pards() writes a date value which was passed as a parameter from
+Xbase++, into a buffer as a character string in the format "YYYYMMDD".
+The year is written with 4 digits, month and day with 2 digits, padded
+with zero if needed (Example: 7/22/94 -&gt; "19940722"). Please note that 
+the character string is not terminated with a NULL character.
+</p><p class="Para">When the parameter or the indexed array element do not contain a date
+value, the buffer is not changed. If the value is a NULL date, the
+character string is filled with blank spaces.
+</p><p class="Para"><b>Note:</b>
+A  static' array should not be used for the buffer. Since Xbase++
+supports multithreading, each function can be active in more than one
+thread simultaneously.
+</p>
+<h3 class="Heading" id="SPC-01300-0170"><a name="Example"> </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">/*
+   Outputs a formatted date value to stdout.
+*/
+#include &lt;xpppar.h&gt;
+#include &lt;stdio.h&gt;
+
+CHAR buffer[8];
+                                /* Is parameter 3 a date? */
+if ( XPP_IS_DATE( _partype(&lt;pList&gt;, 3) ) )
+{
+   _pards(buffer, &lt;pList&gt;, 3);
+   printf("%.2s. day in the %.2s. month of the year %.4s .\n",
+          &amp;amp.buffer[6], &amp;amp.buffer[4], buffer);
+}
+else
+   printf("Error: Parameter 3 is not a date!\n");
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="_retds().html">_retds()</a>
+<br>
+<a href="_stords().html">_stords()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+xpppar.h
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XppRt1.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,276 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCINPUT</h2>
+<h3>A command for creating input elements for HTML forms</h3>
+DCINPUT is a command for creating input tags to be used
+in HTML forms.<br><br>The command DCINPUT creates an HTML element definition and 
+adds the definition to the array named GETLIST which is later
+processed by the DC_READHTML() function or by the DCREAD HTML
+command.  The GETLIST array must be first declared and 
+initialized to the value of {}.  The command DCREAD HTML
+creates all the DC_Html*() objects from the GetList array
+and then invokes the :writeHtml() method of the topmost
+parent object to generate the HTML code.<br><br>A Getlist object remains stored as long as it is referenced 
+in an array or by a variable.  The commands CLEAR and 
+CLEAR GETS assign an empty array to the GetList variable. 
+This also occurs after the completion of the DCREAD command 
+if it is called without the SAVE option, causing all  
+objects referenced by the GetList array to be released.<br><br>
+<h3>Syntax:</h3><pre>@ [ &#060nRow&#062, &#060nCol&#062 ] DCINPUT     ;
+          [<a href=#DCINPUT:TYPE>TYPE</a> &#060ncType&#062]        ;
+          [<a href=#DCINPUT:OBJECT>OBJECT</a> &#060oInput&#062]      ;
+          [<a href=#DCINPUT:PARENT>PARENT</a> &#060oParent&#062]     ;
+          [<a href=#DCINPUT:PARENTID>PARENTID</a> &#060cPID&#062]      ;
+          [<a href=#DCINPUT:SRC>SRC</a>,SOURCE &#060cSource&#062] ;
+          [<a href=#DCINPUT:HEIGHT>HEIGHT</a> &#060nHeight&#062]     ;
+          [<a href=#DCINPUT:WIDTH>WIDTH</a> &#060nWidth&#062]       ;
+          [<a href=#DCINPUT:MAXLENGTH>MAXLENGTH</a> &#060nMaxLength&#062] ;
+          [<a href=#DCINPUT:CHECKED>CHECKED</a>,SELECTED]     ;
+          [<a href=#DCINPUT:VALUE>VALUE</a> &#060xValue&#062]       ;
+          [<a href=#DCINPUT:LIST>LIST</a> &#060aList&#062]         ;
+          [<a href=#DCINPUT:TABINDEX>TABINDEX</a> &#060nTabIndex&#062] ;
+          [<a href=#DCINPUT:ONFOCUS>ONFOCUS</a> &#060cOnFocus&#062]   ;
+          [<a href=#DCINPUT:ONBLUR>ONBLUR</a> &#060cOnBlur&#062]     ;
+          [<a href=#DCINPUT:ONSELECT>ONSELECT</a> &#060cOnSelect&#062] ;
+          [<a href=#DCINPUT:ONCHANGE>ONCHANGE</a> &#060cOnChange&#062] ;
+          [<a href=#DCINPUT:ONCLICK>ONCLICK</a> &#060cOnClick&#062]   ;
+          [<a href=#DCINPUT:ACCEPT>ACCEPT</a> &#060cAccept&#062]     ;
+          [<a href=#DCINPUT:ACCESSKEY>ACCESSKEY</a> &#060cAccessKey&#062] ;
+          [<a href=#DCINPUT:CARGO>CARGO</a> &#060xCargo&#062]       ;
+          [<a href=#DCINPUT:HIDE>HIDE</a> &#060bHide&#062]         ;
+          [<a href=#DCINPUT:EVAL>EVAL</a> &#060bEval&#062]         ;
+          [<a href=#DCINPUT:PRE>PRE</a>,<a href=#DCINPUT:PRE>PRE</a>TEXT]          ;
+          [<a href=#DCINPUT:POST>POST</a>,<a href=#DCINPUT:POST>POST</a>TEXT]        ;
+          [<a href=#DCINPUT:TITLE>TITLE</a> &#060cTitle&#062]       ;
+          [<a href=#DCINPUT:ID>ID</a> &#060cId&#062]             ;
+          [<a href=#DCINPUT:GROUP>GROUP</a> &#060cGroup&#062]       ;
+
+</pre>
+<h3>Arguments:</h3><pre>&#060nRow&#062 and &#060nCol&#062 are the row number and column number of 
+the table if the parent of this object is a DCTABLE. The
+text will be inserted in the cell of the table defined by
+the row/column.
+
+<a name="DCINPUT:OBJECT"></a>OBJECT &#060oForm&#062 is the name of the variable to assign as a 
+storage place for this object.
+
+<a name="DCINPUT:TYPE"></a>TYPE &#060ncType&#062 is the type of input element to create:
+
+Type                           Description
+------------------------------ ------------------------------
+DCHTML_INPUT_TEXT              Text similar to standard GET
+  or "text"                  
+
+DCHTML_INPUT_PASSWORD          Text similar to standard GET
+  or "password"                except asterisks mask input
+
+DCHTML_INPUT_CHECKBOX          Logical checkbox
+  or 'checkbox'
+
+DCHTML_INPUT_RADIOBUTTON       Radio button
+  or 'radio'
+
+DCHTML_INPUT_SUBMITBUTTON      Pushbutton to submit form
+  or 'submit'
+
+DCHTML_INPUT_RESETBUTTON       Pushbutton to reset form
+  or 'reset'
+
+DCHTML_INPUT_IMAGE             Clickable image (returns coords)
+  or 'image'
+
+DCHTML_INPUT_HIDDEN            Hidden variable
+  or 'hidden'
+
+DCHTML_INPUT_TEXTAREA          Memo text similar to MLE
+  or 'textarea'
+
+DCHTML_INPUT_SELECT            Combo box
+  or 'select'
+
+DCHTML_INPUT_BUTTON            Push button
+  or 'button'
+
+DCHTML_INPUT_FILE              File Choose Dialog
+  or 'file'
+
+<a name="DCINPUT:CHECKED"></a>CHECKED or SELECTED will be check or select the item.
+This applies only to "radio", "checkbox" or "select" items.
+
+<a name="DCINPUT:MAXLENGTH"></a>MAXLENGTH &#060nMaxLength&#062 is the maximum amount of text allowed 
+to be input.  Applies to type "text", "password" and 
+"textarea".
+
+SIZE &#060nSize&#062 is the length (in characters) of type "text" or 
+"password" items.
+
+<a name="DCINPUT:WIDTH"></a>WIDTH &#060nWidth&#062 is the width (in characters) of type "textarea"
+
+<a name="DCINPUT:HEIGHT"></a>HEIGHT &#060nHeight&#062 is the height (in characters) of type 
+"textarea"
+
+<a name="DCINPUT:VALUE"></a>VALUE &#060xValue&#062 is the current value of the item.  If the
+item is a "button", "reset" or "submit" then this will be
+the caption of the button.
+
+<a name="DCINPUT:SRC"></a>SRC &#060cSource&#062 is the URL of the image if the type of input is 
+an "image".
+
+<a name="DCINPUT:LIST"></a>LIST &#060aList&#062 is an array of list items for inputs of type
+"select".
+
+<a name="DCINPUT:ONFOCUS"></a>ONFOCUS &#060cOnFocus&#062 is a script to run when the item receives 
+focus.
+
+<a name="DCINPUT:ONBLUR"></a>ONBLUR &#060cOnBlur&#062 is a script to run when the item loses focus.
+
+<a name="DCINPUT:ONSELECT"></a>ONSELECT &#060cOnSelect&#062 is a script to run when an item has been 
+selected.
+
+<a name="DCINPUT:ONCHANGE"></a>ONCHANGE &#060cOnChange&#062 is a script to run when an item has 
+changed.
+
+<a name="DCINPUT:ONCLICK"></a>ONCLICK &#060cOnClick&#062 is a script to run when an item has 
+been clicked with the mouse.
+
+<a name="DCINPUT:TABINDEX"></a>TABINDEX &#060nTabIndex&#062 is the order in the tab list for this 
+item.
+
+<a name="DCINPUT:ACCESSKEY"></a>ACCESSKEY &#060cAccessKey&#062 assigns an access key to the item. 
+An access key is a single character from the document 
+character set.
+
+<a name="DCINPUT:ACCEPT"></a>ACCEPT &#060cAccept&#062 is the Content Type. (not normally used).
+
+<a name="DCINPUT:PARENT"></a>PARENT &#060oParent&#062 is the name of the variable that was 
+assigned to the parent of this object. If this argument 
+is not passed then the parent will be the object set with 
+the DCSETPARENT command. 
+
+<a name="DCINPUT:PARENTID"></a>PARENTID &#060cParentID&#062 may be used in lieu of the PARENT &#060oParent&#062
+<a name="DCINPUT:ID"></a>clause.  This identifies the ID of the parent instead of the
+parent's object variable name.
+
+<a name="DCINPUT:CARGO"></a>CARGO &#060xCargo&#062 is any kind of data you wish to to add to the
+:cargo container of object created by this definition.  
+
+<a name="DCINPUT:PRE"></a>PRE,PRETEXT &#060bcPreHTML&#062 is a character string or a code block
+that returns a character string containing any HTML text
+that will precede the opening &#060table&#062 tag in the source
+that is written.
+
+<a name="DCINPUT:POST"></a>POST,POSTTEXT &#060bcPostHTML&#062 is a character string or a code block
+that returns a character string containing any HTML text
+that will follow the closing &#060/table&#062 tag in the source
+that is written.
+
+<a name="DCINPUT:HIDE"></a>HIDE &#060bHide&#062 is a code block that is evaluated at the
+time the :writeHtml() method is called for the class that
+supports this command.  If the code block returns a .TRUE.,
+then no HTML code will be written.
+
+<a name="DCINPUT:EVAL"></a>EVAL &#060bEval&#062 is a code block that is evaluated after the
+object is created in DC_ReadHtml().  A pointer to the
+object associated with this command is passed as an
+argument to the code block.
+
+ID &#060cId&#062 is a unique identifier for this object.  This ID is used
+with functions like DC_GETOBJECT() to determine the status
+of a get object.  
+
+<a name="DCINPUT:TITLE"></a>TITLE &#060cTitle&#062 is a title to assign to this object.  The title
+is not used in the HTML output but is simply a description of the
+get object which is saved in the GetList.
+
+<a name="DCINPUT:GROUP"></a>GROUP &#060cGroup&#062 is a "group" name (case-sensitive) to assign to
+this GetList object.  Assignment to a group makes it possible to
+perform operations only on GetList items which are members of a
+specified group.
+</pre>
+<h3>Notes:</h3>DCINPUT creates an object of the DC_HtmlInput() class.<br><br>
+<h3>Examples:</h3><pre>#include "dcdialog.ch"
+#include "dchtml.ch"
+
+FUNCTION Xtest()
+
+LOCAL i, GetList[0], oHtml, oTable, cHtml, aListItems, cUserId, 
+      cPassword, lCheck, oForm
+
+cUserId := Space(10)
+cPassword := ''
+lCheck := .t.
+aListItems := { 'Men','Women','Dogs','Cats','Mice','Turkeys' }
+
+DCFORM OBJECT oForm
+
+DCTABLE OBJECT oTable ROWS 10 COLUMNS 2 BORDER 1 PARENT oForm
+
+@ 1,1 DCSAY 'User ID' PARENT oTable
+@ 1,2 DCINPUT VALUE cUserId NAME 'Input.Type.Text' ;
+      PARENT oTable MAXLENGTH 10
+
+@ 2,1 DCSAY 'Password' PARENT oTable
+@ 2,2 DCINPUT TYPE "password" VALUE cPassword ;
+      NAME 'Input.Type.PassWord' PARENT oTable MAXLENGTH 10
+
+@ 3,1 DCSAY 'CheckBox' PARENT oTable
+@ 3,2 DCINPUT TYPE "checkbox" NAME 'Input.Type.CheckBox' ;
+      VALUE lCheck CHECKED PARENT oTable
+
+@ 4,1 DCSAY 'Radio Buttons' PARENT oTable
+@ 4,2 DCINPUT TYPE "radio" VALUE 'M' NAME 'Input.Type.RadioButton' ;
+      PARENT oTable POST 'Mint&#060br&#062'
+@ 4,2 DCINPUT TYPE "radio" VALUE 'E' NAME 'Input.Type.RadioButton' ;
+      PARENT oTable POST 'Excellent&#060br&#062'
+@ 4,2 DCINPUT TYPE "radio" VALUE 'G' NAME 'Input.Type.RadioButton' ;
+      CHECKED PARENT oTable POST 'Good&#060br&#062'
+@ 4,2 DCINPUT TYPE "radio" VALUE 'F' NAME 'Input.Type.RadioButton' ;
+      PARENT oTable POST 'Fair&#060br&#062'
+@ 4,2 DCINPUT TYPE "radio" VALUE 'P' NAME 'Input.Type.RadioButton' ;
+      PARENT oTable POST 'Poor&#060br&#062'
+
+@ 5,1 DCSAY 'Submit Button' PARENT oTable
+@ 5,2 DCINPUT TYPE "submit" VALUE 'Hit Me!' ;
+      NAME 'Input.Type.Submit' PARENT oTable
+
+@ 6,1 DCSAY 'Reset Button' PARENT oTable
+@ 6,2 DCINPUT TYPE "reset" VALUE 'Reset Form!' ;
+      NAME 'Input.Type.Reset' PARENT oTable
+
+@ 7,1 DCSAY 'Image' PARENT oTable
+@ 7,2 DCINPUT TYPE "image" SRC '\exp18\images\express2.gif' ;
+      NAME 'Input.Type.Image' PARENT oTable
+
+@ 8,1 DCSAY 'ComboBox' PARENT oTable
+@ 8,2 DCINPUT TYPE "select" ;
+      LIST aListItems ;
+      NAME 'Input.Type.Select' PARENT oTable
+
+@ 9,1 DCSAY 'File' PARENT oTable
+@ 9,2 DCINPUT TYPE "file" ;
+      SIZE 40 ;
+      MAXLENGTH 100 ;
+      NAME 'Input.Type.File' PARENT oTable
+
+@10,1 DCSAY 'Read Me' PARENT oTable
+@10,2 DCINPUT ;
+         TYPE DCHTML_INPUT_TEXTAREA ;
+         WIDTH 60 HEIGHT 20 ;
+         NAME 'Input.Type.TextArea' ;
+         VALUE {||MemoRead('\exp18\samples\html\readme.txt')} ;
+         PARENT oTable
+
+
+DCREAD HTML TO cHtml
+MemoWrit('TEST.HTM',cHtml)
+
+RETURN cHtml
+
+</pre>
+<h3>Files:</h3><pre>DCHTML.PRG</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCREAD HTML.HTM">DCREAD HTML</A>
+   <A HREF="CLASS_dc_htmlinput.HTM">dc_htmlinput()</A>
+   <A HREF="FUNCTION_dc_readhtml.HTM">dc_readhtml()</A>
+</pre>
+</html>

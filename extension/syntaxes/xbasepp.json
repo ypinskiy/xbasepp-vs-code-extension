@@ -1,0 +1,333 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Xbase++",
+  "scopeName": "source.xbasepp",
+  "fileTypes": [
+    "prg",
+    "ch"
+  ],
+  "patterns": [
+    {
+      "include": "#preprocessor"
+    },
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#codeblock"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "include": "#logicals"
+    },
+    {
+      "include": "#classdef"
+    },
+    {
+      "include": "#declarations"
+    },
+    {
+      "include": "#vio"
+    },
+    {
+      "include": "#keywords"
+    },
+    {
+      "include": "#commands"
+    },
+    {
+      "include": "#operators"
+    },
+    {
+      "include": "#membercall"
+    },
+    {
+      "include": "#member"
+    },
+    {
+      "include": "#fncall"
+    },
+    {
+      "include": "#macro"
+    },
+    {
+      "include": "#language"
+    }
+  ],
+  "repository": {
+    "preprocessor": {
+      "patterns": [
+        {
+          "match": "^\\s*(#\\s*define)\\s+([A-Za-z_][A-Za-z0-9_]*)(.*)$",
+          "captures": {
+            "1": {
+              "name": "keyword.control.directive.xbasepp"
+            },
+            "2": {
+              "name": "variable.other.constant.xbasepp"
+            },
+            "3": {
+              "name": "meta.directive.value.xbasepp"
+            }
+          }
+        },
+        {
+          "match": "^\\s*(#\\s*include)\\s*(\"([^\"]*)\"|<([^>]*)>)",
+          "captures": {
+            "1": {
+              "name": "keyword.control.directive.xbasepp"
+            },
+            "2": {
+              "name": "string.quoted.other.xbasepp"
+            }
+          }
+        },
+        {
+          "match": "^\\s*(#)\\s*(define|undef|ifdef|ifndef|if|elif|else|endif|include|command|xcommand|translate|xtranslate|pragma|region|endregion|page|stdout|error)\\b",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.directive.xbasepp"
+            },
+            "2": {
+              "name": "keyword.control.directive.xbasepp"
+            }
+          }
+        }
+      ]
+    },
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.block.xbasepp",
+          "begin": "/\\*",
+          "end": "\\*/"
+        },
+        {
+          "match": "//.*$",
+          "name": "comment.line.double-slash.xbasepp"
+        },
+        {
+          "match": "&&.*$",
+          "name": "comment.line.ampersand.xbasepp"
+        },
+        {
+          "match": "^\\s*(\\*)(?!\\/).*$",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.comment.xbasepp"
+            }
+          },
+          "name": "comment.line.xbasepp"
+        },
+        {
+          "match": "^\\s*(NOTE)\\b.*$",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.comment.xbasepp"
+            }
+          },
+          "name": "comment.line.note.xbasepp"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.xbasepp",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.xbasepp",
+              "match": "\"\""
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single.xbasepp",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "name": "constant.character.escape.xbasepp",
+              "match": "''"
+            }
+          ]
+        }
+      ]
+    },
+    "codeblock": {
+      "patterns": [
+        {
+          "match": "(\\{\\|)([^|\\r\\n]*)(\\|)",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.block.begin.xbasepp"
+            },
+            "2": {
+              "name": "variable.parameter.xbasepp"
+            },
+            "3": {
+              "name": "punctuation.definition.block.end.xbasepp"
+            }
+          }
+        }
+      ]
+    },
+    "numbers": {
+      "match": "\\b\\d+(\\.\\d+)?([eE][+-]?\\d+)?\\b|\\B\\.\\d+\\b",
+      "name": "constant.numeric.xbasepp"
+    },
+    "logicals": {
+      "match": "\\.(?i:T|F|NULL)\\.",
+      "name": "constant.language.xbasepp"
+    },
+    "classdef": {
+      "patterns": [
+        {
+          "match": "^\\s*(CLASS)\\s+([A-Za-z_][A-Za-z0-9_]*)(\\s+([A-Za-z_][A-Za-z0-9_]*))?",
+          "captures": {
+            "1": {
+              "name": "keyword.control.class.xbasepp"
+            },
+            "2": {
+              "name": "entity.name.type.class.xbasepp"
+            },
+            "4": {
+              "name": "entity.other.inherited-class.xbasepp"
+            }
+          }
+        },
+        {
+          "match": "^\\s*(ENDCLASS)\\b",
+          "name": "keyword.control.class.xbasepp"
+        },
+        {
+          "match": "^\\s*(EXPORTED|PROTECTED|HIDDEN)\\s*(:)",
+          "captures": {
+            "1": {
+              "name": "keyword.control.visibility.xbasepp"
+            },
+            "2": {
+              "name": "punctuation.separator.visibility.xbasepp"
+            }
+          }
+        },
+        {
+          "match": "^\\s*(VAR)\\b",
+          "name": "keyword.declaration.var.xbasepp"
+        }
+      ]
+    },
+    "declarations": {
+      "patterns": [
+        {
+          "match": "^\\s*(FUNCTION|PROCEDURE)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": {
+              "name": "keyword.declaration.xbasepp"
+            },
+            "2": {
+              "name": "entity.name.function.xbasepp"
+            }
+          }
+        },
+        {
+          "match": "^\\s*(METHOD)\\s+([A-Za-z_][A-Za-z0-9_]*(?::[A-Za-z_][A-Za-z0-9_]*)?)",
+          "captures": {
+            "1": {
+              "name": "keyword.declaration.method.xbasepp"
+            },
+            "2": {
+              "name": "entity.name.function.xbasepp"
+            }
+          }
+        }
+      ]
+    },
+    "vio": {
+      "patterns": [
+        {
+          "match": "(@\\b[^\\r\\n]*?\\b)(?i:SAY|GET|BOX|PROMPT|MENU|CLEAR|TO)\\b",
+          "captures": {
+            "1": {
+              "name": "keyword.operator.vio.xbasepp"
+            },
+            "2": {
+              "name": "support.function.vio.xbasepp"
+            }
+          }
+        },
+        {
+          "match": "(?<!\\w)(@)\\s*(?=[A-Za-z0-9_(])",
+          "name": "keyword.operator.vio.xbasepp"
+        }
+      ]
+    },
+    "keywords": {
+      "match": "\\b(?i:ELSEIF|ENDIF|ENDCASE|ENDDO|ENDFOR|ENDSCAN|ENDCLASS|ENDTEXT|WHILE|SCAN|OTHER|OTHERWISE|PARAMETERS|MEMVAR|LOCAL|FIELD|STATIC|SHARED|PUBLIC|PRIVATE|CASE|EXIT|LOOP|QUIT|TEXT|ELSE|FOR|NEXT|DO|IF)\\b",
+      "name": "keyword.control.xbasepp"
+    },
+    "commands": {
+      "match": "\\b(?i:COPY\\s+STRUCTURE\\s+EXTENDED|SET\\s+RIGHTS\\s+CHECKING|BEGIN\\s+TRANSACTION|CREATE\\s+CONNECTION|DELETE\\s+CONNECTION|CLEAR\\s+TYPEAHEAD|SET\\s+SMARTFILTER|SET\\s+AXS\\s+LOCKING|SET\\s+PASSWORD\\s+TO|BEGIN\\s+SEQUENCE|EXIT\\s+PROCEDURE|INIT\\s+PROCEDURE|COPY\\s+STRUCTURE|RESTORE\\s+SCREEN|SET\\s+DELIMITERS|SET\\s+SCOREBOARD|SET\\s+ALTERNATE|SET\\s+COLLATION|SET\\s+EXCLUSIVE|SET\\s+INTENSITY|SET\\s+NULLVALUE|SET\\s+PROCEDURE|SET\\s+TYPEAHEAD|CLEAR\\s+MEMORY|SET\\s+DECIMALS|SET\\s+OPTIMIZE|SET\\s+RELATION|SET\\s+RUSHMORE|SET\\s+SOFTSEEK|APPEND\\s+FROM|DELETE\\s+FILE|DLLFUNCTION|GATHER\\s+NAME|SAVE\\s+SCREEN|SET\\s+CENTURY|SET\\s+CHARSET|SET\\s+CONFIRM|SET\\s+CONSOLE|SET\\s+DEFAULT|SET\\s+DELETED|SET\\s+LEXICAL|SET\\s+MESSAGE|SET\\s+PRINTER|APPDISPLAY|CLEAR\\s+GETS|DELETE\\s+TAG|SET\\s+CURSOR|SET\\s+DEVICE|SET\\s+ESCAPE|SET\\s+FILTER|SET\\s+MARGIN|SET\\s+UNIQUE|CLASS\\s+VAR|APPBROWSE|CLEAR\\s+ALL|COPY\\s+FILE|SET\\s+COLOR|SET\\s+EPOCH|SET\\s+EXACT|SET\\s+FIXED|SET\\s+INDEX|SET\\s+ORDER|SET\\s+SCOPE|ANNOUNCE|EXTERNAL|DEFERRED|APPFIELD|CONTINUE|KEYBOARD|ROLLBACK|SET\\s+BELL|SET\\s+DATE|SET\\s+HASH|SET\\s+PATH|SET\\s+TIME|SET\\s+WRAP|DECLARE|DO\\s+CASE|REQUEST|APPEDIT|AVERAGE|COPY\\s+TO|DISPLAY|MENU\\s+TO|REINDEX|RELEASE|REPLACE|RESTORE|SET\\s+KEY|SECTION|INLINE|ACCEPT|CANCEL|COMMIT|CREATE|DELETE|EXTERN|LOCATE|RECALL|RENAME|SELECT|UNLOCK|UPDATE|RENDER|CLOSE|COUNT|EJECT|ERASE|FLUSH|INDEX|INPUT|STORE|TOTAL|SYNC|FIND|JOIN|LIST|NOTE|PACK|READ|SAVE|SEEK|SKIP|SORT|TYPE|WAIT|RUN|SUM|USE|ZAP|SQL|GO)\\b",
+      "name": "keyword.control.command.xbasepp"
+    },
+    "operators": {
+      "patterns": [
+        {
+          "match": "\\.(?i:AND|OR|NOT)\\.",
+          "name": "keyword.operator.logical.xbasepp"
+        },
+        {
+          "match": "(:=|->|\\*\\*|\\+\\*|\\*\\+|[!=<>+\\-*/%]=|==|!=|<>|<=|>=|[+\\-*/%=<>])",
+          "name": "keyword.operator.xbasepp"
+        }
+      ]
+    },
+    "membercall": {
+      "match": "([A-Za-z_][A-Za-z0-9_]*)\\s*(:)\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*(?=\\()",
+      "captures": {
+        "1": {
+          "name": "variable.other.object.xbasepp"
+        },
+        "2": {
+          "name": "punctuation.separator.message.xbasepp"
+        },
+        "3": {
+          "name": "entity.name.function.xbasepp"
+        }
+      }
+    },
+    "member": {
+      "match": "([A-Za-z_][A-Za-z0-9_]*)\\s*(:)\\s*([A-Za-z_][A-Za-z0-9_]*)",
+      "captures": {
+        "1": {
+          "name": "variable.other.object.xbasepp"
+        },
+        "2": {
+          "name": "punctuation.separator.message.xbasepp"
+        },
+        "3": {
+          "name": "variable.property.xbasepp"
+        }
+      }
+    },
+    "fncall": {
+      "match": "\\b([A-Za-z_][A-Za-z0-9_]*)(?=\\s*\\()",
+      "name": "entity.name.function.call.xbasepp"
+    },
+    "macro": {
+      "match": "&[A-Za-z_][A-Za-z0-9_]*",
+      "name": "variable.language.macro.xbasepp"
+    },
+    "language": {
+      "match": "\\b(?i:NIL|SELF|SUPER)\\b",
+      "name": "variable.language.xbasepp"
+    }
+  }
+}

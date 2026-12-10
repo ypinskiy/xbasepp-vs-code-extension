@@ -1,0 +1,119 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Access a WAA form function</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="WAA-00470-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CAL";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="WAA-00480-0000" href="The_entry_point.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="WAA-00460-0000" href="Planning_client_and_server_sides.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Access a WAA form function</span>
+<p class="Para">The following example shows the pattern of HTML tags to be used for
+exchanging data between a remote client (Web browser) and the WAA server
+(package DLL).
+
+</p><pre class="Code">1: &lt;FORM ACTION="/cgi-bin/waa1gate.exe" METHOD=POST&gt;
+2: &lt;INPUT TYPE=hidden NAME="WAA_PACKAGE"     VALUE="[package-DLL name]"&gt;
+3: &lt;INPUT TYPE=hidden NAME="WAA_FORM"        VALUE="[function name]"&gt;
+4: &lt;INPUT TYPE="text" NAME="[variable name]" SIZE=20&gt;
+5: &lt;INPUT TYPE=submit VALUE="Send"&gt;
+6: &lt;/FORM&gt;
+</pre>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+<b>1:</b>
+</span>
+The &lt;FORM&gt; tag marks the beginning of the definition of data to be sent
+from a Web browser to the WAA server. For the attribute ACTION=, the
+value <i>"/cgi-bin/waa1gate.exe"</i> must be used. This instructs the
+HTTP server to pass received name/value pairs to the gateway which
+forwards them to the WAA server. It is recommended to specify METHOD=POST
+instead of METHOD=GET. The latter restricts the length of a forwarded
+string to 127 characters.
+
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+<b>2:</b>
+</span>
+&lt;INPUT TYPE=hidden NAME="WAA_PACKAGE" ...&gt; must be used in order to
+specify the package DLL that is to process a remote client request.
+The name of the package DLL is specified with the VALUE= attribute. Note
+that the name of the package DLL must be included in the WAA1SRV.CFG
+file as well. An example for the configuration file is this line:
+
+</p>
+<pre class="Code"><p class="Code"><pre style="padding-left:3em;">   addpkg = \alaska\waa1w32\source\samples\waa\alaska1\myWebApp
+</pre></p></pre>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+<b>3:</b>
+</span>
+&lt;INPUT TYPE=hidden NAME="WAA_FORM" ...&gt; must be used for specifying
+the name of the function within package DLL that is to be invoked after
+a remote client request. The name of the function is specified with
+the VALUE= attribute.
+
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+<b>4:</b>
+</span>
+&lt;INPUT TYPE=text NAME= ...&gt; must be used when data is entered on a
+remote station and sent to the server. The NAME= attribute defines the
+variable name which must be passed as a character string to
+the <i>oHTML:getVar()</i> method when retrieving remotely edited data in
+the Web application. Note that TYPE= specifies the type of the
+edit control displayed in the Web browser. TYPE=text displays a
+single line entry field.
+
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+<b>5:</b>
+</span>
+At least one TYPE=submit must be present in an HTML page. It displays
+a pushbutton that submits data of the &lt;FORM&gt; to the HTTP server. The
+VALUE= attribute defines the caption of the pushbutton.
+
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+<b>6:</b>
+</span>
+The closing tag &lt;/FORM&gt; is required to mark the end of a form displayed
+in a Web browser.
+
+</p>
+</div><!-- id="content" -->
+</body>
+</html>

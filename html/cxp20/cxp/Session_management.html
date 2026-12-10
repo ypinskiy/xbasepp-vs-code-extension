@@ -1,0 +1,103 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Session management</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="CXP-00230-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BBS";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="CXP-00240-0000" href="Session_timeout_and_slicing.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="CXP-00220-0000" href="Changing_locales_programmatically.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Session management</span>
+<p class="Para">HTTP is a stateless protocol. This means that a web server processes each HTTP request as an
+isolated unit. The server does not retain any knowledge about the state or outcome of a previous request
+from the same user. With the session management, the CXP core provides a mechanism with which you can temporarily
+store and retrieve user-specific values. These values can be stored on your website for the duration of the
+user's session or even for a longer period of time, if required.
+</p><p class="Para">For technical reasons, the CXP session management requires that the browser allows cookies to be set. Cookies 
+are used for storing a unqiue value (UUID) on the browser side, which is then used for identifying the client 
+in subsequent requests, and for retrieving or storing session-specific data.
+</p><p class="Para">The session management in CXP is fully automated and transparent. You do not need to care about when data needs
+saving, for example. Just assign your session data as values of members of the 
+<a id="CXP-00560-0480" href="CxpAbstractPage()$Session.html">:session</a> object, or read these members for retrieving the information. The 
+CXP core uses dbf/cdx tables for
+storing the session data under the cxp-data directory of your website. You can configure the storage manager used
+for maintaining session information in your global.config or in your application.config file. The latter file can 
+be used to isolate different web applications from your website in terms of session management for performance or security
+reasons. However, the default configuration should be perfect in most if not all cases.
+</p><p class="Para">The following two CXP pages illustrate the usage of session data. The session-form.cxp allows you to enter your name
+in a form and uses the session-save.cxp page below for storing this information in the session object. Whenever 
+the session-form.cxp page is requested again, it checks if session data has been defined. If so, the entered
+information is displayed, the session data is reset and a link is displayed to start over from the beginning.
+
+
+</p><pre class="Code">&lt;!-- session-form.cxp --&gt;
+&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+ &lt;head&gt;
+  &lt;title&gt;Session-Sample&lt;/title&gt;
+ &lt;/head&gt;
+ &lt;body&gt;
+@IF(::session:user==NIL)
+   &lt;!-- No session data defined: create a HTML form to get some data --&gt;
+   &lt;h1&gt;Session Basics&lt;/h1&gt;
+   &lt;form action="./session-save.cxp" method="get"&gt;
+     Username:&lt;input type="text" name="user" /&gt;
+     &lt;input type="submit" value="Submit" /&gt;
+   &lt;/form&gt;
+@ELSE
+   &lt;!-- Session data defined: dump the information and reset --&gt;
+   &lt;h1&gt;Session data from session object:&lt;/h1&gt;
+   &lt;h2&gt;User:@(::session:user)&lt;br&gt;
+   Entered at:@(::session:time)&lt;/h2&gt;
+   &lt;a href='./session-form.cxp'&gt;Click here to enter new session data&lt;/a&gt;
+@::session:user := NIL; ::session:time := NIL
+@ENDIF
+ &lt;/body&gt;
+&lt;/html&gt;
+</pre>
+<pre class="Code">&lt;!-- session-save.cxp --&gt;
+&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+ &lt;head&gt;
+  &lt;title&gt;Session-Sample&lt;/title&gt;
+ &lt;/head&gt;
+ &lt;body&gt;
+&lt;%
+    // Assigning a value to a session variable not only stores the value, but 
+    // also creates the member if it doesn't exist yet.
+    ::session:user := ::params:user
+    ::session:time := Time()
+%&gt;
+    &lt;h1&gt;Form data stored in session object!&lt;/h1&gt;
+    &lt;a href='./session-form.cxp'&gt;Click here to load session data&lt;/a&gt;
+ &lt;/body&gt;
+&lt;/html&gt;
+</pre>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,331 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>The menu system of an application</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-01350-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BGD";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-01360-0000" href="Tasks_of_the_Main_procedure.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-01340-0000" href="Tasks_of_AppSys().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">The menu system of an application</span>
+<a id="GUD-01350-0010"></a><p class="Para">
+The menu system of a GUI application plays a centrol role for program
+control. This menu must be created only once, generally within the
+function AppSys() prior to the first display of the application window.
+When the menu system is created within AppSys() or before the
+application window is displayed, the user does not see the construction
+of the menu system. The menu in the application window is already
+complete when the window is displayed for the first time.
+
+</p><p class="Para">The menu system consists of an XbpMenuBar object which manages the
+horizontal menu bar in the application window and several XbpMenu
+objects that are inserted in the menu bar as submenus. There are several
+ways to implement program control using menus. The simplest form is
+shown in the SDIMENU.PRG file (which presents an example SDI
+application). The most important steps are shown in the following code:
+
+</p><pre class="Code">   /* Call in AppSys() */
+
+   MenuCreate( oDlg:menuBar() )
+
+   ********************************************************************
+   * Create menu system in the menu bar of the dialog
+   ********************************************************************
+   PROCEDURE MenuCreate( oMenuBar )
+      LOCAL oMenu
+
+      // First sub-menu
+      //
+      oMenu := SubMenuNew( oMenuBar, "~File" )
+
+      oMenu:addItem( { "Options", } )
+      oMenu:addItem( MENUITEM_SEPARATOR )
+      oMenu:addItem( { "~Exit" , NIL } )
+
+      oMenu:itemSelected := ;
+         {|nItem,mp2,obj| MenuSelect(obj, 100+nItem) }
+
+      oMenuBar:addItem( {oMenu, NIL} )
+
+      // Second sub-menu  -&gt; customer data
+      //
+      oMenu := SubMenuNew( oMenuBar, "C~ustomer" )
+      oMenu:setName( CUST_MENU )
+
+      oMenu:addItem( { "~New"   , NIL } )
+      oMenu:addItem( { "~Seek"  , NIL } )
+      oMenu:addItem( { "~Change", NIL } )
+      oMenu:addItem( { "~Delete",NIL , 0, ;
+                       XBPMENUBAR_MIA_DISABLED } )
+      oMenu:addItem( { "~Print" ,NIL , 0, ;
+                       XBPMENUBAR_MIA_DISABLED } )
+
+      oMenu:itemSelected := ;
+         {|nItem,mp2,obj| MenuSelect(obj, 200+nItem) }
+
+      oMenuBar:addItem( {oMenu, NIL} )
+
+     /* And so forth... */
+</pre>
+<p class="Para">XbpMenu objects are created to contain the menu items. These submenus
+are created in the user-defined function SubMenuNew() (which is shown
+below), and menu items are attached to the submenus using the
+<i>:addItem()</i> method. A menu item is an array containing between two
+and four elements. In the simplest case the first element is the
+character string to be displayed as the menu item caption and the second
+element is NIL. Any character in the character string can be identified
+as a short-cut key by placing a tilde (~) in front of it. The second
+element is the code block to be executed when the menu item is selected
+by the user. In this example, instead of defining individual code blocks
+for each menu item a callback code block is defined for the entire
+submenu and the numeric position of the selected item and the menu
+object itself are passed to the selection routine MenuSelect(). In this
+routine a simple DO CASE...ENDCASE structure provides branching to the
+appropriate program module.
+</p><p class="Para">The second menu in the example is assigned a numeric ID (#define
+constant CUST_MENU) in the call to the method <i>:setName()</i>. This
+allows a specific XbpMenu object to be found later, since this value is
+found in the child list of the XbpMenuBar object which in turn is stored
+in the child list of the application window. The expression
+SetAppWindow():childFromName( CUST_MENU ) would provide a reference to
+this XbpMenu object. This can be used to make individual menu items
+temporarily unavailable (or available again) if this is desired in a
+specific program situation.
+</p><p class="Para">Inserting submenus into the main menu is done using the method
+<i>:addItem()</i> executed by the XbpMenuBar object. The title of a menu
+serves as text for the menu item. In the example program this text is
+set for a new submenu as follows:
+
+</p><pre class="Code">   ********************************************************************
+   * Create sub-menu in a menu
+   ********************************************************************
+   FUNCTION SubMenuNew( oMenu, cTitle )
+      LOCAL oSubMenu := XbpMenu():new( oMenu )
+      oSubMenu:title := cTitle
+   RETURN oSubMenu:create()
+</pre>
+<p class="Para">In this function the main menu (or the immediately higher menu) is
+provided as the parent of the submenu. Assigning the title must occur
+prior to the call of the method <i>:create()</i> for correct positioning:
+</p><p class="Para"><b>The default help menu</b>
+</p><p class="Para">Each application should have a "Help" menu item that generally
+includes the same set of menu items. In the example program, this help
+menu is created by a separate procedure which creates the default menu
+items. Program control is implemented by code blocks that are passed to
+the menu in the method <i>:addItem()</i>. In this case the callback code
+block <i>:itemSelected</i> is not used.
+
+</p><pre class="Code">   ********************************************************************
+   * Create standard help menu
+   ********************************************************************
+   PROCEDURE HelpMenu( oMenuBar )
+      LOCAL oMenu := SubMenuNew( oMenuBar, "~Help" )
+      oMenu:addItem( { "Help ~index", ;
+                       {|| HelpObject():showHelpIndex() } } )
+
+      oMenu:addItem( { "~General help", ;
+                       {|| HelpObject():showGeneralHelp() } } )
+
+      oMenu:addItem( { "~Using help", ;
+                       {|| HelpObject():showHelp(IPFID_HELP_HELP) } } )
+
+      oMenu:addItem( { "~Keys help", ;
+                       {|| HelpObject():showKeysHelp() } } )
+
+      oMenu:addItem( MENUITEM_SEPARATOR )
+
+      oMenu:addItem( { "~Product information", ;
+                       {|| MsgBox("Xbase++ SDI Demo") } } )
+
+      oMenuBar:addItem( {oMenu, NIL} )
+   RETURN
+</pre>
+<p class="Para">The online help is managed by the XbpHelp object that is stored as a
+static variable in the user-defined function HelpObject(). This means it
+is always available when the function HelpObject() is called. Default
+help information can be called from the help menu by executing the
+XbpHelp object's methods provided for these purposes. A special method
+does not exist for the item "Using help". Here a #define
+constant is specified to the XbpHelp object that designates the numeric
+ID for the appropriate help window in the online help. The same ID must
+also be used in the IPF source code.
+</p><p class="Para"><b>A dynamic menu for managing windows</b>
+</p><a id="GUD-01350-0140"></a><p class="Para">
+In addition to the help menu that is available in both SDI and MDI
+applications, MDI applications have a second default menu that is used
+to bring different child windows of the MDI application to the front.
+The text in the title of each opened window appears as a menu item and
+selecting a menu item sets focus to the corresponding child window.
+This requires a dynamic approach to the menu, because the number of
+menu items corresponds to the number of open windows. A dynamic window
+menu is implemented for this purpose in the MDIMENU.PRG file (which is
+part of the source code for the MDIDEMO sample application). It is a
+good example of deriving new classes from an Xbase Part. To accomplish
+this, a way to easily determine the main menu of the application window
+(the parent window) is needed. The function AppMenu() is included in
+MDIDEMO.PRG for this purpose and returns the main menu of the
+application. There is also only one window menu per application so it
+can be stored in a STATIC variable. The function WinMenu() performs
+this task as shown in the following code:
+
+</p><pre class="Code">   ********************************************************************
+   * Create menu to manage open windows
+   ********************************************************************
+   FUNCTION WinMenu()
+      STATIC soMenu
+
+      IF soMenu == NIL
+         soMenu := WindowMenu():new():create( AppMenu() )
+      ENDIF
+   RETURN soMenu
+</pre>
+<p class="Para">The window menu is an instance of the class WindowMenu and receives the
+return value of AppMenu() as its parent. This means it is displayed as a
+submenu of the MDI application main menu. The user-defined class
+WindowMenu is derived from XbpMenu:
+
+</p><pre class="Code">   ********************************************************************
+   * Menu class for management of open windows
+   ********************************************************************
+   CLASS WindowMenu FROM XbpMenu
+     EXPORTED:
+       CLASS VAR windowStack
+       CLASS METHOD initClass
+       METHOD init, addItem, delItem, setItem
+   ENDCLASS
+
+   ********************************************************************
+   // Stack for open dialog windows as class variable
+   //
+   CLASS METHOD WindowMenu:initClass
+      ::windowStack := {}
+   RETURN self
+</pre>
+<p class="Para">The class variable <i>:windowStack</i> is declared to reference opened
+windows. The class method <i>:initClass()</i>, whose only task is to
+initialize the class variable with an empty array is also included. The
+four methods of the XbpMenu class are overloaded. The method
+<i>:init()</i> is executed immediately after the class method <i>:new()</i>
+terminates. The <i>:init()</i> method of the XbpMenu class must also be
+called in order to initialize the member variables implemented there:
+
+</p><pre class="Code">   ********************************************************************
+   // Select a window via callback code block
+   //
+   METHOD WindowMenu:init( oParent, aPresParam, lVisible )
+      ::xbpMenu:init( oParent, aPresParam, lVisible )
+      ::title        := "~Window"
+      ::itemSelected := ;
+         {|nItem,mp2,obj| SetAppFocus( obj:windowStack[nItem] ) }
+   RETURN self
+</pre>
+<p class="Para">After the superclass is initialized, the menu title is assigned in
+<i>:init()</i>. A code block is assigned to the callback slot
+<i>:itemSelected</i>. This code block sets the focus to the window whose
+window title is selected from the menu. The numeric position of the
+selected menu item is passed to the code block as the parameter
+<i>nItem</i> and <i>obj</i> contains a reference to the menu object itself.
+Within this code block, the class variable <i>:windowStack</i> is
+accessed. <i>:windowStack</i> contains references to all the child windows
+of the MDI application. The selected window is passed to the function
+SetAppFocus() which sets it as the foreground window.
+</p><p class="Para">The last three methods of the window menu class allow menu items to be
+inserted, changed or deleted. These methods have the same names as
+methods of the XbpMenu class but the parameter passed to the methods are
+different. Instead of an array with between two and four elements, the
+passed parameter is an XbpDialog or XbpCrt object that is to receive
+focus if the menu item is selected.
+</p><pre class="Code">   ********************************************************************
+   // Use title of the dialog window as text for menu item
+   //
+   METHOD WindowMenu:addItem( oDlg )
+      LOCAL cItem := oDlg:getTitle()
+
+      AAdd( ::windowStack, oDlg )
+
+      ::xbpMenu:addItem( {cItem, NIL} )
+      IF ::numItems() == 1
+         ::setParent():insItem( ::setParent():numItems(), {self, NIL} )
+      ENDIF
+   RETURN self
+</pre>
+<p class="Para">An opened window is passed to the <i>:addItem()</i> method. Within this
+method, the window is added to the class variable <i>:windowStack</i> and
+the window title is added as a menu item by passing it to the
+:addItem() method of the XbpMenu class. A special characteristic of the
+window menu is that it is only displayed in the main menu when at least
+one child window is open. Otherwise the "Window" menu item does not
+appear in the main menu. The window menu inserts itself as a menu item
+in its parent (the main menu) after the first time the method
+<i>:addItem()</i> is executed.
+
+</p><pre class="Code">   ********************************************************************
+   // Transfer changed window title to menu item
+   //
+   METHOD WindowMenu:setItem( oDlg )
+      LOCAL aItem, i := AScan( ::windowStack, oDlg )
+
+      IF i == 0
+         ::addItem( oDlg )
+      ELSE
+         aItem := ::xbpMenu:getItem(i)
+         aItem[1] := oDlg:getTitle()
+         ::xbpMenu:setItem( i, aItem )
+      ENDIF
+
+   RETURN self
+
+   ********************************************************************
+   // Delete dialog window from window stack and from menu
+   //
+   METHOD WindowMenu:delItem( oDlg )
+      LOCAL i    := AScan( ::windowStack, oDlg )
+      LOCAL nPos := ::setParent():numItems()-1  // window menu is always
+                                                // next to last
+      IF i &gt; 0
+         ::xbpMenu:delItem( i )
+         ADel( ::windowStack, i )
+         Asize( ::windowStack, Len(::windowStack)-1)
+         IF ::numItems() == 0
+            ::setParent():delItem( nPos )
+         ENDIF
+      ENDIF
+   RETURN self
+</pre>
+<p class="Para">The <i>:setItem()</i> method is used when the window title of an opened
+dialog window changes. This change must also be made in the menu item of
+the dynamic window menu. The <i>:delItem()</i> method is called when a
+dialog window is closed. This method removes the title of the dialog
+window from the window menu. If no child windows remain open, the window
+menu removes itself from the main menu (the parent) and the menu item
+"Window" is no longer visible.
+
+
+</p></div><!-- id="content" -->
+</body>
+</html>

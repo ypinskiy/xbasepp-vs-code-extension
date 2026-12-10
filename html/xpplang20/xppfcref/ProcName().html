@@ -1,0 +1,143 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>ProcName()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-06870-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-06880-0000" href="PRow().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-06860-0000" href="ProcLine().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="ProcName().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="ProcName().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('ProcName().html#Example')">Example</a>
+</li>
+<li>
+<a href="ProcName().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">ProcName()</h1>
+<a id="REF-06870-0010"></a><p class="descr">Retrieves a procedure or function name from the call stack.
+
+</p>
+<a name="syntax" /><pre class="Syntax">ProcName( [&lt;nCallStack&gt;], [&lt;nThreadId&gt;] ) --&gt; cFunctionName
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nCallStack&gt;
+</dt><dd><p class="Para"><i>&lt;nCallStack&gt;</i> is a positive integer indicating the position within
+the call stack of the function or procedure whose name is returned. The
+default value is zero and designates the current function or procedure.
+</p></dd><dt>&lt;nThreadId&gt;
+</dt><dd><p class="Para"><i>&lt;nThreadId&gt;</i> is a positive numeric identifying the thread whose
+current function/procedure name is returned. The default value is the return
+value of ThreadId().
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of ProcName() is a character string containing the name
+of a called function or procedure from the call stack.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The debug function ProcName() provides the name of a procedure or
+function from the call stack. The call stack contains an entry for each
+function, procedure, method or code block while the corresponding program
+code is being processed. When a code block is executed, ProcName()
+provides the name of the function in which the code block was defined
+with a prefixed "(B)".
+</p><p class="Para">The function ProcName() is used along with the function ProcLine() to
+determine the location of an error.
+</p>
+<h3 class="Heading" id="REF-06870-0120"><a name="Example">ProcName() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, the return values of ProcName() are
+// demonstrated.
+
+   PROCEDURE Main
+      LOCAL  cName := ProcName()
+      ? cName                    // result: MAIN
+      UserFunc()
+
+   RETURN
+
+   FUNCTION UserFunc()
+
+      ? ProcName()               // result: USERFUNC
+      ? ProcName(1)              // result: MAIN
+      ? ProcName(2)              // result:    (null string (""))
+
+   RETURN NIL
+</pre><h3 class="Heading" id="REF-06870-0130"><a name="Example">Write the call stack to a file </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-06870-0130"></a><pre class="Code">// The example shows a function which writes the call stack
+// to a file. This information is very useful in tracking down
+// errors if a "fatal error" occurs. See the function
+// ErrorBlock() for an example of an extensive error log
+// which encompasses more than just the call stack.
+
+   FUNCTION WriteCallStack( cFileName )
+      LOCAL n := 0
+
+      SET CONSOLE OFF
+      SET PRINTER TO (cFileName)
+      SET PRINTER ON
+
+      DO WHILE ! Empty( ProcName(++n) )
+         ? ProcName(n)             + "(" + ;
+           LTrim(Str(ProcLine(n))) + ")"
+      ENDDO
+
+      SET CONSOLE ON
+      SET PRINTER TO
+      SET PRINTER OFF
+   RETURN NIL
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="ErrorBlock().html">ErrorBlock()</a>
+<br>
+<a href="ProcLine().html">ProcLine()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

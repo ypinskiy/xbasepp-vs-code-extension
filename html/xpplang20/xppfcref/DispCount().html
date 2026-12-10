@@ -1,0 +1,171 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DispCount()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04780-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04790-0000" href="DispEnd().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04770-0000" href="DispBox().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DispCount().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DispCount().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DispCount().html#Example')">Example</a>
+</li>
+<li>
+<a href="DispCount().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DispCount()</h1>
+<p class="descr">Determines the number of pending DispEnd() calls.
+</p>
+<a name="syntax" /><pre class="Syntax">DispCount() --&gt; nDispendCount
+</pre>
+<h3 class="Heading">Return</h3>
+<p class="Para">DispCount() returns an integer numeric value. This designates the number
+of DispEnd() calls required to display all screen buffers.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The number of screen buffers is determined with DispCount(). A screen
+buffer is only displayed after DispEnd().
+</p><p class="Para">Each call to DispBegin() opens a new screen buffer. Any output to the
+screen is stored in the buffer until a corresponding call to DispEnd()
+occurs. Only then is the display visible on the screen.
+</p><p class="Para">DispCount() determines how many screen buffers still exist which have
+not yet been displayed. This is especially important when calls to the
+function DispBegin() are nested and a runtime error is generated from
+which the error handling routine can recover. In this case, all screen
+buffers must be displayed before any new output on the screen is
+possible.
+</p>
+<h3 class="Heading" id="REF-04780-0090"><a name="Example">DispCount() with runtime errors </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the first part of the program nested calls to
+// DispBegin() occur. The program waits for a keypress
+// before DispEnd() so that the screen output can occur.
+// The program lapse makes it possible to read the
+// cursor position before DispEnd().
+// In the second part of the program the same nested calls
+// to DispBegin() occur. Here a runtime error is generated
+// by an uninitialized variable. The error handling occurs
+// after RECOVER and displays all screen buffers.
+
+   PROCEDURE Main
+      LOCAL bError
+
+      CLS
+
+      bError := ErrorBlock( {|e| Break(e)} )
+
+      BEGIN SEQUENCE
+         *******************
+         *** First part ***
+         *******************
+         @ 0,0 SAY "Start of the screen buffering, press key"
+
+         DispBegin()
+            @ 1,0 SAY "DispBegin()  Step 1: "
+            QQOut("dispcount() is:", DispCount() )
+
+            DispBegin()
+               @ 2,0 SAY "DispBegin()  Step 2: "
+               QQOut("dispcount() is:", DispCount() )
+               Inkey(0)
+            DispEnd()
+
+            @ 3,0 SAY "DispEnd()    Step 2: "
+            QQOut("dispcount() is:", DispCount() )
+            Inkey(0)
+         DispEnd()
+
+         @ 4,0 SAY "DispEnd()    Step 1: "
+         QQOut("dispcount() is:", DispCount() )
+
+         ***************************************
+         *** Second part with runtime error ***
+         ***************************************
+         @ 6,0 SAY "Start of the screen buffering with error, "+;
+                   "press key"
+
+         DispBegin()
+            @ 7,0 SAY "DispBegin()  Step 1: "
+            QQOut("dispcount() is:", DispCount() )
+
+            DispBegin()
+               @ 8,0 SAY "DispBegin()  Step 2: "
+               QQOut("dispcount() is:", DispCount() )
+               QQOut("Runtime error:", cRuntimeError )
+            DispEnd()                  // create runtime error
+
+            @ 9,0 SAY "DispEnd()    Step 1"
+            QQOut("dispcount() is:", DispCount() )
+         DispEnd()
+
+      RECOVER                              // error handling
+
+         ErrorBlock(bError)
+
+         @ 10,0 SAY "Error handling:     "  // sound warning tone
+          QQOut("dispcount() is:", DispCount(), Chr(7) )
+         Inkey(0)
+
+         DO WHILE DispCount() &gt; 0          // display all
+            DispEnd()                      // screen buffers
+         ENDDO
+
+      ENDSEQUENCE
+
+      ErrorBlock(bError)
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DispBegin().html">DispBegin()</a>
+<br>
+<a href="DispEnd().html">DispEnd()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

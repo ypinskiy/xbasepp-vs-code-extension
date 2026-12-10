@@ -1,0 +1,405 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_readmodal()</h2>
+<h3>A moused and robust replacement for ReadModal()</h3>
+ DC_READMODAL() is a direct replacement for the Clipper
+ ReadModal() function and works identical except that it
+ recognizes mouse events and will automatically move the 
+ cursor up and down through the gets if the mouse is clicked 
+ within an active get.<br><br> DC_READMODAL() also supports extra parameters for 
+ handling mouse-buttons, determining the "active area"
+ of the screen, etc.<br><br> DC_READMODAL() will support scrollable GETS automatically.
+ GETS can be written anywhere outside the pre-established GET
+ scroll region yet they will be visible only within the scroll
+ region.  When the cursor is bumped against the scroll
+ boundaries, the GETS will scroll up/down or left/right.  This
+ technique allows you to design GET screens which are larger
+ than the physical display size or a designated display window.<br><br> DC_READMODAL() makes it possible to edit arrays of GETS that
+ are written to the screen in a FOR..NEXT loop.<br><br> DC_READMODAL() supports additional navigation features to make
+ it easier to move thru a table of keys via the keyboard.<br><br> Alt-UpArrow : Moves to first GET directly above cursor position.
+               If no GET exists directly above, then moves to
+               closes GET above cursor position.<br><br> Alt-DnArrow : Moves to first GET directly below cursor position.
+               If no GET exists directly below, then moves to
+               closest GET below cursor position.<br><br> Alt-RtArrow : Moves to first GET directly to the right of the
+               current GET.<br><br> Alt-LtArrow : Moves to first GET directly to the left of the
+               current GET.<br><br>
+ DC_READMODAL() will terminate the GETs by the same method as
+ ReadModal() unless you have activated CUA-Compliant mode with
+ DC_READCUA() in which the GETs will be terminated with the
+ ENTER key.<br><br> DC_READMODAL() is "threadsafe".  This means that it can be used
+ as a replacement for ReadModal() when converting Clipper
+ applications to Xbase++ applications that must maintain multiple
+ CRT Windows running in separate threads.  The function
+ DC_ReadModalSize() is used to set the default size of the static
+ array used by DC_READMODAL() to store static GET information. The
+ default is 10.  This means that the application is limited to 10
+ open threads.  DC_ReadModalSize() should be set to the maximum
+ number of threads expected.<br><br>
+<h3>Syntax:</h3><pre>DC_ReadModal ( <a href=#dc_readmodal:aGetList>&#060aGetList&#062</a>, ;
+               [<a href=#dc_readmodal:nPos>&#060nPos&#062</a>], ;
+               [<a href=#dc_readmodal:aActiveArea>&#060aActiveArea&#062</a>], ;
+               [<a href=#dc_readmodal:lConfirm>&#060lConfirm&#062</a>], ;
+               [<a href=#dc_readmodal:nConfRow>&#060nConfRow&#062</a>], ;
+               [<a href=#dc_readmodal:lNoUpdateEsc>&#060lNoUpdateEsc&#062</a>], ;
+               [<a href=#dc_readmodal:lProtect>&#060lProtect&#062</a>], ;
+               [<a href=#dc_readmodal:aMsg>&#060aMsg&#062</a>], ;
+               [<a href=#dc_readmodal:bCustomKey>&#060bCustomKey&#062</a>], ;
+               [<a href=#dc_readmodal:aCustomKeys>&#060aCustomKeys&#062</a>], ;
+               [<a href=#dc_readmodal:lViewEdit>&#060lViewEdit&#062</a>], ;
+               [<a href=#dc_readmodal:lMouXWrite>&#060lMouXWrite&#062</a>], ;
+               [<a href=#dc_readmodal:lMouRele>&#060lMouRele&#062</a>], ;
+               [<a href=#dc_readmodal:lNoHelp>&#060lNoHelp&#062</a>] ) -&#062 lUpdated     
+
+</pre>
+<h3>Returns:</h3><pre> .TRUE. if any gets were updated, .FALSE. otherwise.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_readmodal:aGetList"></a>&#060aGetList&#062 is an array containing a list of Get objects to
+edit.
+
+<a name="dc_readmodal:nPos"></a>&#060nPos&#062 is the number of the GET to place into focus.  
+If no parameter is passed then GET #1 will be in focus.
+
+<a name="dc_readmodal:aActiveArea"></a>&#060aActiveArea&#062 is an array of 4 elements:
+
+ Element   Type  Description
+ -------   ----  -----------------------------------------
+  [1]       N    Start Row
+  [2]       N    Start Column
+  [3]       N    End Row
+  [4]       N    End Column
+  [5]       A    Mouse buttons
+                 (See DC_MOUSEKEY() for specification)
+
+If no array is passed, then if the mouse is clicked outside
+any active GETs, it will do nothing.  If an array is passed,
+an the mouse is clicked outside the array coordinates, the
+READ will be terminated exactly the same as hitting the
+CTRL-W key.
+
+<a name="dc_readmodal:lConfirm"></a>&#060lConfirm&#062 if .TRUE. will display a confirmation picklist, if
+.FALSE. (default) will exit normally.
+
+<a name="dc_readmodal:nConfRow"></a>&#060nConfRow&#062  - If a value is passed the confirmation box 
+will start at the row number of the passed value, otherwise 
+it will be centered on the screen.
+
+<a name="dc_readmodal:lNoUpdateEsc"></a>&#060lNoUpdateEsc&#062 - If .TRUE., the mouse is clicked outside the
+active area, and no gets were updated, then  Lastkey() will 
+return K_ESC.  If .FALSE. (default), the confirmation box will 
+be displayed.
+
+<a name="dc_readmodal:lProtect"></a>&#060lProtect&#062 - If .TRUE. the user will be allowed to navigate
+thru the GET table, but will not be allowed to change any
+data in the active gets.  If .FALSE. (default), then the Get
+list will behave normally.
+
+<a name="dc_readmodal:aMsg"></a>&#060aMsg&#062 - This is an optional array of 6 parameters
+defining the location of the screen to place messages defined
+by the MESSAGE command line parameter in the @SAY..GET command.
+Elements 1-4 are the screen coordinates ( nStRow, nStCol, 
+nEnRow, nEnCol respectively ).  Element 5 is a string defining
+the color of the message window.  Element 6 is a logical value
+defining whether or not each message line should be centered in
+the message window.
+
+<a name="dc_readmodal:bCustomKey"></a>&#060bCustomKey&#062 - This is a code block which will be evaluated
+in the "Apply Key" sub-function of DC_ReadModal(). This routine
+checks which key has been pressed and sets the EXITSTATE based
+on the key pressed.  The default action for keys is the same as
+the standard Clipper GET system.  You can modify the action for
+specified keys by adding your own CASE statements in a function
+placed into the &#060bCustomKey&#062 code block.  Three parameters are
+passed to your custom function:
+
+  1. The Inkey() value of the key pressed.
+  2. The Get Object that is in focus.
+  3. The GetList Object.
+
+The &#060bCustomKey&#062 code-block must return a LOGICAL .TRUE. if the
+custom action was accomplished, .FALSE. otherwise.
+
+<a name="dc_readmodal:aCustomKeys"></a>&#060aCustomKeys&#062 is an array of INKEY values and code blocks.  If
+any key is pressed that matches an INKEY value in the array, 
+the associated code-block will be evaluated.
+
+ Element  Type   Description
+ -------  ----   ------------------------
+   [1]   N     INKEY value 
+   [2]     B     Code block to evaluate when &#060INKEY&#062 is pressed.
+
+<a name="dc_readmodal:lViewEdit"></a>&#060lViewEdit&#062 if .TRUE. will place DC_ReadModal() in the VIEW/EDIT
+toggle mode.  In this mode, the GETS start out in VIEW mode.  In 
+VIEW mode the GETS may be navigated in the normal method, but 
+there will be no cursor displayed and pressing data entry keys 
+will not cause the GETS to be updated.  When the &#060ENTER&#062 key is 
+pressed the EDIT mode is enabled at the currently selected GET
+and the cursor is displayed.  Pressing &#060ESCAPE&#062 will exit EDIT
+mode and reestablish VIEW mode.  If this parameter is not passed 
+or is passed as a .FALSE, then normal editing will be enabled.
+
+<a name="dc_readmodal:lMouXWrite"></a>&#060lMouXWrite&#062 if .TRUE. is equivalent to pressing the &#060CTRL-END&#062
+or &#060F10&#062 key to save the GETS whenever the mouse is clicked 
+outside the area established by the &#060aActiveArea&#062 array.  If
+this parameter is not passed or is passed as a .FALSE., then
+clicking the mouse outside the &#060aActiveArea&#062 region is 
+equivalent to pressing the &#060ESCAPE&#062 key.
+
+<a name="dc_readmodal:lMouRele"></a>&#060lMouRele&#062 if .TRUE. (default) will require that the mouse
+button be released and pressed again before it will navigate
+to the clicked-on GET.  If .FALSE. and the mouse button is 
+pressed on a GET, the clicked-on GET will immediately be
+placed into focus.
+
+<a name="dc_readmodal:lNoHelp"></a>&#060lNoHelp&#062 if .TRUE. will disable the code block that calls
+DC_HELPF1() when the F1 key is pressed.  The default is .FALSE.
+Use this parameter if the F1 key has already been set to a
+different procedure.
+
+
+DC_READMODAL() also supports additional command line parameters 
+which may be added to the end of your @ SAY...GET command line.
+
+(These options require #include 'DCGET.CH' in your source code):
+
+FORCEVALID  
+
+ This option will require that the VALID statement in the
+ GET be evaluated before the Get List can be exited, even if
+ the GET is never entered by the operator. For example, if you 
+ have a GET that is not allowed to be empty, use this parameter 
+ in conjuction with DC_READEMPTY().
+
+PICKLIST
+
+ This option is used to paint a "down arrow" mouse button at
+ the end of the GET variable on the screen which informs the 
+ operator that an additional picklist will pop-up if the 
+ operator single-clicks on the arrow or double-clicks within 
+ the GET area or if the operator presses the CTRL-J or 
+ CTRL-ENTER key while in the GET area.
+
+DOUBLEPICK
+
+ This option is used to paint a "down arrow" and "up arrow"
+ mouse button at the end of the GET variable on the screen
+ which informs the operator that clicking on the down arrow
+ will decrease the value in the GET by the increment value
+ and clicking on the up arrow will increase the value in the
+ GET by the increment value.   This option was intended to be
+ used with the DC_ReadIncr() function in the VALID statement.
+
+PREEVAL &#060block&#062 
+
+ This option functions similar to the WHEN clause except it 
+ doesn't return a value and the block is evaluated before the 
+ WHEN block.
+
+POSTEVAL &#060block&#062 
+
+ This option functions similar to the VALID clause except 
+ it doesn't return a value and the block is evaluated before 
+ the VALID block.
+
+MESSAGE &#060aMessage&#062 
+
+ This option is used to display a message on the screen 
+ while the get is in focus.   &#060aMessage&#062 may be a character
+ string or an array of character strings.  The message will be 
+ displayed in the coordinates defined by the DC_READMSG() 
+ function, the SET READ MESSAGE TO &#060parameters&#062 command, or 
+ the &#060aMessage&#062 parameter passed to DC_ReadModal().
+
+PROTECT  
+
+ This option will allow the user to enter the GET but not 
+ make any changes.  Any attempt to modify the data will cause 
+ a beep.
+
+HIDE
+
+ This option will hide all user input in the GET and display
+ only an empty GET with the exception of an asterisk * at the
+ cursor position.
+
+CAPFIRST
+
+ This parameter will automatically capitalize the first letter
+ of each word typed into the GET.
+
+APOINTER
+
+ Editing an array of GETS that are displayed in a FOR..NEXT or
+ DO..WHILE loop using an "incremented" or "decremented" pointer
+ to each array element is not possible unless the value of the
+ pointer is stored in CARGO.  This can be accomplished very
+ easily by using the APOINTER &#060nVar&#062 parameter at the end of
+ your GET statement.  See Example 2.
+
+CHECKBOX [MEMVAR] &#060xMemVar&#062 [DELIMS &#060cDelims&#062]
+
+ This option is used to define a GET as a "CHECK BOX".  A
+ check box GET is used to toggle a logical variable whenever
+ the mouse is clicked in the GET or when the cursor is moved
+ to the GET and the ENTER key is pressed.  The &#060cDelims&#062
+ parameter is a character string of 3 characters defining
+ the delimeter characters to use to frame the check mark and
+ the character to use to display the check mark when the
+ check box is toggled to .TRUE.  If the DELIMS suboptions is
+ not used then the default delimeters is "(*)".  &#060xMemVar&#062 is 
+ the logical memory variable that will be toggled when the check
+ box is toggled.
+
+RADIOGROUP &#060nGroup&#062 MEMVAR &#060xMemVar&#062 [DELIMS &#060cDelims&#062] ;
+           VALUE &#060xValue&#062
+
+ This option is used to define a set of GETs as a "RADIO GROUP".
+ A Radio Group GET is used to set a variable to a specified 
+ value whenever the mouse is clicked in the GET or when the
+ cursor is moved to the GET and the ENTER key is pressed. 
+ &#060nGroup&#062 is the number of the radio group that binds the 
+ separate GET items to a group.  The &#060cDelims&#062 parameter is a 
+ character string of 3 characters defining the delimeter 
+ characters to use to frame the check mark and the character to
+ use to display the check mark when the radio group item is
+ selected.  If the DELIMS suboptions is not used then the
+ default delimeters is "(*)".  &#060xMemVar&#062 is the memory variable
+ that will be updated when the radio group item is selected.
+ &#060xValue&#062 is the value that will be stored into &#060xMemVar&#062 when
+ the radio group item is selected.
+
+HELPCODE &#060helpcode&#062 
+
+ This option is used to establish which help screen to display.
+ If F1 or Alt-F1 is pressed while in the GET, the Help Code will be
+ passed to the Help System.  This will override the INPUT VAR,
+ PROC NAME, and any DC_HELPCODE() and force the dCLIP Help system to
+ use the code in the GetList.
+
+
+</pre>
+<h3>Notes:</h3> See ReadModal() in the Clipper guides for more information.<br><br> Use the function DC_UPDATED() in place of UPDATED() if you are using DC_READMODAL() in place of READMODAL().<br><br> Use the function DC_GETACTIVE() in place of GETACTIVE() if you are using DC_READMODAL() in place of READMODAL().<br><br> Use the function DC_KILLREAD() in place of __KILLREAD() if you are using DC_READMODAL() in place of READMODAL().<br><br> Use the function DC_READBOX() to create a modal dialogue box and mouse-buttons for DC_READMODAL() and to  establish the SCROLL region for the gets.<br><br> Use the function DC_READWINDOW() to establish the SCROLL region for the gets.
+<h3>Examples:</h3><pre> -- Example 1 --
+
+ /* This example shows how DC_READMODAL() can be used
+    to support pick-lists a memos */
+
+ #include "dcget.ch"
+
+ LOCAL GetList := {}, aReadArea, cSaveScreen,;
+       cMemoGet := 'MEMO'
+
+ cSaveScreen := DC_ReadBox( 9, 10, 19, 70,, @aReadArea )
+ @ 11,15 say 'Enter Memo' GET cMemoGet ;
+   valid dc_readmemo( @cMemo ) PICKLIST PROTECT
+ @ 12,15 say 'Customer Number ' GET cust_nmbr ;
+   valid dc_readempty(cust_nmbr) FORCEVALID
+ @ 13,15 say '  Customer Name ' GET cust_name
+ @ 14,15 say '         Street ' GET street
+ @ 15,15 say '           City ' GET city 
+ @ 16,15 say '          State ' GET state ;
+   valid dc_readclick( @state, {|d|d:=statelist()} ) ;
+   PICKLIST
+ @ 17,15 say '            Zip ' GET zip MESSAGE ;
+   "Must be at least 5 digits"
+
+ DC_READMODAL( GetList,, aReadArea,,,,,,;
+              {|a,b|CustomKey(a,b)} )
+ Return nil
+
+ /* ----------------- */
+
+ STATIC FUNCTION CustomKey ( nInkey, oGet )
+
+ DO CASE
+   /* Change PgDn key default action */
+   CASE nInkey = K_PGDN
+     oGet:ExitState := GE_BOTTOM
+   /* Change PgUp key default action */
+   CASE nInkey = K_PGUP
+     oGet:ExitState := GE_TOP
+   OTHERWISE
+     RETURN .f.
+ ENDCASE
+ RETURN .t.
+
+
+ -- Example 2 --
+
+ /* This example demonstrates how DC_READMODAL() can be 
+    used to edit and scroll thru an Array of Field Data */
+
+ #include "dcget.ch"
+
+ LOCAL GetList := {}, aReadArea, cSaveScrn, aData, i
+
+ USE DCPRINT
+ aData := Array(Fcount())
+ FOR i := 1 TO LEN( aData )
+   aData[i] := FieldGet(i)
+ NEXT
+ cSaveScrn := DC_ReadBox( 10, 10, 20, 60,, @aReadArea )
+ FOR i := 1 TO LEN(aData)
+   @ i,12 SAY PADL(Field(i),10) GET aData[i] APOINTER i
+ NEXT
+ DC_READMODAL( GetList,,aReadArea )
+ DC_Impl( cSaveScrn )
+ RETURN nil
+
+
+ -- Example 3 --
+
+ /* This example demonstrates how DC_READMODAL() can be
+    used to create CHECK BOXES and RADIO GROUPS */
+
+ #include 'dcget.ch'
+
+ FUNCTION junk
+
+ LOCAL GetList := {}, aCheck := {' ','û',' '}, nLength,;
+       aRadio := {'*',' ',' ','*',' ',' '}, ;
+       lAscii := .f., lBackup := .t., lPrinter := .f., ;
+       aReadArea, cComPort, ;
+       cSaveScrn := DC_ReadBox( 3,5,21,70,,@aReadArea )
+
+ /* -- Paint Check Boxes -- */
+ @ 5,10 TO 11,35
+ @ 5,12 SAY ' Check options below '
+ @ 7,12 SAY 'Convert to ASCII ' GET aCheck[1] CHECKBOX ;
+                  MEMVAR lAscii DELIMS '(û)'
+ @ 8,12 SAY 'Keep Backup File ' GET aCheck[2] CHECKBOX ;
+                  MEMVAR lBackup DELIMS '(û)'
+ @ 9,12 SAY ' Copy to Printer ' GET aCheck[3] CHECKBOX ;
+                  MEMVAR lPrinter DELIMS '(û)'
+
+ /* -- Paint Radio Group 1 -- */
+ @ 13,10 TO 19,35
+ @ 13,12 SAY ' Select Page Length '
+ @ 15,12 SAY ' 40 Lines  ' GET aRadio[1] RADIOGROUP 1 ;
+             MEMVAR nLength DELIMS '(*)' VALUE 40
+ @ 16,12 SAY ' 55 Lines  ' GET aRadio[2] RADIOGROUP 1 ;
+             MEMVAR nLength DELIMS '(*)' VALUE 55
+ @ 17,12 SAY ' 66 Lines  ' GET aRadio[3] RADIOGROUP 1 ;
+             MEMVAR nLength DELIMS '(*)' VALUE 66
+
+ /* -- Paint Radio Group 2 -- */
+ @ 13,40 TO 19,65
+ @ 13,42 SAY ' Select Com Port '
+ @ 15,42 SAY ' Com 1  ' GET aRadio[4] RADIOGROUP 2 ;
+             MEMVAR cComPort DELIMS '(*)' VALUE 'COM1'
+ @ 16,42 SAY ' Com 2  ' GET aRadio[5] RADIOGROUP 2 ;
+             MEMVAR cComPort DELIMS '(*)' VALUE 'COM2'
+ @ 17,42 SAY ' Com 3  ' GET aRadio[6] RADIOGROUP 2 ;
+             MEMVAR cComPort DELIMS '(*)' VALUE 'COM3'
+
+ DC_READMODAL( GetList,,aReadArea )
+ DC_Impl( cSaveScrn )
+ RETURN { lAscii, lBackup, lPrinter, nLength, cComport }
+
+</pre>
+<h3>Files:</h3><pre>_DCGETSY.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_reader.HTM">dc_reader()</A>
+   <A HREF="FUNCTION_dc_readbox.HTM">dc_readbox()</A>
+   <A HREF="FUNCTION_dc_readmodalsize.HTM">dc_readmodalsize()</A>
+</pre>
+</html>

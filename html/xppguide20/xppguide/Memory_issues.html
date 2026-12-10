@@ -1,0 +1,85 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Memory issues</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-02340-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BFN";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-02350-0000" href="Stopping_the_animation.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-02330-0000" href="Running_the_animation.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Memory issues</span>
+<p class="Para">Cleaning up memory is good programming practice once you enter the
+multi-threading business. A perfect time for doing a clean-up is when
+a thread ends and that is exactly what the <i>:atEnd()</i> method does:
+
+</p><pre class="Code">71: METHOD Animation:atEnd( oXbp )
+72:    AEval( ::aBitmaps, {|o| o:destroy() } )
+73:    oXbp:invalidateRect( ::aRect )
+74:    ::aBitmaps := NIL
+75:    ::aRect    := NIL
+76: RETURN self
+</pre>
+<p class="Para">In line #72 system resources allocated by XbpBitmap objects are released.
+Then the Xbase Part <i>oXbp</i> is informed that the rectangle on the
+screen occupied by the bitmaps is no longer valid (line #73) - which
+causes a screen update. Finally, all array references created in
+the <i>:atStart()</i> method are destroyed by assigning NIL to the
+corresponding instance variables.
+
+</p><p class="Para">Although memory issues are nothing you are bothered with in Xbase++ you
+should follow these rules when you define your own Thread classes:
+
+</p><p CLASS="details" style="padding-left:2em">
+<span CLASS="label" style="white-space:nowrap; min-width:2em;margin-left:-2em">
+1.
+</span>
+Implement an <i>:atEnd()</i> method that does a clean-up.
+
+
+</p>
+<p CLASS="details" style="padding-left:2em">
+<span CLASS="label" style="white-space:nowrap; min-width:2em;margin-left:-2em">
+2.
+</span>
+Call the <i>:destroy()</i> method for all Xbase Parts that become obsolete
+or unaccessible (PROTECTED instance variables!) when the thread has ended.
+
+
+</p>
+<p CLASS="details" style="padding-left:2em">
+<span CLASS="label" style="white-space:nowrap; min-width:2em;margin-left:-2em">
+3.
+</span>
+Assign NIL to all instance variables that contain references to arrays,
+code blocks or objects when they become obsolete or unaccessible.
+
+
+</p>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>IsPrinter()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-06100-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-06110-0000" href="IsThemeActive().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-09910-0000" href="IsPenEnabled().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="IsPrinter().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="IsPrinter().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('IsPrinter().html#Example')">Example</a>
+</li>
+<li>
+<a href="IsPrinter().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">IsPrinter()</h1>
+<a id="REF-06100-0010"></a><p class="descr">Determines whether a printer is ready.
+
+</p>
+<a name="syntax" /><pre class="Syntax">IsPrinter( [&lt;cLPT&gt;] ) --&gt; lReady
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cLPT&gt;
+</dt><dd><p class="Para"><i>&lt;cLPT&gt;</i> is a character string specifying the print channel whose
+readiness is determined. By default LPT1 is tested.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of IsPrinter() is .T. (true) if the printer (the
+device) on the specified print channel is ready, otherwise .F. (false)
+is returned.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The environment function IsPrinter() tests the readiness of an output
+device connected to a print or output channel. The function tests LPT1
+to LPT&lt;n&gt; or COM1 to COM&lt;n&gt;. When no argument is specified, the
+readiness of LPT1 is tested.
+</p><p class="Para"><b>Caution:</b>
+When print output occurs using the spooler or print queue,
+IsPrinter() reports the
+readiness of the spooler and not of the physical printer. In this
+situation the function generally returns the value .T. (true). If the
+actual output device is not ready, the condition is reported by the
+operating system.
+</p>
+<h3 class="Heading" id="REF-06100-0100"><a name="Example">IsPrinter() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, a text file is output to the
+// printer. Using IsPrinter(), the readiness of the printer
+// is tested during the print output. If it is not ready,
+// a message is output using Alert() and the user
+// decides how to continue.
+//
+
+   PROCEDURE Main
+      LOCAL nLineLen := 55
+      LOCAL nPageLen := 65
+      LOCAL nPageNum := 1
+      LOCAL nPos
+
+      cString = MemoRead("TEXTFILE.TXT")
+      SET MARGIN TO 8
+
+      DO WHILE Len( cString ) &gt; 0
+         SET PRINTER OFF
+         SET CONSOLE ON
+
+         DO WHILE .NOT. IsPrinter()
+            IF Alert( "Printer is not ready", ;
+                      {"Retry","Cancel"} ) == 2
+               cString := ""
+               EXIT
+            ENDIF
+         ENDDO
+
+         IF .NOT. Empty( cString )
+            @ 0,0 SAY "Print page number:"
+            ?? nPageNum
+
+            SET PRINTER ON
+            SET CONSOLE OFF
+            ? PadL( "Page: "+Str(nPageNum,8), nLineLen )
+            ? PadL( "Date: "+DtoC(Date())   , nLineLen )
+            ? PadL( "Time: "+Time()         , nLineLen )
+
+            nPos := MlPos( cString, nLineLen, nPageLen )
+
+            ? SubStr( cString, 1, nPos - 1 )
+            cString := SubStr( cString, nPos )
+
+            nPageNum ++
+            EJECT
+         ELSE
+            EXIT
+         ENDIF
+      ENDDO
+
+      SET MARGIN TO
+      SET PRINTER OFF
+      SET CONSOLE ON
+
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="PCol().html">PCol()</a>
+<br>
+<a href="PRow().html">PRow()</a>
+<br>
+<a href="SET_DEVICE.html">SET DEVICE</a>
+<br>
+<a href="SET_PRINTER.html">SET PRINTER</a>
+<br>
+<a href="SetPrc().html">SetPrc()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

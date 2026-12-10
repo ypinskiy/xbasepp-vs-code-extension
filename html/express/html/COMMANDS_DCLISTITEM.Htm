@@ -1,0 +1,155 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCLISTITEM</h2>
+<h3>A command for creating list items in HTML</h3>
+DCLISTITEM is a command for creating HTML lists items to
+be added to a DCLIST parent.<br><br>The command DCLISTITEM creates an HTML element definition and 
+adds the definition to the array named GETLIST which is later
+processed by the DC_READHTML() function or by the DCREAD HTML
+command.  The GETLIST array must be first declared and 
+initialized to the value of {}.  The command DCREAD HTML
+creates all the DC_Html*() objects from the GetList array
+and then invokes the :writeHtml() method of the topmost
+parent object to generate the HTML code.<br><br>A Getlist object remains stored as long as it is referenced 
+in an array or by a variable.  The commands CLEAR and 
+CLEAR GETS assign an empty array to the GetList variable. 
+This also occurs after the completion of the DCREAD command 
+if it is called without the SAVE option, causing all  
+objects referenced by the GetList array to be released.<br><br>
+<h3>Syntax:</h3><pre>DCLISTITEM                       ;
+          [<a href=#DCLISTITEM:TYPE>TYPE</a> &#060nType&#062]         ;
+          [<a href=#DCLISTITEM:STYLE>STYLE</a>,FONT &#060cStyle&#062]  ;
+          [<a href=#DCLISTITEM:OBJECT>OBJECT</a> &#060oItem&#062]       ;
+          [<a href=#DCLISTITEM:VALUE>VALUE</a> &#060value&#062]        ;
+          [<a href=#DCLISTITEM:PARENT>PARENT</a> &#060oParent&#062]     ;
+          [<a href=#DCLISTITEM:PARENTID>PARENTID</a> &#060cPID&#062]      ;
+          [<a href=#DCLISTITEM:CARGO>CARGO</a> &#060xCargo&#062]       ;
+          [<a href=#DCLISTITEM:HIDE>HIDE</a> &#060bHide&#062]         ;
+          [<a href=#DCLISTITEM:EVAL>EVAL</a> &#060bEval&#062]         ;
+          [<a href=#DCLISTITEM:PRE>PRE</a>,<a href=#DCLISTITEM:PRE>PRE</a>TEXT]          ;
+          [<a href=#DCLISTITEM:POST>POST</a>,<a href=#DCLISTITEM:POST>POST</a>TEXT]        ;
+          [<a href=#DCLISTITEM:TITLE>TITLE</a> &#060cTitle&#062]       ;
+          [<a href=#DCLISTITEM:ID>ID</a> &#060cId&#062]             ;
+          [<a href=#DCLISTITEM:GROUP>GROUP</a> &#060cGroup&#062]       ;
+
+</pre>
+<h3>Arguments:</h3><pre><a name="DCLISTITEM:TYPE"></a>TYPE &#060nListType&#062 is the type of each list item.  This 
+has a different meaning for different types of lists.
+The type of list is defined by the DCLIST parent.
+
+Ordered lists:
+
+"A" will order each item in capital letters.
+"a" will order each item in lower case letters.
+"I" wlll order each item in capital Roman numerals.
+"i" wlll order each item in lower case Roman numerals.
+"1" will order each item in Arabic numerals.
+
+Unordered, Directory, and Menu lists:
+
+"disc" will display a disc image in front of the item
+"circle" will display a circle image in front of the item
+"square" will display a square image in front of the item
+
+<a name="DCLISTITEM:STYLE"></a>STYLE &#060cStyle&#062 is the style tag to wrap around the text.  For
+example STYLE "H3" will create the following source:
+&#060H3&#062&#060bcText&#062&#060/H3&#062.  
+
+<a name="DCLISTITEM:OBJECT"></a>OBJECT &#060oItem&#062 is the name of the variable to assign as a 
+storage place for this object.
+
+<a name="DCLISTITEM:PARENT"></a>PARENT &#060oParent&#062 is the name of the variable that was 
+assigned to the parent of this object. If this argument 
+is not passed then the parent will be the object set with 
+the DCSETPARENT command. 
+
+<a name="DCLISTITEM:PARENTID"></a>PARENTID &#060cParentID&#062 may be used in lieu of the PARENT &#060oParent&#062
+<a name="DCLISTITEM:ID"></a>clause.  This identifies the ID of the parent instead of the
+parent's object variable name.
+
+<a name="DCLISTITEM:CARGO"></a>CARGO &#060xCargo&#062 is any kind of data you wish to to add to the
+:cargo container of object created by this definition.  
+
+<a name="DCLISTITEM:PRE"></a>PRE,PRETEXT &#060bcPreHTML&#062 is a character string or a code block
+that returns a character string containing any HTML text
+that will precede the opening &#060table&#062 tag in the source
+that is written.
+
+<a name="DCLISTITEM:POST"></a>POST,POSTTEXT &#060bcPostHTML&#062 is a character string or a code block
+that returns a character string containing any HTML text
+that will follow the closing &#060/table&#062 tag in the source
+that is written.
+
+<a name="DCLISTITEM:HIDE"></a>HIDE &#060bHide&#062 is a code block that is evaluated at the
+time the :writeHtml() method is called for the class that
+supports this command.  If the code block returns a .TRUE.,
+then no HTML code will be written.
+
+<a name="DCLISTITEM:EVAL"></a>EVAL &#060bEval&#062 is a code block that is evaluated after the
+object is created in DC_ReadHtml().  A pointer to the
+object associated with this command is passed as an
+argument to the code block.
+
+ID &#060cId&#062 is a unique identifier for this object.  This ID is used
+with functions like DC_GETOBJECT() to determine the status
+of a get object.  
+
+<a name="DCLISTITEM:TITLE"></a>TITLE &#060cTitle&#062 is a title to assign to this object.  The title
+is not used in the HTML output but is simply a description of the
+get object which is saved in the GetList.
+
+<a name="DCLISTITEM:GROUP"></a>GROUP &#060cGroup&#062 is a "group" name (case-sensitive) to assign to
+this GetList object.  Assignment to a group makes it possible to
+perform operations only on GetList items which are members of a
+specified group.
+
+<a name="DCLISTITEM:VALUE"></a>VALUE &#060value&#062 lets you change the number of a specific list 
+item and those that follow it.  This is valid only for 
+ordered lists.  Example &#060value&#062 = 9 will change the order
+numbering to start at 9.
+</pre>
+<h3>Notes:</h3>DCLISTITEM creates an object of the DC_HtmlListItem() class.<br><br>
+<h3>Examples:</h3><pre>#include "dcdialog.ch"
+#include "dchtml.ch"
+
+FUNCTION Xtest()
+
+LOCAL i, GetList[0], oTable, cHtml, oList1, oList2, aListItems
+
+aListItems := { 'Men','Women','Dogs','Cats','Mice','Turkeys' }
+
+DCTABLE OBJECT oTable ROWS 1 COLUMNS 2
+
+@ 1, 1 DCLIST OBJECT oList1 ;
+     TYPE 'ol' ;
+     ITEMLIST aListItems ;
+     ITEMTYPE 'i' ;
+     PARENT oTable
+
+@ 1, 2 DCLIST OBJECT oList2 ;
+     TYPE 'ul' ;
+     PARENT oTable
+
+FOR i := 1 TO Len(aListItems)
+  DCLISTITEM aListItems[i] ;
+  PARENT oList2 ;
+  TYPE 'circle'
+NEXT
+
+DCREAD HTML to cHtml
+
+MemoWrit('TEST.HTM',cHtml)
+
+RETURN cHtml
+
+
+
+</pre>
+<h3>Files:</h3><pre>DCHTML.PRG</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCREAD HTML.HTM">DCREAD HTML</A>
+   <A HREF="CLASS_dc_htmllist.HTM">dc_htmllist</A>
+   <A HREF="CLASS_dc_htmllistitem.HTM">dc_htmllistitem()</A>
+   <A HREF="FUNCTION_dc_readhtml.HTM">dc_readhtml()</A>
+</pre>
+</html>

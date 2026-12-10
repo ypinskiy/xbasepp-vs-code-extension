@@ -1,0 +1,304 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Introduction</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="PGDB-00170-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14B13";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="PGDB-00180-0000" href="Data_types_and_mappings.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="PGDB-00160-0000" href="Data_types.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Introduction</span>
+<p class="Para"><a id="PGDB-00170-0010" name="PGDB-00170-0010"></a><span class="updated">Xbase++ data types are identified by a single letter equivalent to the return value 
+of the ValType() function. In contrast, data types of the PostgreSQL server are usually 
+identified by symbolic names such as <i>CHARACTER</i>, <i>INTEGER</i> or <i>MONEY</i>. This 
+requires a programmer to know what data types are present in an SQL table and what data 
+type a particular value stored in the table will have when it is assigned to a memory 
+variable in the Xbase++ program. The latter raises another issue: some data types cannot 
+exist in memory but only in tables. An example is variable-length text stored in a 
+memo field of a DBF table. Assume a memo field having the name NOTES: 
+
+</span></p><pre class="Code">   ? Valtype( FIELD-&gt;NOTES )  // result: M
+   cText := FIELD-&gt;NOTES      // assign contents of field to variable
+   ? Valtype( cText )         // result: C
+</pre>
+<p class="Para"><a id="PGDB-00170-0030" name="PGDB-00170-0030"></a><span class="updated">These three lines of code demonstrate that data type mapping exists already in Xbase++.
+The data type of the field value is "M" (Memo), and it becomes "C" (Character) when 
+the field value is assigned to a memory variable. Since Xbase++ can be used as a data 
+definition language (DDL) and a data manipulation language (DML), it is important to 
+distinguish between data type mapping for data definition and data manipulation. Data 
+definition means: creation of tables (CREATE FROM, DbCreate()), and data manipulation 
+covers reading/writing of values stored in fields or used in expressions evaluated 
+by the DatabaseEngine or the Server. For example, it makes a difference if two fields 
+are defined having data types "C" and "M", but it makes no difference when the value of 
+either field is manipulated. 
+</span></p><p class="Para"><a id="PGDB-00170-0040" name="PGDB-00170-0040"></a><span class="updated">The distinction between DML and DDL is of minor importance when data is stored in 
+xBase/dBase/Clipper DBF tables. This is because with these DBF tables, all the data types 
+the dbf table can handle are available for data manipulation. Therefore Xbase programmers 
+are usually not aware of the difference between DDL and DML, since the same programming 
+language is used for both data definition and data manipulation.  In addition, the Xbase 
+programming languages hide data type mapping from the programmer, and so does Xbase++/PostgreSQL 
+(the value of a memo field has type "M" and is mapped to type "C" when it is assigned to a 
+memory variable). This hiding of data types is already present for other data types such as 
+the <i>NUMERIC</i> Valtype() with the Visual FoxPro DatabaseEngine, as Visual FoxPro tables 
+support data types such as <i>I</i> (integer), <i>Y</i> (currency) and <i>F</i>
+(float).  All of these specialized numeric data types have been mapped to the Xbase++ DML 
+data type <i>N</i> (numeric), however the single letter type descriptors <i>I</i>,<i>Y</i> and <i>F</i> 
+have been supported for data definition. 
+</span></p><p class="Para"><a id="PGDB-00170-0050" name="PGDB-00170-0050"></a><span class="updated">With the PostgreSQL server this issue becomes even more visible as there are more than
+30 different data types available for table design. The universal DDL and DML types
+Xbase++ supports are listed below. The data type mappings for the PostgreSQL server are 
+outlined in the following chapter.
+
+</span></p><p class="Para"><a id="PGDB-00170-0060" name="PGDB-00170-0060"></a><span class="updated"><b>DDL-type data types for data definition with Xbase++:</b> A DDL-type is represented by a 
+single letter used to define the data type of a database field. DDL-types are listed in 
+the second column of the DbStruct() array.  
+
+</span></p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Data Definition Language types</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">ddl-type</td>
+
+<td class="xpprefcoltitle">description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>C</td>
+<td>character fixed length</td>
+</tr>
+
+<tr>
+<td>M</td>
+<td>character data unlimited</td>
+</tr>
+
+<tr>
+<td>R</td>
+<td>varying character, known maximum length</td>
+</tr>
+
+<tr>
+<td>X</td>
+<td>binary data, fixed length</td>
+</tr>
+
+<tr>
+<td>V</td>
+<td>binary data unlimited</td>
+</tr>
+
+<tr>
+<td>Z</td>
+<td>varying binary data , known maximum length</td>
+</tr>
+
+<tr>
+<td>W</td>
+<td>Unicode text, fixed length</td>
+</tr>
+
+<tr>
+<td>Q</td>
+<td>Unicode text unlimited length</td>
+</tr>
+
+<tr>
+<td>J</td>
+<td>varying Unicode, known maximum length</td>
+</tr>
+
+<tr>
+<td>L</td>
+<td>logical boolean</td>
+</tr>
+
+<tr>
+<td>I</td>
+<td>Integer, length can be 2,4,8 to specify integer size</td>
+</tr>
+
+<tr>
+<td>F</td>
+<td>Approximate numeric, float if length=2 otherwise double</td>
+</tr>
+
+<tr>
+<td>N</td>
+<td>Exact Numeric or Decimal with precision and scale</td>
+</tr>
+
+<tr>
+<td>Y</td>
+<td>Currency</td>
+</tr>
+
+<tr>
+<td>S</td>
+<td>Sequence type, serial or autoincrement</td>
+</tr>
+
+<tr>
+<td>D</td>
+<td>Date</td>
+</tr>
+
+<tr>
+<td>H</td>
+<td>Time</td>
+</tr>
+
+<tr>
+<td>T</td>
+<td>Timestamp</td>
+</tr>
+
+<tr>
+<td>E</td>
+<td>Interval</td>
+</tr>
+
+<tr>
+<td>A</td>
+<td>Array</td>
+</tr>
+
+<tr>
+<td>B</td>
+<td>Block</td>
+</tr>
+
+<tr>
+<td>O</td>
+<td>Object, class unknown</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para"><a id="PGDB-00170-0080" name="PGDB-00170-0080"></a><span class="updated"><b>DML-type Data types for data manipulation with Xbase++:</b> A DML-type is represented 
+by a single letter equivalent to the return value of the Valtype() function.  
+
+
+</span></p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Data Manipulation Language types</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">dml-type</td>
+
+<td class="xpprefcoltitle">description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>U</td>
+<td>undefined NIL</td>
+</tr>
+
+<tr>
+<td>C</td>
+<td>character, can represent binary, character and unicode sub-types</td>
+</tr>
+
+<tr>
+<td>N</td>
+<td>numeric, can represent Integer, Float and Decimal sub-types</td>
+</tr>
+
+<tr>
+<td>L</td>
+<td>logical</td>
+</tr>
+
+<tr>
+<td>D</td>
+<td>date</td>
+</tr>
+
+<tr>
+<td>A</td>
+<td>array</td>
+</tr>
+
+<tr>
+<td>B</td>
+<td>block</td>
+</tr>
+
+<tr>
+<td>O</td>
+<td>object</td>
+</tr>
+
+<tr>
+<td>T</td>
+<td>timestamp, datetime</td>
+</tr>
+
+<tr>
+<td>E</td>
+<td>interval</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para"><a id="PGDB-00170-0100" name="PGDB-00170-0100"></a><span class="updated">All of the previous single-letter data type abbreviations which can be used 
+with the Xbase++ CAPI, including their corresponding numeric defines and values,  
+can be found in <i>types.ch</i>.
+</span></p></div><!-- id="content" -->
+</body>
+</html>

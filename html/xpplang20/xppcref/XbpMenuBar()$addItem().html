@@ -1,0 +1,423 @@
+<html>
+<head>
+<title>XbpMenuBar():addItem()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link rel=stylesheet type="text/css" href="../css/xppref.css">
+</head>
+<body id="REF-02300-0530">
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<a name="top"></a>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-02300-0950" href="XbpMenuBar()$checkItem().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-02300-0000" href="XbpMenuBar().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="Hd1">XbpMenuBar:addItem()</h1>
+<a id="REF-02300-0540"></a><p class="Descr">Adds a menu item to the menu.
+
+</p>
+<a name="syntax" /><pre class="syntax">:addItem( &lt;aItem&gt; ) --&gt; nItemIndex</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;aItem&gt; := { xCaption [, bAction, nStyle, nAttribute] }
+</dt><dd><p class="Para"><i>&lt;aItem&gt;</i> is an array containing between one and four elements that
+defines the menu item.
+</p></dd><dt>xCaption
+</dt><dd><p class="Para"><i>xCaption</i> is the caption of the menu item. This can be NIL, a
+character string, the resource ID of a BITMAP resource, or an object of the
+XbpMenu class. Furthermore, a XbpBitmap object can be passed to
+define the image to be displayed by the menu item. This allows to
+use images defined in various image file formats. Furthermore, if a
+transparent color has been defined for the bitmap object, transparent
+areas in the image are automatically replaced with the background
+color used by the menubar object.
+
+</p><p class="Para">Using XbpIcon objects together with :addItem() is not supported. Use method
+<a id="REF-01970-1220" href="XbpIcon()$getBitmap().html">XbpIcon:getBitmap()</a> to extract a
+bitmap from an icon object.
+</p></dd><dt>bAction
+</dt><dd><p class="Para"><i>bAction</i> is an optional code block that is executed after the menu
+item is selected by the user. If the menu item is not to cause an action,
+the value NIL must be specified for <i>bAction</i>.
+</p></dd><dt>nStyle
+</dt><dd><p class="Para">The value of <i>nStyle</i> must be a constant defined in the XBP.CH file.
+Valid constants begin with the prefix XBPMENUBAR_MIS_ and define the
+style used when displaying the menu item (MIS stands for: Menu Item
+Style).
+</p></dd><dt>nAttribute
+</dt><dd><p class="Para">The value of <i>nAttribute</i> must also be a constant defined in XBP.CH.
+Valid constants start with the prefix XBPMENUBAR_MIA_ and define the
+attribute used for the menu item (MIA stands for: Menu Item Attribute).
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">This method returns a numeric value that is an index to the ordinal
+position of the new menu item in the menu item list. Since new items are
+always added to the end of the menu item list, this value also
+corresponds to the current count of menu items.
+</p><p class="Para">The return value is zero if the menu item could not be added to the menu. 
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The method <i>:addItem()</i> installs a menu item by adding the new menu
+item to the end of the menu item list. The menu item is specified using
+the array <i>&lt;aItem&gt;</i> that must contain between one and four elements.
+These array elements provide a flexible way to organize a menu or a menu
+system. The first two elements <i>xCaption</i> and <i>bAction</i> are the
+most important and are usually included. They determine how the menu
+item appears on the screen and what action is performed when the menu
+item is selected.
+
+</p><a id="REF-02300-0710"></a><p class="Para"><b>Caption ( aItem[1] )</b>
+
+</p><p class="Para">The first element of the menu item array contains the caption for the
+menu item. Values for this parameter can be any one of four different
+data types:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="3">Caption for menu items</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Value</td>
+
+<td class="xpprefcoltitle">Data type</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>"~Save"</td>
+<td>C</td>
+<td>Character string (the tilde (~) defines the shortcut key)</td>
+</tr>
+
+<tr>
+<td>1003</td>
+<td>N</td>
+<td>Resource ID of a bitmap</td>
+</tr>
+
+<tr>
+<td>oXbpBitmap</td>
+<td>O</td>
+<td>Bitmap object that defines the caption image</td>
+</tr>
+
+<tr>
+<td>oXbpMenu</td>
+<td>O</td>
+<td>XbpMenu object that defines a submenu oXbpMenu:title is displayed as the caption</td>
+</tr>
+
+<tr>
+<td>NIL</td>
+<td>U</td>
+<td>Menu item without caption must be specified by style and attribute (for example: a separating line)</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">An XbpMenu object is generally specified for the caption of menu items
+in XbpMenuBar objects. This is because the menu bar generally has a
+submenu for each menu item. The character string contained in the
+<i>oXbpMenu:title</i> instance variable of the XbpMenu object is displayed
+as the caption.
+</p><p class="Para">Within each XbpMenu object, however, a character string is generally
+used as the caption and is displayed on the screen. Any one letter of
+each caption can be marked by placing a tilde (~) in front of it. When
+the menu is displayed, this letter appears underscored and acts as a
+"shortcut key". This means that the menu bar item can be activated by
+pressing the Alt key plus the defined shortcut key. When a menu bar is
+installed in an XbpCrt window, the instance variable
+<i>oXbpCrt:useShortCuts</i> must be set to .T. (true) for the shortcut
+keys of the menu to be recognized.
+</p><p class="Para">In many cases an additional shortcut key is offered for the direct
+selection of a menu item (for example, "~Copy Ctrl+Insert" for copying
+to the clipboard). These shortcut keys are generally displayed within
+the caption of a menu item. To evenly align these additional shortcut
+keys, the Tab character (Chr(9)) must be inserted in front of the
+shortcut key characters.
+</p><p class="Para">If a numeric value is specified for the caption, it must be the resource
+ID of a bitmap that has been linked to the EXE file using the resource
+compiler. In this case, the bitmap is displayed as the caption instead
+of a character string.
+
+</p><p class="Para">Another way to define a bitmap to be displayed as the caption of a menu
+item is to pass an object of the XbpBitmap class instead of a resource
+id. This allows to load images from disk from a variety of image formats,
+for example. Furthermore, if a transparent color has been defined for
+the image, transparent areas within the image are automatically replaced
+with the background color used by the menu(bar) object. 
+</p><p class="Para">If the caption is NIL, the third element of <i>&lt;aItems&gt;</i> must be included
+(the fourth element is optional). This allows menu features to be defined
+that visually organize the menu but cause no action. Generally this is only
+used with XbpMenu objects and can be used to display a separating line
+between menu items.
+
+</p><a id="REF-02300-0800"></a><p class="Para"><b>Action code block ( aItem[2] )</b>
+
+</p><p class="Para">The second element of <i>&lt;aItems&gt;</i> contains either NIL or a code block
+that is automatically executed after the corresponding menu item is
+selected. This code block performs an action that controls the program.
+The code block functions like the callback code block <i>:itemSelected</i>
+and is executed after the menu item is selected instead of
+<i>:itemSelected</i>. Three parameters are passed to this code block. The
+first two parameters are the first two message parameters of AppEvent().
+The first message parameter contains a numeric value identifying the
+ordinal position of the selected menu item in the menu object. The
+second message parameter is not significant. The third parameter is the
+menu object containing the menu item.
+
+</p><p class="Para"><b>Style of caption ( aItem[3] )</b>
+</p><p class="Para">The third element of <i>&lt;aItems&gt;</i> defines the style of the caption.
+Valid #define constants from the XBP.CH file are listed in the following
+tables:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Style constant when Caption is a character string</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>XBPMENUBAR_MIS_STATIC</td>
+<td>Caption is displayed as text, menu item cannot be selected</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Style constant when Caption is NIL</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2"> Windows: *) no separator lines in menu bar</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>XBPMENUBAR_MIS_SEPARATOR</td>
+<td>Horizontal separating line</td>
+</tr>
+
+<tr>
+<td>XBPMENUBAR_MIS_BUTTONSEPARATOR</td>
+<td>Display empty menu item as separator between two menu items</td>
+</tr>
+
+<tr>
+<td>XBPMENUBAR_MIS_BREAK *)</td>
+<td>Begin new row or column and draw a single separating line between two columns</td>
+</tr>
+
+<tr>
+<td>XBPMENUBAR_MIS_BREAKSEPARATOR *)</td>
+<td>Begin new row or column and draw highlighted separating line between two columns</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">The style of a menu item can only be defined when the caption contains
+either a character string or the value NIL. If the caption is NIL, a
+separator definition must be included as the third element of
+<i>&lt;aItems&gt;</i>. The separator can be a separating line, a new row in the
+XbpMenubar object, or a new column in a XbpMenu object. This allows a
+horizontal menu (XbpMenuBar) to be organized into multiple rows or a
+vertical menu (XbpMenu) to be organized into multiple columns.
+</p><p class="Para"><b>Note:</b> A separating line is a valid menu item. It is displayed but
+cannot be selected. It has an ordinal position which must be considered
+when calling methods that change the number of menu items, like <i>:delItem()</i>
+or <i>:insItem()</i>.
+
+</p><p class="Para">The XBPMENUBAR_MIS_BREAK* styles do not necessarily cause a separator line
+to be displayed in a menu (bar) on Windows platforms. Instead, they may
+be interpreted as layout rules when there is insufficient space in the
+menu (bar) to display all menu items. For example, if a menu (bar) has
+100 menu items, it would be truncated, unless the operating system is
+instructed how to format the menu (bar) using one of the "break" styles.
+Note that not all Windows versions support defining XBPMENUBAR_MIS_BREAK*
+styles for separator items. Therefore, it is recommended that these styles
+only be used with menu items that define either a textual caption or a
+caption image.
+
+</p><p class="Para"><b>Attribute of the caption ( aItem[4] )</b>
+</p><p class="Para">The fourth element of <i>&lt;aItems&gt;</i> defines attributes for the menu item
+caption. Valid #define constants from the XBP.CH file are listed in the
+following table:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="3">Attributes for the caption</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Menu Item Attribute</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+<td class="xpprefcoltitle">Corresponding Methods</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="3"> *) Unsupported on Windows platforms</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>XBPMENUBAR_MIA_NODISMISS *)</td>
+<td>Menu is not closed after selection</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>XBPMENUBAR_MIA_FRAMED *)</td>
+<td>Menu item is framed</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>XBPMENUBAR_MIA_CHECKED</td>
+<td>Menu item has a check mark</td>
+<td>:checkItem()</td>
+</tr>
+
+<tr>
+<td>XBPMENUBAR_MIA_DISABLED</td>
+<td>Menu item is not available</td>
+<td>:disableItem(), :enableItem()</td>
+</tr>
+
+<tr>
+<td>XBPMENUBAR_MIA_HILITED *)</td>
+<td>Menu item is displayed highlighted</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>XBPMENUBAR_MIA_DEFAULT</td>
+<td>Menu item is the default item of the menu</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>XBPMENUBAR_MIA_OWNERDRAW</td>
+<td>Menu item is to be drawn by the application</td>
+<td>:drawItem()</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">If the XBPMENUBAR_MIA_OWNERDRAW menu item attribute is specified,
+the corresponding menu item is drawn by the Xbase++ application. For
+every menu item with this attribute, the system sends an xbeP_DrawItem
+event when the item must be redrawn. See 
+<a id="REF-02300-2890" href="XbpMenuBar()xbeP_MeasureItem.html">:measureItem()</a> and
+<a id="REF-02300-2680" href="XbpMenuBar()xbeP_DrawItem.html">:drawItem()</a> for further information.
+
+</p><p class="Para">Default items created using the <i>XBPMENUBAR_MIA_DEFAULT</i> menu item
+attribute are displayed in bold type. There may be only one default
+item per menu. Default menu items are normally used to denote the
+default operation in a given context. In Windows Explorer, for example,
+a default menu item in an object's context menu usually denotes the 
+operation equivalent to the user double-clicking that object.
+</p><p class="Para"><b>Note:</b> If an XbpBitmap object is used to define the caption image of
+a menu item, one of the methods <i>:load()</i>, <i>:loadFile()</i> or <i>:make()</i> 
+must have previously been called. Moreover, it is discouraged to use the bitmap 
+object to load or define a different image as long as it is assigned to the 
+menu item. Instead, a new bitmap object should be created for that purpose.
+</p>
+<a name="Bottom">&nbsp;</a>
+</body>
+</html>

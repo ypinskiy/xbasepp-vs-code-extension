@@ -1,0 +1,210 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Example for building a C-API project</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="SPC-00380-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CNR";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="SPC-00390-0000" href="Design_considerations_for_using_the_C_API.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="SPC-01140-0000" href="C_API_Overview.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Example for building a C-API project</span>
+<p class="Para">This section demonstrates how to use the C-API within your projects.
+An example is discussed in detail showing the different steps
+required to compile your C-sources and link them to an Xbase++ application.
+
+</p><p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+<b>1.</b>
+</span>
+<b>Requirements</b>
+
+
+</p>
+<p CLASS="details" style="padding-left:3em">Make sure you have installed the Xbase++ C-API correctly. 
+
+</p>
+<p CLASS="details" style="padding-left:3em">The following files must be located in a directory listed
+in your INCLUDE-path.
+</p>
+<pre class="Code"><p class="Code"><pre style="padding-left:3em;">      xppdef.h, xppcon.h, xpppar.h
+</pre></p></pre>
+<p CLASS="details" style="padding-left:3em">You need Microsoft Visual-C++ Version 4.0 or higher. 
+
+</p>
+<p CLASS="details" style="padding-left:3em">You need IBM VisualAge-C++ Version 3.0 or higher. 
+
+</p>
+<p CLASS="details" style="padding-left:3em">Also make sure that the directories of your C-compiler are correctly
+listed in the PATH, LIB and INCLUDE environment variables.
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+<b>2.</b>
+</span>
+<b>Preparation</b>
+
+
+</p>
+<p CLASS="details" style="padding-left:3em">Create a makefile to build both the Xbase++ source and the C-source and
+link the two resulting OBJ files. The makefile includes the following
+instructions:
+
+</p>
+<pre class="Code"><p class="Code"><pre style="padding-left:3em;">      CC=cl /c /Zl /Tc  
+      LINK=alink /DE
+</pre></p></pre>
+<pre class="Code"><p class="Code"><pre style="padding-left:3em;">      sample.exe: sample.obj f2bin.obj
+          $(LINK) sample.obj f2bin.obj
+
+      sample.obj: sample.prg 
+           xpp /b /q $*
+
+      f2bin.obj: f2bin.c 
+           $(CC) f2bin.c
+</pre></p></pre>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+<b>3.</b>
+</span>
+<b>Now you can write your C-API functions</b>
+
+
+</p>
+<p CLASS="details" style="padding-left:3em">In the example, any numeric value is converted to an 8-Byte-binary
+string and vice versa. The code in the file F2BIN.C looks like this:
+
+</p>
+<pre class="Code"><p class="Code"><pre style="padding-left:3em;">      #include &lt;windows.h&gt;
+</pre></p></pre>
+<pre class="Code"><p class="Code"><pre style="padding-left:3em;">      #include "xppdef.h"
+      #include "xpppar.h"
+      #include "xppcon.h"
+</pre></p></pre>
+<pre class="Code"><p class="Code"><pre style="padding-left:3em;">      #ifdef _MSC_VER
+      int _fltused;
+      #endif
+</pre></p></pre>
+<pre class="Code"><p class="Code"><pre style="padding-left:3em;">      #define MAXLEN 8
+      /* this is the "little secret":
+       * treat the memory of a double 
+       * like a string with 8 bytes (and the terminating 0)
+       */
+      typedef union {
+         double dbl;
+         char string[MAXLEN+1];
+      } F2BinBuffer;
+
+      /*
+       * Create a binary string from a numeric
+       *
+       * F2BIN(nNumber) =&gt; c8Binary  
+       */
+      XPPRET XPPENTRY F2BIN(XppParamList paramList) {
+         ContainerHandle chResult = _conNew(NULLCONTAINER);
+         F2BinBuffer valBuffer={0};
+         if ( XPP_IS_NUM( _partype( paramList, 1) ) ) {
+            valBuffer.dbl = _parnd( paramList, 1);
+         }
+         else {
+            // return a 0-filled buffer if any errors
+            valBuffer.dbl = 0.0;
+         }
+         _conPutCL( chResult, valBuffer.string, MAXLEN );     
+         _conReturn( paramList, chResult);
+         _conRelease( chResult);
+         return;
+      }
+
+      /*
+       * reverse the binary string to a numeric
+       *
+       * BIN2F(c8Binary) =&gt; nNumber (0 if any parameter errors)
+       */
+      XPPRET XPPENTRY BIN2F(XppParamList paramList) {
+         F2BinBuffer valBuffer={0};
+         if ( XPP_IS_CHAR( _partype( paramList, 1) ) ) {
+            _parc( valBuffer.string, MAXLEN+1, paramList, 1 );
+         }
+         _retnd( paramList, valBuffer.dbl);
+         return;
+      }
+
+</pre></p></pre>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+<b>4.</b>
+</span>
+<b>Use the functions in your Xbase++ code</b>
+
+
+</p>
+<p CLASS="details" style="padding-left:3em">The C-compiler mangles __cdecl function names with a preceding underscore.
+Therefore, you must map the function names in your Xbase++ code to match the
+actual C-function names (refer to the next section for details
+about <i>#pragma map</i>). The following Xbase++ code tests the C-functions
+F2Bin() and Bin2F() (file SAMPLE.PRG):
+
+</p>
+<pre class="Code"><p class="Code"><pre style="padding-left:3em;">      #pragma map(F2BIN,"_F2BIN")
+      #pragma map(BIN2F,"_BIN2F")
+
+      PROCEDURE Main
+         LOCAL nNumber, cTemp
+
+         /* XPP_DOUBLE - Test */
+         nNumber := 100.234e16
+         ? nNumber
+         cTemp := F2Bin(nNumber)
+         nNumber := Bin2F(cTemp)
+         ? nNumber
+
+         /* XPP_NUMERIC - Test */
+         nNumber := 45345
+         ? nNumber
+         cTemp := F2Bin(nNumber)
+         nNumber := Bin2F(cTemp)
+         ? nNumber
+      RETURN
+</pre></p></pre>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+<b>5.</b>
+</span>
+<b>Build the project</b>
+
+
+</p>
+<p CLASS="details" style="padding-left:3em">To build the project you enter on the command line:
+
+</p>
+<pre class="Code"><p class="Code"><pre style="padding-left:3em;">      make -f &lt;name of makefile&gt;
+</pre></p></pre>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,178 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DbSetDescend()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04490-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04500-0000" href="DbSetDriver().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04480-0000" href="DbSession().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DbSetDescend().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DbSetDescend().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DbSetDescend().html#Example')">Example</a>
+</li>
+<li>
+<a href="DbSetDescend().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DbSetDescend()</h1>
+<p class="descr">Reverses the navigational order of a work area.
+</p>
+<a name="syntax" /><pre class="Syntax">DbSetDescend( &lt;lDescend&gt; ) --&gt; NIL
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;lDescend&gt;
+</dt><dd><p class="Para">A logical value must be passed for <i>&lt;lDescend&gt;</i>. When .T. (true) is
+specified, the navigational order in the current work area is set to
+descending, .F. (false) sets the navigational order to ascending.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of DbSetDescend() is always NIL.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function DbSetDescend() is used to quickly change the navigational order
+in a work area from ascending to descending and vice versa without the
+need to create a corresponding index. When .T. (true) is passed to the
+function, the navigational order is reversed, i.e. all functions and commands
+that move the record pointer are inverted.
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Effect of descending navigation</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Function</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>DbGoTop()</td>
+<td>Positions the record pointer on the last record</td>
+</tr>
+
+<tr>
+<td>DbGoBottom()</td>
+<td>Positions the record pointer on the first record</td>
+</tr>
+
+<tr>
+<td>DbSkip( 1 )</td>
+<td>Moves the record pointer to the previous record</td>
+</tr>
+
+<tr>
+<td>DbSkip(-1 )</td>
+<td>Moves the record pointer to the next record</td>
+</tr>
+
+<tr>
+<td>Bof()</td>
+<td>Returns .T. when attempting to move the record pointer behind the last record</td>
+</tr>
+
+<tr>
+<td>Eof()</td>
+<td>Returns .T. when attempting to move the record pointer before the first record</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para"><b>Note:</b> The navigational direction is independent of any logical
+order, or active indexes. Function DbDescend() can be used to check if
+the navigational order is descending.
+</p>
+<h3 class="Heading" id="REF-04490-0110"><a name="Example">Descending navigation </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example demonstrates the effect of
+// reversing the navigational direction
+
+   PROCEDURE Main
+
+      USE Customer
+      ? Recno(), LastRec()     // Result: 1, 22
+
+      GO BOTTOM
+      ? Recno()                // Result: 22
+
+      DbSetDescend( .T. )
+
+      SKIP -1
+      ? Recno(), Bof()         // Result: 23, .T.
+
+      GO BOTTOM
+      ? Recno(), Eof()         // Result: 1, .F.
+
+      SKIP
+      ? Recno(), Eof()         // Result: 1, .T.
+
+      USE
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DbDescend().html">DbDescend()</a>
+<br>
+<a href="INDEX.html">INDEX</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XppRt1.lib
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XppRt1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

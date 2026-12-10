@@ -1,0 +1,88 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_openindex()</h2>
+<h3>Open a set of index files</h3>
+ DC_OPENINDEX() is used to open a set of index files.  It 
+ allows for designing of an application that is easily
+ configurable to any database driver by simply setting the 
+ DBE before starting the application.  If index files are 
+ opened via DC_OPENINDEX(), they will be created if they don't
+ already exist using the current DBE.<br><br>
+<h3>Syntax:</h3><pre>DC_OpenIndex ( [<a href=#dc_openindex:cDirectory>&#060cDirectory&#062</a>], ;
+               [<a href=#dc_openindex:cCombName>&#060cCombName&#062</a>], ;
+               <a href=#dc_openindex:aTagInfo>&#060aTagInfo&#062</a>, ;
+               [<a href=#dc_openindex:lCombined>&#060lCombined&#062</a>], ;
+               [<a href=#dc_openindex:lCreate>&#060lCreate&#062</a>], ;
+               [<a href=#dc_openindex:lNoProgress>&#060lNoProgress&#062</a>], ;
+               [<a href=#dc_openindex:cTitle>&#060cTitle&#062</a>] ) -&#062 lStatus
+
+
+
+</pre>
+<h3>Returns:</h3><pre> A logical .TRUE. if the index(es) were opened successfully,
+ .FALSE. otherwise.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_openindex:cDirectory"></a>&#060cDirectory&#062 is the directory to search for the index.  If no
+parameter is passed then the current SET_DEFAULT followed by
+SET_PATH will be searched.
+
+<a name="dc_openindex:cCombName"></a>&#060cCombName&#062 is the name of a "combined index" file name to
+<a name="dc_openindex:lCombined"></a>create if &#060lCombined&#062 is .TRUE. and if the current DBE supports
+combined indexes. If the current DBE does not support combined
+indexes, then these parameters are ignored.
+
+<a name="dc_openindex:aTagInfo"></a>&#060aTagInfo&#062 is a multi-dimensional array containing the
+information about each index to open (or create if it does not
+exist).  Each sub-array consists of 6 elements:
+
+Element   Type   Description
+-------   ----   ----------------------------------------------
+  [1]      C     FileName of Index (ignored if combined index)
+  [2]      C     Tag Name
+  [3]      C     Index Key expression
+  [4]      C     "For" condition expression
+  [5]      L     .True. if index is UNIQUE, .False. otherwise
+  [6]      L     .True. if index is DESCENDING, .False.
+                 otherwise
+  [7]      C     Description of this index
+
+&#060lCombined&#062 if .TRUE. designates that the index is a combined
+index containing multiple tags.
+
+<a name="dc_openindex:lCreate"></a>&#060lCreate&#062 if .TRUE. will re-create the indexes even if they
+already exist.  If .FALSE. (default) then the indexes will
+be created only if they don't exist.
+
+<a name="dc_openindex:lNoProgress"></a>&#060lNoProgress&#062 if .TRUE. will not display the progress bar
+while indexing.  If .FALSE. (default) then a progress bar
+is displayed showing the percentage of progress during the
+index creation.  Some data drivers (i.e. DBFNTX) create 
+larger index files when a progress bar is displayed
+via the EVAL option.  The progress bar may also slow the
+indexing by approximately 20%.
+
+<a name="dc_openindex:cTitle"></a>&#060cTitle&#062 is the title of the progress bar dialog window.
+
+
+
+
+</pre>
+<h3>Examples:</h3><pre> // In this example, if the DBFNTX driver is active then three
+ // index files named DCHELP1.NTX, DCHELP2.NTX and DCHELP3.NTX
+ // will be created.  If the DBFCDX driver is active then 1
+ // combined index named DCHELP.CDX will be created with 3
+ // tags: COMMAND, SORT and CATEGORY. In either case,
+ // SET ORDER TO 1,2 or 3 will select the same index.
+
+ DC_OPENINDEX( , 'DCHELP',;
+       {{ 'DCHELP1','COMMAND','COMMAND',,.t. }, ;
+        { 'DCHELP2','SORT','SORT+COMMAND'},     ;
+        { 'DCHELP3','CATEGORY','CATEGORY+COMMAND'} }, .t. )
+
+</pre>
+<h3>Files:</h3><pre>_DCDBIND.PRG, DCLIP1.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_dbfile.HTM">dc_dbfile()</A>
+   <A HREF="FUNCTION_dc_usearea.HTM">dc_usearea()</A>
+</pre>
+</html>

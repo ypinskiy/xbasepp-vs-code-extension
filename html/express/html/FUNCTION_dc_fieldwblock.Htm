@@ -1,0 +1,68 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_fieldwblock()</h2>
+<h3>A replacement for FieldWBlock() for debugging</h3>
+DC_FieldWBlock() is a debugging replacement for the Xbase++
+function FieldWBlock().<br><br>The code block function FieldWBlock() creates a code block 
+providing (when it is evaluated) read and write access to a 
+field in the specified work area. If no value is passed to the 
+code block when it is evaluated, the current value from the 
+field &#060cFieldName&#062 is read and returned. Otherwise, the code 
+block writes the passed value into the field and returns this 
+new value. <br><br>When FieldWBlock() is called, no file needs to be opened in the
+specified work area. However, when the code block is evaluated,
+the file containing the field the code block is accessing must 
+be open. If the field &#060cFieldName&#062 does not exist when the code 
+block is evaluated, a runtime error occurs. <br><br>The replacement function DC_FieldWBlock() includes a call to a
+debugging function which echoes call stack information and 
+read/write information into a debug window whenever the codeblock
+is evaluated.  Debugging event driven programs that use Get/Set
+codeblocks can be cumbersome.  Often times a Get/Set codeblock 
+may be called more times than desired thereby affecting performance.  
+This is usually the case when refreshing systems are used. The 
+display of debugging info is enabled and/or disabled by the 
+DC_FieldWDebug() function.<br><br>
+<h3>Syntax:</h3><pre>DC_FieldWBlock( <a href=#dc_fieldwblock:cFieldName>&#060cFieldName&#062</a>, ;
+                [<a href=#dc_fieldwblock:cAlias>&#060cAlias&#062</a>] ) -&#062 bGetSet
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_fieldwblock:cFieldName"></a>&#060cFieldName&#062 is a character string containing the name of the 
+field whose data the code block will read or modify. 
+
+<a name="dc_fieldwblock:cAlias"></a>&#060cAlias&#062 is a character string containing the alias name for 
+the work area holding the field which the code block will 
+access.  If this parameter is NIL then the alias of the current
+work area will be used.
+
+
+
+</pre>
+<h3>Examples:</h3><pre>/* In this example, every time the field COLLECT-&#062TYPE
+   is updated during cell-editing, information about
+   the field will be echoed to the debug window */
+
+FUNCTION Xtest()
+
+LOCAL GetList := {}, oBrowse
+
+USE COLLECT VIA DBFNTX
+DC_FieldWDebug(.t.,'TYPE',.t.)
+
+@ 0,0 DCBROWSE oBrowse ALIAS 'COLLECT' SIZE 50,9 ;
+   EDIT xbeBRW_ItemSelected
+
+DCBROWSECOL DATA DC_FieldWBlock( 'descrip', 'collect' ) ;
+   PARENT oBrowse WIDTH 20 HEADER 'Description'
+
+DCBROWSECOL DATA DC_FieldWBlock( 'type', 'collect' ) ;
+   PARENT oBrowse WIDTH 10 HEADER 'Type'
+
+DCREAD GUI FIT ADDBUTTONS
+
+RETURN nil
+
+</pre>
+<h3>Files:</h3><pre>_DCFUNCT.PRG, DCLIPX.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_fieldwdebug.HTM">dc_fieldwdebug()</A>
+</pre>
+</html>

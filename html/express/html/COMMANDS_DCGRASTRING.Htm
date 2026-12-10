@@ -1,0 +1,165 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCGRASTRING</h2>
+<h3>Write a text string</h3>
+ The command @..DCGRASTRING creates a new GraStringAt() object 
+ and adds the object to the array named GETLIST which is later
+ processed by the DC_READGUI() function or by the DCREAD GUI
+ command.  The GETLIST array must be first declared and 
+ initialized to the value of {}.  The command DCREAD GUI activates 
+ the display/edit mode for all objects found in the GetList array. 
+ A Get object remains stored as long as it is referenced 
+ in an array or by a variable.  The commands CLEAR and 
+ CLEAR GETS assign an empty array to the GetList variable. 
+ This also occurs after the completion of the DCREAD GUI command 
+ if it is called without the SAVE option, causing all Get 
+ objects referenced by the GetList array to be released. <br><br> @..DCGRASTRING works similarly to the @..DCSAY command except
+ that it uses the Xbase++ GraStringAt() function rather than an
+ XbpStatic() object.  It is recommended that this command be 
+ used in place of @..DCSAY when there is a lot of text to write
+ to a GUI screen as it uses far less memory resources and  paints
+ faster.<br><br> @..DCGRASTRING objects can be combined with any objects that
+ that use the DCDIALOG system, such as @..DCSAY, @..DCCHECKBOX, 
+ @..DCRADIO, @..DCBUTTON or @..DCTABPAGE.
+
+<h3>Syntax:</h3><pre>@ &#060nSayRow&#062,&#060nSayCol&#062 DCGRASTRING &#060abcText&#062 ;
+    [<a href=#DCGRASTRING:COLOR>COLOR</a> &#060nFgC&#062,[&#060nBgC&#062] ] ;
+    [<a href=#DCGRASTRING:FONT>FONT</a> &#060bocFont&#062] ;
+    [<a href=#DCGRASTRING:PARENT>PARENT</a> &#060oParent&#062] ;
+    [<a href=#DCGRASTRING:PICTURE>PICTURE</a> &#060cPict&#062] ;
+    [<a href=#DCGRASTRING:PIXEL>PIXEL</a>] ;
+    [<a href=#DCGRASTRING:ATTRIBUTE>ATTRIBUTE</a> &#060aAttr&#062] ;
+    [<a href=#DCGRASTRING:RELATIVE>RELATIVE</a> &#060oRel&#062] ;
+    [<a href=#DCGRASTRING:ID>ID</a> &#060cId&#062] ;
+    [<a href=#DCGRASTRING:TITLE>TITLE</a> &#060cTitle&#062] ;
+    [<a href=#DCGRASTRING:GROUP>GROUP</a> &#060cGroup&#062] 
+
+
+
+</pre>
+<h3>Arguments:</h3><pre>&#060nSayRow&#062 and &#060nSayCol&#062 are the row and column of the screen.
+Coordinates are always relative to position 0,0 ie. Top,Left 
+<a name="DCGRASTRING:RELATIVE"></a>of the parent object, unless the RELATIVE &#060oRel&#062 argument is
+used.  If no parent is assigned, then the parent is the Dialog
+<a name="DCGRASTRING:PIXEL"></a>box. IF the PIXEL option is set to .TRUE. in DCGETOPTIONS, 
+then the numbers are in pixels otherwise they are in standard 
+text-based coordinates.  You can also force the pixel
+mode by including PIXEL as a command argument.
+
+&#060abcText&#062 is the text to display. This may be a character string,
+an array of character string or a code-block which returns a
+character string or array of character strings.
+of any type except an object or array. It must not be a macro.
+
+RELATIVE &#060oRel&#062 is an optional object in the Getlist which
+determines the start coordinates of this object.  If this
+option is used, then the &#060nSrow&#062, &#060nSCol&#062 coordinates are
+relative to the starting coordinates of &#060oRel&#062 rather than
+the parent object.  
+
+<a name="DCGRASTRING:FONT"></a>FONT &#060cFont&#062 is a character string defining an optional font
+for the text.  The font string must conform to the Xbase++ 
+standard, ie. "10.Courier Bold. It may also be a font object or 
+a code block that returns a character string or a font object 
+to later refresh with DC_GraPaintControls().
+
+<a name="DCGRASTRING:PARENT"></a>PARENT &#060oParent&#062 is the name of the variable that was assigned to
+the parent object for this object.  Only use this clause if you 
+are placing this object onto another dialogue object.  If this
+argument is not passed then the parent will be the object set 
+with the DCSETPARENT command. 
+
+<a name="DCGRASTRING:PICTURE"></a>PICTURE &#060cPict&#062 is a character string specifying formatting 
+options for the value of &#060VarName&#062 during display and editing. 
+
+<a name="DCGRASTRING:COLOR"></a>COLOR &#060nFGc&#062, &#060nBGc&#062 are foreground and background colors for 
+the text.  They must be numeric constants which begin with 
+either the prefix GRA_CLR_ or the prefix XBPSYSCLR_ as defined
+in GRA.CH or XBP.CH.
+
+<a name="DCGRASTRING:ID"></a>ID &#060cId&#062 is a unique identifier for this object. 
+
+<a name="DCGRASTRING:GROUP"></a>GROUP &#060cGroup&#062 is a "group" name (case-sensitive) to assign to
+this GetList object.  Assignment to a group makes it possible to
+perform operations only on GetList items which are members of a
+specified group, using functions such as DC_GetRefresh(),
+DC_PaintGraControls() or DC_ReadGui().
+
+<a name="DCGRASTRING:ATTRIBUTE"></a>ATTRIBUTE &#060aAttr&#062 is an array of attributes that meets the 
+specification for string attributes such as color, mixmode,
+alignment, etc. 
+
+&#060aAttr&#062 := Array( GRA_AS_COUNT )
+
+&#060aAttr&#062 is an array whose elements contain the attributes for 
+character strings drawn by the function GraStringAt(). 
+
+#define constants of the attribute array for character strings.
+
+These contants are defined in GRA.CH. 
+
+ Array element       #define | value     Default value                 
+
+ GRA_AS_COLOR        GRA_CLR_*           GRA_CLR_NEUTRAL               
+ GRA_AS_BACKCOLOR    GRA_CLR_*           GRA_CLR_BACKGROUND            
+ GRA_AS_MIXMODE      GRA_FGMIX_*         GRA_FGMIX_OVERPAINT           
+ GRA_AS_BGMIXMODE    GRA_BGMIX_*         GRA_BGMIX_LEAVEALONE          
+ GRA_AS_BOX          { nXsize, nYsize }  dependent on output device    
+ GRA_AS_ANGLE        { nX, nY }          { 1, 0 }                      
+ GRA_AS_SHEAR        { nX, nY }          { 0, 1 }                      
+
+ GRA_AS_DIRECTION    GRA_CHDIRN_*        GRA_CHDIRN_LEFTRIGHT          
+ GRA_AS_HORIZALIGN   GRA_HALIGN_*        GRA_HALIGN_LEFT                
+ GRA_AS_VERTALIGN    GRA_VALIGN_*        GRA_VALIGN_BASE               
+ GRA_AS_EXTRA        nExtra              0                             
+ GRA_AS_BREAK_EXTRA  nBreakExtra         0   
+
+<a name="DCGRASTRING:TITLE"></a>TITLE &#060cTitle&#062 is a title to assign to this object.  The title
+is not displayed on the screen but is simply a description of the
+get object which is saved in the GetList. 
+                  
+
+
+</pre>
+<h3>Notes:</h3> The @ DCGRASTRING command uses the function GraStringAt() to draw the text therefore it does not create an object.<br><br> CAUTION: Do not use DCGRA* commands with the FIT clause of          DCREAD GUI or the AUTORESIZE clause of DCGETOPTIONS,          unless the DCGRA* object is drawn on an object that          does not get resized or repositioned at a later time.          Auto-Sizing and Auto-Fitting is accomplished by          traversing child list of the Parent object and reading          the size and/or coordinates of all objects.  DCGRA*          commands are not objects, therefore they cannot be          repositioned correctly.
+<h3>Examples:</h3><pre>#include "dcgra.ch"
+
+PROCEDURE Xtest()
+
+LOCAL GetList := {}, cLastName := Space(15), cFirstName := Space(15),;
+      cCompany := Space(25), cStreet := Space(25), cCity := Space(25),;
+      cState := Space(2), cCountry := Space(20), cPhone := Space(15),;
+      GetOptions
+
+
+@ 5,10 DCGRASTRING ;
+  { 'Last Name', ;
+    'First Name', ;
+    'Company', ;
+    'Street', ;
+    'City', ;
+    'State', ;
+    'Country', ;
+    'Phone' }
+
+@ 5,25 DCGET cLastName
+@ 6,25 DCGET cFirstName
+@ 7,25 DCGET cCompany
+@ 8,25 DCGET cStreet
+@ 9,25 DCGET cCity
+@10,25 DCGET cState
+@11,25 DCGET cCountry
+@12,25 DCGET cPhone PICT '(999)-999-9999'
+
+DCREAD GUI ;
+    FIT ;
+    ADDBUTTONS ;
+
+
+RETURN
+</pre>
+<h3>Files:</h3><pre>DCGRA.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCSAY GET.HTM">DCSAY GET</A>
+</pre>
+</html>

@@ -1,0 +1,201 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Mutual exclusion of threads</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-01780-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-02220-0000" href="Mastering_Multi_threaded_Programs.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-01770-0000" href="Controlling_threads_using_signals.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Mutual exclusion of threads</span>
+<a id="GUD-01780-0010"></a><p class="Para">
+As long as multiple threads execute different program code at the same
+time, the coordination of threads is possible using wait states
+as achieved with <i>:synchronize()</i> or ThreadWait(). However,
+wait states are not possible if the same program code is
+running simultaneously in multiple threads. A common example for this
+situation is adding/deleting elements to/from a globally visible
+array:
+
+</p><pre class="Code">   PUBLIC aQueue := {}
+
+   FOR i:=1 TO 10000                   // This loop cannot
+      Add( "Test" )                    // be executed in
+      Del()                            // multiple threads
+   NEXT
+
+   **********************
+   FUNCTION Add( xValue )
+   RETURN AAdd( aQueue, xValue )
+
+   **************
+   FUNCTION Del()
+      LOCAL xValue
+
+      IF Len(aQueue) &gt; 1
+         xValue := aQueue[1]
+         ADel ( aQueue, 1 )
+         ASize( aQueue, Len(aQueue)-1 )
+      ENDIF
+   RETURN xValue
+</pre>
+<a id="GUD-01780-0030"></a><p class="Para">
+In this example, the array <i>aQueue</i> is used to temporarily store
+arbitrary values. The values are retrieved from the array according to
+the FIFO principle (First In First Out). Function Add() adds an element
+to the end of the array, while function Del() reads the first element
+and shrinks the array by one element.
+</p><p class="Para"><b>Note:</b> This kind of data management is called a Queue.
+</p><p class="Para">When the functions Add() and Del() are executed in different threads,
+the PUBLIC array <i>aQueue</i> is accessed simultaneously by multiple
+threads. This leads to a critical situation in function Del() when the
+array has only one element. In this case, a runtime error can occur:
+
+</p><pre class="Code">   Thread A                Thread B
+
+   LOCAL xValue
+   IF Len(aQueue) &gt; 1
+      Thread is            Thread executes function completely
+      interrupted by the
+      operating system     LOCAL xValue
+                           IF Len(aQueue) &gt; 1
+                              xValue := aQueue[1]
+                              ADel ( aQueue, 1 )
+                              ASize( aQueue, Len(aQueue)-1 )
+                           ENDIF
+                           RETURN xValue
+      Thread resumes
+
+      xValue := aQueue[1]
+
+      Runtime error:
+      Meanwhile, the array is empty
+</pre>
+<p class="Para">The operating system can interrupt a thread at any time in order to
+give another thread access to the CPU. If threads A and B execute
+function Del() at the same time, it is possible that thread A is
+interrupted immediately after the IF statement. Thread B may then
+run the function to completion before thread A is scheduled again
+for program execution. In this case, a runtime error can occur because
+the function Del() is not completely executed in one thread before
+another thread executes the same function.
+</p><p class="Para">The example function Del() represents those situations in multi-threading
+which require muliple operations to be executed in one particular thread
+before another thread may execute the same operations. This can be resolved
+when thread B is stopped while thread A executes the Del() function.
+Only after thread A has run this function to completion may thread B
+begin with executing the same function. Such a situation is called
+"mutual exclusion" because one thread excludes all other threads from
+executing the same code at the same time.
+</p><p class="Para">Mutual exclusion of threads is achieved in Xbase++ not on the
+PROCEDURE/FUNCTION level but with the aid of SYNC methods. The SYNC
+attribute for methods guarantees that the method code is executed by only
+one thread at any time. However, this is restricted to one and the same
+object. If one object is visible in multiple threads and the method
+is called simultaneously with that object, the execution of the method
+is serialized between the threads. In contrast, if two objects of the
+same class are used in two threads and the same method is called with
+both objects, the program code of the method runs parallel in both threads.
+As a result, mutual exclusion is only possible if two threads
+attempt to execute the same method with the same object. The object must
+be an instance of a user-defined class that implements SYNC methods.
+A SYNC method is executed entirely in one thread. All other threads
+are automatically stopped when they attempt to execute the same
+method with the same object.
+</p><p class="Para">The example with the beforementioned PUBLIC array <i>aQueue</i> must be programmed as
+a user-defined class in order to safely access the array from
+multiple threads:
+
+</p><pre class="Code">   PUBLIC oQueue := Queue():new()
+
+   FOR i:=1 TO 10000                   // This loop can run
+      oQueue:add( "Test" )             // simultaneously in
+      oQueue:del()                     // multiple threads
+   NEXT
+
+   ***********
+   CLASS Queue                         // Class for managing
+      PROTECTED:                       // a queue
+      VAR aQueue
+
+      EXPORTED:
+      INLINE METHOD init
+         ::aQueue := {}                // Initialize array
+      RETURN self
+
+      SYNC METHOD add, del             // Synchronized methods
+   ENDCLASS
+
+   METHOD Queue:add( xValue )          // Add an element
+   RETURN AAdd( ::aQueue, xValue )
+
+   METHOD Queue:del                    // Remove first element
+      LOCAL xValue                     // and shrink array 
+
+      IF Len(::aQueue) &gt; 1
+         xValue := aQueue[1]
+         ADel ( ::aQueue, 1 )
+         ASize( ::aQueue, Len(::aQueue)-1 )
+      ENDIF
+   RETURN xValue
+</pre>
+<p class="Para">In this example, the Queue class is used for managing a dynamic array
+that may be accessed and changed from multiple threads simultaneously.
+The array is referenced in the instance variable <i>:aQueue</i> and it
+is accessed within the SYNC methods <i>:add()</i> and <i>:del()</i>. The
+Queue object which contains the array is globally visible. The
+execution of the <i>:del()</i> method is automatically serialized between
+multiple threads:
+
+</p><pre class="Code">   Thread A               Thread B
+      |                      |
+    oQueue:del()             |
+      |                    oQueue:del()
+    &lt;...&gt;           
+    ADel( ::aQueue, 1 )      thread is stopped
+    &lt;...&gt;
+    RETURN xValue            thread resumes
+      |                    &lt;...&gt;
+      |                    ADel( ::aQueue, 1 ) 
+      |                    &lt;...&gt;
+      |                    RETURN xValue
+      |                      |
+</pre>
+<p class="Para">When thread B wants to execute the <i>:del()</i> method while this method
+is executed by thread A, thread B is stopped because
+it wants to execute the method with the same Queue object. Therefore,
+SYNC methods are used whenever multiple operations must be guaranteed to
+be executed in one thread before another thread executes the same operations.
+A SYNC method can be executed with the same object only in one thread at
+any time.
+</p><p class="Para"><b>Note:</b> If a class method is declared with the SYNC attribute,
+its execution is serialized for all objects of the class.
+
+</p></div><!-- id="content" -->
+</body>
+</html>

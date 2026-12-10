@@ -1,0 +1,166 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Use of error objects</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-01640-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-01650-0000" href="Default_error_handling_ERRORSYS_PRG_and_XPPERROR_LOG.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-01630-0000" href="Offensive_and_defensive_error_handling.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Use of error objects</span>
+<a id="GUD-01640-0010"></a><p class="Para">
+Objects containing information about runtime errors play a central role
+in the Xbase++ error handling system. Error objects are simple objects
+containing instance variables but no methods. An error object is
+automatically created when an error occurs and information about the
+error is contained in this object's instance variables. After an error
+object is created, it is passed to the error code block that was
+installed using the function ErrorBlock(). The error code block can call
+any functions or procedures and pass on to them the error object
+received by the code block. Using the function ErrorBlock(), user
+defined functions that use the information from an error object can be
+called to perform error handling when runtime errors occur.
+</p><p class="Para">In order to use the information in an error object, a parameter must be
+defined in the error code block. In case of an error, the parameter
+receives an error object that can be passed on to any function. The
+simplest case is passing the error object to the function Break() which
+continues the program flow after the RECOVER statement. This is
+implemented in the following program example. The program tests the
+operating readiness of drives. The test occurs in the user-defined
+function <i>IsDriveReady()</i> called from <i>Main()</i>. In the procedure
+<i>Main()</i>, a drive letter can be entered and this drive is tested for
+readiness.
+
+</p><pre class="Code">   **************
+   PROCEDURE Main                               // test drives for
+      LOCAL cDrive := "C" , nReady              // readiness
+
+      CLS                                       // clear screen
+      DO WHILE LastKey() &lt;&gt; 27                  // terminate with ESC key
+
+         @ 0,0 SAY "Drive to test:" GET cDrive  // enter drive
+         READ
+         nReady := IsDriveReady( cDrive )       // test drive
+
+         @ 10,10                                // position cursor and
+                                                // clear screen
+         IF nReady == 0                         // display message
+            @ 10,10 SAY  "Drive ready"
+         ELSEIF nReady == -1 
+            @ 10,10 SAY  "Drive not ready"
+         ELSE
+            @ 10,10 SAY  "Drive not found or invalid"
+         ENDIF
+      ENDDO
+
+   RETURN
+
+   #define  DRIVE_NOT_READY    21         // OS error code
+
+
+   *******************************
+   FUNCTION IsDriveReady( cDrive )        // Is drive ready ?
+      LOCAL nReturn   := 0
+      LOCAL cOldDir := CurDirectory()     // save current dir
+      LOCAL bError
+      LOCAL oError
+
+      cDrive += ":\"
+
+      bError    := ErrorBlock( {|e| Break(e) } )
+      BEGIN SEQUENCE
+
+         CurDirectory( cDrive )           // change drive
+
+      RECOVER USING oError                // error has occurred
+         ErrorBlock( bError )             // reset error code block
+                                          // for error handling
+
+         IF oError:osCode == DRIVE_NOT_READY
+            nReturn := -1                 // drive not ready
+         ELSE            
+            nReturn := -2                 // drive not available
+         ENDIF                            // or invalid
+
+      ENDSEQUENCE
+
+      ErrorBlock( bError )                // reset error code block
+
+      CurDirectory( cOldDir )             // and current dir
+
+   RETURN nReturn
+</pre>
+<p class="Para">The user-defined function <i>IsDriveReady()</i> includes some important
+techniques for error handling. It starts by assigning the error code
+block {|e| Break(e) } which is executed if an error occurs. The code
+block passes an error object to the function Break(). For example, an
+error occurs when one of the characters "&amp;/(123" is entered in
+<i>Main()</i> or when IsDriveReady("K") is called and drive "K" does not
+exist.
+</p><p class="Para">The function Break() continues the program flow after the RECOVER
+statement. In the example program, the RECOVER statement includes the
+USING option defining the variable <i>oError</i>. This variable receives
+the parameter passed to Break(), in this case it is the error object.
+The variable <i>oError</i> references an error object only after an error
+occurs. Otherwise it contains the value NIL and the program code between
+RECOVER and ENDSEQUENCE is not executed.
+</p><p class="Para">If an error occurs, an error object is automatically created and passed
+to the error code block. This error object contains information about
+the error in the values of its instance variables. Within the code
+block, the object is passed to the function Break() which branches to
+RECOVER. The error object is finally assigned to the variable
+<i>oError</i> specified in RECOVER USING. After an error occurs, the
+instance variables of the error object can then be accessed by the
+program code between RECOVER and ENDSEQUENCE. In the example, only the
+instance variable <i>:osCode</i> is inspected because it contains the
+error code for the errors that might occur during the test to determine
+the operating readiness of a drive (osCode = Operating System Code).
+Testing the drive is done by using the operating system which generates
+an error when a drive is not ready or does not exist. In the Xbase++
+error handling system, the errors generated by the operating system
+are captured.
+
+</p><p class="Para">The function <i>IsDriveReady()</i> assigns the various return values in
+the error handling program code. This program code is not executed when
+the drive to be tested is ready. In this case, the essential program
+code contains only two lines. The function <i>IsDriveReady()</i> is a good
+example of the strategy of offensive error handling, demonstrates how
+errors can be captured, and shows how information about runtime errors
+can be used.
+
+</p><p class="Para">The most essential item for successful error handling is the error code
+block, which receives an error object. The error object contains
+information about the error that occurred. The program code for error
+handling appears between RECOVER and ENDSEQUENCE. The RECOVER statement
+occurs between BEGIN SEQUENCE and ENDSEQUENCE and can optionally
+receive a value as a parameter. The option RECOVER USING defines a
+variable to be assigned the value of the argument passed to Break().
+
+</p></div><!-- id="content" -->
+</body>
+</html>

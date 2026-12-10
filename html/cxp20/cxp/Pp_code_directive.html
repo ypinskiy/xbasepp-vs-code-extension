@@ -1,0 +1,142 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>#code directive</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="CXP-00810-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CL9";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="CXP-00800-0000" href="Pp_page_directive.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="CXP-00760-0000" href="Language_Reference.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="javaScript:goTo('Pp_code_directive.html#Example')">Example</a>
+</li>
+<li>
+<a href="Pp_code_directive.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">#code directive</h1>
+<p class="descr">Controls where code is emitted by the CxcBuilder
+</p>
+<a name="syntax" /><pre class="Syntax">&lt;%#code locality=&lt;locality-name&gt;%&gt;
+</pre>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The #code directive is used to specify the locality of the code section following 
+the directive. The supported locality tokens are described in the table below. The default 
+locality is "page-render". The CxcBuilder automatically switches back to that locality 
+after it has emitted the code section immediately following a #code directive.
+
+</p><a id="CXP-00810-0050" name="CXP-00810-0050"></a><span class="updated"><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Locality Tokens</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Token</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2"> *) Default locality</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>page-init</td>
+<td>Code section is injected at the end of the :Init() method of the page class</td>
+</tr>
+
+<tr>
+<td>page-load</td>
+<td>Code section is injected into the :Load() method of the page class. :Load() is executed when the page binary is loaded into the worker process.</td>
+</tr>
+
+<tr>
+<td>page-unload</td>
+<td>Code section is injected into the :Unload() method of the page class. :Unload() is executed when the page binary is unloaded from worker process. This usually occurs before the worker process gets recycled. The exact time is not determined.</td>
+</tr>
+
+<tr>
+<td>page-render*)</td>
+<td>Code section is injected into the :Render() method of the page class. :Render() is where the HTML output (view content) is created.</td>
+</tr>
+
+<tr>
+<td>page-global</td>
+<td>Code section is injected into the module header of the page class implementation file. Use this locality for defining your own functions, classes or static declarations. #include statements should also be placed in this locality.</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</span><p class="Para"><a id="CXP-00810-0080" name="CXP-00810-0080"></a><span class="updated"><b>Note:</b> page-load/page-unload is a good place for database connections such
+as DacSession() connect / disconnect or table USE operations, as this will increase 
+performance if a worker process is used to handle multiple requests.
+
+</span></p>
+<h3 class="Heading" id="CXP-00810-0090"><a name="Example">Declare static variable </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">&lt;%#code locality="page-global"%&gt;
+&lt;%
+// This section is injected into the module header
+STATIC aData := { 3, 5, 7, 11 }
+
+FUNCTION MyHelper(cInput)
+RETURN(cOutput)
+%&gt;
+&lt;!-- this comment and the following code goes into --&gt;
+&lt;!-- the page-render method.                       --&gt;
+&lt;h1&gt;
+&lt;%
+ ? Version()
+%&gt;
+&lt;/h1&gt;
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href=""></a>
+
+</p>
+</div><!-- id="content" -->
+</body>
+</html>

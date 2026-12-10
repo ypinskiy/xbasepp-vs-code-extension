@@ -1,0 +1,179 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Using windows as output devices</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-01600-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-01610-0000" href="Output_to_window_and_printer_WYSIWYG.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-01590-0000" href="The_raster_image_XbpBitmap().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Using windows as output devices</span>
+<a id="GUD-01600-0010"></a><p class="Para">
+In the discussion of windows serving as output devices it is necessary to
+distinguish an application window (as provided by the XbpCrt and
+XbpDialog classes) from all other Xbase Parts having a visual
+representation. These, of course, are windows as well. The easiest way
+to achieve graphic output is by using an XbpCrt window. It serves as
+device context for its specialized presentation space and performs
+buffered screen output. Therefore, Gra..() functions can be used to draw
+in an XbpCrt window without the necessity of reacting to the xbeP_Paint
+event. This event is created by the operating system when a window
+needs to (partially) repaint itself.
+</p><p class="Para">Since an XbpDialog window does not buffer screen output, it must react
+to the xbeP_Paint message if Gra..() functions are used to draw in the
+window. The same is true for all other Xbase Parts. Regarding screen
+output, an XbpDialog window does not differ from a pushbutton or an
+XbpStatic object. The only difference is that an XbpDialog window is
+a compound object and drawing must be done in the drawing area below
+the title bar of the window (<i>XbpDialog:drawingArea</i>). In an XbpStatic
+element, for example, screen output appears in the object itself.
+</p><p class="Para">In order to enable an Xbase Parts to react to the xbeP_Paint event, a
+code block must be assigned to the <i>:paint</i> instance variable. This 
+code block must call a routine where graphic output is implemented.
+As an alternative, a user-defined class can be derived from an Xbase Part.
+In this case, the <i>:paint()</i> method must be overloaded and code for
+graphic output must be implemented in this method. Either possibility
+requires a presentation space to be associated with the Xbase Part
+when Gra..() functions are called. This can be a Micro presentation
+space returned by the <i>:lockPS()</i> method, or an XpbPresSpace object
+which is linked to the device context of the Xbase Part. It is the return
+value of the <i>:winDevice()</i> method.
+</p><p class="Para">The different aspects of graphic output in windows, or Xbase Parts, are
+illustrated in the example program CHARTS.PRG which is located in the
+..\SOURCE\SAMPLES\GRAFIC directory. This program draws a simple line
+chart by connecting a set of points with lines using GraLine():
+
+</p><pre class="Code">    // x and y values for a line chart in the range 0-300
+    aValues := ;
+      { { 30, 184}, ;
+        { 60,  84}, ;
+        { 90, 144}, ;
+        {120, 254}, ;
+        {150, 170}, ;
+        {180, 235}, ;
+        {210, 289}, ;
+        {240, 190}, ;
+        {270, 152}, ;
+        {300,  36}  }
+
+   LineChart( , aValues )
+
+   PROCEDURE LineChart( oPS, aPoints )
+      GraPos( oPS, {0,0} )
+      AEval( aPoints, {|aPos| GraLine( oPS, , aPos )} )
+   RETURN
+</pre>
+<p class="Para">This code would already work if an XbpCrt window was being used for display.
+The procedure LineChart() simply receives an array of values specifying
+xy coordinates for the points to be connected with lines. However, the
+CHART.PRG example program uses an XbpDialog and an XbpStatic object
+for display.
+
+</p><center class="single_bitmap"><img class="single_bitmap" src="../img/chart.gif"></center>
+<center><span class="Para"><i><b>Output of the sample program CHART.PRG</b></i><br>&nbsp;</span></center>
+<p class="Para">The program draws the line chart first in the XbpDialog window and then
+in reduced size in the XbpStatic object (frame). The program code that
+displays the XbpDialog is given below. It consists of creation of the
+window, the definition of the <i>:paint</i> code block, display of the
+window and an event loop:
+
+</p><pre class="Code">   // Create window hidden
+   oDlg := XbpDialog():new(,,{10,10},{400,400},,.F.)
+   oDlg:title := "Line chart"
+   oDlg:create()
+
+   // Define :paint code block
+   oDlg:drawingArea:paint := ;
+       {|mp1,mp2,obj| mp1 := obj:lockPS(), ;
+                LineChart( mp1, aValues ), ;
+                      obj:unLockPS()       }
+
+   // Display window
+   oDlg:show()
+
+   // Process events
+   DO WHILE nEvent &lt;&gt; xbeP_Close
+      nEvent := AppEvent( @mp1, @mp2, @oXbp )
+      oXbp:handleEvent( nEvent, mp1, mp2 )
+   ENDDO
+</pre>
+<p class="Para">The <i>:paint</i> code block must be assigned to the drawing area of the
+XbpDialog object (<i>oDlg:drawingArea</i>) because it displays the drawing.
+The code block calls the LineChart() procedure which draws the chart.
+Evaluation of the code block, however, takes place in the <i>:handleEvent()</i>
+method when the xbeP_Paint event is returned from AppEvent(). The following
+steps lead to the display of the line chart:
+
+</p><pre class="Code">   Calling oDlg:show() creates an xbeP_Paint event in the event queue
+
+   AppEvent() returns xbeP_Paint and oXbp contains oDlg:drawingArea
+
+   oXbp:handleEvent( xbeP_Paint, mp1, mp2 )
+   evaluates the :paint code block
+
+   Eval( oXbp:paint, mp1, mp2, oXbp ) displays the line chart
+</pre>
+<p class="Para">The final result of the xbeP_Paint event is that <i>oDlg:drawingArea</i>
+is passed to the <i>:paint</i> code block as third parameter. Inside the
+code block, a Micro PS is requested using <i>:lockPS()</i> which gets passed
+together with <i>aValues</i> to the LineChart() procedure. Calling a
+drawing routine in this way via the <i>:paint</i> code block also guarantees
+that the procedure is executed again when the window is covered temporarily
+by another one and regains focus. In this case, the operating system
+creates a new xbeP_Paint event and the <i>:paint</i> code block is
+evaluated again.
+</p><p class="Para">Displaying the line chart in the XbpStatic object follows the same logic:
+LinChart() is called from the <i>:paint</i> code block. But instead of
+a Micro PS, an XbpPresSpace object is used which is linked to the window
+device context of the XbpStatic object:
+
+</p><pre class="Code">   // Create static frame inside oDlg:drawingArea
+   oXbp      := XbpStatic():new( oDlg:drawingArea,,{270,250}, {80,80} )
+   oXbp:type := XBPSTATIC_TYPE_RAISEDBOX
+   oXbp:create()
+
+   // Link presentation space to window device
+   oPS := XbpPresSpace():new()
+   oPS:create( oXbp:winDevice(), {310,310} )
+
+   // Set viewport to the size of the frame
+   oPS:setViewPort( {0,0,80,80} )
+
+   oXbp:paint := {|| LineChart( oPS, aValues ) }
+</pre>
+<p class="Para">The line chart is drawn inside the XbpStatic object at the exact same
+coordinates as in the XbpDialog object. The reason why it is completely
+visible is given by page size and viewport of the presentation space.
+The page is large enough to display all points (310*310 pixel size vs.
+range of 0-300). The page is scaled to the viewport which is as large
+as the static frame (80*80 pixel). Therefore, the chart is reduced in
+size but completely visible.
+
+</p></div><!-- id="content" -->
+</body>
+</html>

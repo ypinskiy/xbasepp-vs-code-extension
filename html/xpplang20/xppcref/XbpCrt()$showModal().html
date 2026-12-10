@@ -1,0 +1,183 @@
+<html>
+<head>
+<title>XbpCrt():showModal()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link rel=stylesheet type="text/css" href="../css/xppref.css">
+</head>
+<body id="REF-02140-3120">
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<a name="top"></a>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-02140-1290" href="XbpCrt()$sysMenu.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-02140-4840" href="XbpCrt()$show().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="XbpCrt()$showModal().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="Hd1">XbpCrt:showModal()</h1>
+<a id="REF-02140-3130"></a><p class="Descr">Displays the XbpCrt object as a modal dialog.
+
+</p>
+<a name="syntax" /><pre class="Syntax"><a id="REF-02140-3140" name="REF-02140-3140"></a><span class="updated">:showModal( [&lt;oXbpFocus&gt;] ) --&gt; xResult
+</span></pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;oXbpFocus&gt;
+</dt><dd><p class="Para"><a id="REF-02140-3160" name="REF-02140-3160"></a><span class="updated">Specifies the input element which receives the input focus 
+in the dialog. The object must be derived from the 
+<a id="REF-02680-0000" href="XbpWindow().html">XbpWindow()</a> class, and it must be a child object of the 
+XbpCrt window. By default, <i>:showModal()</i> sets the input focus to 
+the modal dialog itself after the dialog is visible.
+</span></p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">This method returns the result of the modal dialog. This is the value
+assigned to the <i>:modalResult</i> instance variable.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The method <i>:showModal()</i> displays an XbpCrt object as a modal
+form. Contrary to the <i>:show()</i> method, <i>:showModal()</i> does 
+not terminate until one of the following conditions is met:
+
+</p><p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+-
+</span>
+The XbpCrt window is closed by the user
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+-
+</span>
+The XbpCrt's default button is selected
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+-
+</span>
+The XbpCrt's cancel button is selected
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+-
+</span>
+The XbpCrt object is hidden by application code
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+-
+</span>
+A value other than XBP_MRESULT_NONE is assigned to the 
+<i>:modalResult</i> instance variable
+
+
+</p>
+</table><br>
+<p class="Para">The method <i>:showModal()</i> is ideal for showing dialogs
+designed to return a result of a certain kind. These dialogs
+typically have an Ok and Cancel push button and must be closed
+by the user before being able to work with other dialogs of the 
+application. Internally, <i>:showModal()</i> uses the method 
+<a id="REF-02140-4170" href="XbpCrt()$setModalState().html">XbpCrt:setModalState()</a>
+to disable the Xbase Part specified in parameter <i>&lt;oOwner&gt;</i>
+to method <i>:new()</i> or <i>:create()</i>. 
+
+</p><p class="Para">The method <i>:showModal()</i> uses an internal event loop
+that dispatches events while the modal XbpCrt window is being
+displayed. The event loop ensures that the application
+continues to function, even though its standard event
+loop is not executed until <i>:showModal()</i> returns.
+The event loop executes until the user either closes the 
+XbpCrt object using its close, default or cancel 
+buttons, or if the application terminates the dialog by 
+assigning a result value to the instance variable 
+<i>:modalResult</i>. See the documentation on 
+<i>:modalResult</i> for further information. Also see
+the <i>:default</i> and <i>:cancel</i> instance variables
+of the <a id="REF-02410-0000" href="XbpPushButton().html">XbpPushbutton</a> class
+to learn more about defining default buttons for a modal
+dialog.
+
+</p><pre class="Code">  //
+  // Example for using :showModal() 
+  //
+  #include "AppEvent.CH"
+  #include "XBP.CH"
+
+  PROCEDURE Main()
+   LOCAL oCrt := SetAppWindow()
+   LOCAL oDlg
+   LOCAL oBtn
+   LOCAL nEvent, mp1, mp2, oXbp
+   LOCAL nResult
+
+    //
+    // Create XbpCrt object
+    //
+    oDlg := XbpCrt():new( AppDesktop(), SetAppWindow() )
+    oDlg:title := "Modal Dialog"
+    oDlg:create()
+    oDlg:useShortCuts := .T.
+
+    SetAppWindow( oDlg )
+
+    SetColor( "N/W+" )
+    CLS
+
+    //
+    // Create default push buttons ("Ok" and
+    // "Cancel")
+    //
+    oBtn  := XbpPushButton():new()
+    oBtn:caption := "Ok"
+    oBtn:default := .T.
+    oBtn:tabStop := .T.
+    oBtn:create( ,, {380,20},{100,30} )
+
+    oBtn  := XbpPushButton():new()
+    oBtn:caption := "Cancel"
+    oBtn:cancel  := .T.
+    oBtn:tabStop := .T.
+    oBtn:create( ,, {490,20},{100,30} )
+
+    //
+    // Display the modal form
+    //
+    nResult := oDlg:showModal()
+
+    DO CASE
+       CASE nResult == XBP_MRESULT_OK
+          Msgbox( "The Ok button was pressed." )
+       CASE nResult == XBP_MRESULT_CANCEL
+          Msgbox( "You cancelled the dialog." )
+    ENDCASE
+
+    SetAppWindow( oCrt )
+    WAIT
+     
+  RETURN
+</pre>
+
+<a name="Bottom">&nbsp;</a>
+</body>
+</html>

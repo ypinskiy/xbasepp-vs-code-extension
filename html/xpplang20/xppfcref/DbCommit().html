@@ -1,0 +1,131 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DbCommit()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-03910-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-03920-0000" href="DbCommitAll().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-03900-0000" href="DbCloseArea().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DbCommit().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DbCommit().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DbCommit().html#Example')">Example</a>
+</li>
+<li>
+<a href="DbCommit().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DbCommit()</h1>
+<a id="REF-03910-0010"></a><p class="descr">Writes file buffers in a work area into the files.
+
+</p>
+<a name="syntax" /><pre class="Syntax">DbCommit() --&gt; NIL
+</pre>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of DbCommit() is always NIL.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">Calling the database function DbCommit() causes all open file buffers
+(for DBF and Index files) in a single work area to be written into the
+respective files. This causes changed data in memory to be permanently
+saved on the hard drive or diskette. When the function is used without
+the alias operator, the file buffers for the current work area are
+written to the files.
+
+</p><p class="Para">Changes to the fields of a database file are initially copied into the
+file buffer (cache), meaning that data changes are not written
+immediately into the file. DbCommit() instructs the operating system to
+write the buffers into the files. This is especially meaningful in
+network applications, since changed data can only be visible to other
+work stations after it has been written into the file.
+</p><p class="Para">The command COMMIT or function DbCommitAll() can be used to write the
+file buffers of all work areas of the current work space to disk.
+</p>
+<h3 class="Heading" id="REF-03910-0090"><a name="Example">DbCommit() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, the data for a record is read
+// into memory variables and changed. After it is
+// changed, it is copied into the file buffer using
+// REPLACE. Finally it is written into the file with
+// DbCommit().
+
+   PROCEDURE Main
+      LOCAL cItemNo , cItem
+
+      USE InvItem INDEX ItemA, ItemB ALIAS Items NEW
+      cItemNo  := Items-&gt;ItemNo
+      cItem:= Items-&gt;Item
+
+      CLS
+      @ 10,5 SAY "Item number     :" GET cItemNo
+      @ 11,5 SAY "Item description:" GET cItem
+      READ
+
+      IF .NOT. Empty( cItemNo + cItem )
+         REPLACE Items-&gt;ItemNo  WITH cItemNo  , ;
+                 Items-&gt;Item    WITH cItem
+         Items-&gt;( DbCommit() )
+      ENDIF
+
+      CLOSE Items
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="CLOSE.html">CLOSE</a>
+<br>
+<a href="COMMIT.html">COMMIT</a>
+<br>
+<a href="DbCloseAll().html">DbCloseAll()</a>
+<br>
+<a href="DbCommitAll().html">DbCommitAll()</a>
+<br>
+<a href="DbUnlock().html">DbUnlock()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

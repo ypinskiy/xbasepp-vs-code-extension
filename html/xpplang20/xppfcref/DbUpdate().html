@@ -1,0 +1,163 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DbUpdate()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04660-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04670-0000" href="DbUseArea().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04650-0000" href="DbUnlockAll().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DbUpdate().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DbUpdate().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DbUpdate().html#Example')">Example</a>
+</li>
+<li>
+<a href="DbUpdate().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DbUpdate()</h1>
+<a id="REF-04660-0010"></a><p class="descr">Updates the current work area with data from another work area.
+
+</p>
+<a name="syntax" /><pre class="Syntax">DbUpdate( &lt;cAlias&gt;, ;
+          &lt;bReplace&gt;, ;
+          &lt;bIndexKey&gt;, ;
+          [&lt;lRandom&gt;] ) --&gt; NIL
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cAlias&gt;
+</dt><dd><p class="Para"><i>&lt;cAlias&gt;</i> is a character expression specifying the alias name of the
+source work area whose records are used to update the target work
+area.
+</p></dd><dt>&lt;bReplace&gt;
+</dt><dd><p class="Para">The code block <i>&lt;bReplace&gt;</i> contains the expressions used to update
+fields in the target work area.
+</p></dd><dt>&lt;bIndexKey&gt;
+</dt><dd><p class="Para">The code block <i>&lt;bIndexKey&gt;</i> contains a key expression used to
+determine whether records are to be updated. The target work area
+must be sorted or indexed using this key expression. The code block is
+evaluated in the source work area as well as the target work area. If
+the return value of the code block in both cases is identical, data
+records are updated in the target work area.
+</p></dd><dt>&lt;lRandom&gt;
+</dt><dd><p class="Para">Normally the source work area <i>&lt;cAlias&gt;</i> must be sorted using the
+same key expression <i>&lt;bIndexKey&gt;</i> as the target work area. If this is
+not the case, the value .T. (true) must be specified for the parameter
+<i>&lt;lRandom&gt;</i>. This indicates that the records in the source work
+area occur in any order and are not sorted or indexed according to the
+key expression. The default value is .F. (false).
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of DbUpdate() is always NIL.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function DbUpdate() updates records in a work area with values from
+the records of a second work area <i>&lt;cAlias&gt;</i>. An update occurs only
+when the code block <i>&lt;bIndexKey&gt;</i> provides the same value in both
+work areas. This assumes that the controlling index with the index key
+<i>&lt;bIndexKey&gt;</i> is active in the first work area and that no duplicate
+key values exist there. The records of the source work area are
+sequentially processed, using the return value of <i>&lt;bIndexKey&gt;</i> on
+each source record as the argument to DbSeek() in the target work area.
+If a matching record is found, the code block <i>&lt;bReplace&gt;</i> is
+evaluated. Within this code block, values from the fields in the source
+work area should be used to update the target work area.
+</p><p class="Para">If the value .T. (true) is specified for <i>&lt;lRandom&gt;</i>, the data
+records of the source work area can be in any order. Otherwise, the
+source work area must also be sorted or indexed by the index key
+<i>&lt;bIndexKey&gt;</i>.
+</p><p class="Para">If records in one of the two work areas are marked as deleted, they
+are ignored by DbUpdate() when SET DELETED is turned ON. If SET DELETED
+is OFF, all records are taken into consideration and their
+"deleted" status remains unchanged.
+</p><p class="Para">If the function DbUpdate() is used in multi-user (network) operation,
+the file in the target work area must be locked with FLock() or must be
+exclusively opened. The file in the source work area does not need to be
+locked, since only read access occurs.
+</p>
+<h3 class="Heading" id="REF-04660-0180"><a name="Example">DbUpdate() </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-04660-0180"></a><pre class="Code">// The example shows a typical use for DbUpdate().
+// Data in the original file is updated using
+// transaction data from a temporary file. Then
+// the data is deleted in the transaction file.
+
+   PROCEDURE Main
+
+      USE SaleTemp ALIAS Sale NEW EXCLUSIVE
+      INDEX ON ItemNo TO SalesA
+
+      USE Items ALIAS Item NEW EXCLUSIVE
+      INDEX ON ItemNo TO ItemsA
+
+      DbUpdate( "Sale", ;
+               {|| FIELD-&gt;Stock      -= Sale-&gt;Count, ;
+                   FIELD-&gt;NumberSold += Sale-&gt;Count  }, ;
+               {|| FIELD-&gt;ItemNo } )
+
+      SELECT Sale
+      ZAP
+
+      CLOSE DATABASES
+
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DbEval().html">DbEval()</a>
+<br>
+<a href="DbSort().html">DbSort()</a>
+<br>
+<a href="DbTotal().html">DbTotal()</a>
+<br>
+<a href="FieldPut().html">FieldPut()</a>
+<br>
+<a href="INDEX.html">INDEX</a>
+<br>
+<a href="OrdCreate().html">OrdCreate()</a>
+<br>
+<a href="SUM.html">SUM</a>
+<br>
+<a href="UPDATE.html">UPDATE</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

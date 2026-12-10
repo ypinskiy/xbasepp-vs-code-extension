@@ -1,0 +1,250 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Creating DLL files</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="TOOL-00580-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BB1";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="TOOL-00590-0000" href="The_utility_program_AIMPLIB_EXE.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="TOOL-00570-0000" href="Environment_variables_for_the_linker.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Creating DLL files</span>
+<p class="Para">Dynamic linked libraries (DLL files) form the basis of the 
+operating system and should generally be considered as part of an
+application during program development under Xbase++. This chapter
+discusses how to build DLL files and uses as an example the following
+three procedures, each of which is assumed to be programmed in a
+separate PRG file:
+
+</p><pre class="Code">** File MAIN.PRG **                    // This file is used to
+   PROCEDURE Main                      // create an EXE file.
+      SayHello()                       // Procedures are contained
+      SayHi()                          // in a DLL file.
+   RETURN
+
+
+** File SAYHELLO.PRG **                // These two files are used
+   PROCEDURE SayHello                  // to create a DLL file.
+      ? "Hello world"
+   RETURN
+
+
+** File SAYHI.PRG **
+   PROCEDURE SayHi
+      ? "Hi folks"
+   RETURN
+</pre>
+<p class="Para">The Xbase++ ProjectBuilder provides the easiest way for creation of
+a DLL file
+since it can perform all necessary steps automatically. It is only
+required to create a project file which contains separate sections for
+EXE and DLL files. An appropriate project template for the ProjectBuilder
+can look like this: 
+
+</p><pre class="Code">   // File: PROJECT.XPJ
+   [PROJECT]
+       ROOT
+
+   [ROOT]
+       MAIN.EXE
+       MYFUNCS.DLL
+
+   [MAIN.EXE]
+       MAIN.PRG
+       MYFUNCS.LIB
+
+   [MYFUNCS.DLL]
+       SAYHELLO.PRG
+       SAYHI.PRG
+</pre>
+<p class="Para">The entire project consists of one EXE and one DLL file. The template
+lists the coresponding PRG source files in two separate sections. The
+section for the EXE file includes the import library MYFUNCS.LIB which
+is necessary for using DLL functions. This
+template must be expanded by calling PBUILD with the /g option and a
+second call - without the /g option - finally creates both EXE and DLL with
+its import library
+file.
+</p><a id="TOOL-00580-0060"></a><p class="Para">
+If a DLL file is to be created without the ProjectBuilder, using a
+Make utility, for example, a total of five different steps must be
+performed:
+
+</p><p CLASS="details" style="padding-left:4em">
+<span CLASS="label" style="white-space:nowrap; min-width:4em;margin-left:-4em">
+1.
+</span>
+Compile all PRG files required for the DLL file with the /dll compiler
+switch.
+
+
+</p>
+<p CLASS="details" style="padding-left:4em">
+<span CLASS="label" style="white-space:nowrap; min-width:4em;margin-left:-4em">
+2.
+</span>
+Create a file with the definitions for the modules in the DLL file (DEF
+file). This file contains a list of all functions or procedures which are
+exported from the DLL file and can be imported to an EXE file. This task is
+accomplished by the utility progam XPPFILT.EXE.
+
+
+</p>
+<p CLASS="details" style="padding-left:4em">
+<span CLASS="label" style="white-space:nowrap; min-width:4em;margin-left:-4em">
+3.
+</span>
+Create an import library (LIB) and an export file (EXP) from the DEF file.
+This is done by the utility program AIMPLIB.EXE.
+
+
+</p>
+<p CLASS="details" style="padding-left:4em">
+<span CLASS="label" style="white-space:nowrap; min-width:4em;margin-left:-4em">
+4.
+</span>
+Link OBJ files with the EXP file to a DLL.
+
+
+</p>
+<p CLASS="details" style="padding-left:4em">
+<span CLASS="label" style="white-space:nowrap; min-width:4em;margin-left:-4em">
+5.
+</span>
+To be able to use the new DLL file with a newly created EXE file,
+the import library (LIB) must be linked to the EXE file.
+
+
+</p>
+<p class="Para"><p CLASS="details" style="padding-left:0em">The following example describes these five steps. It uses the three PRG
+files MAIN.PRG, SAYHELLO.PRG and SAYHI.PRG:
+
+</p>
+</p><p class="Para"><b>Step 1: Compiling</b>
+</p><a id="TOOL-00580-0140"></a><p class="Para">
+Files for an EXE file or a DLL file must be compiled differently:
+
+</p><pre class="Code">   XPP main     /q /b
+
+   XPP sayhello /q /b /dll
+   XPP sayhi    /q /b /dll
+</pre>
+<p class="Para">Three OBJ files are created. The MAIN.OBJ file can only be linked
+to an EXE file and the files SAYHELLO.OBJ and SAYHI.OBJ can only be
+linked to a DLL file.
+</p><a id="TOOL-00580-0180"></a><p class="Para"><b>Step 2: Create the DEF file</b>
+
+</p><a id="TOOL-00580-0190"></a><p class="Para">
+To use a DLL file, all functions or procedures which can
+be called from outside the DLL must be known (export definitions).
+Definitions for exported functions or procedures
+are listed in a DEF file which is created by the utility program
+XPPFILT.EXE. It generates a DEF file from a list of OBJ files which are
+to be linked to a DLL:
+
+</p><pre class="Code">   xppfilt sayhello.obj sayhi.obj /f:myfuncs.def
+</pre>
+<p class="Para">XPPFILT.EXE creates the file MYFUNCS.DEF which contains all information
+for creating the file MYFUNCS.DLL. The example DEF file looks as
+follows:
+
+</p><pre class="Code">01:   LIBRARY myfuncs INITINSTANCE TERMINSTANCE
+02:   DATA MULTIPLE NONSHARED READWRITE LOADONCALL
+03:   CODE LOADONCALL
+04:   
+05:   EXPORTS
+06:   
+07:   ;From object file: sayhello.obj
+08:    SAYHELLO
+09:   
+10:   ;From object file: sayhi.obj
+11:    SAYHI
+</pre>
+<p class="Para">In the DEF file, comment lines start with semicolons. All other lines
+contain statements for the linker. The statement LIBRARY declares the
+file name of the DLL file and indicates whether the initialization routines
+in the DLL file are executed only once during loading or each time a
+process requires the DLL file. All DLL files created with Xbase++ must
+execute their initialization routines for each process (each program)
+and INITINSTANCE (line 1) must always be specified. 
+</p><p class="Para">When multiple Xbase++ programs access the same DLL file, they can only
+share the program code and not the variables declared in it. All data in
+a DLL file must be given the attributes MULTIPLE NONSHARED READWRITE.
+This is done using the statement DATA (line 2).
+</p><p class="Para">The option LOADONCALL specified in the statements DATA and CODE specify
+that the DLL file is loaded into memory only when a module contained in
+the DLL file is executed. The alternative is the option PRELOAD, which
+specifies that loading takes place at the start of the EXE file
+(lines 2 and 3).
+</p><p class="Para">On Win32 platforms, the options PRELOAD and LOADONCALL have no effect.
+Instead, modules are always loaded on-demand (similar to LOADONCALL).
+</p><p class="Para">Following the EXPORTS statement (line 5) all identifiers (names) for exported
+functions and procedures must be listed. Each identifier must appear
+on a line by itself. Only the functions or procedures specified
+following the EXPORTS statement can be called from an EXE file.
+</p><p class="Para"><b>Note:</b> If classes are declared in a DLL file, only the class names
+must be listed, not the method names declared for a class. The class
+name is also the name of the class function and this must be defined as
+exported.
+
+</p><a id="TOOL-00580-0290"></a><p class="Para"><b>Step 3: Create the import library</b>
+
+</p><p class="Para">The DEF file is used by the utility program AIMPLIB.EXE to create an
+import library (LIB file) and an export file (EXP file):
+
+</p><pre class="Code">   aimplib myfuncs.def
+</pre>
+<a id="TOOL-00580-0320"></a><p class="Para">
+As a result, the files MYFUNCS.LIB and MYFUNCS.EXP are created. The
+LIB file contains information about what can be imported by an EXE file
+and the EXP file defines what is exported from a DLL file.
+
+</p><p class="Para"><b>Step 4: Create the DLL file</b>
+</p><p class="Para">When the EXP file exists, the DLL file can be created by the linker.
+All OBJ files plus the EXP file must be specified:
+
+</p><pre class="Code">   ALINK /DLL sayhello.obj sayhi.obj myfuncs.exp /OUT:myfuncs.dll
+</pre>
+<p class="Para">OBJ files must be linked using the /DLL option. The name of the
+DLL file is defined using the /OUT option.
+
+</p><a id="TOOL-00580-0370"></a><p class="Para"><b>Step 5: Create the EXE file</b>
+
+</p><p class="Para">The last step creates the executable EXE file. All import libraries
+containing references to additional DLL files must be specified to the
+linker:
+
+</p><pre class="Code">   ALINK main.obj myfuncs.lib
+</pre>
+<p class="Para">This call to ALINK creates the executable file MAIN.EXE as text mode
+application. It contains no code from the DLL file, but references the
+dynamic library MYFUNCS.DLL. The code from this file is loaded when a
+function contained in the DLL is called from MAIN.EXE.
+
+</p></div><!-- id="content" -->
+</body>
+</html>

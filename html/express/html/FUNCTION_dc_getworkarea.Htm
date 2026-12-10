@@ -1,0 +1,55 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_getworkarea()</h2>
+<h3>Get the actual working area of the Desktop</h3>
+DC_GetWorkArea() returns an array of 4 elements containing the 
+usable work area of the AppDesktop().  AppDeskTop():currentSize()
+will return the full size of the desktop, however, the user may
+have limited the useful area by setting toolbars on the desktop
+as "always on top".  DC_GetWorkArea() is used to determine the
+useable area of the desktop.<br><br>Retrieves the size of the work area on the primary display monitor.
+The work area is the portion of the screen not obscured by the
+system taskbar or by application desktop toolbars.
+
+<h3>Syntax:</h3><pre>DC_GetWorkArea() -&#062 aCoords
+
+</pre>
+<h3>Returns:</h3><pre>An array of 4 elements:
+{ left, top, right, bottom }
+
+left
+Specifies the x-coordinate of the upper-left corner of the 
+rectangle.
+
+top
+Specifies the y-coordinate of the upper-left corner of the 
+rectangle.
+
+right
+Specifies the x-coordinate of the lower-right corner of the 
+rectangle.
+
+bottom
+Specifies the y-coordinate of the lower-right corner of the 
+rectangle.
+
+
+</pre>
+<h3>Arguments:</h3><pre>None.
+</pre>
+<h3>Examples:</h3><pre>// This example will create a dialog window that is sized and
+positioned to fill the useable workarea of the desktop.
+
+aWorkArea := DC_GetWorkArea()
+
+nHeight := aWorkArea[4] - aWorkArea[2]
+nWidth  := aWorkArea[3] - aWorkArea[1]
+
+oDlg := XbpDialog():new( AppDeskTop(), , ;
+      {aWorkArea[1],AppDeskTop():currentSize()[2]-aWorkArea[4]}, ;
+      {nWidth,nHeight}, , .F.)
+
+</pre>
+<h3>Files:</h3><pre>_DCFUNCT.PRG, DCLIPX.DLL</pre>
+</html>

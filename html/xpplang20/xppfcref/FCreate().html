@@ -1,0 +1,239 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>FCreate()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-05070-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BPT";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-05080-0000" href="FErase().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-05060-0000" href="FCount().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="FCreate().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="FCreate().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('FCreate().html#Example')">Example</a>
+</li>
+<li>
+<a href="FCreate().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1"><a id="REF-05070-0000" name="REF-05070-0000"></a><span class="updated">FCreate()</span></h1>
+<a id="REF-05070-0010"></a><p class="descr"><a id="REF-05070-0010" name="REF-05070-0010"></a><span class="updated">Creates a new file or sets the length of an existing file to zero.
+
+</span></p>
+<a name="syntax" /><pre class="Syntax">FCreate( &lt;cFilename&gt;, [&lt;nAttribute&gt;] ) --&gt; nFileHandle
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cFilename&gt;
+</dt><dd><p class="Para"><i>&lt;cFilename&gt;</i> is a character string containing the name of a file. If
+the file does not exist, it is created. If it already exists, the length
+of the file is set to zero, consequently deleting all data previously in
+the file.
+</p></dd><dt>&lt;nAttribute&gt;
+</dt><dd><p class="Para"><i>&lt;nAttribute&gt;</i> is an integer numeric value which sets the access mode
+for the file. Various symbolic constants are defined in the file
+"Fileio.ch" for the access mode. The constants can be combined with the
+<i>+</i> operator. Valid values for <i>&lt;nAttribute&gt;</i>
+are listed in the following table. The default value is FC_NORMAL:
+
+</p><a id="REF-05070-0070" name="REF-05070-0070"></a><span class="updated"><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="3">File attributes for use with FCreate()</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constants</td>
+
+<td class="xpprefcoltitle">Attribute</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>FC_NORMAL</td>
+<td>Normal</td>
+<td>creates file with read and write access (default value)</td>
+</tr>
+
+<tr>
+<td>FC_READONLY</td>
+<td>Read-only</td>
+<td>creates file with read access</td>
+</tr>
+
+<tr>
+<td>FC_HIDDEN</td>
+<td>Hidden</td>
+<td>creates hidden file</td>
+</tr>
+
+<tr>
+<td>FC_SYSTEM</td>
+<td>System</td>
+<td>creates system file</td>
+</tr>
+
+<tr>
+<td>FC_AUTODELETE</td>
+<td>&nbsp;</td>
+<td>creates file that is deleted when closed</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</span><a id="REF-05070-0080" name="REF-05070-0080"></a><span class="updated"><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">File handle attributes for use with FCreate()</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constants</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>FA_INHERITABLE</td>
+<td>File handle can be used in child processes (RunShell())</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</span></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">FCreate() returns an integer numeric value. This number is the file
+handle returned from the operating system for <i>&lt;cFilename&gt;</i>. If an error occurs, the
+return value is -1 and the error code can be retrieved using FError().
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The low level file function FCreate() creates or recreates a file and
+opens it for write access. When the file <i>&lt;cFilename&gt;</i> already
+exists, it is reset to zero length, which means all information
+contained in the file is lost. If <i>&lt;cFilename&gt;</i> cannot be opened for
+write access, FCreate() returns the value -1. The error which occurred
+can be determined by the error code returned from the function FError().
+</p><p class="Para">The return value of FCreate() is the file handle and must be assigned to
+a variable so that further file operations can be performed on the file.
+The file remains open for write access until the file handle is passed
+to the function FClose(). The file attribute specified with
+<i>&lt;nAttribute&gt;</i> is set when the file is closed. Therefore with
+FCreate() a file with exclusive read access (read only) can be created
+and filled with information. The file receives the "Read only" status
+only when it is closed.
+</p><p class="Para">Low level file functions do not recognize either the path set with PATH
+or specified with DEFAULT. Therefore, <i>&lt;cFilename&gt;</i> must be a
+complete file name with drive and path specified. When no drive or path
+is included in <i>&lt;cFilename&gt;</i>, the file is created in the current
+directory.
+</p>
+<h3 class="Heading" id="REF-05070-0150"><a name="Example">FCreate() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, a file is created and a character
+// string is written into the file.
+
+   #include "Fileio.ch"
+
+   PROCEDURE Main
+      LOCAL nHandle := FCreate( "NEWFILE.TXT", FC_NORMAL )
+
+      IF nHandle == -1
+         ? "Error with creation of the file:", FError()
+      ELSE
+         FWrite( nHandle, "James Bond's BMW", 16 )
+         FClose( nHandle )
+      ENDIF
+
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="FAttr().html">FAttr()</a>
+<br>
+<a href="FClose().html">FClose()</a>
+<br>
+<a href="FError().html">FError()</a>
+<br>
+<a href="FOpen().html">FOpen()</a>
+<br>
+<a href="FSeek().html">FSeek()</a>
+<br>
+<a href="FWrite().html">FWrite()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+Fileio.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

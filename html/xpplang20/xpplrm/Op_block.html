@@ -1,0 +1,178 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>{|| }</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-01190-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-01200-0000" href="Statements_and_Declarations.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-01180-0000" href="Op_curlybracket.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="Op_block.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('Op_block.html#Example')">Example</a>
+</li>
+<li>
+<a href="Op_block.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">{|| }</h1>
+<a id="REF-01190-0010"></a><p class="descr">Delimiting characters for literal code blocks.
+
+</p>
+<a name="syntax" /><pre class="Syntax">{ | [&lt;Parameters,...&gt;] | &lt;Expression,...&gt; }
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;Parameters,...&gt;
+</dt><dd><p class="Para"><i>&lt;Parameters,...&gt;</i> is a comma separated list containing the names of
+the formal code block parameters. LOCAL variables are created from this
+list and are only visible within a code block. The values passed to the
+code block by the function Eval() are assigned to these variables.
+</p></dd><dt>&lt;Expression,...&gt;
+</dt><dd><p class="Para"><i>&lt;Expression,...&gt;</i> is a comma separated list of expressions which are
+evaluated when a code block is passed to the function Eval().
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The characters <i>{|| }</i> indicate a literal code block in the program
+code. A code block is a data type which contains executable program
+code. Code blocks are a very powerful feature which increases the
+flexibility of Xbase++ programs.  A code block separates the point at
+which code is generated from the point where the code is executed. A
+<i>Codeblock</i> allows executable program code to be assigned as the
+value of a variable. The program code contained in a code block or in a
+variable is executed by passing it to the function Eval().
+
+</p><p class="Para">A literal code block, like a literal array, is delimited by curly braces
+{}. For a code block, the characters || must also be included after the
+opening bracket {. Between these two characters a comma separated list
+<i>&lt;Parameters,...&gt;</i> may be included to declare the formal parameters
+of the code block. This parameter list is similar to the parameter list
+of user defined functions. The parameters designate variables which are
+visible only within the code block. When a code block is executed by the
+function Eval(), the parameters receive the arguments passed to the code
+block from Eval().
+</p><p class="Para">After the characters || there must be at least one expression. Multiple
+expressions can be included in the code block. The expressions must be
+separated by commas. When a code block is executed by the function
+Eval(), the expressions in the code block are evaluated from left to
+right. The function Eval() returns the value of the last expression in
+the list <i>&lt;Expression,...&gt;</i> within a code block.
+</p><p class="Para">Since a code block is a data type for variables, a user defined function
+can generate a code block at runtime and return this as the function's
+return value. This has far reaching consequences.
+</p><p class="Para">In a function, variables that are declared LOCAL are normally discarded
+after the function returns. But it is possible that a variable declared
+LOCAL in the context of the function can be included in a code block
+returned from the function.  In this case, the function's LOCAL variable
+is not discarded, but continues to exist in the returned code block.
+With the help of the code block, LOCAL variables can detach themselves
+from the context of the function where they were declared and become
+what is called a "detached LOCAL". Thus, the lifetime of a detached
+LOCAL is actually longer than that of the function in which it is
+declared.
+
+</p><p class="Para"><b>Note:</b> This does not work with PRIVATE variables.
+</p>
+<h3 class="Heading" id="REF-01190-0140"><a name="Example">Literal code blocks {|| } </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// This example shows the basic structure of a code block
+// and the passing of a variable to the code block by value and
+// by reference.
+
+   PROCEDURE Main
+      LOCAL bBlock := {|n| n+=10 }
+      LOCAL nValue := 1
+                                       // pass by value
+      ? Eval( bBlock, nValue )         // result: 11
+      ? nValue                         // result: 1
+
+                                       // pass by reference
+      ? Eval( bBlock, @nValue )        // result: 11
+      ? nValue                         // result: 11
+
+   RETURN
+</pre><h3 class="Heading" id="REF-01190-0150"><a name="Example">Using code blocks to call functions </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-01190-0150"></a><pre class="Code">// In this example a function call is placed in a code
+// block. The function SetPos() is first executed by Eval()
+// where it sets the curser to the position where it was
+// at the entrance to the procedure Test().
+
+   PROCEDURE Main
+      LOCAL bBlock := {|a| SetPos(a[1],a[2]) }
+      LOCAL aCursor:= { Row(), Col() } // save position
+
+      @ 10, 20 SAY "Cursor position is changed"
+
+      Eval( bBlock, aCursor )          // restore position
+   RETURN
+</pre><h3 class="Heading" id="REF-01190-0160"><a name="Example">Code block with detached LOCALs </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-01190-0160"></a><pre class="Code">// In this example the UDF SaveCursor() saves the
+// position of the cursor in a code block. When
+// the code block is executed, the saved cursor
+// coordinates are passed to the function SetPos().
+// The saved coordinates are stored in "detached"
+// LOCAL variables within the code block.
+
+   PROCEDURE Main
+      LOCAL bBlock := SaveCursor()     // save position
+
+      @ 10, 20 SAY "Cursor position is changed"
+
+      Eval( bBlock )                   // restore position
+   RETURN
+
+   FUNCTION SaveCursor()
+      LOCAL nRow := Row()              // initialize
+      LOCAL nCol := Col()              // LOCAL variables
+
+   RETURN {|| SetPos( nRow, nCol ) }   // build code block and
+                                       // return
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="../xppfcref/AEval().html">AEval()</a>
+<br>
+<a href="../xppfcref/AScan().html">AScan()</a>
+<br>
+<a href="../xppfcref/ASort().html">ASort()</a>
+<br>
+<a href="../xppfcref/DbEval().html">DbEval()</a>
+<br>
+<a href="../xppfcref/Eval().html">Eval()</a>
+<br>
+<a href="LOCAL.html">LOCAL</a>
+<br>
+<a href="PRIVATE.html">PRIVATE</a>
+<br>
+<a href="PUBLIC.html">PUBLIC</a>
+<br>
+<a href="STATIC.html">STATIC</a>
+
+</p>
+</div><!-- id="content" -->
+</body>
+</html>

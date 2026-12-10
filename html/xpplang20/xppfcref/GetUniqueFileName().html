@@ -1,0 +1,128 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>GetUniqueFileName()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-05460-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BP7";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-09900-0000" href="GetWindowRestorePlacement().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-05450-0000" href="GetToMousePos().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="GetUniqueFileName().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="GetUniqueFileName().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('GetUniqueFileName().html#Example')">Example</a>
+</li>
+<li>
+<a href="GetUniqueFileName().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">GetUniqueFileName()</h1>
+<a id="REF-05460-0010"></a><p class="descr">Creates a unique name for a file.
+
+</p>
+<a name="syntax" /><pre class="Syntax">GetUniqueFileName( [&lt;cPath&gt;], [&lt;cPrefix&gt;] ) --&gt; cFileName
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cPath&gt;
+</dt><dd><p class="Para">A character string that specifies the directory in which the file
+will be created. If no directory is specified, the default
+directory for temporary files is used. The default directory
+for temporary files is defined in the 'TEMP' environment variable.
+</p></dd><dt>&lt;cPrefix&gt;
+</dt><dd><p class="Para">Specifies an arbitrary prefix string. This parameter is optional and
+defaults to the character string 'xpp'.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">GetUniqueFileName() returns a file name that is unique within the
+directory specified. The file name is returned including path
+information.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function GetUniqueFileName() creates a unique file name. It
+can be used for creating temporary files using the low-level file
+functions, for example. The file name returned is comprised of a
+prefix (3 characters) and a number in hexadecimal format. The exact
+format of the file name returned is platform-dependent. Generally,
+it conforms to the following convention:
+
+</p><pre class="Code">  "&lt;cPath&gt;\&lt;cPrefix&gt;&lt;number&gt;.TMP"
+</pre>
+<p class="Para"><b>Note:</b> To ensure uniqueness of the filename the function creates an empty
+file <i>&lt;cFileName&gt;</i>.
+
+
+
+After the function returned an empty file with the corresponding
+name was created on the drive.
+
+</p>
+<h3 class="Heading" id="REF-05460-0130"><a name="Example">Example for using GetUniqueFileName() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">  // The example uses GetUniqueFileName() to create
+  // a temporary file
+  PROCEDURE Main()
+
+   LOCAL cFileName
+   LOCAL nFile
+   LOCAL cData := "Test data for temporary file"
+
+     cFileName := GetUniqueFileName( , "TST" )  // Sample return: "C:\TEMP\TST94.TMP"
+     nFile     := FCreate( cFileName )
+     IF nFile == -1
+        Alert( "Can't create temporary file!" )
+        QUIT
+     ENDIF
+
+     FWrite( cData, Len(cData) )
+     FClose( nFile )
+
+     WAIT "Temporary file " + cFileName + " created. Please press a key."
+
+  RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="FCreate().html">FCreate()</a>
+<br>
+<a href="FOpen().html">FOpen()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

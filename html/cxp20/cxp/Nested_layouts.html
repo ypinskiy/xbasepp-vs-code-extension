@@ -1,0 +1,127 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Nested layouts</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="CXP-00190-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BBS";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="CXP-00200-0000" href="Pagelets_explained.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="CXP-00180-0000" href="Understanding_sections.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Nested layouts</span>
+<p class="Para">Layout pages can be nested. It is absolutely legal to reference another
+layout from a layout page. In fact, layout pages support all features of 
+a CXP page, except that they can not be accessed directly. Instead, layouts
+need to be referenced in a CXP page for being executed.
+
+</p><p class="Para">A nested layout is a layout which refers to another (outer) layout. This approach is useful
+when a subset of pages require the same markup, as is often the case when certain sections of
+a website or web application need to appear slightly different from the others while retaining
+the same look and feel.
+
+</p><p class="Para">In the layout file below, we output the department description and the content of the
+content page. We also create a footer section to be rendered in the referenced layout
+company.layout. 
+
+</p><pre class="Code">&lt;!-- file: development.cxp --&gt;
+&lt;%#page layout="./development.layout" %&gt;
+
+&lt;h2&gt;We love to create the future...&lt;/h2&gt;
+&lt;%
+ ::Session:EmployeeCount := 9
+%&gt;
+
+&lt;h2&gt;@(Milliseconds()) ms since midnight!&lt;/h2&gt;
+</pre>
+<pre class="Code">&lt;!-- file: development.layout --&gt;
+&lt;%#page layout="./company.layout" %&gt;
+&lt;div style="font-size:18pt;background-color:#aaaaaa;color:#efefef;"&gt;
+Development Department&lt;br&gt;&lt;small&gt;@(::Session:EmployeeCount)&lt;/small&gt;
+&lt;/div&gt;
+
+@RENDER Body
+
+@SECTION Footer
+&lt;%
+  aTips := {;
+            "Not everything that can be counted counts, and not everything that counts can be counted.",;
+            "Imagination is more important than knowledge.",;
+            "There are no facts, only interpretations.",;
+            "The best way to predict the future is to invent it.",;
+            "Well done is better than well said.",;
+            "Research is what I'm doing when I don't know what I'm doing." }
+%&gt;
+&lt;p&gt;@(aTips[RandomInt(1,Len(aTips))])&lt;/p&gt;
+</pre>
+<pre class="Code">&lt;!-- file: company.layout --&gt;
+&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+ &lt;head&gt;
+   &lt;title&gt;MyCompany&lt;/title&gt;
+ &lt;/head&gt;
+
+ &lt;body&gt;
+   &lt;div style="font-size:18pt;background-color:#ff0000;color:#efefef;"&gt;
+   MyCompany
+   &lt;/div&gt;
+
+   &lt;!--- content from page/layout referencing this layout is rendered here --&gt;
+   @RENDER Body
+
+   &lt;div style="font-size:8pt;background-color:#0000ff;color:#efefef;"&gt;
+      @RENDER Footer
+   &lt;/div&gt;
+ &lt;/body&gt;
+&lt;/html&gt;
+</pre>
+<p class="Para"><b>Note:</b> It is important to explicitly render the body within each layout
+page using a
+<a id="dummy" href="mk:@MSITStore:cxp20.chm::/cxp/CxpAbstractPage()$RenderSection().html">:renderSection("Body")</a>
+method call or a @RENDER Body command in your
+markup. Otherwise, the content will not appear in the outer layout(s).
+
+</p><p class="Para">The order of execution of your Xbase++ code is as follows: first, the development.cxp content page is
+executed. Afterwards, the referenced development.layout is called and the content created by the CXP page
+is rendered at the location of the @RENDER Body command. After the content of the development.layout page
+has been created, the referenced layout page company.layout is executed and again, the content of the 
+inner layout is rendered using the @RENDER Body command. In addition the Footer section from our 
+inner layout is rendered using the @RENDER Body command. In addition the Footer section from our
+development.layout page is also rendered using the @RENDER Footer command. The final content is then
+delivered to the client.
+
+</p><p class="Para">The following are some best-practice rules related to layout pages:
+</p><div class='block'><span class='block'>&nbsp;</span><p class="Para">Whenever you find yourself adding the same content to more than one CXP page, it is time to consider using 
+layouts for defining this content at a central location, and for sharing it between pages.
+</p></div><div class='block'><span class='block'>&nbsp;</span><p class="Para">Always try to have all your CSS/JS files included in the master layout file.
+</p></div><div class='block'><span class='block'>&nbsp;</span><p class="Para">If a CXP pages requires specific Javascript frameworks to be included, simply add a script section to your master 
+layout file.
+</p></div><div class='block'><span class='block'>&nbsp;</span><p class="Para">Do not have more than 3 to 4 levels of nested layout files. Do not define more than 3 to 4 sections. This is enough 
+even for large websites.
+
+</p></div></div><!-- id="content" -->
+</body>
+</html>

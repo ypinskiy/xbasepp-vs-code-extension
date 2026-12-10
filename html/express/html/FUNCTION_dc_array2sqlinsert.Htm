@@ -1,0 +1,44 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_array2sqlinsert()</h2>
+<h3>Create SQL statement for inserting records</h3>
+DC_Array2SQLInsert() is used to create a SQL statement for inserting
+records into a database.  This accepts an 2-dimensional array
+that matches the order of fields or a 1-dimensional array of
+record objects.
+
+<h3>Syntax:</h3><pre>DC_Array2SQLInsert( <a href=#dc_array2sqlinsert:aData>&#060aData&#062</a>, ;
+                    <a href=#dc_array2sqlinsert:cTable>&#060cTable&#062</a>, ;
+                    <a href=#dc_array2sqlinsert:aExclude>&#060aExclude&#062</a> ) -&#062 cSQLStatement
+
+</pre>
+<h3>Returns:</h3><pre>A character string.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_array2sqlinsert:aData"></a>&#060aData&#062 is a 2-dimensional array of values to write to the database
+or a 1-dimensiona array of record objects to write to the database.
+
+<a name="dc_array2sqlinsert:cTable"></a>&#060cTable&#062 is the table name.  The default is Alias().
+
+<a name="dc_array2sqlinsert:aExclude"></a>&#060aExclude&#062 is an aoption array of field names to exclude.
+
+</pre>
+<h3>Notes:</h3>This function is handy when processing a lot of transactions thatrequire adding many records to a database at one time.  Normalappend() require locking and unlocking and also take a considerableamount of time.  SQL INSERT, on the other hand, is very fastbecause everything is being done on the server.  In additiona BEGIN TRANSACTION is put into the SQL at the beginning and aCOMMIT WORK at the end.  This insures that no other task orworkstation can write to the database until all records areinserted.
+<h3>Examples:</h3><pre>USE TRANS
+
+aRecords := {}
+
+oRecord := DC_DBRecord():new()
+TRANS-&#062(dbGoTo(0))
+
+oRecord:date := Date()
+...
+oRecord:tran_type := 'LOGIN'
+
+AAdd(aRecords,oRecord)
+
+cSQL := DC_Array2SqlInsert(aRecords)</pre>
+<h3>Files:</h3><pre>_DCSQL.PRG, DCLIPX.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="CLASS_dc_adsstatement.HTM">dc_adsstatement()</A>
+</pre>
+</html>

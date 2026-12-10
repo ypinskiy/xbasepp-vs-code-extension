@@ -1,0 +1,193 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>SEEK</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-08580-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BJQ";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-08590-0000" href="SELECT.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-09450-0000" href="Seconds().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="SEEK.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="SEEK.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('SEEK.html#Example')">Example</a>
+</li>
+<li>
+<a href="SEEK.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1"><a id="REF-08580-0000" name="REF-08580-0000"></a><span class="updated">SEEK</span></h1>
+<a id="REF-08580-0010"></a><p class="descr"><a id="REF-08580-0010" name="REF-08580-0010"></a><span class="updated">Positions the record pointer based on the value of an index
+
+expression.
+</span></p>
+<a name="syntax" /><pre class="Syntax">SEEK [LAST] &lt;Expression&gt; ;
+     ORDER [TAG] &lt;cTagName&gt;|&lt;nIndex&gt; ;
+     [IN &lt;nWorkArea&gt; | &lt;cAlias&gt; ] ;
+     [SOFTSEEK]
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt><a id="REF-08580-0030" name="REF-08580-0030"></a><span class="updated">LAST LAST</span>
+</dt><dd><p class="Para"><a id="REF-08580-0040" name="REF-08580-0040"></a><span class="updated">The option <i>LAST</i> seeks the last occurrence of the specified 
+&lt;Expression&gt;. If not specified, the default, seeks the first occurrence.
+</span></p></dd><dt>&lt;Expression&gt;
+</dt><dd><p class="Para"><i>&lt;Expression&gt;</i> is an expression whose value is searched for in the
+controlling index. The record pointer (RecNo()) is positioned to
+the corresponding record after the search.
+</p></dd><dt><a id="REF-08580-0070" name="REF-08580-0070"></a><span class="updated">&lt;cTagName&gt;</span>
+</dt><dd><p class="Para"><a id="REF-08580-0080" name="REF-08580-0080"></a><span class="updated"><i>&lt;cTagName&gt;</i> is a character string specifying the name within the
+index file of the index to set as the controlling index.
+<i>&lt;cTagName&gt;</i> is comparable to the alias name of a work area.
+</span></p></dd><dt><a id="REF-08580-0090" name="REF-08580-0090"></a><span class="updated">&lt;nIndex&gt;</span>
+</dt><dd><p class="Para"><a id="REF-08580-0100" name="REF-08580-0100"></a><span class="updated"><i>&lt;nIndex&gt;</i> is a positive integer specifying the ordinal position
+within a work area of the index to select as the controlling index. The
+indexes are numbered in the order that they were activated using
+OrdListAdd() or SET INDEX TO.
+</span></p></dd><dt><a id="REF-08580-0110" name="REF-08580-0110"></a><span class="updated">IN &lt;nWorkArea&gt;</span>
+</dt><dd><p class="Para"><a id="REF-08580-0120" name="REF-08580-0120"></a><span class="updated"><i>&lt;nWorkArea&gt;</i> is a positive integer specifying the ordinal number of
+the work area being selected.
+</span></p></dd><dt><a id="REF-08580-0130" name="REF-08580-0130"></a><span class="updated">IN &lt;cAlias&gt;</span>
+</dt><dd><p class="Para"><a id="REF-08580-0140" name="REF-08580-0140"></a><span class="updated">This argument is either a literal alias name or a character expression
+containing the alias name in parentheses. The alias name indicates
+the work area whose files are to be closed.
+</span></p></dd><dt><a id="REF-08580-0150" name="REF-08580-0150"></a><span class="updated">SOFTSEEK SOFTSEEK</span>
+</dt><dd><p class="Para"><a id="REF-08580-0160" name="REF-08580-0160"></a><span class="updated">The option <i>SOFTSEEK</i> is optional. If <i>&lt;lSoftSeek&gt;</i> is 
+not specified, the current setting of SET SOFTSEEK ON | OFF is 
+used. 
+</span></p><p class="Para"><i>&lt;Expression&gt;</i> is an expression whose value is searched for in the
+controlling index. The record pointer (RecNo()) is positioned to
+the corresponding record after the search.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">If <i>&lt;Expression&gt;</i> is a character string, the first entry beginning
+with this string is searched in the index file. The expression
+SEEK "An", for example, positions the record pointer on the
+first record whose index key starts with the letters "An".
+</p><p class="Para">When the value of <i>&lt;Expression&gt;</i> is not found in the index file, the
+position of the record pointer depends on the setting of SET SOFTSEEK.
+Normally SET SOFTSEEK is set to OFF, causing the record pointer to be
+positioned on the "Phantom" record when <i>&lt;Expression&gt;</i> is not found
+in the index file (with DBF files, this corresponds to the position
+LastRec()+1). The function Found() then returns the value .F. and the
+function Eof() returns the value .T.. If SET SOFTSEEK is set to ON, an
+"inexact" search is performed and the data record pointer is positioned
+on the first record whose value is greater than the value of
+<i>&lt;Expression&gt;</i>. When such a record exists, the function Found() as
+well as Eof() return the value .F. (false).
+</p><p class="Para">SEEK searches for a value in an index file. If no index file is open in
+the current work area, no search occurs and the record pointer remains
+unchanged.
+</p><p class="Para">The function DbSeek() is the functional equivalent of the command SEEK.
+</p>
+<h3 class="Heading" id="REF-08580-0230"><a name="Example">SEEK </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example shows the command SEEK and the different
+// behavior caused when SOFTSEEK is ON or OFF.
+
+   PROCEDURE Main
+      USE Customer NEW EXCLUSIVE
+      INDEX ON Upper(LName+FName) TO CustName
+      SET INDEX TO CustName
+
+      ? LName                          // result: Anderson
+      ? FName                          // result: John
+      ? LastRec()                      // result: 100
+
+      SET SOFTSEEK OFF
+      GO BOTTOM
+
+      ** Search value corresponds to the index expression
+      ** (upper case letters)
+      SEEK  "ANDERSON      JOHN"
+      ? RecNo()                        // result: 13
+
+      ** Search value does not correspond to the index expression
+      SEEK  "Anderson      John"
+      ? RecNo()                        // result: 101
+      ? Found()                        // result: .F.
+      ? Eof()                          // result: .T.
+
+      SET SOFTSEEK ON                  // turn on "inexact" search
+
+      ** Search value corresponds to the index expression
+      SEEK  "ANDERSON      JOHN"
+      ? LName                          // result: Anderson
+      ? FName                          // result: John
+      ? Found()                        // result: .T.
+      ? Eof()                          // result: .F.
+
+      ** Search value does not correspond to the index expression
+      ** The record with the next greatest value is found
+      SEEK  "Anderson      John"
+      ? LName                          // result: Baker
+      ? FName                          // result: Fred
+      ? Found()                        // result: .F.
+      ? Eof()                          // result: .F.
+
+      CLOSE Customer
+
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DbSeek().html">DbSeek()</a>
+<br>
+<a href="Eof().html">Eof()</a>
+<br>
+<a href="Found().html">Found()</a>
+<br>
+<a href="SET_SOFTSEEK.html">SET SOFTSEEK</a>
+<br>
+<a href="Set().html">Set()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+STD.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

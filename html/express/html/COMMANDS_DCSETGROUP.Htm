@@ -1,0 +1,55 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCSETGROUP</h2>
+<h3>Set the GROUP name for successive DC* commands</h3>
+ The command DCSETGROUP creates a new GROUP definition and 
+ adds the definition to the array named GETLIST which is later
+ processed by the DC_READGUI() function or by the DCREAD GUI
+ command.  DCSETGROUP is used to set the default GROUP name to 
+ be used for all successive DC* commands when the GROUP clause 
+ is not used.
+
+<h3>Syntax:</h3><pre>DCSETGROUP [<a href=#DCSETGROUP:TO>TO</a>] [&#060cGroup&#062]
+
+
+</pre>
+<h3>Arguments:</h3><pre><a name="DCSETGROUP:TO"></a>TO &#060cGroup&#062 is the name of the group.
+
+</pre>
+<h3>Examples:</h3><pre>#include "dcdialog.ch"
+
+PROCEDURE Xtest()
+
+LOCAL oTabPage1, oTabPage2, GetList := {}
+
+@ 1,1 DCTABPAGE oTabPage1 CAPTION 'Page 1' SIZE 50,10
+
+DCSETPARENT TO oTabPage1
+DCSETGROUP TO 'PAGE1'
+
+@ 2,2 DCSAY 'This goes on Tab Page ONE'
+@ 4,2 DCSAY 'This goes on Tab Page ONE too!'
+@ 6,2 DCSAY 'This goes on Tab Page ONE too!'
+
+DCSETPARENT TO
+DCSETGROUP TO
+
+@ 0,0 DCTABPAGE oTabPage2 CAPTION 'Page 2' RELATIVE oTabPage1
+
+DCSETPARENT TO oTabPage2
+DCSETGROUP TO 'PAGE2'
+
+@ 2,2 DCSAY 'This goes on Tab Page TWO'
+@ 4,2 DCSAY 'This goes on Tab Page TWO too!'
+@ 6,2 DCSAY 'This goes on Tab Page TWO too!'
+
+DCREAD GUI FIT ADDBUTTONS TITLE 'Example of DCSETGROUP command'
+
+RETURN nil
+
+</pre>
+<h3>Files:</h3><pre>DCDIALOG.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_getrefresh.HTM">DC_GetRefresh()</A>
+</pre>
+</html>

@@ -1,0 +1,327 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DataRef()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-01750-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-01750-0230" href="DataRef()$changed.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-02840-0480" href="DataObject()$setNoIVar().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DataRef().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DataRef().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DataRef().html#Example')">Example</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DataRef()</h1>
+<a id="REF-01750-0010"></a><p class="descr">Class function of the DataRef class.
+ 
+</p>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function DataRef() returns the class object of the DataRef class.
+</p>
+<h3 class="Heading">Subclass</h3>
+<p class="Para">
+<a id="REF-02050-0000" href=XbpBrowse().html class="OutLink">XbpBrowse()</a>, 
+<a id="REF-02280-0000" href=XbpListBox().html class="OutLink">XbpListBox()</a>, 
+<a id="REF-02320-0000" href=XbpMLE().html class="OutLink">XbpMLE()</a>, 
+<a id="REF-02450-0000" href=XbpScrollBar().html class="OutLink">XbpScrollBar()</a>, 
+<a id="REF-02460-0000" href=XbpSetting().html class="OutLink">XbpSetting()</a>, 
+<a id="REF-02470-0000" href=XbpSLE().html class="OutLink">XbpSLE()</a>, 
+<a id="REF-02660-0000" href=XbpTreeView().html class="OutLink">XbpTreeView()</a>, 
+<a id="REF-02670-0000" href=XbpTreeViewItem().html class="OutLink">XbpTreeViewItem()</a>
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The exclusive purpose of objects of the DataRef class is to reference
+data. Many Xbase Parts are derived from this class and the XbpWindow
+class. Since it has a visual representation and can access data, an
+Xbase Part is derived from XbpWindow as well as from DataRef. An Xbase
+Part can then manage both the screen display and the data.
+</p><p class="Para">The DataRef class provides services for other classes and is only
+significant in relation to other classes. A DataRef object is useless by
+itself. The service of a DataRef object is to reference data which is
+stored in variables (field variables or memory variables). This includes
+reading, assigning values to variables, data validation and the ability
+to undo changes made to the data.
+</p><p class="Para">The most important methods of a DataRef object are <i>:setData()</i> and
+<i>:getData()</i>. These two methods are used to define the current value
+in an Xbase Part edit buffer or to read the value and assign it to a
+variable. In this discussion of the DataRef class, the XbpSLE class is
+used to illustrate the DataRef class. The edit buffer of the XbpSLE
+object is set and read using <i>:setData()</i> and <i>:getData()</i>. The
+XbpSLE class is derived from DataRef and consequently these two methods
+also exist for XbpSLE objects. This can be shown in the following
+program code:
+
+
+</p><pre class="Code">   cText := "Copy characters into the edit buffer"
+   oSLE:setData( cText )
+
+   // process events within SLE (Event loop)
+
+   cText := oSLE:getData()
+   ? cText    // result: what the user has input
+</pre>
+<p class="Para">This program code illustrates the use of the methods <i>:setData()</i> and
+<i>:getData()</i>. <i>:setData()</i> is used to pass data to the Xbase Part
+and <i>:getData()</i> is later used to read the data. In the meantime,
+data is processed by the user within the event loop.
+</p><p class="Para">In the example, an argument (the memory variable cText) is passed to the
+method <i>:setData()</i> and the return value of <i>:getData()</i> is
+assigned to the variable <i>cText</i>. This process can be automated by
+assigning a code block for data handling to the instance variable
+<i>:dataLink</i>:
+</p><pre class="Code">   cText := "Pass characters to the edit buffer"
+   oSLE:dataLink := {|x| IIf( x==NIL, cText, cText := x) }
+   oSLE:setData()
+
+   // process events within SLE (Event loop)
+
+   oSLE:getData()
+   ? cText    // result: whatever the user has input
+</pre>
+<p class="Para">In this modified example, the data is passed between the memory variable
+and the Xbase Part using the data code block assigned to the instance
+variable <i>:dataLink</i>. When <i>:dataLink</i> contains a code block, this
+code block is evaluated by the method <i>:setData()</i> with no arguments.
+The value of the variable (the return value of the code block) is then
+sent to the Xbase Part. In the example, the value of <i>cText</i> is
+copied into the edit buffer of the input field <i>oSLE</i>. When
+<i>:getData()</i> is called, the current value of the Xbase Part is passed
+to the code block. The code block contained in <i>:dataLink</i> assigns
+the value to a variable referenced by the code block.
+</p>
+<h3 class="heading"><a name="REF-01750-0160">Class methods</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-01750-0170" href="DataRef()$new().html">:new()</a></td>
+ <td class="Para" valign="top"><a id="REF-01750-0180"></a>Creates an instance of the DataRef class.
+
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="heading"><a name="REF-01750-0220">Instance variables</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-01750-0230" href="DataRef()$changed.html">:changed</a></td>
+ <td class="Para" valign="top"><a id="REF-01750-0260"></a>Indicates whether data has been changed.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-01750-0290" href="DataRef()$dataLink.html">:dataLink</a></td>
+ <td class="Para" valign="top"><a id="REF-01750-0320"></a>Data code block of a DataRef object.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-01750-0370" href="DataRef()$lastValid.html">:lastValid</a></td>
+ <td class="Para" valign="top"><a id="REF-01750-0400"></a>Result of the last data validation.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-01750-0430" href="DataRef()$undo.html">:undo</a></td>
+ <td class="Para" valign="top"><a id="REF-01750-0460"></a>A code block executed by the method <i>:undo()</i>.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-01750-0490" href="DataRef()$undoBuffer.html">:undoBuffer</a></td>
+ <td class="Para" valign="top"><a id="REF-01750-0520"></a>Original value before the edit buffer was changed.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-01750-0550" href="DataRef()$validate.html">:validate</a></td>
+ <td class="Para" valign="top"><a id="REF-01750-0580"></a>Code block for data validation
+
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="heading"><a name="REF-01750-0620">Methods</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-01750-0630" href="DataRef()$editBuffer().html">:editBuffer()</a></td>
+ <td class="Para" valign="top"><a id="REF-01750-0640"></a>Returns the current value in the edit buffer of an Xbase Part.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-01750-0690" href="DataRef()$getData().html">:getData()</a></td>
+ <td class="Para" valign="top"><a id="REF-01750-0700"></a>Reads the current value of the edit buffer and passes it to <i>:dataLink</i>
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-01750-0750" href="DataRef()$setData().html">:setData()</a></td>
+ <td class="Para" valign="top"><a id="REF-01750-0760"></a>Assigns a value to the edit buffer of an Xbase Part
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-01750-0830" href="DataRef()$undo().html">:undo()</a></td>
+ <td class="Para" valign="top"><a id="REF-01750-0840"></a>Cancels the last edit operation
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-01750-0890" href="DataRef()$validate().html">:validate()</a></td>
+ <td class="Para" valign="top"><a id="REF-01750-0900"></a>Validates the data in the edit buffer.
+
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="Heading" id="REF-01750-0960"><a name="Example">Xbase Parts and databases </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-01750-0960"></a><pre class="Code">// This illustrates the basic relationship of :dataLink,
+// :validate, :setData(), :getData() and :undo() in an
+// example with two input fields (SLE) and two pushbuttons
+// (PB). The SLEs allow editing of the two fields and the
+// PBs move the record pointer. The UDF WriteSkip() performs
+// record locking, validating, writing, skipping and re-reading
+// the data.
+
+   #include "Xbp.ch"
+   #include "Appevent.ch"
+
+   PROCEDURE Main
+      LOCAL nEvent:=0 , mp1, mp2, oXbp
+      LOCAL oSle1, oSle2
+      FIELD LName, FName
+
+      SetColor("N/W")
+      CLS
+
+      USE Customer
+
+      // create two SLEs for editing the fields
+      oSle1 := XbpSle():new( ,, {110,230}, {210,25} )
+      oSle1:dataLink := {|x| IIf( x==NIL, LName, LName:=x ) }
+      oSle1:validate := {|o| ! Empty( o:editBuffer() ) }
+      oSle1:create():setData()
+
+      oSle2 := XbpSle():new( ,, {110,170}, {210,25} )
+      oSle2:dataLink := {|x| IIf( x==NIL, FName, FName:=x ) }
+      oSle2:validate := {|o| ! Empty( o:editBuffer() ) }
+      oSle2:create():setData()
+
+      // create two pushbuttons for skipping
+      oXbp := XbpPushButton():new ( ,, {110,80}, {100,30} )
+      oXbp:caption  := "~Next"
+      oXbp:create()
+      oXbp:activate := {|| WriteSkip( {oSle1, oSle2}, 1 ) }
+
+      oXbp := XbpPushButton():new ( ,, {220,80}, {100,30} )
+      oXbp:caption  := "~Previous"
+      oXbp:create()
+      oXbp:activate := {|| WriteSkip( {oSle1, oSle2},-1 ) }
+
+      DO WHILE nEvent &lt;&gt; xbeP_Close
+         nEvent := AppEvent( @mp1, @mp2, @oXbp )
+         oXbp:handleEvent( nEvent, mp1, mp2 )
+      ENDDO
+   RETURN
+
+   // write data from the Xbase Parts into the file before
+   // moving the record pointer
+   //
+   PROCEDURE WriteSkip( aXParts, nSkip )
+      LOCAL i, imax, oXbp
+
+      IF DbRLock( Recno() )            // lock data record
+         imax := Len( aXParts )
+         FOR i:=1 TO imax
+            oXbp := aXParts[i]
+            IF oXbp:validate()         // validate data
+               oXbp:getData()          // write data to file
+            ELSE
+               oXbp:undo()             // validation failed
+            ENDIF
+         NEXT
+         DbRUnlock( Recno() )          // release lock
+      ENDIF
+
+      DbSkip( nSkip )                  // move record pointer
+
+      FOR i:=1 TO imax
+         aXParts[i]:setData()          // assign fields to XBPs
+      NEXT
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="XbpListBox().html">XbpListBox()</a>
+<br>
+<a href="XbpMLE().html">XbpMLE()</a>
+<br>
+<a href="XbpSLE().html">XbpSLE()</a>
+<br>
+<a href="XbpScrollBar().html">XbpScrollBar()</a>
+<br>
+<a href="XbpSetting().html">XbpSetting()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

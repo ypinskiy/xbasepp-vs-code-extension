@@ -1,0 +1,130 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_readgets()</h2>
+<h3>Process the Getlist array with the Text or GUI reader</h3>
+ DC_READGETS() is used to process the Text/Gui Getlist array
+ and prepare a GetList that is compatible with DC_READMODAL()
+ and READMODAL() in Text mode or to pass it to DC_READGUI()
+ for a GUI dialogue.<br><br> DC_READGETS() tests the value returned by the DC_GUI()
+ function and if it is .TRUE. processes the GetList with
+ the GUI reader, otherwise it processes the Getlist with
+ the text-reader.<br><br>
+<h3>Syntax:</h3><pre>DC_ReadGets ( <a href=#dc_readgets:aGetList>&#060aGetList&#062</a>, ;
+              [<a href=#dc_readgets:cTitle>&#060cTitle&#062</a>], ;
+              [<a href=#dc_readgets:aActiveArea>&#060aActiveArea&#062</a>], ;
+              [<a href=#dc_readgets:aGetOptions>&#060aGetOptions&#062</a>], ;
+              [<a href=#dc_readgets:bEventHandler>&#060bEventHandler&#062</a>], ;
+              [<a href=#dc_readgets:aRef>&#060aRef&#062</a>], ;
+              [<a href=#dc_readgets:oDialog>&#060oDialog&#062</a>], ;
+              [<a href=#dc_readgets:oAppWindow>&#060oAppWindow&#062</a>] ) -&#062 lUpdated    
+
+
+</pre>
+<h3>Returns:</h3><pre> .TRUE. if any gets were updated, .FALSE. otherwise.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_readgets:aGetList"></a>&#060aGetList&#062 is an array containing a list of Get objects to
+edit.
+
+<a name="dc_readgets:cTitle"></a>&#060cTitle&#062 is the title to display on the top of the GUI 
+dialogue box.  This is ignored if painting text-based GETS.
+
+<a name="dc_readgets:aActiveArea"></a>&#060aActiveArea&#062 is an array of 5 elements defining text-based
+coordinates:
+
+ Element   Type  Description
+ -------   ----  -----------------------------------------
+  [1]       N    Start Row
+  [2]       N    Start Column
+  [3]       N    End Row
+  [4]       N    End Column
+  [5]       A    Mouse buttons
+                 (See DC_MOUSEKEY() for specification)
+
+In text mode, if no array is passed, then if the mouse is 
+clicked outside any active GETs, it will do nothing.  If an 
+array is passed, and the mouse is clicked outside the array 
+coordinates, the READ will be terminated exactly the same as 
+hitting the CTRL-W key.  
+
+In GUI mode, if this array is passed, then the size of the 
+dialogue box is calculated by converting the text-based 
+coordinates to GUI coordinates.  If no array is passed, the
+the size of the dialogue box is determined by &#060GetOptions&#062.
+If no &#060GetOptions&#062 array is passed, then the dialogue 
+defaults to 640 x 480.
+
+<a name="dc_readgets:aGetOptions"></a>&#060aGetOptions&#062 is an array of options for the GUI dialogue
+box.  This is ignored if painting text-based GETS.
+See DCDIALOG.CH for a description of this array.
+
+<a name="dc_readgets:bEventHandler"></a>&#060bEventHandler&#062 is a code block which points to a custom
+event handler.  DC_ReadGui() uses it's own, default event 
+handler to manage the objects during the running of the 
+program.  The default event handler makes a call to the 
+custom event handler before processing it's default events.
+The custom event handler uses Appevent() to get information 
+on the current event and passes the following parameters:
+
+ 1. nEvent   - The event type.
+ 2. mp1      - The first event parameter.
+ 3. mp2      - The second event parameter.
+ 4. oXbp     - A pointer to the object creating the event.
+ 5. oDlg     - A pointer to the main dialogue object.
+ 6. aGetlist - A pointer to the GetList array.
+ 7. aRef     - A pointer to an optional Reference array that
+               was passed to DC_ReadGets().
+
+The code block should look like this:
+
+ bEventHandler := {|a,b,c,d,e,f,g,h|MyHandler(a,b,c,d,e,f,g,h)}
+
+<a name="dc_readgets:aRef"></a>&#060aRef&#062 is any array.  Programming dialogue systems that must 
+manipulate many variables is much simpler if all the variables
+are placed into a single array and then passed to the dialogue
+system and its event custom event handler.  See example 2.
+
+<a name="dc_readgets:oDialog"></a>@&#060oDialog&#062 is a reference to a parent dialog or to a memory 
+variable to store a reference to the dialog that will be created.
+If &#060oDialog&#062 has already been created as an XbpDialog class 
+object, it will become the parent for all the objects in the 
+GetList.  If &#060oDialog&#062 is passed by reference as a NIL, the
+dialog object created by the reader will be stored in this
+memory variable.  
+
+The parent of the dialog that will be created is referenced by 
+<a name="dc_readgets:oAppWindow"></a>&#060oAppWindow&#062.  If no &#060oAppWindow&#062 is passed then the parent 
+of the created dialog will be AppDeskTop().
+
+
+</pre>
+<h3>Examples:</h3><pre>  In this example, DC_ReadBox() and DC_Impl() will only 
+  display and restore the window in Text-Mode.  They are
+  ignored in GUI mode.
+
+  #include "dcdialog.ch"
+
+  LOCAL GetList := {}, GetOptions, aReadArea
+  DC_Gui(.t.)   // turn on GUI mode
+  GetList := {}
+  cScrn := DC_ReadBox(3,5,14,75,,@aReadArea)
+  @ 5,10 DCSAY ' Last Name' GET cLastName 
+  @ 5,40 DCSAY 'First Name' GET cFirstName
+  @ 7,10 DCSAY '   Company' GET cCompany
+  @ 8,10 DCSAY '    Street' GET cStreet 
+  @ 9,10 DCSAY '      City' GET cCity 
+  @10,10 DCSAY '     State' GET cState 
+  @10,40 DCSAY '   Country' GET cCountry 
+  @12,40 DCSAY '     Phone' GET cPhone PICT '(999)-999-9999'
+  DCGETOPTIONS SAYWIDTH 15
+  lOk := DC_ReadGets( GetList,"Enter Data",aReadArea,;
+                      GetOptions )
+  DC_Impl(cScrn)
+
+</pre>
+<h3>Files:</h3><pre>_DCGETBX.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_readmodal.HTM">dc_readmodal()</A>
+   <A HREF="FUNCTION_dc_readgui.HTM">dc_readgui()</A>
+   <A HREF="INCLUDE_DIALOG GETLIST.HTM">DIALOG GETLIST</A>
+</pre>
+</html>

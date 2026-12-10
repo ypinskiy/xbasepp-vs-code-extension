@@ -1,0 +1,163 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Windows and relationships</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-01280-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BGD";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-01290-0000" href="XbpCrt()_The_window_for_hybrid_mode.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-01270-0000" href="Basics_of_Xbase_Parts.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Windows and relationships</span>
+<p class="Para">All output in a GUI application occurs in a window on the screen. The
+general meaning of the term "window" is a rectangular screen area
+containing a graphic display. The application window visible on the
+screen actually consists of a frame and a number of additional windows.
+All Xbase Parts that have a visible representation are windows in the
+sense of this broader definition.
+
+</p><p class="Para">The program itself runs in an application window which limits the area
+that an application uses on the screen. The application window contains
+dialog elements (Xbase Parts) that also represent windows. Each GUI
+application is made up of many windows. A hierarchical relationship
+exists between these windows and is described using the terms "parent"
+and "child". A parent window provides the display area for child
+windows and child windows are contained in the parent window.
+
+</p><a id="GUD-01280-0030"></a><p class="Para">
+The parent-child relationship between windows represents a physical
+relationship and is the most important relationship in programming using
+Xbase Parts. Returning to the example from the previous section, the
+pushbuttons are children of the application window and are contained in
+it. Viewed from the other direction, the application window is the
+parent of the two pushbuttons and contains the Xbase Parts. This
+relationship is very significant in processing keyboard events. Whenever
+a child XBP receives a key that it is not able to process or does not
+understand, the event is sent on to the parent for processing. A
+modification of the example in the previous section illustrates this
+relationship:
+
+</p><pre class="Code">   #include "Appevent.ch"
+
+   PROCEDURE Main
+      LOCAL nEvent, mp1, mp2, oXbp
+      SetColor("N/W")
+      CLS
+
+      // get application window
+      oXbp := SetAppWindow()
+
+      // display character corresponding to key pressed
+      oXbp:KeyBoard := {|mp1| QQOut( Chr(mp1) ) }
+
+      // create user-defined pushbuttons
+      MyPushButton():new( "A", { 10,20}, {100,40} ):create()
+      MyPushButton():new( "B", {150,20}, {100,40} ):create()
+
+      // Event loop
+      nEvent := 0
+      DO WHILE nEvent &lt;&gt; xbeP_Close
+         nEvent := AppEvent( @mp1, @mp2, @oXbp )
+         oXbp:HandleEvent( nEvent, mp1, mp2 )
+      ENDDO
+   RETURN
+</pre>
+<p class="Para">In this example, the application window is determined using the function
+SetAppWindow(). The application window is assigned a callback code block
+for the event xbeP_Keyboard. Any keys that the pushbuttons cannot
+process are output as characters in the window. The display on the
+screen might appear as follows:
+
+</p><center class="single_bitmap"><img class="single_bitmap" src="../img/event2e.gif"></center>
+<center><span class="Para"><i><b>Display of example program</b></i><br>&nbsp;</span></center>
+<p class="Para">Pushbutton "B" has input focus. A pushbutton processes the space
+bar itself and is activated by this key. In the example the string
+"Input via keyboard" was entered and only the blank spaces were
+recognized by the pushbutton. Any other characters input
+from the keyboard are not understood by the pushbutton, and are instead
+processed by the parent of the pushbutton. The callback code block
+assigned to the <i>:keyBoard</i> instance variable in the application window
+uses QQOut() to display the keyboard character that was pressed.
+
+</p><p class="Para"><b>The child list</b>
+</p><a id="GUD-01280-0100"></a><p class="Para">
+Relations between windows, or Xbase Parts, respectively, are managed
+by the XbpPartHandler class. It is the root class for all XBPs having
+a visual representation. When an XBP executes the <i>:create()</i>
+method, the object is automatically added to an internal array of its
+parent window: the child list. The child list references all XBPs 
+contained in a window.
+
+</p><p class="Para"><b>Note:</b> The child list array is returned by the
+<i>:childList()</i> method.
+
+</p><p class="Para">Therefore, in a program it is sufficient
+to assign the reference of the application window to a variable in order
+to be able to access all contained XBPs. These are added to the child
+list array in the same order as they execute the <i>:create()</i> method.
+If the creation order is known an XBP can be retrieved using a numeric
+index. For example:
+
+</p><pre class="Code">    oButton := oXbp:childList()[2]
+    ? oButton:caption                  // result: B
+</pre>
+<p class="Para">In the example program, the pushbutton "B" is created second. It is
+referenced in the second element of the child list array of the
+application window.
+
+</p><p class="Para"><b>Overlapping XBPs</b>
+</p><p class="Para">On the one hand, the creation order of XBPs determines their position in
+a parent window's child list. On the other hand, it determines the order
+of display. The XBP which executes its <i>:create()</i> method first is
+displayed first, too. The one created last is displayed last. Therefore,
+it appears in front of all other XBPs. This aspect becomes important
+when XBPs have the same positions in a window or are overlapping each other.
+This is the case when XBPs are grouped visually by a surrounding frame.
+For instance, if single line entry fields (XbpSLE) are to be grouped by
+a static frame (XbpStatic), the frame must be created first and then the
+entry fields are to be positioned inside the frame.
+
+</p><p class="Para">Additional information about the relationships between windows can be
+found in the reference documentation for this class.
+At this point, two Xbase Parts which may be used as the first or highest
+parent in the parent-child hierarchy of a GUI application need to be
+described first. These provide the application window. The application
+window manages the area on the screen where all output of a PM
+application occurs and where all other Xbase Parts are displayed (an
+exception is MDI applications which can have several application
+windows). The application window for a GUI application is created in the
+function AppSys() when the Xbase++ program starts. The source code for
+AppSys() is contained in the file ..\SOURCE\SYS\APPSYS.PRG. A
+window of the XbpCrt class is generated by default and allows both
+text-based and graphic output. However, the function AppSys() can be
+modified so that the application window is provided as an object of the
+XbpDialog class. In this case, only graphic output is possible.
+
+
+</p></div><!-- id="content" -->
+</body>
+</html>

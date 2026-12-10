@@ -1,0 +1,419 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>XbpCombobox()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-02110-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CR4";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-02110-0900" href="XbpCombobox()$configure().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-02090-1350" href="XbpColumn()$valType.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="XbpCombobox().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="XbpCombobox().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('XbpCombobox().html#Example')">Example</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">XbpCombobox()</h1>
+<a id="REF-02110-0010"></a><p class="descr">Class function of the XbpCombobox class.
+
+</p>
+<h3 class="Heading">Return</h3>
+<p class="Para">The XbpCombobox() function returns the class object of the XbpCombobox
+class.
+</p>
+<h3 class="Heading">Superclass</h3>
+<p class="Para">
+<a id="REF-02470-0000" href=XbpSLE().html class="OutLink">XbpSLE()</a>, 
+<a id="REF-02280-0000" href=XbpListBox().html class="OutLink">XbpListBox()</a>
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The XbpCombobox class provides the combo box dialog element. Combo boxes
+combine an entry field (XbpSLE) with a list box (XbpListBox). The list
+box makes a limited set of values available to the user. The value
+selected is entered into the entry field. The list box portion of the
+combo box can either be permanently displayed or can be dropped down to
+display available values in response to a mouse click. The user may also
+choose to input data in the entry field using the keyboard rather than
+picking from the list box. If a combo box is defined as READONLY, no
+characters can be entered in the entry field. In this case, the range of
+values is limited to the items in the list box.
+</p><p class="Para"><b>Note:</b> Most of the instance variables and methods of a combo box are
+described in the discussion of the XbpSLE and XbpListbox classes. This
+includes discussion of how keyboard and mouse events are processed. The
+only additional key combination that is processed by a combo box is
+Alt+Down Arrow. This is used to drop down the list box.
+
+</p><a id="REF-02110-0080"></a><p class="Para"><b>Special characteristics with the combo box</b>
+
+</p><p class="Para">During XbpCombobox object creation, care should be taken in assigning
+the height of the combo box with the <i>&lt;aSize&gt;</i> parameter. The height
+includes both the entry field and the list box, even when the list box
+is hidden and is only opened following a mouse click. 
+</p><p class="Para">The height of the entry field of the combo box is automatically
+adjusted to the selected font. The height cannot be set by the
+user.
+
+</p><a id="REF-02110-0110"></a><p class="Para"><b>Accessing data with a combo box</b>
+
+</p><p class="Para">For all Xbase Parts, the <i>:getData()</i> method retrieves the value (or
+values) of the edit buffer of the dialog element. Since the combo box is
+a combination of two dialog elements there are two possible values that
+can be retrieved. In the class hierarchy XbpListBox comes first. Thus,
+calling methods that exist in both classes are executed by the
+XbpListBox by default:
+
+</p><pre class="Code">   aItems := oCombobox:getData()             // list box values
+</pre>
+<p class="Para">The method <i>:getData()</i> exists in the XbpSLE as well as the XbpListBox
+classes and the class XbpCombobox is derived from both of these classes. 
+Because of this, the <i>:getData()</i> method of either part of the resulting
+combo box must be explicitly called using what is called a
+"cast". This is done by including the class name. In order to read the
+value of the entry field or the position of the marked value in the list
+box, the methods must be called as shown below:
+
+</p><pre class="Code"><a id="REF-02110-0150" name="REF-02110-0150"></a><span class="updated">                                              // return value:
+   cBuffer := oCombobox:XbpSLE:getData()      // from entry field
+   aItems  := oCombobox:XbpListBox:getData()  // from list box
+
+</span></pre>
+<p class="Para">Similar calls must be made for the <i>:setData()</i> method and all other
+methods with the same identifier in both the XbpSLE and XbpListBox
+class. The affected methods are those implemented in the DataRef class.
+
+</p><a id="REF-02110-0170"></a><p class="Para"><a id="REF-02110-0170" name="REF-02110-0170"></a><span class="updated"><b>Data access via :dataLink code block</b>
+
+
+</span></p><p class="Para"><a id="REF-02110-0180" name="REF-02110-0180"></a><span class="updated">Since the XbpCombobox class inherits the <i>:dataLink</i> member variable
+from two super classes, the behavior of an XbpCombobox object
+depends on which <i>:dataLink</i> a data code block is assigned to.
+The methods <i>:setData()</i>, <i>:getData()</i>, <i>:editbuffer()</i> and <i>:undo()</i>
+evaluate the <i>:dataLink</i> code block in the same way as in the
+super classes. Data access via <i>:dataLink</i> code block is then
+accomplished like in the XbpSLE class or in the XbpListbox class.
+
+</span></p><p class="Para"><a id="REF-02110-0190" name="REF-02110-0190"></a><span class="updated"><b>Using a combo box as an entry field (XbpSLE)</b>
+
+</span></p><p class="Para"><a id="REF-02110-0200" name="REF-02110-0200"></a><span class="updated">An XbpCombobox object can be used as an entry field accessing memory or
+field variables:
+
+</span></p><pre class="Code">  oCombobox := XbpCombobox():New():Create( .. )
+  oCombobox:addItem( "Red"   )
+  oCombobox:addItem( "Green" )
+  oCombobox:addItem( "Blue"  )
+
+  // A database field COLOR of type Character exists
+  // The data code block processes a character string
+  bData := {|c| IF( c != NIL, FIELD-&gt;COLOR := c, FIELD-&gt;COLOR ) }
+
+  // Assign data code block to the XbpSLE part of the combo box
+  oCombobox:XbpSLE:dataLink := bData
+
+  // :getData() of the XbpSLE class is automatically executed
+  ? ValType( oCombobox:GetData() ) // --&gt; "C"
+</pre>
+<p class="Para"><a id="REF-02110-0220" name="REF-02110-0220"></a><span class="updated"><b>Using a combo box as a selection list (XbpListbox)</b>
+
+</span></p><pre class="Code">  oCombobox := XbpCombobox():New():Create( .. )
+  oCombobox:addItem( "COM1" )
+  oCombobox:addItem( "COM2" )
+  oCombobox:addItem( "COM3" )
+
+  // A database field PORT of type Numeric exists
+  // The data code block processes an array of numerics
+  bData := {|a| IF( !Empty(a), FIELD-&gt;PORT := a[1], {FIELD-&gt;PORT} ) }
+
+  // Assign data code block to the XbpListbox part of the combo box
+  oCombobox:XbpListbox:dataLink := bData
+
+  // :getData() of the XbpListbox class is automatically executed
+  ? ValType( oCombobox:GetData() ) // --&gt; "A"
+</pre>
+
+<h3 class="heading"><a name="REF-02110-0240">Class methods</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02110-0250" href="XbpCombobox()$new().html">:new()</a></td>
+ <td class="Para" valign="top"><a id="REF-02110-0260"></a>Creates an instance of the XbpCombobox class.
+
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="heading"><a name="REF-02110-0420">Configuration</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">The instance variables in this group configure system resources. If
+changes are made to the default values, they must either be made before
+the <i>:create()</i> method is executed or the <i>:configure()</i> method
+must be used to activate the changes.
+</p>
+<br>
+<p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02110-0440" href="XbpCombobox()$cueBanner.html">:cueBanner</a></td>
+ <td class="Para" valign="top"><a id="REF-02110-0470"></a>Specifies the cue banner text displayed by the combobox object.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02110-0520" href="XbpCombobox()$drawMode.html">:drawMode</a></td>
+ <td class="Para" valign="top"><a id="REF-02110-0550"></a>Specifies the drawing mode of the combobox object. 
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02110-0620" href="XbpCombobox()$type.html">:type</a></td>
+ <td class="Para" valign="top"><a id="REF-02110-0650"></a>Determines the combo box type.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02110-0710" href="XbpCombobox()$visualStyle.html">:visualStyle</a></td>
+ <td class="Para" valign="top"><a id="REF-02110-0740" name="REF-02110-0740"></a><span class="updated">Specifies the visual style to use for displaying items.
+</span></td>
+</tr>
+
+ </table>
+</p>
+<h3 class="heading"><a name="REF-02110-0800">Life cycle</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02110-0810" href="XbpCombobox()$create().html">:create()</a></td>
+ <td class="Para" valign="top">Requests system resources for the XbpCombobox object.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02110-0900" href="XbpCombobox()$configure().html">:configure()</a></td>
+ <td class="Para" valign="top">Reconfigures the XbpCombobox object after <i>:create()</i> has been
+executed.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02110-0990" href="XbpCombobox()$destroy().html">:destroy()</a></td>
+ <td class="Para" valign="top">Releases the system resources of the XbpCombobox object.
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="heading"><a name="REF-02110-1050">Manipulation</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02110-1060" href="XbpCombobox()$showBalloonTip().html">:showBalloonTip()</a></td>
+ <td class="Para" valign="top"><a id="REF-02110-1070"></a>Displays a balloon-like window with information on the combo box.
+
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="heading"><a name="REF-02110-1130">Selection</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02110-1140" href="XbpCombobox()$listBoxFocus().html">:listBoxFocus()</a></td>
+ <td class="Para" valign="top"><a id="REF-02110-1150"></a>Sets or returns whether the list box of the combo box currently has
+
+input focus.
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="heading"><a name="REF-02110-1220">Settings</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02110-1240" href="XbpCombobox()$setEditable().html">:setEditable()</a></td>
+ <td class="Para" valign="top"><a id="REF-02110-1250"></a>Sets whether the edit field of the XbpCombobox object is READONLY.
+
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="heading"><a name="REF-02110-1330">Status</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02110-1340" href="XbpCombobox()$listboxSize().html">:listboxSize()</a></td>
+ <td class="Para" valign="top"><a id="REF-02110-1350"></a>Returns the size of the Listbox part of the Combobox.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02110-1440" href="XbpCombobox()$sleSize().html">:sleSize()</a></td>
+ <td class="Para" valign="top"><a id="REF-02110-1450"></a>Returns the size of the SLE part of the Combobox.
+
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="heading"><a name="REF-02110-1550">Events</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02110-1570" href="XbpCombobox()xbeLB_ItemSelected.html">xbeLB_ItemSelected</a></td>
+ <td class="Para" valign="top"><a id="REF-02110-1580"></a>Marked item has been selected.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02110-1700" href="XbpCombobox()xbeP_DrawItem.html">xbeP_DrawItem</a></td>
+ <td class="Para" valign="top"><a id="REF-02110-1710"></a>An item of a combobox object needs to be redrawn. 
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02110-1900" href="XbpCombobox()xbeP_MeasureItem.html">xbeP_MeasureItem</a></td>
+ <td class="Para" valign="top"><a id="REF-02110-1910"></a>Compute dimensions of an owner-drawn combobox item.
+
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="Heading" id="REF-02110-2030"><a name="Example">Selection using a combo box </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-02110-2030"></a><pre class="Code"><a id="REF-02110-2030" name="REF-02110-2030"></a><span class="updated">
+// This example shows the basic process for creating a combo
+// box. An array with the names of the weekdays is entered into
+// the combo box. A code block is also registered in the instance
+// variable :dataLink that assigns the currently selected item
+// in the entry field of the combo box to a LOCAL variable.
+
+   #include "Appevent.ch"
+   #include "Xbp.ch"
+
+   PROCEDURE Main
+      LOCAL nEvent, mp1, mp2, oXbp, bAction
+      LOCAL oCombo, i, aDays, cDay := "Monday"
+
+      SetColor("N/W")
+      CLS
+
+      aDays := { "Monday" , "Tuesday"  , "Wednesday", "Thursday", ;
+                 "Friday" , "Saturday" , "Sunday" }
+
+      // Create combo box with drop down list box
+      oCombo      := XbpCombobox():new()
+      oCombo:type := XBPCOMBO_DROPDOWN
+      oCombo:create( ,, {50, 100}, {200, 150} )
+
+      // Link data from entry field to LOCAL variable
+      oCombo:XbpSLE:dataLink := {|x| IIf( x==NIL, cDay, cDay := x ) }
+      oCombo:XbpSLE:setData()
+
+      // Code block for selection:
+      //  - assign to LOCAL variable using :getData()
+      //  - display LOCAL variable using DispoutAt()
+      bAction := {|mp1, mp2, obj| obj:XbpSLE:getData(), ;
+                  DispoutAt( MaxRow(), 0, PadR(cDay,20) ) }
+
+      // Assign code block for selection with Up and Down keys
+      oCombo:ItemMarked := bAction
+
+      // Assign code block for selection by left mouse click in list box
+      oCombo:ItemSelected := bAction
+
+      // Copy data from array to combo box, then discard array
+      FOR i := 1 TO 7
+         oCombo:addItem( aDays[i] )
+      NEXT
+      aDays := NIL
+
+      // Event loop
+      nEvent := 0
+      DO WHILE nEvent &lt;&gt; xbeP_Close
+         nEvent := AppEvent( @mp1, @mp2, @oXbp )
+         oXbp:HandleEvent( nEvent, mp1, mp2 )
+      ENDDO
+   RETURN
+</span></pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="../xppfcref/AppEvent().html">AppEvent()</a>
+<br>
+<a href="XbpListBox().html">XbpListBox()</a>
+<br>
+<a href="XbpRadioButton().html">XbpRadioButton()</a>
+<br>
+<a href="XbpSLE().html">XbpSLE()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+xbp.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+xppdui.lib
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+xppdui.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

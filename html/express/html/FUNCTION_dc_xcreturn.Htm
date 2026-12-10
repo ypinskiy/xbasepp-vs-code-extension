@@ -1,0 +1,160 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_xcreturn()</h2>
+<h3>Return data from the X2CLIP program</h3>
+ DC_XCRETURN() is used in the X2CLIP.EXE program to return an
+ array of information to the Xbase++ program via the DC_XCCall()
+ function.<br><br>
+<h3>Syntax:</h3><pre>DC_XCReturn( <a href=#dc_xcreturn:aArray>&#060aArray&#062</a> ) -&#062 nil
+
+</pre>
+<h3>Returns:</h3><pre> Nil.
+
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_xcreturn:aArray"></a>&#060aArray&#062 is an array of information to return.  This array may
+contain any values except objects and code blocks.
+
+
+
+
+
+
+</pre>
+<h3>Notes:</h3> DC_XCRETURN() is only used if the operation requested by a  DC_XCCall() is an XC_PROGRAM.<br><br>
+<h3>Examples:</h3><pre>#include "dcxtoc.ch"
+
+/*
+
+This example demonstrates how to use the Xbase to
+Clipper interface to improve performance of
+database operations.  The procedure XTEST() is
+contained in the Xbase++ application.  The
+procedure XCLIP60() is contained in the X2CLIP.EXE
+program.
+ 
+*/
+
+PROCEDURE XTest()
+
+LOCAL oProgress, GetList := {}, ;
+      i, nSeconds, dDate := Date(), cAreaCode := '777', ;
+      lReplacing := .f., oButton
+
+@ 2,1 DCSAY 'This routine will replace the date field with'
+
+@ 3,1 DCSAY 'the entered value for the selected area code.'
+
+@ 5,1 DCSAY ' New Date' GET dDate POPUP {|d|DC_PopDate(d)}
+
+@ 6,1 DCSAY 'Area Code' GET cAreaCode PICT '999' WHEN {||.f.}
+
+@ 8,1 DCPROGRESS oProgress SIZE 40,1.2 ;
+      COLOR GRA_CLR_RED PERCENT ;
+      EVERY IIF( lX2Clip,1,100 )
+
+@ 8,45 DCPUSHBUTTON CAPTION 'Replace' OBJECT oButton ;
+      SIZE 9,1.2 ;
+      ACTION {||_XSample60( oProgress, oButton, ;
+                            @lReplacing, dDate, cAreaCode, ;
+                            GetList ) } ;
+      WHEN {||!lReplacing}
+
+DCREAD GUI FIT ADDBUTTONS ;
+   TITLE "Database Operation Example"
+
+RETURN nil
+
+/* ----------------------- */
+
+STATIC FUNCTION _XTest( oProgress, oButton, ;
+                        lReplacing, dDate, cAreaCode, ;
+                        GetList )
+
+LOCAL nSeconds, nHandle, aData, bEval, aParams, aReturn, ;
+      nRecords := 0
+
+BEGIN SEQUENCE
+
+lReplacing := .t.
+DC_GetRefresh(GetList)
+CLOSE ALL
+nSeconds := Seconds()
+
+nHandle := DC_XCOpen()
+IF nHandle &#060= 0
+  BREAK
+ENDIF
+aData := { '\express\sample', 'XTEST.DBF', 'XTEST.CDX', ;
+           'DBFCDX', dDate, cAreaCode }
+bEval := {|nCurr,nMax|DC_GetProgress(oProgress,nCurr,nMax)}
+aParams := DC_XCArray()
+aParams[XC_ARRAY_OPERATION] := XC_PROGRAM
+aParams[XC_ARRAY_PROGRAM]   := 'XClip60'
+aParams[XC_ARRAY_DATA]      := aData
+IF !DC_XCCall( nHandle, aParams, bEval, 5, @aReturn )
+  BREAK
+ENDIF
+DC_XCClose(nHandle)
+nRecords := aReturn[1]
+DC_GetProgress(oProgress,100,100)
+
+DC_MsgBox({ Alltrim(Str(nRecords)) + ' records updated.', ;
+            'Update time: ' +  ;
+             Alltrim(Str(Seconds()-nSeconds)) + ' seconds!' })
+
+END SEQUENCE
+lReplacing := .f.
+
+RETURN nil
+
+/* ------------------- */
+
+* Part of X2CLIP.EXE
+
+FUNCTION XClip60( aData )
+
+LOCAL cDefault, cDatabase, cIndex, cRdd, dDate, cAreaCode, ;
+      nRecords := 0
+
+cDefault  := aData[1]
+cDatabase := aData[2]
+cIndex    := aData[3]
+cRdd      := aData[4]
+dDate     := aData[5]
+cAreaCode := aData[6]
+
+SET DEFAULT TO (cDefault)
+USE (cDatabase) SHARED VIA cRdd ALIAS XTEST
+
+GO TOP
+DO WHILE !Eof()
+  IF XTEST-&#062areacode == cAreaCode
+     IF _RecLock(5)
+       REPL XTEST-&#062date WITH DTOC(dDate)
+       nRecords++
+       COMMIT
+       UNLOCK
+     ENDIF
+  ENDIF
+  DC_XCUpdate( RecNo(), RecCount(), 100 )
+  SKIP
+ENDDO
+CLOSE
+
+DC_XCRETURN( { nRecords } )
+
+RETURN nil
+
+
+
+
+
+
+
+</pre>
+<h3>Files:</h3><pre>X2CLIP.PRG/.OBJ, X2CLIP.EXE</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_xcopen.HTM">dc_xcopen()</A>
+   <A HREF="FUNCTION_dc_xccall.HTM">dc_xccall()</A>
+</pre>
+</html>

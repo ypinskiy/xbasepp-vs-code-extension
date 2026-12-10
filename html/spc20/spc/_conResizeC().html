@@ -1,0 +1,203 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>_conResizeC()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="SPC-00790-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CPU";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="SPC-00800-0000" href="_conRestWArea().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="SPC-00770-0000" href="_conRelease().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="_conResizeC().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="_conResizeC().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('_conResizeC().html#Example')">Example</a>
+</li>
+<li>
+<a href="_conResizeC().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">_conResizeC()</h1>
+<p class="descr">Change the length of a character string container.
+</p>
+<a name="syntax" /><pre class="Syntax">XPPAPIRET _conResizeC(ContainerHandle chs, ULONG ulNewSize);
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>ContainerHandle chs
+</dt><dd><p class="Para">Handle of a container of character string type.
+</p></dd><dt>ULONG ulNewSize
+</dt><dd><p class="Para">New length of the character string.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function returns an error code (XPP_ERR_...) when the container is not of
+character type, if not enough memory is availiable or the container was locked
+before. On success, the returned value is NULL and the length of the string
+is changed.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">This function can together with <i>_conWLockC()</i> be used to manipulate character
+strings directly. First you can use <i>_conResizeC()</i> to define the length of
+a string container. Then you can lock the string with <i>_conWLockC()</i> and write
+its content. If the string length is increased with <i>_conResizeC()</i> the old
+content will be preserved and addtional bytes will be of undefined content.
+If the new length is shorter the string is truncated at the end.
+</p><p class="Para">Note that a call with a locked container will be rejected because the location
+in memory may change and thus the previous returned pointer would be invalid.
+</p>
+<h3 class="Heading" id="SPC-00790-0120"><a name="Example">Return all environment entries as string or array </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">#define INCL_DOSPROCESS         /* for PTIB, PPIB */
+#include &lt;os2.h&gt;                /* DosGetInfoBlocks() */
+#include &lt;string.h&gt;             /* strlen(), strcat() */
+#include "xpppar.h"
+#include "xppcon.h"
+
+#define CRLF       "\x0D\x0A"
+/*
+    FT_GETE( [ @&lt;xResultVar&gt; ] ) -&gt; nEntries
+
+    The environment entries will be returned in the reference
+    parameter one whose type defines the return type.
+    The returned value is the number of environments entries.
+*/
+XPPRET XPPENTRY FT_GETE( XppParamList paramList )
+{
+   PTIB            ptib;
+   PPIB            ppib;
+   CHAR           *pEnviron;
+   CHAR           *pc;
+   ContainerHandle chParam;
+   BOOL            isRef;
+   ULONG           returnType = XPP_UNDEF;
+   ULONG           numEntries = 0;
+   ULONG           totalSize = 0;
+   ULONG           i;
+
+   /*
+      Get the environment pointer of the current process.
+      The format of the environment string is:
+      &lt;name&gt;'='&lt;value&gt;'\0' ... &lt;name&gt;'='&lt;value&gt;'\0''\0'
+   */
+   DosGetInfoBlocks(&amp;ptib, &amp;ppib);
+   pEnviron = ppib-&gt;pib_pchenv;
+
+   /*
+      get reference parameter and check which kind of return is desired.
+   */
+   chParam = _conParam( paramList, 1, &amp;isRef );
+   if ( chParam != NULLCONTAINER )
+   {
+      if (isRef)
+         _conType( chParam, &amp;returnType );
+      else
+         _conRelease( chParam );
+   }
+   /*
+      count number of environment entries and
+      total length of all environment strings
+   */
+   pc = pEnviron;
+   while (*pc != '\0')
+   {
+      i = strlen(pc);
+      totalSize += i;
+      pc += i+1;
+      numEntries++;
+   }
+
+   if ( XPP_IS_CHAR(returnType) )
+   {
+      /*
+         copy the entries into the string and separate them with CR/LF
+      */
+      totalSize += 2*numEntries + 1;
+      if (! _conResizeC( chParam, totalSize )
+          &amp;&amp; ! _conWLockC( chParam, &amp;pc, &amp;totalSize ))
+      {
+         *pc = '\0';
+         while (*pEnviron != '\0')
+         {
+            strcat(pc, pEnviron);
+            strcat(pc, CRLF);
+            pEnviron += strlen(pEnviron)+1;
+         }
+         _conUnlockC( chParam );
+      }
+   }
+   else if ( XPP_IS_ARRAY( returnType ) )
+   {
+      /*
+         copy the entries into the array
+         (If the array has not enough elements the
+         errors are just ignored)
+      */
+      i = 1;
+      while (*pEnviron != '\0')
+      {
+         _storc( pEnviron, paramList, 1, i, 0 );
+         pEnviron += strlen(pEnviron)+1;
+         i++;
+      }
+   }
+   /*
+      return value is always the total number of entries
+   */
+   _retnl( paramList, numEntries );
+}
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="_conSizeC().html">_conSizeC()</a>
+<br>
+<a href="_conWLockC().html">_conWLockC()</a>
+<br>
+<a href="_conUnlockC().html">_conUnlockC()</a>
+<br>
+<a href="_conPutC().html">_conPutC()</a>
+<br>
+<a href="_conPutCL().html">_conPutCL()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+xppcon.h
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XppRt1.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

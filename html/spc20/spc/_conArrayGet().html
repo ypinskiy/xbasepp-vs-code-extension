@@ -1,0 +1,193 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>_conArrayGet()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="SPC-00430-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CNW";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="SPC-00440-0000" href="_conArrayGetA().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="SPC-00420-0000" href="Container_API.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="_conArrayGet().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="_conArrayGet().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('_conArrayGet().html#Example')">Example</a>
+</li>
+<li>
+<a href="_conArrayGet().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">_conArrayGet()</h1>
+<p class="descr">Assigns a copy of an array element to a container.
+</p>
+<a name="syntax" /><pre class="Syntax">ContainerHandle _conArrayGet(ContainerHandle cha,
+                             ContainerHandle ch, ...);
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>ContainerHandle cha
+</dt><dd><p class="Para">Handle of an array container.
+</p></dd><dt>ContainerHandle ch
+</dt><dd><p class="Para">Handle of any container to which the value of the array element or
+NULLCONTAINER is assigned.
+</p></dd><dt>. . .
+</dt><dd><p class="Para">The remaining arguments must be of ULONG type and identify the array
+element. One index should be included per array dimension.
+<b>Note:</b>
+The end of the array index list must be indicated by incorporating a
+NULL as the last value in the list.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">When successful, the function returns the handle of the passed container
+<i>ch</i> or of the newly created container. The function returns
+NULLCONTAINER when the container <i>cha</i> is not an array, the indexes
+are not correct or the assignment of the element value has failed.
+Checking of the exact cause of error is done with <i>_conLastError()</i>.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para"><i>_conArrayGet()</i> allows access to elements of an array. The value of
+the element can either be copied into a passed container or a new
+container can be created if NULLCONTAINER is passed as the parameter
+<i>ch</i>. Since the value of the element is copied in both cases, later
+changes to this container do not alter the value of the original array
+element.
+</p><p class="Para"><b>Note:</b>
+</p><p class="Para">If a new container is created by <i>_conArrayGet()</i>, it must later be
+released with <i>_conRelease()</i>.
+</p>
+<h3 class="Heading" id="SPC-00430-0150"><a name="Example">add all numeric and string elements of an array </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">#include "xpppar.h"
+#include "xppcon.h"
+
+#define TYPE_OPTNUM(x)  (XPP_IS_UNDEF(x) || XPP_IS_NUM(x))
+/*
+   FT_ASUM( &lt;aArray&gt; [, &lt;nStartIndex&gt; [, &lt;nEndIndex&gt; ] ] ) -&gt; nSumme
+
+   For string elements is length will be added and for numeric elements
+   the value. All other types are ignored.
+*/
+XPPRET XPPENTRY FT_ASUM(XppParamList paramList )
+{
+   ContainerHandle chArray;
+   ContainerHandle chElement;
+   ULONG           lArrayLen;
+   LONG            lStartIndex;
+   LONG            lEndIndex;
+   LONG            lSum = 0;
+   LONG            lElement;
+   LONG            lValue;
+
+
+   /*
+      check type of parameters
+   */
+   if ( XPP_IS_ARRAY(_partype(paramList, 1) ) &amp;&amp;
+        TYPE_OPTNUM( _partype(paramList, 2) ) &amp;&amp;
+        TYPE_OPTNUM( _partype(paramList, 3) )
+   {
+      /*
+         get array parameter and retrieve the length of the array
+      */
+      chArray = _conParam(paramList, 1, NULL);
+      if (chArray == NULLCONTAINER)
+      {
+         _retnl(paramList, 0);
+         return;
+      }
+      _conSizeA(chArray, &amp;lArrayLen, 0);
+      /*
+         get the optional parameter for start and end index
+         and check if 0 &lt; lStartIndex &lt;= lEndIndex &lt;= lArrayLen
+      */
+      if ( XPP_IS_NUM(_partype(paramList, 2)) )
+         lStartIndex = _parnl(paramList, 2);
+      else
+         lStartIndex = 0;
+      if ( XPP_IS_NUM(_partype(paramList, 3) ) )
+      {
+         lEndIndex = _parnl(paramList, 3);
+         if (lEndIndex &lt; 1) lEndIndex = 1;
+         else if (lEndIndex &gt; lArrayLen) lEndIndex = lArrayLen;
+      }
+      else
+         lEndIndex = lArrayLen;
+      if (lStartIndex &lt; 1) lStartIndex = 1;
+      else if (lStartIndex &gt; lEndIndex) lStartIndex = lEndIndex;
+
+      chElement = NULLCONTAINER;
+      for (lElement = lStartIndex; lElement &lt;= lEndIndex; lElement++)
+      {
+         /*
+            get next element of array
+         */
+         chElement = _conArrayGet(chArray, chElement, lElement, 0);
+         /*
+            for numeric elements: add the value
+         */
+         if (! _conGetNL(chElement, &amp;lValue))
+            lSum += lValue;
+         /*
+            for string elements: add the length
+         */
+         else if (! _conSizeC(chElement, (ULONG*)&amp;lValue))
+            lSum += lValue;
+      }
+      /*
+         release the temporary element container and
+         the parameter container
+      */
+      if (chElement != NULLCONTAINER)
+         _conRelease(chElement);
+      _conRelease(chArray);
+   }
+   _retnl( paramList, lSum );
+}
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="_conParam().html">_conParam()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+xppcon.h
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XppRt1.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,56 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_reader()</h2>
+<h3>A Replacement for GetReader() that works with mouse</h3>
+ DC_READER() is a direct replacement for the Clipper
+ GetReader() function and works identical except that it
+ recognizes mouse events and will automatically move the 
+ cursor up and down through the gets if the mouse is clicked 
+ within an active get.<br><br> DC_READER() is the default reader for DC_READMODAL(). This
+ function may be "inherited" by a custom reader posted as
+ the oGet:reader code block.  A custom reader function can
+ perform special actions, such as displaying messages, and 
+ then call DC_READER() to continue the "moused" key read 
+ action.
+
+<h3>Syntax:</h3><pre>DC_Reader ( <a href=#dc_reader:oGet>&#060oGet&#062</a>, ;
+            <a href=#dc_reader:aGetList>&#060aGetList&#062</a> ) -&#062 nil
+</pre>
+<h3>Returns:</h3><pre> nil
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_reader:oGet"></a>&#060oGet&#062 is the Get object that is currently in focus.
+
+<a name="dc_reader:aGetList"></a>&#060aGetList&#062 is the Get List array.
+
+
+</pre>
+<h3>Notes:</h3> DC_READER() should be used only when using DC_READMODAL().<br><br>
+<h3>Examples:</h3><pre>LOCAL GetList := {}
+
+@ 13,15 say '  Customer Name ' GET cust_name
+@ 14,15 say '         Street ' GET street
+@ 15,15 say '           City ' GET city 
+@ 16,15 say '          State ' GET state
+@ 17,15 say '            Zip ' GET zip
+oGet := GetList[5] 
+oGet:reader := {|oGet| MyReader( oGet, GetList )}
+dc_readmodal( GetList )
+Return nil
+
+// ----------------- //
+
+STATIC FUNCTION MyReader ( oGet, GetList )
+
+@ 24,0 SAY 'Enter a Valid Zip Code'
+DC_READER( oGet, GetList )
+@ 24,0 clear
+Return nil
+
+
+
+</pre>
+<h3>Files:</h3><pre>_DCGETSY.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_readmodal.HTM">dc_readmodal()</A>
+</pre>
+</html>

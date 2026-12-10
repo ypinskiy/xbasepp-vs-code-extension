@@ -1,0 +1,380 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_menumain()</h2>
+<h3>An "integrated" menu system with a bar and pull-downs</h3>
+ DC_MENUMAIN() is an "integrated", moused menu-system that
+ provides a set of pull-down or pop-up sub-menus from a main
+ menu.  <br><br> Pull-down menus may be "nested" to as many levels as 
+ desired to provide sub-menus and sub-sub-menus.
+ 
+ A "main menu" is displayed with a set of prompts.  When
+ an item is selected from the main menu, the sub-menu will be
+ displayed with it's set of prompts.  Items in sub-menus may
+ have sub-sub-menus.  Each sub-sub-menu will be displayed to 
+ the immediate right of the sub-menu from which it was
+ invoked.  If there is no room on the right side of the
+ screen the sub-sub-menu will be displayed on the left side.<br><br> The LEFT mouse button or keyboard arrow keys are used to
+ navigate thru the menus.  The ENTER key, RIGHT mouse button, 
+ or Double-Click of the left button are used to make the
+ selection.  If DC_INKEYWIN() is activated, then a menu
+ item is selected when the left mouse button is released
+ (similar to Windows).<br><br> If the mouse is clicked outside any active menu area the
+ display will be restored and DC_MENUMAIN() will return a null
+ "" string.<br><br> Sub-Arrays of Top-Bar Prompts, Sub-Menus, Code Blocks, 
+ Enabler-Blocks, Help-Messages and Help-Codes are included in
+ the array that is passed to DC_MENUMAIN().<br><br> If a sub-array of Help-Messages is passed, then a more
+ descriptive message about the prompt can be displayed (based
+ on options) in a fixed window area on the screen or in a
+ window that connects to the bottom of each pull-down menu.
+ 
+ If a sub-array of Help-Codes is passed, then a context-
+ specific help screen in the DCHELP.DBF database will displayed
+ when the F1 key is pressed or the mouse is clicked in the
+ help-message area.<br><br> If a sub-array of Return-Values is passed, then the value of
+ the element associated with the selected menu item will be
+ posted to a STATIC variable which can be read with the 
+ DC_MENURETURN() function.<br><br> If a FUNCTION KEY was pressed that was not previously set to
+ call a code-block with SETKEY(), then pressing that function
+ key will cause the value of the key (i.e. -10) to be saved
+ to the static variable to be returned by DC_MENURETURN().
+   <br><br>
+<h3>Syntax:</h3><pre>DC_MenuMain ( <a href=#dc_menumain:aMenu>&#060aMenu&#062</a>, ;
+              [<a href=#dc_menumain:lMenuBar>&#060lMenuBar&#062</a>], ;
+              [@<a href=#dc_menumain:aMouseKeys>&#060aMouseKeys&#062</a>] ) -&#062 cMenu
+</pre>
+<h3>Returns:</h3><pre> A character string with the "hot-key" value of the main menu
+ and all sub-menus selected.  For example, if the "A" key was 
+ pressed to select an item in a sub-sub-menu that was selected 
+ from a sub-menu with the 'G' key that was selected from the
+ top-bar menu with the "F" key, then "FGA" will be returned.
+</pre>
+<h3>Arguments:</h3><pre>Parameters may be passed separately or in an array.  If
+the first element is a Numeric value, then it is assumed
+that all data will be passed as separate parameters and
+<a name="dc_menumain:aMouseKeys"></a><a name="dc_menumain:lMenuBar"></a>the two optional parameters ( &#060lMenuBar&#062 and &#060aMouseKeys&#062 )
+are not supported.  This is provided for compatability with 
+previous versions of dCLIP so existing applications will 
+run without requiring source-code modifications.  It is
+recmmended that all parameters be passed in an array 
+<a name="dc_menumain:aMenu"></a>&#060aMenu&#062 with the following structure:
+
+---------------------------------------------------------
+
+Specification of &#060aMenu&#062:
+
+Element  Type   Description (see below)
+------- ----   -----------------------------------
+  [1]     N     &#060nRow&#062
+  [2]     N     &#060nCol&#062
+  [3]     C     &#060cMenuColor&#062
+  [4]     C     &#060cType&#062
+  [5]     L     &#060lSelectBar&#062
+  [6]     C     &#060cStart&#062
+  [7]     A     &#060aMenus&#062
+  [8]     A     &#060aSubMenus&#062
+  [9]     C     &#060cExitKeys&#062
+ [10]     L     &#060lReturnVal&#062
+ [11]     N     &#060nSubMenu&#062
+ [12]     N     &#060nSubSubMenu&#062
+ [13]     A     &#060aMouseKeys&#062
+ [14]     L     &#060lSticky&#062
+ [15]     A     &#060aMsgOptions&#062
+ [16]     L     &#060lReMenu&#062
+ [17]     C     &#060cHeirArchy&#062
+
+
+&#060nRow&#062 is the start display row
+
+&#060nCol&#062 is the start display column
+
+&#060cMenuColor&#062 is a single string of 5 colors (separated by
+commas) to be used for the frame, menu prompts, hi-lited
+letters, select bar, and "grayed" items respectively.
+
+&#060cType&#062 is a 3-character string defining the type of menu bar:
+
+   Char 1:  A - no box around menu bar (default)
+            B - Single line box around menu bar
+            C - Single line below menu bar
+                Double line above menu bar
+
+   Char 2:  A - Size box to size of menu items (default)
+            B - Size box to full screen width
+
+   Char 3:  D - Pull-down menus
+            U - Pop-up menus
+
+&#060lSelectBar&#062 if .TRUE. (default) will make the menu resemble a
+MENU TO, with a select bar.  If you do not want a select bar,
+and just want the items to be chosen by pressing the hot-key
+letter only, set this to .FALSE.
+
+&#060cStart&#062 is a 2-character string defining which menu item to
+pre-select.  The first character is the "high-lighted"
+character of the main menu.  The second character is the
+"high-lighted" character of the sub-menu.
+
+&#060aMenus) is a 2-dimensional array of top-bar menu prompts and 
+optional code blocks.  The first letter of each menu item will 
+be hilited and will be designated as that menu item's "hot-key".
+If a different hot-key letter is desired for a item, precede
+the desired hot-key letter with a tilde (~).   If the item is a
+"gray-scale" item (i.e. it displays only but is not
+selectable), it must be preceded by an "*" character. If the
+secondary array of code blocks is passed there must be one code
+block for each menu item in sub array 1.  If a code block array
+is passed then the code block will be evaluated before
+returning.
+
+&#060aSubMenus&#062 is an array of two sub-arrays. There must
+be one sub-menu array for each &#060aMenu&#062 prompt. The first
+sub-array consists of up to 6 parallel arrays: 
+
+ [1] - Prompts
+ [2] - Code-Blocks
+ [3] - Messages
+ [4] - Help Codes
+ [5] - Access Codes
+ [6] - Return Values
+
+These arrays must conform to the specification for &#060aPrompts&#062 
+in DC_MENUPULL(). The second (parallel) sub-array is an optional
+array of code-blocks which conforms to the specification for
+code blocks &#060aBlocks&#062 in DC_MENUPULL().  Nesting sub-sub-menus
+from any one of the sub-menus is accomplished in the same 
+manner as described in the documentation for DC_MENUPULL().
+
+&#060cExitKeys&#062 is a string containing the character value of any
+keys that will exit the menu and return the pressed key value.
+The ESCape key always exits.  If any "exit key" is pressed that
+is not a menu item "hot key", then the key character value will
+be returned.
+
+&#060lReturnVal&#062 if .FALSE. (default) will return the hot-key
+character of the selected menu item.  If .TRUE., the CHR()
+value of the menu choice will be returned.   For example, if
+the 4th menu item is selected, then CHR(4) will be returned.
+
+&#060nSubMenu&#062 is the number of Pull down menu to select as the 
+default.
+
+&#060nSubSubMenu&#062 is the number of the SubMenu to select as the
+default&#062
+
+&#060aMouseKeys&#062 is a multi-dimensional array of mouse-buttons
+to active outside the menu area.  See DC_MOUSEKEY() for
+specifications.
+
+&#060lSticky&#062 is used to modify the behavior of DC_MENUMAIN() only 
+when a selected item has an associated code-block.  If 
+&#060lSticky&#062 is true, the code-block will be evaluated while the 
+menu is still displayed on the screen. If .FALSE. (default),
+then the screen will be restored followed by the evaluation of
+the code-block.
+
+&#060aMsgOptions&#062 is an array of options on how to display the
+message for the selected prompt.
+
+Element Type  Description
+------- ----- -----------------------------------------------
+  [1]    N    Display Row if TYPE 0
+  [2]    N    Display Column if TYPE 0 (-1 to center message)
+  [3]    N    Message TYPE (0-Line, 1-Box, 2-Add to Pull-Down
+  [4]    N    Start Row if TYPE 0,1 or Height if TYPE 2
+  [5]    N    Start Column if TYPE 0,1 (-1 to center message)
+              or Width if TYPE 2
+  [6]    N    End Row if TYPE 1
+  [7]    N    End Column if TYPE 1
+
+&#060lReMenu&#062 is used to re-paint the menu after evaluating the
+code-block when a menu item is selected.  If .FALSE. and if
+&#060lSticky&#062 is not .TRUE. then the menu will be exited after
+the code-block is evaluated.  Use this parameter in place of
+&#060lSticky&#062 to restore the screen before evaluating the code
+block and then to repaint the menu after returning from the
+code block.
+
+&#060cHeirArchy&#062 is a single character designating the heirarchal
+characteristics of the menu.
+
+------------------------------------------------------------
+
+&#060lPaintBar&#062 if .TRUE. will only paint the bar items on the 
+screen and then return.  If .FALSE. (default), then the
+menu will be executed.  
+
+&#060aMouseKeys&#062 is a reference to store an array of mouse keys
+that match the items on the bar menu.  This parameter is
+used in conjunction with &#060lPaintBar&#062 as a .TRUE. value to
+paint the menu-bar, store the coordinates to an array and
+then use that array to determine if the mouse was clicked
+on the menu bar area.
+
+
+</pre>
+<h3>Notes:</h3> The source-code required to generate a complex pull-down menu can be very complicated especially if the menu  needs to support multiple-level pull-downs, message boxes, code-blocks, and help codes, therefore it is recommended that you use the menu-designer, DC_MENUEDIT() or MENU EDIT.  This design tool will create and save your menus  in the data-dictionary, an array file or source code.
+<h3>Examples:</h3><pre>  -- Example 1 --
+
+ /* This example demonstrates using DC_MENUMAIN() to return a
+    code letter based on a user menu selection */
+
+ local aMenus, aSubMenus, cMenuCode
+
+ aMenus :=  { 'File','Edit','View','Run' }
+
+ aSubMenus :=  { { 'Open File','Close File','e~Xit to Dos' },;
+                 { 'Edit File','Save File' },;
+                 { 'View File','Print File' },;
+                 { 'Run Program','DOS ~Shell'} }
+
+ cMenuCode := ;
+   DC_MENUMAIN( { 1, 3, 'bg+/rb,n/bg,w+/bg,w+/r,n+/bg', 'BAD', ;
+                .t., 'FO', { aMenus }, { aSubMenus }, 'X' } )
+ do case
+   case cMenuCode = 'FX' .OR. lastkey()=K_ESC
+     quit
+   case cMenuCode = 'FO'
+     openfile()
+   case cMenuCode = 'FC'
+     closefile()
+   case cMenuCode = 'EE'
+     editfile()
+   case cMenuCode = 'ES'
+     savefile()
+   case cMenuCode = 'VS'
+     viewfile()
+   case cMenuCode = 'VP'
+     printfile()
+   case cMenuCode = 'RR'
+     runexe()
+   case cMenuCode = 'RS'
+     rundos()
+ endcase
+ return
+   
+
+ -- Example 2 --
+
+ /* This example demonstrates using DC_MENUMAIN() to execute a
+    code block based on a user menu selection */
+
+
+ local aMenus, aSubMenus, aSubBlocks
+
+ aMenus :=  { 'File','Edit','View','Run' }
+
+ aSubMenus :=  { { 'Open File','Close File','e~Xit to Dos' },;
+                 { 'Edit File','Save File' },;
+                 { 'View File','Print File' },;
+                 { 'Run Program','DOS ~Shell'} }
+
+ aSubBlocks := { { {||openfile()}, {||closefile()}, ;
+                 { ||__quit()} },;
+                 { {||editfile()}, {||savefile()} },;
+                 { {||viewfile()}, {||printfile()} },;
+                 { {||runexe()}, {||rundos()} } }
+
+ do while .t.
+   DC_MENUMAIN( { 1, 3, 'bg+/rb,n/bg,w+/bg,w+/r,n+/bg', 'CAD', ;
+                  .t., 'FO', ;
+                  { aMenus }, { aSubMenus, aSubBlocks }, 'X' } )
+ enddo
+ return
+
+
+ -- Example 3 --
+
+ /* This example demonstrates loading a menu from the Menu
+    Dictionary file and passing it to DC_MENUMAIN() for
+    execution */
+
+ local aPreMenu, aMenuMain, cMenuCodes
+ 
+ aPreMenu := DC_MenuLoad( 'MAINMENU' )
+ aMainMenu := DC_MenuCompile( aPreMenu )
+ cMenuCodes := DC_MENUMAIN( aMainMenu )
+
+
+ -- Example 4 --
+
+ /* See the _DCBROW3.PRG source code file for an example of
+    building a complex menu using source-code */
+
+
+ -- Example 5 --
+
+ /* This examples demonstrates using DC_MENUMAIN() in a
+    loop, where the menu is attached to the top of a window */
+
+
+ local aMenus, aSubMenus, cMenuCode, aMainMenu, aMouseKeys
+
+ aMenus :=  { 'File','Edit','View','Run' }
+
+ aSubMenus :=  { { 'Open File','Close File','e~Xit to Dos' },;
+                 { 'Edit File','Save File' },;
+                 { 'View File','Print File' },;
+                 { 'Run Program','DOS ~Shell'} }
+
+ aMainMenu := { 1, 3, 'bg+/rb,n/bg,w+/bg,w+/r,n+/bg', 'BAD', ;
+                .t., 'FO', { aMenus }, { aSubMenus }, 'X' }
+
+ /* -- Paint the menu bar and get the mouse coordinates -- */
+ DC_MENUMAIN( aMainMenu,.t.,@aMouseKeys )
+
+ do while .t.
+
+   nInkey := DC_Inkey(0)  /* -- Get  a key -- */
+   cCode  := UPPER(CHR(nInkey))
+
+   do case
+
+     case nInkey = K_ESC
+       exit
+
+     /* -- mouse click -- */
+     case nInkey &#060= -101  .AND. !Empty(DC_MouseKeys(aMouseKeys))
+
+     /* -- Menu key was hit -- */
+     case cCode $ 'FEVR'
+
+       cMenuCode := DC_MENUMAIN( aMainMenu,,,cCode )
+
+       do case
+
+         case cMenuCode = 'FO'
+           openfile()
+         case cMenuCode = 'FC'
+           closefile()
+         case cMenuCode = 'EE'
+           editfile()
+         case cMenuCode = 'ES'
+           savefile()
+         case cMenuCode = 'VS'
+           viewfile()
+         case cMenuCode = 'VP'
+           printfile()
+         case cMenuCode = 'RR'
+           runexe()
+         case cMenuCode = 'RS'
+           rundos()
+
+       endcase
+
+    endcase
+
+ enddo
+  
+ -- Example 6 --
+
+ /* -- See DC_MENUACCEL() example for an example of using
+    DC_MENUMAIN() with accelerator keys and an array of
+    numeric return values -- */
+</pre>
+<h3>Files:</h3><pre>_DCMENU2.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_menupull.HTM">dc_menupull()</A>
+   <A HREF="FUNCTION_dc_menuedit.HTM">dc_menuedit()</A>
+   <A HREF="FUNCTION_dc_menurun.HTM">dc_menurun()</A>
+</pre>
+</html>

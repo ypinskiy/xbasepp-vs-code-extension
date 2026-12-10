@@ -1,0 +1,189 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>EventLogWriteStr()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-05010-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BPR";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-05020-0000" href="Exp().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04990-0000" href="Eval().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="EventLogWriteStr().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="EventLogWriteStr().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">EventLogWriteStr()</h1>
+<a id="REF-05010-0010"></a><p class="descr">Appends a string to the operating system's event log.
+
+</p>
+<a name="syntax" /><pre class="Syntax">EventLogWriteStr( &lt;cMessage&gt;, &lt;cLogSource&gt;, ;
+                 [&lt;cMachineName&gt;], [&lt;nEventType&gt;] ) --&gt; lSuccess
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cMessage&gt;
+</dt><dd><p class="Para">A character string with the message to be appended to the log file.
+</p><p class="Para">Due to operating system dependent restrictions, only 32 kB of information
+can be appended to a log at once.
+</p></dd><dt>&lt;cLogSource&gt;
+</dt><dd><p class="Para">Name of the source that creates the log message.
+Before a log source can be used, it must be made known to the
+operating system. When the log is viewed with the operating system's
+log viewer, the name of the source is displayed in a separate column.
+See description below for details.
+</p></dd><dt>&lt;cMachineName&gt;
+</dt><dd><p class="Para">The name of the machine whose log becomes updated.
+When a log of the local machine is used, the value <i>NIL</i> can be passed
+for <i>&lt;cMachineName&gt;</i>.
+</p></dd><dt>&lt;nEventType&gt;
+</dt><dd><p class="Para">This parameter indicates the log message type. It influences the icon shown
+in front of the message when it is displayed by the operating system's log viewer.
+#define constants from the file OS.CH must be used:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Constants for log message types.</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2"> *) default</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>LOG_SUCCESS</td>
+<td>Success message</td>
+</tr>
+
+<tr>
+<td>LOG_ERROR_TYPE</td>
+<td>Error message</td>
+</tr>
+
+<tr>
+<td>LOG_WARNING_TYPE</td>
+<td>Warning message</td>
+</tr>
+
+<tr>
+<td>LOG_INFORMATION_TYPE *)</td>
+<td>Informational message</td>
+</tr>
+
+<tr>
+<td>LOG_AUDIT_SUCCESS</td>
+<td>Success on audit event</td>
+</tr>
+
+<tr>
+<td>LOG_AUDIT_FAILURE</td>
+<td>Error on audit event</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function returns .T. (true) when the string is successfully
+appended to the log file. Otherwise .F. (false) is returned.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function can be used to write information to the system event log on
+WindowsNT, Windows 2000 and Windows XP. Event logs are not supported by
+Windows 95, Windows 98 and Windows ME.
+</p><p class="Para">Prior using this function, the log source must be made known to the
+operating system by modifying the registry. For this proceed as follows:
+Create an empty text file (with notepad.exe for example) and paste the following
+lines into it. Replace <i>&lt;installation directory&gt;</i> with the path of
+your Xbase++ installation:
+
+</p><pre class="Code">1 REGEDIT4
+2
+3 [HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\
+4   Eventlog\Application\TestLog]
+5 "EventMessageFile"=&lt;installation directory&gt;"\\lib\\ASLogResource.dll"
+6 "TypesSupported"=dword:00000015
+</pre>
+<p class="Para">In line 4, the name of the log source is defined (<i>TestLog</i>). In line 5
+the resource dll must be entered. Please modify the path to the resource dll
+according to your Xbase++ installation.
+</p><p class="Para">Save the file to disk and import it with the operating systems regedit.exe
+application to the registry.
+</p><p class="Para">After this is done a messge <i>&lt;cMessage&gt;</i> can be appended to the application
+log and the string <i>TestLog</i> is entered to the <i>Source</i> column with following
+lines of code:
+
+</p><pre class="Code">   EventLogWriteStr( "Message String", "TestLog"  )
+</pre>
+
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+OS.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT2.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT2.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

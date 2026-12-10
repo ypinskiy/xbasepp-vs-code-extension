@@ -1,0 +1,224 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>USqlStatement()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-02820-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BTB";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-02820-0470" href="USqlStatement()$attachDatabase().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-01810-0990" href="Thread()$threadID.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="USqlStatement().html#fileinfo">File info</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">USqlStatement()</h1>
+<p class="descr">Spezialized class for creating and executing local SQL statements
+</p>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function returns the class object of the class.
+</p>
+<h3 class="Heading">Superclass</h3>
+<p class="Para">
+<a id="REF-02800-0000" href=SqlStatement().html class="OutLink">SqlStatement()</a>
+</p>
+<h3 class="Heading">Subclass</h3>
+<p class="Para">
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The USqlStatement() class allows the creation and execution of local SQL statements with the
+embedded SQL engine of Xbase++. For a general discussion of working with SQL statements,
+including those executed against external SQL DBMS, please see the <a id="REF-02800-0000" href="SqlStatement().html">SQLStatement()</a> class
+documentation.
+</p><p class="Para">In fact, the embedded SQL engine is a specialized version of SQLite. The Xbase++ runtime
+automatically initializes a global SQLite in-memory database which is
+shared between threads and supports multi-threaded access. This database is the default
+data source for SQL statements being executed locally via the USqlStatement class.
+
+</p><p class="Para">Accessing workareas, arrays and arrays of objects in the FROM clause of a local SQL statement
+is managed via the concept of SQLite virtual tables. When using Universal SQL statements, that is,
+statements embedded directly into Xbase++ code as syntactical elements, these virtual tables are created
+automatically, and the statements are then executed using functionality provided by USqlStatement().
+The following code snippet demonstrates this by using Universal SQL for performing
+queries against arrays and a workarea. The code can be run in the command window of the Xbase++ Workbench.
+The result sets will then be shown automatically in the query window.
+
+</p><pre class="Code">  SELECT * FROM (Directory())
+
+  SELECT field1 AS filename, field2 AS size FROM (Directory()) ORDER BY size DESC
+
+  USE (GetEnv("userprofile")+"\documents\xbase++\source\samples\data\northwind\dbf\customers.dbf") ALIAS cust
+  SELECT country,Count(*) AS cnt FROM cust GROUP BY country ORDER BY cnt DESC
+</pre>
+<p class="Para">The usage of parametrized SQL statements with the embedded SQL engine is also fully supported. This
+involves using an instance of the USqlStatement class directly for creating and executing SQL
+statements. This is illustrated in the following example, which creates an in-memory table, adds
+sample data, and then performs a query for retrieving the data. For more details about the :execute()
+and :query() methods, see the <a id="REF-02800-0000" href="SqlStatement().html">SqlStatement()</a> class.
+
+</p><pre class="Code">#include "dac.ch"
+
+PROCEDURE main
+  LOCAL oStmt
+  LOCAL aData
+
+  oStmt := USqlStatement():new():fromChar("CREATE TABLE customer( name CHAR(30), age INT )")
+  oStmt:build():execute()
+
+  oStmt := USqlStatement():new():fromChar("INSERT INTO customer( name, age ) VALUES ('hello',5)")
+  oStmt:build():execute()
+
+  oStmt := USqlStatement():new():fromChar("SELECT * FROM customer")
+  oStmt:build():query(USQL_RESULT_ARRAY, @aData)
+
+  ? aData
+RETURN
+</pre>
+<p class="Para">Accessing a workarea or array in the FROM clause of a SQL statement with the embedded
+SQL engine requires a virtual table to be created. This is done automatically when using
+Universal SQL statements. When using parametrized SQL statements, however, the virtual tables
+must be created explicitly and added to the embedded SQL engine. This is done with the methods
+<a id="REF-02820-0350" href="USqlStatement()$createVirtualTableFromWorkarea().html">:createVirtualTableFromWorkarea()</a>
+and <a id="REF-02820-0200" href="USqlStatement()$createVirtualTableFromArray().html">:createVirtualTableFromArray()</a>,
+and is demonstrated in the following example.
+
+</p><p class="Para">Note that it is legal to join in-memory tables with virtual tables from a workarea or an array.
+</p><pre class="Code">#include "dac.ch"
+
+PROCEDURE main
+  LOCAL oStmt
+  LOCAL aData
+
+  USE (GetEnv("userprofile")+"\documents\xbase++\source\samples\data\northwind\dbf\customers.dbf") ALIAS cust
+
+  oStmt := UsqlStatement():new()
+  oStmt:createVirtualTableFromWorkarea( "cust" )
+
+  oStmt:fromChar( "SELECT country,Count(*) AS cnt FROM cust WHERE country=::country" )
+  oStmt:country := "Germany"
+  oStmt:build():query(USQL_RESULT_OBJECTS, @aData)
+  ? Var2JSON( aData )
+RETURN
+
+PROCEDURE DbeSys
+  DbeLoad("foxdbe")
+  DbeLoad("cdxdbe")
+  DbeBuild("foxcdx","foxdbe","cdxdbe")
+RETURN
+</pre>
+<p class="Para">Using a SQLite database on disk is also possible via the
+<a id="REF-02820-0470" href="USqlStatement()$attachDatabase().html">:attachDatabase()</a>/<a id="REF-02820-0620" href="USqlStatement()$detachDatabase().html">:detachDatabase()</a>
+class methods. After attaching a database to the embedded SQL engine, the on-disk database and the
+global in-memory database exist simultaneously. In the following example, the
+northwind SQLite database from the Xbase++ sample collection is attached and
+subsequently used for performing parametrized SQL queries.
+</p><pre class="Code">#include "dac.ch"
+
+PROCEDURE main
+  LOCAL oStmt
+  LOCAL aData
+
+  ? UsqlStatement():attachDatabase( GetEnv("userprofile")+"\documents\xbase++\source\samples\data\northwind\northwind.sqlite3.db" )
+
+  oStmt := UsqlStatement():new()
+  oStmt:fromChar( "SELECT country,Count(*) AS cnt FROM customers WHERE country=::country" )
+
+  oStmt:country := "Germany"
+  oStmt:build():query(USQL_RESULT_OBJECTS, @aData)
+  ? Var2JSON( aData )
+
+  oStmt:country := "USA"
+  oStmt:build():query(USQL_RESULT_OBJECTS, @aData)
+  ? Var2JSON( aData )
+ RETURN
+</pre>
+
+<h3 class="heading"><a name="REF-02820-0180">Methods</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02820-0200" href="USqlStatement()$createVirtualTableFromArray().html">:createVirtualTableFromArray()</a></td>
+ <td class="Para" valign="top">Creates a virtual table from an array.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02820-0350" href="USqlStatement()$createVirtualTableFromWorkarea().html">:createVirtualTableFromWorkarea()</a></td>
+ <td class="Para" valign="top">Creates a virtual table from a used workarea.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02820-0470" href="USqlStatement()$attachDatabase().html">:attachDatabase()</a></td>
+ <td class="Para" valign="top">Attaches a SQLite database.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02820-0620" href="USqlStatement()$detachDatabase().html">:detachDatabase()</a></td>
+ <td class="Para" valign="top">Detaches a SQLite database.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02820-0730" href="USqlStatement()$openDatabase().html">:openDatabase()</a></td>
+ <td class="Para" valign="top">Opens or creates a SQLite database.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02820-0840" href="USqlStatement()$closeDatabase().html">:closeDatabase()</a></td>
+ <td class="Para" valign="top">Closes the current SQLite database.
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href=""></a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+dac.ch
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+adac20b.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

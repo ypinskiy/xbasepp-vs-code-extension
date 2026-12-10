@@ -1,0 +1,298 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>RunShell()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-07140-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BQT";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-08560-0000" href="SAVE.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-07130-0000" href="RunRexx().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="RunShell().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="RunShell().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('RunShell().html#Example')">Example</a>
+</li>
+<li>
+<a href="RunShell().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">RunShell()</h1>
+<a id="REF-07140-0010"></a><p class="descr"><a id="REF-07140-0010" name="REF-07140-0010"></a><span class="updated">Starts a command shell or executes a program.
+
+</span></p>
+<a name="syntax" /><pre class="Syntax">RunShell( &lt;cCmdLine&gt;    , ;
+         [&lt;cProgram&gt;]   , ;
+         [&lt;lAsync&gt;]     , ;
+         [&lt;lBackground&gt;],
+         [&lt;aStdHandles&gt;|&lt;lInherit&gt;] ) --&gt; xReturn
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cCmdLine&gt;
+</dt><dd><p class="Para"><i>&lt;cCmdLine&gt;</i> is a character string containing the parameter for the
+command line of the newly started command shell.
+</p></dd><dt>&lt;cProgram&gt;
+</dt><dd><p class="Para"><i>&lt;cProgram&gt;</i> is a character string which must contain the complete
+program name (including file extension) for the program executed in the
+new command environment. The command shell defined by the
+environment variable OS2_SHELL (OS/2) or COMSPEC (Windows) is used as the
+default. When this environment variable is not defined, the default value
+is "CMD.EXE" (OS/2, Windows NT) or "COMMAND.COM" (Windows 9x/Me).
+</p></dd><dt>&lt;lAsync&gt;
+</dt><dd><p class="Para"><i>&lt;lAsync&gt;</i> is a logical value which determines whether the newly
+started command shell is run synchronously or asynchronously with
+the Xbase++ application. The default value is .F. (false), meaning that
+if <i>&lt;lAsync&gt;</i> is not specified, the Xbase++ application is stopped
+until the new command shell or the newly started program is finished.
+</p></dd><dt>&lt;lBackGround&gt;
+</dt><dd><p class="Para"><i>&lt;lBackGround&gt;</i> is a logical value which determines whether the new
+command shell is started in the background or foreground. The
+default value is .F. (false) which means that by default a new process
+is started in the foreground.
+</p></dd><dt><a id="REF-07140-0110" name="REF-07140-0110"></a><span class="updated">&lt;aStdHandles&gt;</span>
+</dt><dd><p class="Para"><a id="REF-07140-0120" name="REF-07140-0120"></a><span class="updated">The optional parameter <i>&lt;aStdHandles&gt;</i> is an array with three elements
+which define the standard input, output and error devices of the new process.
+The value of each array element can either be NIL, or it can be a numeric 
+file handle. The devices must be specified in the following order:
+</span></p><pre class="Code">   {nHInput, nHOutput, nHError}
+</pre>
+<p class="Para"><a id="REF-07140-0140" name="REF-07140-0140"></a><span class="updated">In case the parameter <i>&lt;aStdHandle&gt;</i> is passed, then the new process
+also inherits all inheritable handles from the calling process. This 
+behaviour is equivalent to assigning the value .T. (true) to the 
+<i>&lt;lInherit&gt;</i> parameter.
+</span></p></dd><dt><a id="REF-07140-0150" name="REF-07140-0150"></a><span class="updated">&lt;lInherit&gt;</span>
+</dt><dd><p class="Para"><a id="REF-07140-0160" name="REF-07140-0160"></a><span class="updated">If the parameter <i>&lt;lInherit&gt;</i> is true (.T.) then the new process
+inherits all inheritable handles from the calling process. The default
+value for this parameter is .F. (false), which means that no handles
+are inherited by the new process.
+</span></p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of RunShell() is the return value of the started
+command shell or program. When a command shell/program is
+started in asynchronous mode, the return value is always zero. If RunShell()
+was not able to start &lt;cProgram&gt;, -1 is returned.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<a id="REF-07140-0200"></a><p class="Para">
+The function RunShell() starts a new command shell and passes a
+character string to it which is executed on the command line. Normally
+a new window is opened by
+RunShell() in which the command defined by <i>&lt;cCmdLine&gt;</i> is executed.
+</p><p class="Para">At least the parameter <i>&lt;cCmdLine&gt;</i> must be passed to the function
+RunShell(). At the minimum this can be a null string (""). In this case
+RunShell() starts the command shell defined as the default command
+shell in the environment variable OS2_SHELL (OS/2) or COMSPEC (Windows).
+If <i>&lt;cCmdLine&gt;</i> contains a null string and no command shell can be
+started, a runtime error occurs.
+</p><p class="Para">The parameter <i>&lt;lAsync&gt;</i> determines whether an Xbase++ application is
+dependent or independent of the newly started command shell or
+program. When <i>&lt;lAsync&gt;</i> has the logical value .T. (true), the new
+program is started and the Xbase++ application continues running
+independent of it. If the value is .F. (false), the Xbase++ application
+pauses until the newly started program terminates.
+</p><p class="Para">The parameter <i>&lt;lBackGround&gt;</i> determines whether the new process is
+started in the background or in the foreground of the Xbase++
+application. By default RunShell() starts new processes in the
+foreground, meaning they receive input focus and the applicable window
+is brought to the foreground. If a "Full-Screen" session is started with
+RunShell(), the function switches automatically to character mode.
+If the logical value .T. (true) is specified for <i>&lt;lBackGround&gt;</i>, the
+new process starts in the background of the Xbase++ application which
+keeps the input focus.
+</p><p class="Para"><a id="REF-07140-0240" name="REF-07140-0240"></a><span class="updated">Processes started using RunShell() normally execute completely independent
+and cannot access resources allocated in the calling process. 
+This behaviour can be overriden via the <i>&lt;aStdHandles&gt;</i> and 
+<i>&lt;lInherit&gt;</i> parameters. If .T. (true) is passed in <i>&lt;lInherit&gt;</i>, 
+the newly started process inherits all inheritable handles from the parent 
+process. These handles correspond to existing operating system objects
+such as file handles, named pipes or semaphore objects, which have 
+been marked as inheritable. Similarly, the <i>&lt;aStdHandles&gt;</i> 
+parameter can be used to define existing files as the standard I/O
+devices to be used by the process spawned by RunShell(). This is often
+used to redirect the output of the process to a file and is
+demonstrated in an example below. 
+
+</span></p><p class="Para"><a id="REF-07140-0250" name="REF-07140-0250"></a><span class="updated"><b>Note:</b> With Xbase++ 1.9 and earlier versions the new process
+inherited all inheritable handles by default. This behaviour has
+been changed starting with Xbase++ 2.0. In order to achieve the former
+behaviour, the parameter <i>&lt;lInherit&gt;</i> must be set to .T. (true).
+
+</span></p><p class="Para"><b>Note:</b> For flexible use of RunShell(), a complete knowledge of the
+command START and the commands for the command shell is
+required. Detailed information is available in the online help which can
+be called on the command line as follows:
+
+</p><p class="Para"><i>VIEW Cmdref Start</i> and <i>VIEW Cmdref Cmd</i>
+
+</p><p class="Para"><i>HELP Cmd</i> and <i>START /?</i>
+
+</p><p class="Para"><i>HELP Command</i> and <i>START /?</i>
+
+</p>
+<h3 class="Heading" id="REF-07140-0300"><a name="Example">Calling RunShell() </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-07140-0300"></a><pre class="Code">// The example demonstrates various calls of RunShell().
+// Pay attention to "/C" for passing parameters to a newly started
+// command shell.
+
+   PROCEDURE Main
+
+      // Open a new DOS session with window title
+      ? RunShell( '/C START "Xbase++ DOS Session"' )
+
+
+      // List current directory to file
+      ? RunShell( "/C DIR /f &gt; dir.txt" )
+
+
+      // Direct call of the Windows program NOTEPAD.EXE including
+      // command line parameter. Asynchronous execution (.T.)
+      // Note: Notepad.exe can be found using PATH.
+      ? RunShell( "dir.txt", "NOTEPAD.EXE", .T. )
+
+
+      // Indirect call of the Windows program EXPLORER.EXE
+      // using the START command.
+      // The explorer displays the current directory
+
+      ? RunShell( "/C START EXPLORER.EXE ." )
+
+      // Direct call of the Windows program Wordpad and passing the name of
+      // an existing document
+      // Note: Wordpad.exe must have the full path included, and the program
+      // name must not be quoted. Codepage specific characters must be converted
+      // to their original code if necessary (ConvToAnsiCp()).
+      ? RunShell( "hello.doc", "C:\Program Files\Windows NT\Accessories\Wordpad.exe" )
+
+      // Call Wordpad and passing command line parameters that must be quoted.
+      ? RunShell( '"C:\My Files\hello.doc"', "C:\Program Files\Windows NT\Accessories\Wordpad.exe" )
+
+   RETURN
+</pre><h3 class="Heading" id="REF-07140-0310"><a name="Example">Set the standard devices using RunShell() </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-07140-0310"></a><pre class="Code">// The example demonstrates how files created by the 
+// parent process can be set as the standard output 
+// devices of a process started with RunShell().
+// After the new process has exited, the redirected 
+// output could be analyzed by processing the
+// file contents on disk.
+
+   #include "fileio.ch"
+   
+   #define CRLF Chr(13)+Chr(10)
+   
+   #define STDOUT_FILE "stdout.txt"
+   #define STDERR_FILE "stderr.txt"
+   
+   //
+   // The application assumes the roles of both
+   // the parent and the child process depending
+   // on whether a parameter is passed.
+   //
+   PROCEDURE Main()
+      IF PCount() == 0
+        ParentProcessMain()
+      ELSE
+        ChildProcessMain()
+      ENDIF
+   RETURN
+
+   PROCEDURE ParentProcessMain()
+      LOCAL nHStdOut, nHStdErr, aStdHandles
+      LOCAL nAttribute
+
+      // The files we are creating will be read/write and
+      // deleted after the file handle is closed. The file
+      // handles can be inherited by the new process.
+      nAttribute := FC_NORMAL+FC_AUTODELETE+FA_INHERITABLE
+
+      nHStdOut := FCreate( STDOUT_FILE, nAttribute )
+      nHStdErr := FCreate( STDERR_FILE, nAttribute )
+
+      // The files created become the standard output
+      // devices of the new process
+      aStdHandles := {NIL,nHStdOut,nHStdErr}
+
+      // Start the same application again with a parameter.
+      // Start RunShell() so that it does not return until
+      // the child process is terminated.
+      RunShell( "param", AppName(.F.), .F., ,aStdHandles )
+
+      // Print what the child process has written to the 
+      // output devices
+      ? "Print nHStdOut"
+      PrintFile( nHStdOut )
+      ? "Print nHStdErr"
+      PrintFile( nHStdErr )
+
+      // Close and delete the files
+      FClose( nHStdOut )
+      FClose( nHStdErr )
+
+   RETURN
+
+   // The child process prints to the standard output
+   // and standard error device.
+   PROCEDURE ChildProcessMain()
+      OutStd( "Output to STDOUT" )
+      OutErr( "Output to STDERR" )
+   RETURN
+
+   // Print the contents of a file
+   PROCEDURE PrintFile( nH )
+      LOCAL cBuffer
+      FSeek( nH, 0, FS_SET )
+      cBuffer := Space( FSize( nH ) )
+      FRead( nH, @cBuffer, Len(cBuffer) )
+      ? cBuffer
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Getenv().html">GetEnv()</a>
+<br>
+<a href="Setenv().html">SetEnv()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

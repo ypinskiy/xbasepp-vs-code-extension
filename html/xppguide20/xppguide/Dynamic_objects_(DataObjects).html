@@ -1,0 +1,143 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Dynamic objects (DataObjects)</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-01070-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BF7";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-01080-0000" href="Reflection.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-01060-0000" href="Dynamic_classes.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3"><a id="GUD-01070-0000" name="GUD-01070-0000"></a><span class="updated">Dynamic objects (DataObjects)</span></span>
+<p class="Para">Even though objects with arbitrary state and behavior can be 
+defined through a dynamic class created with  ClassCreate() , 
+the state and behaviour of an object cannot be changed once its 
+class is created. In other words, it is not normally possible to have
+different kinds of object instances without first creating a
+class.
+
+</p><p class="Para">However, that is exactly what DataObjects are designed for: they are
+objects without a class. Even though DataObject instances are created the 
+same way as other instances (by executing the :new() method of a DataObject 
+class object), each instance can have its own state and behavior.
+The following sections discuss several usage scenarios for 
+DataObjects. Also demonstrated is a powerful new way of dynamic 
+object-oriented programming which is made possible by the unique 
+properties of the DataObject class.
+
+</p><p class="Para"><b>Adding new instance variables</b>
+</p><p class="Para">Adding instance variables to a data object instance is done 
+simply by assigning a value to a member. Instead of raising a 
+runtime error due to the access of a non-existing member, data 
+objects create the corresponding instance variable the first 
+time a value is assigned. This behavior is analogous to the 
+behaviour of dynamic variables such as privates or publics.
+</p><p class="Para">Accessing a member variable which does not exist always returns 
+NIL. No runtime error is raised in this case. 
+
+</p><p class="Para">The dynamic member mechanism of DataObjects fully supports reflection.
+Therefore,  IsMemberVar()  and 
+ :ClassDescribe()  reflect 
+dynamic members. Likewise, dynamic members are visible in the debugger 
+and the macro execution engine. Most importantly, there is no 
+performance penalty compared to ordinary/declared members
+after the dynamic member is created with the first assignment.
+
+</p><pre class="Code">   oContact := DataObject():New()
+   oContact:LastName  := "Kirk"
+   oContact:FirstName := "James"
+   ? IsMemberVar(oContact, "lastname")
+   ? IsMemberVar(oContact, "fistname")
+  
+   ? oContact:Age // NIL
+</pre>
+<p class="Para"><b>Adding functionality</b>
+</p><p class="Para">In order to  add functionality (behavior) to an existing DataObject,
+ :defineMethod( &lt;cMessage&gt;, &lt;cFunction&gt;|&lt;bCodeblock&gt; ) 
+must be used. Behavior can be implemented using either a code block 
+or a function. In both cases, the first parameter passed is the 
+DataObject to which the message is sent. Existing behavior
+can be redefined in the same fashion.
+</p><pre class="Code">   FUNCTION CalcDisplayName(oSelf)
+   RETURN(AllTrim(oSelf:FirstName)+" "+AllTrim(oSelf:LastName))
+  
+   oContact:DefineMethod("displayname", "CalcDisplayName")
+   ? oContact:DisplayName() // James Kirk
+   ? oContact:DisplayName   // NIL
+   
+   oContact:DefineMethod("displayname", {||"Mr. "+AllTrim(oSelf:LastName)})
+   ? oContact:DisplayName() // Mr. Kirk
+  
+</pre>
+<p class="Para"><b>Dependent objects</b>
+</p><p class="Para">Sometimes, objects with the same function and member definition
+need to be created, for example, if DataObjects are used
+to store records of a table or cursor. 
+To create objects which are identical in terms of initial state 
+and behavior, the method  :Copy()  can 
+be used. In this case, 
+the data object instance which defines the desired set of 
+members and methods is also referred to as a prototype.
+In addition to being identical at the time of creation, data 
+objects created from a prototype also retain the same structure
+throughout their lifetime. For example, if a new member is 
+added to one of the objects, all other data object instances 
+simultaneously support that member, too. A redefiniton
+of an existing method or the addition of a new method also 
+affects all other object instances created using the 
+:Copy() method. The following example outlines this behavior.
+
+</p><pre class="Code">   o1 := DataObject()
+   o1:Lastname := "James"
+   ? IsMemberVar(o1,"Lastname") // .t.
+   ? o1:Lastname                // James
+   o2 := o1:Copy() 
+   ? IsMemberVar(o2,"Lastname") // .t.
+   ? o2:Lastname                // James
+   o2:Age      := 55
+   o2:Lastname := "Scott"
+  
+   ? o1:Lastname                // James
+   ? IsMemberVar( o1,"age" )    // .t.
+   ? o1:Age                     // NIL
+  
+   ? o2:Lastname                // Scott
+   ? IsMemberVar( o2,"age" )    // .t.
+   ? o2:Age                     // 55
+</pre>
+<p class="Para"><b>Summary</b>
+</p><p class="Para">Working with DataObjects is like using objects of any other 
+class. However, DataObjects do not necessarily share the same state 
+and behavior as it is the case with ordinary class-based objects. 
+Data objects therefore do not give the same guarantee regarding their
+exported interface a classes does. 
+However, due to their dynamic nature data objects are perfectly suited
+for being used as a universal data container in Xbase++ applications.
+
+</p></div><!-- id="content" -->
+</body>
+</html>

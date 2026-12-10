@@ -1,0 +1,236 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>#if</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-00790-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-00800-0000" href="Pp_ifdef.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-00780-0000" href="Pp_error.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="Pp_if.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('Pp_if.html#Example')">Example</a>
+</li>
+<li>
+<a href="Pp_if.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">#if</h1>
+<a id="REF-00790-0010"></a><p class="descr">Compiles code depending on evaluation of expression
+
+</p>
+<a name="syntax" /><pre class="Syntax">#if &lt;logical_expression&gt;
+    &lt;SourceCode included if &lt;logical_expression&gt; evaluates to .T.&gt;
+[ #else
+    &lt;SourceCode included if &lt;logical_expression&gt; othwerwise&gt;
+]
+#endif
+
+&lt;logical_expression&gt;:
+&lt;operand&gt; [.AND.|.OR. &lt;operand&gt; [&lt;logical_expression&gt;]]
+
+&lt;operand&gt;:
+&lt;literal_value&gt; [&lt;|&lt;=|==|!=||&gt;=|&gt; &lt;preproc_literal&gt;]
+
+&lt;literal_value&gt;:
+"string literal" | 'string literal' | .T.|.F. | &lt;integer&gt; | &lt;#define_constant&gt;
+
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;logical_expression&gt;
+</dt><dd><p class="Para"><i>&lt;logical_expression&gt;</i> designates a preprocessor expression which can 
+consist of operands and operators.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The directive <i>#if...#else...#endif</i> forms a control structure for
+the preprocessor. When the &lt;logical_expression&gt; evaluates to true (.T.), 
+the preprocessor translates and outputs the source code
+located between the directives <i>#if</i> and <i>#else</i> to the
+intermediary file, and the source code between the directives <i>#else</i> 
+and <i>#endif</i> is ignored. If no <i>#else</i> directive is present, the
+preprocessor translates and outputs the source code located between the
+directives <i>#if</i> and <i>#endif</i>. If the &lt;logical_expression&gt; evaluates 
+to false (.F.) the source code between the directives <i>#else</i> 
+and <i>#endif</i> is included only.
+</p><p class="Para">The &lt;logical_expression&gt; term can be formed using operands, compare
+operators and logical operators. A compare operations always requires
+two operands and will be evaluated prior to logical operations. The operands
+must be either string literals, numeric literals or logical literals or a
+valid <i>#define</i> constant that results to one of the mentioned literals.
+A string will be recognized when it is enclosed within single or double quote 
+characters. If an undefined constant is encountered the result of that term 
+will be false (.F.).
+
+</p><p class="Para">A logical expression consists either of two operands and one logical operator,
+or simply of one literal. In the latter case, a logical value will be obtained by 
+performing <i>.NOT. Empty(&lt;operand&gt;)</i> internally.
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="1">Supported logical operators for #if</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle" colspan="1">Logical operator</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td colspan="1">.AND.</td>
+</tr>
+
+<tr>
+<td colspan="1">.OR.</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para"><b>Note:</b> In general, the Xbase++ preprocessor is case sensitive. Therefore, logical 
+operators in #if expressions must be coded in upper case.
+
+</p><p class="Para">The .NOT. operator is not supported here. To invert the result of 
+the expression, use De Morgan's rules, for example:
+</p><pre class="Code">   // an expression having .NOT.
+   #if .NOT. (x &gt; y .AND. A_TRUE_DEFINE) 
+   // is transformed into
+   #if x &lt;= y .OR. A_TRUE_DEFINE == .F.
+</pre>
+<p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="1">Supported compare operators for #if</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle" colspan="1">Compare operator</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td colspan="1">&gt;</td>
+</tr>
+
+<tr>
+<td colspan="1">&gt;=</td>
+</tr>
+
+<tr>
+<td colspan="1">==</td>
+</tr>
+
+<tr>
+<td colspan="1">!=</td>
+</tr>
+
+<tr>
+<td colspan="1">&lt;=</td>
+</tr>
+
+<tr>
+<td colspan="1">&lt;</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">If the literals are of different data types, the value of the more primitive type
+will be transformed to the more complex type before the comparison:
+</p><pre class="Code">     &lt;logic&gt; -&gt; &lt;numeric&gt; -&gt; &lt;string&gt;
+
+     // example for implict conversions
+     #if .T. &gt; 0 .AND. 1 &gt; "0"
+     //  (.T. -&gt; 1) &gt; 0 .AND. (1 -&gt; "1") &gt; "0"
+     #endif
+</pre>
+
+<h3 class="Heading" id="REF-00790-0160"><a name="Example">Possible #if usage patterns </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">//
+// 
+   #define VERSION_MIN 1
+
+   PROCEDURE Main()
+
+     #if TARGET_VER &lt; VERSION_MIN 
+        ? "You need to upgrade to version" + str(VERSION_MIN)
+     #endif
+
+     #if .F.
+     #stdout This never shows up
+     #endif
+
+     #if .T. .AND. 1&gt;0 .AND. "AA" &lt; "BB"
+     #stdout This is always true
+     #endif
+
+     #if 1 &lt; "2"
+     #stdout A numeric will be converted to string before the comparison.
+     #endif
+
+     #if 1 == .T.
+     #stdout A logic literal will be converted to numeric before the comparison.
+     #endif
+
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Pp_define.html">#define</a>
+<br>
+<a href="Pp_ifdef.html">#ifdef</a>
+<br>
+<a href="Pp_ifndef.html">#ifndef</a>
+
+</p>
+</div><!-- id="content" -->
+</body>
+</html>

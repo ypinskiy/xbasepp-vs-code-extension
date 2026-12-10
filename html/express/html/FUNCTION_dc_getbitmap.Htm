@@ -1,0 +1,98 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_getbitmap()</h2>
+<h3>Create a bitmap object from any source</h3>
+DC_GetBitMap() returns an XbpBitMap() object from a variety of 
+input sources.<br><br>
+<h3>Syntax:</h3><pre>DC_GetBitMap( <a href=#dc_getbitmap:xBitMap>&#060xBitMap&#062</a>, ;
+              [<a href=#dc_getbitmap:nType>&#060nType&#062</a>], ;
+              [<a href=#dc_getbitmap:cResType>&#060cResType&#062</a>], ;
+              [<a href=#dc_getbitmap:cResFile>&#060cResFile&#062</a>], ;
+              [<a href=#dc_getbitmap:anScale>&#060anScale&#062</a>], ;
+              [<a href=#dc_getbitmap:aAllowIcons>&#060aAllowIcons&#062</a>], ;
+              [<a href=#dc_getbitmap:aSize>&#060aSize&#062</a>] ) -&#062 xBitMap
+</pre>
+<h3>Returns:</h3><pre>An XbpBitMap() object.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_getbitmap:xBitMap"></a>&#060xBitMap&#062 is any of the following variable types:
+
+C - Character.  This is a string that may contain a file name.
+The contents of the string is tested to see if it contains a
+valid .BMP, .JPG or .GIF file.  If it does and the file exists,
+it is loaded to an XbpBitMap() object and the object is returned.
+If it is not a valid .BMP, .JPG or .GIF file, the original string
+passed in (&#060xBitMap&#062) is returned.
+
+N - Numeric.  This is a numeric resource that has been linked 
+into the executable program.  It is tested to insure that it is
+a valid bitmap resource and then is converted to an XbpBitMap()
+<a name="dc_getbitmap:nType"></a>object.  If it is not a valid bitmap resource or &#060nType&#062 is 
+anything other than 0 or XBPSTATIC_TYPE_BITMAP (defined in XBP.CH)
+then the original numeric value passed in (&#060xBitMap&#062) is returned.
+
+O - Object.  If &#060xBitMap&#062 is an XbpBitMap() object, it is returned
+without being modified.
+
+B - Code Block.  If &#060xBitMap&#062 is a code block, then the code block
+will be evaluated.  The return value must be an objec of the
+XbpBitmap() class.
+
+<a name="dc_getbitmap:cResType"></a>&#060cResType&#062 provides support for bitmap resources of type 
+BMP, PNG, GIF and JPEG that have been linked into a .RES file to 
+be used as the caption.
+
+Example:
+
+&#060cResType&#062 = 'GIF'
+
+// myres.arc
+USERDEF GIF
+2000 = FILE ".\GIFChart.GIF" 
+
+<a name="dc_getbitmap:cResFile"></a>&#060cResFile&#062 is the name of the .DLL that contains the resource 
+stated in the RESTYPE &#060cResType&#062 clause.  If this parameter
+is not used, then the resource must be in the .EXE.
+
+<a name="dc_getbitmap:anScale"></a>If &#060anScale&#062 is a numeric value, then &#060anScale&#062 is the scaling 
+factor to use for the new bitmap, based on the original bitmap 
+size.  For example, if the original bitmap size is 25x25 pixels
+and &#060anScale&#062 is 2, then the new bitmap size is 50x50 pixels.
+
+If &#060anScale&#062 is an array, then it must contain 2 numeric elements,
+the new X size and the new Y size of the bitmap.
+
+Note: For &#060anScale&#062 to produce a bitmap with a proper color
+palette, it is recommended that the original bitmap be created
+using a 24-bit palette.
+
+&#060lAllowIcons&#062, if .T. will return an XbpIcon() object instead
+of an XbpBitmap() object if xBitmap is an icon resource.  The
+default is .F.
+
+<a name="dc_getbitmap:aSize"></a>&#060aSize&#062 is a 2-dimensional array of 2 numeric values that will
+set the size of the icon, if &#060lAllowIcons&#062 is .T.  If &#060aSize&#062 
+is not used, then the size will be determined by the original
+resource size.
+
+
+
+
+
+
+</pre>
+<h3>Notes:</h3>If DC_BitMapTransparentColor() has been set to a value, it willbe applied to the XbpBitMap() object that is returned.
+<h3>Examples:</h3><pre>DC_BitmapTransparentColor({192,192,192})
+
+@ 137,275 DCSTATIC XBPSTATIC_TYPE_BITMAP OBJECT oRedFlag ;
+          ID "RedFlag" SIZE 19,19 PIXEL ;
+          TOOLTIP {||IIF(empty(dc_getcargo(oRedFlag)),   ;
+                 "No Flags","Flags exist: "+dc_getcargo(oRedFlag))};
+          CAPTION {||IIF(empty(aName[cnAlerts]),;
+                     DC_GetBitMap(BITMAP_FLAG_2),;
+                     DC_GetBitMap(BITMAP_FLAG_1))}
+</pre>
+<h3>Files:</h3><pre>_DCGETBX.PRG</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_bitmaptransparentcolor.HTM">dc_bitmaptransparentcolor()</A>
+</pre>
+</html>

@@ -1,0 +1,92 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_appevent()</h2>
+<h3>Post an Event Loop</h3>
+ DC_APPEVENT() is a handy function that creates an event loop for
+ processing events.  Unlike the Xbase++ AppEvent() function, 
+ DC_APPEVENT() contains a DO..WHILE loop that processes events as
+ a single function call.  
+
+<h3>Syntax:</h3><pre> DC_AppEvent( @<a href=#dc_appevent:lOk>&#060lOk&#062</a>, ;
+               <a href=#dc_appevent:nExitEvent>&#060nExitEvent&#062</a>, ;
+               <a href=#dc_appevent:nDelay>&#060nDelay&#062</a> ) -&#062 nLastEvent
+
+</pre>
+<h3>Returns:</h3><pre> A numeric value equal to the last event processed in the loop.
+
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_appevent:lOk"></a>@&#060lOk&#062 is an optional logical value (passed by reference).  
+DC_AppEvent() will exit and return when this value is set to 
+.FALSE.
+
+<a name="dc_appevent:nExitEvent"></a>&#060nExitEvent&#062 is an optional numeric value.  DC_AppEvent() will
+exit and return when the next event in the event queue is
+equal to this value.  &#060nExitEvent&#062 defaults to 0, meaning that
+the loop will exit when no more events are in the event queue.
+ 
+<a name="dc_appevent:nDelay"></a>&#060nDelay&#062 is the amount of delay to use when DC_AppEvent() calls
+the AppEvent() function.  This defaults to 0, meaning that
+event loop will not exit until an event occurs.  If &#060nDelay&#062
+is any value greater than 0, then this is amount of delay before
+the AppEvent() function exits.  &#060nDelay&#062 should usually be set
+to a value of .01 when using DC_AppEvent() to process events
+while still processing other code.  See the example.
+
+
+</pre>
+<h3>Examples:</h3><pre>/*
+This example uses DC_APPEVENT() to abort a COPY TO process.
+*/
+
+#include 'dcdialog.ch'
+
+FUNCTION XTest()
+
+LOCAL Getlist := {}, oProgress, oDialog, lOk := .t., oButton, ;
+      nEvent, mp1, mp2, oXbp
+
+USE COLLECT VIA DBFNTX NEW SHARED
+
+@ 2,5 DCSAY 'Exporting Data to JUNK.DBF'
+
+@ 4,5 DCPROGRESS oProgress ;
+       SIZE 55,1.5 ;
+       MAXCOUNT RecCount() COLOR GRA_CLR_BLUE
+
+@ 4,65 DCPUSHBUTTON  CAPTION '&Cancel' ;
+  ACTION {||lOk:=.f.} OBJECT oButton ;
+  SIZE 8,1.5
+
+DCREAD GUI TITLE 'My Test Dialog' ;
+   PARENT @oDialog ;
+   FIT ;
+   EXIT
+
+oDialog:show()
+
+COPY TO junk WHILE _Progress( oProgress, @lOk )
+
+oButton:SetCaption('&Ok')
+DC_APPEVENT( @lOk )
+
+oDialog:Destroy()
+CLOSE ALL
+
+RETURN nil
+
+/* ----------------- */
+
+STATIC FUNCTION _Progress ( oProgress, lOk )
+
+DC_GetProgress( oProgress, COLLECT-&#062(RecNo()) )
+DC_Pause(.3)
+DC_APPEVENT( @lOk, 0, .01 )
+
+RETURN lOk
+
+
+
+</pre>
+<h3>Files:</h3><pre>_DCGETBX.PRG/.OBJ, DCLIPX.LIB</pre>
+</html>

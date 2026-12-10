@@ -1,0 +1,91 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Which data types are available on the server?</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="ODBC-00400-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CRR";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="ODBC-00410-0000" href="Which_data_types_are_present_in_a_table_.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="ODBC-00390-0000" href="ODBC_data_types.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Which data types are available on the server?</span>
+<p class="Para">The data types available on the server being supported by an Xbase++
+application can be obtained from the DacSession object after a connection
+to the server is established. This is illustrated with the following code:
+
+</p><pre class="Code">   cConnect := "&lt;... the connection string ...&gt;"
+
+   oSession := DacSession():new( cConnect )
+
+   aTypes   := oSession:setProperty( ODBCSSN_ODBC_TO_XPP )
+
+   ASort( aTypes,,, {|a1,a2| a1[1] &lt; a2[1] } )
+
+   ? "DBMS-type =&gt; DDL-type"
+   ?
+   AEval( aTypes, {|a| QOut( a[1], "=&gt;", a[2] ) } )
+</pre>
+<p class="Para">The <i>:setProperty()</i> method returns a two-column array when it
+receives as parameter the #define constant ODBCSSN_ODBC_TO_XPP contained
+in ODBCDBE.CH. The array contains in its first column the DBMS-types, as
+they are exposed by the server, and the second column contains the
+corresponding DDL-types (refer to <a id="ODBC-00380-000" href="Data_type_mapping.html">Data type mapping</a>
+for an explanation of DDL-types and DBMS-types).
+
+</p><p class="Para">An example output of the code is shown below. It was created after
+connecting to MS SQL Server:
+
+</p><pre class="Code">DBMS-type =&gt; DDL-type
+
+binary =&gt; X
+bit =&gt; L
+char =&gt; C
+datetime =&gt; D
+decimal =&gt; N
+float =&gt; F
+image =&gt; V
+int =&gt; I
+nchar =&gt; W
+ntext =&gt; Q
+numeric =&gt; N
+nvarchar =&gt; Q
+real =&gt; F
+smallint =&gt; N
+text =&gt; M
+tinyint =&gt; N
+uniqueidentifier =&gt; C
+varbinary =&gt; V
+varchar =&gt; M
+</pre>
+<p class="Para">A character string containing all DDL-types applicable for a server can
+be retrieved from a DacSession object in the following way:
+
+</p><pre class="Code">   ? oSession:setProperty( ODBCSSN_DATATYPES  )  // result: CNLDMIFXVWQ
+</pre>
+</div><!-- id="content" -->
+</body>
+</html>

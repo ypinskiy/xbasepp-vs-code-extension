@@ -1,0 +1,240 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCTABLE</h2>
+<h3>A command for creating a TABLE in HTML</h3>
+ The command DCTABLE creates an HTML TABLE definition and 
+ adds the definition to the array named GETLIST which is later
+ processed by the DC_READHTML() function or by the DCREAD HTML
+ command.  The GETLIST array must be first declared and 
+ initialized to the value of {}.  The command DCREAD HTML
+ creates all the DC_Html*() objects from the GetList array
+ and then invokes the :writeHtml() method of the topmost
+ parent object to generate the HTML code.<br><br> A Getlist object remains stored as long as it is referenced 
+ in an array or by a variable.  The commands CLEAR and 
+ CLEAR GETS assign an empty array to the GetList variable. 
+ This also occurs after the completion of the DCREAD command 
+ if it is called without the SAVE option, causing all  
+ objects referenced by the GetList array to be released. <br><br> Any other HTML element may be inserted into a table by
+ simply addressing the table element with it's row number
+ and column number.  See example.<br><br>   
+ 
+
+<h3>Syntax:</h3><pre>@ [ &#060nRow&#062, &#060nCol&#062 ] DCTABLE         ;
+      [<a href=#DCTABLE:OBJECT>OBJECT</a> &#060oTable&#062               ;
+      [<a href=#DCTABLE:BORDER>BORDER</a> &#060nBorder&#062]             ;
+      [<a href=#DCTABLE:ROWS>ROWS</a> &#060nRows&#062]                 ;
+      [<a href=#DCTABLE:COLS>COLS</a>,COLUMNS &#060nCols&#062]         ;
+      [<a href=#DCTABLE:TRIMROWS>TRIMROWS</a>]                     ;
+      [<a href=#DCTABLE:TRIMCOLS>TRIMCOLS</a>]                     ;
+      [<a href=#DCTABLE:FILL>FILL</a> &#060cFill&#062]                 ;
+      [<a href=#DCTABLE:ALIGN>ALIGN</a> &#060nAlign&#062]               ;
+      [<a href=#DCTABLE:PARENT>PARENT</a> &#060oParent&#062]             ;
+      [<a href=#DCTABLE:PARENTID>PARENTID</a> &#060cPID&#062]              ;
+      [<a href=#DCTABLE:BGCOLOR>BGCOLOR</a> &#060xBGColor&#062 ]          ;
+      [<a href=#DCTABLE:BORDERCOLOR>BORDERCOLOR</a> &#060xBorderColor&#062]   ;
+      [<a href=#DCTABLE:BORDERCOLORLIGHT>BORDERCOLORLIGHT</a> &#060xBorderColorLight&#062] ;
+      [<a href=#DCTABLE:BORDERCOLORDARK>BORDERCOLORDARK</a> &#060xBorderColorDark&#062]  ;
+      [<a href=#DCTABLE:CELLPADDING>CELLPADDING</a> &#060nCellPadding&#062]   ;
+      [<a href=#DCTABLE:CELLSPACING>CELLSPACING</a> &#060nCellSpacing&#062]   ;
+      [<a href=#DCTABLE:BACKGROUND>BACKGROUND</a> &#060bcBackGroun&#062]     ;
+      [<a href=#DCTABLE:HSPACE>HSPACE</a> &#060nHspace&#062]             ;
+      [<a href=#DCTABLE:VALIGN>VALIGN</a> &#060nValign&#062]             ;
+      [<a href=#DCTABLE:VSPACE>VSPACE</a> &#060nVspace&#062]             ;
+      [<a href=#DCTABLE:WIDTH>WIDTH</a> &#060cWidth&#062]               ;
+      [<a href=#DCTABLE:CLASS>CLASS</a> &#060cClass&#062]               ;
+      [<a href=#DCTABLE:CARGO>CARGO</a> &#060xCargo&#062]               ;
+      [<a href=#DCTABLE:PRE>PRE</a>,<a href=#DCTABLE:PRE>PRE</a>TEXT &#060bcPreHTML&#062]      ;
+      [<a href=#DCTABLE:POST>POST</a>,<a href=#DCTABLE:POST>POST</a>TEXT &#060bcPostHTML&#062]   ;
+      [<a href=#DCTABLE:HIDE>HIDE</a> &#060bHide&#062]                 ;
+      [<a href=#DCTABLE:EVAL>EVAL</a> &#060bEval&#062]                 ;
+      [<a href=#DCTABLE:TITLE>TITLE</a> &#060cTitle&#062]               ;
+      [<a href=#DCTABLE:ID>ID</a> &#060cId&#062]                     ;
+      [<a href=#DCTABLE:GROUP>GROUP</a> &#060cGroup&#062]               
+
+</pre>
+<h3>Arguments:</h3><pre>&#060nRow&#062 and &#060nCol&#062 are the row number and column number of 
+the table if the parent of this object is a DCTABLE. The
+text will be inserted in the cell of the table defined by
+the row/column.
+
+<a name="DCTABLE:OBJECT"></a>OBJECT &#060oTable&#062 is the name of the variable to assign as a 
+storage place for this object.
+
+<a name="DCTABLE:PARENT"></a>PARENT &#060oParent&#062 is the name of the variable that was 
+assigned to the parent of this table. If this argument 
+is not passed then the parent will be the object set with 
+the DCSETPARENT command. 
+
+<a name="DCTABLE:PARENTID"></a>PARENTID &#060cParentID&#062 may be used in lieu of the PARENT &#060oParent&#062
+<a name="DCTABLE:ID"></a>clause.  This identifies the ID of the parent instead of the
+parent's object variable name.
+
+<a name="DCTABLE:TRIMCOLS"></a>TRIMCOLS will suppress writing &#060td&#062&#060/td&#062 column tags 
+that are empty when at the end of columns.
+
+<a name="DCTABLE:TRIMROWS"></a>TRIMROWS will suppress writing &#060tr&#062&#060/tr&#062 column tags that 
+are empty when at the end of rows.
+
+<a name="DCTABLE:ROWS"></a>ROWS &#060nRows&#062 is the number of rows in the table.
+
+<a name="DCTABLE:COLS"></a>COLS,COLUMNS &#060nCols&#062 is the number of columns in the table.
+
+<a name="DCTABLE:HSPACE"></a>HSPACE &#060nHSpace&#062 is the number of pixels of space on the 
+outside of the table on both the left and right side.
+
+<a name="DCTABLE:VSPACE"></a>VSPACE &#060nVSpace&#062 is the number of pixels of space on the 
+outside of the table on both the top and bottom.
+
+<a name="DCTABLE:FILL"></a>FILL &#060cFill&#062 is a character string to put into each table
+cell.  Any writing to the cells will be appended to the
+fill string.
+
+<a name="DCTABLE:WIDTH"></a>WIDTH &#060cWidth&#062 is a character string defining the width of
+the table.  Values may be either an integer--interpreted 
+as a number of pixels--or a character string defining a 
+percentage of the horizontal or vertical space.   The 
+value 50% means half the available space while 50 means 
+50 pixels.
+
+<a name="DCTABLE:CELLPADDING"></a>CELLPADDING &#060nCellPadding&#062 defines the amount of space within table 
+cells (i.e., between the border and cell contents). The 
+value may be given as a number of pixels or as a percentage, 
+though most browsers do not support percentages, treating 
+"20%" as if it were "20". A percentage value is relative to 
+the vertical space available for vertical padding or spacing, 
+and the amount is split evenly between the top and bottom. 
+Horizontal padding and spacing behave similarly.  The padding 
+or spacing is always applied to all four sides.
+
+<a name="DCTABLE:CELLSPACING"></a>CELLSPACING &#060nCellSpacing&#062 defines the amount of space between 
+table cells.
+
+Internet explorer lets you alter the colors that make up an
+individual cell's border - if border are turned on with the 
+<a name="DCTABLE:BORDERCOLOR"></a>border attribute.  The values for BORDERCOLOR &#060xBorderColor&#062,
+<a name="DCTABLE:BORDERCOLORDARK"></a>BORDERCOLORDARK &#060xBorderColorDark&#062 and 
+<a name="DCTABLE:BORDERCOLORLIGHT"></a>BORDERCOLORLIGHT &#060xBorderColorLight&#062 may be an RGB color 
+value (#XXXXXX) , a standard color name, an RGB 3-element 
+array or a numeric value defined in GRA.CH.  The different 
+colors shade the edges of the border to give it a 3D 
+appearance with &#060nBorderColor&#062 shades the central body of 
+the border.
+
+<a name="DCTABLE:BACKGROUND"></a>BACKGROUND &#060bcBackGround&#062 is the name of a .JPG file to use as
+the background of the table.  If &#060bcBackGround&#062 is a code block
+it must return a character string.  The image will be tiled over
+the entire area of the table.
+
+<a name="DCTABLE:BORDER"></a>BORDER &#060nBorder&#062 specifies the width in pixels of the border
+around the table.
+
+<a name="DCTABLE:ALIGN"></a>ALIGN &#060nAlign&#062 specifies the default horizontal alignment of
+items in the table cells.  Possible values are left, right,
+and center. 
+
+<a name="DCTABLE:VALIGN"></a>VALIGN &#060nVAlign&#062 specifies the default vertical alignment of
+items in the table cells.  Possible values are top, bottom,
+and center. 
+
+<a name="DCTABLE:BGCOLOR"></a>BGCOLOR &#060xBGColor&#062 specifies the default background color for
+the entire table.  Value may be an RGB color value (#XXXXXX), 
+a standard color name, an RGB 3-element array or a numeric 
+value defined in GRA.CH.
+
+HEADERS &#060aHeaders&#062 is an array of character strings 
+containing the headers for each column in the table.  The 
+length of the array should be equivalent to the number of
+columns.
+
+FOOTERS &#060aFooters&#062 is an array of character strings 
+containing the footers for each column in the table.  The 
+length of the array should be equivalent to the number of
+columns.
+
+<a name="DCTABLE:CLASS"></a>CLASS &#060cClass&#062 sets a class name for the table. The class name 
+is case sensitive.  A class is used with style sheets to
+give the table a pre-defined appearance.
+
+<a name="DCTABLE:CARGO"></a>CARGO &#060xCargo&#062 is any kind of data you wish to to add to the
+:cargo container of object created by this definition.  
+
+<a name="DCTABLE:PRE"></a>PRE,PRETEXT &#060bcPreHTML&#062 is a character string or a code block
+that returns a character string containing any HTML text
+that will precede the opening &#060table&#062 tag in the source
+that is written.
+
+<a name="DCTABLE:POST"></a>POST,POSTTEXT &#060bcPostHTML&#062 is a character string or a code block
+that returns a character string containing any HTML text
+that will follow the closing &#060/table&#062 tag in the source
+that is written.
+
+<a name="DCTABLE:HIDE"></a>HIDE &#060bHide&#062 is a code block that is evaluated at the
+time the :writeHtml() method is called for the class that
+supports this command.  If the code block returns a .TRUE.,
+then no HTML code will be written.
+
+<a name="DCTABLE:EVAL"></a>EVAL &#060bEval&#062 is a code block that is evaluated after the
+object is created in DC_ReadHtml().  A pointer to the
+object associated with this command is passed as an
+argument to the code block.
+
+ID &#060cId&#062 is a unique identifier for this object.  This ID is used
+with functions like DC_GETOBJECT() to determine the status
+of a get object.  
+
+<a name="DCTABLE:TITLE"></a>TITLE &#060cTitle&#062 is a title to assign to this object.  The title
+is not used in the HTML output but is simply a description of the
+get object which is saved in the GetList.
+
+<a name="DCTABLE:GROUP"></a>GROUP &#060cGroup&#062 is a "group" name (case-sensitive) to assign to
+this GetList object.  Assignment to a group makes it possible to
+perform operations only on GetList items which are members of a
+specified group.
+</pre>
+<h3>Notes:</h3>DCTABLE uses the DC_HtmlTable() class to create the tableobject and write the HTML source.<br><br>
+<h3>Examples:</h3><pre>/*
+This example will build a table with 4 sub-tables.
+*/
+
+FUNCTION Xtest()
+
+LOCAL i, j, GetList[0], cHtml, oTable, nTable, aSubTables[2,2]
+
+DCTABLE OBJECT oTable1 ;
+     ROWS 2 ;
+     COLUMNS 2 ;
+     BORDER 5 ;
+     BORDERCOLOR '#336677' ;
+     TRIMROWS ;
+     TRIMCOLS ;
+     BGCOLOR '#339977'
+
+nTable := 1
+FOR i := 1 TO 2
+  FOR j := 1 TO 2
+    @ i,j DCTABLE ;
+      OBJECT aSubTables[i,j] ;
+      BGCOLOR '#33AA77' ;
+      ROWS 4 ;
+      COLUMNS 4 ;
+      FILL Alltrim(Str(i)) + '/' + Alltrim(Str(j)) ;
+      PARENT oTable1
+    @ 1,1 DCSAY '&#060h1&#062' + Alltrim(Str(nTable++)) + ;
+                '&#060/h1&#062' PARENT aSubTables[i,j]
+  NEXT
+NEXT
+
+DCREAD HTML TO cHtml
+MemoWrit('TEST.HTM',cHtml)
+
+RETURN nil
+
+</pre>
+<h3>Files:</h3><pre>DCHTML.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCREAD HTML.HTM">DCREAD HTML</A>
+   <A HREF="CLASS_dc_html.HTM">dc_html()</A>
+   <A HREF="FUNCTION_dc_readhtml.HTM">dc_readhtml()</A>
+   <A HREF="CLASS_dc_htmltable.HTM">dc_htmltable()</A>
+</pre>
+</html>

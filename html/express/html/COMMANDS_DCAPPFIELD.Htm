@@ -1,0 +1,220 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCAPPFIELD</h2>
+<h3>Create an APPLICATION FIELD object for displaying with GUI reader</h3>
+ DCAPPFIELD is an adaption of the Xbase Application Parts command
+ APPFIELD in the DCDIALOG Getlist system. <br><br> The DCAPPFIELD command is used to configure the display of single
+ fields in Application Parts in greater detail, compared to the 
+ available options of the DCAPPEDIT or DCAPPBROWSE command. In 
+ addition, DCAPPFIELD allows to define an expression, rather than 
+ a field, whose result is displayed in an Application Part. This 
+ is coded as an assignment, where the inline assignment operator
+ must be used to assign the result of an expression to a memory 
+ variable. <br><br> The DCAPPFIELD command can only be used after a command that
+ creates an Application part. For example, the command DCAPPEDIT
+ or DCAPPBROWSE must be executed in a program (added to the 
+ GetList array) before DCAPPFIELD may be used (added to the 
+ GetList array). 
+
+<h3>Syntax:</h3><pre> DCAPPFIELD &#060cFieldName&#062 | &#060memvar&#062 := &#060expression&#062 ; 
+   [ INTO   &#060oApp&#062  ] ; 
+   [ TYPE   &#060cType&#062 ] ; 
+   [ LEN    &#060nLen&#062  ] ; 
+   [ DEC    &#060nDec&#062  ] ; 
+   [ FONT   &#060cFontCompoundName&#062 ] ; 
+   [ COLOR  &#060nForeGround1&#062 [, &#060nBackGround1&#062] ] ; 
+   [ HILITE &#060nForeGround2&#062 [, &#060nBackGround2&#062] ] ; 
+   [ ALIGN LEFT | CENTER | RIGHT ] ; 
+   [ WIDTH  &#060nWidth&#062 ] ; 
+   [ READONLY ] ; 
+   [ HEADING | CAPTION &#060cHeading&#062    ; 
+     [ FONT  &#060cFontCompoundName&#062 ] ; 
+     [ COLOR &#060nForeGround&#062 [, &#060nBackGround&#062] ] ; 
+
+     [ ALIGN LEFT | CENTER | RIGHT&#062 ] ; 
+   ] ; 
+   [ FOOTING | COMMENT &#060cFooting&#062   ; 
+     [ FONT  &#060cFontCompoundName&#062 ] ; 
+     [ COLOR &#060nForeGround&#062 [, &#060nBackGround&#062] ] ;
+     [ ALIGN LEFT | CENTER | RIGHT ] ;
+   [ GROUP &#060cGroup&#062 ]
+                                                                                                                                                                                                            
+
+</pre>
+<h3>Arguments:</h3><pre>&#060cFieldName&#062
+
+  &#060cFieldName&#062 is a literal field name or a character expression in
+  parentheses. It defines the database field to be displayed next
+  in an Application Part.
+
+&#060memvar&#062 := &#060expression&#062
+
+  If an Application Part is to display not a field but the result
+  of an expression, an assignment must be specified, instead of a
+  field name. The assignment must be coded using the inline
+  assignment operator (:=). An expression is to be assigned to a 
+  memory variable (LOCAL, STATIC, PRIVATE oder PUBLIC).  &#060memvar&#062
+  is the name for this variable and the result of &#060expression&#062 is 
+  assigned to it, each time the record pointer is moved. 
+
+INTO &#060oApp&#062
+
+  &#060oApp&#062 is the name of the memory variable that references an 
+  Application Part. It defaults to appObject (refer to the INTO 
+  clause of DCAPPEDIT or DCAPPBROWSE). 
+
+TYPE &#060cType&#062
+
+  &#060cType&#062 is an upper case letter that optionally specifies the
+  data type of the field &#060cFieldName&#062 . 
+
+LEN &#060nLen&#062
+
+  &#060nLen&#062 is a numeric value that optionally specifies the length of
+  the field &#060cFieldName&#062 . 
+
+DEC &#060nDec&#062
+
+  &#060nDec&#062 is a numeric value that optionally specifies the number of
+  decimal places of the field &#060cFieldName&#062 . 
+
+FONT &#060cFontCompoundName&#062
+
+  The FONT clause optionally specifies a character string defining 
+  the compound name of the font to be used for displaying a field 
+  (see also the  :setFontCompoundName() method of Xbase Parts).
+
+COLOR &#060nForeGround1&#062 [, &#060nBackGround1&#062]
+
+  The COLOR option specifies foreground and background color for 
+  the display of a single field. #define constants from XBP.CH or
+  GRA.CH must be used (XBPSYSCLR_* or GRA_CLR_*). 
+
+HILITE &#060nForeGround2&#062 [, &#060nBackGround2&#062]
+
+  The option HILITE defines foreground and background color for 
+  hilighted display of a field. This option is used differently in
+  different Application Parts. For APPBROWSE it defines the color 
+  of the cell cursor, while APPEDIT uses it as color to mark text 
+  in an entry field. 
+
+ALIGN  LEFT | CENTER | RIGHT
+
+  The option ALIGN defines alignment of displayed data: left, 
+  center or right. 
+
+WIDTH &#060nWidth&#062
+
+  &#060nWidth&#062 defines the width of a field for display. It is a
+  numeric value and corresponds to "number of characters". The 
+  width is calculated from the expression Replicate("W",&#060nWidth&#062),
+  because W is the widest character in a proportional font. 
+
+READONLY
+
+  The option READONLY suppresses the possibility to edit a field.
+  READONLY is always set when DCAPPFIELD is not used with a field 
+  name, but with an assignment (&#060memvar&#062 := &#060expression&#062). 
+
+HEADING | CAPTION &#060cHeading&#062 [ &#060Options&#062 ]
+
+  &#060cHeading&#062 is a character string that is displayed as column 
+  heading with DCAPPBROWSE, and as caption of an entry field with 
+  DCAPPEDIT. The key words COLOR, FONT and ALIGN can be used for
+  &#060Options&#062 . This allows to define color, font and alignment for 
+  a single column heading or caption. 
+
+FOOTING | COMMENT &#060cFooting&#062 [ &#060Options&#062 ]
+
+  &#060cFooting&#062 is a character string that is displayed as column 
+  footing with DCAPPBROWSE, and as message in the status line with
+  APPEDIT. The key words COLOR, FONT and ALIGN can be used for 
+  &#060Options&#062 . This allows to define color, font and alignment for 
+  a single column heading or message. 
+
+GROUP &#060cGroup&#062 is a "group" name (case-sensitive) to assign to
+ this GetList object.  Assignment to a group makes it possible to
+ perform operations only on GetList items which are members of a
+ specified group, using functions such as DC_GetRefresh() or 
+ DC_ReadGui().
+</pre>
+<h3>Examples:</h3><pre> #include "dcapp.ch"
+
+ PROCEDURE Xtest()
+
+ LOCAL GetList := {}, oStatic, oAppEdit
+
+ USE COLLECT NEW SHARED
+
+ @  0,0 DCSTATIC XBPSTATIC_TYPE_RAISEDBOX SIZE 78,18.5 ;
+    GROUP oStatic
+
+ DCAPPEDIT INTO oAppEdit STYLE 3D POSITION 0,0 PARENT oStatic
+
+ DCAPPFIELD COLLECT-&#062descrip INTO oAppEdit ;
+   CAPTION 'Description' ;
+   COLOR GRA_CLR_BLUE
+
+ DCAPPFIELD COLLECT-&#062type INTO oAppEdit  ;
+   CAPTION 'Type'       ;
+   COLOR GRA_CLR_BLUE
+
+ DCAPPFIELD COLLECT-&#062sub_type INTO oAppEdit  ;
+   CAPTION 'Sub-Type' ;
+   COLOR GRA_CLR_BLUE
+
+ DCAPPFIELD COLLECT-&#062location INTO oAppEdit  ;
+   CAPTION 'Location' ;
+   COLOR GRA_CLR_BLUE
+
+ DCAPPFIELD COLLECT-&#062date_orig INTO oAppEdit  ;
+   CAPTION 'Date of Origin' ;
+   COLOR GRA_CLR_BLUE
+
+ DCAPPFIELD COLLECT-&#062date_acqu INTO oAppEdit  ;
+   CAPTION 'Acquired Date' ;
+   COLOR GRA_CLR_BLUE
+
+ DCAPPFIELD COLLECT-&#062appr_value INTO oAppEdit  ;
+   CAPTION 'Appraised Value' ;
+   COLOR GRA_CLR_BLUE
+
+ DCAPPFIELD COLLECT-&#062for_sale INTO oAppEdit  ;
+   CAPTION 'For Sale?' ;
+   COLOR GRA_CLR_BLUE
+
+ DCAPPFIELD COLLECT-&#062condition INTO oAppEdit  ;
+   CAPTION 'Condition' ;
+   COLOR GRA_CLR_BLUE
+
+ DCAPPFIELD COLLECT-&#062bitmap1 INTO oAppEdit  ;
+   CAPTION 'Bit Map File #1' ;
+   COLOR GRA_CLR_BLUE
+
+ DCAPPFIELD COLLECT-&#062bitmap2 INTO oAppEdit  ;
+   CAPTION 'Bit Map File #2' ;
+   COLOR GRA_CLR_BLUE
+
+ DCAPPFIELD COLLECT-&#062comments INTO oAppEdit  ;
+   CAPTION 'Comments' ;
+   COLOR GRA_CLR_BLUE
+
+ DCAPPFIELD COLLECT-&#062memo INTO oAppEdit  ;
+   CAPTION 'How was this item acquired?' ;
+   COLOR GRA_CLR_BLUE ;
+   WIDTH 60
+
+ DCREAD GUI ;
+   FIT ;
+   ADDBUTTONS
+
+ RETURN
+</pre>
+<h3>Files:</h3><pre>DCAPP.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCREAD GUI.HTM">DCREAD GUI</A>
+   <A HREF="FUNCTION_dc_readgui.HTM">dc_readgui()</A>
+   <A HREF="COMMANDS_DCAPPEDIT.HTM">DCAPPEDIT</A>
+   <A HREF="COMMANDS_DCAPPBROWSE.HTM">DCAPPBROWSE</A>
+</pre>
+</html>

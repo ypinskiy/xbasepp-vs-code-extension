@@ -1,0 +1,152 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Visibility and lifetime</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-00440-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BGR";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-00450-0000" href="Lexical_memory_variables_code_example.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-00430-0000" href="Declaration_of_variables.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Visibility and lifetime</span>
+<a id="REF-00440-0010"></a><p class="Para">
+This section concerns only memory variables, since field variables are
+saved in files that continue to exist when the program has terminated.
+Field variables are visible to the program as soon as the corresponding
+file has been opened using a DatabaseEngine (see the
+section <a id="REF-00630-0000" href="Alias_operator.html">"Alias operator"</a> in the chapter
+"Procedures, Functions and Special Operators").
+</p><p class="Para">The lifetime of variables at runtime of a program depends on the
+storage class and follows these rules:
+
+</p><p CLASS="details" style="padding-left:9em">
+<span CLASS="label" style="white-space:nowrap; min-width:9em;margin-left:-9em">
+LOCAL
+</span>
+A LOCAL variable only exists as long as the function or procedure in
+which the variable is declared remains active. After the statement
+RETURN, LOCAL variables are released.
+
+
+</p>
+<p CLASS="details" style="padding-left:9em">(Exception: using code blocks, LOCAL variables can be detached from the
+context of the declaring function. They then continue to exist within
+the code block. See the section <a id="REF-00670-0000" href="Operations_using_code_blocks.html">"Operations using Code Blocks"</a>
+in the chapter "Operators and Operations for Special Data Types")
+
+</p>
+<p CLASS="details" style="padding-left:9em">
+<span CLASS="label" style="white-space:nowrap; min-width:9em;margin-left:-9em">
+STATIC
+</span>
+A STATIC variable is initialized at the start of the program and retains
+its value until the program ends.
+
+
+</p>
+<p CLASS="details" style="padding-left:9em">
+<span CLASS="label" style="white-space:nowrap; min-width:9em;margin-left:-9em">
+PRIVATE
+</span>
+A PRIVATE variable exists as long as the function or procedure in which
+the variable is created remains active or until it is explicitly
+released using the command RELEASE.
+
+
+</p>
+<p CLASS="details" style="padding-left:9em">
+<span CLASS="label" style="white-space:nowrap; min-width:9em;margin-left:-9em">
+PUBLIC
+</span>
+A PUBLIC variable exists from the point in time that it is created until
+the program terminates or until it is explicitly released using the
+command RELEASE.
+
+</p>
+</table><br>
+<p class="Para">Along with lifetime, the visibility of variables plays an important
+role in determining how a variable can be accessed within the program.
+Access to a variable within the program occurs using the identifier for
+the variable. Visibility is defined as follows:
+
+</p><p CLASS="details" style="padding-left:9em">
+<span CLASS="label" style="white-space:nowrap; min-width:9em;margin-left:-9em">
+LOCAL
+</span>
+A LOCAL variable is only visible within the function or procedure in
+which it has been declared.
+
+
+</p>
+<p CLASS="details" style="padding-left:9em">
+<span CLASS="label" style="white-space:nowrap; min-width:9em;margin-left:-9em">
+STATIC
+</span>
+When STATIC variables are declared at the very beginning of a program
+file prior to the first declaration of a function or procedure, they are
+visible within the entire file (file-wide visibility). STATIC variables
+declared within a function or procedure are only visible within this
+function or procedure. They have the same visibility as LOCAL variables.
+
+
+</p>
+<p CLASS="details" style="padding-left:9em">
+<span CLASS="label" style="white-space:nowrap; min-width:9em;margin-left:-9em">
+PRIVATE
+</span>
+A PRIVATE variable is visible from the point of time it is declared.
+They also remain visible in all called routines (downward in the call
+stack). If a called routine creates a new PRIVATE variable with the
+same identifier, the new variable supersedes the previously existing
+variable and hides the previous variable from view. When several
+PRIVATE variables in different subroutines have the same identifier,
+only the last PRIVATE variable created is visible.
+
+
+</p>
+<p CLASS="details" style="padding-left:9em">
+<span CLASS="label" style="white-space:nowrap; min-width:9em;margin-left:-9em">
+PUBLIC
+</span>
+A PUBLIC variable is visible throughout all program code unless a
+PRIVATE variable with the same identifier is created. In this case, the
+PUBLIC variable is superseded and hidden by the PRIVATE variable and
+only becomes visible again when the PRIVATE variable is released.
+
+</p>
+</table><br>
+<p class="Para">The declarations <i>LOCAL</i> and <i>STATIC</i> determine the visibility of
+lexical variables at compile time. The declaration <i>MEMVAR</i> is used
+to declare dynamic memory variables and does not also determine their
+visibility. This occurs only when dynamic memory variables are created
+with <i>PRIVATE</i> or <i>PUBLIC</i>. <i>MEMVAR</i> essentially tells the
+compiler to use an identifier as a place holder for a memory variable
+rather than for a field variable.
+
+</p></div><!-- id="content" -->
+</body>
+</html>

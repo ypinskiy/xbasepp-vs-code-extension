@@ -1,0 +1,68 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_htmlmain()</h2>
+<h3>A class for creating the main HTML document</h3>
+DC_HtmlMain() is a class for creating the beginning tags in
+an HTML document.<br><br>The :writeHtml() method returns the source code of the 
+IMG tag.
+
+<h3>Syntax:</h3><pre>DC_HtmlMain():new( [ &#060oParent&#062 ], ;
+                   &#060aGetListItem&#062 ) -&#062 self
+</pre>
+<h3>Arguments:</h3><pre>&#060oParent&#062 is the parent object.  It must be already initialized
+and must be of the DC_Html*() class.
+
+&#060aGetListItem&#062 is the item of the GetList associated with
+this class.</pre>
+<h3>Notes:</h3>Inherits from DC_Html().Child objects may be from any DC_Html*() class.<br><br>
+<h3>Examples:</h3><pre>#include "dcdialog.ch"
+#include "dchtml.ch"
+
+FUNCTION Xtest()
+
+LOCAL i, GetList[0], oMain, oHtml, oParent, cHtml, oMainHtml, ;
+      aGetListItem, bBlock, aClass, oBody
+
+DCHTMLMAIN OBJECT oMain
+
+DCHTMLBODY OBJECT oBody ;
+     BACKGROUND "http://donnay-software.com/graphics/expback1.gif" ;
+     STYLE "\exp18\html\default.css" ;
+     PARENT oMain
+
+DCHTML TEXT MemoRead('\exp18\readme.txt') ;
+     STYLE 'PRE' ;
+     PARENT oBody
+
+aClass := { { GETLIST_HTMLMAIN, {|o,a|DC_HtmlMain():new(o,a)} }, ;
+            { GETLIST_HTMLBODY, {|o,a|DC_HtmlBody():new(o,a)} }, ;
+            { GETLIST_HTML    , {|o,a|DC_Html():new(o,a)} } }
+
+FOR i := 1 TO Len(GetList)
+  oParent := nil
+  aGetListItem := GetList[i]
+  IF Valtype(bBlock := DC_GetBlock(aGetListItem[bGETLIST_PARENT])) == 'B'
+    oParent := Eval(bBlock) // get parent
+  ENDIF
+  IF (nIndex := AScan( aClass, {|a|a[1]==aGetListItem[nGETLIST_TYPE]} )) &#062 0
+    oHtml := Eval(aClass[nIndex,2],oParent,aGetListItem)
+  ENDIF
+  IF Empty(oMainHtml)
+    oMainHtml := oHtml
+  ENDIF
+  IF Valtype(bBlock := DC_GetBlock(aGetListItem[bGETLIST_GROUP])) == 'B'
+    Eval(bBlock,oHtml) // anchor object to variable
+  ENDIF
+NEXT
+cHtml := oMainHtml:writeHtml()
+MemoWrit('TEST.HTM',cHtml)
+
+RETURN cHtml
+
+</pre>
+<h3>Files:</h3><pre>_DCHTML.PRG</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCREAD HTML.HTM">DCREAD HTML</A>
+   <A HREF="COMMANDS_DCHTMLMAIN.HTM">DCHTMLMAIN</A>
+</pre>
+</html>

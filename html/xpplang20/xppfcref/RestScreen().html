@@ -1,0 +1,144 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>RestScreen()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-07070-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-07080-0000" href="Right().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-08540-0000" href="RESTORE_SCREEN.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="RestScreen().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="RestScreen().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('RestScreen().html#Example')">Example</a>
+</li>
+<li>
+<a href="RestScreen().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">RestScreen()</h1>
+<a id="REF-07070-0010"></a><p class="descr">Redisplays screen contents previously saved with SaveScreen().
+
+</p>
+<a name="syntax" /><pre class="Syntax">RestScreen( [&lt;nTop&gt;]   , [&lt;nLeft&gt;] , ;
+            [&lt;nBottom&gt;], [&lt;nRight&gt;], &lt;cScreen&gt;) --&gt; NIL
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nTop&gt;
+</dt><dd><p class="Para"><i>&lt;nTop&gt;</i> is an integer numeric value which determines the top screen
+row of the area where the saved screen information is redisplayed. The
+four arguments <i>&lt;nTop&gt;</i>, <i>&lt;nLeft&gt;</i>, <i>&lt;nBottom&gt;</i> and
+<i>&lt;nRight&gt;</i> determine the coordinates within which the information
+contained in <i>&lt;cScreen&gt;</i> is displayed. If no coordinates are
+specified when saving the screen contents with SaveScreen(), no
+coordinates need to be specified when calling RestScreen().
+</p></dd><dt>&lt;nLeft&gt;
+</dt><dd><p class="Para"><i>&lt;nLeft&gt;</i> is an integer numeric value which determines the left
+screen column for the display area.
+</p></dd><dt>&lt;nBottom&gt;
+</dt><dd><p class="Para"><i>&lt;nBottom&gt;</i> is an integer numeric value which determines the bottom
+screen row for the display area.
+</p></dd><dt>&lt;nRight&gt;
+</dt><dd><p class="Para"><i>&lt;nRight&gt;</i> is an integer numeric value which determines the right
+screen column for the display area.
+</p></dd><dt>&lt;cScreen&gt;
+</dt><dd><p class="Para"><i>&lt;cScreen&gt;</i> is a character string which contains the characters from
+the screen along with their color attributes.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">RestScreen() always returns the value NIL.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The screen function RestScreen() normally redisplays a segment of screen
+previously saved using the function SaveScreen(). The display can occur
+any place on the entire screen. When a saved screen segment is displayed
+at a new location, the new segment must have the same dimensions as the
+original.
+</p><p class="Para">Every second character in the character pairs comprising <i>&lt;cScreen&gt;</i>
+contains the color attribute for the visible character placed on the
+screen.
+</p>
+<h3 class="Heading" id="REF-07070-0180"><a name="Example">Draw a shadow around a box with RestScreen() </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-07070-0180"></a><pre class="Code">// The example shows how a shadow can be output around
+// a box using RestScreen().
+// Further detailed examples of SaveScreen() and RestScreen()
+// are shown with the function SaveScreen().
+
+   PROCEDURE Main
+      LOCAL nTop:=7, nLeft:=10, nBottom:=17 , nRight:=60, cScreen
+
+      SetColor("N/BG")              // output background
+      DispBox(0,0,MaxRow(),MaxCol(),Replicate(Chr(176),9) )
+
+                                    // output box
+      DispBox( nTop, nLeft, nBottom, nRight, 2, "W+/R" )
+
+                                    // save right shadow area
+      cScreen := SaveScreen(nTop+1,nRight+1,nBottom+1,nRight+2)
+                                    // replace color attributes with
+      cScreen := Transform( cScreen,; // attribute for "N+/N"
+                    Replicate("X"+Chr(8), Len(cScreen)/2) )
+                                    // output right shadow area
+      RestScreen(nTop+1,nRight+1,nBottom+1,nRight+2,cScreen )
+
+                                    // save bottom shadow area
+      cScreen := SaveScreen(nBottom+1,nLeft+2,nBottom+1,nRight)
+                                    // replace color attributes with
+      cScreen := Transform( cScreen,; // attribute for "N+/N"
+                    Replicate("X"+Chr(8), Len(cScreen)/2) )
+                                    // output bottom shadow area
+      RestScreen(nBottom+1,nLeft+2,nBottom+1,nRight,cScreen )
+
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="SaveScreen().html">SaveScreen()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

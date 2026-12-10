@@ -1,0 +1,50 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>COMPILE</h2>
+<h3>Compile a source .PRG or all changed .PRGs</h3>
+ COMPILE | XPP compiles a specified .PRG file into an .OBJ file
+ or recompiles all .PRG files which have been modified and 
+ have a later date/time stamp than their associated .OBJ file.<br><br> Use COMPILE | XPP after editing your source files.  COMPILE | XPP
+ checks the date and time stamp on .PRG files and compares them
+ to the date and time on any corresponding .OBJ files.  If the
+ date and/or time on a .PRG is later than the corresponding
+ .OBJ, the .PRG will be compiled with the /m option.<br><br>
+<h3>Syntax:</h3><pre> COMPILE [ &#060filename&#062 ], ;
+         [<a href=#COMPILE:OPTIONS>OPTIONS</a> &#060options&#062], ;
+         [<a href=#COMPILE:QUIET>QUIET</a>], ;
+         [<a href=#COMPILE:NOWINDOW>NOWINDOW</a>], ;
+         [<a href=#COMPILE:RECOMPILE>RECOMPILE</a>]
+
+</pre>
+<h3>Arguments:</h3><pre>&#060filename&#062 is the name of the file to compile.  If this
+argument is left blank, then all .PRG files which have a later
+date stamp than the associated .OBJ file will be compiled.
+
+<a name="COMPILE:OPTIONS"></a>OPTIONS &#060options&#062 is a string of compiler options.  If no argument is
+given, then the options established by DC_SETT('XPPOPT',&#060cOptions&#062),
+SET XPPOPT TO &#060cOptions&#062 or XPPOPT=&#060cOptions&#062 (DCLIP.SYS) are
+used as the default.
+
+<a name="COMPILE:QUIET"></a>QUIET will prevent displaying the status after compiling. 
+
+<a name="COMPILE:NOWINDOW"></a>NOWINDOW will suppress the display a window showing the compiled 
+results.
+
+<a name="COMPILE:RECOMPILE"></a>RECOMPILE will force a recompile of &#060filename&#062 regardless of 
+the date/time of &#060filename&#062.  If this clause is not used,
+then &#060filename&#062 will be compiled only if it's date/time stamp
+is later than the date/time stamp of it's associated. .OBJ file.
+
+
+</pre>
+<h3>Notes:</h3> If &#060cFileName&#062 contains a full-path specification of a .PRG file, then the compiled .OBJ will be created in the same  directory as the .PRG file unless the /o compiler switch is used to direct the output.  <br><br> If &#060cFileName&#062 does not contain a full path then the .PRG file must exist in the current directory or the directory  established by DC_SETT('PDIR',&#060cPath&#062),  SET PDIR TO &#060cPath&#062  or PDIR=&#060cPath&#062 (DCLIP.SYS).<br><br> If &#060cFileName&#062 does not contain a full path or the /o compiler  switch is not used, then the compiled .OBJ will be created in  the directory established by DC_SETT('ODIR',&#060cPath&#062),  SET ODIR  TO &#060cPath&#062 or ODIR=&#060cPath&#062 (DCLIP.SYS).<br><br>
+<h3>Examples:</h3><pre> accept 'Enter a file to edit and compile' TO cFile
+ dc_editprg(cFile)
+ DC_COMPILE(cFile,'/n/m/w/l')
+
+</pre>
+<h3>Files:</h3><pre>DCSTD.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_compile.HTM">dc_compile()</A>
+</pre>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Programmatic reference - dbfupsize.dll</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="PGDB-00490-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14B27";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="PGDB-00100-0000" href="Configuration.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="PGDB-00480-0000" href="The_upsize_configuration_file.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3"><a id="PGDB-00490-0000" name="PGDB-00490-0000"></a><span class="updated">Programmatic reference - dbfupsize.dll</span></span>
+<p class="Para"><a id="PGDB-00490-0010" name="PGDB-00490-0010"></a><span class="updated">The dbfupsize tool is in fact a UI front-end to the dbfupsize runtime
+dll implementing the upsizing process. The dbfupsize dll can be used from 
+within any Xbase++ application. Redistribution of the dll with your own
+application is explicitly allowed. This allows integrating the upsize process
+into existing applications.
+</span></p><p class="Para">
+</p><pre class="Code">DbfUpsize( &lt;cCfgFile&gt; ,&lt;oLogger&gt; )
+</pre>
+<p class="Para"><b>&lt;cCfgFile&gt;</b>
+</p><p class="Para"><a id="PGDB-00490-0050" name="PGDB-00490-0050"></a><span class="updated">Fully qualified filename of an .upsize configuration file.
+
+</span></p><p class="Para"><b>&lt;oLogger&gt;</b>
+</p><p class="Para"><a id="PGDB-00490-0070" name="PGDB-00490-0070"></a><span class="updated">&lt;oLogger&gt; is an instance of a class implementing the IUpsizeLogger interface. 
+The IUpsizeLogger interface requires the class &lt;oLogger&gt; to implement methods 
+such as :alert(), :output(), :start() and :finish(). The logger object 
+is used to report information about progress, alerts and/or errors back 
+to the caller. 
+
+</span></p><p class="Para"><a id="PGDB-00490-0080" name="PGDB-00490-0080"></a><span class="updated">The following code shows the simplest implementation of an upsizing process 
+within an existing application.
+
+</span></p><pre class="Code">#pragma library( "dbfupsize.lib" )
+
+CLASS Logger FROM IUpsizeLogger
+   EXPORTED:
+      METHOD finish
+      METHOD output
+      METHOD progress
+      METHOD alert
+      METHOD stage
+      METHOD setJobCount
+      METHOD jobError
+      METHOD jobFinished
+ENDCLASS
+
+
+//////////////////////////////////////////////////////////////////////
+/// &lt;summary&gt;
+/// Called when upsizing completes
+/// &lt;/summary&gt;
+/// &lt;returns&gt;self&lt;/returns&gt;
+//////////////////////////////////////////////////////////////////////
+METHOD Logger:finish()
+   ? "### Finished"
+RETURN self
+
+//////////////////////////////////////////////////////////////////////
+/// &lt;summary&gt;
+/// Output a line of text to the log destination
+/// &lt;/summary&gt;
+/// &lt;param name="cTxt"&gt;String to output&lt;/param&gt;
+/// &lt;returns&gt;self&lt;/returns&gt;
+//////////////////////////////////////////////////////////////////////
+METHOD Logger:output(cTxt)
+   ? cTxt
+RETURN self
+
+//////////////////////////////////////////////////////////////////////
+/// &lt;summary&gt;
+/// Progress notification for an upsize job. This can be used to
+/// update the UI, for example, by advancing a progress bar.
+/// &lt;/summary&gt;
+/// &lt;param name="nJobId"&gt;Numeric id of an upsize job&lt;/param&gt;
+/// &lt;param name="nPercent"&gt;Numeric value between 0 and 100 with the
+/// job's completion status&lt;/param&gt;
+/// &lt;returns&gt;self&lt;/returns&gt;
+//////////////////////////////////////////////////////////////////////
+METHOD Logger:progress( nJobId, nPercent )
+   UNUSED(nJobId)
+   UNUSED(nPercent)
+RETURN self
+
+//////////////////////////////////////////////////////////////////////
+/// &lt;summary&gt;
+/// Alert notification. Called when an error occurs during the upsize
+/// process.
+/// &lt;/summary&gt;
+/// &lt;param name="cTxt"&gt;The message text&lt;/param&gt;
+/// &lt;returns&gt;self&lt;/returns&gt;
+//////////////////////////////////////////////////////////////////////
+METHOD Logger:alert(cTxt)
+   MsgBox(cTxt,"Error")
+RETURN self
+
+//////////////////////////////////////////////////////////////////////
+/// &lt;summary&gt;
+/// Stage change notification. Called when the upsizing process
+/// advances to a new stage. Examples for state change messages are
+/// "Preparing" or "Upsize complete".
+/// &lt;/summary&gt;
+/// &lt;param name="cTxt"&gt;The text associated with the stage&lt;/param&gt;
+/// &lt;returns&gt;self&lt;/returns&gt;
+//////////////////////////////////////////////////////////////////////
+METHOD Logger:stage(cTxt)
+   ? "### "+cTxt
+RETURN self
+
+//////////////////////////////////////////////////////////////////////
+/// &lt;summary&gt;
+/// Notifies about the number of upsize jobs scheduled to run 
+/// concurrently.
+/// &lt;/summary&gt;
+/// &lt;param name="nJobs"&gt;The number of upsize jobs&lt;/param&gt;
+/// &lt;returns&gt;self&lt;/returns&gt;
+//////////////////////////////////////////////////////////////////////
+METHOD Logger:setJobCount( nJobs )
+   ? "--- Jobs:", Var2Char(nJobs)
+RETURN self
+
+//////////////////////////////////////////////////////////////////////
+/// &lt;summary&gt;
+/// Called when an error occurred while processing a job.
+/// &lt;/summary&gt;
+/// &lt;param name="nJobId"&gt;The numeric id of the erroneous job&lt;/param&gt;
+/// &lt;returns&gt;self&lt;/returns&gt;
+//////////////////////////////////////////////////////////////////////
+METHOD Logger:jobError( nJobId )
+   MsgBox( "Job ID: " + Var2Char(nJobId), "Error" )
+RETURN self
+
+//////////////////////////////////////////////////////////////////////
+/// &lt;summary&gt;
+/// Called when a job is finished.
+/// &lt;/summary&gt;
+/// &lt;param name="nJobId"&gt;The numeric id of the finished job&lt;/param&gt;
+/// &lt;returns&gt;self&lt;/returns&gt;
+//////////////////////////////////////////////////////////////////////
+METHOD Logger:jobFinished( nJobId )
+   ? "--- Job finished", Var2Char(nJobId)
+RETURN self
+
+PROCEDURE Main
+   LOCAL oLogger
+   LOCAL lRet
+ 
+   oLogger := Logger():new()
+ 
+   lRet := DbfUpsize("registration.upsize", oLogger )
+   ? IIF(lRet,"Success","Failed")
+RETURN
+</pre>
+</div><!-- id="content" -->
+</body>
+</html>

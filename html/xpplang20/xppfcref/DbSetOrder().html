@@ -1,0 +1,150 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DbSetOrder()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04550-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04560-0000" href="DbSetRelation().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04540-0000" href="DbSetNullValue().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DbSetOrder().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DbSetOrder().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DbSetOrder().html#Example')">Example</a>
+</li>
+<li>
+<a href="DbSetOrder().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DbSetOrder()</h1>
+<a id="REF-04550-0010"></a><p class="descr">Sets the controlling index in a work area.
+
+</p>
+<a name="syntax" /><pre class="Syntax">DbSetOrder( &lt;nIndex&gt; ) --&gt; NIL
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nIndex&gt;
+</dt><dd><p class="Para"><i>&lt;nIndex&gt;</i> is a positive integer specifying the ordinal position of
+the index file to select as the controlling index in a work area. The
+index files are numbered in the order they were opened with DbSetIndex()
+or SET INDEX TO.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of DbSetOrder() is always NIL.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function DbSetOrder() exists for compatibility reasons. The function
+OrdSetFocus() should be used instead of DbSetOrder().
+</p><p class="Para">The index function DbSetOrder() sets the controlling index in a work
+area. This index determines the logical order of the records in the
+database file. When the function is used without the alias operator, it
+defines the controlling index in the current work area.
+</p><p class="Para">The value for <i>&lt;nIndex&gt;</i> can be from zero to the number of index
+files open in the work area. If the value is equal to zero, the data
+records are accessed in their natural order (with no logical sorting),
+but the open index files are still updated. A value greater than zero
+activates an index based on the order that the index files in the work
+area were opened.
+</p><p class="Para">The command SET ORDER can be used instead of DbSetOrder(). SET ORDER is
+effective only in the current work area.
+</p>
+<h3 class="Heading" id="REF-04550-0120"><a name="Example">DbSetOrder() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, two index files for a customer file are
+// created and opened. The effect of the function DbSetOrder()
+// is then shown.
+
+   PROCEDURE Main
+
+      USE Customer NEW EXCLUSIVE
+      INDEX ON CustNo                    TO CustA
+      INDEX ON Upper(LastName+FirstName) TO CustB
+
+      SET INDEX TO CustA, CustB
+
+      DbGoTop()                 // ** CustA is controlling
+                                // ** index
+
+      ? IndexKey(IndexOrd())    // result: CustNo
+      ? LastName                // result: King
+      ? CustNo                  // result:  1
+
+      DbSetOrder(2)             // ** CustB becomes controlling
+      DbGoTop()                 // ** index
+
+      ? IndexKey(IndexOrd())    // result: Upper(LastName+FirstName)
+      ? LastName                // result: Anderson
+      ? CustNo                  // result: 13
+
+      CLOSE Customer
+
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DbClearIndex().html">DbClearIndex()</a>
+<br>
+<a href="DbCreateIndex().html">DbCreateIndex()</a>
+<br>
+<a href="DbReindex().html">DbReindex()</a>
+<br>
+<a href="DbSetIndex().html">DbSetIndex()</a>
+<br>
+<a href="OrdCreate().html">OrdCreate()</a>
+<br>
+<a href="OrdListAdd().html">OrdListAdd()</a>
+<br>
+<a href="OrdListClear().html">OrdListClear()</a>
+<br>
+<a href="OrdNumber().html">OrdNumber()</a>
+<br>
+<a href="OrdSetFocus().html">OrdSetFocus()</a>
+<br>
+<a href="SET_ORDER.html">SET ORDER</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

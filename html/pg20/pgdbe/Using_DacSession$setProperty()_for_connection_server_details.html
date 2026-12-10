@@ -1,0 +1,309 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Using DacSession:setProperty() for connection/server details</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="PGDB-00120-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14B2X";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="PGDB-00130-0000" href="Using_DbInfo()_to_configure_the_Workarea.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="PGDB-00110-0000" href="Using_DbeInfo()_to_configure_the_DatabaseEngine.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Using DacSession:setProperty() for connection/server details</span>
+<p class="Para"><a id="PGDB-00120-0010" name="PGDB-00120-0010"></a><span class="updated">The :setProperty() method of the DacSession class allows for retrieving and/or setting
+the properties of the server. To retrieve or configure server properties, #define constants
+in the PGDBE.CH file must be passed to oDacSession:setProperty(). The DacSession object
+forwards the defined value to the server and the method returns the server response. The
+constants listed in the following table are available for use:
+
+</span></p><a id="PGDB-00120-0020" name="PGDB-00120-0020"></a><span class="updated"><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="4">Constants for :setProperty() with the PGDBE</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">*)</td>
+
+<td class="xpprefcoltitle">Data type</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="4"> *) ro=READONLY , rw=READ/WRITEABLE, wo=WRITEONLY</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>PGDIC_DATABASE</td>
+<td>ro</td>
+<td>C</td>
+<td>The name of the connected database</td>
+</tr>
+
+<tr>
+<td>PGDIC_USERNAME</td>
+<td>ro</td>
+<td>C</td>
+<td>The username under which you are logged on to the server</td>
+</tr>
+
+<tr>
+<td>PGDIC_SERVER_NAME</td>
+<td>ro</td>
+<td>C</td>
+<td>The hostname of the server</td>
+</tr>
+
+<tr>
+<td>PGDIC_SERVER_VERSION</td>
+<td>ro</td>
+<td>C</td>
+<td>The server version</td>
+</tr>
+
+<tr>
+<td>PGDIC_SERVER_PID</td>
+<td>ro</td>
+<td>N</td>
+<td>The process id of the server process serving you</td>
+</tr>
+
+<tr>
+<td>PGDIC_CONNECTION_STATE</td>
+<td>ro</td>
+<td>N</td>
+<td>The status of the connection</td>
+</tr>
+
+<tr>
+<td>PGDIC_CONNECTION_RESET</td>
+<td>wo</td>
+<td>L (.T.)</td>
+<td>Resets communication with the server</td>
+</tr>
+
+<tr>
+<td>PGDIC_TRACE_COMMUNICATION</td>
+<td>rw</td>
+<td>C</td>
+<td>Enable/Disable client/server communication logging</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</span><p class="Para"><b>PGDIC_DATABASE</b>
+</p><p class="Para"><a id="PGDB-00120-0040" name="PGDB-00120-0040"></a><span class="updated">This define returns the database name of the connection. Database names can include spaces and are
+case sensitive. It is therefore good practice to use only lower-case database names. An empty string is
+returned if the connection is invalid.
+
+</span></p><p class="Para"><b>PGDIC_USERNAME</b>
+</p><p class="Para"><a id="PGDB-00120-0060" name="PGDB-00120-0060"></a><span class="updated">The user name of the connection. The name returned is only used for the connection to the
+database server and should not be related to the user-name used to log onto the workstation.
+Database users can have specific rights assigned for the type of operation, with respect to a
+single table or the entire database. An empty string is returned if the connection is invalid.
+
+</span></p><p class="Para"><b>PGDIC_SERVER_NAME</b>
+</p><p class="Para">Returns the hostname of the connected PostgreSQL Database Server. An empty string is returned
+if the connection is invalid.
+
+</p><p class="Para"><b>PGDIC_SERVER_VERSION</b>
+</p><p class="Para"><a id="PGDB-00120-0100" name="PGDB-00120-0100"></a><span class="updated">Returns the Version of the PostgreSQL server as a numeric value. Applications
+can use this to determine the version of the database server to which they are
+connected. The number is formed by converting the major, minor, and revision
+numbers into two-decimal-digit numbers and appending them together. For example,
+version 8.1.5 will be returned as 80105, and version 8.2 will be returned as
+80200 (leading zeroes are not shown). Zero is returned if the connection is
+invalid.
+
+</span></p><p class="Para"><b>PGDIC_SERVER_PID</b>
+</p><p class="Para"><a id="PGDB-00120-0120" name="PGDB-00120-0120"></a><span class="updated">Returns a numeric value representing the process identifier of the backend process
+handling this connection. The backend PID is useful for debugging or profiling purposes.
+For example, based on the given PID a server administrator can monitor process CPU
+utilization and decide which application-specific operations are creating the greatest
+workload.
+
+</span></p><p class="Para"><b>PGDIC_CONNECTION_STATE</b>
+</p><p class="Para"><a id="PGDB-00120-0140" name="PGDB-00120-0140"></a><span class="updated">Returns the status of the connection. The status can be one of the states outlined in
+the table below. However, because the connection is established synchronously only
+the two states <i>CONNECTION_STATE_OK</i> and <i>CONNECTION_STATE_BAD</i> are visible to
+the connecting thread. In environments where the underlying TCP/IP stack is considered
+unreliable, it is a good idea to verify the connection status from time to time to
+avoid application misbehavior.
+
+</span></p><p class="Para"><a id="PGDB-00120-0150" name="PGDB-00120-0150"></a><span class="updated">In multithreaded applications it is possible to monitor the connection status while the connection
+is performed.  This way all intermediate connection states are visible and can be reported to
+the end-user.
+
+</span></p><a id="PGDB-00120-0160" name="PGDB-00120-0160"></a><span class="updated"><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="3">Result values for PGDIC_CONNECTION_STATE</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Intermediate state</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>CONNECTION_STATE_OK</td>
+<td>No</td>
+<td>Connection ok</td>
+</tr>
+
+<tr>
+<td>CONNECTION_STATE_BAD</td>
+<td>No</td>
+<td>Connection broken or not established</td>
+</tr>
+
+<tr>
+<td>CONNECTION_STATE_CONNECTING</td>
+<td>Yes</td>
+<td>Preparing for connect</td>
+</tr>
+
+<tr>
+<td>CONNECTION_STATE_STARTED</td>
+<td>Yes</td>
+<td>Waiting for connection to be made</td>
+</tr>
+
+<tr>
+<td>CONNECTION_STATE_MADE</td>
+<td>Yes</td>
+<td>Connection ok, waiting to send</td>
+</tr>
+
+<tr>
+<td>CONNECTION_STATE_AWAITING_RESPONSE</td>
+<td>Yes</td>
+<td>Waiting for response from postmaster</td>
+</tr>
+
+<tr>
+<td>CONNECTION_STATE_AUTH_OK</td>
+<td>Yes</td>
+<td>Authentication passed, waiting for backend to be ready</td>
+</tr>
+
+<tr>
+<td>CONNECTION_STATE_SETENV</td>
+<td>Yes</td>
+<td>Negotiating environment between server and client</td>
+</tr>
+
+<tr>
+<td>CONNECTION_STATE_SSL_STARTUP</td>
+<td>Yes</td>
+<td>Negotiating ssl</td>
+</tr>
+
+<tr>
+<td>CONNECTION_STATE_DISCONNECTED</td>
+<td>Yes</td>
+<td>Not connected</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</span><p class="Para"><b>PGDIC_CONNECTION_RESET</b>
+</p><p class="Para"><a id="PGDB-00120-0180" name="PGDB-00120-0180"></a><span class="updated">This setting performs the implicit action of resetting the communications channel to the
+server. It will first try to close the connection to the server and then attempt to
+reestablish a new connection using all the same parameters previously used. This can be
+useful for error recovery if a working connection is lost. The following code sample
+implements a simple monitor thread which checks the connection state and performs an
+automatic reset if required.
+
+</span></p><pre class="Code">01: PROCEDURE PGMonitorConnection(oSession)
+02:    IF .NOT. oSession:isConnected()
+03:       ThreadObject():setInterval( NIL )
+04:       RETURN
+05:    ENDIF
+06:    IF(oSession:SetProperty(PGDIC_CONNECTION_STATE)==CONNECTION_STATE_BAD)
+07:      oSession:SetProperty(PGDIC_CONNECTION_RESET, .T.)
+08:    ENDIF
+09: RETURN
+10:
+11: ...
+12:
+13: oSession:connect()
+14: oThread := Thread():New()
+15: oThread:setInterval(10)
+16: oThread:Start( "PGMonitorConnection", oSession )
+17:
+18: // do whatever you application needs to do...
+</pre>
+<p class="Para"><b>PGDIC_TRACE_COMMUNICATION</b>
+</p><p class="Para"><a id="PGDB-00120-0210" name="PGDB-00120-0210"></a><span class="updated">Enables or disables tracing of the communication between the client and server. To start
+communication tracing, pass a filename to the property.  To stop tracing, send an empty
+string as the filename. The following code illustrates the usage:
+
+</span></p><pre class="Code"><a id="PGDB-00120-0220" name="PGDB-00120-0220"></a><span class="updated">01:  oSession:SetProperty(PGDIC_TRACE_COMMUNICATION, "c:\\my-communication.log" )
+02:  // perform database operations
+03:  oSession:SetProperty(PGDIC_TRACE_COMMUNICATION, "" )
+04:  // now view the log file in notepad
+</span></pre>
+</div><!-- id="content" -->
+</body>
+</html>

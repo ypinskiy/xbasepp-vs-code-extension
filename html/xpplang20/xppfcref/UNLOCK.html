@@ -1,0 +1,139 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>UNLOCK</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-09130-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BJ4";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-09140-0000" href="UPDATE.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-09550-0000" href="Unicode2Str().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="UNLOCK.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="UNLOCK.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('UNLOCK.html#Example')">Example</a>
+</li>
+<li>
+<a href="UNLOCK.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1"><a id="REF-09130-0000" name="REF-09130-0000"></a><span class="updated">UNLOCK</span></h1>
+<a id="REF-09130-0010"></a><p class="descr"><a id="REF-09130-0010" name="REF-09130-0010"></a><span class="updated">Releases file and or record locks.
+
+</span></p>
+<a name="syntax" /><pre class="Syntax">UNLOCK [ALL]
+UNLOCK [IN &lt;nWorkArea&gt; | &lt;cAlias&gt; ]
+UNLOCK RECORD &lt;xRecordId&gt; [IN &lt;nWorkArea&gt; | &lt;cAlias&gt; ]
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>ALL ALL
+</dt><dd><p class="Para">The option ALL releases all file and record locks in all work areas.
+Without this option, only the locks in the current work area are released.
+</p></dd><dt><a id="REF-09130-0050" name="REF-09130-0050"></a><span class="updated">IN &lt;nWorkArea&gt;</span>
+</dt><dd><p class="Para"><a id="REF-09130-0060" name="REF-09130-0060"></a><span class="updated"><i>&lt;nWorkArea&gt;</i> is a positive integer specifying the ordinal number of
+the work area being selected.
+</span></p></dd><dt><a id="REF-09130-0070" name="REF-09130-0070"></a><span class="updated">IN &lt;cAlias&gt;</span>
+</dt><dd><p class="Para"><a id="REF-09130-0080" name="REF-09130-0080"></a><span class="updated">This argument is either a literal alias name or a character expression
+containing the alias name in parentheses. The alias name indicates
+the work area whose files are to be closed.
+</span></p></dd><dt><a id="REF-09130-0090" name="REF-09130-0090"></a><span class="updated">RECORD &lt;xRecordID&gt;</span>
+</dt><dd><p class="Para"><a id="REF-09130-0100" name="REF-09130-0100"></a><span class="updated"><i>&lt;xRecordID&gt;</i> is an optional record ID (for DBF files it is the
+record number). If specified, the record lock is released instead of
+the file lock.
+</span></p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The command UNLOCK removes all existing record and file locks in
+the current work area or in the work area as specified using the IN clause.
+It is only significant when files are open in the SHARED mode. UNLOCK 
+releases the locks without setting any new ones (as is done by the 
+functions FLock() and RLock()).
+</p><p class="Para">The functions DbUnlock() and DbUnlockAll() are the functional
+equivalents of the command UNLOCK.
+</p>
+<h3 class="Heading" id="REF-09130-0140"><a name="Example">UNLOCK </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, a record is locked before being
+// marked for deletion. When the record could be
+// locked, the record lock is released after the deletion.
+
+   PROCEDURE Main
+      USE Customer ALIAS Cust NEW SHARED
+      GOTO 10
+
+      IF RLock()
+         DELETE
+         ? "Record No 10 is deleted"
+         UNLOCK
+      ELSE
+         ? "Record number 10 cannot be locked"
+      ENDIF
+
+      CLOSE Cust
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DbRUnlock().html">DbRUnlock()</a>
+<br>
+<a href="DbUnlock().html">DbUnlock()</a>
+<br>
+<a href="DbUnlockAll().html">DbUnlockAll()</a>
+<br>
+<a href="FLock().html">FLock()</a>
+<br>
+<a href="RLock().html">RLock()</a>
+<br>
+<a href="SET_RELATION.html">SET RELATION</a>
+<br>
+<a href="USE.html">USE</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+STD.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DbSort()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04600-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04610-0000" href="DbStruct().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04590-0000" href="DbSkipper().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DbSort().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DbSort().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DbSort().html#Example')">Example</a>
+</li>
+<li>
+<a href="DbSort().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DbSort()</h1>
+<a id="REF-04600-0010"></a><p class="descr">Sorts records from a work area and writes them into a file.
+
+</p>
+<a name="syntax" /><pre class="Syntax">DbSort( &lt;cFilename&gt;, ;
+        &lt;aFieldnames&gt;, ;
+       [&lt;bForCondition&gt;], ;
+       [&lt;bWhileCondition&gt;], ;
+       [&lt;nCount&gt;], ;
+       [&lt;xRecordID&gt;], ;
+       [&lt;lRest&gt;] ) --&gt; lSuccess
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cFilename&gt;
+</dt><dd><p class="Para"><i>&lt;cFilename&gt;</i> is a character string containing the name of the target
+file into which the sorted records are written.
+</p></dd><dt>&lt;aFieldNames&gt; := { &lt;cField,...&gt; }
+</dt><dd><p class="Para"><i>&lt;aFieldNames&gt;</i> is an array specifying the names of the fields to be
+sorted. Each array element must contain a character string containing a
+field name. A "switch" can be attached to the field names which
+determines the sorting order for the specific field. The switch consists
+of a slash followed by one of the letters "/A" (sorts ascending), "/D"
+(sorts descending) or "/C" (case insensitive: for character fields no
+difference between upper or lower case). The array must have at least
+one element.
+</p></dd><dt>&lt;bForCondition&gt;
+</dt><dd><p class="Para"><i>&lt;bForCondition&gt;</i> is an optional code block containing a condition as
+a logical expression. Only those records for which
+<i>&lt;bForCondition&gt;</i> returns the value .T. (true) are copied into the
+file <i>&lt;cFilename&gt;</i>.
+</p></dd><dt>&lt;bWhileCondition&gt;
+</dt><dd><p class="Para"><i>&lt;bWhileCondition&gt;</i> is an optional code block containing a condition
+as a logical expression. As long as this code block returns the value
+.T. (true), records are sorted. The operation is terminated as soon
+as <i>&lt;bWhileCondition&gt;</i> returns the value .F. (false).
+</p></dd><dt>&lt;nCount&gt;
+</dt><dd><p class="Para"><i>&lt;nCount&gt;</i> optionally determines the number of records sorted
+beginning with the current record.
+</p></dd><dt>&lt;xRecordID&gt;
+</dt><dd><p class="Para"><i>&lt;xRecordID&gt;</i> is a record ID (for DBF files it is the record number)
+which can be optionally specified. If it is included, only the specified
+record is copied into the file <i>&lt;cFilename&gt;</i>.
+</p></dd><dt>&lt;lRest&gt;
+</dt><dd><p class="Para">The optional logical value <i>&lt;lRest&gt;</i> determines whether all data
+records of a work area are sorted (<i>&lt;lRest&gt;==.F.</i>), or only the data
+records from the current to the last record (<i>&lt;lRest&gt;==.T.</i>).
+The default value is .F. (false), meaning all records are sorted.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function DbSort() returns a logical value indicating whether the
+operation executed successfully. If the value equals .T. (true),
+the sort was completed.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function DbSort() writes the records from a work area into a
+target file in a sorted order. The target file must not be open during
+the operation. If the target file already exists, it is overwritten
+without warning.
+</p><p class="Para">This function sorts only by fields and not by expressions. At least one
+field name must be contained as a character string in the array
+<i>&lt;aFieldnames&gt;</i>. Memo fields cannot be sorted. Character fields are
+sorted according to their ASCII value, numeric fields by numeric value
+and date fields chronologically. Logical fields are sorted with .F.
+(false) is the lesser value.
+</p><p class="Para">Sort order is ascending (A-&gt;Z) by default. If the characters "/D" are
+placed after a field name ("FieldName /D"), the field is sorted in
+descending order (Z-&gt;A). For character fields, the characters "/C" may
+also be included with the field name to indicate that no differentiation
+between upper and lower case letters should be made during sorting.
+</p><p class="Para">The sorted records can be limited by conditions or by specifying the
+number of records. If SET DELETED is turned ON, records with a deletion
+flag are not copied. Also, records filtered out are not copied if a
+filter condition is active.
+</p><p class="Para">In a multi-user environment, the source file in the work area must be
+locked or be exclusively opened.
+</p>
+<h3 class="Heading" id="REF-04600-0250"><a name="Example">DbSort() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, a sorted telephone list for employees
+// working in a specific department is created from a
+// personnel database.
+
+   PROCEDURE Main
+
+      DbUseArea( .T., ,"Person", , .F. )
+      DbSort( "Temp.dbf", {"LastName", "FirstName", "PhoneNo" } , ;
+              {|| FIELD-&gt;DeptNo = "ACC" } )
+      DbUseArea( .F., ,"Temp" )
+
+      Browse()
+      DbCloseArea()
+
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DbExport().html">DbExport()</a>
+<br>
+<a href="INDEX.html">INDEX</a>
+<br>
+<a href="OrdCreate().html">OrdCreate()</a>
+<br>
+<a href="SORT.html">SORT</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

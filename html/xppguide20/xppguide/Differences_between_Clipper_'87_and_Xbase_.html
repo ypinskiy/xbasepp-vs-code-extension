@@ -1,0 +1,74 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Differences between Clipper '87 and Xbase++</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-02150-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-02160-0000" href="Differences_between_Clipper_5_x_and_Xbase_.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-02140-0000" href="Differences_in_the_preprocessor_and_compiler.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Differences between Clipper '87 and Xbase++</span>
+<p class="Para"><b>Optimization of logical expressions:</b> When compiling Clipper '87
+programs Xbase++ uses the same short-cut optimization for logical
+expressions like Clipper 5.x:
+
+</p><pre class="Code">    IF &lt;ExprA&gt; .AND. &lt;ExprB&gt;
+       // &lt;ExprB&gt; is not executed if &lt;ExprA&gt; == .F. 
+    ENDIF
+
+    IF &lt;ExprA&gt; .OR. &lt;ExprB&gt;
+       // &lt;ExprB&gt; is not executed if &lt;ExprA&gt; == .T. 
+    ENDIF
+</pre>
+<p class="Para">Use the compiler switch /z to disable short-cut optimization when
+compiling Clipper '87 programs with Xbase++. As an alternative the
+short-cut optimization can be activated|deactivated for a single line of
+code using <i>#pragma Shortcut(OFF|ON)</i>.
+
+</p><p class="Para"><b>Alias names:</b> With Clipper '87, alias names consisting only of
+a single letter can be specified in the USE command. With Xbase++, this is
+only permitted for letters above "M". For example, the following
+lines cannot be used with Xbase++ since they raise a runtime error:
+
+</p><pre class="Code">    USE Test1 ALIAS A
+    USE Test2 ALIAS K
+</pre>
+<p class="Para">Instead, the correct program code for Xbase++ would:
+
+</p><pre class="Code">    SELECT A
+    USE Test1 
+    SELECT K
+    USE Test2
+</pre>
+<p class="Para">In general, it is recommended to use alias names with more than one
+letter.
+
+
+</p></div><!-- id="content" -->
+</body>
+</html>

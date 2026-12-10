@@ -1,0 +1,58 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_readwindow()</h2>
+<h3>Establish scroll-region for DC_ReadModal() GETS</h3>
+ DC_READWINDOW() is used to establish a window area of the
+ screen to be used by the next call to DC_READMODAL().<br><br> DC_READMODAL() will support scrollable GETS automatically.
+ GETS can be written anywhere outside the pre-established GET
+ scroll region yet they will be visible only within the scroll
+ region.  When the cursor is bumped against the scroll
+ boundaries, the GETS will scroll up/down or left/right.  This
+ technique allows you to design GET screens which are larger
+ than the physical display size or a designated display window.<br><br> DC_READWINDOW() stores the coordinates of the screen
+ to a static array which is later monitored by DC_GETDEVOUT(),
+ DC_GETDISPLAY(), and DC_READMODAL() to prevent @SAY..GETS
+ from being displayed outside the window region.  Such GETS
+ will be added to the Get List but will only be accessible
+ when the Get List is "scrolled" by bumping against the 
+ scroll boundaries with a cursor key.
+
+<h3>Syntax:</h3><pre>DC_ReadWindow ( [<a href=#dc_readwindow:aCoord>&#060aCoord&#062</a>] ) -&#062 aCoord
+</pre>
+<h3>Returns:</h3><pre> An array containing the previously established screen
+ coordinates.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_readwindow:aCoord"></a>&#060aCoord&#062 is an array containing the screen coordinates.
+
+  Element   Type  Description
+  -------   ----  -----------------------------------------
+   [1]       N    Start Row
+   [2]       N    Start Column
+   [3]       N    End Row
+   [4]       N    End Column
+
+</pre>
+<h3>Notes:</h3> DC_READWINDOW() must be called before displaying any GETS with the @SAY..GET command.
+<h3>Examples:</h3><pre> #include "dcget.ch"
+
+ LOCAL GetList := {}, aData, i
+
+ USE DCPRINT
+ aData := Array(Fcount())
+ FOR i := 1 TO LEN( aData )
+   aData[i] := FieldGet(i)
+ NEXT
+ DC_READWINDOW( { 10, 10, 20, 60 } )
+ FOR i := 1 TO LEN(aData)
+   @ i,12 SAY PADL(Field(i),10) GET aData[i] APOINTER i
+ NEXT
+ DC_ReadModal( GetList,,aReadArea )
+ RETURN nil
+
+</pre>
+<h3>Files:</h3><pre>_DCGETSY.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_readmodal.HTM">dc_readmodal()</A>
+   <A HREF="FUNCTION_dc_readbox.HTM">dc_readbox()</A>
+</pre>
+</html>

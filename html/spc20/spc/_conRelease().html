@@ -1,0 +1,131 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>_conRelease()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="SPC-00770-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CPS";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="SPC-00790-0000" href="_conResizeC().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="SPC-00750-0000" href="_conPutNL().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="_conRelease().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="_conRelease().html#seealso">See also</a>
+</li>
+<li>
+<a href="_conRelease().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">_conRelease()</h1>
+<p class="descr">Releases the memory space of a container which is no longer needed.
+</p>
+<a name="syntax" /><pre class="Syntax">XPPAPIRET _conRelease(ContainerHandle ch);
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>ContainerHandle ch
+</dt><dd><p class="Para">Handle of any container.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function returns an error code (XPP_ERR_...) when the passed
+container handle could not be released. If the return value is NULL the
+operation was successful.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function _conRelease() releases the memory space of container
+objects. It must be called for each container which is created with the
+container API. New containers can be created not only from the
+_conNew...() functions, but also from the _conPut...() functions and
+from _conArrayGet(). The release of a container handle produces only one
+error: when the passed value is not a container handle of an existing
+container. After its release the container handle can no longer be used.
+</p><p class="Para"><b>Note:</b>
+The function <i>_conParam()</i> does not create a new container for
+reference parameters. Therefore if <i>pbRef</i> is used you have
+to check that the parameter is not passed by reference before you
+call <i>_conRelease()</i>.
+</p>
+<h3 class="Heading" id="SPC-00770-0100"><a name="Example"> </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">/*
+   Creates array with 10 elements and assigns the numerical value 42 to
+   the 10th element.
+*/
+#include "xppcon.h"
+
+
+XPPAPIRET       xr;
+ContainerHandle hArray,
+                hValue;
+
+
+hArray = _conNewArray(1, 10);
+
+if (hArray != NULLCONTAINER)
+{
+   /* Produces numeric container */
+   hValue = _conPutNL(NULLCONTAINER, 42);
+
+   xr = _conArrayPut(hArray, hValue, 10, 0);
+   if (xr != 0)
+   {
+      /* ... error handling */
+   }
+   /* ... */
+
+   if (hValue != NULLCONTAINER)
+      _conRelease(hValue);
+
+   _conRelease(hArray);
+}
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="_conArrayGet().html">_conArrayGet()</a>
+<br>
+<a href="_conNew().html">_conNew()</a>
+<br>
+<a href="_conNewArray().html">_conNewArray()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+xppcon.h
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XppRt1.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

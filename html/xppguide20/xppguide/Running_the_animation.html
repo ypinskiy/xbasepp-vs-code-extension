@@ -1,0 +1,117 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Running the animation</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-02330-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BFL";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-02340-0000" href="Memory_issues.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-02320-0000" href="Creating_an_Animation_object.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Running the animation</span>
+<p class="Para">The thread is started by calling the <i>:start()</i> method
+inherited from the Thread class. When this method is invoked the following
+code is executed in the new thread. It brings the animation to life and
+displays the bitmaps.
+
+</p><pre class="Code">28: METHOD Animation:atStart( oXbp, nInterval, aRect )
+29:    LOCAL i
+30:
+31:    IF nInterval == NIL
+32:       nInterval := 10
+33:    ENDIF
+34:
+35:    IF aRect == NIL
+36:       aRect := oXbp:currentSize()
+37:       aRect := { 0, 0, aRect[1], aRect[2] }
+38:    ENDIF
+39:
+40:    ::aRect    := aRect
+41:    ::nCurrent := 0
+42:    ::nTotal   := Len( ::aSource )
+43:    ::aBitmaps := Array( ::nTotal )
+44:
+45:    FOR i:=1 TO ::nTotal
+46:       ::aBitmaps[i] := XbpBitmap():new():create()
+47:       IF Valtype( ::aSource[i] ) == "N"
+48:          ::aBitmaps[i]:load( ::cDllName, ::aSource[i] )
+49:       ELSE
+50:          ::aBitmaps[i]:loadFile( ::aSource[i] )
+51:       ENDIF
+52:    NEXT
+53:
+54:    ::setInterval( nInterval )
+55: RETURN self
+56:
+57:
+58: METHOD Animation:execute( oXbp )
+69:    LOCAL oPS := oXbp:lockPS()
+60:
+61:    ::nCurrent ++
+62:    IF ::nCurrent &gt; ::nTotal
+63:       ::nCurrent := 1
+64:    ENDIF
+65:
+66:    ::aBitmaps[ ::nCurrent ]:draw( oPS, ::aRect )
+67:    oXbp:unlockPS()
+68: RETURN self
+</pre>
+<p class="Para">The <i>:atStart()</i> method provides for all resources required
+by the <i>:execute()</i> method to run successfully.
+The XbpBitmap objects, for example, are created in line #46 and
+load the bitmaps in turn so that they are available when <i>:execute()</i>
+draws the images in line #66. Also, the time interval for an automatic
+repetition of <i>:execute()</i> is set in line #54 when the thread begins
+to run. It defaults to 10 hundredths of a second (line #32) and causes the
+Animation object to "sleep" for this period of time before
+calling <i>:execute()</i> again. This program logic is the same as we have
+discussed in the previous section. The only difference is how the thread
+is started:
+
+</p><pre class="Code">   1st try:    oThread:start( "Animate", oXbp, aBitmaps )
+
+   2nd try:    oThread:start( , oXbp )
+</pre>
+<p class="Para">When using the built-in Thread class, the name of the procedure a Thread
+object excutes in the new thread is passed to the <i>:start()</i> method.
+This is not the case in user-defined Thread classes since the code for the
+new thread is implemented in the <i>:execute()</i> method, which is reserved
+for this very purpose. All but the first parameters received by
+the <i>:start()</i> method are passed also to <i>:atStart()</i>, <i>:execute()</i>
+and <i>:atEnd()</i>.
+The Animation object knows where to draw the bitmaps because the parameter
+<i>oXbp</i> references an XbpStatic object, or Xbase Part.
+This parameter is passed to <i>:execute()</i> each time the method is
+invoked. So this is something to consider for the class design of
+user-defined Thread classes: We could store the Xbase Part in an
+instance variable but this is not necessary since it remains accessible
+via the parameter list. This approach has the additional advantage that
+there is less code to write for the clean-up at the end of a thread.
+
+</p></div><!-- id="content" -->
+</body>
+</html>

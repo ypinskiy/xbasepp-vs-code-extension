@@ -1,0 +1,367 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>AppEvent()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-03290-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BPC";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-09210-0000" href="APPFIELD.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-08040-0000" href="APPEND_FROM.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="AppEvent().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="AppEvent().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('AppEvent().html#Example')">Example</a>
+</li>
+<li>
+<a href="AppEvent().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">AppEvent()</h1>
+<a id="REF-03290-0010"></a><p class="descr">Reads the next event and removes it from the event queue.
+
+</p>
+<a name="syntax" /><pre class="Syntax">AppEvent( [@&lt;mp1&gt;], [@&lt;mp2&gt;], [@&lt;oXbp&gt;], [&lt;nTimeOut&gt;] ) --&gt; nEvent
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;mp1&gt;
+</dt><dd><p class="Para">The first message parameter of the event is assigned to <i>&lt;mp1&gt;</i>
+within AppEvent(). The variable is optional, but if it is passed it must
+always be passed to AppEvent() by reference.
+</p></dd><dt>&lt;mp2&gt;
+</dt><dd><p class="Para">The second message parameter of the event is assigned to <i>&lt;mp2&gt;</i>
+within AppEvent(). The variable is optional, but if it is passed it must
+always be passed to AppEvent() by reference.
+</p></dd><dt>&lt;oXbp&gt;
+</dt><dd><p class="Para">The addressee of the message (event) is assigned to the variable
+<i>&lt;oXbp&gt;</i> within AppEvent(). This parameter is also optional but is
+needed in connection with Xbase Parts. As an example, it might indicate
+an Xbase Part that was clicked with the mouse.
+</p></dd><dt>&lt;nTimeOut&gt;
+</dt><dd><p class="Para"><i>&lt;nTimeOut&gt;</i> is an integer numeric value indicating a time interval
+in 1/100 seconds. When no event is found in the queue, the function
+AppEvent() waits <i>&lt;nTimeOut&gt;</i> times 0.01 seconds before execution of
+the program continues. The default value is zero which causes AppEvent()
+to wait until an event is found in the queue.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of AppEvent() is a numeric code identifying the event
+removed from the queue. The #include file Appevent.ch contains
+#define constants corresponding to the integer numeric event codes.
+If a value &gt; 0 is passed for <i>&lt;nTimeOut&gt;</i> and this time elapses
+with no event being created, the return value is xbe_None. In this case,
+all parameters passed by reference contain NIL.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<a id="REF-03290-0140"></a><p class="Para">
+The function AppEvent() reads and removes events from the event
+queue. Events are generally caused by the user by a key stroke or a
+mouse click. Each event is identified by a numeric code which is returned
+from AppEvent(). Symbolic constants for the event codes are defined
+in the #include file Appevent.ch. The names for these #define constants
+are in mixed case and always begin with the three letters <i>xbe</i>
+(an abbreviation for xbase event). This is generally followed by one
+or more uppercase letters which identify the category for an event
+and an underscore.
+
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="3">Examples for #define constants and categories for events</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Category</td>
+
+<td class="xpprefcoltitle">Prefix</td>
+
+<td class="xpprefcoltitle">Constant</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="3"> *) Text and hybrid mode applications only, see below</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>No event</td>
+<td>xbe_</td>
+<td>xbe_None</td>
+</tr>
+
+<tr>
+<td>Keyboard event *)</td>
+<td>xbeK_</td>
+<td>xbeK_RETURN</td>
+</tr>
+
+<tr>
+<td>Mouse event</td>
+<td>xbeM_</td>
+<td>xbeM_LbDown</td>
+</tr>
+
+<tr>
+<td>Generic Xbase Part event</td>
+<td>xbeP_</td>
+<td>xbeP_Activate</td>
+</tr>
+
+<tr>
+<td>Xbase Part-specific event (example: XbpSLE class)</td>
+<td>xbeSLE_</td>
+<td>xbeSLE_Overflow</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">Apart from the unique event identifier, additional information is generally
+required to fully describe an event. This information is
+assigned to the message parameters <i>&lt;mp1&gt;</i> and <i>&lt;mp2&gt;</i>.
+These two arguments must always be passed to the function AppEvent() by
+reference. After the function returns, the message parameters can hold
+event specific values. For example, with mouse
+events <i>&lt;mp1&gt;</i> contains the position of the mouse pointer. For other
+events, one or both message parameters can contain the value NIL or
+complex values like arrays or objects.
+
+</p><p class="Para"><b>AppEvent() in text mode (VIO) applications</b>
+</p><p class="Para">If an Xbase++ application is linked in VIO mode, AppEvent()
+returns only events in the keyboard (xbeK_) and mouse (xbeM_) event
+categories. To differentiate between keyboard and mouse events, an event
+code can be tested against the special #define constant xbeB_Event
+(base event). Event codes identifying a key stroke are guaranteed to be
+less than xbeB_Event. All other events, including those identifying
+user-defined events, are identified by event codes  higher than xbeB_Event.
+In text mode, the message parameters <i>&lt;mp1&gt;</i> and <i>&lt;mp2&gt;</i> are
+optional and have meaning only with mouse events or user-defined
+events.
+
+</p><p class="Para">In VIO mode the text mode terminal is the only primary event source.
+For this reason, specifying the parameter <i>&lt;oXbp&gt;</i> is normally not
+required.
+See the example below for illustration. For more information
+on user-defined events, see the function <a id="REF-06850-0000" href="PostAppEvent().html">PostAppEvent()</a>.
+
+</p><p class="Para"><b>Note:</b> For mouse events to be registered in a VIO application,
+the function call SetMouse(.T.) must occur before the
+function AppEvent() is called.
+
+</p><p class="Para"><b>AppEvent in GUI applications</b>
+</p><p class="Para">For Xbase++ applications linked in PM mode, AppEvent() processes
+the whole range of events supported by the Xbase++ runtime system.
+In this mode, there may be several event sources. Each object
+in the application's user interface can generate events
+depending on user interaction. A mouse button may be clicked on a
+push button as well as on an entry field, for example. For this reason,
+the third parameter <i>&lt;oXbp&gt;</i> should always be specified in the call
+of AppEvent() when using Xbase Parts. Like <i>&lt;mp1&gt;</i> and <i>&lt;mp2&gt;</i>,
+this parameter must be passed by reference. It receives the Xbase
+Part (object) that is to process the event. After retrieving
+an event from the queue, the event code and corresponding
+message parameters should be passed on to the object's
+<a id="REF-02360-0470" href="../xppcref/XbpPartHandler()$handleEvent().html">:handleEvent()</a>
+method for further processing (see example below).
+
+</p><p class="Para">In full-GUI applications, AppEvent() does not return key codes from
+the keyboard event category (xbeK_ #define constants). Instead,
+key stroke are returned as xbeP_Keyboard events,
+with the key code given in the first message parameter (<i>&lt;mp1&gt;</i>).
+
+</p><p class="Para"><b>AppEvent in hybrid mode applications</b>
+</p><p class="Para">In so-called hybrid mode applications, an XbpCrt window is used
+as the terminal window. XbpCrt windows allow to mix text mode
+commands, such as @...GET with GUI elements (Xbase Parts).
+This allows a step-by-step migration of legacy application
+code. In hybrid mode, the full range of events is available to the
+Xbase++ application via AppEvent(). As long as only the hybrid
+mode terminal window is used, parameters <i>&lt;mp1&gt;</i>, <i>&lt;mp2&gt;</i>,
+<i>&lt;oXbp&gt;</i> and <i>&lt;nTimeOut&gt;</i> are optional. However, if Xbase Parts
+such as XbpPushButton objects are added to the application, all
+three parameters should be specified and must be passed by reference
+to AppEvent().
+
+</p><p class="Para">For compatibility, the event codes used in text mode (VIO) are also
+supported in hybrid mode. If a key is pressed in a hybrid mode terminal,
+AppEvent() returns both a compatible event code (using an xbeK_ #define)
+as well as a generic keyboard event (xbeP_Keyboard event code).
+
+</p><p class="Para"><b>Note:</b> For mouse events to be registered in a hybrid mode terminal
+window (XbpCrt object), the function call SetMouse(.T.) must occur before
+the call to the function AppEvent().
+
+</p><p class="Para"><b>Multithreading issues</b>
+All events are stored in a so-called event queue and AppEvent() retrieves
+events from this queue. If a program uses multiple threads, it is
+important to know that event queues have thread-local scope.
+When Xbase Parts are created in different threads, they are retrieved
+from different event queues by AppEvent() (3rd parameter <i>oXbp</i>). As
+a result, each thread that creates an Xbase Part must call AppEvent() so
+that events for this Xbase Part can be processed.
+</p>
+<h3 class="Heading" id="REF-03290-0290"><a name="Example">AppEvent() and message parameters </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-03290-0290"></a><pre class="Code">// The example shows event codes and the message
+// parameters of the function AppEvent(). The program displays
+// the return value of AppEvent() and the values of the message
+// parameters on the screen. It is terminated by a click of
+// the right mouse button. AppEvent() is used in a way
+// compatible with text and hybrid mode.
+
+   #include "Appevent.ch"
+   #xtranslate GUI_EVENT( &lt;nEvent&gt; ) =&gt; (&lt;nEvent&gt; &gt; xbeB_Event)
+
+   PROCEDURE Main
+      LOCAL nEvent := 0, mp1, mp2
+
+      CLEAR
+      @ 0,0 SAY "Press right mouse button to terminate"
+      SetMouse(.T.)
+
+      DO WHILE nEvent &lt;&gt; xbeM_RbDown
+         nEvent := AppEvent( @mp1, @mp2, , 0)
+
+         IF GUI_EVENT( nEvent )
+            @ 2, 0 SAY "GUI event: " + PadR( Var2Char( nEvent ), 10 )
+            @ 3, 0 SAY "mp1:       " + PadR( Var2Char( mp1 ), 10 )
+            @ 4, 0 SAY "mp2:       " + PadR( Var2Char( mp2 ), 10 )
+         ELSE
+            @ 6, 0 SAY "KEY event: " + PadR( Var2Char( nEvent ), 10 )
+            @ 7, 0 SAY "mp1:       " + PadR( Var2Char( mp1 ), 10 )
+            @ 8, 0 SAY "mp2:       " + PadR( Var2Char( mp2 ), 10 )
+         ENDIF
+      ENDDO
+
+   RETURN
+</pre><h3 class="Heading" id="REF-03290-0300"><a name="Example">AppEvent() and Xbase Parts </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-03290-0300"></a><pre class="Code">// In the example, a simple event loop is illustrated
+// which directs the events to three pushbuttons (Xbase
+// Parts). Note that all three parameters are specified
+// in the call to AppEvent().
+
+   #include "Appevent.ch"
+
+   PROCEDURE Main
+      LOCAL oBtn, nEvent, mp1, mp2, oXbp
+
+      SetColor("N/W")                  // fill window with pale gray
+      CLS
+
+      // create pushbutton to output text
+      //
+      oBtn := XbpPushButton():new(,, {25, 5}, {80, 30} )
+      oBtn:caption  := " Next "
+      oBtn:activate := {|| QOut( "Button NEXT" ) }
+      oBtn:create()
+      oBtn:show()
+
+      // create pushbutton to output text
+      //
+      oBtn := XbpPushButton():new(,, {120, 5}, {80, 30} )
+      oBtn:caption  := " Previous "
+      oBtn:activate := {|| QOut( "Button PREVIOUS" ) }
+      oBtn:create()
+      oBtn:show()
+
+      // create pushbutton to terminate program
+      //
+      oBtn := XbpPushButton():new(,, {500, 5}, {100, 30} )
+      oBtn:caption  := " End "
+      oBtn:activate := {|| PostAppEvent( xbeP_Close ) }
+      oBtn:create()
+      oBtn:show()
+
+      SetMouse( .T. )                  // activate mouse events
+      nEvent := xbe_None
+                                       // terminate program with the
+      DO WHILE nEvent &lt;&gt; xbeP_Close    // event xbeP_Close
+         nEvent := AppEvent( @mp1, @mp2, @oXbp, 0 )
+
+         oXbp:handleEvent( nEvent, mp1, mp2 )
+      ENDDO
+
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="AppKeyState().html">AppKeyState()</a>
+<br>
+<a href="LastAppEvent().html">LastAppEvent()</a>
+<br>
+<a href="NextAppEvent().html">NextAppEvent()</a>
+<br>
+<a href="PostAppEvent().html">PostAppEvent()</a>
+<br>
+<a href="SetAppEvent().html">SetAppEvent()</a>
+<br>
+<a href="SetMouse().html">SetMouse()</a>
+<br>
+<a href="SetTimerEvent().html">SetTimerEvent()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+Appevent.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

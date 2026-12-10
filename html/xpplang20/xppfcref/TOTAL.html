@@ -1,0 +1,179 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>TOTAL</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-09110-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-07670-0000" href="Transform().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-07660-0000" href="Tone().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="TOTAL.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="TOTAL.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('TOTAL.html#Example')">Example</a>
+</li>
+<li>
+<a href="TOTAL.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">TOTAL</h1>
+<a id="REF-09110-0010"></a><p class="descr">Sums data from numeric fields of a work area into a second file.
+
+</p>
+<a name="syntax" /><pre class="Syntax">TOTAL ON &lt;IndexKey&gt; FIELDS &lt;cFieldname,...&gt; TO &lt;cFilename&gt; ;
+ [FOR    &lt;lForCondition&gt;] ;
+ [WHILE  &lt;lWhileCondition&gt;] ;
+ [NEXT   &lt;nCount&gt;] ;
+ [RECORD &lt;xRecordID&gt;] ;
+ [REST] ;
+ [ALL]
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;IndexKey&gt;
+</dt><dd><p class="Para"><i>&lt;IndexKey&gt;</i> specifies the index key used to order the records
+in the current work area. Summation occurs until the index key provides
+a new value. Then a new record is added to <i>&lt;cFilename&gt;</i>.
+</p></dd><dt>&lt;cFieldname,...&gt;
+</dt><dd><p class="Para">The option FIELDS specifies a comma separated list of numeric fields
+whose values are totaled in records of the file <i>&lt;cFilename&gt;</i>.  The
+field names can be specified as literals or as character expressions in
+parentheses.
+</p></dd><dt>&lt;cFilename&gt;
+</dt><dd><p class="Para"><i>&lt;cFilename&gt;</i> is a character string containing the name of the file
+to which the totaled results are written. The name must contain the
+drive and path, if necessary. It can be specified either as a literal
+file name or as a character expression in parentheses. When the file
+name is specified without a file extension, the default extension
+predetermined by the current database engine (DBE) is used. The default
+file extension for the DBFDBE is ".DBF".
+</p></dd><dt>&lt;lForCondition&gt;
+</dt><dd><p class="Para"><i>&lt;lForCondition&gt;</i> is an optional logical expression which sets a
+condition. records in the current work area are only considered
+when <i>&lt;lForCondition&gt;</i> returns the value .T. (true).
+</p></dd><dt>&lt;lWhileCondition&gt;
+</dt><dd><p class="Para"><i>&lt;lWhileCondition&gt;</i> is an optional logical expression which sets a
+condition. Values from the work area are totaled starting with the
+current record only as long as <i>&lt;lWhileCondition&gt;</i> provides the
+value .T. (true). As soon the expression returns the value .F. (false),
+the operation is terminated.
+</p></dd><dt>&lt;nCount&gt;
+</dt><dd><p class="Para"><i>&lt;nCount&gt;</i> optionally specifies the number of records whose
+values are totaled, starting with the current record.
+</p></dd><dt>&lt;xRecordID&gt;
+</dt><dd><p class="Para"><i>&lt;xRecordID&gt;</i> is a record ID (for DBF files, it is the record number)
+which can be optionally specified. If <i>&lt;xRecordID&gt;</i> is specified,
+only the specified record is copied into the file <i>&lt;cFilename&gt;</i>.
+</p></dd><dt>REST
+</dt><dd><p class="Para">The option REST specifies whether the calculation occurs only for data
+records from the current record up to the last record. If a
+condition is specified, the option ALL is used as the default value.
+</p></dd><dt>ALL
+</dt><dd><p class="Para">The option ALL includes all records from the current work area in
+the calculation. This is the default setting. If a condition is
+specified, the condition is tested for all records.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The command TOTAL generates a file which has the same structure as the
+file open in the current work area. The exception is memo fields, which
+are not included in the new file. All records in the current work
+area are processed sequentially. Each record where the key value
+<i>&lt;IndexKey&gt;</i> changes is copied to the new file. Also, the numeric
+values of the fields in the list <i>&lt;cFieldname,...&gt;</i> are summed in the
+corresponding fields of the new file until the key word changes again or
+a condition is no longer fulfilled.
+</p><p class="Para">A correct sum can only occur when the records in the current work area
+are sorted by the key <i>&lt;IndexKey&gt;</i>. This occurs via an index
+(logical sorting) or by the file being physically sorted beforehand
+using the command SORT. It should also be noted that the length of the
+numeric fields must be large enough to hold the result. Otherwise, a
+runtime error is caused by the numeric overflow.
+</p><p class="Para">records marked for deletion are considered when SET DELETED is set
+to OFF. If the first record with a new key value (which does not
+yet exist in the new file) is marked for deletion, this deletion mark is
+copied into the new file. records with "Deleted" status are not
+included when SET DELETED is set to ON.
+</p>
+<h3 class="Heading" id="REF-09110-0250"><a name="Example">TOTAL </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example calculates the monthly sales of the year
+// 1994 using the data from an invoice file and creating
+// a sales file.
+
+   PROCEDURE Main
+      LOCAL n
+
+      USE Invoice NEW EXCLUSIVE
+      INDEX ON Str(Year(InvDate),4)+Str(Month(InvDate),2) TO Temp
+
+      TOTAL ON Str(Year(InvDate),4)+Str(Month(InvDate),2) ;
+        FIELDS Payment ;
+           FOR Year(InvDate)==1994 ;
+            TO Sales94
+
+      USE Sales94
+
+      DO WHILE ! Eof()
+          ? "Sales in the month", CMonth( InvDate )+":", Payment
+          SKIP
+      ENDDO
+
+      CLOSE
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="AVERAGE.html">AVERAGE</a>
+<br>
+<a href="DbTotal().html">DbTotal()</a>
+<br>
+<a href="INDEX.html">INDEX</a>
+<br>
+<a href="SORT.html">SORT</a>
+<br>
+<a href="SUM.html">SUM</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+STD.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

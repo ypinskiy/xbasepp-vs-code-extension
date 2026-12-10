@@ -1,0 +1,67 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_getpopupcaption()</h2>
+<h3>Set the default caption for the POPUP pushbutton</h3>
+ DC_GETPOPUPCAPTION() is used to change the default caption for
+ the POPUP pushbutton which is used with the POPUP clause of 
+ the @ DCSAY..GET and @ DCGET commands.  The caption defaults
+ to three dots.
+
+<h3>Syntax:</h3><pre>DC_GetPopupCaption( [<a href=#dc_getpopupcaption:aCaption>&#060aCaption&#062</a>] ) -&#062 aOldCaption
+
+</pre>
+<h3>Returns:</h3><pre> The previous setting of the font and caption.
+
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_getpopupcaption:aCaption"></a>&#060aCaption&#062 is an array of six elements:
+
+1. The font of the caption.  This must be a standard compound
+   font name.
+
+2. A character string or Bitmap resource for the caption.  If
+   it is a numeric value, the resource must be linked into the
+   .EXE.
+
+3. A numeric value defining the style of popup button.
+
+   0 - Create the button on the same parent as the GET.  The
+       height and width is the same as the height of the GET.
+       The button is placed behind the GET. (DEFAULT).
+
+   1 - Create the button within the GET object at the end of
+       the GET.  This is visually identical to a button in
+       a combobox.
+
+4. A numeric value (in pixels) equivalent to the default width 
+   of the button
+
+5. A numeric value (in pixels) equivalent to the default height 
+   of the button
+
+6. A numeric value for the Hot-Key to use to invoke the button 
+   when the associated GET has focus.  Keys are defined in 
+   APPEVENT.CH are are prefixed with xbeK_.
+
+
+
+</pre>
+<h3>Notes:</h3>
+<h3>Examples:</h3><pre>#include "DCBITMAP.CH"
+
+FUNCTION XTest()
+
+LOCAL GetList := {}, dDate := Date(), xCaption
+
+DC_GETPOPUPCAPTION( { '10.Marlett', 'u' } ) // down arrow
+
+@ 1,1 DCSAY 'Enter Date ' GET dDate POPUP {|d|DC_PopDate(d)}
+
+DCREAD GUI FIT ADDBUTTONS
+
+RETURN dDate
+</pre>
+<h3>Files:</h3><pre>_DCGETBX.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCSAY GET.HTM">DCSAY GET</A>
+</pre>
+</html>

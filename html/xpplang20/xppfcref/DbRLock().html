@@ -1,0 +1,158 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DbRLock()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04370-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04380-0000" href="DbRLockList().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04360-0000" href="DbRList().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DbRLock().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DbRLock().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DbRLock().html#Example')">Example</a>
+</li>
+<li>
+<a href="DbRLock().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DbRLock()</h1>
+<a id="REF-04370-0010"></a><p class="descr">Locks records for write access when file is open in SHARED mode.
+
+</p>
+<a name="syntax" /><pre class="Syntax">DbRLock( [&lt;xRecordID&gt;] ) --&gt; lSuccess
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;xRecordID&gt;
+</dt><dd><p class="Para"><i>&lt;xRecordID&gt;</i> is an expression clearly identifying a record. It is
+predetermined by the file format of the data files. For DBF files,
+<i>&lt;xRecordID&gt;</i> is a numeric value designating the record number
+(RecNo()) of the record to lock. If <i>&lt;xRecordID&gt;</i> is missing, all
+existing record locks in the work area are released and the current
+record is locked.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of DbRLock() is .T. (true) when the current record or
+the one designated by <i>&lt;xRecordID&gt;</i> could be locked for write access
+in a work area open as SHARED. Otherwise, .F. (false) is returned.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<a id="REF-04370-0080"></a><p class="Para">
+The database function DbRLock() locks a record for write access,
+preventing write access from other work stations. By specifying a
+record ID <i>&lt;xRecordID&gt;</i> a specific record is locked. The function
+DbRLock() allows locking multiple records which cannot be done using
+the function RLock(). If no record ID is specified, DbRLock() behaves
+like RLock(), meaning that existing record locks are released and the
+current record is locked.
+</p><p class="Para">Record locks are required for multi-user applications in network
+operation when a user is changing the data in a record. If the data
+record could be locked, DbRLock() returns the value .T. (true). The
+record is then available to other users only for read access until
+the record lock is released with DbRUnlock() or a command like UNLOCK
+or CLOSE.
+
+</p><p class="Para">A record must be locked with DbRLock() when file operations are
+executed which modify the record. This includes operations caused
+by commands like @..GET, RECALL, DELETE or REPLACE and the function
+FieldPut().
+</p><p class="Para">Each call to DbRLock() causes one attempt to lock the record in the
+work area. If the function is called without the alias operator, the
+attempt to lock the record occurs in the current work area. If the
+record could be locked, DbRLock() returns the value .T. (true). The
+record then remains locked to other users until the lock is
+released. After a successful lock, other users have only read access to
+the record.
+</p><p class="Para">If links are defined for the specified work area using SET RELATION or
+DbRelation(), the dependent files may also need to be locked. An
+automatic lock of all dependent records is not performed by
+DbRLock().
+</p>
+<h3 class="Heading" id="REF-04370-0130"><a name="Example">DbRLock() </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-04370-0130"></a><pre class="Code">// The example shows the locks of several records
+// whose record ID is stored in an array
+
+   PROCEDURE Main
+      LOCAL aRecordID := {1,2,6,7,9}, n
+
+      USE Customer NEW
+
+      FOR n:=1 TO 5
+         IF ! DbRLock( aRecordID[ n ] )  // set lock
+            DbRUnlock()                  // a lock was not successful,
+            EXIT                         // release all
+         ENDIF
+      NEXT
+
+      IF n &lt; 6
+         ? "records could not be locked"
+      ELSE
+         ? "records were locked"
+      ENDIF
+
+      CLOSE Customer
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DbRLockList().html">DbRLockList()</a>
+<br>
+<a href="DbRUnlock().html">DbRUnlock()</a>
+<br>
+<a href="DbUnlock().html">DbUnlock()</a>
+<br>
+<a href="DbUnlockAll().html">DbUnlockAll()</a>
+<br>
+<a href="FLock().html">FLock()</a>
+<br>
+<a href="RLock().html">RLock()</a>
+<br>
+<a href="UNLOCK.html">UNLOCK</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

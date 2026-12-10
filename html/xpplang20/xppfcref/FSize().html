@@ -1,0 +1,275 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>FSize()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-09430-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F16C23";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-05270-0000" href="FWrite().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-05260-0000" href="FSeek().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="FSize().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="FSize().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('FSize().html#Example')">Example</a>
+</li>
+<li>
+<a href="FSize().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">FSize()</h1>
+<a id="REF-09430-0010"></a><p class="descr">
+Determines and optionally sets the size of a file.
+</p>
+<a name="syntax" /><pre class="Syntax">FSize( &lt;cFileName&gt;|&lt;nFileHandle&gt; [, &lt;nNewSize&gt;] ) --&gt; nBytes
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cFileName&gt;
+</dt><dd><p class="Para"><i>&lt;cFilename&gt;</i> is a character string containing the name of a file
+including the drive and path if necessary.
+</p></dd><dt>&lt;nFileHandle&gt;
+</dt><dd><p class="Para">Alternatively, the numeric <i>&lt;nFileHandle&gt;</i> of an open file can be passed
+to the function. A file handle is returned from FOpen() or FCreate() when
+a file is opened.
+</p></dd><dt><a id="REF-09430-0070" name="REF-09430-0070"></a><span class="updated">&lt;nNewSize&gt;</span>
+</dt><dd><p class="Para">With the optional parameter <i>&lt;nNewSize&gt;</i> a new size (in bytes) can be specified
+for the file. If the new file size is less than the original file size, the file
+will be truncated at the specified length. If the new file size is larger than the
+current file size, the file will be extended to the specified length.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function returns a numeric value indicating the current size of the file in
+bytes, after the optionally provided new file size was set.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The low level file function FSize() returns the current size of a file, either by passing
+the file handle or the file name. If the optional parameter <i>&lt;nNewSize&gt;</i> is specified,
+the file will be truncated or extended to the new size and the final size will be returned.
+Files opened by other processes can also be processed.
+
+</p><p class="Para">When the file size is changed, the returned file size value should be identical to the
+requested file size. If <i>&lt;nNewSize&gt;</i> was specified and the return value of FSize()
+isn't the same as <i>&lt;nNewSize&gt;</i>, an error has occurred that can be diagnosed using
+the function FError().
+
+</p><p class="Para"><b>Note:</b> Using <i>FSize(&lt;nFileHandle&gt;)</i> will not affect the position of the file pointer
+belonging to nFileHandle.
+
+</p>
+<h3 class="Heading" id="REF-09430-0150"><a name="Example">Changing the size of a file with FSize() </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-09430-0150"></a><pre class="Code">// In this example, a file is created and some text is written to it.
+// It then is truncated, using the low level file function FSize().
+
+   #include "FileIO.ch"
+
+   PROCEDURE Main()
+      LOCAL cText := "James Bond's BMW is new."
+      LOCAL nHandle, nResult
+
+      // Delete a possibly already existing file
+      IF FExists("NEWFILE.TXT")
+         FErase("NEWFILE.TXT")
+      ENDIF
+
+      // Create a new, empty file
+      nHandle := FCreate("NEWFILE.TXT", FC_NORMAL)
+      IF nHandle == -1
+         DisplayError("Error creating the file:")
+      ELSE
+         // Write 100 characters to file
+         nResult := FWrite(nHandle, PadR(cText, 100))
+         IF nResult &lt;&gt; 100
+            DisplayError("Error writing to file:")
+         ELSE
+            ? "Writing 100 characters to the file:"
+            ? "New File Size:  ", FSize(nHandle)
+            ? "File Pointer:   ", FSeek(nHandle, 0, FS_RELATIVE)
+            ? "New End of File:", FSeek(nHandle, 0, FS_END)
+            ?
+         ENDIF
+
+         // Reduce the file size to 24 bytes, file pointer stays at 100!
+         nResult := FSize(nHandle, len(cText))
+         IF nResult &lt;&gt; len(cText)
+            DisplayError("Error reducing the size of the file:")
+         ELSE
+            ? "Reducing the size of the file to 24 characters:"
+            ? "New File Size:  ", FSize(nHandle)
+            ? "File Pointer:   ", FSeek(nHandle, 0, FS_RELATIVE)
+            ? "New End of File:", FSeek(nHandle, 0, FS_END)
+         ENDIF
+
+         FClose(nHandle)
+      ENDIF
+   RETURN
+
+   PROCEDURE DisplayError(cNote)
+      ? cNote, FError(), DosErrorMessage(FError())
+   RETURN
+</pre><h3 class="Heading" id="REF-09430-0160"><a name="Example">Writing to a large extended file </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-09430-0160"></a><pre class="Code">// In this example, a file is created and some text is written to it.
+// It then is extended to 200 MB, using the low level file functions
+// FCreate(), FWrite(), FRead(), FSeek(), and FSize(). The example also
+// shows that writing to the end of a file that has been extended with
+// FSize() will require some time to fill in the zeros between the
+// previous end of the file and the new file pointer position.
+
+   #include "FileIO.ch"
+
+   PROCEDURE Main()
+      LOCAL cText   := "James Bond's BMW is new."
+      LOCAL cBuffer := Space(50)
+      LOCAL n200MB  := (200 * 1024 * 1024)
+      LOCAL nHandle, nResult, nStart, nEnd
+
+      // Delete a possibly already existing file
+      IF FExists("NEWFILE.TXT")
+         FErase("NEWFILE.TXT")
+      ENDIF
+
+      // Create a new, empty file
+      nHandle := FCreate("NEWFILE.TXT", FC_NORMAL)
+      IF nHandle == -1
+         DisplayError("Error creating the file:")
+      ELSE
+         // Extend the file to 200MB, file pointer stays at 0!
+         // This will be very fast, as no actual data is written to disk.
+         nStart  := MicroSeconds()
+         nResult := FSize(nHandle, n200MB)
+         nEnd    := MicroSeconds()
+         IF nResult &lt;&gt; n200MB
+            DisplayError("Error increasing the size of the file:")
+         ELSE
+            // The return values will be 209715200, 0, and 209715200:
+            DisplayResult("File extended to 200MB:", nHandle, nStart, nEnd)
+
+            // Reading the last 50 bytes at the end of the extended file
+            // will return 50 zero bytes, as the contents is undefined
+            nStart  := MicroSeconds()
+            nResult := FSeek(nHandle, -50, FS_END)
+            nResult := FRead(nHandle, @cBuffer, 50)
+            nEnd    := MicroSeconds()
+            IF nResult &lt;&gt; 50
+               DisplayError("Error reading from file:")
+            ELSEIF cBuffer == replicate(chr(0), 50)
+               DisplayResult("Reading the last 50 bytes (all Zeros)!", ;
+                             nHandle, nStart, nEnd)
+            ELSE
+               DisplayResult("This should never happen!", ;
+                             nHandle, nStart, nEnd)
+            ENDIF
+
+            // Moving the file pointer to the beginning of the file and
+            // writing 24 characters will be very fast.
+            nResult := FSeek(nHandle, 0, FS_SET)
+            nStart  := MicroSeconds()
+            nResult := FWrite(nHandle, cText)
+            nEnd    := MicroSeconds()
+            IF nResult &lt;&gt; 24
+               DisplayError("Error writing to file:")
+            ELSE
+               DisplayResult("Writing 24 bytes at the start of the file:", ;
+                             nHandle, nStart, nEnd)
+            ENDIF
+
+            // Writing the same amount of data to the end of the file will
+            // take much more time, as the file system will first have to
+            // fill the 200 MB gap with Zeros, before writing the actual
+            // 24 bytes of text at the end!
+            nResult := FSeek(nHandle, 0 - len(cText), FS_END)
+            nStart  := MicroSeconds()
+            nResult := FWrite(nHandle, cText)
+            nEnd    := MicroSeconds()
+            IF nResult &lt;&gt; len(cText)
+               DisplayError("Error writing to file:")
+            ELSE
+               DisplayResult("Writing 24 bytes at the end of the file:", ;
+                             nHandle, nStart, nEnd)
+            ENDIF
+         ENDIF
+
+         FClose(nHandle)
+      ENDIF
+   RETURN
+
+   PROCEDURE DisplayResult(cNote, nHandle, nStart, nEnd)
+      ? cNote
+      ? "New File Size:  ", FSize(nHandle)
+      ? "File Pointer:   ", FSeek(nHandle, 0, FS_RELATIVE)
+      ? "New End of File:", FSeek(nHandle, 0, FS_END)
+      ? "Time elapsed:   ", nEnd - nStart, "(Microseconds)"
+      ?
+      wait
+      ?
+   RETURN
+
+   PROCEDURE DisplayError(cNote)
+      ? cNote, FError(), DosErrorMessage(FError())
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="FAttr().html">FAttr()</a>
+<br>
+<a href="FError().html">FError()</a>
+<br>
+<a href="FExists().html">FExists()</a>
+<br>
+<a href="FOpen().html">FOpen()</a>
+<br>
+<a href="FRead().html">FRead()</a>
+<br>
+<a href="FSeek().html">FSeek()</a>
+<br>
+<a href="FWrite().html">FWrite()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+fileio.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+xppui1.lib
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+xppui1.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

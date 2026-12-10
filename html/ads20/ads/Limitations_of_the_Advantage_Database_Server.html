@@ -1,0 +1,256 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Limitations of the Advantage Database Server</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="ADS-00180-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BYY";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="ADS-00190-0000" href="Working_with_the_ADS_Database_Engine.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="ADS-00170-0000" href="Supported_file_formats_and_data_types.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Limitations of the Advantage Database Server</span>
+<a id="ADS-00180-0010"></a><p class="Para">
+The ADS imposes some limitations on database and index file handling which
+do not exist in Xbase++. However, if an Xbase++ application uses the ADSDBE
+and instructs the ADS to create files on the server, the limitations must
+receive attention.
+
+</p><a id="ADS-00180-0020"></a><p class="Para"><b>Expression and function calls</b>
+
+</p><p class="Para">When a database command or function includes an expression that must be
+evaluated by the ADS, only a limited number of functions can be used in
+the expression. This applies to index creation, filters, relations and
+all database commands supporting a FOR clause. The following table
+list all supported functions:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="3">Functions supported by the ADS expression engine</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle" colspan="3">&nbsp;</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="3"> *) use Date() in Xbase++</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>AllTrim()</td>
+<td>IIf()</td>
+<td>Round()</td>
+</tr>
+
+<tr>
+<td>At()</td>
+<td>Left()</td>
+<td>RTrim()</td>
+</tr>
+
+<tr>
+<td>Chr()</td>
+<td>Len()</td>
+<td>Space()</td>
+</tr>
+
+<tr>
+<td>CtoD()</td>
+<td>Lower()</td>
+<td>Str()</td>
+</tr>
+
+<tr>
+<td>Date()</td>
+<td>LTrim()</td>
+<td>StrZero()</td>
+</tr>
+
+<tr>
+<td>Day()</td>
+<td>Month()</td>
+<td>SubStr()</td>
+</tr>
+
+<tr>
+<td>Deleted()</td>
+<td>Pad()</td>
+<td>Time()</td>
+</tr>
+
+<tr>
+<td>Descend()</td>
+<td>PadC()</td>
+<td>Today()    *)</td>
+</tr>
+
+<tr>
+<td>DtoC()</td>
+<td>PadL()</td>
+<td>Transform()</td>
+</tr>
+
+<tr>
+<td>DtoS()</td>
+<td>PadR()</td>
+<td>Trim()</td>
+</tr>
+
+<tr>
+<td>Empty()</td>
+<td>Rat()</td>
+<td>Upper()</td>
+</tr>
+
+<tr>
+<td>I2Bin()</td>
+<td>Recno()</td>
+<td>Val()</td>
+</tr>
+
+<tr>
+<td>If()</td>
+<td>Right()</td>
+<td>Year()</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">The ADS expression engine cannot evaluate expressions containing other
+Xbase++ functions or user-defined functions. Also, only field variables
+or literal constants may be included in an expression evaluated on the
+server side of an application. If the ADS expression engine cannot evaluate
+an expression, a runtime error is raised. An exception is the definition
+of a filter expression. If a filter is used that cannot be evaluated
+by the Advantage Database Server, it will be evaluated locally on the
+client machine by the ADSDBE (see <a id="ADS-00290-0000" href="ADSDBE_and_DbInfo().html">ADSDBE and DbInfo()</a>)
+
+
+</p><a id="ADS-00180-0060"></a><p class="Para"><b>ANSI versus OEM</b>
+
+</p><p class="Para">By default, the Xbase++ runtime kernel uses the OEM character set, which
+is compatible with data created by DOS Clipper applications. All data 
+exchanged between the Advantage Database Server and an Xbase++
+program goes through the Advantage Client Engine (ACE):
+</p><p class="Para">  ADSDBE &lt;-&gt; Advantage Client Engine &lt;-&gt; Advantage Database Server
+</p><p class="Para">The Advantage Client Engine handles character strings only according to
+the ANSI specification because it was developed to support Windows
+32-bit GUI applications. Such applications always use the ANSI character
+set for character strings. Therefore, the 32bit ACE does not provide the
+same funtionality as the 16-bit client for DOS (used by Clipper) which
+handles only OEM encoded strings.
+</p><p class="Para">Therefore the Alaska ADS DatabaseEngine has to transform all data to 
+ANSI before passing it to the ACE Client Engine.
+</p><p class="Para">The ANSI codepage contains more national characters while the
+OEM codepage contains also graphical characters. However, both codepages
+are limited to hold 256 characters. The ANSI&lt;-&gt;OEM conversion table
+contains "best match" characters for those which are unknown within
+the other table. Converting a "best matched" character back to the
+original codepage may result in a completely different character.
+The following example program demonstrates this implicit conversion
+problem. It displays all characters whose ANSI&lt;-&gt;OEM conversion is
+not reversible:
+
+</p><pre class="Code">PROC Main()
+  LOCAL x
+  FOR x := 1 TO 255
+    IF convToOemCP( convToAnsiCP( CHR( x))) != CHR( x)
+      ? x, " "
+      ?? CHR( x), " "
+      ?? convToAnsiCP( CHR( x)), " "
+      ?? convToOemCP( convToAnsiCP( CHR( x))), " "
+      ?? ASC( convToOemCP( convToAnsiCP( CHR( x)))), " "
+    ENDIF
+  NEXT
+RETURN
+</pre>
+<p class="Para">This results in 34 characters which can not be converted from
+OEM -&gt; ANSI -&gt; OEM without change (or loss) of information. However
+in most cases these 34 characters such as grahic characters are not used when
+it comes to store business information in tables. 
+</p><p class="Para">To avoid this data-loss the following strategies can be considered:
+</p><p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+1.
+</span>
+Either run your Xbase++ application in an ANSI enviroment and
+use SET CHARSET TO ANSI to accomplish this.
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+2.
+</span>
+Use an binary field type like "X" or "V" which will never converted 
+from OEM to ANSI or vice versa.
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+3.
+</span>
+Not using any character of the previously outlined 34 characters which
+are candidates for the data-loss.
+
+
+
+</p>
+<a id="ADS-00180-0180"></a></table><br>
+<p class="Para"><b>Collation table</b>
+
+</p><p class="Para">It is important that all client stations accessing data via the ADS use the
+same collation table as defined for the server. Otherwise, the integrity
+of database files and index files is not guaranteed, or the ADS rejects 
+connections from client to server.
+</p><p class="Para">When running multiple ADS Servers on different machines, it is not possible 
+to have different collation-table settings on the server side. The ACE32 Client
+Engine will refuse to connect to that type of deployment scenario.
+</p><p class="Para">Extreme care must be demonstrated to ensure that all Server and Client 
+systems use the same collation-table. Otherwise data-integrity and/or loss
+of data will occur.
+</p></div><!-- id="content" -->
+</body>
+</html>

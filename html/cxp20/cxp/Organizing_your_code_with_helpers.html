@@ -1,0 +1,75 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Organizing your code with helpers</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="CXP-00260-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BBS";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="CXP-00270-0000" href="Web_server_based_CXP.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="CXP-00250-0000" href="Caching_dynamic_content.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Organizing your code with helpers</span>
+<p class="Para">As a developer, you may already know and hopefully follow the idea of "divide and conquer". In fact, 
+when a unit of code grows too large and contains too many elements, it becomes hard to navigate, hard to
+get an overview of, and hard to understand. In short: it becomes complex. Our main weapon against this 
+complexity is divide and conquer: we split the unit into smaller parts which we can understand and test 
+in isolation.
+</p><p class="Para">This is especially true when you look at your CXP pages: they consist of HTML markup, possibly Javascript
+code and finally your Xbase++ code. This is fine as long as you just create dynamic content 
+or super small web applications. But what if you develop a web application with business logic and views? An 
+indication that you are actually creating a web application is the number of CXP pages. If your project consists 
+of more than 3-4 CXP pages sharing logic or the same datasource, then you need follow the rules below without exception:
+</p><blockquote><p class="Para">Move all Javascript and CSS code out to separate files which are included in a layout page used 
+by your CXP pages.
+</p></blockquote><blockquote><p class="Para">Use members or methods only via the @() inline syntax inside your CXP pages/views.
+</p></blockquote><blockquote><p class="Para">Use the @ single-line syntax for iterators and conditional sections.
+</p></blockquote><blockquote><p class="Para">Never have code in your CXP page which performs ?/?? HTML output.
+</p></blockquote><blockquote><p class="Para">Try to avoid code sections (&lt;% %&gt;) in your CXP pages. Of course, you can have CXP pages which contain 
+just code.
+</p></blockquote><blockquote><p class="Para">Add a DLL target to your project. The location of the DLL target must be in .\helpers.
+</p></blockquote><blockquote><p class="Para">Move all your business logic or function code to this DLL target.
+</p></blockquote><blockquote><p class="Para">Add a unit-test target to your DLL target, so that you can write automated tests for your business logic.
+
+</p></blockquote><p class="Para">But how does a CXP page know that the classes and functions you want to use in your code are located in
+a helper DLL? Well, for this you need to add a helper section to your &lt;filename&gt;.cxp.config or 
+application.config file as shown below:
+</p><pre class="Code">  &lt;helpers lib="featuremgmt.lib"
+           lib="sitecore.lib"
+           dll="anotherdll.dll" /&gt;
+</pre>
+<p class="Para">The previous helpers declaration forces the cxc-builder to link two libraries to your CXP page 
+when building the page's binary. The "dll" entries of your helpers declaration are used by 
+the cxp-worker, however, which will load these DLLs into the process before loading your CXP 
+binary and executing the code in your page.
+</p><p class="Para">It should be noted that there are no path elements allowed in the helper LIB and DLL references. 
+The reason for this is that each web application should be self-contained and moveable to 
+another location without reconfiguration. Consequently, all helper DLLs and LIBs must be deployed 
+in a helpers sub-directory relative to your CXP page.
+
+</p></div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DbGoBottom()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04140-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04150-0000" href="DbGoPosition().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04130-0000" href="DbFilter().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DbGoBottom().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DbGoBottom().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DbGoBottom().html#Example')">Example</a>
+</li>
+<li>
+<a href="DbGoBottom().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DbGoBottom()</h1>
+<a id="REF-04140-0010"></a><p class="descr">Sets the record pointer to the last logical record.
+
+</p>
+<a name="syntax" /><pre class="Syntax">DbGoBottom() --&gt; NIL
+</pre>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of DbGoBottom() is always NIL.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The database function DbGoBottom() moves the record pointer of a
+work area to the last logical record. When the function is used
+without the alias operator, the record pointer is moved in the
+current work area.
+</p><p class="Para">The command GO BOTTOM can be used instead of DbGoBottom(). GO BOTTOM is
+only effective in the current work area.
+</p><p class="Para">After termination of the function DbGoBottom(), the record pointer
+is positioned at the last logical record. The last record is
+determined by the controlling index and/or by the active filter
+condition. When neither filter nor index exist, the function moves the
+record pointer to the last physical record.
+</p>
+<h3 class="Heading" id="REF-04140-0090"><a name="Example">Logical end of file </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-04140-0090"></a><pre class="Code">// In the example, DbGoBottom() is used on a file which
+// is opened first without and then with an index.
+// After each call to DbGoBottom() the record pointer
+// references another record.
+
+   PROCEDURE Main
+      USE Customer NEW EXCLUSIVE
+
+      Customer-&gt;( DbGoBottom() )
+
+      ? Customer-&gt;( RecNo()   )    // result: 100
+      ? Customer-&gt;( LastRec() )    // result: 100
+      ? Customer-&gt;LastName         // result: King
+
+      Customer-&gt;( DbSkip()  )
+      ? Customer-&gt;( RecNo() )      // result: 101
+      ? Customer-&gt;( Eof()   )      // result: .T.
+
+      INDEX ON LastName TO CustA
+      SET INDEX TO CustA
+
+      Customer-&gt;( DbGoBottom() )
+
+      ? Customer-&gt;( RecNo()   )   // result: 43
+      ? Customer-&gt;( LastRec() )   // result: 100
+      ? Customer-&gt;LastName        // result: Zimmerman
+
+      Customer-&gt;( DbSkip()  )
+      ? Customer-&gt;( RecNo() )     // result: 101
+      ? Customer-&gt;( Eof()   )     // result: .T.
+
+      CLOSE Customer
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Bof().html">Bof()</a>
+<br>
+<a href="DbGoTop().html">DbGoTop()</a>
+<br>
+<a href="DbSeek().html">DbSeek()</a>
+<br>
+<a href="DbSkip().html">DbSkip()</a>
+<br>
+<a href="Eof().html">Eof()</a>
+<br>
+<a href="GO.html">GO</a>
+<br>
+<a href="SKIP.html">SKIP</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

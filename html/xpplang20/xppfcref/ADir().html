@@ -1,0 +1,153 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>ADir()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-03190-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BPB";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-03200-0000" href="AEval().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-03180-0000" href="ADel().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="ADir().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="ADir().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('ADir().html#Example')">Example</a>
+</li>
+<li>
+<a href="ADir().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">ADir()</h1>
+<a id="REF-03190-0010"></a><p class="descr">Fills a set of arrays with information about a directory.
+
+</p>
+<a name="syntax" /><pre class="Syntax">ADir( [&lt;cFileSpec&gt;], ;
+      [&lt;aFileName&gt;], ;
+      [&lt;aFileSize&gt;], ;
+      [&lt;aFileDate&gt;], ;
+      [&lt;aFileTime&gt;], ;
+      [&lt;aFileAttr&gt;]  ) --&gt; nFileCount
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cFileSpec&gt;
+</dt><dd><p class="Para"><i>&lt;cFileSpec&gt;</i> is a character string specifying the drive, path and
+file from which file information is read into an array. A file mask can
+be defined by using "wildcards" (* or ?) as part of the file name. If no
+<i>&lt;cFileSpec&gt;</i> is specified, "*" is used (default for the HPFS file
+system), and all file information in the current path is read. If the
+Xbase++ program is running on a FAT file system and all files in the
+current path are to be listed, then "*.*" must be specified as the file.
+</p></dd><dt>&lt;aFileName&gt;
+</dt><dd><p class="Para"><i>&lt;aFileName&gt;</i> is an array into which the names of the files in the
+directory are placed. Each element of <i>&lt;aFileName&gt;</i> contains a
+character string.
+</p></dd><dt>&lt;aFileSize&gt;
+</dt><dd><p class="Para"><i>&lt;aFileSize&gt;</i> is an array into which the size of the files
+are placed. Each element of <i>&lt;aFileSize&gt;</i> contains a
+numeric value.
+</p></dd><dt>&lt;aFileDate&gt;
+</dt><dd><p class="Para"><i>&lt;aFileDate&gt;</i> is an array into which the date of the files
+are placed. Each element of <i>&lt;aFileDate&gt;</i> contains a
+date value.
+</p></dd><dt>&lt;aFileTime&gt;
+</dt><dd><p class="Para"><i>&lt;aFileTime&gt;</i> is an array into which the time of the files
+are placed. Each element of <i>&lt;aFileTime&gt;</i> contains a
+character string with the country specific time format defined
+in the system settings.
+</p></dd><dt>&lt;aFileAttr&gt;
+</dt><dd><p class="Para"><i>&lt;aFileAttr&gt;</i> is an array into which the attributes of the files
+are placed. Each element of <i>&lt;aFileAttr&gt;</i> contains one ore more
+of the following letters: "D","A","R","S","H". If <i>&lt;aFileAttr&gt;</i>
+is specified hidden files and system files may be detected.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of ADir() is a positive integer corresponding to the
+number of files which where found matching <i>&lt;cFileSpec&gt;</i>.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function ADir() exists only for compatibility reasons. Instead of
+ADir(), the function Directory() should be used. Directory() returns
+the file information in a two dimensional array.
+</p><p class="Para">The environment function ADir() places information about the files
+of an directory file into a set of arrays. First only <i>&lt;cFileSpec&gt;</i>
+is passed to the function in order to determine the number of matching
+files. This number is used to dimension the set of arrays to be filled
+in a second call to ADir().
+</p>
+<h3 class="Heading" id="REF-03190-0200"><a name="Example">ADir() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example generates an array, fills it with names of
+// DBF files located in a specific sub-directory and then displays
+// the information.
+
+   PROCEDURE Main
+      LOCAL aFileNames, nCount
+
+      nCount     := ADir( "\xpp\samples\data\misc\*.dbf" )
+      aFileNames := Array( nCount )
+
+      ADir( "\xpp\samples\data\misc\*.DBF", aFileNames )
+
+      AEval( aFileNames, { |cFileName| QOut(cFileName)} )
+
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="AChoice().html">AChoice()</a>
+<br>
+<a href="AEval().html">AEval()</a>
+<br>
+<a href="AScan().html">AScan()</a>
+<br>
+<a href="ASort().html">ASort()</a>
+<br>
+<a href="Directory().html">Directory()</a>
+<br>
+<a href="Len().html">Len()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

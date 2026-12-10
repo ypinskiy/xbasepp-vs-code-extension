@@ -1,0 +1,115 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Naming conventions for fields and aliases</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="ODBC-00280-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14B1G";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="ODBC-00290-0000" href="Creating_tables.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="ODBC-00270-0000" href="The_data_dictionary.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Naming conventions for fields and aliases</span>
+<p class="Para">Due to the nature of ODBC and its capability to connect to a variety of
+server systems and/or file-based data sources, different rules exist for
+the naming of symbols. For example, MS Access supports blank spaces in
+field names. When a field is accessed by its symbolic name using a
+programming language as Xbase++, the blank space is illegal in the field
+symbol. Another example is an SQL SELECT statement issued via the USE
+command. This command has the ALIAS clause to access the used work area
+via a symbolic alias name lateron. However, this clause is optional and
+a default alias name is generated from the table name in Xbase++. What
+is the default alias name when USE receives a complex SQL SELECT statement?
+
+</p><p class="Para">These are just two examples for problems solved by implicit
+naming conventions applied by the ODBCDBE. If an ODBC driver delivers
+symbolic names which are illegal in Xbase++, the symbols are converted
+to legal names according to the following rules:
+
+</p><p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+1.
+</span>
+All non-alpha-numeric characters and all white spaces are replaced with
+an underscore.
+
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+2.
+</span>
+The @ sign is removed when it is the first character in a table name.
+
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+3.
+</span>
+Opening and closing square brackets are removed when they are the first
+and last character in a field name.
+
+
+
+</p>
+</table><br>
+<p class="Para"><b>Examples</b>
+
+</p><p class="Para">A. White spaces in field names are replaced with an underscore character.
+
+</p><pre class="Code">   // First field is "Customer Name"
+   // Xbase++ symbol is
+   ? FieldName(1)       // --&gt; Customer_Name
+</pre>
+<p class="Para">B. In data dictionary requests without ALIAS clause, the @ sign
+is removed and the period replaced with an underscore in the default
+alias name:
+
+</p><pre class="Code">   USE "@Sales.TABLES"
+   ? Alias()            // --&gt; SALES_TABLES
+</pre>
+<p class="Para">C. Duplicate alias names are not allowed. When the same table is opened
+multiple times without specifying an alias name, the default alias
+is composed of the symbolic name, an underscore and the numeric ordinal
+of the corresponding work area.
+
+</p><pre class="Code">   USE Customer NEW
+   USE Orders NEW
+   USE Orders NEW
+   ? Alias()            // --&gt; ORDERS_3
+</pre>
+<p class="Para">D. If the USE command received an SQL SELECT statement, the default alias name
+is created from the first table name in the select expression and the
+characters "_DDS"  (dynamic dataset) are appended.
+
+</p><pre class="Code">   cSQL := "SELECT * FROM Customer WHERE Country='US';"
+   USE (cSQL)
+   ? Alias()            // --&gt; CUSTOMER_DDS
+</pre>
+</div><!-- id="content" -->
+</body>
+</html>

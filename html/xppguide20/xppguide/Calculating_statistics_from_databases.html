@@ -1,0 +1,173 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Calculating statistics from databases</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-02390-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BFS";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-02400-0000" href="Average_and_standard_deviation.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-02380-0000" href="Programming_techniques_using_threads.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Calculating statistics from databases</span>
+<p class="Para">The calculation of a statistic is a common task in database applications
+and it provides a good example for a variety of issues relevant for
+multiple thread usage. In its broadest sense, the term "statistic" implies
+that a program has to pass through all records of a database and compute
+a result from its field values. For example, a question that can be answered
+by computing a sales statistic might be; "What is the gross revenue of
+last year?". Let us take this question as starting point in this discussion
+and look at a simple implementation:
+
+</p><pre class="Code">01:   LOCAL nRevenue
+02:
+03:   USE Sales
+04:
+05:   SUM FIELD-&gt;SALES TO nRevenue ;
+06:   FOR Year( FIELD-&gt;SALESDATE ) = Year( Date() ) - 1
+07:
+08:   CLOSE Sales
+09:
+10:   ? nRevenue
+</pre>
+<p class="Para">The code shows five major characteristics common to all statistics: we
+need variables to hold the result (line #1), a database is opened (line #3),
+the statistic is computed (lines #5 and #6), the database is closed (line #8)
+and the result is displayed (line #10). What the code does not show, but
+what is also a common feature of all statistics, is that the calculation
+can be very time consuming until the result can be displayed. Let us assume
+now that a user would like to do some other things while the statistic is being
+calculated in lines #5 and #6. There is no chance in the above
+implementation to accomplish this unless we use a thread that runs the time
+consuming part of the code.
+</p><p class="Para">Keep the term "time consuming" in mind. It is the key for identifying the
+code that must be isolated in order to be executed in a separate thread. In
+the example, it is the SUM command that takes time and we convert it to
+its functional equivalent before we run it in a thread.
+
+</p><p class="Para"><b>Note:</b>
+The functional form of a command is easily obtained by compiling a PRG file
+using the /p switch and copy/paste the result from the PPO file into the
+PRG file.
+
+</p><p class="Para">The modified example shown below does the same as
+before:
+
+</p><pre class="Code">01:   LOCAL nRevenue, bEval, bFor
+02:
+03:   USE Sales
+04:
+<b>05:   nRevenue := 0</b>
+<b>06:   bEval    := {|| nRevenue += FIELD-&gt;SALES }</b>
+<b>07:   bFor     := {|| Year( FIELD-&gt;SALESDATE ) = Year( Date() ) - 1}</b>
+08:
+<b>09:   DbEval( bEval, bFor )</b>
+10:
+11:   CLOSE Sales
+12:
+13:   ? nRevenue
+</pre>
+<p class="Para">The statistic is defined in two code blocks that are passed to the DbEval()
+function (line #9). The function steps through the database and computes
+the result by evaluating the code blocks. That means: we have a function
+name (<i>DbEval</i>), two variables (<i>bEval, bFor</i>) used as parameters
+for the function, and this is all we need to run a thread. When we create
+a thread object, line #9 could run in the thread:
+
+</p><pre class="Code"><b>08:   oThread := Thread():new()</b>
+<b>09:   oThread:start( "DbEval", bEval, bFor )</b>
+</pre>
+<p class="Para">The DbEval() function is executed in the thread and gets two parameters
+passed by the thread object. This looks correct, but the code will bomb
+with the error message "Unknown/Invalid symbol for alias"!
+The reason why it will produce a runtime error is due to the
+fact that work areas are thread-local resources in Xbase++.
+Although the database is
+opened in line #3, its fields are not visible when the code blocks are
+evaluated in the second thread. The expressions FIELD-&gt;SALES and FIELD-&gt;SALESDATE
+lead to the error because the fields exist only in the current thread,
+not in the second one.
+</p><p class="Para">To resolve this problem, we have to open the database in the second thread
+before DbEval() is actually executed. The easiest way for this is by
+assigning two additional code blocks to the thread object:
+
+</p><pre class="Code">01:   LOCAL nRevenue, bEval, bFor, oThread
+02:
+03:   USE Sales
+04:
+05:   nRevenue := 0
+06:   bEval    := {|| nRevenue += FIELD-&gt;SALES }
+07:   bFor     := {|| Year( FIELD-&gt;SALESDATE ) = Year( Date() ) - 1}
+08:
+09:   oThread         := Thread():new()
+<b>10:   oThread:atStart := {|| DbUseArea(,,"Sales") }</b>
+<b>11:   oThread:atEnd   := {|| DbCloseArea() }</b>
+11:   oThread:start( "DbEval", bEval, bFor )
+12:
+<b>13:   Browse()            // &lt;... do something else ...&gt;</b>
+14:
+15:   CLOSE Sales
+<b>16:   oThread:synchronize(0)</b>
+17:   ? nRevenue
+</pre>
+<p class="Para">The code blocks assigned to the instance variables <i>:atStart</i> and
+<i>:atEnd</i> (lines #10 and #11) are evaluated by the Thread object
+when the thread starts and when it ends, respectively. They are
+perfect to use for tasks that are required only once in
+a thread, like opening and closing a database, for example.
+
+</p><p class="Para">The statistic is now calculated independently from any other code
+which means that a user can do something else while the thread computes the
+result. To demonstrate this in the example code, the function Browse() is
+called in line #13 which allows the user to view the Sales database while
+the thread iterates through the same file and computes the statistic.
+There is no possibility, however, that the current thread (<i>Browse()</i>)
+interferes with the second thread (<i>DbEval()</i>) when changing the record
+pointer of the database, since the file is opened twice (lines #3 and #10)
+and each thread maintains its own work area (thread-local). When the
+user is done with browsing, the result of the calculation is displayed after
+calling <i>:synchronize(0)</i> in line #16 (remember: always make sure a
+thread has ended!).
+
+</p><p class="Para">The example shows that you can execute basically any Xbase++ function in
+a thread without having to build a specialized Thread class. The DbEval()
+function is a very good candidate for a separate thread because it iterates
+through a database on its own.
+
+</p><p class="Para"><b>Note:</b> DbEval() is faster than a DO WHILE .NOT. Eof()
+loop.
+
+</p><p class="Para">This, again, can be pretty time consuming, depending on
+how many records exist that must be processed. However, this does not really
+matter as long as the user can do other things and does not have to wait until
+DbEval() returns. Since the task for DbEval() is defined in a code block,
+you can perform calculations of any complexity using this approach. All you
+have to make sure is to open/close the necessary database(s) in the thread
+when it starts/ends.
+
+</p></div><!-- id="content" -->
+</body>
+</html>

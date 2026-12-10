@@ -1,0 +1,727 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>#command | #translate</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-00760-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BN2";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-00770-0000" href="Pp_define.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-00750-0000" href="Directives.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="Pp_command_translate.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('Pp_command_translate.html#Example')">Example</a>
+</li>
+<li>
+<a href="Pp_command_translate.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">#command | #translate</h1>
+<a id="REF-00760-0010"></a><p class="descr">Defines a user-defined command or translation directive.
+
+</p>
+<a name="syntax" /><pre class="Syntax">#command    &lt;search rule&gt; =&gt; &lt;replacement rule&gt;
+#translate  &lt;search rule&gt; =&gt; &lt;replacement rule&gt;
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;search rule&gt;
+</dt><dd><p class="Para"><i>&lt;search rule&gt;</i> is a character string that defines a rule describing
+the search pattern to use when the preprocessor scans source code.
+</p></dd><dt>&lt;replacement rule&gt;
+</dt><dd><p class="Para"><i>&lt;replacement rule&gt;</i> is a character string that defines a rule
+describing how to output the text matched using the <i>&lt;search rule&gt;</i>.
+</p><p class="Para">The symbol =&gt; is a component of the syntax for the preprocessor
+directives <i>#command</i> and <i>#translate</i>. This symbol is used to
+syntactically separate <i>&lt;search rule&gt;</i> and <i>&lt;replacement rule&gt;</i>,
+and must always be present as part of the directive.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<a id="REF-00760-0090"></a><p class="Para">
+Before the Xbase++ compiler compiles a program, the source code is
+scanned by the preprocessor. The preprocessor creates an intermediary
+file from the source code, either copying the source code exactly as it
+is written or performing certain translations and outputting the results
+of those translations. The directives <i>#command</i> and <i>#translate</i>
+provide a mechanism to define translation rules that the preprocessor
+should use when translating source code to this intermediary file. The
+combination of the preprocessor and these two directives results in a
+powerful tool with which the language of Xbase++ can be greatly
+enhanced, as well as user code significantly simplified. For example,
+Directives can be used to add new commands to the Xbase++
+language, or to make complex user-defined function calls easier to read
+and maintain.
+</p><p class="Para">Each <i>#command</i> or <i>#translate</i> preprocessor directive consists
+of two parts: the search rule and the replacement rule. The search rule
+is located to the left of the =&gt; symbol, and the replacement rule to the
+right. The search rule indicates a pattern for which the preprocessor
+should scan in the program source code. The replacement rule determines
+how the preprocessor should translate the text it finds using the search
+rule.
+</p><p class="Para">The <i>#command</i> directive is used to define search rules that match
+only source code representing a complete statement. The <i>#translate</i>
+directive is used to define search rules that can match source code that
+does not represent a complete statement, including pseudofunctions,
+expressions or individual parts of a command.
+</p><p class="Para">Search rules using <i>#command</i> and <i>#translate</i> use only the first
+four letters of the keywords to identify matching text, and match text
+regardless of case. <i>#xcommand</i> and <i>#xtranslate</i> are used to
+require all letters in the keywords be considered for a match.
+</p><p class="Para">A <i>#command</i> or <i>#translate</i> directive is recognized by the
+preprocessor from the point it is defined until the end of that program
+file. Directives can also be stored in Include files and
+are recognized by the preprocessor from the line in which they are
+referenced with the <i>#include</i> directive, until the end of the
+program file. Since STD.CH is the source of an implicit <i>#include</i>
+in every program file, any additions to this header file are
+automatically recognized in every program. In addition, the command
+line compiler switch /U allows the programmer to specify a replacement
+for STD.ch, so that any directives included in the replacement header
+file will also be recognized in any program they are used.
+</p><p class="Para">The directives  <i>#command</i>, <i>#translate</i>, <i>#xcommand</i> and
+<i>#xtranslate</i> are more powerful than the similar directive
+<i>#define</i>. With <i>#define</i>, symbolic names are defined which can
+be the subject of strict substitution or used for conditional
+compilation. When using <i>#define</i>, case is significant (see
+<i>#define</i>). Unlike <i>#define</i>, <i>#command</i> and <i>#translate</i>
+directives are not affected by <i>#undef</i>, so that once defined in a
+source file are always recognized to the end of the file.
+</p><p class="Para">The order of precedence for the various directives is, from highest to
+lowest: <i>#define</i>, <i>#translate</i>, and <i>#command</i>.
+</p><p class="Para">For each file, each line of code is iteratively scanned and translated
+until no more matches can be found using the available search rules.
+The preprocessor examines each line of code for matches according to the
+precedence of the directives. When directives have equal precedence,
+the directive entered last is used first. This means, for example, that
+the <i>#translate</i> directives in an Include file are used from the end
+of the Include file to the beginning.
+</p><p class="Para">The order of directives within an Include file is especially important
+when commands are defined which require more than one translation rule.
+This is always the case when a command requires keywords that are
+mutually exclusive or when a command must be coded in a general form
+with various special variations. In these cases several directives must
+be written for the same command. The most important ground rule of
+writing directives like these is that the general form of the command
+should be placed toward the top of the Include file, and any special
+variations placed toward the end of the Include file. Examples of this
+can be found in the various <i>#command</i> directives in the Include file
+STD.CH, which is used to implement the entire Xbase++ command set.
+
+</p><a id="REF-00760-0180"></a><p class="Para"><b>Search rules</b>
+
+</p><p class="Para">The first part of a translation rule is the search rule. A search rule
+is made up of characters representing a search pattern used by the
+preprocessor to match text in a source file. Characters in a search
+rule can be grouped into three components: keywords, literals and match
+markers. The following code example using a <i>#translate</i> directive
+demonstrates the difference between the three. It defines a
+pseudofunction MinMax(), which is translated from the preprocessor into
+an .AND. expression:
+
+</p><pre class="Code">               |-------------------- Keyword 
+               |    |--------------- Match marker 
+               |    |    |     | 
+#translate  MinMax(&lt;x&gt;,&lt;min&gt;,&lt;max&gt;) =&gt; (&lt;x&gt; &gt;= &lt;min&gt;.AND.&lt;max&gt; &gt;= &lt;x&gt;) 
+                  |   |     |     | 
+                  |----------------- Literal 
+</pre>
+<p class="Para">Keywords are characters that are recognized based on the dBase
+convention for valid identifiers. That is, only the first four letters
+are significant (however note that the directives <i>#xcommand</i> and
+<i>#xtranslate</i> require all characters of a keyword before a match is
+made) and case is ignored.
+</p><p class="Para">Literals are characters which must appear in the source code exactly as
+they appear in the search rule before the preprocessor will recognize a
+match.
+</p><p class="Para">Match markers are symbolic names for matched source code which can then
+be used to output the matched source code using the replacement rule.
+They must appear in angled brackets and follow the same naming rules as
+variables. That is, they must begin with a letter or an underscore (_)
+and consist entirely of alphanumeric characters.
+</p><p class="Para">Using the sample <i>#translate</i> directive <i>MinMax()</i> is demonstrated
+in the following program:
+</p><pre class="Code">   // Code as it appears in the source (PRG) file
+      IF MinMax( 5, 1, 10 )
+
+   // How the compiler sees it after the preprocessor is finished
+      IF (5 &gt;= 1.AND.10 &gt;= 5)
+</pre>
+<p class="Para">The search rule in a directive defines the pattern by which the
+preprocessor matches source code. Within the search rule, keywords and
+literals match text identified ahead of time by the rule. In the sample
+above, only when the preprocessor finds the characters identified ahead
+of time (the character string <i>MinMax</i>, the parentheses, and the
+commas) does it consider the keywords and literals matched. Match
+markers are used to match text that is unknown ahead of time. In the
+example above, the directive is written to match any values the
+programmer may write for the three arguments to MinMax(). Match markers
+can be thought of as preprocessor variables. When the keywords and
+literals are matched in a particular code sequence, the preprocessor
+determines whether the remaining text in that sequence matches the
+pattern associated with the match marker used in the search rule. If it
+does, the contents of that text is assigned to the match marker. The
+match marker can then be used in the replacement rule to appropriately
+output the contents of what was matched.
+
+</p><a id="REF-00760-0270"></a><p class="Para">The flexibility inherent in search rules is due to the fact that there
+are several match marker types. Each type represents a different rule
+to use when matching text. The following table lists the possible match
+markers which can be used with a search rule:
+
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Match marker for the preprocessor</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Match marker</td>
+
+<td class="xpprefcoltitle">Designation</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>&lt;Symbol&gt;</td>
+<td>Regular Match Marker</td>
+</tr>
+
+<tr>
+<td>&lt;Symbol,...&gt;</td>
+<td>List Match Marker</td>
+</tr>
+
+<tr>
+<td>&lt;Symbol:Wordlist&gt;</td>
+<td>Restricted Match Marker</td>
+</tr>
+
+<tr>
+<td>&lt;*Symbol*&gt;</td>
+<td>Wild Match Marker</td>
+</tr>
+
+<tr>
+<td>&lt;#Symbol&gt;</td>
+<td>Single Expression Match Marker</td>
+</tr>
+
+<tr>
+<td>&lt;(Symbol)&gt;</td>
+<td>Extended Expression Match Marker</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<a id="REF-00760-0290"></a><p class="Para"><b>Regular match marker</b>
+
+</p><p class="Para">This marker is identified by a simple symbol within angled brackets &lt;&gt;.
+It is the most general match marker and is thus used most often. If the
+keywords and literals have matched, the preprocessor will match any
+expression contained in the location specified by the match marker. The
+Regular match marker is generally used with the Regular result marker,
+the Blockify result marker and the Stringify result marker.
+
+</p><a id="REF-00760-0310"></a><p class="Para"><b>List match marker</b>
+
+</p><p class="Para"><i>&lt;Symbol,...&gt;</i> causes the preprocessor to match a comma separated
+list of valid expressions. This becomes very helpful in defining
+pseudofunctions or commands that take a variable number of arguments.
+The list match marker is used, for example, with the command
+USE...INDEX, which opens a data file and one or more index files.
+
+</p><a id="REF-00760-0330"></a><p class="Para"><b>Restricted match marker</b>
+
+</p><p class="Para"><i>&lt;Symbol:Wordlist&gt;</i> consists of a symbol followed by a comma
+separated list of keywords. If the preprocessor matches one of the
+keywords, the expression following the keyword is assigned to the match
+marker symbol. If none of the keywords is found, the match marker
+symbol is not assigned a value. The Restricted match marker is
+typically implemented as a single keyword that expects no argument, and
+paired with a Logify result marker. In this way, the Logify result
+marker will be .T. (true) if the user enters the keyword, otherwise it
+will be .F. (false). An example of this can be found in the command SET
+PRINTER TO. That command has an optional clause ADDITIVE, implemented
+as a Restricted match marker. If the ADDITIVE clause is present, a .T.
+(true) value is passed as one of the arguments to the function call
+written out by the replacement rule. Otherwise, the function call is
+passed a .F. (false) value for this argument.
+</p><a id="REF-00760-0350"></a><p class="Para"><b>Wild match marker</b>
+
+</p><p class="Para">When the preprocessor encounters the match marker &lt;*Symbol*&gt;, it matches
+all the code in the source file from the actual position of the match
+marker to the end of the source code identified by the directive. The
+Wild match marker is almost always used together with the Stringify
+result marker. In this way, code sequences  which have no valid
+expressions are translated to character strings. When the Wild match
+marker is used in a search rule, no other match marker can be used in
+the same search rule.
+
+</p><a id="REF-00760-0370"></a><p class="Para"><b>Single expression match marker</b>
+
+</p><p class="Para">If it is necessary to have the effect of a Wild match marker but only
+for a single expression, use the &lt;#Symbol&gt; match marker. This match
+marker causes the preprocessor to match all text up to the next space.
+This provides the same functionality as the Wild match marker but also
+has the benefit of allowing additional match markers in the same
+directive.
+
+</p><a id="REF-00760-0390"></a><p class="Para"><b>Extended expression match marker</b>
+
+</p><p class="Para"><i>&lt;(Symbol)&gt;</i> is always used when an argument of a command can be
+indicated as a literal or as a character expression in parentheses. It
+is generally used with the Smart Stringify result marker to ensure that
+literals in the translated code are quoted, but extended expressions are
+left alone.
+
+</p><a id="REF-00760-0410"></a><p class="Para"><b>Optional clauses within search rules</b>
+
+</p><p class="Para">A search rule can contain optional clauses by enclosing them in []
+brackets. This enables commands or pseudofunctions to be written that
+can be matched even if the optional clauses are not found. Optional
+clauses may be nested in the search rule, but cannot be nested in the
+replacement rule. The order of optional clauses within a search rule is
+not significant. However, avoid the temptation to use this feature such
+that it renders source code hard to follow.
+
+</p><p class="Para">Optional clauses in a search rule consist either of a keyword followed
+by a match marker (for example, the INDEX option in the USE command) or
+a keyword by itself (for example, the ADDITIVE option in the SET PRINTER
+command). When an optional clause uses only one keyword, the Restricted
+match marker must be used in the search rule. Optional clauses in the
+search rule generally contain a keyword and the Regular match marker, or
+a keyword and the List match marker.
+</p><p class="Para"><b>Note:</b> Within a search rule, having two optional clauses consisting
+only of a match marker and not separated from each other by a keyword or
+literal is not allowed. In addition, all match markers used in a search
+rule must be unique.
+
+</p><a id="REF-00760-0450"></a><p class="Para"><b>Replacement rules </b>
+
+</p><p class="Para">The second part of a translation rule is the replacement rule. A
+replacement rule is made up of characters representing a pattern used by
+the preprocessor to output text matched by the search rule to the
+intermediary file. In normal compilation, the intermediary file is
+deleted after the compiler is finished. However, the compiler switch /P
+prevents the intermediary file from being deleted. In this case, the
+intermediary file is named the same as the source file but with a PPO
+(preprocessed output file) extension.
+</p><p class="Para">Similar to a search rule, a replacement rule is made up of three
+components: keywords, literals and result markers. Keywords (commands
+and function names, for example) and literals (operators and constants,
+for example) are output to the intermediary file exactly as they appear
+in the replacement rule. Result markers (like match markers) consist of
+a symbol name, which must appear in angle brackets. Within a
+replacement rule, the only symbols that can be used for result markers
+are those used within the corresponding search rule as match markers.
+This is logical, as the purpose of the replacement rule is to use the
+matched text found and assigned to the match markers by the search rule.
+</p><a id="REF-00760-0480"></a><p class="Para">The flexibility inherent in replacement rules is due to the fact that
+there are several result marker types. Each type represents a different
+rule to use when writing to the intermediary file. The following table
+lists the possible result markers which can be used with a replacement
+rule:
+
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Result marker for the preprocessor</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Result marker</td>
+
+<td class="xpprefcoltitle">Designation</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>&lt;Symbol&gt;</td>
+<td>Regular Result Marker</td>
+</tr>
+
+<tr>
+<td>#&lt;Symbol&gt;</td>
+<td>Dumb Stringify Result Marker</td>
+</tr>
+
+<tr>
+<td>&lt;"Symbol"&gt;</td>
+<td>Normal Stringify Result Marker</td>
+</tr>
+
+<tr>
+<td>&lt;(Symbol)&gt;</td>
+<td>Smart Stringify Result Marker</td>
+</tr>
+
+<tr>
+<td>&lt;{Symbol}&gt;</td>
+<td>Blockify Result Marker</td>
+</tr>
+
+<tr>
+<td>&lt;.Symbol.&gt;</td>
+<td>Logify Result Marker</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<a id="REF-00760-0500"></a><p class="Para"><b>Regular result marker</b>
+
+</p><p class="Para"><i>&lt;Symbol&gt;</i> causes the matched source code to be written to the
+intermediary file exactly as it appears in the source file. If no value
+was matched in the search rule, nothing is written to the intermediary
+file. This result marker is the most general and is used the most
+often.
+
+</p><a id="REF-00760-0520"></a><p class="Para"><b>Dumb Stringify result marker</b>
+
+</p><p class="Para"><i>#&lt;Symbol&gt;</i> causes the preprocessor to output the matched text
+enclosed in double quotes. If no match is found in the source file, the
+preprocessor nevertheless outputs a null string (""). If the text was
+matched using the List match marker, the entire list, not individual
+items in the list, is enclosed in double quotes. The Dumb Stringify
+result marker is used when command arguments are anticipated and the
+output expression requires a string for the argument, even if no value
+is given.
+</p><a id="REF-00760-0540"></a><p class="Para"><b>Normal Stringify result marker</b>
+
+</p><p class="Para"><i>&lt;"Symbol"&gt;</i> also causes the preprocessor to output the matched text
+enclosed in double quotes. However unlike the Dumb Stringify result
+marker, if no match is made in the search rule for the match marker, no
+string is written to the intermediary file. If the text was matched
+using the List match marker, the individual items in the list are
+enclosed in double quotes. The Normal Stringify result marker is used
+when expressions or command arguments in the source code should be
+compiled as well as saved in a stringified form.
+
+</p><a id="REF-00760-0560"></a><p class="Para"><b>Smart Stringify result marker</b>
+
+</p><p class="Para"><i>&lt;(Symbol)&gt;</i> also causes the preprocessor to output the matched text
+enclosed in double quotes. However, it only stringifies the text when
+the text is not enclosed in parentheses. This result marker is
+generally used when commands support literal values as well as extended
+expressions. For example, consider the USE command, which can be
+written in the form <i>USE Address</i> or <i>USE (cFileName)</i>. In the
+first example, the Smart Stringify result marker would output the file
+name as <i>"Address"</i>. In the second example, it would output the
+file name exactly as it appeared in the source file.
+</p><p class="Para">If no match is made in the search rule for the match marker, no string
+is written to the intermediary file. If the text was matched using the
+List match marker, the individual items in the list are Smart
+Stringified separately.
+
+</p><a id="REF-00760-0590"></a><p class="Para"><b>Blockify result marker</b>
+
+</p><p class="Para"><i>&lt;{Symbol}&gt;</i> causes the preprocessor to output the matched text as a
+code block. The code block that is written does not contain any
+arguments, and follows the form: <i>{|| &lt;matched text here&gt; }</i>. If no
+match is made in the search rule for the match marker, no code block is
+written to the intermediary file. If the text was matched using the
+List match marker, the items in the list are individually Blockified.
+</p><p class="Para">The Blockify result marker is used, for example, with commands like SET
+FILTER or SET RELATION, where expressions are defined once and used
+later or in an iterative fashion. For example, the expression for a
+filter condition is executed not when SET FILTER is encountered, but
+when the record pointer is moved (typically with a GO TOP command
+sometime after the SET FILTER is issued). Since a code block is a piece
+of executable code that can be passed as data, it becomes the perfect
+vehicle for the expression required by SET FILTER. The Blockify result
+marker then becomes the method by which the expression indicated by the
+SET FILTER command is translated into the required code block.
+
+</p><a id="REF-00760-0620"></a><p class="Para"><b>Logify result marker</b>
+
+</p><p class="Para"><i>&lt;.Symbol.&gt;</i> causes the preprocessor to output a logical value
+instead of the matched text. If no match is made in the search rule for
+the match marker, the preprocessor outputs the value .F. (false). If a
+match was made, the preprocessor outputs the value .T. (true). The
+Logify result marker is generally paired with the Restricted match
+marker to indicate whether a specific keyword was matched. If so, then
+a .T. is output, otherwise a .F. is output. Review the ADDITIVE clause
+in the SET PRINTER command for an example of this behavior.
+
+</p><a id="REF-00760-0640"></a><p class="Para"><b>Repeating replacement clauses</b>
+
+</p><p class="Para">Some commands require clauses that may be repeated as many times as
+there are arguments that require it. An example of this is the command
+REPLACE, which can appear in the source text as REPLACE ..WITH.. ,
+..WITH.. , ..WITH.. , etc., for an unknown number of fields. In order
+to support this type of requirement, the replacement rule uses square
+brackets ( [] ) to identify that part of the rule that can repeat. If
+no match is made for repeating clauses, nothing is written to the
+intermediary file. If a repeating clause is matched, the matched text
+is output to the intermediary file as many times as it is repeated in
+the source file.
+</p><p class="Para">It should be noted that the [] brackets identify an optional clause
+within the search rule as well as with the result rule. The search rule
+can contain nested optional clauses. Since the brackets also identify a
+repeating mechanism in the replacement rule, nested brackets in the
+replacement rule are not allowed.
+
+</p><a id="REF-00760-0670"></a><p class="Para"><b>Line continuation</b>
+
+</p><p class="Para">When directives are written that span several lines, a semicolon must
+appear at the end of each line to indicate line continuance.
+
+</p><a id="REF-00760-0690"></a><p class="Para"><b>Special characters</b>
+
+</p><p class="Para">The characters <i>[</i> and <i>&lt;</i> have a different meaning for the
+compiler than for the preprocessor. The compiler interprets the symbol
+<i>[</i> as part of the array element operator and the symbol  <i>&lt;</i> as
+the smaller than operator. When one or both of these symbols must be
+used in a preprocessor directive, a back slash (\) should precede them.
+
+</p><p class="Para">The following examples show directives with various combinations of
+match markers and result markers. Some of the examples are standard
+commands which are contained in the Include file STD.CH, and others are
+sample directives which can be very useful in daily programming work.
+Each example is arranged in three parts:
+</p><p class="Para">CH file   (Directive or Include file)
+</p><p class="Para">PRG file  (Original source code )
+</p><p class="Para">PPO file  (Result code or preprocessed output file)
+</p><p class="Para">In some cases the PPO code output shown below has been altered so that
+the entire listing appears on the page, when normally it would output as
+one long line. In addition, all examples are code fragments only and
+are not intended to represent working code. Rather, they are listed to
+give the reader a feel for how the various directives work.
+</p>
+<h3 class="Heading" id="REF-00760-0760"><a name="Example">Regular match marker =&gt; Regular result marker </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-00760-0760"></a><pre class="Code">// These two markers are paired when the variable part of the
+// directive should be copied exactly as it is found in the source
+// to the intermediary file. This is most often the case with
+// pseudofunctions.
+
+** CH file
+   #translate  MinMax( &lt;x&gt;, &lt;min&gt;, &lt;max&gt; )     ;
+           =&gt;  (&lt;x&gt; &gt;= &lt;min&gt; .AND. &lt;max&gt; &gt;= &lt;x&gt;)
+
+** PRG file
+   IF MinMax( 5, 1, 10 )
+
+** PPO file
+   IF (5 &gt;= 1 .AND. 10 &gt;= 5)
+
+</pre><h3 class="Heading" id="REF-00760-0770"><a name="Example">List match marker =&gt; Regular result marker </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">** CH file
+   #command  ?  [&lt;list,...&gt;]  =&gt;  QOut( &lt;list&gt; )
+
+** PRG file
+   ? "Xbase++", 1, Date(), .F.
+
+** PPO file   QOut("Xbase++", 1, Date(), .F.)
+
+</pre><h3 class="Heading" id="REF-00760-0780"><a name="Example">List match marker =&gt; Smart stringify result marker </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">** CH file
+#command  COPY STRUCTURE TO &lt;(dbFile)&gt; [FIELDS &lt;fields,...&gt;] ;
+      =&gt;  DbCopyStruct( &lt;(dbFile)&gt;, {&lt;(fields)&gt;} )
+
+** PRG file
+   COPY STRUCTURE TO Temp FIELDS Last_name, first_name
+   COPY STRUCTURE TO (cFileName) FIELDS (cField1), (cField2)
+
+** PPO file
+   DbCopyStruct( "Temp", { "Last_name ", "First_name " } )
+   DbCopyStruct( (cFileName), { (cField1), (cField2) } )
+
+</pre><h3 class="Heading" id="REF-00760-0790"><a name="Example">Restricted match marker =&gt; Logify result marker </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">** CH file
+   #command  SET PRINTER TO &lt;(file)&gt; [&lt;add: ADDITIVE&gt;] ;
+         =&gt;  Set( _SET_PRINTFILE, &lt;(file)&gt;, &lt;.add.&gt; )
+
+** PRG file
+   SET PRINTER TO Temp.txt
+   SET PRINTER TO (cOutput) ADDITIVE
+
+** PPO file
+   Set( 23, "Temp.txt", .F. )
+   Set( 23, (cOutput) , .T. )
+
+</pre><h3 class="Heading" id="REF-00760-0800"><a name="Example">Wild match marker =&gt; </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">** CH file
+   #command  ENDFOR &lt;*what*&gt;    =&gt;  NEXT
+
+** PRG file
+
+   FOR i:=1 TO 10
+     nSum += i
+   ENDFOR Summation
+
+** PPO file
+
+   FOR i:=1 TO 10
+     nSum += i
+   NEXT
+</pre><h3 class="Heading" id="REF-00760-0810"><a name="Example">Wild match marker =&gt; Stringify result marker </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">** CH file
+   #command  SET PATH TO &lt;*path*&gt;      =&gt;  Set( _SET_PATH, &lt;(path)&gt; )
+   #command  SET COLOR TO [&lt;*spec*&gt;]   =&gt;  SetColor( #&lt;spec&gt; )
+
+** PRG file
+   SET PATH TO d:\xpp\samples\data\misc
+   SET PATH TO (cPath)
+
+   SET COLOR TO N/BG,W+/B
+   SET COLOR TO
+
+** PPO file
+   Set( 6, "d:\xpp\samples\data\misc" )
+   Set( 6, (cPath) )
+
+   SetColor( "N/BG,W+/B" )
+   SetColor( "" )
+</pre><h3 class="Heading" id="REF-00760-0820"><a name="Example">Regular match marker =&gt; Blockify result marker </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">** CH file
+   #command  SET FILTER TO &lt;exp&gt; ;
+         =&gt;  dbSetFilter(&lt;{exp}&gt;, &lt;"exp"&gt;)
+
+** PRG file
+   SET FILTER TO city=="Chicago"
+
+** PPO file
+   dbSetFilter({||city=="Chicago"}, 'city=="Chicago"')
+
+</pre><h3 class="Heading" id="REF-00760-0830"><a name="Example">Extended expression match marker =&gt; Smart stringify result </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">marker
+
+** CH file
+   #command  RENAME &lt;(oldFile)&gt; TO &lt;(newFile)&gt; ;
+         =&gt;  FRename( &lt;(oldFile)&gt;, &lt;(newFile)&gt; )
+
+** PRG file
+   RENAME Temp.dbf TO Address.dbf
+   RENAME (cSourceFile) TO Address.dbf
+   RENAME (cSourceFile) TO (cNewFile)
+
+** PPO file
+   FRename( "Temp.dbf", "Address.dbf" )
+   FRename( (cSourceFile), "Address.dbf" )
+   FRename( (cSourceFile), (cNewFile) )
+
+</pre><h3 class="Heading" id="REF-00760-0840"><a name="Example">Optional match and result markers </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">** CH file
+   #command  STORE &lt;val&gt; TO &lt;var1&gt; [, &lt;varN&gt; ] ;
+         =&gt;  &lt;var1&gt; := [&lt;varN&gt; :=] &lt;val&gt;
+
+** PRG file
+   STORE  0  TO nCount, nTotal, nAverage
+
+** PPO file
+   nCount := nTotal := nAverage := 0
+
+</pre><h3 class="Heading" id="REF-00760-0850"><a name="Example">#translate and repeating replacement clauses </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example shows how a code can be translated in more than
+// one way by defining two versions of the same general #translate
+
+** CH file
+   #translate  MATCH( &lt;Var&gt;, &lt;Value&gt; ) ;
+           =&gt;  (&lt;Var&gt; == &lt;Value&gt;)
+
+   #translate  MATCH( &lt;Var&gt;, &lt;Value&gt; , &lt;List,...&gt; ) ;
+           =&gt;  (&lt;Var&gt; == &lt;Value&gt;) .OR. MATCH( &lt;Var&gt;, &lt;List&gt; )
+
+** PRG file
+   LOCAL nKey
+   nKey := Inkey(0)
+
+   DO CASE
+   CASE MATCH (nKey, 1, 3 )
+   CASE MATCH (nKey, 2, 4, 8 )
+   ENDCASE
+
+** PPO file
+   LOCAL nKey
+   nKey := Inkey(0)
+
+   DO CASE
+   CASE (nKey == 1) .OR. (nKey == 3)
+   CASE (nKey == 2) .OR. (nKey == 4) .OR. (nKey == 8)
+   ENDCASE
+
+</pre><h3 class="Heading" id="REF-00760-0860"><a name="Example">Control structure  REPEAT...UNTIL </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">** CH file
+   #command  REPEAT ;
+         =&gt;  DO WHILE .T.
+
+   #command  UNTIL &lt;lExp&gt; ;
+         =&gt;  IF (&lt;lExp&gt;) ;;
+                EXIT ;;
+             ENDIF ;;
+             ENDDO
+
+** PRG file
+
+   REPEAT
+
+      nKey := Inkey(0)
+
+   UNTIL nKey == K_ESC
+
+** PPO file
+   DO WHILE .T.
+
+      nKey := Inkey(0)
+
+   IF (nKey == K_ESC) ; EXIT ; ENDIF ; ENDDO
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Pp_define.html">#define</a>
+<br>
+<a href="Pp_xcommand_xtranslate.html">#xcommand | #xtranslate</a>
+
+</p>
+</div><!-- id="content" -->
+</body>
+</html>

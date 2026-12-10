@@ -1,0 +1,214 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>SET PRINTER</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-08940-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BJ1";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-08950-0000" href="SET_PROCEDURE.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-08930-0000" href="SET_PATH.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="SET_PRINTER.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="SET_PRINTER.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('SET_PRINTER.html#Example')">Example</a>
+</li>
+<li>
+<a href="SET_PRINTER.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">SET PRINTER</h1>
+<a id="REF-08940-0010"></a><p class="descr">Sends screen output to the printer.
+
+</p>
+<a name="syntax" /><pre class="Syntax">SET PRINTER on | OFF | &lt;lToggle&gt;
+SET PRINTER TO [&lt;cDevice&gt; | &lt;cFileName&gt; [ADDITIVE] ]
+SET PRINTER TO OBJECT &lt;oXbpPrinter&gt;
+
+<b>Scope:</b> process wide
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;lToggle&gt;
+</dt><dd><p class="Para"><i>&lt;lToggle&gt;</i> is a logical expression which must appear in parentheses.
+Instead of a logical expression, the option ON can be specified for
+the value .T. (true) or OFF for the value .F. (false). When .T. or ON is
+specified, all screen output except the output performed using @...SAY,
+is also sent to the printer.
+</p></dd><dt>&lt;cDevice&gt;
+</dt><dd><p class="Para"><i>&lt;cDevice&gt;</i> is the name of the output device or channel to which the
+print output is to be sent. It can be specified either as a literal or
+as a character expression in parentheses. It can be local or a device
+reached over a network. If <i>&lt;cDevice&gt;</i> does not exist, an ASCII file
+is created with this name.
+</p></dd><dt>&lt;cFilename&gt;
+</dt><dd><p class="Para"><i>&lt;cFilename&gt;</i> specifies the name of the ASCII file to which the print
+output is diverted. The name must contain the drive and path if they are
+necessary. It can be specified either as literal or as a character
+expression in parentheses. When the file name is specified without a
+file extension, the extension ".PRN" is used by default.
+</p></dd><dt>ADDITIVE
+</dt><dd><p class="Para">The option ADDITIVE appends the screen output to the file
+<i>&lt;cFileName&gt;</i>. If this option is not used, the contents of the file
+are first deleted if the file already exists. If the file with the name
+<i>&lt;cFileName&gt;</i> does not exist, it is created.
+</p></dd><dt>&lt;oXbpPrinter&gt;
+</dt><dd><p class="Para">If &lt;oXbpPrinter&gt; is used to specify an instance of the XbpPrinter
+class, printer output is sent to the corresponding Windows printer 
+device. This syntax allows to use the SET PRINTER command to address
+printers independent of a specific port connection.
+</p><p class="Para">When the command SET PRINTER TO is called without argument, the current
+output channel or file is closed and the default output device PRN again 
+ is active.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The command SET PRINTER ON sends all screen output occurring without
+specification of coordinates to the printer in addition to the screen.
+This includes output using ? or ?? as well as all commands supporting
+the option TO PRINTER. Screen output performed using the command @...SAY
+is unaffected. To send output performed using @...SAY to the printer,
+the output device is set beforehand to the printer using SET DEVICE TO
+PRINTER.
+
+</p><p class="Para">During printing, screen output can be turned off with SET CONSOLE OFF.
+This command has no effect on @...SAY commands.
+
+</p><p class="Para">Using the command SET PRINTER TO, the print output can be sent to a
+specific output channel or a specific output device. Valid device names
+are LPT1, LPT2, LPT3 (parallel ports), as well as COM1 and COM2 (serial
+ports) and finally CON and PRN. The default output device is PRN.
+For network printers, the format \\server\printername is also accepted
+as a valid device name. Furthermore, a file name can be specified to 
+send the print output to a file. SET PRINTER TO without argument closes 
+the file or the output channel and print output again occurs to PRN.
+
+</p><p class="Para">Print output is terminated using SET PRINTER OFF.
+
+</p><p class="Para"><a id="REF-08940-0190" name="REF-08940-0190"></a><span class="updated"><b>Note:</b> If syntax SET PRINTER TO OBJECT is used, the printer object
+is opened in line printer mode. Not all printers support this mode.
+So-called GDI printers and special-purpose drivers such as for PDF
+generation may produce no output when used via the SET PRINTER TO OBJECT
+command. 
+
+</span></p><p class="Para"><b>Note:</b> The printer may not be associated with a presentation space for 
+as long as it is being used for output with SET PRINTER TO OBJECT. 
+</p>
+<h3 class="Heading" id="REF-08940-0210"><a name="Example">SET PRINTER - output to the printer using ? </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-08940-0210"></a><pre class="Code">// In the example, addresses from an address file are
+// listed. The output occurs only at the printer and
+// not on the screen.
+
+   PROCEDURE Main
+      USE Address NEW
+
+      SET PRINTER ON
+      SET CONSOLE OFF
+
+      DO WHILE .NOT. Eof()
+         ? LName, FName
+         ? Street
+         ? City + ",", State, Zip
+         ?
+         SKIP
+      ENDDO
+
+      SET PRINTER OFF
+      SET CONSOLE ON
+
+   RETURN
+</pre><h3 class="Heading" id="REF-08940-0220"><a name="Example">SET PRINTER - output with @...SAY to the printer </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// This example is identical to the previous one, except
+// that output occurs using @...SAY. Also, SET DEVICE TO
+// PRINTER must be called. Print output occurs on LPT1.
+
+   PROCEDURE Main
+      USE Address NEW
+
+      SET DEVICE TO PRINTER
+      SET PRINTER TO LPT1
+
+      DO WHILE .NOT. Eof()
+         @ 0, 0 SAY Trim(FName) +" "+ Trim(LName)
+         @ 1, 0 SAY Trim(Street)
+         @ 2, 0 SAY Trim(City) + ", " + Trim(State) + " " + Zip
+         @ 3, 0 SAY ""
+         SetPrc( 0 ,0 )
+
+         SKIP
+      ENDDO
+
+      SET DEVICE TO SCREEN
+      SET PRINTER TO
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Cmd_SAY.html">@...SAY</a>
+<br>
+<a href="EJECT.html">EJECT</a>
+<br>
+<a href="PCol().html">PCol()</a>
+<br>
+<a href="PRow().html">PRow()</a>
+<br>
+<a href="Set().html">Set()</a>
+<br>
+<a href="SET_ALTERNATE.html">SET ALTERNATE</a>
+<br>
+<a href="SET_CONSOLE.html">SET CONSOLE</a>
+<br>
+<a href="SET_DEVICE.html">SET DEVICE</a>
+<br>
+<a href="SetPrc().html">SetPrc()</a>
+<br>
+<a href="../xppcref/XbpPrinter().html">XbpPrinter()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+STD.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>FieldPos()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-05150-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-05160-0000" href="FieldPut().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-05140-0000" href="FieldName().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="FieldPos().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="FieldPos().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('FieldPos().html#Example')">Example</a>
+</li>
+<li>
+<a href="FieldPos().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">FieldPos()</h1>
+<a id="REF-05150-0010"></a><p class="descr">Returns the position of a field in a work area.
+
+</p>
+<a name="syntax" /><pre class="Syntax">FieldPos( &lt;cFieldName&gt; ) --&gt; nFieldPosition
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cFieldName&gt;
+</dt><dd><p class="Para"><i>&lt;cFieldName&gt;</i> is a character string containing the name of a field
+in a work area.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of FieldPos() is an integer containing the position of
+the field named <i>&lt;cFieldName&gt;</i> within the work area. When
+<i>&lt;cFieldName&gt;</i> is not a valid field name in the work area, the value
+zero is returned.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The database function FieldPos() returns the position of an individual
+field within a record of a work area. If the function is used
+without the alias operator, the field position from the current work
+area is returned. The counterpart of FieldPos() is the function
+FieldName() which returns the name of the field in the record from
+the field position.
+</p><p class="Para">The function FieldPos() is frequently used with FieldGet() and
+FieldPut(). For example, this is done in programming generic read and
+write functions which operate without knowledge of the underlying data
+structure.
+</p>
+<h3 class="Heading" id="REF-05150-0100"><a name="Example">FieldPos() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example demonstrates the most common use for FieldPos().
+
+   PROCEDURE Main
+      LOCAL cName
+
+      USE Customer NEW
+
+      ? cLastName := FieldGet(FieldPos("LASTNAME")) // result: King
+
+      ? FieldPos("LASTNAME")                        // result: 2
+
+      USE
+   RETURN
+
+</pre><h3 class="Heading" id="REF-05150-0110"><a name="Example">Generic code block to read values from fields </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, a code block is assigned to a file-wide
+// visible STATIC variable which can return the value of
+// any field from any work area. The alias name of a work
+// area and the desired field name must be passed to it as
+// a character string.
+
+   STATIC sbReadField := ;
+          { | cAlias, cFieldName | ; // parameter list for code block
+            ( Select(cAlias) )-&gt; ;   // select work area
+            ( FieldGet( FieldPos(cFieldName) ) ) ;
+          }
+
+   PROCEDURE Main
+
+      USE Customer  ALIAS Cust NEW
+      USE Invoice   ALIAS Inv NEW
+      USE InvItem   ALIAS Items NEW
+
+      ? Eval(sbReadField, "CUST", "LASTNAME")   // result: King
+      ? Eval(sbReadField, "INV" , "INVDATE")    // result: 12/6/94
+      ? Eval(sbReadField, "ITEMS", "Item")      // result: Xbase++
+
+      CLOSE DATABASES
+   RETURN
+
+</pre><h3 class="Heading" id="REF-05150-0120"><a name="Example">Determine the structure of a field </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example shows the UDF FieldStruct() which
+// determines the structure of a field using FieldPos()
+// and DbStruct().
+
+   PROCEDURE Main
+      USE Customer   ALIAS Cust NEW
+      USE Invoice    ALIAS Inv  NEW
+
+      ? FieldStruct("INVNO")          // result: {"INVNO","C",6,0}
+
+      ? Cust-&gt;(FieldStruct("LASTNAME")) // result: {"NAME","C",20,0}
+
+      CLOSE DATABASES
+   RETURN
+
+   FUNCTION FieldStruct(cFieldName)
+      LOCAL nFieldPos := FieldPos(cFieldName)
+   RETURN IIf(nFieldPos== 0,{}, DbStruct()[nFieldPos] )
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="FieldGet().html">FieldGet()</a>
+<br>
+<a href="FieldName().html">FieldName()</a>
+<br>
+<a href="FieldPut().html">FieldPut()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

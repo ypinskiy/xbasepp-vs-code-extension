@@ -1,0 +1,168 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DEFERRED</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-01500-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-01510-0000" href="EXPORTED$.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-01490-0000" href="CLASS_VAR.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DEFERRED.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DEFERRED.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DEFERRED.html#Example')">Example</a>
+</li>
+<li>
+<a href="DEFERRED.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DEFERRED</h1>
+<a id="REF-01500-0010"></a><p class="descr">Declares a method for an abstract class.
+
+</p>
+<a name="syntax" /><pre class="Syntax">DEFERRED [CLASS] METHOD &lt;MethodName&gt;
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;MethodName&gt;
+</dt><dd><p class="Para"><i>&lt;MethodName&gt;</i> is the identifier for the method to be declared.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The DEFERRED attribute makes it possible to declare a method without
+implementing it in the class. A DEFERRED method must be implemented later
+in a sub-class where it must be declared again (without this attribute).
+</p><p class="Para">A class which has DEFERRED methods cannot be instantiated (no objects
+can be created for this class). This is called an "abstract class".
+Abstract classes define the structure for sub-classes which
+have methods of the same name but with different implementation
+(polymorphism). Abstract classes normally are used when it is known
+WHAT kind of functionality must be implemented in sub-classes without
+knowing HOW the implementation will be.
+</p>
+<h3 class="Heading" id="REF-01500-0080"><a name="Example">DEFERRED attribute for methods </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example uses three classes to demonstrate a context
+// in which DEFERRED methods are useful. An abstract Income()
+// class calculates 'net income' as 'total income minus tax'.
+// Taxes are calculated in the DEFERRED method :tax().
+// Although :tax() is not implemented in the Income() class,
+// this method is called from :netIncome() in the same class.
+// At this level it is known WHAT must be calculated (taxes),
+// but it is unknown HOW to calculate taxes for two different
+// countries (US, Germany). The HOW is dealt with in the two
+// sub-classes: IncomeGer() and IncomeUS().
+// The output of ProcName() and ::className() helps to
+// understand inheritance.
+
+   CLASS Income
+      PROTECTED:
+      VAR nIncome
+
+      EXPORTED:
+
+      INLINE METHOD init( nIncome )
+      RETURN ::nIncome := nIncome
+
+      INLINE METHOD netIncome          // Calculate net income
+         ? ProcName(), ::className()
+      RETURN ::nIncome - ::tax()
+
+      DEFERRED METHOD tax
+   ENDCLASS
+
+
+   ***************************
+   CLASS IncomeGer FROM Income
+      EXPORTED:
+
+      INLINE METHOD tax                // German tax
+         LOCAL nTaxRate
+
+         ? ProcName(), ::className()
+         IF ::nIncome &lt; 50000
+            nTaxRate := .35
+         ELSE
+            nTaxRate := .45
+         ENDIF
+      RETURN nTaxRate * ::nIncome
+   ENDCLASS
+
+
+   **************************
+   CLASS IncomeUS FROM Income
+      EXPORTED:
+
+      INLINE METHOD tax                // US tax
+         LOCAL nTaxRate
+
+         ? ProcName(), ::className()
+         IF ::nIncome &lt; 25000
+            nTaxRate := .15
+         ELSE
+            nTaxRate := .25
+         ENDIF
+      RETURN nTaxRate * ::nIncome
+   ENDCLASS
+
+   
+   **************
+   PROCEDURE Main
+     LOCAL oDM := IncomeGer():new( 55000 )
+     LOCAL oUS := IncomeUS ():new( 55000 )
+
+     ? oDM:netIncome()
+     ? oUS:netIncome()
+
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="CLASS_METHOD_(Declaration).html">CLASS METHOD (Declaration)</a>
+<br>
+<a href="METHOD_(Declaration).html">METHOD (Declaration)</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+Xpprt1.lib
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+Xpprt1.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

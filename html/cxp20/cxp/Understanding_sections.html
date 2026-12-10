@@ -1,0 +1,98 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Understanding sections</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="CXP-00180-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BBS";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="CXP-00190-0000" href="Nested_layouts.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="CXP-00170-0000" href="Layout_management.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Understanding sections</span>
+<p class="Para">The placement of the @RENDER Body command within the layout page determines where the content of
+a content page is rendered. In addition to rendering complete content pages, it is also possible 
+to include only specific content provided by the content page within a layout. This is 
+controlled by placing @SECTION &lt;section-name&gt; commands in your content page, and by rendering these sections with 
+@RENDER &lt;section-name&gt; in the layout page.
+The following example adds a footer section to the content page and renders it in the layout page.
+
+</p><pre class="Code">&lt;-- layout2.cxp --&gt;
+&lt;%#page layout="./simplesite.layout" %&gt;
+
+&lt;!-- Here, we just define the content for the body --&gt;
+&lt;h2&gt;This text and the text in the footer are defined in page layout2.cxp&lt;/h2&gt;
+&lt;h3&gt;The heading, colors and the overall page structure are defined in layout file simplesite.layout&lt;/h3&gt;
+
+&lt;!-- Now we select the section named Footer  --&gt;
+&lt;!-- Subsequent HTML markup or content is now collected   --&gt;
+&lt;!-- in the footer section instead of in the body section --&gt;
+@SECTION Footer
+&lt;p&gt;Nothing special today&lt;/p&gt;
+</pre>
+<p class="Para">Below is the code of the layout page which renders the body as well as the footer sections from the content page 
+using the @RENDER &lt;section-name&gt; command:
+
+</p><pre class="Code">&lt;!-- simplesite.layout --&gt;
+&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+  &lt;head&gt;
+    &lt;title&gt;MySite by @(Version())&lt;/title&gt;
+  &lt;/head&gt;
+
+  &lt;body&gt;
+    &lt;div style="font-size:18pt;background-color:#ff0000;color:#efefef;"&gt;
+     MyApplication
+    &lt;/div&gt;
+
+   &lt;!--- default content from content page is rendered here --&gt;
+   @RENDER Body
+
+   &lt;div style="font-size:8pt;background-color:#0000ff;color:#efefef;"&gt;
+      &lt;!---  the "footer" section gets rendered inside the div!  --&gt;
+      @RENDER Footer
+   &lt;/div&gt;
+ &lt;/body&gt;
+&lt;/html&gt;
+</pre>
+<p class="Para">The rendering of a section can be made optional. Simply use the 
+<a id="dummy" href="mk:@MSITStore:\cxp20.chm::/cxp/CxpAbstractPage()$HasSection().html">:hasSection()</a>
+method as shown in the example below. This way,
+you can have optional sections in your global layout files, which only
+some CXP pages in your application generate content for. In the example 
+below, we output some static content if the content 
+page does not provide us with content for the footer section.
+</p><pre class="Code">@IF ::hasSection("Footer")
+    &lt;!--- if the content page has defined a section with the --&gt;
+    &lt;!--- name "footer", this section gets rendered here!    --&gt;
+    @RENDER Footer
+@ELSE
+    &lt;h3&gt;Some alternative static content&lt;/h3&gt;
+@ENDIF
+</pre>
+</div><!-- id="content" -->
+</body>
+</html>

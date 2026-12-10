@@ -1,0 +1,247 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>USE</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-09150-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-07730-0000" href="Used().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-07720-0000" href="Upper().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="USE.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="USE.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('USE.html#Example')">Example</a>
+</li>
+<li>
+<a href="USE.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">USE</h1>
+<a id="REF-09150-0010"></a><p class="descr">Opens a database file and its accompanying files in a work area.
+
+</p>
+<a name="syntax" /><pre class="Syntax">USE [ &lt;cFileName&gt; ;
+      [ INDEX &lt;cIndexFiles,...&gt; ] ;
+      [ ALIAS &lt;cAlias&gt; ] ;
+      [ VIA   &lt;cDbeName&gt; | (&lt;oSession&gt;) ] ;
+      [ NEW ] ;
+      [ READONLY ] ;
+      [ EXCLUSIVE | SHARED ] ;
+    ]
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cFileName&gt;
+</dt><dd><p class="Para"><i>&lt;cFileName&gt;</i> is a literal file name or a character expression in
+parentheses containing the name of the file to open. <i>&lt;cFileName&gt;</i>
+can contain drive and/or path information. The default file extension is
+".DBF"
+</p></dd><dt>&lt;cIndexFiles,...&gt;
+</dt><dd><p class="Para">Following the option INDEX, a comma separated list can be specified
+containing the names of the index files to open in conjunction with the
+database file. The names can be specified as literals or as character
+expressions in parentheses. The first index file in the list specifies
+the controlling index. The number of open index files in a work area is
+limited only by the number of available file handles.
+</p></dd><dt>&lt;cAlias&gt;
+</dt><dd><p class="Para">The argument <i>&lt;cAlias&gt;</i> optionally specifies the alias name used to
+identify the work area. The alias name can be specified as a literal or
+as a character expression in parentheses. When <i>&lt;cAlias&gt;</i> is not
+specified, the alias name is created using the file name
+<i>&lt;cFileName&gt;</i>. Alias names used to identify a work area must be
+unique.
+</p></dd><dt>&lt;cDbeName&gt;
+</dt><dd><p class="Para"><i>&lt;cDbeName&gt;</i> optionally specifies the database engine (DBE) used to
+manage the data in the work area. <i>&lt;cDbeName&gt;</i> can be specified as a 
+literal or as a character expression in parentheses. If <i>&lt;cDbeName&gt;</i> 
+is not specified, the default DBE is used.
+</p></dd><dt>VIA (&lt;oSession&gt;)
+</dt><dd><p class="Para"><i>&lt;oSession&gt;</i> optionally specifies the Session context for the operation.
+<i>oSession</i> is an object of DacSession() or any derived class and must be
+specified as an object expression in parentheses. If <i>oSession</i> is not 
+specified the current session of the current thread is used.
+</p></dd><dt>EXCLUSIVE
+</dt><dd><p class="Para">EXCLUSIVE locks the file after opening against write access by other
+users on a network. Thus, data in the file cannot be changed from other
+workstations. Read access is still permitted. If EXCLUSIVE is
+specified, shared write access is not possible until the file is closed
+and reopened in SHARED mode.
+</p></dd><dt>SHARED
+</dt><dd><p class="Para">SHARED specifies that multiple access to the file is permitted. This is
+significant in multi-user applications on a network. The SHARED option
+has precedence over the setting defined with SET EXCLUSIVE.
+</p></dd><dt>NEW
+</dt><dd><p class="Para">The option NEW optionally specifies whether a new work area is selected
+before opening the DBF file. When NEW is specified, the file is opened
+in the next available work area. Otherwise, all files currently open in
+the work area where the file <i>&lt;cFileName&gt;</i> is being opened are first
+closed.
+</p></dd><dt>READONLY
+</dt><dd><p class="Para">The option READONLY optionally prohibits write access to the file being
+opened. When READONLY is specified, only read access is permitted and no
+data can be written to the file. By default, files are opened with read
+and write access.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The file command USE opens a database file in a work area and can
+optionally open specified index files. If the option NEW is used, the
+next available work area is selected before opening the files. If NEW
+is missing, all files in the current work area are closed before the
+new file is opened in the work area.
+</p><p class="Para">If no arguments are specified with the command USE, the files in the
+current work area are closed.
+</p><p class="Para">In addition to the database file, the index files which appear in the
+list after the option INDEX are opened. The first index file in the
+list determines the controlling index and the record pointer is
+positioned on the first logical record after the files are opened. In a
+multi-user application in network operation, index files should not be
+opened by the command USE, but separately using the command SET INDEX
+TO. If opening the database file fails in network operation, the index
+files cannot be opened and runtime errors occur.
+</p><p class="Para">Files are searched in the following directories: 1st) the DEFAULT directory; 2nd) if
+this is not defined, the current directory; 3rd) the directories
+defined with the PATH setting.
+
+</p><p class="Para">The function DbUseArea(), used with OrdListAdd(), is the functional
+equivalent of the command USE.
+</p><a id="REF-09150-0270"></a><p class="Para"><b>Open a database several times</b>
+
+</p><p class="Para">It is possible to open the same database file in different work areas.
+In this case each work area maintains its own record pointer and
+record locks must be set when writing data to a database field. If a
+database is opened more than once without specifying <i>&lt;cAlias&gt;</i>
+Xbase++ automatically creates a unique alias name. It is build from
+the file name followed by an underscore and the number of the selected
+work area ( &lt;cFileName&gt; + "_" + LTrim(Str(Select())) ).
+</p>
+<h3 class="Heading" id="REF-09150-0290"><a name="Example">USE </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example shows different ways to call USE
+// with literal names and character expressions.
+
+   PROCEDURE Main
+      LOCAL cFileName := "INVOICE"
+      LOCAL aIndex    := {"INVA","INVB"}
+
+      USE Customer INDEX CustA, CustB NEW    // literal file name
+
+                                             // called with variables
+      USE (cFileName) INDEX (aIndex[1]), (aIndex[2]) NEW
+
+      CLOSE DATABASES
+   RETURN
+</pre><h3 class="Heading" id="REF-09150-0300"><a name="Example">USE in network operation </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example shows a how a failed opening of a DBF
+// file in network operation can be caught. A message
+// is displayed and the user makes a decision about
+// whether to retry the operation. The index files are
+// separately opened only if a DBF file is open in
+// the work area.
+
+   PROCEDURE Main
+
+      DO WHILE .T.
+         USE Customer SHARED NEW
+
+         IF Neterr() .AND. ;
+            Alert( "File is locked!;Try again?", ;
+                   {"Retry","Cancel"} ) &lt;&gt; 2
+            LOOP
+         ENDIF
+
+         EXIT
+      ENDDO
+
+      IF Used()
+         SET INDEX TO CustA, CustB, CustC
+      ENDIF
+
+   RETURN
+</pre><h3 class="Heading" id="REF-09150-0310"><a name="Example">USE with session context </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example shows how a session object can be used
+// when opening a DBF file.
+//
+   PROCEDURE Main
+     LOCAL oSession
+
+     oSession := DacSession():New("DBE=ADSDBE;SERVER=\\ALASKA01\VOL1") 
+
+     USE "\\ALASKA01\VOL1\Customer" SHARED VIA (oSession)
+
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="CLOSE.html">CLOSE</a>
+<br>
+<a href="DbeSetDefault().html">DbeSetDefault()</a>
+<br>
+<a href="DbSetIndex().html">DbSetIndex()</a>
+<br>
+<a href="DbUseArea().html">DbUseArea()</a>
+<br>
+<a href="NetErr().html">Neterr()</a>
+<br>
+<a href="OrdListAdd().html">OrdListAdd()</a>
+<br>
+<a href="SELECT.html">SELECT</a>
+<br>
+<a href="SET_DEFAULT.html">SET DEFAULT</a>
+<br>
+<a href="SET_INDEX.html">SET INDEX</a>
+<br>
+<a href="SET_PATH.html">SET PATH</a>
+<br>
+<a href="Used().html">Used()</a>
+<br>
+<a href="../xppcref/DacSession().html">DacSession()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+STD.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DbLocate()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04230-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04240-0000" href="DbLocked().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04220-0000" href="DbList().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DbLocate().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DbLocate().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DbLocate().html#Example')">Example</a>
+</li>
+<li>
+<a href="DbLocate().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DbLocate()</h1>
+<a id="REF-04230-0010"></a><p class="descr">Defines a condition for a sequential search and performs the search.
+
+</p>
+<a name="syntax" /><pre class="Syntax">DbLocate( &lt;bForCondition&gt;, ;
+         [&lt;bWhileCondition&gt;], ;
+         [&lt;nCount&gt;], ;
+         [&lt;xRecordID&gt;], ;
+         [&lt;lRest&gt;] ) --&gt; lFound
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;bForCondition&gt;
+</dt><dd><p class="Para"><i>&lt;bForCondition&gt;</i> is a code block which contains the search condition
+as a logical expression. The record pointer is moved to the next data
+record until <i>&lt;bForCondition&gt;</i> provides the value .T. (true) or until
+the end of the file is reached.
+</p></dd><dt>&lt;bWhileCondition&gt;
+</dt><dd><p class="Para"><i>&lt;bWhileCondition&gt;</i> is an optional code block containing a condition
+as a logical expression. As long as this code block provides the value
+.T. (true), the search continues. The operation terminates as soon as
+<i>&lt;bWhileCondition&gt;</i> returns .F. (false).
+</p></dd><dt>&lt;nCount&gt;
+</dt><dd><p class="Para">The optional argument <i>&lt;nCount&gt;</i> specifies the number of records
+searched beginning with the current record.
+</p></dd><dt>&lt;xRecordID&gt;
+</dt><dd><p class="Para"><i>&lt;xRecordID&gt;</i> is a record ID (for DBF files it is the record number)
+which can be optionally specified. If specified, only this record
+is searched.
+</p></dd><dt>&lt;lRest&gt;
+</dt><dd><p class="Para">The optional logical value <i>&lt;lRest&gt;</i> specifies whether all data
+records of a work area are searched (<i>&lt;lRest&gt;==.F.</i>), or only the
+records from the current to the last record
+(<i>&lt;lRest&gt;==.T.</i>). The default value is .F. (false), meaning all data
+records are searched.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of DbLocate() is a logical value indicating whether a
+record matching the search condition <i>&lt;bForCondition&gt;</i> was
+found. It is identical in meaning to the return value of Found().
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<a id="REF-04230-0160"></a><p class="Para">
+The function DbLocate() defines a search condition for a work area and
+executes the first search operation. It performs a sequential search,
+meaning the record pointer is moved sequentially to the next record
+until the code block <i>&lt;bForCondition&gt;</i> returns the value .T. (true)
+indicating a matching record. If a matching record is found, the
+function Found() also returns the value .T. (until the record pointer
+is moved by some other operation).
+</p><p class="Para">The search condition <i>&lt;bForCondition&gt;</i> remains set in the work area
+and the search can be continued after termination of DbLocate() with the
+function DbContinue(). As soon as the end of the file is reached, the
+search terminates.
+</p><p class="Para">If the records searched are not limited by additional parameters, the
+search begins with the first logical record in the work area. Data
+records flagged as deleted are not included in the search if SET
+DELETED is turned ON. When a filter condition is active in the work
+area, filtered records are also ignored in the search.
+</p><p class="Para">If DbLocate() is called without the alias operator, the search is
+performed in the current work area. This is identical with the operation
+of the command LOCATE.
+</p>
+<h3 class="Heading" id="REF-04230-0200"><a name="Example">Sequential search using DbLocate() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, using DbLocate() and DbContinue() the
+// running sales of a specific sales item is calculated
+// and output.
+
+   PROCEDURE Main
+      LOCAL nSales := 0
+
+      DbUseArea(.T.,, "Invoice", "Inv" )
+      DbLocate( {|| Inv-&gt;ItemNo = "123456"} )
+
+      DO WHILE Found()
+         QOut( Inv-&gt;InvDate, nSales += Inv-&gt;Payment )
+         DbContinue()
+      ENDDO
+
+      DbCloseArea()
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DbContinue().html">DbContinue()</a>
+<br>
+<a href="DbSeek().html">DbSeek()</a>
+<br>
+<a href="Found().html">Found()</a>
+<br>
+<a href="LOCATE.html">LOCATE</a>
+<br>
+<a href="OrdCreate().html">OrdCreate()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

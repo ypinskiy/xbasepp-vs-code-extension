@@ -1,0 +1,58 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCSETCOLOR</h2>
+<h3>Set the COLOR for successive DC* commands</h3>
+ The command DCSETCOLOR creates a new COLOR definition and 
+ adds the definition to the array named GETLIST which is later
+ processed by the DC_READGUI() function or by the DCREAD GUI
+ command.  DCSETCOLOR is used to set the default COLOR to 
+ be used for all successive DC* commands when the COLOR clause 
+ is not used.
+
+<h3>Syntax:</h3><pre>DCSETCOLOR [<a href=#DCSETCOLOR:TO>TO</a>] [&#060bncColorFG&#062] [,&#060ncColorBG&#062]
+
+
+</pre>
+<h3>Arguments:</h3><pre>&#060bncColorFG&#062, &#060ncColorBG&#062 are foreground and background colors.
+They may be character strings representing valid text-based 
+colors supported by SetColor() or they may be numeric constants
+which begin with either the prefix GRA_CLR_ or the prefix 
+XBPSYSCLR_ as defined in GRA.CH or XBP.CH.
+
+If &#060bncColorFG&#062 is a code block is must return a 2-element array 
+containing a foreground and background color.
+
+If the &#060bncColorFG&#062 clause is not used, then the default color
+setting for successive commands will be reset.
+
+</pre>
+<h3>Examples:</h3><pre>#include "dcdialog.ch"
+
+PROCEDURE Xtest()
+
+DCSETCOLOR TO GRA_CLR_WHITE, GRA_CLR_BLUE
+
+@ 1,1 DCSAY 'This is white on Blue'
+@ 2,1 DCSAY 'This is also white on Blue'
+
+DCSETCOLOR TO GRA_CLR_RED, GRA_CLR_YELLOW
+
+@ 3,1 DCSAY 'This is Red on Yellow'
+
+DCSETCOLOR TO
+
+@ 4,1 DCSAY 'This is normal color (Black on Background)'
+
+
+DCREAD GUI FIT ADDBUTTONS TITLE 'Example of DCSETCOLOR command'
+
+RETURN nil
+
+</pre>
+<h3>Files:</h3><pre>DCDIALOG.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCSETGROUP.HTM">DCSETGROUP</A>
+   <A HREF="COMMANDS_DCSETFONT.HTM">DCSETFONT</A>
+   <A HREF="COMMANDS_DCSETSAYOPTION.HTM">DCSETSAYOPTION</A>
+</pre>
+</html>

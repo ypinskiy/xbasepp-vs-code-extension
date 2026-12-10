@@ -1,0 +1,125 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DevPos()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04730-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-08270-0000" href="DIR.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04720-0000" href="DevOutPict().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DevPos().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DevPos().html#seealso">See also</a>
+</li>
+<li>
+<a href="DevPos().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DevPos()</h1>
+<a id="REF-04730-0010"></a><p class="descr">Positions the cursor or print head.
+
+</p>
+<a name="syntax" /><pre class="Syntax">DevPos(&lt;nRow&gt;, &lt;nCol&gt;) --&gt; NIL
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nRow&gt;
+</dt><dd><p class="Para"><i>&lt;nRow&gt;</i> is the new row position for the cursor or print head.
+</p></dd><dt>&lt;nCol&gt;
+</dt><dd><p class="Para"><i>&lt;nCol&gt;</i> is the new column position for the cursor or print head.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of DevPos() is always NIL.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<a id="REF-04730-0100"></a><p class="Para">
+The environment function DevPos() positions the cursor or the print head
+depending on whether the screen or the printer is defined as the current
+output device. Generally the screen is the output device. In this case
+DevPos() behaves like the function SetPos(). The cursor is moved to the
+indicated position and Row() and Col() are updated with the new cursor
+position.
+</p><p class="Para">When the printer is defined as the output device with SET DEVICE,
+DevPos() positions the print head instead. The necessary number of
+positioning characters (Line-feed (Chr(10)) and/or Form-feed (Chr(12)))
+are sent to the printer in order to bring the print head to the
+specified position. When the print margin is defined as greater than
+zero with SET MARGIN, this value is added to <i>&lt;nCol&gt;</i>. The print head
+is moved to the specified position <i>&lt;nRow&gt;</i> and <i>&lt;nCol&gt;</i>, and
+PRow() and PCol() are updated. When <i>&lt;nRow&gt;</i> or <i>&lt;nCol&gt;</i> is
+smaller than the current value of PRow() or PCol(), the print head is
+moved according to the following rules:
+</p><p class="Para">If <i>&lt;nRow&gt;</i> is less than PRow(), a form feed (Chr(12)) is
+automatically sent to the printer (which corresponds to the command
+EJECT). Then enough line feeds (Chr(10)) are sent to move the print head
+to <i>&lt;nRow&gt;</i>.
+</p><p class="Para">If <i>&lt;nCol&gt;</i> plus the value of SET MARGIN is less than PCol(), a
+carriage return (Chr(13)) and the number of blank spaces required to
+position the print head at <i>&lt;nCol&gt;</i> are sent to the printer.
+</p><p class="Para">This default behavior is suppressed when PRow() and PCol() are set back
+to new values with the function SetPrc() before the function DevPos() is
+called. There is further discussion of this in the section on the
+function SetPrc().
+</p><p class="Para">If the print output is being sent to a file with the command SET
+PRINTER, DevPos() updates the file instead of the print head position.
+</p>
+<a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Cmd_SAY.html">@...SAY</a>
+<br>
+<a href="DevOut().html">DevOut()</a>
+<br>
+<a href="PCol().html">PCol()</a>
+<br>
+<a href="PRow().html">PRow()</a>
+<br>
+<a href="SET_DEVICE.html">SET DEVICE</a>
+<br>
+<a href="SetPos().html">SetPos()</a>
+<br>
+<a href="SetPrc().html">SetPrc()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

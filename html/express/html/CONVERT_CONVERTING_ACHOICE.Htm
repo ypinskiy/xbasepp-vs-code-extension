@@ -1,0 +1,32 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>CONVERTING ACHOICE()</h2>
+<h3>Converting ACHOICE() from text to GUI</h3>
+ Let's look at the following Clipper ACHOICE() scenario:<br><br> We have a field list which we want to browse on the screen 
+ by first saving a screen area,  painting a box on the screen, 
+ creating an ACHOICE() pick-list in the the boxed area, 
+ choosing a field, then restoring the original screen.  The 
+ original code might look something like this:<br><br>  FUNCTION Xtest()<br><br>  LOCAL cScreen, aFields, nField<br><br>  cScreen := SaveScreen( 3,5,20,25 )
+  @ 3,5 TO 20,25
+  @ 4,6 CLEAR TO 19,24
+  USE COLLECT
+  aFields := Array(Fcount())
+  AFields(aFields)
+  nField := AChoice( 4, 6, 19, 24, aFields )
+  RestScreen( 3,5,14,25,cScreen)<br><br>  RETURN nField<br><br>  /* --------------------- */<br><br>  Now we want to change the code to display the same Browse in
+  a Windows GUI dialogue box:<br><br>  FUNCTION Xtest()<br><br>  #include "express.ch"<br><br>  LOCAL aFields, nField<br><br>  * cScreen := SaveScreen( 3,5,20,25 ) // this isn't needed
+  * @ 3,5 TO 20,25                     // this isn't needed
+  * @ 4,6 CLEAR TO 13,74               // this isn't needed
+  GUI ON   // turn on GUI mode
+  USE COLLECT
+  aFields := Array(Fcount())
+  AFields(aFields)
+  nField := AChoice( 4, 6, 19, 24, aFields )
+  * RestScreen( 3,5,14,25,cScreen)     // this isn't needed<br><br>  RETURN nField<br><br>  /* -------------- */<br><br>  That's all there is to it.  "express.ch" translates the
+  ACHOICE() function to call DC_ACHOICE() which is a Dual-Mode
+  function.<br><br>
+<h3>Files:</h3><pre>EXPRESS.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_achoice.HTM">dc_achoice()</A>
+</pre>
+</html>

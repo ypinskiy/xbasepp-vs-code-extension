@@ -1,0 +1,159 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>SET ALTERNATE</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-08600-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-08610-0000" href="SET_BELL.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-07170-0000" href="Select().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="SET_ALTERNATE.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="SET_ALTERNATE.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('SET_ALTERNATE.html#Example')">Example</a>
+</li>
+<li>
+<a href="SET_ALTERNATE.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">SET ALTERNATE</h1>
+<a id="REF-08600-0010"></a><p class="descr">Writes screen output to a text file.
+
+</p>
+<a name="syntax" /><pre class="Syntax">SET ALTERNATE TO [&lt;cFileName&gt; [ADDITIVE] ]
+SET ALTERNATE on | OFF | &lt;lToggle&gt;
+
+<b>Scope:</b> process-wide
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cFilename&gt;
+</dt><dd><p class="Para"><i>&lt;cFilename&gt;</i> specifies the name of the ASCII file where screen
+output is recorded. The name must contain the drive and path. The file
+name can be specified either as a literal file name or as a character
+expression in parentheses. When the file name is specified without a
+file extension, the extension ".TXT" is used by default.
+</p></dd><dt>ADDITIVE
+</dt><dd><p class="Para">The option ADDITIVE adds the screen output to the current contents of
+the file <i>&lt;cFileName&gt;</i>. Without this option, the contents of the file
+are deleted if the file already exists. If a file with the name
+<i>&lt;cFileName&gt;</i> does not exist, it is created.
+</p></dd><dt>&lt;lToggle&gt;
+</dt><dd><p class="Para"><i>&lt;lToggle&gt;</i> is a logical expression which must appear in parentheses.
+Instead of the logical expression, the option ON can be specified
+for the value .T. (true) or OFF for the value .F. (false). When .T. or
+ON is specified, screen output is recorded in the file <i>&lt;cFileName&gt;</i>.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The command SET ALTERNATE opens an ASCII file to record screen output.
+Only screen output performed using commands like ? or LIST and
+functions like QOut() and QQOut() is written into the file. Commands
+containing the option TO FILE work like SET ALTERNATE. Screen output
+performed using @...SAY is not written into a file by SET ALTERNATE. To
+accomplish this, the output device must be defined by SET DEVICE TO
+PRINTER and the print output directed to a file using SET PRINTER TO
+<i>&lt;cFileName&gt;</i>.
+
+</p><p class="Para">The alternate file (the ASCII file <i>&lt;cFileName&gt;</i>) is not tied to a
+single work area, but can be used from all work areas. Output to the
+file is turned on or off by the options ON | OFF or the logical value of
+<i>&lt;lToggle&gt;</i>. An alternate file is defined by including a file name in
+the command SET ALTERNATE. When SET ALTERNATE TO is called without a
+specified file name, the currently open alternate file is closed and
+recording screen output to a file is no longer possible. The alternate
+file is also closed by the commands CLOSE ALTERNATE and CLOSE ALL.
+</p>
+<h3 class="Heading" id="REF-08600-0120"><a name="Example">SET ALTERNATE </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, names of customers in a file are listed
+// using ?. Only those customers who have not paid an invoice
+// are listed. The invoice file is linked with the customer
+// file using the command SET RELATION.
+
+   PROCEDURE Main
+      USE Customer   ALIAS Cust NEW EXCLUSIVE
+      INDEX ON CustNo TO CustA
+
+      USE Invoice ALIAS Inv NEW
+      SET RELATION TO CustNo INTO CUST
+      GO TOP
+
+      SET ALTERNATE TO "Notices"
+      SET ALTERNATE ON
+
+      DO WHILE .NOT. Eof()
+         IF Inv-&gt;Payment == 0
+            ? Cust-&gt;LName, Cust-&gt;FName, Cust-&gt;CustNo, Inv-&gt;InvNo
+         ENDIF
+         SKIP
+      ENDDO
+
+      SET ALTERNATE TO
+      CLOSE ALL
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="CLOSE.html">CLOSE</a>
+<br>
+<a href="FCreate().html">FCreate()</a>
+<br>
+<a href="FOpen().html">FOpen()</a>
+<br>
+<a href="FWrite().html">FWrite()</a>
+<br>
+<a href="Set().html">Set()</a>
+<br>
+<a href="SET_CONSOLE.html">SET CONSOLE</a>
+<br>
+<a href="SET_PRINTER.html">SET PRINTER</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+STD.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

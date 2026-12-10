@@ -1,0 +1,262 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>My first Web application</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="WAA-00520-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CAR";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="WAA-00530-0000" href="Using_the_Standard_Package_DLL.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="WAA-00510-0000" href="Developing_Web_Applications.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">My first Web application</span>
+<p class="Para">This is a discussion of a small Web application project to provide you
+with the very basic concepts to understand when using WAA1. We will
+build an HTML page with an entry field where a user can enter a
+name. The name is sent to the Web application where it is processed and
+a response is sent back to the Web browser.
+
+</p><p class="Para">Let us first have a look at the Web browser, or client side, of the
+application. It consists of one HTML file which looks like this when
+displayed with a Web browser:
+
+</p><center class="single_bitmap"><img class="single_bitmap" src="../img/waa01.gif"></center>
+<center><span class="Para"><i><b>Entry field in HTML page</b></i><br>&nbsp;</span></center>
+<p class="Para">The user is prompted to enter his name in an entry field and a pushbutton
+is displayed. The HTML code for this page consists of only 16 lines:
+
+</p><pre class="Code">01:  &lt;HTML&gt;
+02:  &lt;HEAD&gt;
+03:     &lt;TITLE&gt;My First Web application&lt;/TITLE&gt;
+04:  &lt;/HEAD&gt;
+05:  &lt;BODY&gt;
+06:  &lt;B&gt;&lt;FONT SIZE=+1&gt;My First HTML Page&lt;/FONT&gt;&lt;/B&gt;&lt;BR&gt;
+07:
+<b>08:     &lt;FORM ACTION="/cgi-bin/waa1gate.exe" METHOD=post&gt;</b>
+09:     &lt;INPUT TYPE=hidden NAME="WAA_PACKAGE" VALUE="myfirst"&gt;
+10:     &lt;INPUT TYPE=hidden NAME="WAA_FORM"    VALUE="SayHello"&gt;
+11:     Enter your name: &lt;INPUT TYPE="text" NAME="TheName" SIZE=20&gt;
+12:     &lt;INPUT TYPE=submit VALUE="Send it"&gt; &lt;P&gt;
+<b>13:     &lt;/FORM&gt;</b>
+14:
+15:  &lt;/BODY&gt;
+16:  &lt;/HTML&gt;
+</pre>
+<p class="Para"><b>Note for WAA version 1.90.347 and higher:</b> This sample utilizes the myfirst.dll
+WAA package included in the WAA Server sample collection.
+Upon WAA version 1.90.347 and higher the samples in general no
+longer require static
+html pages in the root directory of the WWW server, except the index page
+of course. In order to be able to follow-through upon
+explanations in this chapter, first create the html page myfirst.htm
+on the root directory of the web Server. Then this page can be viewed
+in a web browser when the URL <i>http://&lt;servername&gt;/myfirst.htm</i> is entered.
+
+</p><p class="Para">If a different WAA gateway than the waa1gate.exe shall be used, the
+<i>FORM ACTION</i> in the html code above needs to be modified accordingly.
+
+</p><a id="WAA-00520-0090"></a><p class="Para">
+The interesting part of the code is enclosed in the &lt;FORM&gt; and &lt;/FORM&gt; tags.
+In line 8, the ACTION= attribute instructs the HTTP server to invoke the
+gateway WAA1GATE.EXE
+and pass the INPUT values on to it when the form is submitted (by clicking the
+"Send It" pushbutton). Two of the
+input values are defined as <i>hidden</i> (lines 9 and 10). They are not
+displayed in the browser,
+but have a name and a value. You will program such lines frequently since
+"WAA_PACKAGE" indicates the package DLL the WAA server is to use and
+"WAA_FORM" defines the function in the package DLL which creates a response.
+</p><p class="Para">The gateway
+receives information from the HTTP server and forwards it on to the WAA
+server. There, the file MYFIRST.DLL is actually addressed when
+the pushbutton "Send it" is clicked. In the DLL, the function SayHello()
+is programmed and processes the entered string.
+</p><p class="Para">The response of the Web application is displayed when the user clicks
+the pushbutton. This way, the entered string is submitted to the HTTP server
+together with the hidden values. The result is this:
+
+</p><center class="single_bitmap"><img class="single_bitmap" src="../img/waa02.gif"></center>
+<center><span class="Para"><i><b>Result of the Web application</b></i><br>&nbsp;</span></center>
+<p class="Para">Since the response is displayed in the Web browser, it is clear that the
+Web application (or package DLL) assembles an HTML page and returns it via
+the gateway to the HTTP server which, in turn, forwards it to the
+Web browser, or client station. The assembly of the HTML page is done with
+the following 24 lines of Xbase++ code which represent the entire
+Web application:
+
+</p><pre class="Code"><b>01:  FUNCTION _Register( oPackage )</b>
+02:     oPackage:registerForm( "SAYHELLO" )
+03:    RETURN .T.
+04:
+<b>05:  FUNCTION _Version()</b>
+06:    RETURN "Version 1.0"
+07:
+<b>08:  FUNCTION _Copyright()</b>
+09:    RETURN "Alaska Software, (c) 1998. All rights reserved."
+10:
+11:  FUNCTION SayHello( oHTML, oContext )
+12:     LOCAL cName := oHTML:getVar( "TheName" )
+13:     LOCAL cINet := oContext:getRemoteAddr()
+14:
+15:     IF Empty( cName )
+16:        oHTML:message( "Error in SayHello()", "No name specified" )
+17:     ELSE
+18:        oHTML:header()
+19:        oHTML:put( "&lt;P&gt;Hello " + cName + "! &lt;/P&gt;" )
+20:        oHTML:put( "&lt;P&gt;Your internet address is " + cINet + "&lt;/P&gt;" )
+21:        oHTML:footer()
+22:     ENDIF
+23:
+24:    RETURN .T.
+</pre>
+<p class="Para">The code starts with the declaration of three compulsory functions that
+<b>must exist</b> in each Web application: _Register(), _Copyright() and _Version().
+The _Register() function receives a package object from the WAA server and
+registers all function names that may be called from an HTML page. This
+is accomplished by passing the function names as character strings to
+the <i>:registerForm()</i> method of the object. Each registered function
+is responsible for the assembly of one HTML page, or Form.
+Have a look again at line 10 in the HTML file:
+
+</p><pre class="Code">10:     &lt;INPUT TYPE=hidden NAME="WAA_FORM"    VALUE="SayHello"&gt;
+</pre>
+<a id="WAA-00520-0180"></a><p class="Para">
+The name "WAA_FORM" of the hidden INPUT TYPE indicates a registered
+form-function
+in a package DLL, while VALUE= specifies the function's name. Therefore,
+the function SayHello() is invoked by the WAA server to process data
+received via the gateway.
+</p><p class="Para">For data processing, each registered form-function receives two objects: one
+represents the HTML page on the client side (oHTML) and the other one
+holds information about the context, or connection, when the function is
+called (oContext). The oHTML object knows what was entered in the entry
+field, and we know the name of the variable from line 11 in the HTML file:
+</p><pre class="Code">11:     Enter your name: &lt;INPUT TYPE="text" NAME="TheName" SIZE=20&gt;
+</pre>
+<p class="Para">By passing the variable name "TheName" to the <i>:getVar()</i> method of
+the oHTML object in line 12 of the PRG code, we retrieve its value, or
+what was entered by
+the user. From here on it is pretty simple to process the data and to
+assemble an HTML page as a response. It is done in the lines 18-21 by
+calling various methods of the oHTML object.
+</p><p class="Para">The important part is that the assembly of the HTML page is embedded
+within the method calls <i>:header()</i> and <i>:footer()</i>. These methods
+mark the begin and the end of an HTML page returned to the client station.
+Between <i>:header()</i> and <i>:footer()</i>, the method <i>:put()</i> is
+used in the example to create two paragraphs (HTML tags &lt;P&gt; and &lt;/P&gt;)
+in the returned HTML page. Both paragraphs contain information retrieved
+from the oHTML and oContext object. The RETURN value .T. (true) of the
+function tells the WAA server that the HTML page is complete and can
+be returned to the HTTP server. If the return value would be .F. (false),
+the WAA server would not send the assembled page.
+</p><p class="Para">So far, we have seen the client side (HTML file) and the server side
+(PRG file) of the Web application. Now let's see how to put the pieces
+together. The HTML file must be located in a directory visible
+to the HTTP server. Usually it is a sub-directory of \&lt;ROOT&gt;\htdocs where
+&lt;ROOT&gt; is the root directory of the HTTP server.
+</p><a id="WAA-00520-0240"></a><p class="Para">
+The PRG file must be compiled and linked to a DLL file which can be loaded
+dynamically. The easiest way to accomplish this is to use a project file
+and let the Alaska ProjectBuilder (PBUILD.EXE) do the job. Assuming the
+example PRG code is contained in the file MYFIRST.PRG, the project file
+(PROJECT.XPJ) looks like this:
+
+</p><pre class="Code">[PROJECT]
+    COMPILE       = xpp <b>/dll:dynamic</b> /w /wi /wl /wu
+    COMPILE_FLAGS = -q
+    DEBUG         = yes
+    GUI           = no
+    LINKER        = alink
+    LINK_FLAGS    =
+    RC_COMPILE    = arc
+    RC_FLAGS      = -v
+    PROJECT.XPJ
+
+[PROJECT.XPJ]
+    MYFIRST.DLL
+
+[MYFIRST.DLL]
+    MYFIRST.PRG
+</pre>
+<p class="Para">Note the compiler switch <i>/dll:dynamic</i>. It must be used for creating a
+package DLL since the WAA server loads package DLLs dynamically. The
+result of the ProjectBuilder is the file MYFIRST.DLL which contains the
+Web application. All what is left to do is to edit the WAA1SRV.CFG
+file and add the name and location of the new Web application. For example,
+we add this line to the configuration file:
+
+</p><pre class="Code">   addpkg = \alaska\waa1w32\source\samples\waa\misc\myfirst
+</pre>
+<p class="Para">When WAA1SRV.EXE starts, it loads the file MYFIRST.DLL and is ready to
+respond to user input made in the HTML page on the client station.
+
+</p><p class="Para"><b>Summary</b>
+</p><p class="Para">This chapter has outlined the basic concepts for developing Web
+applications using the Alaska Web Application Adaptor.
+</p><p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+-
+</span>
+The client side is implemented in an HTML file which contains the HTML
+tags &lt;FORM&gt; and &lt;INPUT TYPE ...&gt;. This HTML file must be visible for
+the HTTP server.
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+-
+</span>
+Two hidden INPUT TYPEs must be used, which use the name/value pair syntax.
+One uses NAME="WAA_PACKAGE" and its VALUE= indicates the file name
+of the package DLL. The other one
+uses as name/value pair WAA_FORM and the name of the form-function that
+is to be invoked.
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+-
+</span>
+The server side is implemented in a PRG file which is linked as a
+dynamically loadable DLL.
+In the PRG code, three functions must be programmed. All other functions
+that may be called from a client station (HTML page) must be
+registered in the _Register() function. They assemble HTML pages and
+are called <i>form-functions</i>.
+
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+-
+</span>
+Name and location of the DLL file must be specified in the WAA1SRV.CFG file.
+
+
+</p>
+</div><!-- id="content" -->
+</body>
+</html>

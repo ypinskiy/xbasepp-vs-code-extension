@@ -1,0 +1,223 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Constants for the function FieldInfo()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-10010-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BNK";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-10020-0000" href="NTXDBE_(ORDER_component).html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-10000-0000" href="Retrieve_information_about_the_FOXDBE_with_DbInfo().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Constants for the function FieldInfo()</span>
+<p class="Para"><a id="REF-10010-0010" name="REF-10010-0010"></a><span class="updated">Whenever a DBF file is opened with the FOXDBE, additional information for
+each field can be retrieved using the function FieldInfo(). A #define 
+constant identifying what specific information is required,
+must be passed on to the function. The #define constants are defined
+in the dmlb.ch include file and begin with the prefix FLD_. In addition to 
+these generic constants, which are valid for all Xbase++ DatabaseEngines, the 
+following FOXDBE-specific constants can be passed to the function FieldInfo().
+These FOXDBE-specific constants are defined in the #include file foxdbe.ch. 
+
+</span></p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="4">Constants for FieldInfo() with the FOXDBE</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">*)</td>
+
+<td class="xpprefcoltitle">Data type</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="4"> *) ro=READONLY , rw=READ/WRITEABLE</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>FOXFLD_READONLY</td>
+<td>rw</td>
+<td>L</td>
+<td>Field read-only state</td>
+</tr>
+
+<tr>
+<td>FOXFLD_SEQUENCE_NEXTVAL</td>
+<td>rw</td>
+<td>N</td>
+<td>Next value for sequenced field</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para"><b>FOXFLD_READONLY</b>
+</p><p class="Para">This constant returns or changes the read-only state of a field. By default
+all fields except sequenced/auto increment fields are read/writeable. Using this 
+constant a writeable field can be made read-only as shown in the sample
+below.
+</p><pre class="Code">#include "foxdbe.ch"
+
+// Load only storage DatabaseEngine FOXDBE
+// 
+PROCEDURE DbeSys()
+  DbeLoad("FOXDBE")
+  DbeSetDefault("FOXDBE")
+RETURN
+
+PROCEDURE Main()
+  LOCAL aStru := {}
+
+  AAdd( aStru , { "NAME"    ,"C", 10 ,  0 } )
+  AAdd( aStru , { "CUST_ID" ,"N",  8 ,  0 } )
+
+  DbCreate("TEST",aStru,"FOXDBE")
+  USE TEST EXCLUSIVE
+
+  ? FieldInfo( 1 , FOXFLD_READONLY )
+  DbAppend()
+  FIELD-&gt;CUST_ID := 2006
+  FIELD-&gt;NAME    := "CapeHorn"
+  DbCommit()
+
+  ? FIELD-&gt;CUST_ID,FIELD-&gt;NAME
+
+  // Set field CUST_ID to read-only to avoid future write access
+  //
+  FieldInfo( FieldPos("CUST_ID") , FOXFLD_READONLY , .T. )
+
+  // Any attempt to write to the field CUST_ID raises a runtime error
+  //
+  FIELD-&gt;CUST_ID := 2007
+
+  USE
+RETURN
+</pre>
+<p class="Para"><b>Note:</b> Using this constant, read-only fields such as sequenced fields can 
+be made writeable. If a sequenced field is made writeable the DatabaseEngine 
+automatically maintains the related header information according to the rule outlined
+in the pseudo code below. It should be noted that assigning a value to a 
+sequenced field is an resource intensive operation due to the necessary header update.
+</p><pre class="Code">IF( field-value-assigned &gt; header-next-value )
+  header-next-value := field-value-assigned + header-step-value
+  update-header()
+ENDIF
+
+</pre>
+<p class="Para"><b>FOXFLD_SEQUENCE_NEXTVAL</b>
+</p><p class="Para">Using this constant the default value of the next append operation for the 
+specific sequenced field can be determined or configured. However great care
+must be taken to ensure integrity, the database engine is not able to verify
+whether the value specified as the next default value of the sequenced field 
+has already been used. This has to be guaranteed by the developer. The sample below
+illustrates the usage and semantics of the FOXFLD_SEQUENCE_NEXTVAL constant.
+
+</p><pre class="Code">#include "foxdbe.ch"
+
+PROCEDURE DbeSys()
+  DbeLoad("FOXDBE")
+  DbeSetDefault("FOXDBE")
+RETURN
+
+PROCEDURE Main()
+  LOCAL aStru := {}
+  LOCAL cbOld
+  LOCAL oE
+
+  // create table with sequenced field
+  //
+  AAdd( aStru , { "CUST_ID"  ,"S", 100 , 10 } )
+  AAdd( aStru , { "NAME" ,"C", 10 ,  0 } )
+  DbCreate("TEST",aStru,"FOXDBE")
+  USE TEST EXCLUSIVE
+
+
+  //
+  // show initial next-value, append record and 
+  // display new next-value reserved for next append operation
+  // 
+  ? "CUST_ID next-value:", FieldInfo( 1 , FOXFLD_SEQUENCE_NEXTVAL )
+
+  DbAppend()
+  FIELD-&gt;NAME := "CapeHorn"
+  ? "Record:",FIELD-&gt;CUST_ID,FIELD-&gt;NAME
+  DbCommit()
+
+  ? "CUST_ID next-value:", FieldInfo( 1 , FOXFLD_SEQUENCE_NEXTVAL )
+  ? ""  
+
+  //
+  // explicit set new next-value for next append operation
+  // and append new record
+  //
+  FieldInfo( 1 , FOXFLD_SEQUENCE_NEXTVAL , 2000 )
+  DbAppend()
+  FIELD-&gt;NAME := "Cape Pillar"
+  DbCommit()
+  ? "Record:",FIELD-&gt;CUST_ID,FIELD-&gt;NAME
+
+  //
+  // close table, re-open it, show next-value for next
+  // append operation, perform append and show next-value
+  // 
+  USE
+  USE TEST EXCLUSIVE
+
+  ? "Next Value:", FieldInfo( 1 , FOXFLD_SEQUENCE_NEXTVAL )
+  DbAppend()
+  FIELD-&gt;NAME := "North Cape"
+  DbCommit()
+  ? "Record:",FIELD-&gt;CUST_ID,FIELD-&gt;NAME
+  ? "CUST_ID next-value:", FieldInfo( 1 , FOXFLD_SEQUENCE_NEXTVAL )
+
+  USE
+RETURN
+</pre>
+</div><!-- id="content" -->
+</body>
+</html>

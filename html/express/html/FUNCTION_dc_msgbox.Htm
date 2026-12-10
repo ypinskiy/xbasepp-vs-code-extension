@@ -1,0 +1,147 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_msgbox()</h2>
+<h3>Display an array of messages in a window</h3>
+ DC_MSGBOX() is used to display a set of message lines in a
+ window.  The two (2) starting coordinates and an array of
+ characters strings are passed.  The width and length of the box
+ will be determined automatically by the width of the longest
+ item and the number of items.
+
+<h3>Syntax:</h3><pre>DC_MsgBox ( [<a href=#dc_msgbox:nStartRow>&#060nStartRow&#062</a>], ;
+            [<a href=#dc_msgbox:nStartCol>&#060nStartCol&#062</a>], ;
+            <a href=#dc_msgbox:aMessages>&#060aMessages&#062</a>, ;
+            [<a href=#dc_msgbox:cTitle>&#060cTitle&#062</a>], ;
+            [<a href=#dc_msgbox:lWait>&#060lWait&#062</a>], ;
+            [<a href=#dc_msgbox:nSeconds>&#060nSeconds&#062</a>], ;
+            [<a href=#dc_msgbox:lYesNo>&#060lYesNo&#062</a>], ;
+            [@<a href=#dc_msgbox:nChoice>&#060nChoice&#062</a>], ;
+            [<a href=#dc_msgbox:aButtons>&#060aButtons&#062</a>], ;
+            [<a href=#dc_msgbox:aMenuId>&#060aMenuId&#062</a>], ;
+            [<a href=#dc_msgbox:cMenuName>&#060cMenuName&#062</a>], ;
+            [@<a href=#dc_msgbox:cHotKey>&#060cHotKey&#062</a>], ;
+            [<a href=#dc_msgbox:cFont>&#060cFont&#062</a>], ;
+            [<a href=#dc_msgbox:bEval>&#060bEval&#062</a>], ;
+            [<a href=#dc_msgbox:nIcon>&#060nIcon&#062</a>], ;
+            [<a href=#dc_msgbox:lNoRestore>&#060lNoRestore&#062</a>], ;
+            [<a href=#dc_msgbox:lAlwaysOnTop>&#060lAlwaysOnTop&#062</a>], ;
+            [<a href=#dc_msgbox:aColor>&#060aColor&#062</a>], ;
+            [<a href=#dc_msgbox:aButtonSize>&#060aButtonSize&#062</a>, ;
+            [<a href=#dc_msgbox:lHorizontal>&#060lHorizontal&#062</a>], ;
+            [<a href=#dc_msgbox:oOwner>&#060oOwner&#062</a>] ) -&#062 lStatus        
+
+
+</pre>
+<h3>Returns:</h3><pre> A logical .TRUE. if the last key pressed by the user is a "Y",
+ .FALSE. otherwise.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_msgbox:nStartRow"></a>&#060nStartRow&#062 is the starting screen row.
+<a name="dc_msgbox:nStartCol"></a>&#060nStartCol&#062 is the starting screen column.
+If no coordinates are given, then the message box will be
+displayed in the middle of the screen.
+
+<a name="dc_msgbox:aMessages"></a>&#060aMessages&#062 is an array of character strings.
+
+<a name="dc_msgbox:cTitle"></a>&#060cTitle&#062 is the title to place at the top of the message box.
+If this parameter is not passed, then the title will be the
+default title established by DC_MsgBoxTitle().
+
+<a name="dc_msgbox:lWait"></a>&#060lWait&#062 will add an additional line to the message box - "Press
+any key to continue..." and wait for the user to press a key.
+
+<a name="dc_msgbox:nSeconds"></a>&#060nSeconds&#062 will display the box for a specified number of
+seconds or until a key is hit.
+
+<a name="dc_msgbox:lYesNo"></a>&#060lYesNo&#062 if .t. will display YES / NO menu items below the
+message text.  .F. (default) will behave normally.
+
+<a name="dc_msgbox:nChoice"></a>&#060nChoice&#062 : 1 will default to YES (default),  2 will default
+to NO.  If passed by reference and an array of &#060aItems&#062 is
+also passed, then the value returned will be equivalent to
+the menu item selected.
+
+<a name="dc_msgbox:aButtons"></a>&#060aButtons&#062 - An array of menu buttons to choose from.  The number
+of the selected item will be returned in the &#060@nChoice&#062
+variable.  This is a single dimensional array containing captions
+for the buttons.
+
+<a name="dc_msgbox:aMenuId"></a>&#060aMenuId&#062 - An optional array of unique Menu ID codes (up to 8
+characters) for each menu item in &#060aButtons&#062.  This array is
+needed to enable the PERSISTENT MENU SELECTION feature.  See
+DC_MenuPull() for more information.
+
+<a name="dc_msgbox:cMenuName"></a>&#060cMenuName&#062 - An optional parameter with a "unique" name for
+this menu.  This name is needed to enable the PERSISTENT MENU
+SELECTION feature.  See DC_MenuPull() for more information.
+
+<a name="dc_msgbox:cHotKey"></a>@&#060cHotKey&#062 - An optional parameter to return the value of the
+high-lighted letter in the selected menu item when using
+DC_MSGBOX() with an array of menu items.  This must be a variable,
+passed by reference, in which to store a character value.
+
+<a name="dc_msgbox:cFont"></a>&#060cFont&#062 is the font to use for the message text.  This must conform
+to standard font declarations used with the :setFontCompoundName()
+method of XbpStatic().
+
+<a name="dc_msgbox:bEval"></a>&#060bEval&#062 is a code block to evaluate after the Message box is 
+created.  The Messsage box dialog object is passed to the code 
+block.
+
+<a name="dc_msgbox:nIcon"></a>&#060nIcon&#062 is the icon to use in the message box text area.
+The default is XBPSTATIC_SYSICON_ICONQUESTION when the YESNO clause
+is used otherwise it is XBPSTATIC_SYSICON_ICONINFORMATION.
+
+<a name="dc_msgbox:lNoRestore"></a>&#060lNoRestore&#062 overrides the setting of DC_AutoRestoreWindow().
+
+<a name="dc_msgbox:lAlwaysOnTop"></a>&#060lAlwaysOnTop&#062 forces the window to remain on the top of all 
+other application windows.
+
+<a name="dc_msgbox:aColor"></a>&#060aColor&#062 is a 2-element array of foreground and background colors.
+The default color is set by the DC_MsgBoxColor() get-set function.
+
+&#060aButtonWidth&#062 is an array containing the width and height, in
+pixels, of the buttons created with the &#060aItems&#062 parameter, 
+otherwise the buttons will be sized to the longest caption.
+
+<a name="dc_msgbox:lHorizontal"></a>&#060lHorizontal&#062 will create the buttons horizontally instead of
+vertically.
+
+<a name="dc_msgbox:oOwner"></a>&#060oOwner&#062 &#060oOwner&#062 is the owner of the message box. If the owner 
+parameter is not used, the message box will center in the 
+object returned by the SetAppWindow() function, otherwise it 
+will center on the owner.
+
+</pre>
+<h3>Notes:</h3> If only one parameter, a Character string or an Array is passed, then DC_MSGBOX() will display the contents of the character string or the array and an "OK".<br><br> Use DC_MsgBoxExpress() to override the default behavior of DC_MsgBox().<br><br>
+<h3>Examples:</h3><pre> PROCEDURE Xtest( )
+
+ LOCAL oOldAppWin := SetAppWindow(DC_QOUTWINDOW()), cFileName
+
+ DC_Gui(.f.)
+
+ DC_MSGBOX( 10,5, { 'You must open a data file first' },,.t. )
+
+ SetAppWindow( oOldAppWin )
+
+ DC_Gui( .t. )
+
+ cFileName := 'JUNK'
+
+ IF DC_MSGBOX( ,, { 'Delete '+cFileName+'? ' },  ;
+                     'Delete a File',,,.t. )
+   ERASE (cFileName)
+ ENDIF
+
+ RETURN
+
+</pre>
+<h3>Files:</h3><pre>_DCMSG.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_alert.HTM">dc_alert()</A>
+   <A HREF="COMMANDS_DCMSGBOX.HTM">DCMSGBOX</A>
+   <A HREF="FUNCTION_dc_msgboxtitle.HTM">dc_msgboxtitle()</A>
+   <A HREF="FUNCTION_dc_msgboxgui.HTM">dc_msgboxgui()</A>
+   <A HREF="FUNCTION_dc_msgboxescape.HTM">dc_msgboxescape()</A>
+   <A HREF="FUNCTION_dc_msgboxexpress.HTM">dc_msgboxexpress()</A>
+</pre>
+</html>

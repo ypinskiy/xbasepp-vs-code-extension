@@ -1,0 +1,127 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_mergegetlists()</h2>
+<h3>Merge two GetLists into one</h3>
+ DC_MergeGetLists() is used to combine two GetList arrays into
+ a single GetList array.  This is required when it is necessary to:<br><br> (1) create two separate dialog windows using DCREAD GUI with
+ the EXIT clause and then combine the GetLists to pass on to
+ the DC_ReadGuiEventLoop() event handler <br><br> (2) add dialog items to an existing dialog and GetList when
+ designing a dialog for optimum performance.<br><br> Only the options assigned to the first GetList will be carried 
+ forward to the merged GetLists.
+<h3>Syntax:</h3><pre> DC_MergeGetLists( <a href=#dc_mergegetlists:aGetList1>&#060aGetList1&#062</a>, ;
+                   <a href=#dc_mergegetlists:aGetList2>&#060aGetList2&#062</a> ) -&#062 aGetList1
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_mergegetlists:aGetList2"></a><a name="dc_mergegetlists:aGetList1"></a>&#060aGetList1&#062 and &#060aGetList2&#062 are GetList arrays containing 
+DC* commands.  The items in &#060aGetList2&#062 are added to &#060aGetList1&#062.
+
+</pre>
+<h3>Examples:</h3><pre>FUNCTION XTest()
+
+/* This example shows how to merge to dialogs into one
+   with a common GetList and a single event loop */
+
+LOCAL GetList := {}, aGetList1, aGetList2, dDate1 := Date(), ;
+      dDate2 := Date() + 2, cName1 := Space(10), cName2 := Space(10), ;
+      oDlg1, oDlg2
+
+@ 0,0 DCSAY 'Enter Date 1' GET dDate1 ;
+      GETTOOLTIP 'Enter a Valid Start Date'
+@ 1,0 DCSAY 'Enter Date 2' GET dDate2 ;
+      GETTOOLTIP 'Enter a Valid End Date'
+
+DCREAD GUI FIT ADDBUTTONS EXIT PARENT @oDlg1 SAVE ;
+      TITLE 'Enter Date Information'
+
+aGetList1 := GetList
+
+GetList := {}
+
+@ 0,0 DCSAY 'Enter Name 1' GET cName1 ;
+      GETTOOLTIP 'Enter a Valid Start Name'
+@ 1,0 DCSAY 'Enter Name 2' GET cName2 ;
+      GETTOOLTIP 'Enter a Valid End Name'
+
+DCREAD GUI FIT EXIT PARENT @oDlg2 SAVE ;
+      TITLE 'Enter Name Information'
+
+oDlg2:setPos( { oDlg1:currentPos()[1], ;
+                oDlg1:currentPos()[2] + oDlg1:currentSize()[2]} )
+
+aGetList2 := GetList
+
+GetList := DC_MergeGetLists( aGetList1, aGetList2 )
+
+DC_ReadGuiEventLoop( GetList )
+
+oDlg1:destroy()
+oDlg2:destroy()
+
+RETURN nil
+
+--------------------------
+
+FUNCTION XTest2
+
+/* This example demonstrates how to create a dialog that
+   builds objects and adds items to the GetList on demand
+   rather than all at once.  This improves performance
+   by creating the objects only when they are needed.
+   The Gets on a Tab Page will be created the first time
+   the respective Tab Page is selected and only if it
+   is selected. */
+
+LOCAL GetList := {}, aTabPages[8], aGets[8,20], i, j, aBuildGets[8], ;
+      GetOptions
+
+AFill(aBuildGets,.t.)
+FOR i := 1 TO 8
+  IF i = 1
+    @ 0,0 DCTABPAGE aTabPages[i] SIZE 80,23 ;
+          CAPTION 'Page ' + Alltrim(Str(i)) PREOFFSET 0 POSTOFFSET 90 ;
+          EVAL BuildBlock(aTabPages,aBuildGets,i,GetList,aGets)
+
+  ELSE
+    @ 0,0 DCTABPAGE aTabPages[i] RELATIVE aTabPages[i-1] ;
+          CAPTION 'Page ' + Alltrim(Str(i)) ;
+          GOTFOCUS BuildBlock(aTabPages,aBuildGets,i,GetList,aGets)
+  ENDIF
+NEXT
+
+DCREAD GUI FIT TITLE 'Tab Pages full of Data'
+
+RETURN nil
+
+* ------------------
+
+STATIC FUNCTION BuildBlock( aTabPages, aBuildGets, i, GetList, aGets )
+
+RETURN {||BuildGets(aTabPages,aBuildGets,i,GetList,aGets)}
+
+* ------------------
+
+STATIC FUNCTION BuildGets( aTabPages, aBuildGets, i, aGetList, aGets )
+
+LOCAL j, GetOptions, GetList := {}
+
+IF aBuildGets[i]
+
+  aBuildGets[i] := .f.
+  FOR j := 1 TO 20
+    aGets[i,j] := Pad('This is the data in Get ' + ;
+       Alltrim(Str(i)) + '/' + Alltrim(Str(j)),40)
+    @ j+1, 5 DCSAY 'This is Say ' + ;
+       Alltrim(Str(i)) + '/' + Alltrim(Str(j)) ;
+       GET aGets[i,j] PARENT aTabPages[i] ;
+       SAYSIZE 15
+  NEXT
+  DCREAD GUI PARENT aTabPages[i] EXIT SAVE
+  DC_MergeGetLists(aGetList,GetList)
+
+ENDIF
+
+RETURN nil
+
+</pre>
+<h3>Files:</h3><pre>_DCGETBX.PRG, DCLIPX.DLL</pre>
+</html>

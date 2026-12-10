@@ -1,0 +1,225 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>STATIC</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-01420-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-01440-0000" href="Class_Declaration.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-01410-0000" href="RETURN.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="STATIC.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="STATIC.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('STATIC.html#Example')">Example</a>
+</li>
+<li>
+<a href="STATIC.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">STATIC</h1>
+<a id="REF-01420-0010"></a><p class="descr">Declaration and initialization of STATIC variables.
+
+</p>
+<a name="syntax" /><pre class="Syntax">STATIC &lt;VarName&gt; [[:= &lt;Expression&gt;], ... ]
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;VarName&gt;
+</dt><dd><p class="Para"><i>&lt;VarName&gt;</i> designates the name of a STATIC variable. If the array
+element operator [] immediately follows <i>&lt;VarName&gt;</i>, an array is
+assigned to the variable. The array can be dimensioned by specifying a
+number of elements, as in:
+</p><pre class="Code">   STATIC &lt;aArray&gt;[&lt;nDimension1&gt;, &lt;nDimension2&gt;,...] // or
+   STATIC &lt;aArray&gt;[&lt;nDimension1&gt;][&lt;nDimension2&gt;]...
+</pre>
+<p class="Para">If an array is declared in this form, all array elements have the value
+NIL. The size of an array is unlimited in the number of elements and the
+number of dimensions.
+</p><p class="Para"><b>Attention:</b> <i>&lt;VarName&gt;</i> must be specified at compile time and
+cannot be generated with the macro operator (&amp;) at runtime.
+</p></dd><dt>&lt;Expression&gt;
+</dt><dd><p class="Para"><i>&lt;Expression&gt;</i> is an expression whose value can be assigned to the
+variable using the inline assignment operator (:=). If no assignment is
+done, the variable is initialized with the value NIL. If the variable
+was initialized as an array as described above, no assignment can be
+made. The value of the expression <i>&lt;Expression&gt;</i> must be known at
+compile time and can therefore only be a constant or a literal array.
+The expression may not contain a function call, since this can be
+evaluated only at runtime.
+</p><p class="Para">Multiple variables can be declared as long as the variable names,
+including assignment, are separated by commas.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The STATIC declaration declares variables of storage class STATIC. The
+STATIC variables are initialized only once and their lifetime is the
+entire runtime. Their visibility is dependent on the declaration:
+</p><p class="Para">If STATIC variables are declared within a function or procedure, they
+are visible only within that function or procedure, and not in any
+subfunctions or procedures.
+</p><p class="Para">If STATIC variables are declared in the source code file before the
+first FUNCTION or PROCEDURE declaration, their visibility extends to all
+functions and procedures in that source code file. They are not visible
+to modules in other files. In order for STATIC variables to have
+file-wide visibility, you must use the /N compile switch.
+</p><p class="Para">STATIC variables keep their value after the function or procedure in
+which they are declared ends. They are not automatically released. After
+multiple calls to the function or procedure in which the STATIC variable
+is declared, the variable contains what was set as of the end of the
+last call. This also applies to recursive functions. STATIC variables
+are initialized only once and keep their value.
+</p><p class="Para">The STATIC declaration must come before all other executable statements,
+including the statements PRIVATE, PUBLIC and PARAMETERS. <i>&lt;VarName&gt;</i>
+can occur only once within a function. If a PRIVATE or PUBLIC variable
+already exists with the name <i>&lt;VarName&gt;</i>, it is "hidden" and is no
+longer visible within the function or procedure in which a STATIC
+variable of the same name is declared.
+</p><p class="Para">The length of a variable name is unlimited, but only the first 255
+characters are significant. A variable name consists of alphanumeric
+characters, and the first character may not be numeric. The underscore
+(_) is permitted as a special character.
+</p><p class="Para">A STATIC variable can be initialized in the declaration, using the
+inline assignment operator (:=). STATIC variables can be initialized
+with constants or literal arrays of any dimension and size, and the
+value must be known at compile time. If no assignment is made, STATIC
+variables have the value NIL. The initialization values are assigned to
+the variables when the program starts.
+</p><p class="Para"><b>Note:</b>
+STATIC variables cannot be saved in a file with the SAVE command. SAVE
+can only be used with PRIVATE and PUBLIC variables.
+</p><p class="Para">The macro operator (&amp;) cannot compile an expression containing the name
+of a STATIC variable as a character string. The reason is that the
+references to STATIC variables are resolved during compilation and the
+symbol name does not exist at runtime.
+</p><p class="Para">The data type of STATIC variables can only be determined with the
+function Valtype() and not with the function Type(). This is because the
+Type() function uses the macro operator in order to determine the data
+type of a variable or expression. A character string must always be
+passed to the function Type(). Valtype() establishes the data type of a
+value without macros.
+</p><p class="Para">In order to be able to track STATIC variables in the debugger, the
+source code files (PRG files) must be compiled with the /B compiler
+switch so that the names of the STATIC variables remain available as
+debug information.
+</p>
+<h3 class="Heading" id="REF-01420-0230"><a name="Example">STATIC usage </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example shows declaring and initializing STATIC variables
+
+   STATIC aChar := { "A","B","C","D" }  // Variable visible
+                                        // throughout file
+   PROCEDURE Main
+      STATIC cString := "Xbase++"       // Initialized STATICS
+      STATIC lLogic  := .T.             // only visible in procedure
+      STATIC aArray[4] , dDate, nNumber // Array with NIL elements
+                                        // and variables with value NIL
+
+      FOR nNumber:=1 TO 4
+          aArray[nNumber] := Test( nNumber )
+      NEXT
+
+      ? aArray[1] == aChar[1]           // Result: .T.
+
+   RETURN
+
+
+   PROCEDURE Test( n )
+
+   RETURN aChar [n]
+</pre><h3 class="Heading" id="REF-01420-0240"><a name="Example">UDF to generate temporary file names </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-01420-0240"></a><pre class="Code">// In the example, a UDF returns a different file name with each call,
+// which is suitable for generating temporary file names.
+// The file name is formed from a STATIC variable, a counter, and the
+// return value of the function.
+
+   FUNCTION TempFileName()
+      STATIC snCount := 0
+      LOCAL  cFileName
+
+      IF ++ snCount == 100
+         snCount := 0
+      ENDIF
+
+      cFileName   := PadL( snCount, 2, "_" )    + ;
+                     StrTran( Time(), ":", "" ) + ;
+                     ".$$$"
+   RETURN cFileName
+</pre><h3 class="Heading" id="REF-01420-0250"><a name="Example">UDF for a random number generator </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, a UDF generates random numbers from 0 to a maximum
+// positive number.
+
+   FUNCTION Random( nLimit )
+      STATIC snRandom
+      LOCAL nDecimals, cLimit
+
+      IF snRandom == NIL
+         snRandom := Seconds() / Exp(1)
+      ENDIF
+
+      snRandom    := Log( snRandom + Sqrt(2) ) * Exp(3)
+      snRandom    := Val( Str(snRandom - Int(snRandom), 17, 15 ) )
+      cLimit      := Transform( nLimit, "@N" )
+      nDecimals   := At(".", cLimit)
+
+      IF nDecimals &gt; 0
+         nDecimals:= Len(cLimit)-nDecimals
+      ENDIF
+
+   RETURN Round( nLimit * snRandom, nDecimals )
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="FUNCTION.html">FUNCTION</a>
+<br>
+<a href="LOCAL.html">LOCAL</a>
+<br>
+<a href="PRIVATE.html">PRIVATE</a>
+<br>
+<a href="PROCEDURE.html">PROCEDURE</a>
+<br>
+<a href="PUBLIC.html">PUBLIC</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

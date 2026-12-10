@@ -1,0 +1,198 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCGRABOX</h2>
+<h3>Draw a Box</h3>
+ The command @..DCGRABOX creates a new GraBox() object 
+ and adds the object to the array named GETLIST which is later
+ processed by the DC_READGUI() function or by the DCREAD GUI
+ command.  The GETLIST array must be first declared and 
+ initialized to the value of {}.  The command DCREAD GUI activates 
+ the display/edit mode for all objects found in the GetList array. 
+ A Get object remains stored as long as it is referenced 
+ in an array or by a variable.  The commands CLEAR and 
+ CLEAR GETS assign an empty array to the GetList variable. 
+ This also occurs after the completion of the DCREAD GUI command 
+ if it is called without the SAVE option, causing all Get 
+ objects referenced by the GetList array to be released. <br><br> @..DCGRABOX objects can be combined with any objects that
+ that use the DCDIALOG system, such as @..DCSAY, @..DCCHECKBOX, 
+ @..DCRADIO, @..DCBUTTON or @..DCTABPAGE.
+
+<h3>Syntax:</h3><pre>@ &#060nSRow&#062,&#060nSCol&#062 TO &#060nERow&#062,&#060nECol&#062 DCGRABOX ;
+  [<a href=#DCGRABOX:COLOR>COLOR</a> &#060ncFgC&#062 [,&#060ncBgC&#062] ] ;
+  [<a href=#DCGRABOX:PARENT>PARENT</a> &#060oParent&#062] ;
+  [<a href=#DCGRABOX:PIXEL>PIXEL</a>] ;
+  [<a href=#DCGRABOX:ATTRIBUTE>ATTRIBUTE</a> &#060aAttr&#062] ;
+  [<a href=#DCGRABOX:RELATIVE>RELATIVE</a> &#060oRel&#062] ;
+  [<a href=#DCGRABOX:TITLE>TITLE</a> &#060cTitle&#062] ;
+  [<a href=#DCGRABOX:ID>ID</a> &#060cId&#062] ;
+  [<a href=#DCGRABOX:GROUP>GROUP</a> &#060cGroup&#062] ;
+  [<a href=#DCGRABOX:FILL>FILL</a> &#060nFill&#062] ;
+  [<a href=#DCGRABOX:HRADIUS>HRADIUS</a> &#060nHrad&#062] ;
+  [<a href=#DCGRABOX:VRADIUS>VRADIUS</a> &#060nVrad&#062] 
+
+
+
+
+
+</pre>
+<h3>Arguments:</h3><pre>&#060nSRow&#062, &#060nSCol&#062, &#060nERow&#062, &#060nECol&#062 are the row and column of 
+the screen.  Coordinates are always relative to position 0,0 
+<a name="DCGRABOX:RELATIVE"></a>ie. Top,Left of the parent object, unless the RELATIVE &#060oRel&#062 
+argument is used.  If no parent is assigned, then the parent 
+<a name="DCGRABOX:PIXEL"></a>is the Dialog box. IF the PIXEL option is set to .TRUE. in 
+DCGETOPTIONS, then the numbers are in pixels otherwise they 
+are in standard text-based coordinates.  You can also force 
+the pixel mode by including PIXEL as a command argument.
+
+RELATIVE &#060oRel&#062 is an optional object in the Getlist which
+determines the start coordinates of this object.  If this
+option is used, then the &#060nSrow&#062, &#060nSCol&#062 coordinates are
+relative to the starting coordinates of &#060oRel&#062 rather than
+the parent object.  
+
+<a name="DCGRABOX:PARENT"></a>PARENT &#060oParent&#062 is the name of the variable that was assigned to
+the parent object for this object.  Only use this clause if you 
+are placing this object onto another dialogue object.  If this
+argument is not passed then the parent will be the object set
+with the DCSETPARENT command. 
+
+<a name="DCGRABOX:COLOR"></a>COLOR &#060nFGc&#062 is the color of the box to be drawn. It must be 
+a numeric constant which begin with either the prefix 
+GRA_CLR_ or the prefix XBPSYSCLR_ as defined in GRA.CH or 
+XBP.CH.
+
+<a name="DCGRABOX:ID"></a>ID &#060cId&#062 is a unique identifier for this object. 
+
+<a name="DCGRABOX:GROUP"></a>GROUP &#060cGroup&#062 is a "group" name (case-sensitive) to assign to
+this GetList object.  Assignment to a group makes it possible to
+perform operations only on GetList items which are members of a
+specified group, using functions such as DC_GetRefresh(),
+DC_PaintGraControls() or DC_ReadGui().
+
+<a name="DCGRABOX:ATTRIBUTE"></a>ATTRIBUTE &#060aAttr&#062 is an array of attributes that meets the 
+specification for area attributes such as color, mixmode,
+pattern, etc. 
+
+&#060aAttr&#062 := Array( GRA_AA_COUNT )
+
+&#060aAttr&#062 is an array whose elements contain the attributes for 
+character strings drawn by the function GraBoxLine(). 
+
+#define constants of the attribute array for lines.
+
+These contants are defined in GRA.CH. 
+
+#define constants of the attribute array for areas 
+
+ Array element     #define | value  Default value           
+
+ GRA_AA_COLOR      GRA_CLR_*        GRA_CLR_NEUTRAL         
+ GRA_AA_BACKCOLOR  GRA_CLR_*        GRA_CLR_BACKGROUND      
+ GRA_AA_MIXMODE    GRA_FGMIX_*      GRA_FGMIX_OVERPAINT     
+ GRA_AA_BGMIXMODE  GRA_BGMIX_*      GRA_BGMIX_LEAVEALONE    
+ GRA_AA_SYMBOL     GRA_SYM_*        GRA_SYM_SOLID           
+
+Attributes for areas 
+
+ Array element     Description                           
+
+ GRA_AA_COLOR      Foreground color                      
+ GRA_AA_BACKCOLOR  Background color                      
+ GRA_AA_MIXMODE    Color mix attribute for foreground    
+ GRA_AA_BGMIXMODE  Color mix attribute for background    
+ GRA_AA_SYMBOL     Fill pattern                          
+
+<a name="DCGRABOX:FILL"></a>FILL &#060nFill&#062 specifies whether the rectangle is drawn as an 
+outline or is filled. The following table shows the #define 
+constants from the GRA.CH file to use for &#060nFill&#062 :
+
+
+Fill attributes for GraBox() 
+
+ Constant         Description                         
+
+ GRA_FILL         Fills rectangle                     
+ GRA_OUTLINE *)   Only draws rectangle border         
+ GRA_OUTLINEFILL  Draws rectangle border and fills    
+
+ *) Default value
+
+<a name="DCGRABOX:VRADIUS"></a><a name="DCGRABOX:HRADIUS"></a>HRADIUS &#060nHRad&#062 and VRADIUS &#060nVRad&#062 determine how much to 
+round the corners of the rectangle. Both are positive integers
+which, taken together, determine the distance (radius of 
+curvature) from a corner to the middle of the rectangle. This
+distance provides the measure from which the corners are 
+rounded. &#060nHRad&#062 indicates the horizontal distance. When 
+&#060nHRad&#062 is equal to &#060nVRad&#062 , the corners are rounded by a 
+90o arc.  &#060nVRad&#062 determines the vertical curvature radius for
+rounding the corners. For rounded corners, both parameters 
+&#060nHRad&#062 and &#060nVRad&#062 must be greater than 0. 
+
+<a name="DCGRABOX:TITLE"></a>TITLE &#060cTitle&#062 is a title to assign to this object.  The title
+is not displayed on the screen but is simply a description of the
+get object which is saved in the GetList.
+</pre>
+<h3>Notes:</h3> The @ DCGRABOX command uses the function GraBox() to draw the box therefore it does not create an object.<br><br> CAUTION: Do not use DCGRA* commands with the FIT clause of          DCREAD GUI or the AUTORESIZE clause of DCGETOPTIONS,          unless the DCGRA* object is drawn on an object that          does not get resized or repositioned at a later time.          Auto-Sizing and Auto-Fitting is accomplished by          traversing child list of the Parent object and reading          the size and/or coordinates of all objects.  DCGRA*          commands are not objects, therefore they cannot be          repositioned correctly.<br><br>
+<h3>Examples:</h3><pre>#include "dcgra.ch"
+LOCAL GetList := {}, GetOptions, i
+
+@ .5,3 DCGRASTRING ;
+   {'DCGRA* commands are useful when creating dialogs that require', ;
+    'a lot of text, images, lines, boxes or other graphic primitives.', ;
+    'These commands automatically handle locking of presentation space', ;
+    'and repainting of the graphic area' } ;
+   FONT '12.Arial Bold Italic' COLOR GRA_CLR_BLUE ROWSPACE 18
+
+@ 5,4 TO 10,76 DCGRABOX FILL GRA_OUTLINEFILL COLOR GRA_CLR_YELLOW
+
+@ 6.2,15 DCGRAPROC {|o,c,r|_BitMaps(o,c,r)}
+
+FOR i := 1 TO 15
+  @ 10.5, i*4 TO 13.5, i*4 DCGRALINE COLOR i
+  @ 10.3 + (.22*i),4 TO 10.3 + (.22*i),56 DCGRALINE COLOR i
+NEXT
+
+DCGETOPTIONS ;
+   WINDOWHEIGHT 400 ;
+   WINDOWWIDTH 600
+
+DCREAD GUI ;
+   OPTIONS GetOptions ;
+   ADDBUTTONS
+
+RETURN nil
+
+
+/* -------------------- */
+
+STATIC FUNCTION _Bitmaps( oPresSpace, nCol, nRow )
+
+LOCAL aTarget, aSource, oBitMap, nResource, i, nSaveCol
+
+nSaveCol := nCol
+
+FOR nResource := 7110 TO 7119
+  oBitMap := XbpBitMap():new():create(oPresSpace)
+  oBitMap:load( NIL, nResource )
+  aTarget := {nCol,nRow,nCol+oBitmap:xSize,nRow+oBitmap:ySize}
+  aSource := {0,0,oBitmap:xSize,oBitmap:ySize}
+  nCol += oBitmap:xSize + 5
+  IF nResource = 7114
+    nRow -= 40
+    nCol := nSaveCol
+  ENDIF
+  oBitmap:draw( oPresSpace, aTarget, aSource, , GRA_BLT_BBO_IGNORE )
+  oBitmap:destroy()
+NEXT
+
+RETURN nil
+
+
+
+</pre>
+<h3>Files:</h3><pre>DCGRA.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCGRASTRING.HTM">DCGRASTRING</A>
+   <A HREF="COMMANDS_DCGRALINE.HTM">DCGRALINE</A>
+</pre>
+</html>

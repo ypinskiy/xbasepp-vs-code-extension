@@ -1,0 +1,135 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_getobject()</h2>
+<h3>Return a pointer to an object from an ID name</h3>
+ DC_GETOBJECT() is used to return a pointer to the actual object
+ from a GetList ID tag.<br><br> This function will scan the GetList array for the GetList item
+ which matches the character string ID which was assigned to the
+ GetList object.  An ID is assigned via the ID &#060id&#062 clause for
+ each GetList command.  This function eliminates the need to 
+ assign a memory variable to an object to get a reference to the
+ object.<br><br>
+
+<h3>Syntax:</h3><pre>DC_GetObject ( <a href=#dc_getobject:aGetList>&#060aGetList&#062</a>, ;
+               <a href=#dc_getobject:cID>&#060cID&#062</a> ) -&#062 oObject
+
+</pre>
+<h3>Returns:</h3><pre> A Pointer to the object created by DC_ReadGui() for the item
+ in the GetList that matches &#060cId&#062.  IF &#060cId&#062 is not found in the
+ Getlist, then a NIL is returned.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_getobject:aGetList"></a>&#060aGetList&#062 is an array containing a list of Get objects to
+refresh.  The GetList may be Dual-Mode Getlist compatible 
+with DC_ReadGets() or DC_ReadGui() or a text-based GetList
+compatible with DC_ReadModal().
+
+<a name="dc_getobject:cID"></a>&#060cID&#062 is a character string equivalent to the ID assigned to the
+item in the GetList.  This is case-sensitive.
+
+</pre>
+<h3>Notes:</h3>
+<h3>Examples:</h3><pre> -- Example 1 --
+
+
+ #include 'dcdialog.ch'
+
+ PROCEDURE XTest()
+
+ #define cDesc      aLocals[1]
+ #define cType      aLocals[2]
+ #define cSubType   aLocals[3]
+ #define oToolBar   aLocals[4]
+
+ LOCAL aLocals[4], GetList := {}, GetOptions
+
+ USE COLLECT NEW EXCLUSIVE
+
+ LoadFields( aLocals )
+
+ @ 5,10 DCSAY 'Description' GET cDesc ;
+   GETID 'GET_DESC'
+
+ @ 6,10 DCSAY '       Type' GET cType ;
+   GETID 'GET_TYPE'
+
+ @ 7,10 DCSAY '   Sub-Type' GET cSubType ;
+   GETID 'GET_SUBTYPE'
+
+
+ DCTOOLBAR oToolBar
+
+ DCADDBUTTON CAPTION "Next" PARENT oToolBar ;
+   SIZE 9 ;
+   ACTION {||TestUpdated(GetList,aLocals),;
+             dbSkip(1), ;
+             LoadFields(aLocals), ;
+             DC_GetRefresh(GetList),;
+             DC_GetOrigSet(GetList) }
+
+ DCADDBUTTON CAPTION "Prev" PARENT oToolBar ;
+   SIZE 9 ;
+   ACTION {||TestUpdated(GetList,aLocals),;
+             dbSkip(-1), ;
+             LoadFields(aLocals), ;
+             DC_GetRefresh(GetList),;
+             DC_GetOrigSet(GetList) }
+
+
+ DCADDBUTTON CAPTION 'Desc' PARENT oToolBar ;
+  SIZE 9 ;
+  ACTION {||SetAppFocus(DC_GETOBJECT(GetList,'GET_DESC'))}
+
+ DCADDBUTTON CAPTION 'Type' PARENT oToolBar ;
+  SIZE 9 ;
+  ACTION {||SetAppFocus(DC_GETOBJECT(GetList,'GET_TYPE'))}
+
+ DCADDBUTTON CAPTION 'SubType' PARENT oToolBar ;
+  SIZE 9 ;
+  ACTION {||SetAppFocus(DC_GETOBJECT(GetList,'GET_SUBTYPE'))}
+
+ DCREAD GUI ;
+   FIT ;
+   ADDBUTTONS
+
+ RETURN
+
+ /* ------------- */
+
+ STATIC function LoadFields( aLocals )
+
+ cDesc    := COLLECT-&#062descrip
+ cType    := COLLECT-&#062type
+ cSubType := COLLECT-&#062sub_type
+
+ RETURN nil
+
+ /* ------------- */
+
+ STATIC FUNCTION SaveFields( aLocals )
+
+ REPLACE COLLECT-&#062descrip  WITH cDesc
+ REPLACE COLLECT-&#062type     WITH cType
+ REPLACE COLLECT-&#062sub_type WITH cSubType
+
+ RETURN nil
+
+ /* ------------- */
+
+ STATIC FUNCTION TestUpdated ( GetList, aLocals )
+
+ IF DC_GETORIGUPDATED( GetList )
+   IF DC_MsgBox(,,{'Data has been modified. Save Changes?'},,,,.t.)
+     SaveFields( aLocals )
+   ENDIF
+ ENDIF
+ RETURN nil
+
+
+
+</pre>
+<h3>Files:</h3><pre>_DCGETBX.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_readgui.HTM">dc_readgui()</A>
+   <A HREF="FUNCTION_dc_getobjectid.HTM">dc_getobjectid()</A>
+</pre>
+</html>

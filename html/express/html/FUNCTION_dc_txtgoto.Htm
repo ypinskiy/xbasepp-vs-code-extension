@@ -1,0 +1,36 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_txtgoto()</h2>
+<h3>Goto a specified line in a text file</h3>
+ DC_TXTGOTO() is used to go to a specified line of text in a
+ text file that was opened with DC_TXTOPEN().
+
+<h3>Syntax:</h3><pre>DC_TxtGoTo ( <a href=#dc_txtgoto:nHandle>&#060nHandle&#062</a>, ;
+             <a href=#dc_txtgoto:nLineNumber>&#060nLineNumber&#062</a> ) -&#062 nLinePointer
+</pre>
+<h3>Returns:</h3><pre> A logical .TRUE. if the file pointer was successfully moved to
+ the specified line, .FALSE. otherwise.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_txtgoto:nHandle"></a>&#060nHandle&#062 is the numeric file handle returned by DC_TXTOPEN().
+Caution: This is NOT the dos file handle.
+
+<a name="dc_txtgoto:nLineNumber"></a>&#060nLineNumber&#062 is the line in the text file to go to.
+
+</pre>
+<h3>Examples:</h3><pre> // This example will open the source code file and extract the
+ // line of code that caused a runtime error.
+ proc myerror
+
+ cPrgName := dc_objfind( procname(1) )
+ nLineNo := procline(1)
+ nHandle := dc_txtopen( cPrgName )
+ DC_TXTGOTO( nHandle, nLineNo )
+ ? "This is the line of code that caused the error:"
+ ? dc_txtline( nHandle )
+ dc_txtclose( nHandle )
+</pre>
+<h3>Files:</h3><pre>_DCTXT.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_txtopen.HTM">dc_txtopen()</A>
+</pre>
+</html>

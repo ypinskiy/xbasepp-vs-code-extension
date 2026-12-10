@@ -1,0 +1,234 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>COPY TO</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-08200-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-08210-0000" href="COUNT.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-08190-0000" href="COPY_STRUCTURE_EXTENDED.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="COPY_TO.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="COPY_TO.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('COPY_TO.html#Example')">Example</a>
+</li>
+<li>
+<a href="COPY_TO.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">COPY TO</h1>
+<a id="REF-08200-0010"></a><p class="descr">Exports records from a work area into a new file.
+
+</p>
+<a name="syntax" /><pre class="Syntax">COPY TO  &lt;cFilename&gt; ;
+ [FIELDS &lt;cFieldname,...&gt;] ;
+ [FOR    &lt;lForCondition&gt;] ;
+ [WHILE  &lt;lWhileCondition&gt;] ;
+ [NEXT   &lt;nCount&gt;] ;
+ [RECORD &lt;xRecordID&gt;] ;
+ [REST] ;
+ [ALL] ;
+ [VIA &lt;cDbe&gt; | SDF | DELIMITED [WITH BLANK | &lt;cDelimiter&gt;] ]
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cFilename&gt;
+</dt><dd><p class="Para"><i>&lt;cFilename&gt;</i> specifies the name of the new file where the exported
+records are written. The name must contain the drive and path if
+they are necessary. It can be specified either as a literal file name or
+a character expression in parentheses. If the file name is specified
+without a file extension, the default extension predetermined by the
+current database engine (DBE) is used. The default file extension of the
+DBFDBE is ".DBF". If the option SDF or DELIMITED is specified, ".TXT" is
+used as the default file extension.
+</p></dd><dt>&lt;cFieldname,...&gt;
+</dt><dd><p class="Para">The option FIELDS specifies a comma-separated list of fields whose
+contents are exported to the file <i>&lt;cFilename&gt;</i>. The field names can
+be specified as literals or as character expressions in parentheses.
+If this option is not included, data for all fields in the current work
+area are copied into the file <i>&lt;cFilename&gt;</i>.
+</p></dd><dt>&lt;lForCondition&gt;
+</dt><dd><p class="Para"><i>&lt;lForCondition&gt;</i> is an optional logical expression defining a
+condition. Only records for which <i>&lt;lForCondition&gt;</i> returns the
+value .T. (true) are exported from the source file.
+</p></dd><dt>&lt;lWhileCondition&gt;
+</dt><dd><p class="Para"><i>&lt;lWhileCondition&gt;</i> is an optional logical expression defining a
+condition. records are exported from the work area starting at the
+current record as long as <i>&lt;lWhileCondition&gt;</i> provides the value
+.T. (true). As soon as the expression results in the value .F. (false),
+the operation terminates.
+</p></dd><dt>&lt;nCount&gt;
+</dt><dd><p class="Para"><i>&lt;nCount&gt;</i> specifies the number of records to export, starting
+at the current record.
+</p></dd><dt>&lt;xRecordID&gt;
+</dt><dd><p class="Para"><i>&lt;xRecordID&gt;</i> is a record ID (for DBF files, it is the record
+number). The data export begins with this record.
+</p></dd><dt>REST
+</dt><dd><p class="Para">The option REST specifies that records are only exported from the
+current record up to the last record. If a condition is specified,
+the option ALL is the default value.
+</p></dd><dt>ALL
+</dt><dd><p class="Para">The option ALL exports all records in the work area. This is the
+default setting. If a condition is specified, the condition is tested
+for all records.
+</p></dd><dt>&lt;cDbe&gt;
+</dt><dd><p class="Para"><i>&lt;cDbe&gt;</i> is a character string containing the name of a DBE used to
+manage the file <i>&lt;cFilename&gt;</i>. The option VIA cannot be specified if
+the option SDF or the option DELIMITED WITH is used.
+</p></dd><dt>SDF
+</dt><dd><p class="Para">The option SDF specifies that the target file is an ASCII file in the
+"System Data Format." In SDF format, all records and fields have a
+fixed length. These files are managed by the database engine SDFDBE.
+</p></dd><dt>DELIMITED
+</dt><dd><p class="Para">The option DELIMITED specifies that the target file is an ASCII file
+with data within a line separated by commas and character fields
+appearing within double quotation marks. Fields and records can
+have variable lengths. ASCII files in the delimited format are managed
+by the database engine DELDBE.
+</p></dd><dt>DELIMITED WITH BLANK
+</dt><dd><p class="Para">DELIMITED WITH BLANK indicates that the blank space (Chr(32)) is used as
+the separation character between the fields of an ASCII file in the
+delimited format. Character fields have no additional delimiters.
+</p></dd><dt>WITH &lt;cDelimiter&gt;
+</dt><dd><p class="Para">The argument <i>&lt;cDelimiter&gt;</i> specifies the delimiting character for
+character fields in a record (a line) of an ASCII file in the
+delimited format. Fields are separated from one another by commas.
+<i>&lt;cDelimiter&gt;</i> can be specified as a literal or as a character
+expression in parentheses.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The file command COPY TO exports records from the current work area to
+a new file. If the target file already exists, it is overwritten
+without warning. The format of the source file open in the current work
+area can be different from the format of the target file. This allows
+file conversion between different file formats to be performed. The
+target file must be capable of being opened by a database engine (DBE)
+for the COPY TO to successfully execute.
+</p><p class="Para">The options VIA, SDF and DELIMITED determine the DBE used to create the
+target file <i>&lt;cFilename&gt;</i>. If SDF is specified, the target file is
+generated using the SDFDBE and the file is an ASCII file in the "System
+Data Format." If DELIMITED is specified, the target file is generated by
+the DELDBE. In this case, <i>&lt;cFilename&gt;</i> is an ASCII file in the
+"Delimited Format." If VIA <i>&lt;cDbe&gt;</i> is specified, a database engine
+can be specified to manage the specific file format. The DBE does not
+need to be loaded prior to the call of COPY TO. If it is not loaded, it
+is automatically loaded into memory and deleted from memory after
+termination of the command.
+</p><p class="Para">The extension of the target file is determined by the database engine.
+SDBFBE and DELDBE use TXT as default extension. This can be changed
+using the DbeInfo() function.
+</p><p class="Para">If no database engine is specified, the target file is opened using the
+current DBE. If the target file has a different file format, a
+corresponding DBE must be specified which can open the target file.
+Copying data from the work area into the target file occurs on the
+basis of matching field names and/or data types. Different DBEs can
+support different data types. In the case of the DELDBE, field names
+are predefined (FIELD1, FIELD2 to FIELDn). The option DELIMITED,
+therefore, uses only the data type of the fields and not the field
+names.
+</p><p class="Para">Generally, only fields with matching data types are exported into the
+target file by COPY TO. When the source file and the target file have
+different file formats (meaning that they are managed by two different
+DBEs), data types which can be stored in both file formats must be
+considered. File formats and available data types are predetermined by
+the database engines used to manage the source file and target file.
+The specification of the file formats for different DBEs is found in
+the chapter <a id="REF-09940-0000" href="../xppdbes/NoSQL_(DBF_DBT_FPT_NTX_CDX_IDX).html">"The Xbase++ Database Engines"</a>
+in the Xbase++ documentation.
+</p><p class="Para">Specifying FOR, WHILE, RECORD and NEXT limits the number of records
+exported. These options are related to the source and are tested for
+records in the current work area. If the DBE managing the work area
+permits the logical deletion of records, records with deletion
+marks are only exported when SET DELETED is set to OFF. records
+keep their deletion flags if this is supported in the target file
+format.
+</p><p class="Para"><b>Note:</b> The command COPY TO opens the target file in the EXCLUSIVE
+mode. If this is not successful or if the target file cannot be created,
+a runtime error occurs.
+</p><p class="Para"><b>Caution:</b> When using the SDF clause the SDF database engine (SDFDBE)
+is used. By default the SDFDBE creates a structure extended file with
+SDF as extension. For this reason, the following code is illegal:
+
+</p><pre class="Code">    USE Customer
+    COPY TO Customer.sdf SDF
+</pre>
+
+<h3 class="Heading" id="REF-08200-0390"><a name="Example">COPY TO </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In this example, records are copied to a
+// temporary file using COPY TO
+
+   PROCEDURE Main
+
+        USE Customer NEW
+        COPY TO Temp FOR "BOSTON" $ Upper(City)
+
+        USE Temp
+
+        Browse()
+
+        CLOSE
+        ERASE Temp.dbf
+        ERASE Temp.dbt
+
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="APPEND_FROM.html">APPEND FROM</a>
+<br>
+<a href="COPY_STRUCTURE.html">COPY STRUCTURE</a>
+<br>
+<a href="DbExport().html">DbExport()</a>
+<br>
+<a href="DbImport().html">DbImport()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+STD.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>The data dictionary</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="ODBC-00270-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14B1F";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="ODBC-00280-0000" href="Naming_conventions_for_fields_and_aliases.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="ODBC-00260-0000" href="Specific_Aspects_for_Database_Programming.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">The data dictionary</span>
+<a id="ODBC-00270-0010"></a><p class="Para">
+All SQL databases have a model that describes how data is organized in 
+the database. For example, a Sales database may be comprised
+of tables like Customer, Order and Order-Details. Each table, in turn,
+consists of columns like Firstname or CustomerID. In addition,
+a table has specific attributes such as primary-keys or foreign-keys and
+columns have associated attributes like indexed or not.
+
+</p><p class="Para">This model, along with other information such as privileges, is stored 
+in a set of system tables called the database's catalog, also 
+known as the Data dictionary. We will use the term Dictionary for
+consistency.
+
+</p><p class="Para">A data dictionary contains data describing data, it is a meta data
+structure. Since all data describing a database is stored in system
+tables, all information about the data model can be obtained 
+from a DBMS using SQL SELECT statements. Unfortunately, the names of
+system tables can differ between DBMS vendors. To overcome this problem,
+the ODBCDBE recognizes a predefined set of DBMS independent system-table
+names, so that an application developer gains transparent access
+to the data dictionary. The syntax for dictionary table names is as
+follows:
+
+</p><pre class="Code">   @db.[table.]KEYWORD
+</pre>
+<p class="Para">The @ sign indicates a meta data request. <b>db.</b> is the name of the
+database whose dictionary is accessed, <b>table.</b> stands for the name
+of the database table to retrieve meta data from and KEYWORD indicates
+the type of meta data. Note that data stored in the data dictionary is
+READ ONLY and cannot be changed by an Xbase++ application. The data
+dictionary can only be modified with a Database Administration Tool
+each DBMS is accompanied with.
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Pre-defined data dictionary tables</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Table name</td>
+
+<td class="xpprefcoltitle">Description of meta data</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>@SCHEMAS</td>
+<td>All valid schemas for the data source</td>
+</tr>
+
+<tr>
+<td>@DATABASES</td>
+<td>All valid databases for the data source</td>
+</tr>
+
+<tr>
+<td>@TABLETYPES</td>
+<td>All valid table types for the data source</td>
+</tr>
+
+<tr>
+<td>@db.TABLES</td>
+<td>All tables contained in the databases</td>
+</tr>
+
+<tr>
+<td>@db.VIEWS</td>
+<td>All views defined in the database</td>
+</tr>
+
+<tr>
+<td>@db.PROCEDURES</td>
+<td>All procedures defined for the database</td>
+</tr>
+
+<tr>
+<td>@db.table.COLUMNS</td>
+<td>All columns per data source, database and table</td>
+</tr>
+
+<tr>
+<td>@db.table.PKEYS</td>
+<td>All primary keys per data source, database and table</td>
+</tr>
+
+<tr>
+<td>@db.table.FKEYS</td>
+<td>All foreign keys per data source, database and table</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">The following code demonstrates how meta data can be inspected from an
+Xbase++ application. Assume a database named Sales containing a Customer
+table:
+
+</p><pre class="Code">   USE "@Sales.Customer.COLUMNS"
+
+   AEVal( DbStruct(), {|a,i| QOut( a ,"=&gt;", FieldGet(i) ) } )
+
+   CLOSE DATABASES
+</pre>
+<p class="Para">The resulting output of this code as it was obtained from MS SQL Server is
+shown below (slightly reformatted). It lists the structure of the
+COLUMNS table and displays data stored in the first record. This data
+defines the first column in the Customer table, i.e. the database field
+holding the customer number (FIELD-&gt;CUSTNO):
+
+</p><pre class="Code">{TABLE_CAT        , Q,    128,   0} =&gt; Sales
+{TABLE_SCHEM      , Q,    128,   0} =&gt; dbo
+{TABLE_NAME       , Q,    128,   0} =&gt; customer
+{COLUMN_NAME      , Q,    128,   0} =&gt; CUSTNO
+{DATA_TYPE        , N,      5,   0} =&gt;     1
+{TYPE_NAME        , Q,    128,   0} =&gt; char
+{COLUMN_SIZE      , I,     10,   0} =&gt;          6
+{BUFFER_LENGTH    , I,     10,   0} =&gt;          6
+{DECIMAL_DIGITS   , N,      5,   0} =&gt;     0
+{NUM_PREC_RADIX   , N,      5,   0} =&gt;     0
+{NULLABLE         , N,      5,   0} =&gt;     1
+{REMARKS          , M,    254,   0} =&gt; 
+{COLUMN_DEF       , Q,   3000,   0} =&gt;                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           
+{SQL_DATA_TYPE    , N,      5,   0} =&gt;     1
+{SQL_DATETIME_SUB , N,      5,   0} =&gt;     0
+{CHAR_OCTET_LENGTH, I,     10,   0} =&gt;          6
+{ORDINAL_POSITION , I,     10,   0} =&gt;          1
+{IS_NULLABLE      , M,    254,   0} =&gt; YES
+{SS_DATA_TYPE     , N,      3,   0} =&gt;  39
+</pre>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Var2Bin()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-07790-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-07800-0000" href="Var2Char().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-07780-0000" href="Valtype().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="Var2Bin().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="Var2Bin().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('Var2Bin().html#Example')">Example</a>
+</li>
+<li>
+<a href="Var2Bin().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">Var2Bin()</h1>
+<a id="REF-07790-0010"></a><p class="descr">Converts any value to a binary character string.
+
+</p>
+<a name="syntax" /><pre class="Syntax">Var2Bin( &lt;xValue&gt; ) --&gt; cBinaryString
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;xValue&gt;
+</dt><dd><p class="Para"><i>&lt;xValue&gt;</i> is a value of any data type to be converted to a string
+containing binary data.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value is a character string which contains the binary
+representation of the passed argument.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function Var2Bin() converts values of all data types
+to a character string. This includes arrays and code blocks. The
+return value can be transformed back to the original value when the
+string is passed to the function Bin2Var(). This allows, for example,
+the exchange of data between different processes using inter-process
+communication (IPC). Using IPC, it is possible to send code blocks
+from work station A to B. As a result, one work station can delegate
+computing to other work stations (distributed applications).
+</p><a id="REF-07790-0090"></a><p class="Para"><b>Conversion of complex data types</b>
+
+</p><p class="Para">If values of data type array, code block or object are passed to
+Var2Bin() and the returned string is converted back using Bin2Var(),
+a new reference is created with the same contents as the original
+value. For example, if two variables containing the same array reference
+are passed to Var2Bin(), the return values are identical. When the
+two binary strings are converted back to an array, two different
+array references are created but the arrays have the same contents.
+</p><p class="Para"><b>Conversion of objects</b>
+</p><p class="Para">In case of objects, the function Var2Bin() accepts only instances of a
+class, not the class object itself. It should also be noted that objects
+may have instance variables whose contents is not persistent (especially XbaseParts).
+
+</p><p class="Para"><b>Note:</b> If the result of the function Var2Bin() is to be stored
+into a database, the field type of the table must be able to hold
+binary data. It particularily means that no implicit conversion may
+take place when reading or writing the data.
+See  Specifications of the DatabaseEngines .
+</p>
+<h3 class="Heading" id="REF-07790-0140"><a name="Example">Convert values to binary strings </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-07790-0140"></a><pre class="Code">// The example shows how to convert values using Var2Bin() and
+// Bin2Var(). The implications of converting arrays are outlined.
+
+   PROCEDURE Main
+      LOCAL xValue1, xValue2
+
+      xValue1 := xValue2 := Directory()
+
+      * Variables contain the same array reference
+      ? xValue1 == xValue2                  // result: .T.
+
+      xValue1 := Var2Bin( xValue1 )
+      xValue2 := Var2Bin( xValue2 )
+
+      * Binary data is identical
+      ? xValue1 == xValue2                  // result: .T.
+
+      xValue1 := Bin2Var( xValue1 )
+      xValue2 := Bin2Var( xValue2 )
+
+      * Variables contain two different array references
+      ? xValue1 == xValue2                  // result: .F.
+
+      * The contents of the arrays are identical
+      ? ACompare( xValue1, xValue2 )        // result: .T.
+   RETURN
+
+
+   FUNCTION ACompare( aArray1, aArray2 )
+      LOCAL nElements := Len(aArray1)       // Number of elements
+      LOCAL lEqual    := (nElements == Len(aArray2))
+      LOCAL nCount    := 0
+      LOCAL cType
+
+      DO WHILE lEqual .AND. ++nCount &lt;= nElements
+         cType := Valtype( aArray1[nCount] ) // Get data type
+         lEqual:= (cType == Valtype( aArray2[nCount] ))
+
+         IF lEqual
+            IF cType == "A"                  // Compare subarrays
+               lEqual := ACompare(aArray1[nCount], aArray2[nCount])
+            ELSE
+               lEqual := (aArray1[nCount] == aArray2[nCount])
+            ENDIF
+         ENDIF
+      ENDDO
+   RETURN lEqual
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Bin2Var().html">Bin2Var()</a>
+<br>
+<a href="SAVE.html">SAVE</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Dynamic library</dt>
+<dd>
+XPPRTL.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

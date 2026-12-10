@@ -1,0 +1,83 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_popcolor()</h2>
+<h3>A pop-up dialog for selecting Colors</h3>
+ DC_POPCOLOR() is a Color Choosing Dialog that can be called 
+ from Xbase++ code or in a code-block via the POPUP clause in 
+ the DCSAY..GET command.  <br><br>
+<h3>Syntax:</h3><pre> DC_PopColor( [<a href=#dc_popcolor:acColor>&#060acColor&#062</a>], ;
+              [<a href=#dc_popcolor:nMode>&#060nMode&#062</a>], ;
+              [<a href=#dc_popcolor:lRGB>&#060lRGB&#062</a>], ;
+              [<a href=#dc_popcolor:cTitle>&#060cTitle&#062</a>], ;
+              [<a href=#dc_popcolor:lSafe>&#060lSafe&#062</a>], ;
+              [<a href=#dc_popcolor:lModal>&#060lModal&#062</a>], ;
+              [<a href=#dc_popcolor:oParent>&#060oParent&#062</a>] ) -&#062 acColor
+
+</pre>
+<h3>Returns:</h3><pre>An array of numeric values.
+
+
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_popcolor:acColor"></a>&#060acColor&#062 is the default color or code block to return if the
+operator aborts the dialog.
+
+<a name="dc_popcolor:nMode"></a>&#060nMode&#062 is used to select a dialog mode and the type of value
+to return.
+
+If &#060nMode&#062 is 0, then DC_PopColor() is used to choose a 
+foreground and background color and return the choice as an
+array of two numeric values.
+
+If &#060nMode&#062 is 1, then DC_PopColor() is used to choose a
+foreground and background color and return the choice as a
+character string in the form of a code block that can be macro
+compiled and evaluated to return the 2-element array.  This is
+handy for data-driven applications where the color must be stored
+as a string.
+
+If &#060nMode&#062 is 2, then DC_PopColor() is used to choose a single
+color and return the choice as a numeric value.
+
+<a name="dc_popcolor:lRGB"></a>&#060lRGB&#062 if .TRUE. will popup a color palette of RGB colors and 
+return the values as a RGB color.  The default is .FALSE.
+
+<a name="dc_popcolor:cTitle"></a>&#060cTitle&#062 is the title of the color dialog window.
+
+<a name="dc_popcolor:lSafe"></a>&#060lSafe&#062 if .TRUE. will present only 216 colors to choose from.
+This is the color-safe palette used in Web applications and
+Citrix / Terminal Server clients that choose only 256 colors.
+Default is .FALSE. (16 million colors).
+
+<a name="dc_popcolor:lModal"></a>&#060lModal&#062 if .TRUE. makes the dialog modal.  Default is .FALSE. 
+
+<a name="dc_popcolor:oParent"></a>&#060oParent&#062 is the parent of the window.  Default is AppDeskTop().
+Note: do not pass a parent if using the &#060lModal&#062 clause.
+
+</pre>
+<h3>Examples:</h3><pre> #include "dcdialog.ch"
+
+ FUNCTION XTest()
+
+ LOCAL GetList := {}, cColor := Space(50), oMsgBox
+
+ @ 1,1 DCSAY 'Enter a Color Code Block' GET cColor ;
+  POPUP {|c|DC_PopColor(c,0,.f.)} ;
+  MESSAGE 'Click on arrow for a Color Picker' ;
+  INTO oMsgBox
+
+ @ 3,1 DCMESSAGEBOX OBJECT oMsgBox SIZE 30
+
+ DCREAD GUI FIT ADDBUTTONS
+
+ RETURN cColor
+
+
+
+
+ 
+</pre>
+<h3>Files:</h3><pre>_DCCOLOR.PRG/.OBJ, DCLIPX.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_presedit.HTM">dc_presedit()</A>
+</pre>
+</html>

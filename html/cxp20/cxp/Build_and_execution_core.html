@@ -1,0 +1,118 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Build and execution core</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="CXP-00140-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CHX";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="CXP-00150-0000" href="CXP_page_execution.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="CXP-00130-0000" href="CXP_file_types_and_usage.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Build and execution core</span>
+<p class="Para">A CXP (*.cxp or *.layout) file is automatically compiled at runtime when the view (URL ending with 
+.cxp) is requested by the client, typically by a browser. Of course, compiling must be done 
+only the first time the view is requested. Future requests just load the DLL and execute the
+code inside it. It is even possible to configure CXP so that multiple view requests are serviced 
+by the same cxp-worker process, hence avoiding the overhead of loading of the DLL. This leads 
+to super-fast view delivery times.
+</p><p class="Para">The cxc-builder is used to perform the CXP build process. The table below lists all files which 
+are created during the transpile/compile/link cycle of the cxc-builder. 
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">CXP file types</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">File</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>hello.cxp.20180817-62777310.dll*)</td>
+<td>The resulting DLL which contains the executable code of the CXP page/view</td>
+</tr>
+
+<tr>
+<td>hello.cxp.20180817-62777310.lst*)</td>
+<td>The cxc-builder list file</td>
+</tr>
+
+<tr>
+<td>hello.cxp.obj</td>
+<td>The intermediate obj file of your view</td>
+</tr>
+
+<tr>
+<td>hello.cxp.prg</td>
+<td>The PRG code resulting from the CXP page/view transpilation process</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para"><b>Note: *)</b> CXP does not use the name of your CXP page as the name of the class. Instead the filename is mangled
+and extended with a timestamp. This is required to allow CXP to load different versions of the page at the same time.
+
+</p><p class="Para">You can find these files under the .\cxp-application directory. By default, all files except the DLL 
+are cleaned up automatically. To avoid deletion, add the following XML markup to your global.config 
+file in the root directory of your website.
+</p><pre class="Code">&lt;buildmanager&gt;
+  &lt;behaviour trace="yes" clean="no"/&gt;
+&lt;/buildmanager&gt;
+</pre>
+<p class="Para">The following are some best-practice rules for analyzing errors in the CXP build process.
+</p><div class='block'><span class='block'>&nbsp;</span><p class="Para">Always have trace="yes" and clean="no" in your global.config of your development environment. This 
+ensures that tracing is enabled leading to detailed information about the execution and build of
+your CXP pages. In addition, runtime or compile time errors show the problematic line of code and
+the source code. Of course, do not forget to ensure clean="yes" before deployment.
+</p></div><div class='block'><span class='block'>&nbsp;</span><p class="Para">In case you can not find the reason for a syntax error in your CXP page, simply look into the 
+&lt;filename&gt;.cxp.prg file. You can use the command line compiler xpp.exe to re-compile the .prg to see the syntax error again.
+</p></div><div class='block'><span class='block'>&nbsp;</span><p class="Para">You can use cxc-builder @&lt;filename&gt;.cxp.&lt;date&gt;-&lt;microseconds&gt;.lst to perform a manual build of your 
+CXP page from the command line.
+</p></div><div class='block'><span class='block'>&nbsp;</span><p class="Para">Consult the log files under \programdata\alaska software\logfiles\cxp20\... for information about 
+CXP internals.
+</p></div><div class='block'><span class='block'>&nbsp;</span><p class="Para">In the event you are still lost, simply send these logs along with your problem description and the problematic
+CXP page to the Alaska Software technical support.
+
+</p></div></div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,88 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_getlisttype()</h2>
+<h3>Return the "define" name of a Get Object from it's type</h3>
+ DC_GETLISTTYPE() is a handy debugging function to determine 
+ the manifest name of the defined "type" of object.<br><br>
+<h3>Syntax:</h3><pre>DC_GetListType ( <a href=#dc_getlisttype:nType>&#060nType&#062</a> ) -&#062 cType
+</pre>
+<h3>Returns:</h3><pre> A Character String.</pre>
+<h3>Arguments:</h3><pre><a name="dc_getlisttype:nType"></a>&#060nType&#062 is the numeric value stored in element nGETLIST_TYPE
+of each Getlist array object.
+
+</pre>
+<h3>Examples:</h3><pre> #include "dcdialog.ch"
+ #include "xbp.ch"
+ 
+ FUNCTION XDemo_1 ()
+
+ LOCAL GetList := {}, GetOptions, oTabPage1, oTabPage2, oTabPage3,;
+       cPlayer, cTeam, cLeague, cPosition, cMemo, dDateAcq,;
+       nOrigPrice, nPresValue, nCardNmbr, nYear, cComments, ;
+       aLeague, aTeam, aPosition
+
+ aLeague := { 'NL','AL','BL','BS' }
+
+ aTeam   := { 'Dodgers','Yankees','Reds','Cardinals','Giants',;
+              'Twins','Red Sox','White Sox' }
+
+ aPosition := { '1B','2B','3B','SS','P','C','LF','CF','RF','DH' }
+
+ /* ---- Tab Page #1 ---- */
+
+ @  3,3,15,62 DCTABPAGE oTabPage1 CAPTION 'Player Data'
+
+ @  3,2  DCSAY "Player Name" GET cPlayer SAYRIGHT PARENT 
+         oTabPage1 SAYSIZE 10
+
+ @  5,2  DCSAY "Team" SAYRIGHT PARENT oTabPage1 SAYSIZE 8
+
+ @  5,11 DCCOMBOBOX cTeam LIST aTeam SIZE 10,6 PARENT oTabPage1
+
+ @  5,23 DCSAY "Position" SAYRIGHT PARENT oTabPage1 SAYSIZE 8
+
+ @  5,33 DCCOMBOBOX cPosition LIST aPosition SIZE 6,6 PARENT ;
+    oTabPage1
+
+ @  5,40 DCSAY "League" SAYRIGHT PARENT oTabPage1 SAYSIZE 8
+
+ @  5,50 DCCOMBOBOX cLeague LIST aLeague SIZE 4,4 ;
+    PARENT oTabPage1
+
+
+ DCGETOPTIONS WINDOW HEIGHT 400 ;
+               WINDOW WIDTH 500 ;
+               SAYWIDTH 100
+
+
+ /* ---- See output below ---- */
+ FOR i := 1 TO LEN(GetList)
+   ? i, DC_GETLISTTYPE( GetList[i,nGETLIST_TYPE] )
+ NEXT
+
+ DC_ReadGui( GetList, 'My BASEBALL CARD Inventory', ;
+             GetOptions, .t. )
+
+ RETURN nil
+
+
+
+ /* ------------------- */
+
+ Output Screen:
+
+       1 GETLIST_TABPAGE
+       2 GETLIST_SAY
+       3 GETLIST_GET
+       4 GETLIST_SAY
+       5 GETLIST_COMBOBOX
+       6 GETLIST_SAY
+       7 GETLIST_COMBOBOX
+       8 GETLIST_SAY
+       9 GETLIST_COMBOBOX
+</pre>
+<h3>Files:</h3><pre>_DCGETBX.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_readgets.HTM">dc_readgets()</A>
+</pre>
+</html>

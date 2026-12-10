@@ -1,0 +1,212 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>$</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-01000-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-00920-0000" href="Op_modulo.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-00880-0000" href="Operator_Reference.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="Op_dollar.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('Op_dollar.html#Example')">Example</a>
+</li>
+<li>
+<a href="Op_dollar.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">$</h1>
+<a id="REF-01000-0010"></a><p class="descr">
+Substring operator (binary): searches for a substring within
+another character string.
+</p>
+<a name="syntax" /><pre class="Syntax">&lt;cSubString&gt; $ &lt;cString&gt;
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cSubString&gt;
+</dt><dd><p class="Para"><i>&lt;cSubString&gt;</i> is a character expression, the value of which is
+searched for in the character string <i>&lt;cString&gt;</i>.
+</p></dd><dt>&lt;cString&gt;
+</dt><dd><p class="Para"><i>&lt;cString&gt;</i> is a character expression in which a search is made for
+the value of the character expression <i>&lt;cSubString&gt;</i>.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The substring operator is used to search a character string to determine
+if it contains a given substring. The operator is case sensitive.
+It returns the value .T. (true) only when the substring
+<i>&lt;cSubString&gt;</i> is contained in the string <i>&lt;cString&gt;</i>. Otherwise
+it returns .F. (false).
+
+</p><p class="Para"><b>Extended functionality of the substring operator</b>
+</p><p class="Para">The substring operator is not restricted to values of data type Character,
+but can also be applied to values of type Array and Numeric.
+
+</p><p CLASS="details" style="padding-left:7em">
+<span CLASS="label" style="white-space:nowrap; min-width:7em;margin-left:-7em">
+Array
+</span>
+If the right operand is a value of data type Array, the operator searches
+the value of the left operand in the array and returns .T. (true) if the
+value is found, otherwise it returns .F. (false).
+
+</p>
+<p CLASS="details" style="padding-left:7em">The right operand can be a multi-dimensional array. The operator searches
+all dimensions of the array. If the left operand is an array as well, the
+operator scans the left operand and searches the values of all array
+elements in the right operand.
+</p>
+<p CLASS="details" style="padding-left:7em">If the left operand is of data type Character or if it contains
+character strings, the right operand is searched for a character string
+according to a simple comparison (see "=" operator). An "exactly equal"
+comparison is not performed (see "==" operator). Therefore, the search
+result depends on the SET EXACT ON|OFF setting.
+
+</p>
+<p CLASS="details" style="padding-left:7em">
+<span CLASS="label" style="white-space:nowrap; min-width:7em;margin-left:-7em">
+Numeric
+</span>
+When both operands are of data type Numeric, the $ operator tests if the
+individual bits set in the left operand are also set in the right operand.
+The result is .T. (true) when all bits set for the left operand are set
+in the right operand.
+
+</p>
+
+<h3 class="Heading" id="REF-01000-0160"><a name="Example">The substring operator ($) </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// This example demonstrates the result of the substring operator
+// which searches for a substring in a character string.
+
+   PROCEDURE Main
+
+      ? "James"  $ "James Bond's BMW"      // result: .T.
+      ? "james"  $ "James Bond's BMW"      // result: .F.
+      ? "Bond's" $ "James Bond's BMW"      // result: .T.
+      ? "Bond s" $ "James Bond's BMW"      // result: .F.
+
+   RETURN
+</pre><h3 class="Heading" id="REF-01000-0170"><a name="Example">Using the substring operator with arrays </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// This example shows how the substring operator can be
+// used with values of data type Array.
+
+   PROCEDURE Main
+
+      ** Searching single values in arrays
+      ** having different dimensions
+      ? 2 $ {2,4,6}                        // result: .T.
+      ? 4 $ {{1,2},{4,6}}                  // result: .T.
+      ? 6 $ { {{1,2},"A"}, {{4,6}, "B"} }  // result: .T.
+
+      ** Searching sets of values in an array
+      ? {1,2,4,6} $ {1,2,4,6}              // result: .T.
+      ? {1,6}     $ {1,2,4,6}              // result: .T.
+
+      ? {4,6} $ {{1,2},{4,6}}              // result: .T.
+      ? {1,6} $ {{1,2},{4,6}}              // result: .T.
+
+      ** Searching character strings in an array
+      SET EXACT OFF
+
+      ? "DE"  $ {"ABC","DEF"}              // result: .T.
+      ? "DEF" $ {"ABC","DEF"}              // result: .T.
+      ? "EF"  $ {"ABC","DEF"}              // result: .F.
+
+      SET EXACT ON
+
+      ? "DE"  $ {"ABC","DEF"}              // result: .F.
+      ? "DEF" $ {"ABC","DEF"}              // result: .T.
+      ? "EF"  $ {"ABC","DEF"}              // result: .F.
+   RETURN
+</pre><h3 class="Heading" id="REF-01000-0180"><a name="Example">Using the substring operator with Numbers </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// This example shows how the substring operator can be
+// used with values of data type Numeric. The function Which()
+// demonstrates how to use a combination of #define constants
+// to encode different states of a program within one numeric
+// value. The only requirement is that the constants form
+// an exponential series of integer numbers.
+
+    #define  SWITCH_OFF    0
+    #define  SWITCH_ONE    1
+    #define  SWITCH_TWO    2
+    #define  SWITCH_THREE  4
+    #define  SWITCH_FOUR   8
+
+    PROCEDURE Main
+       ? 0 $ 6                             // result: .F.
+       ? 1 $ 6                             // result: .F.
+       ? 2 $ 6                             // result: .T.
+       ? 3 $ 6                             // result: .F.
+       ? 4 $ 6                             // result: .T.
+       ? 5 $ 6                             // result: .F.
+
+       ? Which( SWITCH_ONE   + SWITCH_FOUR )
+       ? Which( SWITCH_ONE   + SWITCH_TWO  )
+       ? Which( SWITCH_THREE + SWITCH_FOUR )
+    RETURN
+
+    FUNCTION Which( n )
+       LOCAL cSwitch := ""
+       
+       IF SWITCH_OFF   $ n 
+          RETURN     " off"
+       ENDIF
+       IF SWITCH_ONE   $ n 
+          cSwitch += " one" 
+       ENDIF
+       IF SWITCH_TWO   $ n 
+          cSwitch += " two" 
+       ENDIF
+       IF SWITCH_THREE $ n 
+          cSwitch += " three" 
+       ENDIF
+       IF SWITCH_FOUR  $ n 
+          cSwitch += " four" 
+       ENDIF
+   RETURN cSwitch
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Op_less.html"><</a>
+<br>
+<a href="Op_less_equal.html"><=</a>
+<br>
+<a href="Op_not_equal_c.html"><> != #</a>
+<br>
+<a href="Op_comparison.html">= (comparison)</a>
+<br>
+<a href="Op_exact_equal.html">==</a>
+<br>
+<a href="Op_greater.html">></a>
+<br>
+<a href="Op_greater_equal.html">>=</a>
+
+</p>
+</div><!-- id="content" -->
+</body>
+</html>

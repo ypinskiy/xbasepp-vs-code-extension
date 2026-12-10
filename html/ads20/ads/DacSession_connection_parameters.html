@@ -1,0 +1,241 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DacSession connection parameters</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="ADS-00300-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BY1";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="ADS-00310-0000" href="Inquiring_information_about_the_ADS.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="ADS-00290-0000" href="ADSDBE_and_DbInfo().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">DacSession connection parameters</span>
+<p class="Para">Establishing a session to the Advantage Database Server requires a properly
+setup connection string. For a generic discussion about connection strings
+and the DacSession() class see the Xbase++ Reference documentation. For connection
+string examples see <a id="ADS-00210-0000" href="Different_methods_to_connect_to_the_server.html">Different methods to connect to the server</a>. The table
+below lists the generic connection parameters supported by the ADSDBE:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Standard name/value pairs in a connection string supported by the ADSDBE</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Name</td>
+
+<td class="xpprefcoltitle">Value description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2"> *) must be DBE=ADSDBE</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>DBE *)</td>
+<td>The database engine for accessing the remote data source</td>
+</tr>
+
+<tr>
+<td>SERVER</td>
+<td>The server name where the data source resides</td>
+</tr>
+
+<tr>
+<td>UID</td>
+<td>The user ID required for login</td>
+</tr>
+
+<tr>
+<td>PWD</td>
+<td>The password required for login</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">The ADSDBE introduces an additional set of connection attributes such as Server types
+and Server options. Server types are used to control the types of Advantage Database 
+Servers to which the ADSDBE can connect. Server options are used to specify options when
+connecting to an Advantage Database Server.
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Advantage Server type</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Attribute</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>ADS_REMOTE_SERVER</td>
+<td>Advantage Database Server</td>
+</tr>
+
+<tr>
+<td>ADS_AIS_SERVER</td>
+<td>Advantage Internet Server</td>
+</tr>
+
+<tr>
+<td>ADS_LOCAL_SERVER</td>
+<td>Advantage Local Server</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">The Advantage Server type setting changes the default Advantage server type to 
+which the ADSDBE will try to connect. If a connection to an Advantage Server 
+over the internet via IP/Port is made the ADS_AIS_SERVER type must be specified. 
+The default server type used by the ADSDBE is ADS_REMOTE_SERVER. More than one 
+server types can be specified in a connection string, each of seperated by a 
+semicolon. Using a connection string as below establishes a connection to the 
+local-server on the \\alaska01\data share, even if a Advantage Server is present.
+</p><pre class="Code">01: cConnStr := "SERVER=\\alaska01\data;ADS_LOCAL_SERVER;UID=demo;PWD=demo"
+02: oS       := DacSession():New("DBE=ADSDBE;"+cConnStr)
+</pre>
+<p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Server options</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Attribute</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>ADS_INC_USERCOUNT</td>
+<td>Each connection counts as user</td>
+</tr>
+
+<tr>
+<td>ADS_STORED_PROC_CONN</td>
+<td>Required when implementing stored procedures</td>
+</tr>
+
+<tr>
+<td>ADS_COMPRESS_ALWAYS</td>
+<td>Compress all data communication</td>
+</tr>
+
+<tr>
+<td>ADS_COMPRESS_NEVER</td>
+<td>No compression</td>
+</tr>
+
+<tr>
+<td>ADS_COMPRESS_INTERNET</td>
+<td>Compress only if connection type is ADS_AIS_SERVER</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para"><b>ADS_INC_USERCOUNT</b>
+</p><p class="Para">Naturally, if the same workstation connects multiple times to the server 
+the user count is only incremented once while the connection count is incremented 
+with each connection established. If the ADS_INC_USERCOUNT option is used, the user 
+count on the Advantage Database Server will be incremented with each connection
+established. This options must be used when developing middleware applications
+accessing the Advantage Database Server to conform with the server license 
+agreement.
+
+</p><p class="Para"><b>ADS_STORED_PROC_CONN</b>
+</p><p class="Para">Used to avoid the increase of the user count on the server. If implementing
+a stored procedure this option must be used. Otherwise execution of a
+stored procedure would increment the user count.
+
+</p><p class="Para"><b>ADS_COMPRESS_ALWAYS</b>
+</p><p class="Para">If this option is specified, then all data communications between the client 
+and server will be compressed.
+
+
+</p><p class="Para"><b>ADS_COMPRESS_NEVER</b>
+</p><p class="Para">If this option is specified, then compression will not be used for 
+communications between the client and server. 
+
+</p><p class="Para"><b>ADS_COMPRESS_INTERNET</b>
+</p><p class="Para">If this option is specified, then all data communications for ADS_AIS_SERVER 
+connections will be compressed. The sample code below establishes a connection
+to an ADS server over the internet and ensures that data communication is compressed
+for performance reason.
+</p><pre class="Code">01: cConnStr := "SERVER=\\ads001.alaska-software.com\data:6262;"
+02: cConnStr += "ADS_AIS_SERVER;ADS_COMPRESS_INTERNET;UID=demo;PWD=demo"
+03: oS       := DacSession():New("DBE=ADSDBE;"+cConnStr)
+</pre>
+</div><!-- id="content" -->
+</body>
+</html>

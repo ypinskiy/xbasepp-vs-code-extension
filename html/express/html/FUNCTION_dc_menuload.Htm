@@ -1,0 +1,158 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_menuload()</h2>
+<h3>Load a menu from the Menu Dictionary</h3>
+ DC_MENULOAD() is used to retreive a menu from the 
+ Menu-dictionary database.  Menus are stored in the DCMENU.DBF
+ database via the DC_MENUEDIT() function or DC_MENUSAVE()
+ function.<br><br><br><br><br><br>
+<h3>Syntax:</h3><pre>DC_MenuLoad ( [<a href=#dc_menuload:cMenuName>&#060cMenuName&#062</a>], ;
+              [<a href=#dc_menuload:cMode>&#060cMode&#062</a>], ;
+              [<a href=#dc_menuload:lCache>&#060lCache&#062</a>], ;
+              [<a href=#dc_menuload:cType>&#060cType&#062</a>], ;
+              [<a href=#dc_menuload:cTitle>&#060cTitle&#062</a>], ;
+              [<a href=#dc_menuload:lImport>&#060lImport&#062</a>] ) -&#062 aMenu       
+
+                                                                                                           
+
+
+
+
+</pre>
+<h3>Returns:</h3><pre> A multi-dimensional array that conforms to the
+ specification of the array returned by DC_MENUEDIT().
+</pre>
+<h3>Arguments:</h3><pre>&#060aPreMenu&#062 is a menu array that conforms to the specifications of the array returned by DC_MENUEDIT().
+
+&#060cCompileKeys&#062 is an optional list of keys (5-digit character
+strings separated by commas).  Compile Keys are used for
+conditional compiling of menu items.  Conditional compiling
+allows for optionally excluding items from a menu in which the
+COMPILE KEY does not match one of the keys in the list.
+&#060cCompileKeys&#062 supports wildcards.  This allows for designing
+of menus that are similar but may have minor changes.  Conditional
+compiling reduces redundancy and keeps the DCMENU.DBF dictionary
+from growing too large.  See DC_MENUEDIT() for more information.
+If this parameter is not used, then all menu items will be compiled
+and included in the menu, otherwise, only the items in which
+the COMPILE KEY EMPTY or matches one of the keys in the
+list will be compiled.
+
+&#060cAccessKeys&#062 is an optional list of keys (5-digit character
+strings separated by commas).  Access Keys are used for
+conditional compiling of menu items based on a list of keys
+assigned to a Logged-On user.  Conditional compiling allows for
+optionally excluding items from a menu in which the ACCESS key
+does not match one of the keys in the list.  &#060cAccessKeys&#062 supports
+wildcards.  This allows for designing of menus allow access to
+menu items based on assigned user keys.   See DC_MENUEDIT() for
+more information.  If this parameter is not used, then all menu
+items will be compiled and included in the menu, otherwise, only
+the items in which the ACCESS KEY is EMPTY or matches one of the
+keys in the list will be compiled.
+
+@&#060aAccelKeys&#062 is a reference to store an array of Accelerator
+key data.  Accelerator keys are hot-keys that perform the
+same function as selecting the item from the menu, except
+that the menu is not painted.  This array is passed to
+DC_MENUACCEL() along with the value of the key that was hit.
+See DC_MENUACCEL() for a specification of this array.
+
+&#060aPreMenu&#062 is a menu array that conforms to the
+specifications of the array returned by DC_MENUEDIT().
+
+&#060cCompileKeys&#062 is an optional list of keys (5-digit character
+strings separated by commas).  Compile Keys are used for
+conditional compiling of menu items.  Conditional compiling
+allows for optionally excluding items from a menu in which the
+COMPILE KEY does not match one of the keys in the list.
+&#060cCompileKeys&#062 supports wildcards.  This allows for designing
+of menus that are similar but may have minor changes.  Conditional
+compiling reduces redundancy and keeps the DCMENU.DBF dictionary
+from growing too large.  See DC_MENUEDIT() for more information.
+If this parameter is not used, then all menu items will be compiled
+and included in the menu, otherwise, only the items in which
+the COMPILE KEY EMPTY or matches one of the keys in the
+list will be compiled.
+
+&#060cAccessKeys&#062 is an optional list of keys (5-digit character
+strings separated by commas).  Access Keys are used for
+conditional compiling of menu items based on a list of keys
+assigned to a Logged-On user.  Conditional compiling allows for
+optionally excluding items from a menu in which the ACCESS key
+does not match one of the keys in the list.  &#060cAccessKeys&#062 supports
+wildcards.  This allows for designing of menus allow access to
+menu items based on assigned user keys.   See DC_MENUEDIT() for
+more information.  If this parameter is not used, then all menu
+items will be compiled and included in the menu, otherwise, only
+the items in which the ACCESS KEY is EMPTY or matches one of the
+keys in the list will be compiled.
+
+@&#060aAccelKeys&#062 is a reference to store an array of Accelerator
+key data.  Accelerator keys are hot-keys that perform the
+same function as selecting the item from the menu, except
+that the menu is not painted.  This array is passed to
+DC_MENUACCEL() along with the value of the key that was hit.
+See DC_MENUACCEL() for a specification of this array.
+
+<a name="dc_menuload:cMenuName"></a>&#060cMenuName&#062 is the name of the menu.  This is a name of up to 
+eight (8) digits.  If a menu name is passed then the DCMENU.DBF 
+database will be searched and all menu items that match the 
+menu name be loaded into an array.  If no name is passed, then 
+a pick-list of all menus stored in the DCMENU.DBF database will 
+be displayed.  
+
+<a name="dc_menuload:cMode"></a>&#060cMode&#062 is a single character designating the source:
+  A - From an Array File.  If this option is chosen then
+      the file named &#060cMenuName&#062.DCM will be used to load the
+      array (if it exists).
+  F - From a Function.  If this option is chosen then the
+      function &#060cMenuName&#062_M() will be called to get the
+      array (if it exists).
+  D - From the DCMENU.DBF dictionary.  A Menu Configuration
+      with the Tag Name &#060cMenuName&#062 will be loaded into the
+      array (if it exists).
+  NONE - If no parameter is passed, then the array will be
+  loaded first from the function &#060cMenuName&#062_M(), if it 
+  exists, and secondly from the file &#060cMenuName&#062.DCM if it
+  exists, and thirdly from the DCMENU.DBF dictionary.
+
+<a name="dc_menuload:lCache"></a>&#060lCache&#062 if .TRUE. (default) will save the menu to a static 
+cache so the next time it is requested it will be reloaded 
+from the cache for faster speed.  If .FALSE. or if the 
+DC_MEMCACHE() setting is 0, then it will not be saved to the 
+static array.
+
+<a name="dc_menuload:cType"></a>&#060cType&#062 is a character string designating the types of menus
+to display in the pick-list of menus that will be displayed
+(if no &#060cMenuName&#062 is passed, or if the menu does not exist).
+The default it all types (ABCPT).
+
+<a name="dc_menuload:cTitle"></a>&#060cTitle&#062 is the title to display on the pick-list of menus
+to display (if no &#060cMenuName&#062 is passed, or if the menu does
+not exist).  The default is "Pick a Menu to Load".
+
+<a name="dc_menuload:lImport"></a>&#060lImport&#062 if .TRUE. will attempt to load the menu from a 
+dictionary file named DXMENU.DBF rather than the standard
+dictionary named DCMENU.DBF.
+
+
+</pre>
+<h3>Notes:</h3> The DCMENU.DBF file is the data-dictionary database that contains all menus.  If this file does not exist in your default directory or path then it will be created.<br><br> A Menu may also be restored from an ARRAY file by using the DC_ARESTORE() function.<br><br> Example:<br><br>  aMenu := DC_MenuLoad( "MAINMENU" )  DC_ASave( aMenu, "MAINMENU.DCM" )  aMenu := DC_ARestore( "MAINMENU.DCM" )<br><br>
+<h3>Examples:</h3><pre> /* -- Load the Main Menu -- */
+ aPreMenu := DC_MENULOAD( 'MAINMENU' )
+ 
+ /* -- Compile the menu -- */
+ aMenuMain := DC_MenuCompile( aPreMenu )
+
+ /* -- Install the menu -- */
+ DC_MenuOSys( aMenuMain, oDialog )
+
+
+</pre>
+<h3>Files:</h3><pre>_DCMENUE.PRG</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_menurun.HTM">dc_menurun()</A>
+   <A HREF="FUNCTION_dc_menuedit.HTM">dc_menuedit()</A>
+</pre>
+</html>

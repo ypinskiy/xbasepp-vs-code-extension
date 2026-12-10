@@ -1,0 +1,154 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>L2bin()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-06140-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-08390-0000" href="LABEL_FORM.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-08380-0000" href="KEYBOARD.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="L2bin().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="L2bin().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('L2bin().html#Example')">Example</a>
+</li>
+<li>
+<a href="L2bin().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">L2bin()</h1>
+<a id="REF-06140-0010"></a><p class="descr">Converts a numeric value to 32 bit integer.
+
+</p>
+<a name="syntax" /><pre class="Syntax">L2bin( &lt;nInteger&gt; ) --&gt; cBinary
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nInteger&gt;
+</dt><dd><p class="Para"><i>&lt;nInteger&gt;</i> is a numeric expression whose value is converted into a
+binary format. If the value is not an integer, the decimal places are
+truncated.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of L2bin() is a character string with four characters
+containing the numeric value as a 32 bit integer.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">L2bin() converts numeric values in the range of -2147483648 to
++2147483647 to binary representation. The function returns a character
+string with four characters. L2bin() ignores decimal places and only
+converts integers. The counterpart of L2bin() is Bin2l().
+</p><p class="Para">L2Bin() is frequently used in connection with the low level file
+functions. This is sometimes done to allow definition of special or
+unique file formats or to provide data compression for integer values.
+</p>
+<h3 class="Heading" id="REF-06140-0100"><a name="Example">L2bin() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example the previous value is recorded before
+// a change to a DBF file. The data record number is
+// converted with L2bin() to the binary format.
+
+   #include "Fileio.ch"
+
+   PROCEDURE Main
+      MEMVAR  PartNo
+      PRIVATE PartNo := Space(10)
+      USE Parts
+
+      @ 10,10 SAY "Part No:" GET memvar-&gt;PartNo
+      READ
+
+      IF Updated()
+         LogChange( "PARTS", "PARTNO" )
+         REPLACE parts-&gt;PartNo WITH  memvar-&gt;PartNo
+      ENDIF
+
+   RETURN
+
+   FUNCTION LogChange( cAlias, cFieldName )
+      LOCAL nArea   := Select(cAlias)
+      LOCAL nField  := (nArea)-&gt;(FieldPos(cFieldName))
+      LOCAL xValue  := (nArea)-&gt;(FieldGet(nField))
+      LOCAL cType   := Valtype( xValue )
+      LOCAL nHandle := FOpen( "CHANGES.LOG", FO_READWRITE )
+
+      DO CASE
+      CASE cType == "N" ; xValue := LTrim(Str(xValue))
+      CASE cType == "D" ; xValue := DtoC(xValue)
+      CASE cType == "L" ; xValue := IIf(xValue,"T","F")
+      ENDCASE
+
+      FSeek(  nHandle, 0, FS_END )
+      FWrite( nHandle, L2bin( (nArea)-&gt;(RecNo()) ) )
+      FWrite( nHandle, cAlias+Chr(0)+I2bin(nField) )
+      FWrite( nHandle, L2bin( Len(xValue) )+xValue )
+
+      FClose( nHandle )
+
+   RETURN FError()
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Asc().html">Asc()</a>
+<br>
+<a href="Bin2i().html">Bin2i()</a>
+<br>
+<a href="Bin2l().html">Bin2l()</a>
+<br>
+<a href="Bin2u().html">Bin2u()</a>
+<br>
+<a href="Bin2w().html">Bin2w()</a>
+<br>
+<a href="Chr().html">Chr()</a>
+<br>
+<a href="I2bin().html">I2bin()</a>
+<br>
+<a href="U2bin().html">U2bin()</a>
+<br>
+<a href="W2bin().html">W2bin()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

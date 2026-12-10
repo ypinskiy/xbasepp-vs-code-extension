@@ -1,0 +1,177 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Selecting multiple records</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="WAA-00420-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CAG";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="WAA-00640-0000" href="WAA_and_mobile_devices_(WAP).html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="WAA-00410-0000" href="Displaying_multiple_records.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Selecting multiple records</span>
+<a id="WAA-00420-0010"></a><p class="Para">
+When a database is displayed across several HTML pages and each page
+allows for selecting one ore more records, there are three problems to
+be resolved. We must choose an appropriate input control that
+identifies a single record, we must know which records are displayed on the
+current page sent to a Web browser, and we must be able to identify the
+selected records when a user submits the current page.
+</p><p class="Para">A solution to these three problems is demonstrated in the showroom of the
+Klondike Computer Shop where for each record displayed in the HTML page a
+checkbox is included as input control. The state of the checkboxes is
+maintained via <a id="WAA-00380-0000" href="Session_management.html">session management</a> and
+each checkbox is assigned
+a unique, dynamically created variable name. The entire program logic is
+split into the procedures <i>BuildShopTable()</i>, which creates the HTML page
+displaying multiple records, and <i>ResumeShopping()</i> for maintaining
+the state of the checkboxes while the session is open. The PRG code for
+both procedures follows, but keep in mind that only the relevant lines of
+code are listed (see SHOWROOM.PRG for the entire code). Also, we must
+distinguish the situations where the showroom page is accessed for the first
+time (no record is selected), and repeatedly (some records may be selected).
+Just assume for now that the page is accessed for the first time:
+
+</p><pre class="Code">01: STATIC PROCEDURE BuildShopTable( oHtml, oContext )
+02:    LOCAL i, nRecno, aRecords, aSelected
+03: 
+<b>04:    ResumeShopping( oHtml, oContext, @aRecords, @aSelected )</b>
+05: 
+06:    FOR i:=1 TO RECORDS_PER_PAGE
+07:       nRecno := Comp-&gt;(Recno())
+08:       AAdd( aRecords, nRecno )
+09: 
+10:       IF AScan( aSelected, nRecno ) == 0
+11:          oHtml:checkBox( PadL( nRecno, 8, "0" ), , "" )
+12:       ELSE
+13:          oHtml:checkBox( PadL( nRecno, 8, "0" ), , "", "checked" )
+14:       ENDIF
+15:       SKIP
+16:    NEXT
+17:
+18:    oHtml:setVar( "USER_SELECTION", "YES" )
+19: 
+20:    oContext:setCargo( "REC_INPAGE", aRecords  )
+21:    oContext:setCargo( "REC_SELECT", aSelected )
+22: RETURN
+</pre>
+<p class="Para">The session is opened in <i>ResumeShopping()</i> and the two variables
+<i>aRecords</i> and <i>aSelected</i> are initialized with empty arrays when
+the page is accessed for the first time. The numbers of the records displayed
+in the HTML page are added to the <i>aRecords</i> array in line #8, and a
+checkbox in Unchecked state is created for each record in line #11 by
+the <i>:checkBox()</i> method of the HTML object. Each checkbox receives a name
+created from the record number with the <i>PadL()</i> function.
+
+</p><p class="Para">When the FOR..NEXT loop is complete, the state variable USER_SELECTION is
+bound to the HTML page so that we can detect later if the page contains
+user-selectable items. Finally, the two arrays holding the record numbers
+of the displayed and selected records are attached to the Context object
+with <i>:setCargo()</i>. Then, the complete HTML page is sent to the Web
+browser where a user can mark records by clicking the checkboxes. The
+selection is submitted when a user clicks "Next Page" or "Previous Page"
+and this leads to a repeated call of <i>BuildShopTable()</i>.
+
+</p><p class="Para">In this case, the procedure <i>ResumeShopping()</i> becomes important, because
+it detects which records are marked for selection. For this, the session
+is re-opened, and the two arrays <i>aRecords</i> and <i>aSelected</i> are
+retrieved from the Context object:
+
+</p><pre class="Code">23: PROCEDURE ResumeShopping( oHtml, oContext, aRecords, aSelected )
+24:    LOCAL cValue, nSelect, i, imax
+25: 
+26:    oContext:openSession()
+27: 
+28:    aRecords  := oContext:getCargo( "REC_INPAGE" )
+29:    aSelected := oContext:getCargo( "REC_SELECT" )
+30: 
+31:    IF aRecords == NIL
+32:      aRecords := {}
+33:    ENDIF
+34: 
+35:    IF aSelected == NIL
+36:      aSelected := {}
+37:    ENDIF
+38: 
+39:    cValue := oHtml:getVar( "USER_SELECTION" )
+40: 
+41:    IF .NOT. cValue == "YES"
+42:       RETURN
+43:    ENDIF
+44: 
+45:    imax := Len( aRecords )
+46:    FOR i:=1 TO imax
+47:       cValue  := oHtml:getVar( PadL( aRecords[i], 8, "0" ) )
+48:       nSelect := AScan( aSelected, aRecords[i] )
+49: 
+50:       IF Empty( cValue )
+51:          IF nSelect &gt; 0
+52:             ADel ( aSelected, nSelect )
+53:             ASize( aSelected, Len(aSelected)-1 )
+54:          ENDIF
+55:       ELSE
+56:          IF nSelect == 0
+57:             AAdd( aSelected, aRecords[i] )
+58:          ENDIF
+59:       ENDIF
+60:    NEXT
+61: RETURN
+</pre>
+<p class="Para">The procedure determines selected records only if the state variable
+USER_SELECTION is set to "YES" (line #41). Then, it iterates through the
+array <i>aRecords</i> which holds the record numbers of the records currently
+being displayed on the client side of the Web application. Since each record
+number corresponds with the name of a checkbox for that record, the
+state of a checkbox is detected in line #47 where the value of this
+variable is retrieved with <i>:getVar()</i>. If the checkbox is Unchecked,
+the method returns a null string. This is used in line #50 to find out
+whether or not the user has (un)marked a record for selection.
+
+</p><p class="Para"><b>Note:</b> A checkbox can have assigned a value, but it is usually not
+relevant since an Empty vs. a Not Empty string returned
+from <i>:getVar()</i> is sufficient to detect a checkbox's state.
+
+</p><p class="Para">In the lines #51-59, the record numbers of selected records are added to,
+or deleted from the <i>aSelected</i> array, depending on whether the user
+changed the state of the corresponding checkbox from Unchecked to Checked
+or vice versa. As a result, the numbers of all marked records are stored
+in the <i>aSelected</i> array and this, in turn, is used in line #10
+of <i>BuildShopTable()</i> to detect the selection state of an arbitrary
+record, and to create a checkbox with the correct state when a new
+HTML page is returned to the Web browser (lines #11 and #13). This way,
+the selection state of all records of the database is maintained.
+
+</p><p class="Para"><b>Note:</b> It is possible to monitor the selection state of records using state
+variables for each record. However, this is not a recommended technique
+since a number of LastRec() state variables needs to be bound to an HTML
+page. This can lead to a huge amount of hidden data being transferred to
+the client station. The session approach discussed here is more adequate
+since the effective volume of transferred data is determined by the number
+of records displayed in one HTML page, not by the total number of records in
+the database.
+</p></div><!-- id="content" -->
+</body>
+</html>

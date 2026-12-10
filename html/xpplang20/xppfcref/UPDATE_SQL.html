@@ -1,0 +1,123 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>UPDATE - SQL</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-09240-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BSW";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="red">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-07710-0000" href="Updated().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-09140-0000" href="UPDATE.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="UPDATE_SQL.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="UPDATE_SQL.html#seealso">See also</a>
+</li>
+<li>
+<a href="UPDATE_SQL.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1"><a id="REF-09240-0000" name="REF-09240-0000"></a><span class="updated">UPDATE - SQL</span></h1>
+<p class="descr">Updates one or more records in a table.
+END
+
+</p>
+<a name="syntax" /><pre class="Syntax">UPDATE &lt;cTableName&gt;  
+       SET &lt;cFieldName&gt; := &lt;Expression&gt;|&lt;SubSelectExpression&gt; [, ...] 
+       | FROM (aData|oData)
+       WHERE &lt;lExpression&gt;
+       [VIA (&lt;coSession&gt;)]
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cTableName&gt;
+</dt><dd><p class="Para"><i>&lt;cTableName&gt;</i> specifies the name of the table which contains the 
+records to be updated.
+</p></dd><dt>&lt;cFieldName&gt;
+</dt><dd><p class="Para"></p><p class="Para">The name of a column in the table specified. 
+
+</p><p class="Para"><b>Note:</b> The table name cannot be used as a prefix in <i>&lt;cFieldName&gt;</i>.
+For example, UPDATE tab SET tab.col=1 is invalid.
+</p></dd><dt>:= &lt;Expression&gt;
+</dt><dd><p class="Para">An expression returning the values to assign to the fields
+in the column. The expression can access the old values in
+all the columns in the table, including the old value of column
+being updated. See FieldGetOld() for further information.
+</p></dd><dt>:= &lt;SubSelectExpression&gt;
+</dt><dd><p class="Para"><i>&lt;SubSelectExpression&gt;</i> specifies an SQL SELECT statement 
+whose result set contains the values to use for updating
+the table. Any type of SQL SELECT statement can be used with 
+this parameter, including statements using joins and
+filters. However, the INTO and EVAL clauses can not be
+used in subselects.
+</p></dd><dt>WHERE &lt;lExpression&gt;
+</dt><dd><p class="Para">Specifies one or more filter conditions the records must meet 
+in order to be updated.
+</p></dd><dt>VIA (&lt;oSession&gt;)
+</dt><dd><p class="Para"><i>&lt;oSession&gt;</i> optionally specifies the Session context for the operation.
+<i>oSession</i> is an object of DacSession() or any derived class and must be
+specified as an object expression in parentheses. If <i>&lt;oSession&gt;</i> is not 
+specified, the SQL UPDATE statement is executed by the local SQL engine.
+If a VIA clause is specified in an SQL statement on the other hand, the
+statement executes in the context defined
+by the session which in most cases involves a remote backend.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">UPDATE changes the values of the specified columns in all rows that 
+meet the filter condition. Only the columns to be modified must be listed
+in the SET clause. Columns not explicitly modified retain their 
+previous values.
+</p><p class="Para">There are two ways to modify a table using information contained in other 
+tables in the database: by using sub-selects, or by specifying additional 
+tables in the FROM clause. Which technique is more appropriate depends 
+on the specific circumstances.
+</p><p class="Para"><b>Note:</b> Unlike <a id="REF-08510-0000" href="REPLACE.html">REPLACE</a>, the SQL UPDATE command can be used 
+to update multiple records at once. If the database is open in shared 
+mode, each record must be locked and unlocked in turn for this
+operation, which may introduce a substantial delay. For optimal performance 
+it is therefore recommended to open the table in exclusive mode when 
+updating multiple records using SQL UPDATE. Alternatively, the 
+<a id="REF-05200-0000" href="FLock().html">FLock()</a> function can be used to lock the table as a whole 
+before performing the update. 
+</p>
+<a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="../common/Grp_SQL.html">SQL</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+STD.CH
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

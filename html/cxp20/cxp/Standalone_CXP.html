@@ -1,0 +1,72 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Standalone CXP</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="CXP-00290-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BBS";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="CXP-00300-0000" href="Setting_up_standalone_CXP.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="CXP-00280-0000" href="Configuration_of_web_server_based_CXP.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Standalone CXP</span>
+<p class="Para">Standalone CXP refers to the ability of Xbase++ to use a 
+<a id="dummy" href="mk:@MSITStore:xpplang20.chm::/xppcref/HttpEndpoint().html">HttpEndpoint</a>
+for servicing your CXP requests
+in addition to RESTful API calls using a
+<a id="dummy" href="mk:@MSITStore:\xpplang20.chm::/xppcref/WebHandler().html">WebHandler</a>.
+The benefits of this scenario are outlined in
+the following:
+</p><p CLASS="details" style="padding-left:5em">- Simple setup. Just start the Xbase++ executable and your application is ready for handling 
+CXP requests.
+</p>
+<p CLASS="details" style="padding-left:5em">- Faster response times since there is no web server or FastCGI gateway involved
+</p>
+<p CLASS="details" style="padding-left:5em">- Super easy integration: you can add a CXP endpoint to your existing point-of-sales solution and this 
+way support the mobile devices used by your service personnel.
+
+</p>
+</table><br>
+<p class="Para">An illustration about the relationship of the CXP infrastructure and HttpEndpoints is shown below.
+
+</p><center class="single_bitmap"><img class="single_bitmap" src="../img/standalone-cxp.png"></center>
+<p class="Para"><span class="marker">1</span> Your browser or any other HTTP client, for example, an Xbase++
+<a id="dummy" href="mk:@MSITStore:xpplang20.chm::/xppcref/HttpClient().html">HttpClient</a>
+object tries to access
+a resource via an URI. The client finds the host, which in our case is the machine which runs the Xbase+++ 
+process with a HttpEndpoint. 
+</p><p class="Para"><span class="marker">2</span> The HttpEndpoint receives the request and forwards all URIs ending with .cxp to a cxp-worker thread. 
+All other requests are routed to the proper processor depending on the URI. Typically, this is a Webhandler.
+</p><p class="Para"><span class="marker">3</span> The cxp-worker thread finally receives the request, checks if all resources and binaries are 
+available and executes the <i>:render()</i> method of the CXP page. 
+</p><p class="Para"><span class="marker">4</span> If the resources are not available, the cxp-worker spawns the cxc-builder to transpile/compile and 
+link the binaries of the CXP page. Note that in such cases, the loading of the CXP page binaries also leads 
+to a <i>:load()</i> method invocation. 
+</p><p class="Para"><span class="marker">5</span> After the cxp-worker has processed the request, it returns the generated content, the 
+HTTP protocol status code as well as a status text via the HttpEndPoint to the requesting HTTP client.
+</p></div><!-- id="content" -->
+</body>
+</html>

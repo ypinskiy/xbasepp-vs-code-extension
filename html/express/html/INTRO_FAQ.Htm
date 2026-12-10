@@ -1,0 +1,149 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>FAQ</h2>
+<h3>Frequently Asked Questions</h3>
+Q. Is DCDIALOG.CH a superset or a different (and larger) set from 
+   EXPRESS.CH ?  If I include DCDIALOG.CH, is there no need to also
+   include EXPRESS.CH ?  Is there a minimum set of include files I
+   need in order to have all eXPress++ commands available to me 
+   when coding an application?<br><br>A. EXPRESS.CH is only recommended if you want to convert existing 
+   Clipper @SAY..GETs without changing any code.  It is highly
+   recommended that you _NEVER_ use EXPRESS.CH but instead get used
+   to using DCDIALOG.CH.  This is a much more robust command set
+   however, it does require that you change @SAY..GET commands to
+   @DCSAY..GET commands.  For most applications, only DCDIALOG.CH
+   is required, however, if you are using eXPress++ printer commands
+   you must include DCPRINT.CH and if you are using less popular
+   commands like DCDIR or DCAPPEDIT you must include DCDIR.CH and
+   DCAPP.CH respectively.  The documentation for each command also
+   contains info about the .CH file that contains the command.<br><br>-------------------------------------------------------------------<br><br>Q. In sample code, I notice that GetList and GetOptions variables
+   should be initialized (before using the get reader).  There seems
+   to be an inconsistency in that GetOptions is initialized simply
+   to NIL (that is, no value is assigned), whereas GetList is 
+   initialized to an empty array. <br><br>A. The GetList array must be initialized to an empty array because
+   each DC* command "adds" an element to the GetList array. 
+   GetOptions should be initialized to a NIL only out of convention
+   because, in the event that the GET OPTIONS command is not used
+   yet the GetOptions variable is passed to DC_ReadGui(), it must
+   be either a NIL or a valid GetOptions array.  Anything else may
+   create a runtime error.  The GET OPTIONS command creates a valid
+   array from the arguments used with the command.<br><br>-------------------------------------------------------------------<br><br>Q. Is "GUI ON" or DC_Gui(.t.) actually needed when using DCDIALOG.CH ?<br><br>A. Most DCDIALOG.CH commands simply add information about objects
+   to a GetList which will be processed later via the DC_ReadGUI()
+   or DC_ReadGets() function.  When using the DCREAD GUI command or
+   DC_ReadGUI() function, the GetList will be processed via the GUI
+   reader regardless of the state of DC_Gui().  When using the 
+   DCREAD command or the DC_ReadGets() function, the GetList is 
+   processed by the text reader when DC_Gui() is .FALSE. or by the 
+   GUI reader when DC_Gui() is .TRUE. It is highly recommended that
+   applications be created an converted to work in GUI mode only. 
+   Dual-Mode is provided only for quick conversion of existing 
+   Clipper code.  Once the programmer realizes how many more 
+   features are available in GUI mode, using the GUI reader will 
+   become second-nature.  If the end result is to create a full-GUI
+   application, then set DC_Gui(.T.) and the beginning of the 
+   application and never change it.<br><br>-------------------------------------------------------------------<br><br>Q. After creating all my objects with DC* commands, I want to make
+   sure that DCREAD GUI sets the focus to a specified object on a
+   specified Tab Page before entering the event loop.  How do I do
+   that?<br><br>A. The DCREAD GUI command supports an EVAL clause.  The code-block
+   associated with this clause will be evaluated just before 
+   the GUI reader enters its event loop.  Use this code-block to
+   accomplish any task which cannot be done until all the objects
+   have been created.  Example:<br><br>   DCREAD GUI EVAL {||SetAppFocus(oTabPage3), SetAppFocus(oBrowse)}
+   
+   An additional method is to use the SETFOCUS &#060oObject&#062 clause in
+   the DCREAD GUI comand.<br><br>-------------------------------------------------------------------<br><br>Q. I want to use DCREAD GUI to add objects to an existing XbpDialog
+   parent that already has other objects and then destroy those
+   objects when returning from the GUI reader without touching
+   previously created objects.<br><br>A. Use the desired DC* commands to add the objects to the GetList,
+   then pass the GetList and the parent object to the GUI reader.
+   After exiting the GUI reader, destroy the objects with the 
+   DC_GetDestroy() function.  Example:<br><br>   LOCAL GetList := {}<br><br>   // Add all objects here<br><br>   DCREAD GUI PARENT @oDialog 
+   DC_GetDestroy(GetList)<br><br>----------------------------------------------------------------------<br><br>Q. My Browses sometimes fail to display headers and/or scrollbars.
+   What do I do?<br><br>A. This is an anomoly in Xbase++ caused by adding XbpColumn objects
+   to an XbpBrowse object when the XbpBrowse is visible.  The
+   browse will repaint itself properly simply by hiding and showing
+   it again.  The EVAL clause of DCREAD GUI can be used to resolve
+   this problem like so:<br><br>   DCREAD GUI EVAL {||oBrowse:hide(), oBrowse:show()}<br><br>----------------------------------------------------------------------<br><br>Q. DC_ReadGUI() gives me an error when browsing an empty array.<br><br>A. At the present time, there is no solution to this problem.
+   Make sure that there is at least one element in any array
+   that is being browsed.<br><br>----------------------------------------------------------------------<br><br>Q. My date pictures are not working properly in some of my GETS.  
+   I give it a picture clause of '99/99/9999' but still get only a 
+   display of '99/99/99'<br><br>A. Make sure to use the SET DATE FORMAT command to set the date 
+   format for 10 characters.  Ex: SET DATE FORMAT TO "mm/dd/yyyy".<br><br>----------------------------------------------------------------------<br><br>Q. Is it possible to reference the getlist within a function, 
+   within a valid clause e.g.  I need to know which get I am on 
+   i.e. the 1st get or 2nd get and use this to operate things in
+   my function.<br><br>A. Yes. The GetList can be referenced in any code block and used 
+   later in validation routines, navigation routines, etc..  It 
+   isn't usually necessary to pass the GetList however, because a 
+   pointer to the GetList is stored in :cargo for each object in 
+   the GetList.  The :cargo instance variable  contains an array of
+   at least three (3) elements.  The first element of :cargo is the
+   element number of the GetList that contains all the information 
+   about the object.  The second element is a pointer to the 
+   GetList array.  The third element is whatever value was stored 
+   in CARGO in the GetList with the CARGO &#060xCargo&#062 option.  If you 
+   have a pointer to the object then you can always get a pointer 
+   to the GetList.  Conversely, if you have a pointer to the 
+   GetList, you can get a pointer to the object because the object 
+   is stored in GetList[ &#060nGetNumber&#062, oGETLIST_OBJECT] ).<br><br>----------------------------------------------------------------------  <br><br>Q. What is the EVAL clause used for on DC* commands?
+   Is this option something for us to manipulate?  If so what?<br><br>A. EVAL is used to evaluate any code-block immediately AFTER the 
+   object is created by DC_ReadGUI().  When DC_ReadGUI() reads the 
+   GetList, it creates the object based on all the passed options 
+   for that object.  Before continuing on to the next item in the 
+   GetList, it is sometimes desirable to call a special function to
+   handle some special circumstance for the object that was just 
+   created.  A pointer to the object is passed to the code-block.<br><br>   The Get-List array is designed to handle only the most commonly 
+   used options for an object like VISIBLE, HIDE, CURSOR, TABSTOP, 
+   COLORS, LOCATIONS, SIZES, etc.  There are many classes that 
+   support other features that may be desirable to enable or 
+   change.<br><br>   Look at the DCMULTILINE example in XDEMO1.PRG.  You'll see how 
+   the EVAL clause is used to store a code block into the :rbdown 
+   callback slot so the right button will popup a special menu.<br><br>  @  5,2 DCMULTILINE cMemo PARENT oTabPage3 SIZE 78,8 ;
+     TITLE 'MULTLINE History Memo' ;
+     TABSTOP ;
+     FONT "10.Courier" ;
+     OBJECT oMemo ;
+     EVAL { |o| o:RbDown  := { |x,y,z| oMenuMemo:PopUp ( z, x, 2 ,;
+              XBPMENU_PU_DEFAULT + XBPMENU_PU_MOUSE_RBDOWN  ) } }<br><br>------------------------------------------------------------------<br><br>Q. How do I get dialog messages on buttons like OK and CANCEL to
+   display in GERMAN?<br><br>A. Add a call to DC_LangSet('GERMAN') at the beginning of your
+   program.<br><br>------------------------------------------------------------------<br><br>Q. Why does the COLOR clause not work on most DC* commands?<br><br> Win32 - Windows supports the definition of a foreground color 
+ only for XbpDialog:drawingArea, XbpStatic(), XbpBrowse() and all
+ classes derived from XbpSetting().  <br><br> eXPress++ was written entirely in Xbase++ code, thereby offering
+ source compatability with the Windows, OS/2 and all future OS's
+ supported by Alaska.  The COLOR clause was included on all 
+ commands for future compatability even though it may not be
+ compatabile with the current version of Windows.<br><br>------------------------------------------------------------------<br><br>Q. Is there a recommended order for placement of the commands?   I
+   am building a complex screen with many tabs, subtabs, browses,
+   and other DC* commands.  Sometimes they do not work as expected
+   in one order, but do in another.<br><br>A. Commands which reference a PARENT object must always come AFTER
+   the creation of the PARENT object.  This is basically the same 
+   rule as when programming completely object-oriented.  A PARENT 
+   object cannot be referenced if it does not exist. Basically,
+   objects get created in the order they appear in the GetList
+   array, so parent objects must be created first.  For example,
+   a DCTABPAGE command must come before an @DCSAY..GET command
+   which uses the TabPage as it's parent.  <br><br>------------------------------------------------------------------<br><br>Q. I am having difficulty getting MODAL popup windows to work 
+   correctly.  If the first MODAL window has a button that invokes
+   a second MODAL window, clicking back on the first window
+   causes a lockup condition.<br><br>A. For MODAL windows to function properly, the calling window
+   must be the SetAppWindow().  This can be accomplished quite
+   easily by using the EVAL clause of the DCREAD GUI command
+   like so:<br><br>   DCREAD GUI ;
+     FIT ;
+     ADDBUTTONS ;
+     MODAL ;
+     EVAL {|o|SetAppWindow(o)}<br><br>------------------------------------------------------------------<br><br>Q. How do I create a button to exit the DCREAD GUI event loop and
+   close the dialog window.<br><br>A. Use the DC_ReadGuiEvent() function like so:<br><br>   @ 10,10 DCPUSHBUTTON CAPTION 'Ok' ;
+     SIZE 10,2 ACTION {||DC_ReadGuiEvent(DCGUI_EXIT_OK)}<br><br>   @ 10,30 DCPUSHBUTTON CAPTION 'Cancel' ;
+     SIZE 10,2 ACTION {||DC_ReadGuiEvent(DCGUI_EXIT_ABORT)}<br><br>------------------------------------------------------------------<br><br>Q. Why do my source code files compile so slow when I use a lot of
+   eXPress++ commands?<br><br>A. The Xbase++ pre-processor works overtime when converting the
+   eXPress++ commands to equivalent functions.  Most of the 
+   commands build a large array of properties which are added to
+   the GetList.  This is a time-intensive process, especially when
+   compiling to COFF format .OBJ files.  Blinker 5.1 allows for
+   linking of OMF format .OBJ files.  The XPP.EXE compiler runs
+   from 5 to 10 times faster when compiling with the /OMF switch.
+   Upgrading to Blinker 5.1 can save considerable time in compiling
+   and linking.  It also supports multiple resource files.
+
+</html>

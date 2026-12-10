@@ -1,0 +1,246 @@
+<html>
+<head>
+<title>XbpListBox()xbeP_DrawItem</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link rel=stylesheet type="text/css" href="../css/xppref.css">
+</head>
+<body id="REF-02280-2830">
+<script language="JavaScript">feature_id = "F14CR9";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<a name="top"></a>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-02280-3030" href="XbpListBox()xbeP_MeasureItem.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-02280-2610" href="XbpListBox()xbeLB_VScroll.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="XbpListBox()xbeP_DrawItem.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="Hd1">xbeP_DrawItem (XbpListBox)</h1>
+<a id="REF-02280-2840"></a><p class="Descr">Informs the application that an item of an owner-drawn listbox needs to
+be redrawn. 
+
+</p>
+<a name="syntax" /><pre class="Syntax">:drawItem := {| oPS, aInfo, self | ... }
+:drawItem( oPS, aInfo ) --&gt; self
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;oPS&gt;
+</dt><dd><p class="Para">Parameter <i>&lt;oPS&gt;</i> contains a Micro Presentation Space object that
+must be used to draw the listbox item specified in parameter <i>&lt;aInfo&gt;</i>.
+It can be used with the GRA functions to define the item's imagery.
+</p></dd><dt>&lt;aInfo&gt; := {nItem, nAction, nState, aRect}
+</dt><dd><p class="Para"><i>&lt;aInfo&gt;</i> is an array with four elements with information about
+the operation which caused the redraw as well as about the listbox item's
+current selection state and bounding rectangle. 
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">This method returns the object executing the method (self). 
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The xbeP_DrawItem event is generated whenever an item of an owner-drawn 
+listbox must be redrawn. During processing of this event, the method 
+<i>:drawItem()</i> is executed automatically to issue a redraw by the Xbase++ 
+application. If a code block is assigned to the <i>:drawItem</i> instance
+variable, that code block is also evaluated. Processing of the 
+xbeP_DrawItem event can be done within the <i>:drawItem()</i> method, or
+within the code block in <i>:drawItem</i>. The method is executed first,
+then the code block is evaluated. The owner-drawing
+feature is controlled via the <a id="REF-02280-0390" href="XbpListBox()$drawMode.html">:drawMode</a>
+instance variable of an XbpListbox object. 
+
+</p><p class="Para">Prior to drawing a listbox item's current state, an Xbase++ application
+is expected to examine the information passed in parameter 
+<i>&lt;aInfo&gt;</i>. The elements in the array specify the item's current
+state and dimensions, as well as the operation which caused the redraw 
+of the listbox item. The columns of the <i>&lt;aInfo&gt;</i> array can be 
+identified using symbolic constants defined in the file "xbp.ch".
+
+</p><a id="REF-02280-2950" name="REF-02280-2950"></a><span class="updated"><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="3">Elements of the array in parameter &lt;aInfo&gt;</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Element</td>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>nItem</td>
+<td>XBP_DRAWINFO_ITEM</td>
+<td>Index of the item that must be redrawn</td>
+</tr>
+
+<tr>
+<td>nAction</td>
+<td>XBP_DRAWINFO_ACTION</td>
+<td>Action or operation which caused xbeP_DrawItem event</td>
+</tr>
+
+<tr>
+<td>nState</td>
+<td>XBP_DRAWINFO_STATE</td>
+<td>Current state of the item</td>
+</tr>
+
+<tr>
+<td>aRect</td>
+<td>XBP_DRAWINFO_RECT</td>
+<td>Bounding rectangle for the drawing operation, a 4-element array of the form { nX1, nY1, nX2, nY2 } with the lower left and upper right corner points of the rectangle</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</span><p class="Para">Element nAction is a numerical value and can be a combination of the
+following values:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Constants used with element nAction of &lt;aInfo&gt; array</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>XBP_DRAWACTION_DRAWALL</td>
+<td>The whole listbox must be redrawn</td>
+</tr>
+
+<tr>
+<td>XBP_DRAWACTION_SELCHANGE</td>
+<td>The selected state of the item has changed</td>
+</tr>
+
+<tr>
+<td>XBP_DRAWACTION_FOCUSCHANGE</td>
+<td>The listbox has gained or lost the input focus</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">Element nState is a numerical value and can be a combination of the
+following values:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Constants used with element nState of &lt;aInfo&gt; array</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>XBP_DRAWSTATE_SELECTED</td>
+<td>Item is currently selected</td>
+</tr>
+
+<tr>
+<td>XBP_DRAWSTATE_DISABLED</td>
+<td>Item is currently disabled</td>
+</tr>
+
+<tr>
+<td>XBP_DRAWSTATE_FOCUS</td>
+<td>Listbox currently has the input focus</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">The callback method implemented in the XbpListbox class does not execute any
+code. Instead, the method is provided for overloading in user-defined subclasses.
+If owner-drawing is to be used with the XbpListbox class itself 
+(not a derived class), a code block must be assigned to the <i>:drawItem</i> 
+callback slot.
+
+</p><p class="Para"><a id="REF-02280-3010" name="REF-02280-3010"></a><span class="updated">The xbeP_DrawItem event is sent synchronously through the
+<i>:handleEvent()</i> method of an XbpListbox object. This implies
+that xbeP_DrawItem events will not be retrieved by the <i>AppEvent()</i>
+function. The event is generated while the operating system
+redraws an application's user interface. Therefore, it is not advisable 
+to perform lengthy operations during processing of xbeP_DrawItem.
+Otherwise, responsiveness of the application's user interface may be slow.
+
+</span></p><p class="Para"><a id="REF-02280-3020" name="REF-02280-3020"></a><span class="updated"><b>Note:</b> In Xbase++, Xbase Parts are created and maintained 
+by a special system thread called the UI thread. Both the 
+<i>:drawItem()</i> callback method and the <i>:drawItem</i> callback code 
+block are executed on that thread. Therefore, during processing of an 
+xbeP_DrawItem 
+message, the application must assume that all thread-local settings 
+will contain default values. For instance, a work area opened in an application 
+thread may not be available. It is recommended to prepare all the 
+data required for rendering before the listbox object is created. This
+ensures fast processing of xbeP_DrawItem events and prevents 
+thread-dependencies. 
+</span></p>
+<a name="Bottom">&nbsp;</a>
+</body>
+</html>

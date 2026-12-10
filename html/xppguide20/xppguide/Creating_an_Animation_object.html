@@ -1,0 +1,95 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Creating an Animation object</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-02320-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BFK";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-02330-0000" href="Running_the_animation.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-02310-0000" href="Pre_requisites_for_program_logic.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Creating an Animation object</span>
+<p class="Para">Up to now you have seen the specification of the Animation class, how
+objects of this class can be used within a program and how the program
+flow looks like when an Animation object is active. You also know that
+the Xbase++ Thread class has three methods which are called implicitly
+when a thread is started, while it is running and when it ends. With this
+knowledge it should be easy to understand the implementation of the
+Animation class:
+
+</p><pre class="Code">01: CLASS Animation FROM Thread
+02: PROTECTED:
+03:
+04:    // data required for displaying animated bitmaps
+05:    VAR cDllName, aSource
+06:    VAR aBitmaps, nCurrent, nTotal
+07:    VAR aRect
+08:
+09:    // overloaded methods
+10:    METHOD atStart, execute, atEnd
+11:
+12: EXPORTED:
+13:    // overloaded method
+14:    METHOD init
+15:
+16:    // new method in Animation class
+17:    METHOD stop
+18: ENDCLASS
+19:
+20:
+21: METHOD Animation:init( aSource, cDllName )
+22:    SUPER:init()
+23:    ::aSource  := AClone( aSource )
+24:    ::cDllName := cDllName
+25: RETURN self
+</pre>
+<p class="Para">The class declaration defines all instance variables an Animation object has
+in addition to the ones available in the Thread class. The
+methods <i>:atStart()</i>, <i>:execute()</i>, <i>:atEnd()</i> and <i>:init()</i>
+must be declared again, although they do exist in the super class. These
+methods are called implicitly and implement code that makes an Animation
+object different from a Thread object. The <i>init()</i> method is called
+implicitly within <i>:new()</i>. Just remember how an Animation
+object is created:
+
+</p><pre class="Code">12:    oThread := Animation():new( { "Phase1.bmp", ;
+13:                                  "Phase2.bmp", ;
+14:                                  "Phase3.bmp"  } )
+</pre>
+<p class="Para">The same parameters passed to <i>:new()</i> are passed on to <i>:init()</i> and
+that's how an Animation object obtains the "knowledge" which bitmaps
+participate in the animation. When an array is passed to a method and
+stored in an instance variable, it is always a good idea to make a copy of
+that array (line #23). The most important part of the <i>:init()</i> method,
+however, is line #22 where the super class's <i>:init()</i> method is called.
+An Animation object cannot start a thread without initializing its super class,
+it would create a runtime error instead. But everything is fine here, the
+Animation object is properly initialized and ready to run the new thread.
+
+</p></div><!-- id="content" -->
+</body>
+</html>

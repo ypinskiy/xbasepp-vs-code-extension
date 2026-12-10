@@ -1,0 +1,470 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>USER-DEFINED COMMANDS</h2>
+<h3>Create a User-Defined object for displaying with GUI reader</h3>
+ User-Defined Commands are similar to the @ DCCUSTOM command with
+ the exception that the programmer can create his/her own syntax
+ for the command.  The Syntax and Arguments listed below are a 
+ "suggestion" only.  The only requirement is that the command 
+ arguments are properly parsed into the GetList array.  This is
+ accomplished by creating a custom command similar to the 
+ "template" provided in DCUDC.CH.<br><br> A User-Defined command must add a GetList item of the type
+ GETLIST_USER (defined in DCDIALOG.CH) plus any numeric offset
+ from 0 to 1000.  This allows for up to 1000 user-defined commands
+ in an application.
+ 
+
+<h3>Syntax:</h3><pre>@ &#060nRow&#062,&#060nCol&#062 MYCOMMAND &#060bCustom&#062 ;
+    [<a href=#USER-DEFINEDCOMMANDS:SIZE>SIZE</a> &#060nWidth&#062 [,&#060nHeight&#062]] ;
+    [<a href=#USER-DEFINEDCOMMANDS:VAR>VAR</a> &#060uVar&#062] ;
+    [<a href=#USER-DEFINEDCOMMANDS:PARENT>PARENT</a> &#060oParent&#062] ;
+    [<a href=#USER-DEFINEDCOMMANDS:CAPTION>CAPTION</a> &#060cCaption&#062] ;
+    [<a href=#USER-DEFINEDCOMMANDS:PRESENTATION>PRESENTATION</a> &#060aPres&#062] ;
+    [<a href=#USER-DEFINEDCOMMANDS:TYPE>TYPE</a> &#060nType&#062] ;
+    [<a href=#USER-DEFINEDCOMMANDS:OBJECT>OBJECT</a> &#060oCustom&#062] ;
+    [<a href=#USER-DEFINEDCOMMANDS:COLOR>COLOR</a> &#060ncFgC&#062 [,&#060ncBgC&#062] ] ;
+    [<a href=#USER-DEFINEDCOMMANDS:OPTIONS>OPTIONS</a> &#060aOptions&#062] ;
+    [<a href=#USER-DEFINEDCOMMANDS:DATALINK>DATALINK</a> &#060bLink&#062] ;
+    [<a href=#USER-DEFINEDCOMMANDS:FONT>FONT</a> &#060cFont&#062] ;
+    [<a href=#USER-DEFINEDCOMMANDS:MESSAGE>MESSAGE</a> &#060cMsg&#062 [INTO &#060oMsgBox&#062]] ;  
+    [<a href=#USER-DEFINEDCOMMANDS:HIDE>HIDE</a> &#060bHide&#062] ;
+    [<a href=#USER-DEFINEDCOMMANDS:WHEN>WHEN</a> &#060bWhen&#062] ;
+    [<a href=#USER-DEFINEDCOMMANDS:EDITPROTECT>EDITPROTECT</a> &#060bProtect&#062] ;
+    [<a href=#USER-DEFINEDCOMMANDS:VALID>VALID</a> &#060bValid&#062] ;
+    [<a href=#USER-DEFINEDCOMMANDS:HELPCODE>HELPCODE</a> &#060cHelpCode&#062] ;
+    [<a href=#USER-DEFINEDCOMMANDS:TOOLTIP>TOOLTIP</a> &#060cToolTip&#062] ;
+    [<a href=#USER-DEFINEDCOMMANDS:ACTION>ACTION</a> &#060bAction&#062] ;
+    [<a href=#USER-DEFINEDCOMMANDS:CURSOR>CURSOR</a> &#060nCursor&#062] ;
+    [<a href=#USER-DEFINEDCOMMANDS:CARGO>CARGO</a> &#060xCargo&#062] ;
+    [<a href=#USER-DEFINEDCOMMANDS:EVAL>EVAL</a> &#060bEval] ;
+    [<a href=#USER-DEFINEDCOMMANDS:PIXEL>PIXEL</a>] ;
+    [<a href=#USER-DEFINEDCOMMANDS:RELATIVE>RELATIVE</a> &#060oRel&#062] ;
+    [<a href=#USER-DEFINEDCOMMANDS:ID>ID</a> &#060cId&#062] ;
+    [<a href=#USER-DEFINEDCOMMANDS:TITLE>TITLE</a> &#060cTitle&#062] ;
+    [<a href=#USER-DEFINEDCOMMANDS:ACCELKEY>ACCELKEY</a> &#060nKey&#062] ;
+    [<a href=#USER-DEFINEDCOMMANDS:GOTFOCUS>GOTFOCUS</a> &#060bGotFocus&#062] ;
+    [<a href=#USER-DEFINEDCOMMANDS:LOSTFOCUS>LOSTFOCUS</a> &#060bLostFocus&#062] ;
+    [<a href=#USER-DEFINEDCOMMANDS:TABSTOP>TABSTOP</a>] ;
+    [<a href=#USER-DEFINEDCOMMANDS:NOTABSTOP>NOTABSTOP</a>] ;
+    [<a href=#USER-DEFINEDCOMMANDS:TABGROUP>TABGROUP</a> &#060nTabGroup&#062] ;
+    [<a href=#USER-DEFINEDCOMMANDS:VISIBLE>VISIBLE</a>] ;
+    [<a href=#USER-DEFINEDCOMMANDS:INVISIBLE>INVISIBLE</a>] ;
+    [<a href=#USER-DEFINEDCOMMANDS:GROUP>GROUP</a> &#060cGroup&#062]
+
+
+</pre>
+<h3>Arguments:</h3><pre>&#060nRow&#062, &#060nCol&#062 are the coordinates on the screen.  
+Coordinates are always relative to position 0,0 ie. Top,Left 
+<a name="USER-DEFINEDCOMMANDS:RELATIVE"></a>of the parent object, unless the RELATIVE &#060oRel&#062 argument is
+used.  If no parent is assigned, then the parent is the Dialog
+<a name="USER-DEFINEDCOMMANDS:PIXEL"></a>box.  IF the PIXEL option is set to .TRUE. in DCGETOPTIONS, 
+then the numbers are in pixels otherwise they are in standard
+text-based coordinates.  You can also force the pixel mode by 
+including PIXEL as a command argument.
+&#060nRow&#062 is stored in element nGETLIST_STARTROW.  
+&#060nCol&#062 is stored in element nGETLIST_STARTCOL.
+
+&#060bCustom&#062 is a required code block.  This is the code block
+that is evaluated to create the custom object.  It requires 
+the following form:
+
+ { | &#060a&#062 | &#060MyFunc&#062( &#060a&#062 ) }
+
+ &#060a&#062 is an array of information that is passed to the custom
+ function.
+
+
+ Element  Type Description
+ -------  ---- ------------------------------------------------
+
+   [1]     A   The GetList array
+
+   [2]     N   The GetList pointer (the element containing this 
+               object).
+
+   [3]     O   The Parent object
+
+   [4]     A   A two element array containing the start column
+               and start row.  The values will be converted to 
+               pixel coordinates.
+
+   [5]     A   A two element array containing the width and 
+               height of the object.  The values will be
+               converted to pixels.
+
+   [6]     A   Optional Presentation Parameters
+
+   [7]     L   A .TRUE. if the object is VISIBLE.
+
+RELATIVE &#060oRel&#062 is an optional object in the Getlist which
+determines the start coordinates of this object.  If this
+option is used, then the &#060nSrow&#062, &#060nSCol&#062 coordinates are
+relative to the starting coordinates of &#060oRel&#062 rather than
+the parent object.  
+
+<a name="USER-DEFINEDCOMMANDS:SIZE"></a>SIZE &#060nWidth&#062, &#060nHeight&#062 defines the size of the object.
+IF the PIXEL option is set to .TRUE. in DCGETOPTIONS, then 
+the numbers are in pixels otherwise they are in standard 
+text-based coordinates.  You can also force the pixel mode by 
+including PIXEL in the command.
+&#060nWidth&#062 is stored in element nGETLIST_WIDTH
+&#060nHeight&#062 is stored in element nGETLIST_HEIGHT
+
+<a name="USER-DEFINEDCOMMANDS:VAR"></a>VAR &#060uVar&#062 is an optional memory variable that is used with
+this object.  It is converted to a code block using the 
+function DC_GetAnchorCB() and stored in element bGETLIST_VAR.
+This code block is usually attached to the :dataLink instance
+var of an Xbase Parts object.
+
+<a name="USER-DEFINEDCOMMANDS:PARENT"></a>PARENT &#060oParent&#062 is the name of the variable that was assigned to
+the parent object for this object.  Only use this clause if you 
+are placing this object onto another dialogue object.  If this 
+clause is not used, then the object will be displayed in the 
+top-level dialogue screen. This is converted to a code-block by 
+the function DC_GetAnchorCB() and is stored in element 
+oGETLIST_PARENT.
+
+&#060oGroup&#062 is the name of the variable to assign as a storage
+place for this object.  It is converted to a code-block by
+the function DC_GetAnchorCB() and is stored in element
+oGETLIST_GROUP.
+
+<a name="USER-DEFINEDCOMMANDS:CAPTION"></a>CAPTION &#060cCaption&#062 is the caption to use with the object
+and is stored in element cGETLIST_CAPTION.
+
+<a name="USER-DEFINEDCOMMANDS:PRESENTATION"></a>PRESENTATION &#060aPres&#062 is a two-dimensional array. If specified,
+this contains presentation parameters for the object.
+The first column of the array must contain #define constants 
+from the XBP.CH file starting with the prefix XBP_PP_. These 
+constants define the presentation parameters that can be set 
+for the object and include colors and fonts. The second column 
+of the array in &#060aPres&#062 contains the value for each setting. 
+These are also generally set using #define constants from the
+GRA.CH file.  The array is stored in element 
+aGETLIST_PRESENTATION.
+
+<a name="USER-DEFINEDCOMMANDS:TYPE"></a>TYPE &#060nType&#062 defines the "type" of the object and is stored 
+in element nGETLIST_TYPE. 
+
+<a name="USER-DEFINEDCOMMANDS:OBJECT"></a>OBJECT &#060oObject&#062 is a local variable to store a reference to
+this object.  It is converted to a code-block by the function
+DC_GetAnchorCB() and is stored in element oGETLIST_OBJECT.
+
+<a name="USER-DEFINEDCOMMANDS:COLOR"></a>COLOR &#060cColor&#062 is a text-based color string for the object
+that is stored in element cGETLIST_COLOR.
+
+<a name="USER-DEFINEDCOMMANDS:OPTIONS"></a>OPTIONS &#060xOptions&#062 can be any type of variable.  It is stored
+in element xGETLIST_OPTIONS.
+
+<a name="USER-DEFINEDCOMMANDS:DATALINK"></a>DATALINK is an optional code block that is attached to the
+&#060uVar&#062 via the function DC_GetAnchorCB().  This code block is
+evaluated when the :dataLink var is evaluated by an Xbase
+Parts object.
+
+<a name="USER-DEFINEDCOMMANDS:FONT"></a>FONT &#060cFont&#062 is a font to use with this object and is stored
+in element cGETLIST_FONT.
+
+<a name="USER-DEFINEDCOMMANDS:MESSAGE"></a>MESSAGE &#060cMsg&#062 is the message you want to display in the
+message area of the dialogue screen defined by the DCMESSAGEBOX
+command when the object is in focus.  Optionally, INTO &#060oMsgBox&#062
+will designate which message box to display the message into. 
+If the INTO clause is not used, then the last message box in the
+GetList is the default.
+
+PICTURE &#060cPict&#062 is a character string specifying formatting 
+options for the value of &#060uVar&#062 during display and editing.
+It is stored in element cGETLIST_PICTURE.
+
+<a name="USER-DEFINEDCOMMANDS:WHEN"></a>WHEN &#060bWhen&#062 is a code block that is evaluated in the event loop.
+This code block must return a logical value.  If the value 
+returned is .FALSE. then the object will be disabled and grayed.
+If the value returned is .TRUE. then the object will be enabled.
+The code block is stored in element bGETLIST_WHEN.
+
+<a name="USER-DEFINEDCOMMANDS:HIDE"></a>HIDE &#060bHide&#062 is a code block that is evaluated in the event loop.
+This code block must return a logical value.  If the value 
+returned is .TRUE. then the object will be hidden from view.  If
+the value returned is .FALSE. then the object will be displayed.
+
+<a name="USER-DEFINEDCOMMANDS:EDITPROTECT"></a>EDITPROTECT &#060bProtect&#062 is an optional condition tested during the 
+execution of the GUI gets by the DCREAD GUI command, before the 
+object receives input focus (before it is activated). When the 
+condition returns the value .T. (true), the object receives the 
+input focus.  Otherwise, it is skipped. &#060bProtect&#062 is a code
+block that must return a logical value when evaluated. The object
+is passed to the code block prior to the object receiving input 
+focus. This clause behaves similar to the WHEN clause with the 
+exception that the object is not disabled (grayed out).  The
+code block is stored in bGETLIST_PROTECT.
+
+<a name="USER-DEFINEDCOMMANDS:VALID"></a>VALID &#060bValid&#062 is an optional condition tested during the 
+navigation through the dialog objects when an object loses 
+focus (before it is deactivated).  If the condition returns the
+value .T. (true), the object loses the input focus, otherwise, 
+it remains active. &#060bValid&#062 is a code block that must return a
+logical value when it is evaluated.  The object is passed to the 
+code block prior to the object losing input focus.  The
+code block is stored in element bGETLIST_VALID.
+
+<a name="USER-DEFINEDCOMMANDS:HELPCODE"></a>HELPCODE &#060cHelp&#062 is a character string that is passed to the
+DC_HelpF1() function if F1 is pressed or the HELP button
+is clicked when this object has focus.  This HELPCODE allows
+the Help system to override the passing of the Procedure and
+Varname for more specific context-help.  The help code is
+stored in element cGETLIST_HELPCODE.
+
+<a name="USER-DEFINEDCOMMANDS:TOOLTIP"></a>TOOLTIP &#060cToolTip&#062 is a character string which will display
+as a "Tool Tip" next to the object when the cursor is passed 
+over the object.  The tooltip is stored in element
+cGETLIST_TOOLTIP.
+
+<a name="USER-DEFINEDCOMMANDS:CURSOR"></a>CURSOR &#060nCursor&#062 is an optional mouse pointer to use for this
+object.  System mouse pointers start with XBPWINDOW_POINTERTYPE_
+and are defined in XPB.CH.  The default pointer is
+XBPWINDOW_POINTERTYPE_POINTER.  &#060nCursor&#062 may also be a resource
+<a name="USER-DEFINEDCOMMANDS:ID"></a>ID that points to a Bit-Map that has been compiled with the
+resource compiler and linked to the .EXE.  The cursor is stored
+in element nGETLIST_CURSOR.
+
+<a name="USER-DEFINEDCOMMANDS:CARGO"></a>CARGO &#060xCargo&#062 is any kind of data you wish to to add to the
+:cargo container for this object.  The cargo may be accessed
+at any time via the :cargo exported variable, however it will not
+be stored in the same manner it is entered.  The :cargo container
+of DCDIALOG objects is an array of at least three elements:
+
+ [1] - A numeric value that is a pointer to the Getlist array
+       for this object.
+
+ [2] - A pointer to the GetList array.
+
+ [3] - The value of &#060xCargo&#062.
+
+ [4] and up - optional values added by the GUI reader.
+
+&#060xCargo&#062 is stored in element xGETLIST_CARGO.
+
+<a name="USER-DEFINEDCOMMANDS:ACTION"></a>ACTION &#060bAction&#062 is a code-block to be used with objects 
+that execute an action, like push-buttons.  This code block
+is stored in element bGETLIST_ACTION.
+
+COLOR &#060ncFGc&#062, &#060ncBGc&#062 are foreground and background colors.
+They may be character strings representing valid text-based
+colors supported by SetColor() or they may be numeric constants
+which begin with either the prefix GRA_CLR_ or the prefix 
+XBPSYSCLR_ as defined in GRA.CH or XBP.CH.
+
+ID &#060cId&#062 is a unique identifier for this object.  This ID is used
+with functions like DC_GETORIGUPDATED() to determine the status
+of a get object.
+
+<a name="USER-DEFINEDCOMMANDS:TITLE"></a>TITLE &#060cTitle&#062 is a title to assign to this object.  The title
+is not displayed on the screen but is simply a description of the
+get object which is saved in the GetList.
+
+<a name="USER-DEFINEDCOMMANDS:ACCELKEY"></a>ACCELKEY &#060nKey&#062 is a numeric "hot-key" assignment that will set
+focus to the custom object when the hot-key is pressed.  The key
+must be a valid key with the prefix xbeK_*.  These keys are 
+defined in APPEVENT.CH.
+
+<a name="USER-DEFINEDCOMMANDS:GOTFOCUS"></a>GOTFOCUS &#060bGotFocus&#062 is a code block that is evaluated when this
+object receives input focus.
+
+<a name="USER-DEFINEDCOMMANDS:LOSTFOCUS"></a>LOSTFOCUS &#060bLostFocus&#062 is a code block that is evaluated when this
+object loses input focus.
+
+<a name="USER-DEFINEDCOMMANDS:TABSTOP"></a>TABSTOP will cause the object (Xbase Part) to be set when using 
+the Tab key.  Note: When logical groups are defined in a dialog
+<a name="USER-DEFINEDCOMMANDS:TABGROUP"></a>using TABGROUP &#060nTabGroup&#062, TABSTOP is usually set to .T. (true)
+for the first dialog element in the group.  This allows the first 
+dialog element of a group to be activated using the Tab key.
+
+<a name="USER-DEFINEDCOMMANDS:NOTABSTOP"></a>NOTABSTOP will cause the object (Xbase Part) to be ignored when
+using the Tab key. This clause is needed only to override any
+default setting of TabStop by the DCGETOPTIONS [TABSTOP] command.
+
+TABGROUP &#060nTabGroup&#062 allows objects (Xbase Parts) that are created
+immediately after one another in the GetList to be combined into 
+logical groups. This allows the user to navigate within a dialog
+from group to group by pressing the Tab key.  Within a group of 
+dialog elements navigation is performed using the cursor keys. 
+
+Only constants defined in the XBP.CH file can be used as values
+for this instance variable.  The following table lists the 
+available constants: 
+
+#define constants for &#060nTabGroup&#062:
+
+ Constant             Description                                  
+
+ XBP_NO_GROUP     *)  Dialog element does not belong to a group    
+ XBP_BEGIN_GROUP      Dialog element is the first in a group       
+                      (this begins the definition of the group)    
+ XBP_WITHIN_GROUP     Dialog element is within a group             
+ XBP_END_GROUP        Dialog element is the last in a group        
+                      (this ends the definition of the group)      
+
+*) Default value
+
+<a name="USER-DEFINEDCOMMANDS:GROUP"></a>GROUP &#060cGroup&#062 is a "group" name (case-sensitive) to assign to
+this GetList object.  Assignment to a group makes it possible to
+perform operations only on GetList items which are members of a
+specified group, using functions such as DC_GetRefresh() or 
+DC_ReadGui().
+
+<a name="USER-DEFINEDCOMMANDS:VISIBLE"></a>VISIBLE determines whether the object is visible immediately after
+the call to the method :create() . By default the object follows
+the VISIBLE clause of the DCGETOPTIONS command.  Use the 
+<a name="USER-DEFINEDCOMMANDS:INVISIBLE"></a>INVISIBLE clause to override the VISIBLE clause of DCGETOPTIONS
+
+<a name="USER-DEFINEDCOMMANDS:EVAL"></a>EVAL &#060bEval&#062 is a code block to evaluate after the object is
+created.  The object is passed to the code block as a parameter.
+</pre>
+<h3>Examples:</h3><pre>/*
+In this example, a custom command named @..FILEEDIT can be used
+to edit an ASCII file.  The command is used with DCREAD GUI and
+can be mixed with any other UDC commands or DC* commands.
+*/
+
+#define MYGETLIST_FILEEDIT      GETLIST_USER + 1
+
+#command  @ &#060nRow&#062,&#060nCol&#062 FILEEDIT &#060(cFile)&#062    ;
+                [SIZE &#060nWidth&#062 [,&#060nHeight&#062]]    ;
+                [PARENT &#060oParent&#062]              ;
+                [PRESENTATION &#060aPres&#062]          ;
+                [OBJECT &#060oCustom&#062]              ;
+                [COLOR &#060ncFgC&#062 [,&#060ncBgC&#062] ]     ;
+                [FONT &#060cFont&#062]                  ;
+                [MESSAGE &#060cMessage&#062]            ;
+                [HELPCODE &#060cHelpCode&#062]          ;
+                [TOOLTIP &#060cToolTip&#062]            ;
+                [&#060p:PIXEL&#062]                     ;
+                [TITLE &#060cTitle&#062]                ;
+                [RELATIVE &#060oRel&#062]               ;
+                [ID &#060cId&#062]                      ;
+                [ACCELKEY &#060nAccel&#062]             ;
+                [&#060ro:READONLY&#062]                 ;
+  =&#062                                            ;
+   AADD( GetList,                                       ;
+    { MYGETLIST_FILEEDIT,   /* nGETLIST_TYPE         */ ;
+      nil,                  /* nGETLIST_SUBTYPE      */ ;
+      nil,                  /* cGETLIST_CAPTION      */ ;
+      nil,                  /* bGETLIST_VAR          */ ;
+      &#060nRow&#062,               /* nGETLIST_STARTROW     */ ;
+      &#060nCol&#062,               /* nGETLIST_STARTCOL     */ ;
+      nil,                  /* nGETLIST_ENDROW       */ ;
+      nil,                  /* nGETLIST_ENDCOL       */ ;
+      &#060nWidth&#062,             /* nGETLIST_WIDTH        */ ;
+      &#060nHeight&#062,            /* nGETLIST_HEIGHT       */ ;
+      &#060cFont&#062,              /* cGETLIST_FONT         */ ;
+      nil,                  /* cGETLIST_PICTURE      */ ;
+      nil,                  /* bGETLIST_WHEN         */ ;
+      nil,                  /* bGETLIST_VALID        */ ;
+      &#060cToolTip&#062,           /* cGETLIST_TOOLTIP      */ ;
+      nil,                  /* xGETLIST_CARGO        */ ;
+      &#060aPres&#062,              /* aGETLIST_PRESENTATION */ ;
+      nil,                  /* bGETLIST_ACTION       */ ;
+      nil,                  /* oGETLIST_OBJECT       */ ;
+      nil,                  /* xGETLIST_ORIGVALUE    */ ;
+      &#060.ro.&#062,               /* xGETLIST_OPTIONS      */ ;
+      [{&#060ncFgC&#062,&#060ncBgC&#062}],  /* aGETLIST_COLOR        */ ;
+      &#060cMessage&#062,           /* cGETLIST_MESSAGE      */ ;
+      &#060cHelpCode&#062,          /* cGETLIST_HELPCODE     */ ;
+      nil,                  /* cGETLIST_VARNAME      */ ;
+      nil,                  /* bGETLIST_READVAR      */ ;
+      nil,                  /* bGETLIST_DELIMVAR     */ ;
+      [{DC_GetAnchorCB(@&#060oCustom&#062,'O'),                 ;
+        &#060(oCustom)&#062,'O'}],  /* bGETLIST_GROUP        */ ;
+      nil,                  /* nGETLIST_POINTER      */ ;
+      [{DC_GetAnchorCB(@&#060oParent&#062,'O'),                 ;
+         &#060(oParent)&#062,'O'}], /* bGETLIST_PARENT       */ ;
+      {|a|MyFileEditor(a)}, /* bGETLIST_REFVAR       */ ;
+      nil,                  /* lGETLIST_READONLY     */ ;
+      &#060.p.&#062,                /* lGETLIST_PIXEL        */ ;
+      nil,                  /* nGETLIST_CURSOR       */ ;
+      nil,                  /* bGETLIST_EVAL         */ ;
+      [{DC_GetAnchorCb(@&#060oRel&#062,'O'),                    ;
+         &#060(oRel)&#062,'O'}],    /* bGETLIST_RELATIVE     */ ;
+      &#060(cFile)&#062,            /* xGETLIST_OPTIONS2     */ ;
+      nil,                  /* xGETLIST_OPTIONS3     */ ;
+      nil,                  /* xGETLIST_OPTIONS4     */ ;
+      nil,                  /* xGETLIST_OPTIONS5     */ ;
+      nil,                  /* xGETLIST_OPTIONS6     */ ;
+      nil,                  /* xGETLIST_OPTIONS7     */ ;
+      nil,                  /* xGETLIST_OPTIONS8     */ ;
+      nil,                  /* xGETLIST_OPTIONS9     */ ;
+      nil,                  /* cGETLIST_LEVEL        */ ;
+      &#060cTitle&#062,             /* cGETLIST_TITLE        */ ;
+      nil,                  /* cGETLIST_ACCESS       */ ;
+      nil,                  /* bGETLIST_COMPILE      */ ;
+      &#060cId&#062,                /* cGETLIST_ID           */ ;
+      nil,                  /* dGETLIST_REVDATE      */ ;
+      nil,                  /* cGETLIST_REVTIME      */ ;
+      nil,                  /* cGETLIST_REVUSER      */ ;
+      nil,                  /* bGETLIST_HIDE         */ ;
+      &#060nAccel&#062,             /* nGETLIST_ACCELKEY     */ ;
+    } )
+
+
+LOCAL GetList := {}
+
+@ 1,0 DCSAY "This is my README.TXT file"
+
+@ 3,0 FILEEDIT C:\express\readme.txt SIZE 60,10
+
+DCREAD GUI ;
+   FIT ;
+   BUTTONS DCGUI_BUTTON_OK + DCGUI_BUTTON_CANCEL
+
+RETURN nil
+
+/* ----------------------- */
+
+STATIC FUNCTION MyFileEditor ( aParams )
+
+LOCAL oXbp, aGetList, nPointer, oParent, aPos, aSize, aPres, lVisible, ;
+      cFileName, cMemo, bAnchor
+
+aGetList    := aParams[1]
+nPointer    := aParams[2]
+oParent     := aParams[3]
+aPos        := aParams[4]
+aSize       := aParams[5]
+aPres       := aParams[6]
+lVisible    := aParams[7]
+
+oXbp      := XbpMLE():new( oParent, , aPos, aSize, aPres, lVisible )
+
+cFileName := aGetList[nPointer,xGETLIST_OPTIONS2]
+oXbp:editable := !aGetList[nPointer,xGETLIST_OPTIONS]
+
+IF Valtype(cFileName) = 'C' .AND. File(cFileName)
+  cMemo := MemoRead(cFilename)
+  aGetList[nPointer,xGETLIST_CARGO] := cMemo
+ELSE
+  cMemo := 'File: ' + cFileName + ' not found.'
+  oXbp:editable := .f.
+ENDIF
+
+bAnchor := AnchorCb(@cMemo)
+
+IF Valtype(aGetList[nPointer,cGETLIST_FONT])='C'
+  oXbp:SetFontCompoundName(aGetList[nPointer,cGETLIST_FONT])
+ENDIF
+
+oXbp:clipSiblings := .T.
+oXbp:datalink := bAnchor
+oXbp:create()
+oXbp:SetData()
+IF oXbp:editable
+  oXbp:killInputFocus := ;
+       {|a,b,o|o:GetData(),MemoWrit(cFileName,cMemo)}
+ENDIF
+
+RETURN oXbp
+*</pre>
+<h3>Files:</h3><pre>DCUDC.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCCUSTOM.HTM">DCCUSTOM</A>
+   <A HREF="INCLUDE_DCUDC.CH.HTM">DCUDC.CH</A>
+</pre>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Special ADT table format considerations</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="ADS-00240-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BY7";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="ADS-00250-0000" href="Local_versus_remote_index_files.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="ADS-00230-0000" href="Selecting_file_formats.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Special ADT table format considerations</span>
+<a id="ADS-00240-0010"></a><p class="Para"><b>ADT,ADI and ADM format considerations</b>
+
+</p><p class="Para">The new ADT table format is an Advantage properitary file format and
+is only usable by applications accessing data through the Advantage
+database server. The Advantage proprietary file format cannot be read 
+by any other application/driver supporting Xbase file formats. The 
+Advantage proprietary format consists of ADT tables, ADI index files, 
+and ADM memo file.
+</p><p class="Para">In the following the major incompatibilites and differences to 
+standard Xbase tables are outlined. 
+</p><p class="Para">
+<b>New datatypes, select carefully</b>
+</p><p class="Para">ADT tables support a whole new range of datatypes, proper datatype selection
+and planning is necessary to avoid migration problems. Data types such as
+Numeric and ShortDate/CompactDate are not available in ADT.
+</p><p class="Para">Special care must be taken into account when migrating financial 
+applications or other applications relying on proper rounding if performing
+arithmetic operations. With standard Xbase tables the NUMERIC data type is
+an exact numeric which means with each arithmetic opertions the value is
+rounded to the amount of decimals specified in the table structure. With ADT tables
+float and  double datatypes are approximate numerics, which means no rounding
+takes place and rounding errors occur.
+</p><p class="Para">ADT tables do not support the NUMERIC datatype but double and float instead,
+therefore rounding errors occur if arithmetic operations are based on fields. However
+NUMERIC datatypes with a decimal of 4 can be migrated to the ADT Money datatype
+which behaves exactly such as an exact numeric type does. All other NUMERIC
+datatypes have to be migrated to Double, Float, Integer or ShortInt depending
+on their range of values. In addition, existing source code must be reviewed
+and proper rounding must be added to the code.
+
+</p><p class="Para"><b>DbDelete() can not be recalled</b>
+</p><p class="Para">With ADT tables a DbDelete() operation logically removes the record
+from the table. Deleted records cannot be "un-deleted" or "recalled".
+Navigation on a deleted record is possible using DbGoto(), however
+an attempt to lock or write to the record fails with an runtime error.
+</p><p class="Para">Special consideration should be taken to the fact that each DbDelete()
+operations decrements the RecCount() of the table. Because LastRec()
+is not direct supported by the ADS server traditional coding patters
+depending on LastRec()+1 are not possible. In addition, due to the
+Client/Server character in general the use of LastRec() to determine
+the highest record number used is invalid if the table is used shared.
+
+</p><p class="Para"></b>ADT is ANSI only</p><p class="Para">The ADT table format supports ANSI data only. Unfortunately the Advantage Database 
+Server does not provide an fixed size binary datatype. Therefore it is not possible
+with ADT tables to store OEM data. If OEM data is stored data scambling/loss may
+occur.
+
+</p><p class="Para"><b>Note:</b>Alaska Software strongly advise the developer to use SET CHARSET TO ANSI
+in all new projects. OEM charactersets are legacy and supported by
+Xbase++ only due to its Clipper compatibility.
+
+</p><p class="Para"><b>Default value of ADT field is NULL</b>
+</p><p class="Para">With ADT tables the default value of any field is NULL/NIL. This is a major
+difference to standard Xbase tables which use as a default value the empty
+value correspondig to the data type of the field. Therefore existing source 
+code has to be reviewed and adapted to deal properly with NULL/NIL values.
+</p><p class="Para">If ADT tables in conjunction with an Advantage Data dictionary are used one
+can workaround that behaviour by properly setting up default values for each
+field or by explicit disabling NULL/NIL values for that field.
+</p><p class="Para">If free ADT tables are used, the SET NULLVALUE OFF setting of Xbase++ 1.9
+and higher can be used to force the Xbase++ runtime to create a proper
+empty value if a field has a NULL/NIL value.
+
+</p><p class="Para"><b>Empty date is not supported</b>
+</p><p class="Para">With ADT tables it is not possible to store a empty date value. An empty
+date is represented by NULL/NIL when ADT tables are used.
+
+</p><p class="Para"><b>Index and Filter versus SQL expression</b>
+</p><p class="Para">By design Index and Filter expressions use a different expression engine 
+than the SQL engine. As a consequence various ADS functions are only 
+support by the SQL expression engine. This should be considered when
+forming Filter/Index expression or if using SQL statements such as
+Select.
+
+
+</p></div><!-- id="content" -->
+</body>
+</html>

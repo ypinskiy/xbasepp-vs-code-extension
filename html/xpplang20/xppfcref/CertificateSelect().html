@@ -1,0 +1,137 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>CertificateSelect()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-09870-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F16C3D";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-03520-0000" href="Char2Hash().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-09880-0000" href="CertificateListStores().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="CertificateSelect().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="CertificateSelect().html#seealso">See also</a>
+</li>
+<li>
+<a href="CertificateSelect().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1"><a id="REF-09870-0000" name="REF-09870-0000"></a><span class="updated">CertificateSelect()</span></h1>
+<a id="REF-09870-0010"></a><p class="descr"><a id="REF-09870-0010" name="REF-09870-0010"></a><span class="updated">Selects the certificate for server and/or client usage.
+
+</span></p>
+<a name="syntax" /><pre class="Syntax">CertificateSelect( [&lt;cSubject&gt;] [, &lt;cStoreName&gt;] [, &lt;cLocation&gt;] )
+
+<b>Scope:</b> thread-local
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cSubject&gt;
+</dt><dd><p class="Para">A character string with the name of the entity 
+associated with the certificate. The subject name is case-sensitive. 
+It defaults to the computer name.
+</p></dd><dt>&lt;cStoreName&gt;
+</dt><dd><p class="Para">A character string specifying the name of the 
+certificate store. If no store name is specified, "my" is used which
+corresponds to the default store. 
+</p></dd><dt>&lt;cLocation&gt;
+</dt><dd><p class="Para">A character string which selects the location of 
+the certificate store. This can be either "user" or "machine". If no 
+location is passed, the machine context is used as the default.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The logical value true (.T.), if a certificate is selected. 
+Otherwise, the value false (.F.) is returned.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function <i>CertificateSelect()</i> selects a server and/or client
+certificate from a certificate store or invalidates a previous selection for the current thread. In addition, 
+the selected certificate is inherited by a <a id="REF-01810-0000" href="../xppcref/Thread().html">thread</a>
+created by the current thread.
+
+</p><p class="Para">The certificate must be specified via the subject 
+name, the name of the certificate store, and the location the store 
+resides in. A certificate store can exist either in the user or in the machine 
+context. The user context contains certificates for the current user, 
+whereas certificates in the machine context are valid for the local 
+machine.
+
+</p><p class="Para">If the <i>&lt;cSubject&gt;</i> parameter contains a "server:" prefix, a certificate 
+for server authentication is selected. If the prefix "client:" is
+used, a client certificate is selected instead. When no prefix is specified in the 
+<i>&lt;cSubject&gt;</i> parameter, the function tries to select both a client and a server 
+certificate and returns success if at least one certificate type is selected.
+
+</p><pre class="Code">   // Select the server certificate having the subject "Alaska Software"
+   CertificateSelect( "server:Alaska Software" )
+</pre>
+<p class="Para">If the <i>CertificateSelect()</i> function is executed without parameters, an existing selection of
+certificates is invalidated. To invalidate only the server or client certificate on the thread,
+the character string "server:" or "client:" can be passed in the first parameter without
+specifying a subject.
+
+</p><pre class="Code">   // Invalidating the selection of a server certificate
+   CertificateSelect( "server:" )
+
+   // Invalidating the selection of a server and client certificate
+   CertificateSelect()
+</pre>
+<p class="Para">Before a certificate is loaded from the certificate store, an invalidation of a previously
+selected server and/or client certificate is performed on the thread.
+So if the function returns false (.F.), then no server and/or client certificate is selected on the thread.
+
+</p><p class="Para">After a certificate has been selected via <i>CertificateSelect()</i>,
+the certificate is used by  SocketNegotiateSSL()  for negotiating SSL
+connections.
+</p>
+<a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="IsCertificateAvailable().html">IsCertificateAvailable()</a>
+<br>
+<a href="CertificateListStores().html">CertificateListStores()</a>
+<br>
+<a href="">SocketNegotiateSSL()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+xpprt1.lib
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+xpprt1.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

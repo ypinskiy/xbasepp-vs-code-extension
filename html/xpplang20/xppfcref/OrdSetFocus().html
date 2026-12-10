@@ -1,0 +1,156 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>OrdSetFocus()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-06770-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-06780-0000" href="OrdWildSeek().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-06760-0000" href="OrdSetCustom().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="OrdSetFocus().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="OrdSetFocus().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('OrdSetFocus().html#Example')">Example</a>
+</li>
+<li>
+<a href="OrdSetFocus().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">OrdSetFocus()</h1>
+<a id="REF-06770-0010"></a><p class="descr">Sets the controlling index in a work area.
+
+</p>
+<a name="syntax" /><pre class="Syntax">OrdSetFocus( [&lt;cTagName&gt;|&lt;nIndex&gt;] ) --&gt; cLastIndexName
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cTagName&gt;
+</dt><dd><p class="Para"><i>&lt;cTagName&gt;</i> is a character string specifying the name within the
+index file of the index to set as the controlling index.
+<i>&lt;cTagName&gt;</i> is comparable to the alias name of a work area.
+</p></dd><dt>&lt;nIndex&gt;
+</dt><dd><p class="Para"><i>&lt;nIndex&gt;</i> is a positive integer specifying the ordinal position
+within a work area of the index to select as the controlling index. The
+indexes are numbered in the order that they were activated using
+OrdListAdd() or SET INDEX TO.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of OrdSetFocus() is a character string containing the
+name of the controlling index previously set.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The index function OrdSetFocus() sets the controlling index in a work
+area. This index determines the logical order of the data records in a
+DBF file. When the function is used without the alias operator, it
+defines the controlling index in the current work area.
+</p><p class="Para">When no argument is passed to the function, it returns the index name of
+the controlling index. Otherwise, the specified index becomes the
+controlling index and the index name of the previous controlling index
+is returned.
+</p><p class="Para">The activation of an index causes the data records of the database file
+in the work area to appear in the logical order predetermined by
+the index. When the value for <i>&lt;nIndex&gt;</i> is equal to zero, access to
+data records is in natural order (not in logical order). In this
+case, any open index files still continue to be updated.
+</p>
+<h3 class="Heading" id="REF-06770-0130"><a name="Example">OrdSetFocus() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, two index files are created for a customer file.
+// The effect of the function OrdSetFocus() is then shown.
+//
+
+   PROCEDURE Main
+
+      USE Customer NEW EXCLUSIVE
+      INDEX ON CUSTNO ;
+           TAG C_Number ;
+            TO CustA
+
+      INDEX ON Upper(LASTNAME+FIRSTNAME) ;
+           TAG C_LastName ;
+            TO CustB
+
+      SET INDEX TO CustA, CustB
+
+      DbGoTop()                   // ** CustA is controlling
+                                  // ** index
+
+      ? OrdKey()                  // result: CUSTNO
+      ? LastName                  // result: King
+      ? CustNo                    // result:  1
+
+      ? OrdSetFocus("C_LastName") // result: C_Number
+                                  // ** CustB is controlling
+      DbGoTop()                   // ** index
+
+      ? OrdKey()                  // result: Upper(LASTNAME+FIRSTNAME)
+      ? LastName                  // result: Anderson
+      ? CustNo                    // result: 13
+
+      CLOSE Customer
+
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Alias().html">Alias()</a>
+<br>
+<a href="DbSetOrder().html">DbSetOrder()</a>
+<br>
+<a href="INDEX.html">INDEX</a>
+<br>
+<a href="OrdFor().html">OrdFor()</a>
+<br>
+<a href="OrdKey().html">OrdKey()</a>
+<br>
+<a href="OrdName().html">OrdName()</a>
+<br>
+<a href="OrdNumber().html">OrdNumber()</a>
+<br>
+<a href="SET_INDEX.html">SET INDEX</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

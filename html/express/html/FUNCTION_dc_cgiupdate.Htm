@@ -1,0 +1,105 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_cgiupdate()</h2>
+<h3>Update a database from an array of information</h3>
+ DC_CGIUpdate() can be used in both web and non-web programs
+ however it was designed for CGI programs to simplify the 
+ process of writing passed in data to a database because data
+ is always received as character strings but it often must be
+ saved to a database in another format like a date, numeric,
+ logical, or memo.<br><br>
+<h3>Syntax:</h3><pre> DC_CGIUpdate( <a href=#dc_cgiupdate:aStuff>&#060aStuff&#062</a>, ;
+               [<a href=#dc_cgiupdate:cAlias>&#060cAlias&#062</a>] ) -&#062 lStatus
+
+</pre>
+<h3>Returns:</h3><pre> A logical .TRUE. if the update was performed successfully.
+
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_cgiupdate:aStuff"></a>&#060aStuff&#062 is a multi-dimensional array consisting of 3 sub 
+elements per item to update:
+
+Element  Type    Description
+-------  ------  --------------------------------------------
+  [1]    CNLMDB  A value, code block, macro expression, or
+                 name of variable.  
+  [2]      C     Name of field to update (fully aliased)
+  [3]      N     The type of update to perform (default is 0)
+                 See below table
+
+  Type [3]       Description
+--------------   --------------------------------------------
+      0          Direct replacement (no translation) DEFAULT
+    1,2,6        Character string [1] must be name of variable
+      3          Date             [1] must be name of variable
+      4          Numeric          [1] must be name of variable
+      5          Logical          [1] must be name of variable
+      7          Reserved
+      8          Macro substitution
+
+
+<a name="dc_cgiupdate:cAlias"></a>&#060cAlias&#062 is the Alias of the database to update.  If this 
+argument is not passed then the current alias is the default.
+
+
+</pre>
+<h3>Examples:</h3><pre>&#060form METHOD="POST" ACTION="/cgi-bin/waa1gate.exe?dummy=0"&#062
+
+     Your Name &#060input NAME="Name" TYPE="TEXT" size="20"&#062  
+       Company &#060input NAME="Company" TYPE="TEXT" size="20"&#062 
+       Street1 &#060input NAME="Street1" TYPE="TEXT" size="20"&#062
+       Street2 &#060input NAME="Street2" TYPE="TEXT" size="20"&#062
+          City &#060input NAME="City" TYPE="TEXT" size="20"&#062  
+         State &#060input NAME="State" SIZE="10" TYPE="TEXT"&#062  
+           Zip &#060input NAME="Zip" TYPE="TEXT" SIZE="10"&#062
+       Country &#060input NAME="Country" TYPE="TEXT" size="20"&#062
+E-Mail Address &#060input NAME="Email" TYPE="TEXT" size="20"&#062
+         Phone &#060input NAME="Phone" TYPE="TEXT" size="20"&#062
+           Fax &#060input NAME="Fax" TYPE="TEXT" size="20"&#062
+
+&#060input type=hidden name="WAA_PACKAGE" value="DS"&#062
+&#060input type=hidden name="WAA_FORM" value="FreeDownload"&#062
+&#060input type=SUBMIT name="FreeDownload" value="Download!"
+&#060/form&#062
+
+
+FUNCTION _register( oPackage )
+
+oPackage:registerForm( 'FreeDownload' )
+
+RETURN .T.
+
+* -----------------
+
+FUNCTION FreeDownload( oHtml, oContext )
+
+LOCAL cName, cStreet1, cStreet2, cCompany, ;
+      cEmail, cState, cZip, cPhone, cFax, cCountry, cCity
+
+IF !DC_CGIInit(oHtml, oContext)
+  RETURN .f.
+ENDIF
+
+aUpdate := { ;
+  { "Name",      "REGISTER-&#062name",    1 }, ;
+    "Company",   "REGISTER-&#062company", 1 }, ;
+    "Street1",   "REGISTER-&#062street2", 1 }, ;
+    "Street2",   "REGISTER-&#062street2", 1 }, ;
+    "City",      "REGISTER-&#062city",    1 }, ;
+    "State",     "REGISTER-&#062state",   1 }, ;
+    "Zip",       "REGISTER-&#062zip",     1 }, ;
+    "Country",   "REGISTER-&#062country", 1 }, ;
+    "Email",     "REGISTER-&#062email,    1 }, ;
+    "Phone",     "REGISTER-&#062phone,    1 }, ;
+    "Fax",       "REGISTER-&#062fax,      1 }, ;
+    "Date()",    "REGISTER-&#062date,     8 }, ;
+    {||Time()},  "REGISTER-&#062time,     0 } }
+
+USE REGISTER
+
+DC_CGIUpdate( aUpdate, "REGISTER" )
+
+RETURN nil
+</pre>
+<h3>Files:</h3><pre>_DCCGI.PRG, DCLIPX.DLL</pre>
+</html>

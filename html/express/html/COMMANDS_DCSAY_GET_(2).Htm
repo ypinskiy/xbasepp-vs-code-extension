@@ -1,0 +1,399 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCSAY GET (2)</h2>
+<h3>Create a SAY..GET object for displaying with the text/GUI reader</h3>
+ &#060&#060 continued from @ DCSAY GET &#062&#062 <br><br> The command @..DCSAY...GET creates a new Get object and 
+ adds the object to the array named GETLIST which is later
+ processed by the DC_Read*() functions or by the DCREAD *
+ commands.<br><br> The GETLIST array must be first declared and  initialized to 
+ the value of {}.  The command DCREAD GUI activates the 
+ the edit mode for all Get objects found in the GetList array.
+ The command DCREAD HTML writes the HTML source code to render
+ the objects in a Web Browser.
+ 
+ A Get object remains stored as long as it is referenced 
+ in an array or by a variable.  The commands CLEAR and 
+ CLEAR GETS assign an empty array to the GetList variable. 
+ This also occurs after the completion of the DCREAD command 
+ if it is called without the SAVE option, causing all Get 
+ objects referenced by the GetList array to be released. <br><br> @..DCSAY..GET works nearly identical to the standard
+ Xbase++ command @..SAY..GET except for a major difference.
+ The GetList array has a new structure that supports a more
+ robust dialog system.  This GetList is then passed to the
+ function DC_ReadGui() which creates the objects and starts
+ an event handler, or the GetList can be be passed to the
+ function DC_ReadHtml() which creates the objects and writes
+ HTML source.<br><br>
+<h3>Syntax:</h3><pre>  &#060&#060 continued from @ DCSAY GET &#062&#062
+
+  * [<a href=#DCSAYGET2:COMBO>COMBO</a> ;
+       [<a href=#DCSAYGET2:HEIGHT>HEIGHT</a> &#060nComboHeight&#062] ;
+       [<a href=#DCSAYGET2:WIDTH>WIDTH</a> &#060nComboWidth&#062] ;
+       [<a href=#DCSAYGET2:DATA>DATA</a> &#060acbComboData&#062]        ;
+       [<a href=#DCSAYGET2:FIELD>FIELD</a> &#060bField&#062] ;
+       [<a href=#DCSAYGET2:ELEMENT>ELEMENT</a> &#060nElement&#062] ; 
+       [<a href=#DCSAYGET2:RETURN>RETURN</a> &#060bReturn&#062] ;
+       [<a href=#DCSAYGET2:CAPTION>CAPTION</a> &#060oncComboCaption&#062] ;
+       [<a href=#DCSAYGET2:FONT>FONT</a> &#060ocComboButtonFont&#062] ;
+       [<a href=#DCSAYGET2:LISTFONT>LISTFONT</a> &#060ocComboListFont&#062] ;
+       [<a href=#DCSAYGET2:LISTPRESENTATION>LISTPRESENTATION</a> &#060aListPres&#062] ;
+       [<a href=#DCSAYGET2:HOTKEY>HOTKEY</a> &#060nComboHotKey&#062] ] ;
+       [<a href=#DCSAYGET2:KEYDROP>KEYDROP</a>] ;
+  * [<a href=#DCSAYGET2:GRASTRING>GRASTRING</a>] ;
+    [<a href=#DCSAYGET2:NAME>NAME</a> &#060cVarName&#062] ;
+  * [<a href=#DCSAYGET2:HYPERLINK>HYPERLINK</a> &#060bHyperLink&#062] ;
+  * [<a href=#DCSAYGET2:CALCULATOR>CALCULATOR</a>] ;
+    [<a href=#DCSAYGET2:SAYRESIZE>SAYRESIZE</a> &#060aSayResize&#062 [SCALEFONT] ] ;
+    [<a href=#DCSAYGET2:GETRESIZE>GETRESIZE</a> &#060aGetResize&#062 [SCALEFONT] ] ;
+    [<a href=#DCSAYGET2:SAYDRAG>SAYDRAG</a> &#060bSayDrag&#062 [DIALOG &#060bSayDD&#062] ;
+    [<a href=#DCSAYGET2:SAYDROP>SAYDROP</a> &#060bSayDrop&#062 [CURSOR &#060nSayDropCursor&#062]
+    [<a href=#DCSAYGET2:GETDRAG>GETDRAG</a> &#060bGetDrag&#062 [DIALOG &#060bGetDD&#062] ;
+    [<a href=#DCSAYGET2:GETDROP>GETDROP</a> &#060bGetDrop&#062 [CURSOR &#060nGetDropCursor&#062] ;
+    [<a href=#DCSAYGET2:SAYSUBCLASS>SAYSUBCLASS</a> &#060cSaySubClass&#062] ;
+    [<a href=#DCSAYGET2:GETSUBCLASS>GETSUBCLASS</a> &#060cGetSubClass&#062] ;
+    [<a href=#DCSAYGET2:FORMATTED>FORMATTED</a>] ;
+    [<a href=#DCSAYGET2:GETALIGN>GETALIGN</a> &#060nGetAlign&#062] ;
+    [<a href=#DCSAYGET2:SAYPREEVAL>SAYPREEVAL</a> &#060bSayPreEval&#062] ;
+    [<a href=#DCSAYGET2:GETPREEVAL>GETPREEVAL</a> &#060bGetPreEval&#062] ;
+    [<a href=#DCSAYGET2:SAYEVAL>SAYEVAL</a> &#060bSayEval,...&#062] ;
+    [<a href=#DCSAYGET2:GETEVAL>GETEVAL</a> &#060bGetEval,...&#062] ;
+
+
+
+
+</pre>
+<h3>Arguments:</h3><pre><a name="DCSAYGET2:COMBO"></a>COMBO is used to create a ComboBox-Style Get with a pull-down
+<a name="DCSAYGET2:HEIGHT"></a>picklist from an array or database.  HEIGHT &#060nComboHeight&#062 is
+the Height of the Picklist area in text rows or in pixels if 
+<a name="DCSAYGET2:WIDTH"></a>the PIXEL clause is used.  WIDTH &#060nComboWidth&#062 is the width of the
+picklist area in text columns or in pixels if the PIXEL clause is
+used.  If the WIDTH clause is not used, then the width of the 
+<a name="DCSAYGET2:DATA"></a>picklist will be the same as the width of the Get.  DATA &#060acbComboData&#062 
+is the data source of the picklist.  &#060acbComboData&#062 must be a 
+character string containing the Alias() of the database, a 
+single-dimension array, a multi-dimensional array or a code-block 
+<a name="DCSAYGET2:FIELD"></a>which returns an alias or array. FIELD &#060bField&#062 is a code block 
+containing the field name of the data to be shown in the picklist 
+<a name="DCSAYGET2:ELEMENT"></a>(when browsing a database) or ELEMENT &#060nElement&#062 is the numeric 
+value of the column in the array to be shown in the picklist (when 
+<a name="DCSAYGET2:RETURN"></a>browsing an array). RETURN &#060bReturn&#062 is a code block to evaluate on 
+<a name="DCSAYGET2:CAPTION"></a>return.  CAPTION &#060oncComboCaption&#062 is the caption to place on the 
+popup button that invokes the listbox.  This may be a character 
+string, a numeric resource, or an XbpBitMap() object.  
+<a name="DCSAYGET2:FONT"></a>FONT &#060ocComboButtonFont&#062 is the font to use for the pushbutton
+<a name="DCSAYGET2:LISTFONT"></a>(if the caption is a character string).  LISTFONT &#060ocComboListFont&#062
+<a name="DCSAYGET2:LISTPRESENTATION"></a>is the font to use for the listbox.  LISTPRESENTATION &#060aComboListPres&#062
+is a presentation array defining the presentation parameters for
+<a name="DCSAYGET2:HOTKEY"></a>the listbox.  HOTKEY &#060nComboHotKey&#062 is the hot key to use to invoke
+<a name="DCSAYGET2:KEYDROP"></a>the listbox. KEYDROP will cause the combobox to drop down on
+pressing the first key in the GET.
+
+<a name="DCSAYGET2:GRASTRING"></a>GRASTRING will use the GraStringAt() function to paint the SAY
+portion rather than an XbpStatic() object.  This uses less
+memory resources.  Note: because an object does not exist, the
+say text cannot be manipulated at run time.
+
+CAUTION: Do not use GRASTRING clause with the FIT clause of
+         DCREAD GUI or the AUTORESIZE clause of DCGETOPTIONS,
+         unless the DCGRA* object is drawn on an object that
+         does not get resized or repositioned at a later time.
+         Auto-Sizing and Auto-Fitting is accomplished by
+         traversing child list of the Parent object and reading
+         the size and/or coordinates of all objects.  DCGRA*
+         commands are not objects, therefore they cannot be
+         repositioned correctly.
+
+<a name="DCSAYGET2:SAYPREEVAL"></a>SAYPREEVAL &#060bSayPreEval&#062 is a code block to be evaluated by the 
+GUI reader before the SAY object is created.  The object is
+passed to the code block.
+
+<a name="DCSAYGET2:SAYEVAL"></a>SAYEVAL &#060bSayEval&#062 is a code block to evaluate after the SAY
+object is created.  The XbpStatic object will be passed to the
+code block.
+
+<a name="DCSAYGET2:GETPREEVAL"></a>GETPREEVAL &#060bGetPreEval&#062 is a code block to be evaluated by the
+GUI reader before the GET object is created.  The object is
+passed to the code block.
+
+<a name="DCSAYGET2:GETEVAL"></a>GETEVAL &#060bGetEval&#062 is a code block to evaluate after the GET
+object is created.  The XbpGet object will be passed to the
+code block.
+
+SAYTITLE &#060cSayTitle&#062 is a title to assign to the SAY object.  ;
+The title is not displayed on the screen but is simply a 
+description of the say object which is saved in the GetList.
+
+GETTITLE &#060cGetTitle&#062 is a title to assign to the GET object.  ;
+The title is not displayed on the screen but is simply a 
+description of the get object which is saved in the GetList.
+
+<a name="DCSAYGET2:NAME"></a>NAME &#060cVarName&#062 is the variable name to assign to the GET
+object (for HTML based applications.)
+
+<a name="DCSAYGET2:HYPERLINK"></a>HYPERLINK &#060bHyperLink&#062 will underline the say text and perform 
+an action when the say text is clicked with the mouse.
+
+  Ex: @ 1,1 DCSAY 'http://www.donnay-software.com' ;
+            COLOR GRA_CLR_BLUE ;
+            SAYSIZE 0 ;
+            HYPERLINK ;
+             {|p,c|p := 'url.dll,FileProtocolHandler ' + ;
+                        'http://www.donnay-software.com', ;
+                   c := 'Rundll32.exe', ;
+                   RunShell(p,c,.t.,.t.)}
+
+
+<a name="DCSAYGET2:CALCULATOR"></a>CALCULATOR causes inputting into a numeric GET to function
+exactly like the CalcSle() example of Xbase++.  The CalcSLE class
+displays calculator-type entry fields for numeric values. The
+display of entered data is right aligned, the number of decimal
+places is unknown and the largest number to be entered is limited
+by the width of the entry field.
+
+<a name="DCSAYGET2:SAYRESIZE"></a>SAYRESIZE &#060aSayResize&#062 is an optional array of two (2) elements
+used for resizing and repositioning the SAY text when the parent
+is resized.
+
+<a name="DCSAYGET2:GETRESIZE"></a>GETRESIZE &#060aGetResize&#062 is an optional array of two (2) elements
+used for resizing and repositioning the GET when the parent
+is resized.
+
+NOTE: SAYRESIZE and GETRESIZE are to be used in conjunction with
+      the RESIZE clause of DCGETOPTIONS. See the RESIZE clause of 
+      DCGETOPTIONS for examples.  The optional SCALEFONT clause will 
+      automatically scale the font size up or down when the object 
+      is resized.
+ 
+<a name="DCSAYGET2:GETDRAG"></a><a name="DCSAYGET2:SAYDRAG"></a>SAYDRAG &#060bSayDrag&#062 and GETDRAG &#060bGetDrag&#062 is a codeblock to evaluate 
+when the left mouse button is clicked in the object and the drag is 
+started.  The return value of the code block will be stored in memory 
+to be later retrieved by the Drop operation. A pointer to the clicked
+on object is passed to the code block.
+
+DIALOG &#060bSayDD&#062 and &#060bGetDD&#062 is a codeblock that will evaluate when 
+the drag is started.  This is used to call a function that will create 
+a dialog window which will move with the mouse during the drag.
+The dialog window will be destroyed upon the drop operation
+or the release of the mouse.
+
+Ex: GETDRAG {|o|o:getData()} DIALOG {|mp1,mp2,oXbp|DragDialog(mp1,mp2,oXbp)} ;
+
+<a name="DCSAYGET2:GETDROP"></a><a name="DCSAYGET2:SAYDROP"></a>SAYDROP &#060bSayDrop&#062 and GETDROP &#060bGetDrop&#062 is a codeblock to evaluate 
+when the left mouse button is released in the object and the drag is 
+ended.  A pointer to the object and the value stored in memory at the 
+start of the Drag are passed to the code block.
+
+CURSOR &#060nSayDropCursor&#062 and &#060nGetDropCurors&#062 is the mouse cursor that 
+will show when it is moved over this object during a drag operation.
+
+Ex: GETDROP {|o,x|o:setData(x),o:invalidateRect()} ;
+       CURSOR CURSOR POINTER_DATADROP_ASSIGN 
+
+<a name="DCSAYGET2:SAYSUBCLASS"></a>SAYSUBCLASS &#060cSaySubClass&#062 is a string containing a class name that
+will be used to create the class, rather than DC_XbpStatic().
+This class should inherit from DC_XbpStatic().
+See the example in \exp19\samples\subclass.
+
+<a name="DCSAYGET2:GETSUBCLASS"></a>GETSUBCLASS &#060cGetSubClass&#062 is a string containing a class name that
+will be used to create the class, rather than DC_XbpGet().
+This class should inherit from DC_XbpGet().
+See the example in \exp19\samples\subclass.
+
+<a name="DCSAYGET2:FORMATTED"></a>FORMATTED is used to allow for displaying of formatted text with
+bold, italic, underline, tabbed or indented characters.  See the
+sample program in .\samples\static\formatted.prg
+
+
+<a name="DCSAYGET2:GETALIGN"></a>GETALIGN &#060nGetAlign&#062 specifies how the characters are aligned within
+the GET object. By default, they are left justified. 
+Constants defined in the XBP.CH file should be used for &#060nGetAlign&#062
+The following table lists the values available for the &#060nGetAlign&#062
+option:
+
+
+Constants for &#060nAlign&#062 :
+
+  Constant       Description                          
+
+  XBPSLE_LEFT    Text is displayed left justified     
+
+  XBPSLE_RIGHT   Text is displayed right justified    
+
+  XBPSLE_CENTER  Text is displayed centered         
+
+SAYPREEVAL &#060bPreEval&#062 is a code block to be evaluated by the GUI 
+reader before the SAY object is created.  The object is passed to 
+the code block.
+
+SAYEVAL &#060bEval&#062 is a code block to be evaluated by the GUI reader
+after the SAY object is created.  The object is passed to the code 
+block.  
+
+GETPREEVAL &#060bPreEval&#062 is a code block to be evaluated by the GUI 
+reader before the GET object is created.  The object is passed to 
+the code block.
+
+GETEVAL &#060bEval&#062 is a code block to be evaluated by the GUI reader
+after the GET object is created.  The object is passed to the code 
+block.
+</pre>
+<h3>Notes:</h3> Clauses marked by an asterisk ( * ) are not supported by DCREAD HTML or DC_ReadHtml().<br><br> ------------------<br><br> GUI applications:<br><br> The SAY object created by @ DCSAY..GET is an object of the DC_XbpStatic() class unless the GRASTRING clause is used.  The GRASTRING clause causes the say to be painted by the GraStringAt() function and does not create an object.  DC_XbpStatic() inherits from XbpStatic()<br><br> The GET object created by @ DCSAY..GET is an object of the DC_XbpGet() class, therefore it can be manipulated with any iVar or method supported by DC_XbpGet().  DC_XbpGet() is a non-supported class which is provided with Xbase++ as an example.  This class inherits  from the XbpSle() class and the Get() class.  It has been modified to support features required by eXPress++.  The source for DC_XbpGet() is in _DCXBPGT.PRG.<br><br> If the CHECKGET option of GETOPTIONS is used, then the GET object is an object of the DC_XbpCheckBox() class.<br><br> -----------------<br><br> HTML Applications<br><br> The SAY object created by @ DCSAY..GET is an object of the DC_HtmlSay() class.<br><br> The GET object created by @ DCSAY..GET is an object of the DC_HtmlGet() class.<br><br> <br><br><br><br>
+<h3>Examples:</h3><pre>/*  Example 1 (Simple Gets) */
+
+#include "dcdialog.ch"
+
+PROCEDURE Xtest_1()
+
+LOCAL GetList := {}, cLastName := Space(15), cFirstName := Space(15),;
+      cCompany := Space(25), cStreet := Space(25), cCity := Space(25),;
+      cState := Space(2), cCountry := Space(20), cPhone := Space(15),;
+      GetOptions
+
+@ 5,10 DCSAY ' Last Name' GET cLastName
+@ 5,40 DCSAY 'First Name' GET cFirstName
+@ 7,10 DCSAY '   Company' GET cCompany
+@ 8,10 DCSAY '    Street' GET cStreet
+@ 9,10 DCSAY '      City' GET cCity
+@11,10 DCSAY '     State' GET cState
+@11,40 DCSAY '   Country' GET cCountry
+@13,10 DCSAY '     Phone' GET cPhone PICT '(999)-999-9999'
+
+DCGETOPTIONS SAYRIGHTJUST
+
+DCREAD GUI ;
+    FIT ;
+    ADDBUTTONS ;
+    OPTIONS GetOptions
+
+RETURN
+
+
+
+/*  Example 2 (Gets with Whens, Hides, Validations and Pop-ups)  */
+
+PROCEDURE Xtest_2()
+
+LOCAL GetList := {}, cLastName := Space(15), cFirstName := Space(15),;
+      cCompany := Space(25), cStreet := Space(25), cCity := Space(25),;
+      cState := Space(2), cCountry := Space(20), cPhone := Space(15),;
+      dDate1 := Date(), dDate2 := Date()+1, GetOptions
+
+@ 5,10 DCSAY ' Last Name' GET cLastName ;
+       VALID {||DC_ReadEmpty(cLastName)}
+
+@ 5,40 DCSAY 'First Name' GET cFirstName ;
+       VALID {||DC_ReadEmpty(cFirstName)}
+
+@ 7,10 DCSAY '   Company' GET cCompany
+
+@ 8,10 DCSAY '    Street' GET cStreet ;
+       VALID {||DC_ReadEmpty(cStreet)}
+
+@ 9,10 DCSAY '      City' GET cCity ;
+       VALID {||DC_ReadEmpty(cCity)}
+
+@11,10 DCSAY '     State' GET cState PICT '@!' ;
+       VALID {||DC_ReadEmpty(cState)} ;
+       WHEN {||!Empty(cCity)}
+
+@11,40 DCSAY '   Country' GET cCountry
+
+@13,10 DCSAY '     Phone' GET cPhone PICT '(999)-999-9999'
+
+@15,10 DCSAY 'Start Date' GET dDate1 ;
+       POPUP {|d|DC_PopDate(d)}
+
+@16,10 DCSAY '  End Date' GET dDate2 ;
+       HIDE {||dDate1 = Date()}
+
+DCGETOPTIONS SAYRIGHTJUST
+
+DCREAD GUI ;
+    FIT ;
+    ADDBUTTONS ;
+    OPTIONS GetOptions
+
+RETURN
+
+
+
+/* Example 3
+
+  This example shows @ DCSAY..GETs which do direct edits into a
+  database.  The GET variable is a code-block that automatically
+  handles locking/unlocking and macros.  In this example, all 
+  screen dialog is data-driven. */
+
+ LOCAL GetList := {}, aData, i, bBlock, bValid, bWhen
+
+ CLOSE ALL
+ USE COLLECT NEW EXCL
+
+ aData := { { 1, 1, 'Description', 'COLLECT-&#062descrip', '@!', ;
+                    '!Empty(COLLECT-&#062descrip)', '.T.' }, ;
+            { 3, 1, 'Original Price', 'COLLECT-&#062orig_price', '9999.99', ;
+                    '.T.','.T.'}, ;
+            { 5, 1, 'Date Acquired', 'COLLECT-&#062date_acqu', '', ;
+                    '.T.', '.T.' } }
+
+ FOR i := 1 TO Len(aData)
+
+   bBlock := _XTest3(aData[i,4],1)
+   bValid := _XTest3(aData[i,6],2)
+   bWhen  := _XTest3(aData[i,7],2)
+
+   @ aData[i,1], aData[i,2] DCSAY aData[i,3] GET bBlock ;
+     PICTURE aData[i,5] ;
+     VALID bValid ;
+     WHEN bWhen ;
+     SAYRIGHT ;
+     SAYSIZE 15
+
+ NEXT
+
+ DCREAD GUI FIT ADDBUTTONS
+
+RETURN nil
+
+/* -------------------- */
+
+STATIC FUNCTION _XTest3( xValue, nMode )
+
+IF nMode = 1 // Field Anchor
+  RETURN {|x|IIF(x==nil,&xValue,IIF(dbRLock(),&xValue:=x,nil)), ;
+             IIF(!(x==nil),dbUnlock(),nil),&xValue }
+ENDIF
+
+RETURN {||&xValue}  // VALID or WHEN Anchor
+
+
+/* Example 4 - This example shows @ DCSAY..GET ... COMBO. */
+
+PROCEDURE XTest_5()
+
+LOCAL GetList := {}, cCode, aCodes, aCodeDesc
+
+aCodes := { 'A','B','C'}
+
+aCodeDesc := { 'Selection A', ;
+               'Selection B', ;
+               'Selection C' }
+
+cCode := aCodes[1]
+
+@ 1,1 DCSAY 'Enter Code' GET cCode GETSIZE 15 ;
+      COMBO HEIGHT 6 DATA aCodeDesc RETURN {|n|aCodes[n]}
+
+DCREAD GUI FIT ADDBUTTONS TITLE 'Combo Test'
+
+RETURN
+
+</pre>
+<h3>Files:</h3><pre>DCDIALOG.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCSAY GET.HTM">DCSAY GET</A>
+   <A HREF="FUNCTION_dc_getpopupcaption.HTM">dc_getpopupcaption()</A>
+   <A HREF="COMMANDS_DCGET.HTM">DCGET</A>
+   <A HREF="FUNCTION_dc_getcombomode.HTM">dc_getcombomode()</A>
+</pre>
+</html>

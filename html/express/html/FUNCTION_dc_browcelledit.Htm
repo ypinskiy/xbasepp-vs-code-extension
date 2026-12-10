@@ -1,0 +1,127 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_browcelledit()</h2>
+<h3>Edit Cells of a Browse Object</h3>
+ DC_BrowCellEdit() is used to edit the cells of any browse object.
+ Navigation modes allow for moving up and down within the browse
+ via the UP, DOWN keys or automatically moving DOWN or ACROSS
+ with the ENTER key.<br><br> DC_BrowCellEdit() supports WHEN code blocks for each column to
+ prevent the editing of a cell and VALID code blocks for each
+ column to validate user input.<br><br> DC_BrowCellEdit() also is used to delete an element from the 
+ array being browsed or to insert and edit a new element.<br><br>
+<h3>Syntax:</h3><pre>DC_BrowCellEdit( <a href=#dc_browcelledit:oBrowse>&#060oBrowse&#062</a>, ;
+                 [<a href=#dc_browcelledit:nRow>&#060nRow&#062</a>],  ;
+                 [<a href=#dc_browcelledit:nCol>&#060nCol&#062</a>],  ;
+                 [<a href=#dc_browcelledit:nEditMode>&#060nEditMode&#062</a>],  ;
+                 [<a href=#dc_browcelledit:lArray>&#060lArray&#062</a>],  ;
+                 [<a href=#dc_browcelledit:abDefault>&#060abDefault&#062</a>],  ;
+                 [<a href=#dc_browcelledit:bEval>&#060bEval&#062</a>]  ) -&#062 nil
+
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_browcelledit:oBrowse"></a>&#060oBrowse&#062 is the browse object to edit, insert or delete.  This 
+must be an object of the XbpBrowse class.
+
+<a name="dc_browcelledit:nRow"></a>&#060nRow&#062 is the starting row.  If this argument is not passed,
+then the currently selected row is the default.  &#060nRow&#062 must
+be a numeric value within the currently visible number of rows.
+
+<a name="dc_browcelledit:nCol"></a>&#060nCol&#062 is the starting column.  If this argument is not passed,
+then the currently selected column is the default.  &#060nCol&#062 must
+be a numeric value between 1 and the total number of columns in
+the browse object.
+
+<a name="dc_browcelledit:nEditMode"></a>&#060nEditMode&#062 is the editing and/or navigation mode.
+
+ &#060nEditMode&#062             Description
+ -----------             ---------------------------------------
+ DCGUI_BROWSE_EDITEXIT   Edit - Exit cell editing after ENTER key
+ DCGUI_BROWSE_EDITACROSS Edit - Move to next column after ENTER key 
+ DCGUI_BROWSE_EDITDOWN   Edit - Move to next row after ENTER key
+ DCGUI_BROWSE_INSERT     Insert an element or a record
+ DCGUI_BROWSE_DELETE     Delete current element or record
+
+<a name="dc_browcelledit:lArray"></a>&#060lArray&#062 is a logical value determining if the browsed data is an
+array or a database.  If .TRUE., then it is an array.  If this 
+argument is not passed and the browse object was created via the
+DCBROWSE command then this is determined automatically.  If an
+array is being browsed, then the :cargo iVar of the browse object
+must contain an array of at least 5 elements.  Element 5 is a
+pointer to the array being browsed.  Element 4 is a numeric
+value containing a pointer to the currently selected array
+element.
+
+<a name="dc_browcelledit:abDefault"></a>&#060abDefault&#062 is used only when inserting an array element, ie
+&#060nMode&#062 is DCGUI_BROWSE_INSERT.  This parameter contains either
+an array or a code block which returns an array.  The array 
+contains the default data for the inserted element.  Note: array
+browsers always browse multi-dimensional, symmetrical arrays, so
+this array must contain the same number of sub-elements as each 
+array element.
+
+<a name="dc_browcelledit:bEval"></a>&#060bEval&#062 is an optional code block to evaluate before inserting,
+deleting, or editing a cell row.
+
+
+
+</pre>
+<h3>Notes:</h3> The :dataLink iVar of each XbpColumn object in the XbpBrowse object is used to store the GET/SET code block for editing the cell.  If the XbpColumn objects were created by the DCBROWSECOL command using the FIELD &#060cField&#062 clause, then it will automatically be created as a GET/SET code block.  <br><br> The :cargo iVar of each XbpColumn object in the XbpBrowse object may be used to store WHEN clause and VALID clause information. If the column objects were created by the DCBROWSECOL command then the code blocks for these clauses are automatically stored in XbpColumn:cargo.  If the XbpColumn objects are NOT created by  DCBROWSECOL, then you must store an array at least 7 elements in length into the XbpColumn:cargo instance variable.<br><br> XbpColumn:cargo[6] is used to store the VALID codeblock.  This code block is used to validate the input for each column object. The value in the editing buffer of the cell is passed to the code block, therefore the code block should look like so:<br><br>  { |c| !Empty(c) }<br><br> The value passed is always the same type as the value of the field.  The code block must return a logical value.  If a .TRUE.  is returned or the value  stored in XbpColumn:cargo is not an  array or the value stored in XbpColumn:cargo[6] is not a code  block, then the value entered will be stored.  If a .FALSE. is  returned, then the editing window cannot be exited until a  .TRUE. is returned or the ESCape key is pressed.<br><br> XbpColumn:cargo[7] is used to store the WHEN codeblock.  This code block is used to prevent editing of a cell.  It must always return a logical value.  If a .TRUE. is returned or the value stored in XbpColumn:cargo is not an array or the value stored in XbpColumn:cargo[7] is not a code block, then the cell can be edited.  If a .FALSE. is returned, then the cell will be skipped.
+<h3>Examples:</h3><pre> #include 'dcdialog.ch'
+
+ PROCEDURE XTest()
+
+ LOCAL GetList := {}, oBrowBox, oBrowse, oToolBar, GetOptions
+
+ USE COLLECT NEW SHARED
+
+ @  3,0 DCSTATIC XBPSTATIC_TYPE_RECESSEDBOX SIZE 78,12 ;
+    OBJECT oBrowBox
+
+ @ .1,.5 DCBROWSE oBrowse PARENT oBrowBox ALIAS 'COLLECT' ;
+   SIZE 77,11.8
+
+ DCBROWSECOL FIELD COLLECT-&#062descrip ;
+  HEADER "Description" PARENT oBrowse
+
+ DCBROWSECOL FIELD COLLECT-&#062type ;
+  HEADER "Type" PARENT oBrowse
+
+ DCBROWSECOL FIELD COLLECT-&#062sub_type ;
+  HEADER "SubType" PARENT oBrowse
+
+ DCBROWSECOL FIELD COLLECT-&#062location ;
+  HEADER "Location" PARENT oBrowse
+
+ DCBROWSECOL FIELD COLLECT-&#062date_orig ;
+  HEADER "Orig Date" PARENT oBrowse
+
+ DCBROWSECOL FIELD COLLECT-&#062date_acqu ;
+  HEADER "Acqu Date" PARENT oBrowse
+
+ DCTOOLBAR oToolBar
+
+ DCADDBUTTON CAPTION 'Edit Down' ;
+   SIZE 10 ;
+   PARENT oToolBar ;
+   ACTION {||DC_BrowCellEdit( oBrowse,,,DCGUI_BROWSE_EDITDOWN ) }
+
+ DCADDBUTTON CAPTION 'Edit Across' ;
+   PARENT oToolBar ;
+   SIZE 10 ;
+   ACTION {||DC_BrowCellEdit( oBrowse,,1,DCGUI_BROWSE_EDITACROSS ) }
+
+ DCGETOPTIONS ;
+   WINDOW WIDTH 560 ;
+   WINDOW HEIGHT 350
+
+ DCREAD GUI ;
+   OPTIONS GetOptions ;
+   ADDBUTTONS ;
+   EVAL {||oBrowse:hide(), oBrowse:show()}
+
+ RETURN
+</pre>
+<h3>Files:</h3><pre>_DCGETBX.PRG, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCBROWSE.HTM">DCBROWSE</A>
+</pre>
+</html>

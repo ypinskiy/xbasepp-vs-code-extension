@@ -1,0 +1,186 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>The function DbInfo()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-00900-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BNG";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-00910-0000" href="The_function_FieldInfo().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-00890-0000" href="The_function_DbeInfo().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">The function DbInfo()</span>
+<a id="GUD-00900-0010"></a><p class="Para">
+When a file is opened in a work area, a database object (DBO) is created
+by the current DatabaseEngine to manage the file open in the work area.
+The DBO represents the work area and the function DbInfo() can read
+information about the DBO and can change settings of the DBO. DbInfo()
+requires that a file be open in the corresponding work area.
+
+</p><a id="GUD-00900-0020"></a><p class="Para">
+DbInfo(), as well as DbeInfo(), receives parameters that are constants
+defined in an #include file. Universally valid constants can be found in
+the file DMLB.CH and are listed in the next table:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="4">Universal constants for database objects (work areas)</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">*)</td>
+
+<td class="xpprefcoltitle">Data type</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="4"> *) ro=READONLY , a=ASSIGNABLE</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>DBO_ALIAS</td>
+<td>ro</td>
+<td>C</td>
+<td>Alias name</td>
+</tr>
+
+<tr>
+<td>DBO_FILENAME</td>
+<td>ro</td>
+<td>C</td>
+<td>Name of the open file</td>
+</tr>
+
+<tr>
+<td>DBO_ORDERS</td>
+<td>ro</td>
+<td>N</td>
+<td>Number of orders (indexes)</td>
+</tr>
+
+<tr>
+<td>DBO_RELATIONS</td>
+<td>ro</td>
+<td>N</td>
+<td>Number of relations</td>
+</tr>
+
+<tr>
+<td>DBO_SHARED</td>
+<td>ro</td>
+<td>L</td>
+<td>.T. if data is accessed in SHARED mode</td>
+</tr>
+
+<tr>
+<td>DBO_REMOTE</td>
+<td>ro</td>
+<td>L</td>
+<td>.T. if the data is stored on a remote drive</td>
+</tr>
+
+<tr>
+<td>DBO_SERVER</td>
+<td>ro</td>
+<td>L</td>
+<td>.T. if the data is managed by a server</td>
+</tr>
+
+<tr>
+<td>DBO_DBENAME</td>
+<td>ro</td>
+<td>L</td>
+<td>Name of the DatabaseEngine managing this workarea</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">The universally valid #define constants for DbInfo() starts with the
+prefix DBO_ (for database object). There are also constants which can be
+used only with DBOs created by a specific DatabaseEngine. An example of
+constants that can be passed to DbInfo() is given in the following
+program code:
+
+</p><pre class="Code">   #include "Dmlb.ch"
+   #include "DbfDbe.ch"
+
+   DbeLoad( "DBFDBE", .T.)
+   DbeLoad( "NTXDBE", .T.)                  // create DBFNTX
+   DbeBuild( "DBFNTX", "DBFDBE", "NTXDBE" ) // compound DBE
+
+   USE Customer ALIAS Cust
+
+   ? DbInfo( DBO_ALIAS )                // result: Cust
+   ? DbInfo( DBO_FILENAME )             // result: C:\DATA\Customer.DBF
+
+                                        // file handles
+   ? DbInfo( DBFDBO_DBFHANDLE )         // result: 8
+   ? DbInfo( DBFDBO_DBTHANDLE )         // result: 9
+</pre>
+<p class="Para">The example illustrates that the first parameter passed to DbInfo() is a
+#define constant which is either a universally valid constant (prefix
+DBO_) or a specific DBE constant. In the case of the DBFDBE, the
+specific constants for the function DbInfo() start with the prefix
+DBFDBO_ and are contained in the #include file DBFDBE. (To summarize:
+constants which contain DBE_ are valid for a DatabaseEngine, and for
+the function DbeInfo(). Constants which contain DBO_ are valid for
+database objects and for the function DbInfo()). The constants for
+DbInfo() that are dependent on the current DatabaseEngine are listed in
+the chapter "Database Engines".
+</p><p class="Para">A DBO is initialized with all the current settings of the DBE when the
+file is opened. If changes are later made to the DBE using DbeInfo(),
+all DBOs remain unaffected by the change. This means that all work areas
+where files are open are not affected by changes made to a database
+engine. Such changes affect only those work areas where a file is opened
+after the change is made.
+
+
+</p></div><!-- id="content" -->
+</body>
+</html>

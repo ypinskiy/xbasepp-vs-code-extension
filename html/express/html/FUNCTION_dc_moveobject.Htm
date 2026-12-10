@@ -1,0 +1,151 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_moveobject()</h2>
+<h3>Move or resize an Xbase Parts object with the mouse</h3>
+ DC_MOVEOBJECT() is used to dynamically move or resize an object
+ in a Dialog window with the mouse.  An optional GRID is 
+ displayed in the drawing area of the parent object to make it
+ simple to align the objects on the screen.
+ <br><br>
+
+<h3>Syntax:</h3><pre>DC_MoveObject ( <a href=#dc_moveobject:oXbp>&#060oXbp&#062</a>, ;
+                <a href=#dc_moveobject:aPos>&#060aPos&#062</a>, ;
+                <a href=#dc_moveobject:nDragMode>&#060nDragMode&#062</a>, ;
+                <a href=#dc_moveobject:nCursor>&#060nCursor&#062</a>, ;
+                <a href=#dc_moveobject:aDesign>&#060aDesign&#062</a>, ;
+                <a href=#dc_moveobject:nStopEvent>&#060nStopEvent&#062</a>, ;
+                <a href=#dc_moveobject:nGridRows>&#060nGridRows&#062</a>, ;
+                <a href=#dc_moveobject:nGridCols>&#060nGridCols&#062</a> ) -&#062 nil  
+
+
+</pre>
+<h3>Returns:</h3><pre> nil.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_moveobject:oXbp"></a>&#060oXbp&#062 is a pointer to the object to move or resize.
+
+<a name="dc_moveobject:aPos"></a>&#060aPos&#062 is a two-element array containing the current mouse
+coordinates relative to location 0,0 (bottom-left) of the
+object.
+
+<a name="dc_moveobject:nDragMode"></a>&#060nDragMode&#062 is a number defined in DCDIALOG.CH designating
+<a name="dc_moveobject:nCursor"></a>how to drag the object. &#060nCursor&#062 is the resource number of
+a mouse POINTER that has been linked to the .EXE of the
+application.  DCCURSOR.CH lists the defines for pointers that
+are available EXPRESS.RES.  When using the DESIGN feature of
+DC_READGUI() in eXPress++, the following pointers are used.
+
+
+  Drag Mode                  Cursor Pointer
+ -----------------------    --------------------------
+ DRAG_ENTIRE_OBJECT         POINTER_ARROW_1
+ DRAG_RIGHT                 POINTER_SIZE3_1
+ DRAG_RIGHT_TOP             POINTER_SIZE1_2
+ DRAG_RIGHT_BOTTOM          POINTER_SIZE2_1
+ DRAG_LEFT                  POINTER_SIZE3_1
+ DRAG_LEFT_TOP              POINTER_SIZE2_1
+ DRAG_LEFT_BOTTOM           POINTER_SIZE1_1
+ DRAG_TOP                   POINTER_SIZE4_1
+ DRAG_BOTTOM                POINTER_SIZE4_1
+
+<a name="dc_moveobject:nStopEvent"></a><a name="dc_moveobject:aDesign"></a>&#060aDesign&#062 and &#060nStopEvent&#062 are reserved for internal calls.
+Pass a NIL.
+
+<a name="dc_moveobject:nGridCols"></a><a name="dc_moveobject:nGridRows"></a>&#060nGridRows&#062 and &#060nGridCols&#062 are the number for pixels for 
+columns and rows respectively.  Moving and object will cause it
+to snap to the grid.
+
+
+
+</pre>
+<h3>Examples:</h3><pre> #include 'dcdialog.ch'
+ #include 'dccursor.ch'
+ #include 'appevent.ch'
+
+ PROCEDURE Xtest( )
+
+ LOCAL GetList := {}, cGet1 := 'This is GET 1', ;
+       cGet2 := 'This is GET 2', cMemo := 'This is a memo', ;
+       lDesignMode := .f.
+
+ @ 0,0 DCSAY 'This is SAY 1' GET cGet1
+ @ 3,0 DCSAY 'This is SAY 2' GET cGet2
+
+ @ 5,0 DCMULTILINE cMemo SIZE 40,5
+
+ @ 12,0 DCPUSHBUTTON CAPTION 'Design' ;
+   SIZE 9,1.5 ;
+   ACTION {||lDesignMode := .t.}
+
+ DCREAD GUI ;
+   FIT ;
+   ADDBUTTONS ;
+   HANDLER myHandler ;
+   REFERENCE @lDesignMode
+
+ RETURN
+
+ /* -------------------- */
+
+ STATIC FUNCTION ;
+   myHandler ( nEvent, mp1, mp2, oXbp, oDlg, GetList, lDesignMode )
+
+ LOCAL nWidth, nHeight
+
+ STATIC nCursor := POINTER_ARROW_1, nDragMode := 0
+
+ IF lDesignMode .AND. nEvent = xbeM_Motion
+
+    nWidth := oXbp:CurrentSize()[1]
+    nHeight := oXbp:CurrentSize()[2]
+    IF oXbp == oDlg .OR. oXbp == oDlg:drawingArea .OR. ;
+       Upper(oXbp:ClassName()) == 'XBPTABPAGE'
+      nCursor := POINTER_ARROW_1
+    ELSEIF mp1[1] &#062= nWidth - 5 .AND. mp1[2] &#062= nHeight - 5
+      nDragMode := DRAG_RIGHT_TOP
+      nCursor := POINTER_SIZE1_1
+    ELSEIF mp1[1] &#062= nWidth - 5 .AND. mp1[2] &#060= 5
+      nDragMode := DRAG_RIGHT_BOTTOM
+      nCursor := POINTER_SIZE2_1
+    ELSEIF mp1[1] &#060= 5 .AND. mp1[2] &#062= nHeight - 5
+      nDragMode := DRAG_LEFT_TOP
+      nCursor := POINTER_SIZE2_1
+    ELSEIF mp1[1] &#060= 5 .AND. mp1[2] &#060= 5
+      nDragMode := DRAG_LEFT_BOTTOM
+      nCursor := POINTER_SIZE1_1
+    ELSEIF mp1[1] &#060= 5
+      nDragMode := DRAG_LEFT
+      nCursor := POINTER_SIZE3_1
+    ELSEIF mp1[1] &#062= nWidth - 5
+      nDragMode := DRAG_RIGHT
+      nCursor := POINTER_SIZE3_1
+    ELSEIF mp1[2] &#060= 5
+      nDragMode := DRAG_BOTTOM
+      nCursor := POINTER_SIZE4_1
+    ELSEIF mp1[2] &#062= nHeight - 5
+      nDragMode := DRAG_TOP
+      nCursor := POINTER_SIZE4_1
+    ELSE
+      nDragMode := DRAG_ENTIRE_OBJECT
+      nCursor := POINTER_MOVE_1
+    ENDIF
+    IF IsMethod(oXbp,'SetPointer')
+      oXbp:SetPointer( nil, nCursor, 1 )
+    ENDIF
+
+    RETURN DCGUI_IGNORE
+
+  ELSEIF lDesignMode .AND. nEvent = xbeM_LbDown
+
+    DC_MoveObject( oXbp, mp1, nDragMode, nCursor )
+
+    RETURN DCGUI_IGNORE
+
+ ENDIF
+
+ RETURN DCGUI_NONE
+</pre>
+<h3>Files:</h3><pre>_DCFUNCT.PRG/.OBJ, DCLIPX.DLL, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_readgui.HTM">dc_readgui()</A>
+</pre>
+</html>

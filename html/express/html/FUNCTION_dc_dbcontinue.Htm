@@ -1,0 +1,68 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_dbcontinue()</h2>
+<h3>Continue Locating a record in a set of Scoped Records</h3>
+The function DC_DbLocate() defines a search condition for each 
+work area that is the subject of a sequential search for matching 
+records in that work area. The search is also initiated by 
+DC_DbLocate() and continued using DC_DbContinue(). In this way 
+all records in a work area matching a search condition can be 
+found. <br><br>The function DC_DbContinue() moves the record pointer in the 
+work area until a matching record is found. The matching record
+becomes the current record and DbContinue() returns the 
+value.T. (true). The function Found() can also be used to test 
+the result of a DbContinue(). If no matching record is found, 
+the return value is .F. (false) and the record pointer is 
+positioned after the last record. In this case, the function 
+Eof() returns the value .T. (true). <br><br>
+<h3>Syntax:</h3><pre> DC_DbLocate( <a href=#dc_dbcontinue:bForCondition>&#060bForCondition&#062</a>, ; 
+             [<a href=#dc_dbcontinue:bWhileCondition>&#060bWhileCondition&#062</a>], ; 
+             [<a href=#dc_dbcontinue:nCount>&#060nCount&#062</a>], ; 
+             [<a href=#dc_dbcontinue:xRecordID>&#060xRecordID&#062</a>], ; 
+             [<a href=#dc_dbcontinue:lRest>&#060lRest&#062</a>] ) --&#062 lFound 
+
+</pre>
+<h3>Returns:</h3><pre> A logical value.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_dbcontinue:bForCondition"></a>&#060bForCondition&#062 is a code block which contains the search 
+condition as a logical expression. The record pointer is moved 
+to the next data record until &#060bForCondition&#062 provides the 
+value .T. (true) or until the end of the file is reached. 
+
+<a name="dc_dbcontinue:bWhileCondition"></a>&#060bWhileCondition&#062 is an optional code block containing a 
+condition as a logical expression. As long as this code block 
+provides the value .T. (true), the search continues. The 
+operation terminates as soon as &#060bWhileCondition&#062 returns .F. 
+(false). 
+
+<a name="dc_dbcontinue:nCount"></a>The optional argument &#060nCount&#062 specifies the number of records 
+searched beginning with the current record. 
+
+<a name="dc_dbcontinue:xRecordID"></a>&#060xRecordID&#062 is a record ID (for DBF files it is the record 
+number) which can be optionally specified. If specified, only 
+this record is searched. 
+
+<a name="dc_dbcontinue:lRest"></a>The optional logical value &#060lRest&#062 specifies whether all data 
+records of a work area are searched (&#060lRest&#062==.F. ), or only 
+the records from the current to the last record (&#060lRest&#062==.T. ). 
+The default value is .F. (false), meaning all data records are 
+searched. 
+
+</pre>
+<h3>Notes:</h3> DC_DbLocate() can be used as a direct replacement for dbLocate() because all the parameters are simply passed on to dbLocate() if no scope is set.
+<h3>Examples:</h3><pre> . USE EXPRESS VIA FOXCDX INDEX EXPRESS
+ . SET SCOPE TOP TO 'DC_F'
+ . SET SCOPE BOTTOM TO 'DC_H'
+ . ? DC_DbLocate({||syntax$'DC_G'})
+.T.
+ . ? DC_DbContinue()
+.T.
+
+</pre>
+<h3>Files:</h3><pre>_DCSCOPE.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_setscope.HTM">dc_setscope()</A>
+   <A HREF="INTERP_CONTINUE.HTM">CONTINUE</A>
+   <A HREF="FUNCTION_dc_dblocate.HTM">dc_dblocate()</A>
+</pre>
+</html>

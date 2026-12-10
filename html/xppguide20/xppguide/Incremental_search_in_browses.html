@@ -1,0 +1,382 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Incremental search in browses</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-02420-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BFW";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-02430-0000" href="A_database_watchdog.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-02410-0000" href="About_threads_and_event_loops.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Incremental search in browses</span>
+<p class="Para">The programming technique of using two event loops in two threads allows
+for an easy implementation of a generic incremental search routine for
+a browser. All we need to do is to combine the various features
+of Xbase++ and "play the multi-threading piano" using a database, an
+XbpBrowse object and an XbpSLE object as the key components. The database
+is opened in two threads, the XbpBrowse displays the records in thread A,
+and the XbpSLE receives user input that is searched for in the
+database in thread B. To be independent of an index, we use the DbLocate()
+and DbContiue() functions for searching. If a value is found in thread B,
+an event is posted to thread A in order to reposition the record pointer
+and refresh the browser. That's about all we have to implement and the
+following diagram illustrates the tasks of the two threads:
+
+
+
+</p><center class="single_bitmap"><img class="single_bitmap" src="../img/mt_e8.gif"></center>
+<p class="Para">The whole secret of the incremental search routine lies in the fact that
+two record pointers exist for the same database file. One record pointer
+is moved by the browser in thread A for displaying the records, and the
+other is moved in thread B when input data is searched for. The latter
+takes place each time a letter is typed into the XbpSLE's edit buffer.
+When a matching record is found, the record pointer in thread A is
+synchronized with the record pointer in thread B and the browse display
+is refreshed. Now, let us look at the relevant lines of code:
+
+</p><pre class="Code">01: #define xbeUser_Eval   xbeP_User + 1
+02:
+03: PROCEDURE Main
+04:    LOCAL nEvent, mp1, mp2, oXbp, oThread
+05:    LOCAL oDlg, drawingArea, oFrame1, oFrame2, oBrowse
+06:
+07:    USE Cars
+08:
+09:    oDlg            := XbpDialog():new( AppDesktop()):create()
+10:    drawingArea     := oDlg:drawingArea
+11:    oFrame1         := XbpStatic():new( drawingArea ):create()
+12:    oFrame2         := XbpStatic():new( drawingArea ):create()
+13:
+14:    oBrowse         := CreateBrowser( oFrame1 )
+15:
+16:    oThread         := Thread():new()
+17:    oThread:start( ;
+18:          {|| XbpSLE():new( oFrame2, , {100,4}, {128,24} ) } )
+19:    oThread:synchronize(0)
+10:
+21:    oXbp            := oThread:result
+22:    oXbp:keyboard   := ;
+23:        {|nKey,mp2,obj| IncrementalSearch( nKey, obj, oBrowse ) }
+24:    oXbp:create()
+25:
+26:    oThread:start( "RunEventLoop", DbInfo( DBO_FILENAME ) )
+27:
+28:    oDlg:show()
+29:    oBrowse:show()
+30:    SetAppFocus( oXbp )
+31:
+32:    nEvent := xbe_None
+33:    DO WHILE nEvent &lt;&gt; xbeP_Close
+34:       nEvent := AppEvent( @mp1, @mp2, @oXbp )
+35:
+36:       IF nEvent == xbeUser_Eval
+37:          Eval( mp1, oXbp )
+38:       ELSE
+39:          oXbp:handleEvent( nEvent, mp1, mp2 )
+40:       ENDIF
+41:    ENDDO
+42: RETURN
+</pre>
+<p class="Para">Procedure Main begins with the creation of an XbpDialog window that contains
+the XbpSLE and the browser (line #9-14). However, the code above is
+abbreviated -the configuration variables are omitted- so that we can
+concentrate on the important parts for the program logic. These are
+line #1 with the user-defined
+event constant, line #23 defining the code block for keyboard events
+addressed to the XbpSLE, and the lines #16-26 which create the second
+thread and start it. Note that the thread is started twice: in line #17,
+a code block is passed to the <i>:start()</i> method and executed in the
+thread. This way, the XbpSLE object is instantiated in
+the thread and that is how we effectively make sure that the SLE receives
+events in the second thread. The additional event loop is then started
+in line #26 after calling the <i>:synchronize()</i> method. This assures
+that the thread has ended and is ready to run the second event loop
+programmed in procedure <i>RunEventLoop()</i>:
+
+</p><pre class="Code">43: PROCEDURE RunEventLoop( cDbfFile )
+44:    LOCAL nEvent, mp1, mp2, oXbp
+45:
+46:    USE (cDbfFile)
+47:
+48:    nEvent := xbe_None
+49:    DO WHILE nEvent &lt;&gt; xbeP_Close
+50:       nEvent := AppEvent( @mp1, @mp2, @oXbp )
+51:       oXbp:handleEvent( nEvent, mp1, mp2 )
+52:    ENDDO
+53:
+54:    USE
+55: RETURN
+</pre>
+<p class="Para">This procedure basically runs an event loop so that the XbpSLE receives
+events in the second thread. The database to search values in is opened
+before the loop starts and closed when it is exited. Note that a workarea
+is not selected! This means that the USE commands in procedure Main
+(line #7) and in line #46 both open the database in workarea #1. However,
+since USE is executed in two different threads, the database is opened
+in two different work spaces and is open two times when both event loops
+start in line #33 and #49.
+
+</p><p class="Para">The program is then controlled by the user, and the routine that effectively
+performs the incremental search is called via the <i>:keyBoard</i> code block
+defined in line #23. Each time a key is pressed, the current value of the
+XbpSLE's edit buffer is searched. For simplicity, only field variables of
+the Character data type are accepted in the search routine:
+
+</p><pre class="Code">56: PROCEDURE IncrementalSearch( nKey, oSle, oBrowse )
+57:    LOCAL cValue  := Upper( AllTrim( oSle:editBuffer() ) )
+58:    LOCAL oColumn := oBrowse:getColumn( oBrowse:colPos )
+59:    LOCAL cField  := oColumn:cargo[1]
+60:    LOCAL cType   := oColumn:cargo[2]
+61:    LOCAL cSearch := '{|| Upper( Left(%1,%2) )=="%3" }'
+62:    LOCAL nRecno, bGoto
+63:
+64:    IF cType &lt;&gt; "C" .OR. Empty( cValue )
+65:       PostAppEvent( xbeP_Keyboard, nKey, NIL, oBrowse )
+66:       RETURN
+67:    ENDIF
+68:
+69:    IF nKey == xbeK_RETURN
+70:       DbContinue()
+71:    ELSE
+72:       cSearch := StrTran( cSearch, "%1", cField )
+73:       cSearch := StrTran( cSearch, "%2", LTrim(Str(Len(cValue))))
+74:       cSearch := StrTran( cSearch, "%3", cValue )
+75:       DbLocate( &amp;(cSearch) )
+76:    ENDIF
+77:
+78:    IF Found()
+79:       nRecno := Recno()
+80:       bGoto  := {|o| DbGoto(nRecno), o:refreshAll() }
+81:       PostAppEvent( xbeUser_Eval, bGoto, NIL, oBrowse )
+82:    ELSE
+83:       Tone(1000)
+84:    ENDIF
+85: RETURN
+</pre>
+<p class="Para">Information about the database field to be used in the search is stored
+in the <i>:cargo</i> slot of the column objects displayed by the browser.
+This information is obtained via the XbpBrowse object (line #58) that is
+passed as a parameter to <i>IncrementelSearch()</i> by the <i>:keyboard</i>
+code block defined in line #23. If the current column does not display
+a character field or if the edit buffer of the SLE is empty, the keystroke
+received by the SLE in the second thread is posted to the XbpBrowse object
+(#line 65) so that keys, like Page Up/Down, for example, are processed by
+the browser in the main thread. This way, database navigation occurs in
+the browser while the SLE has input focus.
+
+</p><p class="Para">The search expression is initially defined as a character string (line #61)
+that is compiled to a code block (line #75) after the placeholders for
+values in the expression are replaced with the StrTran() function. The first
+search is then initiated by the DbLocate() function, while subsequent lookups
+of the same value are performed when the user presses the Return key (#line 70).
+
+</p><p class="Para">If the value from the SLE's edit buffer is found, the record pointer of
+the database in the main thread is synchronized with the database in the
+second thread. This is accomplished by the code in the lines #79-81 which
+form the key logic of the incremental search. The code block in line #80
+calls the DbGoto() function and refreshes the browse display. It is posted
+to the browser (line #81) along with the user-defined event constant. Since
+the browse object is created in the main thread, the code block is retrieved
+from the event loop of this thread (AppEvent() in line #34) and exeuted in
+line #37. This, again, causes the DbGoto() function to be executed in the
+work space of the main thread. As a result, the record pointer in thread #1
+is positioned to the record found in thread #2. Note that the variable <i>nRecno</i>
+passed to the DbGoto() function is embedded in the code block. The code block
+can be viewed as a vessel for transporting a LOCAL variable declared in the
+second thread to the main thread. That way, the record pointers in both
+threads are finally synchronized.
+
+</p><p class="Para">The following sample aggregates the different pieces of code discussed
+in this chapter:
+
+</p><pre class="Code">//////////////////////////////////////////////////////////////////////
+//
+//    Example program for a multi-threaded incremental search
+//    in a browser.
+//
+//////////////////////////////////////////////////////////////////////
+#pragma Library( "XppUI2.lib" )
+
+#include "Appevent.ch"
+#include "Gra.ch"
+#include "Font.ch"
+#include "Dmlb.ch"
+#include "Xbp.ch"
+
+#define xbeUser_Eval   xbeP_User + 1
+
+
+PROCEDURE AppSys
+RETURN
+
+
+PROCEDURE Main
+   LOCAL nEvent, mp1, mp2, oXbp, oThread
+   LOCAL oDlg, drawingArea, oFrame1, oFrame2, oBrowse
+
+   SET DEFAULT TO ..\..\source\samples\data\misc
+   USE Cars
+
+   oDlg            := XbpDialog():new( AppDesktop(), , {50,100},     ;
+                                       {465,352}, , .F.)
+   oDlg:taskList   := .T.
+   oDlg:maxButton  := .F.
+   oDlg:border     := XBPDLG_DLGBORDER
+   oDlg:title      := "Incremental Search Example"
+   oDlg:create()
+   SetAppWindow( oDlg )
+
+   drawingArea     := oDlg:drawingArea
+   drawingArea:setFontCompoundName( FONT_HELV_SMALL )
+
+   oFrame1         := XbpStatic():new( drawingArea, ,{0,0},{456,292})
+   oFrame1:type    := XBPSTATIC_TYPE_RAISEDRECT
+   oFrame1:create()
+
+   oFrame2         := XbpStatic():new( drawingArea, ,{0,292},{456,32})
+   oFrame2:type    := XBPSTATIC_TYPE_RAISEDBOX
+   oFrame2:create()
+
+   oBrowse         := CreateBrowser( oFrame1 )
+
+   oXbp            := XbpStatic():new( oFrame2, , {4,4}, {80,24} )
+   oXbp:caption    := "Search String:"
+   oXbp:options    := XBPSTATIC_TEXT_VCENTER+XBPSTATIC_TEXT_RIGHT
+   oXbp:create()
+
+   oThread         := Thread():new()
+
+   oThread:start( {|| XbpSLE():new( oFrame2, , {100,4}, {128,24} ) } )
+   oThread:synchronize(0)
+
+   oXbp            := oThread:result
+   oXbp:keyboard   := {|nKey,mp2,obj| IncrementalSearch( nKey, obj,  ;
+                                                         oBrowse ) }
+
+   oXbp:create()
+   oThread:start( "RunEventLoop", DbInfo( DBO_FILENAME ) )
+
+   oDlg:show()
+   oBrowse:show()
+   SetAppFocus( oXbp )
+
+   nEvent := xbe_None
+   DO WHILE nEvent &lt;&gt; xbeP_Close
+      nEvent := AppEvent( @mp1, @mp2, @oXbp )
+
+      IF nEvent == xbeUser_Eval
+         Eval( mp1, oXbp )
+      ELSE
+         oXbp:handleEvent( nEvent, mp1, mp2 )
+      ENDIF
+   ENDDO
+RETURN
+
+
+FUNCTION CreateBrowser( oParent )
+   LOCAL oBrowse, oColumn, i, imax, aStruct, bFieldBlock
+   LOCAL aPos  := {1,1}
+   LOCAL aSize := oParent:currentSize()
+
+   aSize[1] -=2
+   aSize[2] -=2
+
+   oBrowse               := XbpBrowse():new( oParent,, aPos, aSize )
+   oBrowse:create()
+   oBrowse:skipBlock     := {|n| DbSkipper(n) }
+   oBrowse:goTopBlock    := {| | DbGoTop()    }
+   oBrowse:goBottomBlock := {| | DbGoBottom() }
+   oBrowse:phyPosBlock   := {| | Recno()      }
+
+   oBrowse:posBlock      := {| | OrdKeyNo()   }
+   oBrowse:lastPosBlock  := {| | LastRec()    }
+   oBrowse:firstPosBlock := {| | 1            }
+
+   imax    := FCount()
+   aStruct := DbStruct()
+   FOR i:=1 TO imax
+      IF .NOT. aStruct[i,2] $ "BMOVTXY"
+         bFieldBlock := FieldBlock(aStruct[i,1])
+         oColumn := oBrowse:addColumn( bFieldBlock, , aStruct[i,1] )
+         oColumn:cargo := aStruct[i]
+      ENDIF
+   NEXT
+RETURN oBrowse
+
+/*
+ * The following routines run in the second thread
+ */
+
+PROCEDURE RunEventLoop( cDbfFile )
+   LOCAL nEvent, mp1, mp2, oXbp
+
+   USE (cDbfFile)
+
+   nEvent := xbe_None
+   DO WHILE nEvent &lt;&gt; xbeP_Close
+      nEvent := AppEvent( @mp1, @mp2, @oXbp )
+      oXbp:handleEvent( nEvent, mp1, mp2 )
+   ENDDO
+
+   USE
+RETURN
+
+
+PROCEDURE IncrementalSearch( nKey, oSle, oBrowse )
+   LOCAL cValue  := Upper( AllTrim( oSle:editBuffer() ) )
+   LOCAL oColumn := oBrowse:getColumn( oBrowse:colPos )
+   LOCAL cField  := oColumn:cargo[1]
+   LOCAL cType   := oColumn:cargo[2]
+   LOCAL cSearch := '{||Upper(Left(%1,%2))=="%3"}'
+   LOCAL nRecno, bGoto
+
+   IF cType &lt;&gt; "C" .OR. Empty( cValue )
+      PostAppEvent( xbeP_Keyboard, nKey, NIL, oBrowse )
+      RETURN
+   ENDIF
+
+   IF nKey == xbeK_RETURN
+      DbContinue()
+   ELSE
+      cSearch := StrTran( cSearch, "%1", cField )
+      cSearch := StrTran( cSearch, "%2", LTrim( Str(Len(cValue)) ) )
+      cSearch := StrTran( cSearch, "%3", cValue )
+      DbLocate( &amp;(cSearch) )
+   ENDIF
+
+   IF Found()
+      nRecno := Recno()
+      bGoto  := {|o| DbGoto(nRecno), o:refreshAll() }
+      PostAppEvent( xbeUser_Eval, bGoto, NIL, oBrowse )
+   ELSE
+      Tone(1000)
+   ENDIF
+RETURN
+</pre>
+</div><!-- id="content" -->
+</body>
+</html>

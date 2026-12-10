@@ -1,0 +1,89 @@
+<html>
+<head>
+<title>Thread():start()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link rel=stylesheet type="text/css" href="../css/xppref.css">
+</head>
+<body id="REF-01810-1720">
+<script language="JavaScript">feature_id = "F14CRN";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<a name="top"></a>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-01810-0870" href="Thread()$startCount.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-01810-1630" href="Thread()$setStartTime().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="Thread()$start().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="Hd1">Thread:start()</h1>
+<a id="REF-01810-1730"></a><p class="Descr">Executes program code in a thread.
+
+</p>
+<a name="syntax" /><pre class="Syntax">:start( [&lt;cFuncName&gt;|&lt;bCodeBlock&gt;], ;
+        [&lt;xParamList,...&gt;]          ) --&gt; lSuccess
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cFuncName&gt;
+</dt><dd><p class="Para"><i>&lt;cFuncName&gt;</i> is a character string containing the name of the function or
+procedure to be executed in the thread. The identifier must be known
+(visible at runtime), which means the name of a STATIC FUNCTION or
+STATIC PROCEDURE cannot be specified.
+</p></dd><dt>&lt;bCodeBlock&gt;
+</dt><dd><p class="Para">Alternatively, a code block can be specified as the first parameter instead
+of a function name. <i>&lt;bCodeBlock&gt;</i> is evaluated in the thread.
+</p></dd><dt>&lt;xParamList&gt;
+</dt><dd><p class="Para"><i>&lt;xParamList&gt;</i> is a comma-separated list of expressions that is
+passed to the specified function or code block. Variables in
+<i>&lt;xParamList&gt;</i> are always passed by value and not by reference to
+the new thread. The reference operator is ignored when <i>:start()</i> is
+called.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">If the thread is started, the method <i>:start()</i> returns the value .T.
+(true), otherwise it returns .F. (false).
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The method <i>:start()</i> starts the thread which is managed by the
+Thread object and executes the function <i>&lt;cFuncName&gt;</i> or evaluates
+the code block <i>&lt;bCodeBlock&gt;</i>. The parameters <i>&lt;xParamList&gt;</i> are
+passed on to the function or code block, respectively.
+At the beginning and at the end of the method, functions or code blocks
+are executed if they are specified in the instance variables
+<i>:atStart</i> and <i>:atEnd</i>. As long as
+program code is running in the thread, the instance variable <i>:active</i>
+contains the value .T. (true). As soon as the program code has ended,
+<i>:active</i> contains .F. (false) and the return value of <i>&lt;cFuncName&gt;</i>
+or <i>&lt;bCodeBlock&gt;</i> is assigned to the instance variable <i>:result</i>.
+</p><p class="Para">Repeated calls to <i>:start()</i> are rejected as long as the thread
+is active. The method can only be called again when the instance
+variable <i>:active</i> contains the value .F. (false).
+</p><p class="Para">When a start time is defined with <i>:setStartTime()</i>, the Thread object
+delays program execution in the thread until this time is reached. Also, if
+a time interval for repeated execution is specified with <i>:setInterval()</i>,
+the program code is restarted automatically in the thread.
+</p><p class="Para">When the parameter <i>&lt;cFuncName&gt;</i> is not specified, the method
+<i>:start()</i> passes all parameters from <i>&lt;xParamList&gt;</i> to the method
+<i>:execute()</i>. This method can only be called by subclasses of the
+Thread class. This allows the Thread class to be modified to fit
+user-specific needs.
+</p>
+<a name="Bottom">&nbsp;</a>
+</body>
+</html>

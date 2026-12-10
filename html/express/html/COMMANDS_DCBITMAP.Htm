@@ -1,0 +1,220 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCBITMAP</h2>
+<h3>Create a BITMAP object for displaying with the GUI reader</h3>
+ The command DCBITMAP creates a new BitMap object and 
+ adds the object to the array named GETLIST which is later
+ processed by the DC_READGETS() function or by the DCREAD 
+ command.  The GETLIST array must be first declared and 
+ initialized to the value of {}.  The command DCREAD activates 
+ the edit mode for all objects found in the GetList array. 
+ A Getlist object remains stored as long as it is referenced 
+ in an array or by a variable.  The commands CLEAR and 
+ CLEAR GETS assign an empty array to the GetList variable. 
+ This also occurs after the completion of the DCREAD command 
+ if it is called without the SAVE option, causing all Get 
+ objects referenced by the GetList array to be released. <br><br> The GetList is  passed to the function DC_READGETS() which 
+ looks at the DC_GUI() flag  and determines whether to process 
+ this list as a standard text-based get screen or as a 
+ GUI-based dialogue.<br><br> A DCBITMAP object is drawn into the presentation space of a
+ parent DCSTATIC object.  This command is used to draw 
+ bitmaps like .BMP files, .JPG files and resources that have
+ been linked in the .EXE.<br><br> DCBITMAP objects can be combined with any objects that
+ that use the DCDIALOG system, such as @..DCSAY..GET, 
+ @..DCRADIO, @..DCPUSHBUTTON or @..DCMULTILINE.
+
+<h3>Syntax:</h3><pre>DCBITMAP &#060ncoRes&#062 ;
+    [<a href=#DCBITMAP:PARENT>PARENT</a> &#060oParent&#062] ;
+    [<a href=#DCBITMAP:PARENTID>PARENTID</a> &#060cParentId&#062] ;
+    [<a href=#DCBITMAP:TARGETRECT>TARGETRECT</a> &#060nTgtSrow&#062,&#060nTgtScol&#062,&#060nTgtErow&#062,&#060nTgtEcol&#062] ;
+    [<a href=#DCBITMAP:SOURCERECT>SOURCERECT</a> &#060nSrcSRow&#062,&#060nSrcSCol&#062,&#060nSrcERow&#062,&#060nSrcECol&#062] ;
+    [<a href=#DCBITMAP:BITS>BITS</a> &#060nB&#062] ;
+    [<a href=#DCBITMAP:PLANES>PLANES</a> &#060nP&#062] ;
+    [<a href=#DCBITMAP:OBJECT>OBJECT</a> &#060oObject&#062] ;
+    [<a href=#DCBITMAP:CARGO>CARGO</a> &#060xCargo&#062] ;
+    [<a href=#DCBITMAP:AUTOSCALE>AUTOSCALE</a>] ;
+    [<a href=#DCBITMAP:CENTER>CENTER</a>] ;
+    [<a href=#DCBITMAP:PREEVAL>PREEVAL</a> &#060bPreEval&#062] ;
+    [<a href=#DCBITMAP:EVAL>EVAL</a> &#060bEval&#062] ;
+    [<a href=#DCBITMAP:ID>ID</a> &#060cId&#062] ;
+    [<a href=#DCBITMAP:TITLE>TITLE</a> &#060cTitle&#062] ;
+    [<a href=#DCBITMAP:GROUP>GROUP</a> &#060cGroup&#062] ;
+    [<a href=#DCBITMAP:SUBCLASS>SUBCLASS</a> &#060cSubClass&#062]
+
+</pre>
+<h3>Arguments:</h3><pre>
+<a name="DCBITMAP:TARGETRECT"></a>TARGETRECT &#060nTgtSRow&#062,&#060nTgtSCol&#062,&#060nTgtERow&#062,&#060nTgtECol&#062 identifies
+the TARGET rectangular area in the presentation space where the 
+bitmap is displayed.  If they are not included, the output area 
+is the same size as the area of SOURCERECT.
+
+<a name="DCBITMAP:SOURCERECT"></a>SOURCERECT &#060nSrcSRow&#062,&#060nSrcSCol&#062,&#060nSrcERow&#062,&#060nSrcECol&#062 specifies 
+a rectangular area of the bitmap that is displayed in the 
+presentation space.  The coordinates must always be specified in 
+pixels and are device dependent.  The default value for SOURCERECT
+aSourceRect&#062 is {0, 0, oBitmap:xSize, oBitmap:ySize} which is the 
+entire bitmap. 
+
+&#060ncoRes&#062 is the value of the bitmap.  This may be one of the
+following types:
+
+(N)umeric - A resource that is linked to the .EXE
+
+(C)haracter - The name of a .BMP file to load or the name of a
+.JPG (JPEG) file to load. It must not be a macro unless &#060ncoRes&#062
+is a codeblock. 
+
+(O)bject - A bitmap object derived from the XbpBitmap() class.
+
+The &#060ncoRes&#062 is automatically anchored via a Get-Set codeblock 
+created by DC_GetAnchorCB() unless &#060ncoRes&#062 is a custom Get-Set
+code block. 
+
+<a name="DCBITMAP:PARENT"></a>PARENT &#060oParent&#062 is the name of the variable that was 
+assigned to the parent STATIC object for this BitMap Object.
+Only  use this command if you are placing this Browse onto
+another dialogue object.  If this clause is not used, then the 
+BitMap will be displayed in the top-level dialogue screen.
+
+<a name="DCBITMAP:PARENTID"></a>PARENTID &#060cParentID&#062 may be used in lieu of the PARENT &#060oParent&#062
+<a name="DCBITMAP:ID"></a>clause.  This identifies the ID of the parent instead of the
+parent's object variable name.
+
+<a name="DCBITMAP:BITS"></a>BITS &#060nB&#062 contains the number of bits that are used for color 
+coding in the bitmap.  This value is generally 8 for a color 
+bitmap and 1 for a black and white bitmap. 
+
+<a name="DCBITMAP:PLANES"></a>PLANES &#060nP&#062 contains the number of bit planes (color levels) that 
+are used to code pixels in the raster image.  Generally the value 
+is 1.  For a true color bitmap, the value is 3, meaning that a 
+screen dot is formed by 3x8 = 24 bits.  
+
+<a name="DCBITMAP:OBJECT"></a>OBJECT &#060oObject&#062 is local variable name to store a reference
+to this object after it is created.
+
+<a name="DCBITMAP:AUTOSCALE"></a>AUTOSCALE will automatically scale the BitMap to fit the
+presentation space of the parent object using the same aspect
+ratio as the original bitmap.  If this option is not used, then
+the bitmap with fill the entire area of the presentation space.
+
+<a name="DCBITMAP:CENTER"></a>CENTER will center the bitmap in the presentation of the parent
+object.
+
+<a name="DCBITMAP:PREEVAL"></a>PREEVAL &#060bPreEval&#062 is a code block to be evaluated by the GUI 
+reader before the Xbase Parts object is created.  The object is
+passed to the code block.
+
+<a name="DCBITMAP:EVAL"></a>EVAL &#060bEval&#062 is a code block to be evaluated by the GUI reader
+after the Xbase Parts object is created.  The object is passed
+to the code block.
+
+<a name="DCBITMAP:CARGO"></a>CARGO &#060xCargo&#062 is any kind of data you wish to to add to the
+:cargo container for this object.  The cargo may be accessed
+at any time via the :cargo exported variable, however it will not
+be stored in the same manner it is entered.  The :cargo container
+of DCDIALOG objects is an array of at least three elements:
+
+ [1] - A numeric value that is a pointer to the Getlist array
+       for this object.
+
+ [2] - A pointer to the GetList array.
+
+ [3] - The value of &#060xCargo&#062.
+
+ [4] and up - optional values added by the GUI reader.
+
+<a name="DCBITMAP:TITLE"></a>TITLE &#060cTitle&#062 is a title to assign to this object.  The title
+is not displayed on the screen but is simply a description of the
+get object which is saved in the GetList.  
+
+<a name="DCBITMAP:GROUP"></a>GROUP &#060cGroup&#062 is a "group" name (case-sensitive) to assign to
+this GetList object.  Assignment to a group makes it possible to
+perform operations only on GetList items which are members of a
+specified group, using functions such as DC_GetRefresh() or 
+DC_ReadGui().   
+
+ID &#060cId&#062 is a unique identifier for this object.  This ID is used
+with functions like DC_GETORIGUPDATED() to determine the status
+of a get object.
+
+<a name="DCBITMAP:SUBCLASS"></a>SUBCLASS &#060cSubClass&#062 is a string containing a class name that
+will be used to create the class, rather than DC_XbpBitMap().
+This class should inherit from DC_XbpBitMap().
+See the example in \exp19\samples\subclass. 
+
+</pre>
+<h3>Examples:</h3><pre>#include 'dcdialog.ch'
+#include 'appevent.ch'
+
+PROCEDURE Xtest()
+
+LOCAL GetList := {}, oClipPhoto, oBitMap, cBitMap, lPlayBack
+
+@  4,10 DCSTATIC XBPSTATIC_TYPE_RAISEDBOX SIZE 50,10 ;
+   GROUP oClipPhoto
+
+cBitMap := ''
+DCBITMAP cBitMap PARENT oClipPhoto AUTOSCALE OBJECT oBitMap
+
+lPlayBack := .f.
+
+@ 4,65 DCPUSHBUTTON CAPTION 'PlayBack' SIZE 9,2 ;
+       TOOLTIP 'Play Back all BitMaps in IMAGES.DBF' ;
+       ACTION {||lPlayBack := .t., ;
+                 DisplayImages(oClipPhoto,oBitMap,@lPlayBack) }
+
+@ 7,65 DCPUSHBUTTON CAPTION 'Stop' SIZE 9,2 ;
+       TOOLTIP 'Stop the Play Back' ;
+       ACTION {||lPlayBack := .f.}
+
+DCREAD GUI FIT ADDBUTTONS TITLE 'BitMap Demo'
+
+RETURN
+
+
+/* ------------------- */
+
+STATIC PROCEDURE DisplayImages( oClipPhoto, oBitMap, lPlayBack )
+
+LOCAL nSeconds, lClearBox := .t., nSaveArea := Select(), cBmpDb, ;
+      nEvent, oXbp, mp1, mp2, cAlaskaDrive
+
+IF !lPlayBack
+  RETURN
+ENDIF
+
+cBmpDb := 'C:\ALASKA\XPPW32\SOURCE\SAMPLES\DATA\BMPDB.DBF'
+IF !File(cBmpDb)
+  cAlaskaDrive := SubStr(GetEnv('XPPRESOURCE'),1,2)
+  cBmpDb := Strtran(cBmpDb,'C:',cAlaskaDrive)
+ENDIF
+IF File(cBmpDb)
+  IF !DC_DbSel('BMPDB')
+    USE (cBmpDb) NEW VIA foxcdx
+  ENDIF
+  nEvent := xbeP_None
+  DO WHILE lPlayBack .AND. nEvent # xbeP_Close
+    oBitMap:setBuffer(FIELD-&#062BITMAP,XBPBMP_FORMAT_WIN3X)
+    DC_BitMapDraw( oClipPhoto, oBitMap, lClearBox )
+    lClearBox := .f.
+    IF Eof()
+      DbGoTop()
+    ELSE
+      DbSkip(1)
+    ENDIF
+    Sleep(0.1)
+    nEvent := AppEvent( @mp1, @mp2, @oXbp, .01 )
+    IF Valtype(oXbp) = 'O'
+      oXbp:handleEvent( nEvent, mp1, mp2, oXbp )
+    ENDIF
+  ENDDO
+  CLOSE
+ENDIF
+
+RETURN
+
+
+</pre>
+<h3>Files:</h3><pre>DCDIALOG.CH</pre>
+</html>

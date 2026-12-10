@@ -1,0 +1,214 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Eval()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04990-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-05010-0000" href="EventLogWriteStr().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04980-0000" href="ErrorNew().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="Eval().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="Eval().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('Eval().html#Example')">Example</a>
+</li>
+<li>
+<a href="Eval().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">Eval()</h1>
+<a id="REF-04990-0010"></a><p class="descr">Executes the program code contained in a code block.
+
+</p>
+<a name="syntax" /><pre class="Syntax">Eval( &lt;bBlock&gt;, [&lt;ExpressionList,...&gt;]) --&gt; xLastValue
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;bBlock&gt;
+</dt><dd><p class="Para"><i>&lt;bBlock&gt;</i> is a code block whose program code is executed.
+</p></dd><dt>&lt;ExpressionList,...&gt;
+</dt><dd><p class="Para"><i>&lt;ExpressionList,...&gt;</i> is a list of expressions whose values are
+passed to the code block as parameters.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of Eval() is the value of the last expression in the
+program code of <i>&lt;bBlock&gt;</i>. Eval() can thus return a value with any
+data type.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The code block function Eval() executes the program code within a code
+block. A code block is a value which references a piece of compiled
+program code and can be assigned to a variable. The code block is
+generated at a separate time from when the code it referecens it is
+executed. Code blocks represent a powerful programming tool and Eval()
+is one of the most powerful functions in Xbase++.
+</p><p class="Para">A code block references a piece of program code. This program code is
+executed when the code block is passed to the function Eval(). When more
+than one argument is included (<i>&lt;ExpressionList,...&gt;</i>), Eval() passes
+all subsequent arguments on to the code block. The program code in a
+code block can consist of a list of expressions separated by commas. The
+value of the last expression in the list is the return value of the code
+block and is also returned by the function Eval().
+</p><p class="Para">Generally, the program code within a code block is generated at compile
+time. However, code blocks can be generated at runtime by executing the
+macro operator (&amp;) to compile a character string having the correct code
+block syntax.
+</p><p class="Para">Using Xbase++, the contents of code blocks can be stored (code blocks
+can be persistent). In this way generic data driven applications can be
+written whose program code is partly stored in files and then read and
+compiled during runtime of a program.
+</p><p class="Para">The iteration functions AScan(), AEval(), ASort() and DbEval() each
+process a code block which is evaluated for each element of an array or
+database.
+</p>
+<h3 class="Heading" id="REF-04990-0150"><a name="Example">Eval() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In this example, various code blocks are created and
+// executed with Eval().
+
+   PROCEDURE Main
+      LOCAL bBlock
+
+      bBlock := {|n| n + 1 }
+      ? Eval(bBlock, 1)                // result: 2
+
+      bBlock := {|n1,n2| n1 + n2 }
+      ? Eval(bBlock, 5, 10 )           // result: 15
+
+      bBlock := {|n| IIf(n&lt;0,"Negative","Positive") }
+      ? Eval(bBlock, -1 )              // result: Negative
+
+   RETURN
+
+</pre><h3 class="Heading" id="REF-04990-0160"><a name="Example">Save environment variables </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-04990-0160"></a><pre class="Code">// In this example, the function UserFunc() saves
+// the cursor position before output of a string
+// on the screen and restores it with Eval() after
+// the output.
+
+   PROCEDURE Main
+      LOCAL nRow, nCol
+      CLS
+      nRow := Row()
+      nCol := Col()
+
+      ?? nRow, nCol                    // result: 0, 0
+      SetPos( nRow, nCol )
+
+      UserFunc( "Test for cursor position" )
+
+      ?? Row(), Col()                  // result: 0, 0
+   RETURN
+
+
+   FUNCTION UserFunc( cString )
+      LOCAL aArray := ;
+      {  Row() , ;                     // current cursor row
+         Col() , ;                     // current cursor column
+         {|n1,n2| SetPos(n1,n2) } ;    // store call to SetPos()
+      }                                // in the code block
+
+      SetPos( 10, 15 )
+      ?? cString
+      ?? Row(), Col()                  // result: 10, 39
+
+                                       // reset cursor
+      Eval( aArray[3], aArray[1], aArray[2] )
+
+   RETURN NIL
+
+</pre><h3 class="Heading" id="REF-04990-0170"><a name="Example">Create a code block with the macro operator </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-04990-0170"></a><pre class="Code">// The example shows how character strings can be
+// compiled into a code block using the macro operator.
+// Character strings with code block syntax are stored
+// in an array. These character strings are compiled
+// with &amp; into a code block to which another array
+// is passed.
+
+   PROCEDURE Main
+      LOCAL aArray := {"One","Two","Three"}
+      LOCAL aBlock[3], i
+
+      FOR i:=1 TO 3
+         aBlock[i] := "{|a| a["+ Str(i,1) +"] }"
+      NEXT
+
+      ? aBlock[1]                       // result: {|a| a[1] }
+      ? Eval( &amp;( aBlock[1] ), aArray )  // result: One
+
+      ? aBlock[2]                       // result: {|a| a[2] }
+      ? Eval( &amp;( aBlock[2] ), aArray )  // result: Two
+
+      ? aBlock[3]                       // result: {|a| a[3] }
+      ? Eval( &amp;( aBlock[3] ), aArray )  // result: Three
+
+   RETURN
+
+</pre><h3 class="Heading" id="REF-04990-0180"><a name="Example">Control the return value of a code block </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-04990-0180"></a><pre class="Code">// In this example the return value of a code block is determined
+// by the parameter which is passed to the code block:
+
+   PROCEDURE Main
+      LOCAL aArray := { "One", 100 , Date() }
+      LOCAL bBlock := {|a,n| a[n] }
+
+      ? Eval( bBlock, aArray, 1 )      // result: One
+      ? Eval( bBlock, aArray, 2 )      // result: 100
+      ? Eval( bBlock, aArray, 3 )      // result: 12/06/94
+
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="AEval().html">AEval()</a>
+<br>
+<a href="AScan().html">AScan()</a>
+<br>
+<a href="ASort().html">ASort()</a>
+<br>
+<a href="DbEval().html">DbEval()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Transaction processing</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="ADS-00270-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BY1";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="ADS-00280-0000" href="Configuration_of_the_ADSDBE.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="ADS-00260-0000" href="Error_handling_when_data_operations_are_performed_on_the_server.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Transaction processing</span>
+<p class="Para">When an Xbase++ application accesses database files via the ADSDBE, it can
+take advantage of the transaction processing system (TPS) implemented in
+the ADS. The term "transaction" describes a series of insert, update or
+delete operations that must be applied to multiple records by the database
+server. This can affect one or more database files. To ensure the data
+integrity, however, the database server must guarantee that either all
+records participating in a transaction are updated or none of them. In
+addition the application must be able to detect whether or not a transaction 
+was interrupted due to a file server break down. A technical defect can 
+lead to the situation where a transaction is only half complete
+which, in turn, can affect the data integrity of an entire database. The
+ADS can cope with such a situation by "undoing" incomplete transactions
+(roll back), thus leaving a database in its pre-transactional state.
+
+</p><a id="ADS-00270-0020"></a><p class="Para">
+The ADS transaction processing system assures a high level of data integrity
+and can be used in an Xbase++ application by a DacSession object. The basic 
+steps are as follows:
+
+</p><pre class="Code">    oSession := DacSession():new( "DBE=ADSDBE;SERVER=\\ALASKA\VOL1" )
+
+    USE \\ALASKA\VOL1\DATA\FileA NEW
+    USE \\ALASKA\VOL1\DATA\FileB NEW
+
+    SELECT FileA
+    Rlock()
+    SELECT FileB
+    RLock()
+
+    oSession:beginTransaction()
+
+    REPLACE FileA-&gt;FIELD_A WITH "AAA"
+    REPLACE FileB-&gt;FIELD_B WITH "BBB"
+
+    oSession:commitTransaction()
+
+    FileA-&gt;( DbUnlock() )
+    FileB-&gt;( DbUnlock() )
+</pre>
+<p class="Para">The ADS TPS requires records participating in a transaction to be locked
+prior to opening the transaction context. When a client has obtained
+the record locks, the method <i>:beginTransaction()</i> of the DacSession
+object is executed which marks the begin of the transaction. All
+consecutive insert, update and delete operations (APPEND, REPLACE and DELETE
+commands) are going to be considered as being part of the transaction. Within the
+transaction context, the requested changes are "recorded" by the ADS and
+applied to the database files when the transaction context is closed with
+<i>:commitTransaction()</i>. Only this way, the changes become visible to other
+client stations.
+
+</p><p class="Para"><b>Note:</b> When using transactions, concurrent access to table and/or index files 
+by-passing the ADS server is not allowed. Doing so will lead to data and/or index
+corruption. If the ADS TPS is used, common data can only shared via the ADS server.
+
+</p></div><!-- id="content" -->
+</body>
+</html>

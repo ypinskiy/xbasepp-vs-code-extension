@@ -1,0 +1,116 @@
+<html>
+<head>
+<title>XbpCombobox():visualStyle</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link rel=stylesheet type="text/css" href="../css/xppref.css">
+</head>
+<body id="REF-02110-0710">
+<script language="JavaScript">feature_id = "F14CR4";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<a name="top"></a>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-02110-1570" href="XbpCombobox()xbeLB_ItemSelected.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-02110-0620" href="XbpCombobox()$type.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="Hd1">XbpCombobox:visualStyle</h1>
+<p class="Para"><a id="REF-02110-0740" name="REF-02110-0740"></a><span class="updated">Specifies the visual style to use for displaying items.
+</span>
+<br>&nbsp;
+<table border="0" cellspacing="0" cellpadding="0">
+<tr><td align="right" class="iVarAttr">   Attribute: &nbsp;</td><td align="left"  class="iVarAttr">EXPORTED</td></tr>
+<tr><td align="right" class="iVarAttr">   Data type: &nbsp;</td><td align="left"  class="iVarAttr">Object (NIL)</td></tr>
+</table>
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The default representation used for displaying the items in 
+a combo box object can be overridden using the <i>:visualStyle</i>
+instance variable. To do this, an instance of the 
+<a id="REF-02940-0000" href="XbpHTMLStyle().html">XbpHTMLStyle()</a> class must be assigned to 
+<i>:visualStyle</i>, which is then used to draw the items.
+
+</p><p class="Para">HTML style objects use HTML markup and optional CSS style sheets 
+to create the visual representation of each item. For this,
+the item's HTML markup must be specified in the <i>&lt;cItem&gt;</i>
+parameter when calling 
+<a id="REF-02280-1700" href="XbpListBox()$addItem().html">:addItem()</a>. In addition, if a 
+CSS style sheet is to be used, the CSS must be supplied when 
+instantiating the XbpHTMLStyle object.
+
+</p><p class="Para">The following code snippet shows the basic steps required for using
+a custom visual style with an XbpCombobox object.
+
+</p><pre class="Code"><a id="REF-02110-0790" name="REF-02110-0790"></a><span class="updated">   (...)
+   //
+   // Define the representation of 
+   // the combo box items via CSS. 
+   // Note that dedicated styling 
+   // is defined for the combo edit 
+   // element and the item's
+   // "selected" state.
+   //
+   TEXT INTO cCSS WRAP
+    &lt;style&gt;
+     .item {
+        font-size: 15px;
+        color: #232323;
+        height: 100%;
+     }
+     .item.comboboxedit {
+        font-size: 0.8em;
+     }
+     .item:active {
+        color: white;
+        background-color: blue;
+     }
+    &lt;/style&gt;
+   ENDTEXT
+
+   //
+   // Create the HTML style object
+   // and assign the styling defined
+   // via CSS. 
+   //
+   oStyle := XbpHTMLStyle():New( cCSS )
+   oStyle:MinHeight := 52
+
+   //
+   // Create the combo box object
+   // and assign the HTML style
+   //
+   oCb := XbpComboBox():New( oParent )
+   oCb:VisualStyle := oStyle
+   oCb:Type := XBPCOMBO_DROPDOWNLIST
+   oCb:Create( ,, {50,80}, {300,230} )
+
+   //
+   // Add two items to the combo box.
+   // The item content is defined in
+   // the HTML markup, the visual 
+   // representation is defined in the
+   // CSS
+   // 
+   oCb:AddItem( [&lt;div class="item"&gt;Item #1&lt;/div&gt;] )
+   oCb:AddItem( [&lt;div class="item"&gt;Item #2&lt;/div&gt;] )
+   (...)
+</span></pre>
+
+<a name="Bottom">&nbsp;</a>
+</body>
+</html>

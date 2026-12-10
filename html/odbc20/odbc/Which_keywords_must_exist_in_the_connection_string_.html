@@ -1,0 +1,158 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Which keywords must exist in the connection string?</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="ODBC-00190-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CRR";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="ODBC-00200-0000" href="Connecting_to_specific_data_sources.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="ODBC-00180-0000" href="Which_ODBC_data_sources_are_defined_.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Which keywords must exist in the connection string?</span>
+<a id="ODBC-00190-0010"></a><p class="Para">
+
+The connection string is the most critical part in ODBCDBE usage when
+an application does not use a DSN defined on a computer but creates the
+connection string on its own. If a connection string is not properly
+formatted or if it does not contain all required data, the connection to
+a data source will fail, unless the ODBC driver prompts the user to enter
+missing data and the user knows the correct data. 
+
+</p><p class="Para">The format of the connection string is usually documented in the manuals
+shipped with the software providing the data source. However, it can be
+a tedious search-job to find this information. An alternative is to
+query the ODBC driver and to obtain the correct format for a connection
+string from the driver. This is possible for all non-file-based data
+sources (usually, these are SQL DBMSs). It is not possible for
+file based data sources. The following program demonstrates this
+approach:
+
+</p><pre class="Code">#include "Odbcdbe.ch"
+
+PROCEDURE DbeSys 
+   DbeLoad( "ODBCDBE" ) 
+   DbeSetDefault( "ODBCDBE" ) 
+RETURN 
+
+PROCEDURE Main
+   LOCAL aDriver, cDriver, i, imax
+
+   aDriver := DbeInfo( COMPONENT_DATA, ODBCDBE_DRIVERS )
+   imax    := Len( aDriver )
+
+   FOR i:=1 TO imax
+      IF aDriver[i,2,ODBC_DRIVER_FILEUSAGE] == 0
+         cDriver := aDriver[i,1]
+         // start trial
+         DbeInfo( COMPONENT_DATA, ;
+                  ODBCDBE_SET_TRIAL_SERVER, ;
+                 "DRIVER={" + cDriver +"};" )
+
+         ? "--------", cDriver, "---------"
+         ? DbeInfo( COMPONENT_DATA, ODBCDBE_GET_TRIAL_SERVER )
+         // stop trial 
+         DbeInfo( COMPONENT_DATA, ODBCDBE_SET_TRIAL_SERVER)
+      ENDIF
+   NEXT
+RETURN
+</pre>
+<p class="Para">Passing ODBCDBE_SET_TRIAL_SERVER along with the name of an ODBC driver
+to DbeInfo() instructs the specified ODBC driver (client side) to prepare
+itself to retrieve the connection string format from the data source
+(server side).
+
+</p><p class="Para">When the ODBC driver is prepared, DbeInfo() receives
+ODBCDBE_GET_TRIAL_SERVER and returns the character string the ODBC driver
+has received from the data source. The following example is the result of
+querying Microsoft SQL Server and demonstrates formatting rules
+(NOTE: the result
+string below is split into 5 lines for better explanation. A connection
+string does not contain line breaks. The example below is effectively a
+"one-liner"):
+
+</p><pre class="Code">01: SERVER:Server={ALASKA02,ALASKA04};
+02: UID:Login ID=?;
+03: PWD:Password=?;
+04: *APP:AppName=?;
+05: *WSID:WorkStation ID=?
+</pre>
+<p class="Para">The connection string format includes information about compulsory and
+optional data that must or may be provided when connecting to a data
+source. Formatting rules are:
+
+</p><p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+1.
+</span>
+Uppercase words must be included in a connection string (SERVER, line #1),
+unless they are preceded with an asterisk (*APP, line #4). The asterisk
+marks optional keywords in a connection string.
+
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+2.
+</span>
+Text between : and = is of informational character. It is a description
+of the required data and must not be included in a connection string.
+
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+3.
+</span>
+The question mark is a placeholder for data to be filled into the
+connection string for a given keyword.
+
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+4.
+</span>
+If a set of valid data can be obtained, it is listed in braces on the right
+side of the = sign (line #1). Valid data is separated with commas. If a
+connection to the server ALASKA02 fails in the example above, the ODBC
+driver would try to connect to the server named ALASKA04.
+
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+5.
+</span>
+The last call in this sequence stops further trial, frees resources
+and disconnects in case the trial was succesful.
+
+</p>
+<pre class="Code"><p class="Code"><pre style="padding-left:3em;">     DbeInfo( COMPONENT_DATA, ODBCDBE_SET_TRIAL_SERVER)
+</pre></p></pre>
+</div><!-- id="content" -->
+</body>
+</html>

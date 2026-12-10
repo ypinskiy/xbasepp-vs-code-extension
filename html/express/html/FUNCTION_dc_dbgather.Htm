@@ -1,0 +1,66 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_dbgather()</h2>
+<h3>Gather data from a Record Object to the current data record</h3>
+DC_DbGather() is used to gather the data in the iVars of a 
+record object into the current record of the currently used
+database, or to create a new record.<br><br><br><br>
+<h3>Syntax:</h3><pre>DC_DbGather( <a href=#dc_dbgather:oRecord>&#060oRecord&#062</a>, ;
+             [<a href=#dc_dbgather:lNew>&#060lNew&#062</a>], ;
+             [<a href=#dc_dbgather:lCommit>&#060lCommit&#062</a>], ;
+             [<a href=#dc_dbgather:bLock>&#060bLock&#062</a>], ;
+             [<a href=#dc_dbgather:cRecNoField>&#060cRecNoField&#062</a> ) -&#062 &#060lStatus&#062
+
+</pre>
+<h3>Returns:</h3><pre>An array.
+
+
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_dbgather:oRecord"></a>&#060oRecord&#062 is a record object.
+
+<a name="dc_dbgather:lNew"></a>&#060lNew&#062 if .TRUE. will append a new record.  The default is .FALSE.
+
+<a name="dc_dbgather:lCommit"></a>&#060lCommit&#062 if .TRUE. will dbCommit() the change to disk. The
+default is .FALSE.
+
+<a name="dc_dbgather:bLock"></a>&#060bLock&#062 is an optional code block which is called to determine
+how a new record is added.  The default is to append a new record
+to the database.  &#060bLock&#062 can be used to override the default
+behavior.  This can be used to reuse deleted or blank records
+instead of always appending a new record.
+
+<a name="dc_dbgather:cRecNoField"></a>&#060cRecNoField&#062 isTthe name of a numeric field that contains the 
+current record number.  It will be updated with the RecNo().  
+This is handy when a record number field is required in SQL 
+queries and it needs to be maintained.
+
+
+</pre>
+<h3>Examples:</h3><pre>FUNCTION XTest()
+
+LOCAL oRecord
+
+USE COLLECT
+
+oRecord := COLLECT-&#062(DC_DbRecord():new())
+COLLECT-&#062(DC_DbScatter(oRecord))
+
+@ 1,1 DCSAY 'Description' GET oRecord:descript
+@ 2,1 DCSAY 'Type' GET oRecord:type
+@ 3,1 DCSAY 'Sub-Type' GET oRecord:subtype
+
+DCREAD GUI
+
+COLLECT-&#062(DC_DbGather(oRecord))
+
+RETURN nil
+
+
+</pre>
+<h3>Files:</h3><pre>_DCFUNCT.PRG, DCLIPX.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_dbrecord.HTM">dc_dbrecord()</A>
+   <A HREF="FUNCTION_dc_dbscatter.HTM">dc_dbscatter()</A>
+   <A HREF="FUNCTION_dc_dbgatherlog.HTM">dc_dbgatherlog()</A>
+</pre>
+</html>

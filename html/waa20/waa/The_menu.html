@@ -1,0 +1,209 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>The menu</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="WAA-00360-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CAH";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="WAA-00370-0000" href="The_address_form.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="WAA-00350-0000" href="The_Klondike_Computer_Shop.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">The menu</span>
+<a id="WAA-00360-0010"></a><p class="Para">
+The first page of any Web application is accessed via an HTML page
+that must be deployed in a directory of the HTTP server. Depending on what
+gateway is used the index page INDEXEXE.HTM, INDEXDLL.HTM or INDEXISA.HTM
+needs to be deployed. Those index pages can be found
+in the ...\SAMPLES directroy. They define form actions that connect to
+the initial page of the Klondike Computer Shop. In case of INDEXEXE.HTM
+the code looks like the following:
+
+</p><pre class="Code">    &lt;FORM ACTION="/cgi-bin/waa1gate.exe" METHOD=POST&gt;
+     &lt;INPUT TYPE=hidden NAME="WAA_PACKAGE" VALUE="Menu"&gt;
+     &lt;INPUT TYPE=hidden NAME="WAA_FORM"    VALUE="Mainmenu"&gt;
+     &lt;INPUT TYPE=submit VALUE="A Computer Shop"&gt; 
+    &lt;/FORM&gt;
+</pre>
+<p class="Para">For INDEXDLL.HTM the corresponding section looks like this:
+
+</p><pre class="Code">    &lt;FORM ACTION="/scripts/waa1gate.dll" METHOD=POST&gt;
+     &lt;INPUT TYPE=hidden NAME="WAA_PACKAGE" VALUE="Menu"&gt;
+     &lt;INPUT TYPE=hidden NAME="WAA_FORM"    VALUE="Mainmenu"&gt;
+     &lt;INPUT TYPE=submit VALUE="A Computer Shop"&gt; 
+    &lt;/FORM&gt;
+</pre>
+<p class="Para">The five lines of HTML code represent the minimum requirement for invoking
+a function in a package DLL. When the submit button is clicked, the Web
+browser sends the data embedded in the &lt;FORM&gt; &lt;/FORM&gt; tags to the HTTP
+server which, in turn, invokes the gateway and passes the data on to the
+WAA server (<b>Note:</b> The name of the gateway depends on what gateway
+is deployed and configured on the HTTP server).
+
+</p><p class="Para">The WAA server uses the contents of WAA_PACKAGE and WAA_FORM to call the
+form-function inside the corresponding package DLL. In this example, the
+function <i>MainMenu()</i> in MENU.DLL is called. It presents the entry to
+the Klondike Computer Store from where a visitor can explore this Web
+application. The different options are available through submit buttons
+which are arranged in a menu-like fashion. This is the only way to create
+something like a menu in Web applications since there is no HTML tag that
+would allow for building a menu control. The usual way of using links with
+the tags &lt;A HREF="XYZ.HTML"&gt; &lt;/A&gt; is not possible unless the linked HTML
+pages are available on the HTTP server. However, this is not the case
+because the HTML page is created by the form-function <i>MainMenu()</i>
+(see MENU.PRG).
+
+</p><p class="Para">The PRG code creating the menu page begins with the definition of a
+head line that precedes the submit buttons. The method call <i>oHtml:header()</i>
+marks the beginning of the HTML page definition and must be used
+as the first method call. The string passed to this method is displayed
+in the title bar of the Web browser when it receives the HTML page:
+
+</p><pre class="Code">01:   oHtml:header( 'The Klondike Computer Shop' )
+02:
+03:   oHtml:put( '&lt;CENTER&gt;' )
+04:   oHtml:put( '&lt;TABLE&gt;&lt;TR&gt;&lt;TD&gt;' )
+<b>05:   oHtml:img( "images\waablue.gif", "/temp/Waablue.gif", "Waa" )</b>
+06:   oHtml:put( '&lt;/TD&gt;&lt;TD&gt;' )
+07:
+08:   oHtml:put( '&lt;B&gt;&lt;FONT FACE="Arial,Helvetica" COLOR="#0000CC" SIZE=+4&gt;' )
+09:   oHtml:put( 'The Klondike&lt;BR&gt;Computer Shop' )
+10:   oHtml:put( '&lt;/FONT&gt;&lt;/B&gt;' )
+11:   oHtml:put( '&lt;/TD&gt;&lt;/TR&gt;&lt;/TABLE&gt;' )
+12:
+13:   oHtml:put( '&lt;HR&gt;' )
+</pre>
+<p class="Para">The head line is almost completely built with the method <i>:put()</i> which
+is the most versatile method of the HTML3 object. It accepts as a parameter any
+HTML-formatted string and puts it into the resulting HTML page. The head line
+is defined as a table (&lt;TABLE&gt; &lt;/TABLE&gt;) consisting of one row (&lt;TR&gt; &lt;/TR&gt;)
+and two columns (&lt;TD&gt; &lt;/TD&gt;, stands for Table Detail). The left column
+contains a GIF image and the right column displays a string in large, blue
+letters using the Arial typeface (&lt;FONT&gt; &lt;/FONT&gt;).
+
+</p><a id="WAA-00360-0100"></a><p class="Para">
+The inclusion of images in HTML pages is easily done with the method <i>:img()</i>
+in line #5, but this line needs some additional comments. The method accepts
+two file names for one image file! This is required because image files are
+included into HTML pages as a reference, or link. The referenced file must
+be located on the HTTP server so that it can transfer the image to the Web
+browser, but the Web application must find the file as well. This, however,
+is not possible when WAA server and HTTP server are installed on two
+different computers.
+
+</p><p class="Para">The solution for this problem is that the image file is copied from a
+directory visible for the WAA server to a directory visible for the HTTP
+server by the <i>:img()</i> method. The first parameter specifies the name and
+location of the image file relative to the current directory of the package
+DLL (this is visible to the WAA server). The second parameter does
+the same but the location is relative to the document root directory
+of the HTTP server. Note also that the WAA server directory is specified
+using backslashes "\" and the HTTP server directory needs the HTML
+compliant forward slash "/". The image file specification for WAA and HTTP
+server is summarized below:
+
+</p><pre class="Code"> <u>WAA server location</u>
+
+    Relative: images\waablue.gif
+    Absolute: C:\PROGRAMDATA\ALASKA\WAA1W32\SAMPLES\KLONDIKE\images\waablue.gif
+
+              Upper case part is equal to CurDir() and depands on where
+              the sample packages are installed.
+
+ <u>HTTP server location</u>
+
+    Relative: /temp/waablue.gif
+    Absolute: &lt;DocumentRoot&gt;/temp/waablue.gif
+
+              The part &lt;DocumentRoot&gt; is the document root directory
+              of the HTTP server and  must be specified as docroot= in
+              the gateway configuration file WAA1GATE.CFG
+</pre>
+<p class="Para">If you use image files in your Web applications, you should always
+use the third parameter of the <i>:img()</i> method. This string is
+displayed in the Web browser if the image cannot be displayed. It
+gives you an immediate hint which file you should look for when checking
+whether the file's location is defined correctly in your PRG code or if
+the document root is properly set for gateway and HTTP server.
+
+</p><p class="Para">After the head line is defined, a horizontal ruler (&lt;HR&gt;) separates it
+from the following submit buttons which represent the menu. The buttons
+are displayed within a table just as described for the head line, so that
+we can focus on how to program the submit buttons:
+
+</p><pre class="Code">01:   oHtml:formStart()
+02:   oHtml:setVar( "WAA_PACKAGE", "Klondike"       )
+03:   oHtml:setVar( "WAA_FORM"   , "EnterAddress"   )
+04:   oHtml:submitButton( "  Enter your Address   " )
+05:   oHtml:formEnd()
+06:
+07:   oHtml:put( '&lt;BR&gt;' )  // line break
+08:
+09:   oHtml:formStart()
+10:   oHtml:setVar( "WAA_PACKAGE", "Klondike"     )
+11:   oHtml:setVar( "WAA_FORM"   , "ViewShowRoom" )
+12:   oHtml:submitButton( " Visit our Showroom  " )
+13:   oHtml:formEnd()
+14:
+15:   oHtml:put( '&lt;BR&gt;' )  // line break
+16:
+17:   oHtml:formStart()
+18:   oHtml:setVar( "WAA_PACKAGE", "Klondike"        )
+19:   oHtml:setVar( "WAA_FORM"   , "ViewOrderBasket" )
+20:   oHtml:submitButton( "View your Computers"      )
+21:   oHtml:formEnd()
+22:
+23:   &lt;...&gt;
+24:
+25:   oHtml:footer()
+26:
+27:   RETURN .T.
+</pre>
+<p class="Para">The code defining control elements for user input in the HTML page must
+be enclosed by the method calls <i>:formStart()</i> and <i>:formEnd()</i>.
+Between both methods, the <i>:setVar()</i> method defines variables along
+with their values which are bound to the HTML page. The two variables
+WAA_PACKAGE and WAA_FORM are evaluated by the WAA server when a submit
+button is clicked in the Web browser. Since each submit button defines a
+different value for WAA_FORM (lines #3, #11 and #19), the WAA server will
+invoke the corresponding form-function so that a user can choose different
+parts of the Klondike Computer Shop from the initial menu page.
+
+</p><p class="Para">The end of the menu definition is reached when the <i>:footer()</i> method
+is executed, and this marks also the end of the HTML page. After <i>:footer()</i>,
+the form-function must return .T. (true) to tell the WAA server to transfer
+the assembled HTML page to the Web browser.
+
+</p><p class="Para"><b>Note:</b> The menu is programmed in the file MENU.PRG which is the only PRG file the
+MENU.DLL package is built from. The submit buttons in the example call functions
+inside KLONDIKE.DLL (WAA_PACKAGE is set to "Klondike" in the code) so that
+you can customize this menu page simply by using different literal strings
+for head line, image files, captions of the submit buttons and the variables
+WAA_PACKAGE and WAA_FORM.
+
+</p></div><!-- id="content" -->
+</body>
+</html>

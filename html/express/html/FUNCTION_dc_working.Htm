@@ -1,0 +1,146 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_working()</h2>
+<h3>Display a "Working in Progress" bar</h3>
+ DC_WORKING() is used to display "Working" progress bullets
+ for displaying the progress of any operation.  This is a 
+ dual-mode function.  If DC_GUI(.t.) is called before calling
+ DC_WORKING(), then the working dialog will be GUI.  If DC_GUI(.f.)
+ is called before calling DC_WORKING(), then the working dialog
+ will be text-based.
+ 
+<h3>Syntax:</h3><pre>dc_working ( <a href=#dc_working:nMode>&#060nMode&#062</a>, ;
+             <a href=#dc_working:cTitle>&#060cTitle&#062</a>,;
+             <a href=#dc_working:nStRow>&#060nStRow&#062</a>,;
+             <a href=#dc_working:nStCol>&#060nStCol&#062</a>,;
+             <a href=#dc_working:nEnCol>&#060nEnCol&#062</a>,;
+             <a href=#dc_working:lBox>&#060lBox&#062</a>,;
+             <a href=#dc_working:cColors>&#060cColors&#062</a>,;
+             <a href=#dc_working:nUpdate>&#060nUpdate&#062</a>,;
+             <a href=#dc_working:lCenter>&#060lCenter&#062</a>,;
+             <a href=#dc_working:aPointer>&#060aPointer&#062</a>,;
+             @<a href=#dc_working:lCancel>&#060lCancel&#062</a> ) -&#062 nil
+
+</pre>
+<h3>Returns:</h3><pre> Nil
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_working:nMode"></a>&#060nMode&#062 is a number 0,1, or 2 depending on the function 
+desired:
+
+ 0 - Initialize Static values and display bullet
+ 1 - Paint new bullet if timer exceeded
+ 2 - Terminate and restore screen
+
+<a name="dc_working:cTitle"></a>&#060cTitle&#062 is the message to display in the box.  If no
+parameter is passed then "Working" will be displayed.
+
+<a name="dc_working:nStRow"></a>&#060nStRow&#062 is the start display row.  This parameter is used
+only if &#060nMode&#062 is 0.
+
+<a name="dc_working:nStCol"></a>&#060nStCol&#062 is the start display column.  This parameter is used
+only if &#060nMode&#062 is 0.
+
+<a name="dc_working:nEnCol"></a>&#060nEnCol&#062 is the end display column.  This parameter is used
+only if &#060nMode&#062 is 0.
+
+<a name="dc_working:lBox"></a>&#060lBox&#062 if .TRUE. (default) will paint a box around the progress 
+bar starting at the passed coordinates, otherwise the progress
+bar only will be painted starting at the passed coordinates.
+
+<a name="dc_working:cColors"></a>&#060cColors&#062 is a character string containing 2 color specfications
+separated by a comma.  The first color is the color of the box,
+the second is the color of the progress bullets.  If no parameter
+is passed, then the current system color will be used for both
+colors.
+
+<a name="dc_working:nUpdate"></a>&#060nUpdate&#062 is the amount of time (in seconds) to wait before 
+painting the next bullet.  Default value is .3 seconds.
+
+<a name="dc_working:lCenter"></a>&#060lCenter&#062 if .TRUE. will center the dialog will center the dialog
+within the application window.  This parameter is used only in GUI
+mode.
+
+<a name="dc_working:aPointer"></a>&#060aPointer&#062 is an optional array of 3 elements defining the mouse
+pointer to use for the dialog and the application window.  The
+mouse pointer will be changed to the passed value until DC_Working()
+is called again with an &#060nMode&#062 value of 2.  &#060aPointer&#062 is used
+only in GUI mode.
+
+ELEMENT     DESCRIPTION
+-------     ------------------------------------------------
+ [1]        DllName.  If this element is a NIL, then the
+            pointer must be linked into the application .EXE.
+
+ [2]        Pointer resource number.  This is a resource number
+            in the .DLL or the .EXE.
+
+ [3]        Pointer type. See the :setPointer() method of
+            XbpWindow() for more information.
+
+<a name="dc_working:lCancel"></a>@&#060lCancel&#062 is used in GUI mode only.  If this argument is passed
+as a logical value, a "Cancel" button will be displayed on the
+Working dialog box.  If the operator clicks on the Cancel button
+the value of &#060lCancel&#062 will be set to .FALSE.
+
+
+</pre>
+<h3>Examples:</h3><pre>-- Example 1 -- 
+
+/*
+This example displays a working dialog in text mode.
+*/
+
+PROCEDURE XTest1()
+
+LOCAL lCancel := .f.
+
+USE COLLECT NEW EXCLUSIVE
+
+DC_Gui(.f.)
+DC_WORKING( 0,'Deleting records ',,,,,,,,,@lCancel )
+dbSetOrder(0)
+go top
+do while !Eof() .AND. !lCancel
+  DC_WORKING( 1 )
+  dbDelete()
+  SKIP
+enddo
+DC_Pause(5)
+DC_WORKING( 2 )
+
+RETURN
+
+
+-- Example 2 -- 
+
+#include "dccursor.ch"
+
+/*
+This example displays a working dialog in GUI mode.  The mouse
+pointer is changed to an hour-glass until the dialog is destroyed.
+*/
+
+PROCEDURE Xtest2()
+
+USE COLLECT NEW EXCLUSIVE
+
+DC_Gui(.T.)
+DC_WORKING( 0,'Deleting records ',,,,,,,,{nil,POINTER_BUSY_1,1})
+dbSetOrder(0)
+go top
+do while !Eof()
+  DC_WORKING( 1 )
+  dbDelete()
+  SKIP
+enddo
+DC_Pause(5)
+DC_WORKING( 2 )
+
+RETURN</pre>
+<h3>Files:</h3><pre>_DCODD2.PRG/.OBJ,DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_progress.HTM">dc_progress()</A>
+   <A HREF="FUNCTION_dc_odometer.HTM">dc_odometer()</A>
+   <A HREF="FUNCTION_dc_odblock.HTM">dc_odblock()</A>
+</pre>
+</html>

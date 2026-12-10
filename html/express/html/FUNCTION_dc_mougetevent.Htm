@@ -1,0 +1,56 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_mougetevent()</h2>
+<h3>Get a mouse event from the Mouse Click buffer</h3>
+ DC_MOUGETEVENT() is used to remove the status of a mouse event
+ from the mouse click buffer.<br><br> DC_MOUSTART() maintains a queue of outstanding mouse events,
+ i.e., events which the Clipper program has not enquired about.
+ The DC_MOUNUMEVENTS(), DC_MOUGETEVENT(), DC_MOUROW(), and
+ DC_MOUCOL() functions all operate on this queue.<br><br> DC_MOUSTART() starts monitoring for mouse clicks and stuffs a
+ key into the keyboard buffer each time a mouse button is
+ pressed and released.  The mouse button status is also stuffed
+ into a mouse click buffer for extracting with DC_MOUGETEVENT().
+
+<h3>Syntax:</h3><pre>dc_mougetevent ( ) -&#062 nStatus
+</pre>
+<h3>Returns:</h3><pre> nil
+</pre>
+<h3>Arguments:</h3><pre> None
+</pre>
+<h3>Notes:</h3> A numeric value, encoded as follows:<br><br>  0 - No event, queue is empty.  2 - Left button pressed  4 - Left button released  8 - Right button pressed 16 - Right button released
+<h3>Examples:</h3><pre> dc_mouinitialize()
+ dc_moustart( -29 )  // Key CTRL-F10 is reserved for the mouse
+ dc_moushow()
+ set key -29 to myfunc
+
+ memo = memoread('dclip.sys')
+ memo := memoedit( memo, 5,5,20,75 )
+
+ dc_moustop()
+ dc_mouhide()
+ set key -29 to
+ return
+
+
+ function myfunc
+
+ local nStatus := DC_MOUGETEVENT()
+ @ 23, 0 say ''
+ do case
+   case nStatus = 2
+     ?? '  left button pressed'
+   case nStatus = 4
+     ?? ' left button released'
+   case nStatus = 8
+     ?? ' right button pressed'
+   case nStatus = 16
+     ?? 'right button released'
+ endcase
+ ?? ' at row', dc_mourow(), ', col', dc_moucol()
+ return nil
+</pre>
+<h3>Files:</h3><pre>_DCMOUSE.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_moustart.HTM">dc_moustart()</A>
+</pre>
+</html>

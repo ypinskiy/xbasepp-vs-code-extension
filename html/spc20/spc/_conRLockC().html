@@ -1,0 +1,210 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>_conRLockC()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="SPC-00810-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CPW";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="SPC-00820-0000" href="_conSetCurrentField().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="SPC-00780-0000" href="_conReturn().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="_conRLockC().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="_conRLockC().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('_conRLockC().html#Example')">Example</a>
+</li>
+<li>
+<a href="_conRLockC().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">_conRLockC()</h1>
+<p class="descr">Locks a string container for direct read access.
+</p>
+<a name="syntax" /><pre class="Syntax">XPPAPIRET _conRLockC(ContainerHandle chs, CHAR **ppstr,
+                     ULONG *pulSize);
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>ContainerHandle chs
+</dt><dd><p class="Para"><p CLASS="details" style="padding-left:0em">
+<span CLASS="label" style="white-space:nowrap; min-width:0em;margin-left:-0em">
+Handle of a container of character string type.
+</span>
+
+</p>
+</p></dd><dt>CHAR **ppstr
+</dt><dd><p class="Para">Buffer for the returned pointer to the character string. The string is not
+copied, but <i>Fppstr</i> points to the internal representation of the string.
+The pointer may be used for reading only. It is not allowed to change the
+string!
+</p></dd><dt>ULONG *pulSize
+</dt><dd><p class="Para">Pointer to a ULONG. After the call, this contains length of the string
+<i>F*ppstr</i> points to.
+<b>Note:</b>
+In Xbase++ character strings may contain NULL characters.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function returns an error code (XPP_ERR_...) when the container
+<i>chs</i> is not a character string or if the read access failed (e.g.
+if there is already a write-lock on the container). If the return
+value is NULL, the operation was successful.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">This function is used to read the value of a string container without
+copying the string into a buffer. However, the returned string pointer may
+never be used to change the string. There may be several containers
+which share the same internal string representation. After the value was
+read, the lock has to be removed with <i>_conUnlock()</i>. This should be done
+as soon as possible, because the garbage collector may be blocked otherwise.
+</p><p class="Para">Please note, that a NULL character is guaranteed after the end of the
+string but the string itself may contain NULL characters too.
+</p><p class="Para"><b>Important:</b>
+If the container locked with <i>_conRLockC()</i> is a reference container
+returned from <i>_conParam()</i>, the unlock has to be done before one of
+the return functions (_ret...() or _conReturn()) is called! This
+restriction is valid only for reference containers and not for other
+parameter containers or locally created containers.
+</p>
+<h3 class="Heading" id="SPC-00810-0150"><a name="Example">Retrieve the number of occurances of one string within another </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">#include &lt;ctype.h&gt;        /* toupper() */
+#include "xpppar.h"
+#include "xppcon.h"
+/*
+   FT_NOOCCUR( &lt;cSuchDies&gt;, &lt;cHierDrin&gt;
+               [, &lt;lIgnoriereCase&gt; ] )     -&gt; &lt;nAnzahl&gt;
+*/
+XPPRET XPPENTRY FT_NOOCCUR( XppParamList paramList )
+{
+   ContainerHandle  chSearchFor;
+   BOOL             sfRef;
+   CHAR            *psf;
+   ULONG            sfLen;
+   ContainerHandle  chSearchIn;
+   BOOL             siRef;
+   CHAR            *psi;
+   ULONG            siLen;
+   BOOL             ignoreCase;
+   ULONG            count = 0;
+   ULONG            i;
+
+   /*
+      Get the parameters (the 3rd parameter is optional and
+      as the default is FALSE we just use the _parl() function)
+   */
+   chSearchFor = _conParam( paramList, 1, &amp;sfRef );
+   chSearchIn = _conParam( paramList, 2, &amp;siRef );
+   ignoreCase = _parl( paramList, 3 );
+#define CHRNEQ(a,b) (ignoreCase ? toupper(a) != toupper(b) : (a) != (b))
+
+   /*
+      lock both string parameters for read access
+   */
+   if (chSearchFor != NULLCONTAINER
+       &amp;&amp;  chSearchIn != NULLCONTAINER
+       &amp;&amp;  ! _conRLockC( chSearchFor, &amp;psf, &amp;sfLen ))
+   {
+      if (sfLen != 0  &amp;&amp;  ! _conRLockC( chSearchIn, &amp;psi, &amp;siLen ))
+      {
+         /*
+            search psf within psi
+         */
+         while (siLen &gt;= sfLen)
+         {
+            if (CHRNEQ(*psf, *psi))
+            {
+               psi++;
+               siLen--;
+            }
+            else
+            {
+               for( i=1; i&lt;sfLen; i++ )
+                  if (CHRNEQ(psf[i], psi[i]))
+                     break;
+               if (i != sfLen)
+               {
+                  psi++;
+                  siLen--;
+               }
+               else
+               {
+                  count++;
+                  psi += sfLen;
+                  siLen -= sfLen;
+               }
+            }
+         }
+         /*
+            unlock read access of parameters
+         */
+         _conUnlockC( chSearchIn );
+      }
+      _conUnlockC( chSearchFor );
+   }
+   /*
+      release parameter containers (if neccessary)
+      and set return value
+   */
+   if (chSearchFor != NULLCONTAINER &amp;&amp; !sfRef)
+      _conRelease(chSearchFor);
+   if (chSearchIn != NULLCONTAINER &amp;&amp; !siRef)
+      _conRelease(chSearchIn);
+
+   _retnl( paramList, count );
+}
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="_conGetCL().html">_conGetCL()</a>
+<br>
+<a href="_conSizeC().html">_conSizeC()</a>
+<br>
+<a href="_conWLockC().html">_conWLockC()</a>
+<br>
+<a href="_conUnlockC().html">_conUnlockC()</a>
+<br>
+<a href="_conParam().html">_conParam()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+xppcon.h
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XppRt1.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,89 @@
+<html>
+<head>
+<title>Html3():getFile()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link rel=stylesheet type="text/css" href="../css/xppref.css">
+</head>
+<body id="WAA-00590-0860">
+<script language="JavaScript">feature_id = "F14B4H";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<a name="top"></a>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="WAA-00590-1030" href="Html3()$getVar().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="WAA-00590-3960" href="Html3()$getCookie().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="Html3()$getFile().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="Hd1">Html3:getFile()</h1>
+<p class="Descr">Get the content of a file that was uploaded to the WAA server.
+</p>
+<a name="syntax" /><pre class="Syntax">:getFile( &lt;cFilename&gt; | &lt;cVarName&gt; ) --&gt; cFileContents | NIL
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cFilename&gt;
+</dt><dd><p class="Para"><a id="WAA-00590-0900" name="WAA-00590-0900"></a><span class="updated"><i>&lt;cFilename&gt;</i> is the filename of the file uploaded to the WAA server.
+</span></p></dd><dt>&lt;cVarName&gt;
+</dt><dd><p class="Para"><i>&lt;cVarName&gt;</i> is the name of the file uploaded to the WAA server.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The method returns the contents of the file that was uploaded to the server.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">Retrieving a file that was uploaded to the WAA server must be
+accomplished in two steps: first, retrieve the filename using the
+method <i>:getVar()</i>, then use this method to retrieve the 
+file's contents.
+</p><p class="Para">Note that the encoding of the HTML form must have been specified
+as <i>"multipart/form-data"</i> in order to transfer the file contents.
+</p><p class="Para">Code of the HTML form:
+</p><pre class="Code">   &lt;FORM ACTION="/cgi-bin/waa1gate.exe" METHOD=post
+         ENCTYPE="multipart/form-data"&gt;
+     &lt;INPUT TYPE=hidden NAME="WAA_PACKAGE" VALUE="My_Dll"&gt;
+     &lt;INPUT TYPE=hidden NAME="WAA_FORM"    VALUE="My_Function"&gt;
+     &lt;INPUT TYPE=file   NAME="File1"       multiple&gt;
+     &lt;INPUT TYPE=submit VALUE="Caption"&gt;
+   &lt;/FORM&gt;
+</pre>
+<p class="Para">PRG code to retrieve the file's contents:
+</p><pre class="Code">   xFileNames := oHTML:getVar( "File1" )
+
+   IF "C" == ValType( xFileNames )
+      xFileNames := {xFileNames}
+   ENDIF
+
+   // Successively retrieve the content of each file that 
+   // was uploaded. Note the "multiple" attribute in the 
+   // HTML, which allows to select multiple files in the 
+   // client browser.
+   FOR nFileName := 1 TO Len( xFileNames )
+   
+     cFileName := xFileNames[nFileName]
+
+     cContents := oHTML:getFile( cFileName )
+
+     // Todo: Process the contents of the file
+
+   NEXT
+</pre>
+
+<a name="Bottom">&nbsp;</a>
+</body>
+</html>

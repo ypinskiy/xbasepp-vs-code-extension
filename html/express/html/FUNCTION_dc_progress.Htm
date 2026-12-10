@@ -1,0 +1,78 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_progress()</h2>
+<h3>Display a Progress bar</h3>
+ DC_PROGRESS() is used to display a progress bar for displaying
+ the progress of any operation.  The progress bar will fill in
+ the specified area with a graphic progress bar and the text
+ value in % of the actual progress.
+
+<h3>Syntax:</h3><pre>DC_Progress ( <a href=#dc_progress:nMode>&#060nMode&#062</a>, ;
+             [<a href=#dc_progress:nValue>&#060nValue&#062</a>], ;
+             [<a href=#dc_progress:nMaxValue>&#060nMaxValue&#062</a>], ;
+             [<a href=#dc_progress:nStRow>&#060nStRow&#062</a>], ;
+             [<a href=#dc_progress:nStCol>&#060nStCol&#062</a>], ;
+             [<a href=#dc_progress:nEnCol>&#060nEnCol&#062</a>], ;
+             [<a href=#dc_progress:lBox>&#060lBox&#062</a>], ;
+             [<a href=#dc_progress:cColors>&#060cColors&#062</a>] ) -&#062 Nil
+
+
+</pre>
+<h3>Returns:</h3><pre> Nil
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_progress:nMode"></a>&#060nMode&#062 is a number 0,1, or 2 depending on the function 
+desired:
+
+ 0 - Initialize Static values and display starting bar
+ 1 - Refresh bar with current value
+ 2 - Terminate and restore screen
+
+<a name="dc_progress:nValue"></a>&#060nValue&#062 is the "start" value to evaluate if &#060nMode&#062 is 0 and
+the "current" value to evaluate if &#060nMode&#062 is 1.  This must be
+less than or equal to &#060nMaxValue&#062.  If this parameter is not
+passed then a static value will automatically be incremented
+by a value of 1.
+
+<a name="dc_progress:nMaxValue"></a>&#060nMaxValue&#062 is the maximum numeric value.
+
+<a name="dc_progress:nStRow"></a>&#060nStRow&#062 is the start display row.  This parameter is used
+only if &#060nMode&#062 is 0.
+
+<a name="dc_progress:nStCol"></a>&#060nStCol&#062 is the start display column.  This parameter is used
+only if &#060nMode&#062 is 0.
+
+<a name="dc_progress:nEnCol"></a>&#060nEnCol&#062 is the end display column.  This parameter is used
+only if &#060nMode&#062 is 0.
+
+<a name="dc_progress:lBox"></a>&#060lBox&#062 if .TRUE. (default) will paint a box around the progress 
+bar starting at the passed coordinates, otherwise the progress
+bar only will be painted starting at the passed coordinates.
+
+<a name="dc_progress:cColors"></a>&#060cColors&#062 is a character string containing 2 color specfications
+separated by a comma.  The first color is the color of the box,
+the second is the color of the progress bar.  If no parameter
+is passed, then the current system color will be used for both
+colors.
+
+
+</pre>
+<h3>Examples:</h3><pre> ? 'Recalling all records'
+ DC_PROGRESS( 0,,RecCount() )
+ dbSetOrder(0)
+ go top
+ do while !Eof()
+   DC_PROGRESS( 1, RecNo() )
+   dbRecall()
+   SKIP
+ enddo
+ DC_PROGRESS( 2 )
+
+
+</pre>
+<h3>Files:</h3><pre>_DCODD2.PRG/.OBJ,DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_odometer.HTM">dc_odometer()</A>
+   <A HREF="FUNCTION_dc_odblock.HTM">dc_odblock()</A>
+   <A HREF="FUNCTION_dc_working.HTM">dc_working()</A>
+</pre>
+</html>

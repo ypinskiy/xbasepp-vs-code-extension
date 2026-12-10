@@ -1,0 +1,373 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Serial Port group</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="XBT-00160-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="XBT-00170-0000" href="String_Functions_group.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="XBT-00150-0000" href="Extended_Text_Mode_functions_group.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Serial Port group</span>
+<p class="Para">A serial port (COM port) is the only means for bidirectional exchange
+of data between two workstations. Functions in the Serial Port group
+allow access to COM ports for serial communication or manipulation of
+devices connected to a COM port. The most important functions used to
+establish a serial communication are Com_Open() (opens a COM port),
+Com_Init() (sets transmission parameters), Com_Read() (reads data
+from the input buffer), Com_Send() (writes data to the output buffer)
+and Com_Close() (closes a COM port). These functions cover the basic
+requirements for a program to send and receive data via a COM port. 
+A subset of functions is provided for the specific requirements of
+data exchange via modem. This includes detection of signals like
+Data Carrier Detect (DCD) or Ready To Send (RTS) as well as functions
+to ensure correct transmission of data like building a block for the
+X-Modem protocol or calculating a Cyclic Redundancy Checksum (CRC).
+</p><p class="Para">Programmers coming from DOS must be aware of the fact that modern
+operating systems handle COM ports differently than DOS. Therefore the
+behavior of the XbToolsIII functions may slightly differ from the
+behavior of their DOS (CA-Tools III) complements. CA-Tools III functions
+directly manipulate the hardware while XbToolsIII functions communicate
+with a device driver. This makes the XbToolsIII functions dependent on
+the capabilities of the device driver installed. The information about
+the most important signals like RTS, CTS, DSR, DTR, DCD and RI is correct
+no matter what driver is installed. However, existing DOS applications
+that rely on the contents of hardware registers like LSR, MSR or MCR might
+have a problem if they are ported to a 32-bit operating system because the
+return values of
+functions Com_SMode(), Com_LSR(), Com_MSR() and Com_MCR() can differ.
+Also, all CA-Tools III functions which directly access the hardware are
+obsolete under 32-bit operating systems and are not supported in XbToolsIII.
+</p><p class="Para">It is important to initialize the COM ports with the same communication
+parameters like baud rate, data bits, stop bits etc. and the baud rate
+not set too high. It is a good practice to use a communication protocol
+for data exchange, like the X-Modem protocol, so the receiving workstation
+can detect when transmission starts, when it ends, how many data is
+transmitted and it should acknowledge reception of data to the sending
+workstation. This is especially important when your program uses a
+separate thread to monitor a COM port for incoming data in the
+background. On the receiving workstation you have no control
+about the time when data arrives and you will not know whether data is
+waiting unless you read the receive buffer with Com_Read().
+All characters read are deleted from the receive buffer.
+It is not possible to read the same data twice so you should always assign
+the return value of Com_Read() to a variable for further processing.
+</p><p class="Para"><b>Windows note:</b> it is possible under Windows to detect incoming data
+without retrieving them from the receive buffer. Function Com_Event() is
+used for this purpose which is not available under OS/2.
+</p><p class="Para"><b>OS/2 note:</b> If you encounter problems under OS/2 when establishing a serial
+communication between two workstations make sure to have the device
+drivers properly installed (we can recommend Ray Gwinn's SIO/VSIO drivers for OS/2).
+</p><p class="Para">When your application program expects to receive data from another
+workstation or from a device connected to a COM port you probably want
+to have a thread running to wait for incoming data while your application
+performs some other tasks. This is by far the most comfortable way to
+receive data which you don't know when they will arrive. The background
+thread looks every other second whether data arrived and 'sleeps' in
+between. Once it receives data it continues to call Com_Read() until
+the sender signals End of Transmission. The only problems to solve
+in this scenario is how to get the received data into the main thread
+and how to stop the background thread if this is required. The following
+code fragment shows a solution:
+
+</p><pre class="Code">    #define S_ACK   Chr(6)             // Acknowledge
+    #define S_EOT   Chr(4)             // End of transmission
+
+    PROCEDURE Main                     // Main thread
+       LOCAL aInput, aQueue, oThread, i, imax
+
+       PUBLIC lStopThread := .F.       // Global trigger for thread
+
+       aQueue  := {}                   // Array to store received data
+       oThread := Thread():new()
+       oThread:setPriority( PRIORITY_ABOVENORMAL )
+       oThread:start( "ReceiveData", aQueue )
+
+       DO WHILE &lt;condition&gt;            // Execute foreground tasks
+          &lt;code for main application thread&gt;
+
+          IF ! Empty( aQueue )         // Thread received data
+             lStopThread := .T.        // Tell thread to stop
+             oThread:synchronize( 0 )  // Wait until thread stops
+             aInput := aQueue          // Assign array reference
+             aQueue := {}              // Create new array reference
+             lStopThread := .F.        // Continue to receive data
+             oThread:start( "ReceiveData", aQueue )
+
+             imax := Len( aInput )     // Process received data
+             FOR i:=1 TO imax          // main thread
+                &lt;do something with aInput[i]&gt;
+             NEXT
+          ENDIF
+       ENDDO
+    RETURN
+
+
+    PROCEDURE ReceiveData( aQueue )    // Procedure runs parallel
+       LOCAL cData, cBuffer := ""      // to the main thread
+
+       DO WHILE .NOT. lStopThread      // PUBLIC variable triggers loop
+          cData := Com_Read( 2, 1 )    // Read one byte from COM port 2
+          IF cData == S_ACK            // Transmission starts
+             DO WHILE ! (cData := Com_Read( 2, 1 )) == S_EOT
+                cBuffer += cData       // Read until End of Transmission
+             ENDDO
+             AAdd( aQueue, cBuffer )   // Add to array of main thread
+             cBuffer := ""             // Clear buffer
+          ELSE
+             Sleep( 50 )               // No transmission, sleep 1/2 second
+          ENDIF
+       ENDDO
+
+    RETURN
+</pre>
+<p class="Para">This code is a rough outline to demonstrate the basic program logic of a
+background thread used to
+monitor a COM port for incoming data. A PUBLIC variable, which is
+visible in both threads, is used to trigger the execution of the
+thread that runs the procedure ReceiveData(). A LOCAL array <i>aQueue</i>
+is passed via the Thread:start() method to this procedure. It runs parallel
+to the main thread and the array is used like a queue to collect incoming
+data. Once the main thread has time to process received data it stops
+the background thread by setting the PUBLIC variable to .T. and waits
+until the background thread finishes. The array <i>aQueue</i> is then
+assigned to another LOCAL variable of the main thread. After <i>aQueue</i> is
+initialized again with an empty array the background thread continues to
+receive data while the main thread processes received data.
+</p><p class="Para">One prerequisite for this program to work is a transfer protocol that
+signals at least the start and the end of transmission. Refer to the
+..\SAMPLES\COMLINK sample programs for a more sophisticated
+transfer protocol.
+</p><p class="Para"></p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Serial Port Functions</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Function</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2"> *) only under Windows available</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>Com_Break()</td>
+<td>Sets a BREAK state on the send line for a specified period of time.</td>
+</tr>
+
+<tr>
+<td>Com_Close()</td>
+<td>Closes the receive queue of a COM port.</td>
+</tr>
+
+<tr>
+<td>Com_Count()</td>
+<td>Returns the number of bytes in the receive queue.</td>
+</tr>
+
+<tr>
+<td>Com_CRC()</td>
+<td>Performs a Cyclic Redundancy Check for strings.</td>
+</tr>
+
+<tr>
+<td>Com_CTS()</td>
+<td>Returns Clear To Send status.</td>
+</tr>
+
+<tr>
+<td>Com_DCD()</td>
+<td>Returns Data Carrier Detect state.</td>
+</tr>
+
+<tr>
+<td>Com_DSR()</td>
+<td>Returns Data Set Ready state.</td>
+</tr>
+
+<tr>
+<td>Com_DTR()</td>
+<td>Sets or retrieves the Data Terminal Ready state.</td>
+</tr>
+
+<tr>
+<td>Com_ErrChr()</td>
+<td>Defines character for error replacement.</td>
+</tr>
+
+<tr>
+<td>Com_Event()  *)</td>
+<td>Waits for an event or a character to arrive at a COM port</td>
+</tr>
+
+<tr>
+<td>Com_Flush()</td>
+<td>Flush receive queue of a COM port.</td>
+</tr>
+
+<tr>
+<td>Com_Hard()</td>
+<td>Toggles automatic hardware handshake.</td>
+</tr>
+
+<tr>
+<td>Com_Init()</td>
+<td>Initializes a COM port</td>
+</tr>
+
+<tr>
+<td>Com_LSR()</td>
+<td>Reads the Line Status Register.</td>
+</tr>
+
+<tr>
+<td>Com_MCR()</td>
+<td>Sets or retrieves the Modem Control Register.</td>
+</tr>
+
+<tr>
+<td>Com_MSR()</td>
+<td>Reads the Modem Status Register.</td>
+</tr>
+
+<tr>
+<td>Com_Num()</td>
+<td>Available number of RS-232 devices.</td>
+</tr>
+
+<tr>
+<td>Com_Open()</td>
+<td>Opens a COM port.</td>
+</tr>
+
+<tr>
+<td>Com_Read()</td>
+<td>Reads characters from the specified COM port.</td>
+</tr>
+
+<tr>
+<td>Com_ReadMode()</td>
+<td>Controls the Read Timeout processing characteristics of the device driver.</td>
+</tr>
+
+<tr>
+<td>Com_Ring()</td>
+<td>Retrieves modem Ring Indicator.</td>
+</tr>
+
+<tr>
+<td>Com_RTS()</td>
+<td>Sets or retrieves Request To Send status.</td>
+</tr>
+
+<tr>
+<td>Com_SCount()</td>
+<td>Retrieves the number of bytes stored in the transmit buffer.</td>
+</tr>
+
+<tr>
+<td>Com_Send()</td>
+<td>Writes data to the specified COM port</td>
+</tr>
+
+<tr>
+<td>Com_SendMode()</td>
+<td>Controls Write Timeout characteristics of the physical device driver.</td>
+</tr>
+
+<tr>
+<td>Com_SFlush()</td>
+<td>Flushes the transmit queue of a specific COM port.</td>
+</tr>
+
+<tr>
+<td>Com_SMode()</td>
+<td>Retrieves current state of sending (transmit status).</td>
+</tr>
+
+<tr>
+<td>Com_Soft()</td>
+<td>Toggles automatic software handshake (XON/XOFF).</td>
+</tr>
+
+<tr>
+<td>Com_Soft_R()</td>
+<td>Checks whether an XOFF signal was received.</td>
+</tr>
+
+<tr>
+<td>Com_Soft_S()</td>
+<td>Checks whether transmitter is about to send an XON signal.</td>
+</tr>
+
+<tr>
+<td>XMoBlock()</td>
+<td>Builds a block for the XModem protocol.</td>
+</tr>
+
+<tr>
+<td>XMoCheck()</td>
+<td>Checks whether the received block is a valid XModem block.</td>
+</tr>
+
+<tr>
+<td>ZeroInsert()</td>
+<td>Encodes a string according to CCITT specifications.</td>
+</tr>
+
+<tr>
+<td>ZeroRemove()</td>
+<td>Decodes a CCITT encoded  string.</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</div><!-- id="content" -->
+</body>
+</html>

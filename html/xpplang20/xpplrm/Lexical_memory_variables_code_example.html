@@ -1,0 +1,108 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Lexical memory variables - code example</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-00450-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BGR";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-00460-0000" href="Dynamic_memory_variables_code_example.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-00440-0000" href="Visibility_and_lifetime.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Lexical memory variables - code example</span>
+<a id="REF-00450-0010"></a><p class="Para">
+Within functions and procedures, identifiers for lexical variables may
+be declared only once. The declaration must always occur before the
+first statement, expression or command. STATIC variables may be declared
+prior to the first declaration of a function or procedure in a file.
+They then have file-wide visibility.
+
+</p><pre class="Code">   STATIC snCount:= 1000           // file-wide visible STATIC variable
+                                   // declared and initialized
+
+   **************
+   PROCEDURE Main
+      LOCAL i, nSum := 0           // 2 LOCAL variables only visible
+                                   // in this procedure
+
+      ElapsedSecs(Seconds())       // start counter for seconds
+      FOR i:=1 TO snCount
+         nSum += i                 // calculate a sum
+      NEXT
+
+      ? ElapsedSecs()              // display time taken to sum
+                                   // the numbers from 1 to 1000
+   RETURN
+
+   *******************************
+   FUNCTION ElapsedSecs(nNewStart) // parameter as a LOCAL variable
+      STATIC snStart               // STATIC variable only visible
+                                   // in function
+      IF nNewStart&lt;&gt;NIL
+         snStart := nNewStart      // resets count
+      ENDIF
+
+   RETURN (Seconds() - snStart)    // difference between two calls
+</pre>
+<p class="Para">This code example shows various ways to declare lexical variables.
+Several variables can be declared and optionally initialized at once if
+the identifiers are separated using commas. Initializing as part of the
+declaration is only possible using the inline assignment operator. The
+variable then has the value assigned to it as soon as it is declared.
+When STATIC variables are to be initialized as part of their
+declaration, the value must be available at compile time. LOCAL
+variables, however, allow the initializing value to be determined at
+runtime. This means that STATIC variables can be initialized only with
+literal values and not with return values of functions:
+</p><pre class="Code">      STATIC scStartTime := Time()     // invalid initialization
+       LOCAL  cStartTime := Time()     // valid initialization
+      STATIC scStartTime := "00:00:00" // valid initialization
+</pre>
+<p class="Para">The program example above shows the special characteristic of STATIC
+variables. The variable <i>snCount</i> is not declared in the procedure
+<i>Main</i>, but is specified as a STATIC variable visible file-wide prior
+to the declaration of the procedure <i>Main</i>. Within <i>Main</i> the
+variable <i>snCount</i> can be accessed.
+</p><p class="Para">In the function <i>ElapsedSecs()</i>, a STATIC variable is declared which
+is only visible within this function. The variable <i>snStart</i> is
+initialized with the parameter <i>nNewStart</i> the first time the
+function is called. It then retains this value so that other calls to
+the function return the time difference between the first call and the
+current call.
+</p><p class="Para">Lexical variables of the storage class LOCAL and STATIC are generally
+preferred over dynamic memory variables. The main reason is greater
+access speed and greater reliability in knowing which variable
+identifiers are accessed. The disadvantage of lexical variables is that
+they cannot be referenced within a macro expression cannot be saved in
+a memory variable file. Both of these operations are possible only with
+dynamic memory variables (see the section <a id="REF-00640-0000" href="Macro_operator.html">"Macro operator"</a>
+in the chapter "Procedures, Functions and Special Operators" as well as the
+command <a id="REF-08560-0000" href="../xppfcref/SAVE.html">SAVE</a> in the Xbase++ language reference).
+
+
+</p></div><!-- id="content" -->
+</body>
+</html>

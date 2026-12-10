@@ -1,0 +1,52 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_adsfieldblock()</h2>
+<h3>Create a Get/Set code block for an ADS SQL cursor field</h3>
+DC_AdsFieldBlock() is used to create a Get/Set code block for
+a field in an ADS SQL cursor.
+
+<h3>Syntax:</h3><pre>DC_AdsFieldBlock( <a href=#dc_adsfieldblock:nCursor>&#060nCursor&#062</a> , ;
+                  <a href=#dc_adsfieldblock:cFieldName>&#060cFieldName&#062</a>, ;
+                  [<a href=#dc_adsfieldblock:bFormat>&#060bFormat&#062</a>] ) -&#062 bGetSet
+</pre>
+<h3>Returns:</h3><pre>A code block.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_adsfieldblock:nCursor"></a>&#060nCursor&#062 is a numeric cursor returned by an ADS SQL statement.
+
+<a name="dc_adsfieldblock:cFieldName"></a>&#060cFieldName&#062 is a name of a field in the ADS SQL cursor.
+
+<a name="dc_adsfieldblock:bFormat"></a>&#060bFormat&#062 is a code block to format the returned data. The code
+block receives the data in for form of a string.
+
+</pre>
+<h3>Examples:</h3><pre>nCursorHandle := 0
+AdsExecuteSQLDirect( nStatementHandle, cSelect, @nCursorHandle )
+
+nNumFields := 0
+AdsGetNumFields( nCursorHandle, @nNumFields )
+
+bDataSource := {||nCursorHandle}
+@ 0,0 DCBROWSE oBrowse ;
+      DATA bDataSource ;
+      SIZE 100,20 ;
+      PRESENTATION DC_BrowPres()
+
+FOR i := 1 TO nNumFields
+
+  cFieldName := Space(20)
+  nLength := 20
+  AdsGetFieldName( nCursorHandle, i, @cFieldName, @nLength )
+  cFieldName := Pad(cFieldName,nLength)
+
+  bGetSet := Adsfieldblock( nCursorHandle, cFieldname )
+  DCBROWSECOL DATA bGetSet PARENT oBrowse HEADER cFieldName ;
+     WIDTH 20
+
+NEXT
+
+</pre>
+<h3>Files:</h3><pre>_DCADS.PRG, DCLIPX.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_adssqlquery.HTM">DC_AdsSQLQuery()</A>
+</pre>
+</html>

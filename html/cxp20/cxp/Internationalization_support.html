@@ -1,0 +1,122 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Internationalization support</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="CXP-00210-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BBS";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="CXP-00220-0000" href="Changing_locales_programmatically.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="CXP-00200-0000" href="Pagelets_explained.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Internationalization support</span>
+<p class="Para">By default, the CXP core determines the requested locale from your browser settings. This is done by
+inspecting the "Accept-Language" header field of the HTTP request. The locale is then used for finding a
+suitable CXP page to execute for satisfying the request. Assuming the browser requests a URL such
+as /test.cxp, the CXP core now checks to see if there is a /test.cxp.&lt;locale&gt; file. If this is the
+case, this locale-specific CXP page is executed. For example, if your browsers default language is "de" and the
+requesting URL is /test.cxp, then the CXP core tries to execute the /test.cxp.de CXP page. If there is no
+such locale-specific file, the /test.cxp page is executed instead.
+</p><p class="Para">Try it out! Include the following two CXP pages in a web project, request /test.cxp from your browser and 
+change the locale of your browser from "en" to "de" or vice versa. Then request the page again.
+
+</p><pre class="Code">&lt;!-- test.cxp.de --&gt;
+&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+ &lt;head&gt;&lt;title&gt;Unterschiedliche Lokale in CXP&lt;/title&gt;
+ &lt;/head&gt;
+ &lt;body&gt;
+ &lt;h1&gt;Willkommen&lt;/h1&gt;
+ &lt;/body&gt;
+&lt;/html&gt;
+</pre>
+<pre class="Code">&lt;!-- test.cxp --&gt;
+&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+ &lt;head&gt;&lt;title&gt;Different locale in CXP&lt;/title&gt;
+ &lt;/head&gt;
+ &lt;body&gt;
+ &lt;h1&gt;Welcome&lt;/h1&gt;
+ &lt;/body&gt;
+&lt;/html&gt;
+</pre>
+<p class="Para">Sometimes it makes no sense to have a separate CXP page for each locale. This is specifically true when 
+creating dynamic content. However, defining locale-specific text directly in your CXP page and writing
+code for accessing it is as tedious as it is error prone. 
+Instead, the text should better be stored independently from your source code and retrieved dynamically.
+With CXP, text constants inside the source code can be expressed in a locale agnostic way.
+</p><p class="Para">The following CXP page locale-sample.cxp outputs a message in different languages depending on the language selected
+in the browser. This is achieved by using the L"" locale string delimiter for the language agnostic strings. In
+other words, in CXP there are two types of string literals: ""/[]/'' which are treated as binary data, and L"" which
+denote locale string tokens.
+
+</p><pre class="Code">&lt;!-- locale-sample.cxp --&gt;
+&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+ &lt;head&gt;
+   &lt;title&gt;Internationalization support in CXP&lt;/title&gt;
+ &lt;/head&gt;
+ &lt;body&gt;
+ &lt;h1&gt;@( L"welcome-today")&lt;small&gt; @(Var2LChar(Date()))&lt;/small&gt;&lt;/h1&gt;
+ &lt;/body&gt;
+&lt;/html&gt;
+</pre>
+<p class="Para">In this example, a locale string token "welcome-today" is being used. Now, the locale-specific
+texts must be defined for this token. This is done by adding a sample-locale.cxp.locale file to your project. 
+The locale file is named after the CXP
+page it is associated with, but has a .locale postfix as part of the filename. The content of the 
+locale-sample.cxp.locale file is shown below. .locale files are XML files which have a &lt;context&gt; root node 
+announcing the supported locale(s). The &lt;context&gt; node can have
+an unlimited amount of &lt;message&gt; child nodes, each of which needs to have a "token" attribute with the 
+locale string token as the
+value, and one or more locale attributes defining the locale-specific message text.
+
+</p><pre class="Code">&lt;?xml version="1.0" encoding="iso-8859-1" standalone="yes"?&gt;
+&lt;context view="locale-sample.cxp" locale="en,de,fr,es"&gt;
+  &lt;message token="welcome-today"
+     en   ="Welcome,today's date is"
+     de   ="Willkommen,das heutige Datum ist"
+     fr   ="Bienvenue, la date d'aujourd'hui est"
+     es   ="Bienvenidos, la fecha de hoy es" /&gt;
+&lt;/context&gt;
+</pre>
+<p class="Para">To use locale message strings via message tokens coming from a table or variable you need to use the
+LocaleMessage( &lt;cToken&gt;, SELF ) helper function within your CXP page. Note that SELF references your
+CXP page which is required to select the proper locale message dictionary. The following code leads
+to the identical localized message output and illustrates the usage of LocaleMessage().
+
+</p><pre class="Code"> @ cToken := "welcome-today"
+ &lt;h1&gt;@( L"welcome-today")&lt;/h1&gt;
+ &lt;h1&gt;@( LocaleMessage( cToken , SELF ))&lt;/h1&gt;
+</pre>
+<p class="Para">Best-practice rules for the different locale concepts are:
+</p><div class='block'><span class='block'>&nbsp;</span><p class="Para">If a page primarily consists of static content, consider using locale-specific CXP files.
+</p></div><div class='block'><span class='block'>&nbsp;</span><p class="Para">If your page creates dynamic content, use locale agnostic string literals for non dynamic content.
+
+
+</p></div></div><!-- id="content" -->
+</body>
+</html>

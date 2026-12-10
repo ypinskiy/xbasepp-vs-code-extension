@@ -1,0 +1,71 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_getbrowarray()</h2>
+<h3>Get or Store an array pointer from/to Array Browse</h3>
+ DC_GetBrowArray() is used to store a new array pointer to an
+ existing array browser when using DCBROWSE to browse an array.
+
+<h3>Syntax:</h3><pre> DC_GetBrowArray( <a href=#dc_getbrowarray:oBrowse>&#060oBrowse&#062</a>, ;
+                  [<a href=#dc_getbrowarray:aArray>&#060aArray&#062</a>] ) -&#062 aArray
+</pre>
+<h3>Returns:</h3><pre> A pointer to the current array being browsed.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_getbrowarray:oBrowse"></a>&#060oBrowse&#062 is a pointer to the browse object created by the
+DCBROWSE command.
+
+<a name="dc_getbrowarray:aArray"></a>&#060aArray&#062 is a pointer to the new array to browse.
+
+</pre>
+<h3>Examples:</h3><pre>FUNCTION XTest()
+
+LOCAL GetList := {}, aDirectory, aFiles, oBrowDirs, oBrowFiles, ;
+      nPointer := 1, bItemMarked
+
+aDirectory := Directory('*.','D')
+aFiles := {}
+_Files( aDirectory, aFiles, 1 )
+bItemMarked := {||_Files(aDirectory,aFiles,nPointer,oBrowFiles)}
+
+@ 0,0 DCBROWSE oBrowDirs DATA aDirectory SIZE 30,10 ;
+      EVAL {|o|o:itemMarked := DC_MergeBlocks(o:itemMarked,bItemMarked) } ;
+      POINTER nPointer ;
+      PRESENTATION DC_BrowPres()
+
+DCBROWSECOL DATA {||DC_GetColArray(nil,oBrowDirs)[1]} ;
+   HEADER 'Directory' WIDTH 20 PARENT oBrowDirs
+
+@ 0,35 DCBROWSE oBrowFiles DATA aFiles SIZE 30,10 ;
+       PRESENTATION DC_BrowPres()
+
+DCBROWSECOL ELEMENT 1 HEADER 'File Name' WIDTH 20 PARENT oBrowFiles
+
+DCREAD GUI FIT ADDBUTTONS TITLE 'One-to-Many Directory Browse'
+
+RETURN nil
+
+* -------------------
+
+STATIC FUNCTION _Files( aDirectory, aFiles, nPointer, oBrowFiles )
+
+LOCAL i, cDirectory, cCurPath := DC_CurPath()
+
+cDirectory := aDirectory[nPointer,1]
+DC_ChDir( cDirectory )
+
+aFiles := Directory( '*.*')
+DC_ChDir( cCurPath )
+
+IF Valtype(oBrowFiles) = 'O'
+  DC_GetBrowArray( oBrowFiles, aFiles )
+  oBrowFiles:refreshAll()
+ENDIF
+
+RETURN nil
+
+</pre>
+<h3>Files:</h3><pre>_DCGETBX.PRG, DCLIPX.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCBROWSE.HTM">DCBROWSE</A>
+   <A HREF="FUNCTION_dc_getcolarray.HTM">dc_getcolarray()</A>
+</pre>
+</html>

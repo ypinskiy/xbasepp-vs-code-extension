@@ -1,0 +1,182 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>CurDrive()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-03790-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-07920-0000" href="DacSqlStatement().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-09620-0000" href="CurDirectory().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="CurDrive().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="CurDrive().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('CurDrive().html#Example')">Example</a>
+</li>
+<li>
+<a href="CurDrive().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">CurDrive()</h1>
+<a id="REF-03790-0010"></a><p class="descr">Determines or changes the current drive.
+
+</p>
+<p class="Para"><a id="REF-03790-0020" name="REF-03790-0020"></a><span class="updated">The function is <b>deprecated.</b> Use the function <a id="REF-09620-0000" href="CurDirectory().html">CurDirectory()</a> instead.
+
+</span></p><a name="syntax" /><pre class="Syntax">CurDrive( [&lt;cDrive&gt;] ) --&gt; cOldDrive
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cDrive&gt;
+</dt><dd><p class="Para"><i>&lt;cDrive&gt;</i> is a character expression specifying the drive to select
+as the current drive.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of CurDrive() is a letter indicating the previously set
+drive. If no argument is passed to the function, it returns the drive
+letter of the current drive.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The environment function CurDrive() determines or changes the current
+drive. The argument <i>&lt;cDrive&gt;</i> can be specified as a character from
+"a"-"z", "A"-"Z" or with a colon "a:"-"z:", "A:"-"Z:". The corresponding
+drive becomes the current system drive. When a new drive is selected,
+the function returns a letter for the drive previously set.
+</p><p class="Para"><b>Note:</b> The current directory of a drive is determined or changed
+with the function CurDir().
+</p><p class="Para">Under OS/2, CurDrive() can set a drive which is not ready to run as
+the current drive without producing a runtime error. A runtime error
+only occurs when the not ready drive is accessed using a file or
+environment function.
+</p><p class="Para">A runtime error is created under Windows already when the drive
+specified with <i>&lt;cDrive&gt;</i> is not ready or invalid.
+</p>
+<h3 class="Heading" id="REF-03790-0130"><a name="Example">Read the current drive </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-03790-0130"></a><pre class="Code">// The example demonstrates the results of CurDrive().
+
+   PROCEDURE Main
+      LOCAL cOldDrive
+
+      ? CurDrive()                     // result: C
+
+      cOldDrive := CurDrive("D")
+
+      ? CurDrive()                     // result: D
+      ? CurDrive(cOldDrive)            // result: D
+
+      ? CurDrive()                     // result: C
+   RETURN
+</pre><h3 class="Heading" id="REF-03790-0140"><a name="Example">Determine whether a drive is ready to run </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-03790-0140"></a><pre class="Code">// The example shows the user-defined function
+// IsDriveReady(), which tests the readiness of a drive.
+// When a drive is not ready, a runtime error is generated
+// and is trapped by an error handling code block.
+// IsDriveReady() accounts for the difference of CurDrive() between
+// OS/2 and Windows.
+
+   **************
+   PROCEDURE Main                         // test drives for
+      LOCAL cDrive := "C" , nReady        // readiness
+
+      CLS                                 // clear screen
+      DO WHILE LastKey() &lt;&gt; 27            // terminate with ESC key
+
+         @ 0,0 SAY "Drive to test:" GET cDrive // enter drive
+         READ
+         nReady := IsDriveReady( cDrive ) // test drive
+
+         @ 10,10                          // position cursor and
+                                          // clear screen
+         IF nReady == 0                   // display message
+            @ 10,10 SAY  "Drive ready"
+         ELSEIF nReady == -1
+            @ 10,10 SAY  "Drive not ready"
+         ELSE
+            @ 10,10 SAY  "Drive not found or invalid"
+         ENDIF
+      ENDDO
+
+   RETURN
+
+   #define  DRIVE_NOT_READY    21         // OS error code
+
+
+   *******************************
+   FUNCTION IsDriveReady( cDrive )        // Is drive ready ?
+      LOCAL nReturn   := 0
+      LOCAL cOldDrive := CurDrive()       // save current drive
+      LOCAL bError
+      LOCAL oError
+
+      bError    := ErrorBlock( {|e| Break(e) } )
+      BEGIN SEQUENCE
+
+         CurDrive( cDrive )               // change drive
+         CurDir( cDrive )                 // read current directory
+
+      RECOVER USING oError                // error has occurred
+         ErrorBlock( bError )             // reset error code block
+                                          // for error handling
+
+         IF oError:osCode == DRIVE_NOT_READY
+            nReturn := -1                 // drive not ready
+         ELSE            
+            nReturn := -2                 // drive not available
+         ENDIF                            // or invalid
+
+      ENDSEQUENCE
+
+      ErrorBlock( bError )                // reset error code block
+
+      CurDrive( cOldDrive )               // and drive
+
+   RETURN nReturn
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="CurDirectory().html">CurDirectory()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

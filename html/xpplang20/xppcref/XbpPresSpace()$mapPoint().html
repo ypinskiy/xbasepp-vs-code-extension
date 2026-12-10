@@ -1,0 +1,145 @@
+<html>
+<head>
+<title>XbpPresSpace():mapPoint()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link rel=stylesheet type="text/css" href="../css/xppref.css">
+</head>
+<body id="REF-02370-1220">
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<a name="top"></a>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-02370-1500" href="XbpPresSpace()$maxColorIndex().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-02370-1350" href="XbpPresSpace()$mapColor().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="XbpPresSpace()$mapPoint().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="Hd1">XbpPresSpace:mapPoint()</h1>
+<a id="REF-02370-1230"></a><p class="Descr">Maps a point from page to device space or vice versa.
+
+</p>
+<a name="syntax" /><pre class="Syntax">:mapPoint( &lt;aPoint&gt;, ;
+           [&lt;lMapToDevice&gt;] ) --&gt; &lt;aPoint&gt;
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;aPoint&gt; := { nX, nY }
+</dt><dd><p class="Para"><i>&lt;aPoint&gt;</i> contains a two-dimensional array with the
+x and y coordinate of the point.
+</p></dd><dt>lMapToDevice  [&lt;lMapToDevice&gt;]
+</dt><dd><p class="Para">This parameter contains a logical value that specifies 
+the operation to be performed by <i>:mapPoint()</i>. If 
+.T. (true) is passed in this parameter, the point 
+specified in <i>&lt;aPoint&gt;</i> is mapped from page to
+device space. Otherwise, <i>&lt;aPoint&gt;</i> is assumed to 
+be a point specified in device coordinates (pixels).
+Parameter <i>&lt;lMapToDevice&gt;</i> is optional and defaults
+to .T. (true). 
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The method returns a two-dimensional array with the
+converted coordinate. If .T. is passed in <i>&lt;lMapToDevice&gt;</i>,
+both elements of the array are specified in device
+units. If <i>&lt;lMapToDevice&gt;</i> contains .F., <i>:mapPoint()</i>
+returns the point in page units. 
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The method <i>:mapPoint()</i> can be used to convert points 
+between device units (pixels) and the units defined in page 
+space. The coordinate system to be used in the abstract
+page is defined by the application when the method 
+<a id="REF-02370-0430" href="XbpPresSpace()$create().html">:create()</a> 
+is called. If the whole output rectangle of the device associated with 
+the PS is to be filled using the GraBox() primitive, for
+example, method <i>:mapPoint()</i> can be used to determine 
+the end point for the operation, notwithstanding the units 
+selected for the PS.
+
+</p><p class="Para"><i>:mapPoint()</i> respects the current page-to-device transform
+as well as a transform matrix set using <i>:setGraTransform()</i>.
+If <i>&lt;lbMapToDevice&gt;</i> is .T., both transforms are applied to 
+the point specified and return is the resulting coordinate in
+device units (pixel). If <i>&lt;lMapToDevice&gt;</i> is .F., both the inverse of 
+the page-to-device transform and the transform matrix, if set, 
+are applied to <i>&lt;aPoint&gt;</i>. Return is the coordinate in page 
+units that selects the pixel originally specified in <i>&lt;aPoint&gt;</i>.
+
+</p><pre class="Code">   //
+   // Example of using :mapPoint() to determine the
+   // device resolution of a printer
+   //
+   #include "Gra.ch"
+
+   PROCEDURE Main
+      LOCAL oPS
+      LOCAL oDC
+      LOCAL aPoint
+
+      // Create presentation space for default printer.
+      oPS := PrinterPS()
+
+      // Select 0.01 Inch units to be used in the
+      // abstract page. 
+      oPS:setPageSize( {100,100}, GRA_PU_LOENGLISH )
+
+      // Use :mapPoint() to compute the DPI (dots
+      // per Inch) resolution of the printer device.
+      // After the conversion, the coordinate
+      // is equivalent to the number of device units
+      // that span a box that is one Inch across.
+      aPoint := oPS:mapPoint( {100,100}, .T. )
+
+      ? "Printer's DPI resolution is: " + LTrim( Str(aPoint[1]) )
+      WAIT
+
+      DestroyDevice( oPS )
+   RETURN
+
+   // Create presentation space and link to
+   // device context for printer. 
+   //
+   FUNCTION PrinterPS( cPrinterObjectName )
+      LOCAL oPS, oDC := XbpPrinter():New()
+      LOCAL aSize
+
+      oDC:Create( cPrinterObjectName )
+
+      oPS := XbpPresSpace():New()
+      aSize := oDC:paperSize()
+
+      // Size of printable region on paper
+      aSize := { aSize[5] - aSize[3], ;
+                 aSize[6] - aSize[4]  }
+      oPS:Create( oDC, aSize, GRA_PU_LOMETRIC )
+   RETURN oPS
+
+   PROCEDURE DestroyDevice( oPS )
+      LOCAL oDC := oPS:device()
+
+      IF oDC &lt;&gt; NIL
+         oPS:configure()
+         oDC:destroy()
+      ENDIF
+   RETURN
+</pre>
+
+<a name="Bottom">&nbsp;</a>
+</body>
+</html>

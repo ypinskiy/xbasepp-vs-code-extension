@@ -1,0 +1,164 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>@</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-01160-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-01170-0000" href="Op_bracket.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-01070-0000" href="Op_greater_equal.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="Op_reference.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('Op_reference.html#Example')">Example</a>
+</li>
+<li>
+<a href="Op_reference.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">@</h1>
+<a id="REF-01160-0010"></a><p class="descr">Reference operator (unary): passing a variable by reference instead of
+by value.
+
+</p>
+<a name="syntax" /><pre class="Syntax">@&lt;VarName&gt;
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;VarName&gt;
+</dt><dd><p class="Para"><i>&lt;VarName&gt;</i> designates a variable of any storage class, an array
+element or a member variable of an object.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The reference operator (@) passes variables by reference to functions or
+procedures. Normally variables are passed by value and the receiving
+parameters of a function or procedure contain copies of the values of
+the variables. When the copy is changed within a called function or
+procedure, the variable in the calling function remains untouched. At
+the end of the called function or procedure the variable within the
+calling function is unchanged and the function or procedure's copy is
+discarded.
+</p><p class="Para">When a variable is passed by reference, the receiving parameter receives
+a reference to the variable in the calling function, instead of the copy
+of the value of the variable. Any change to the value is then visible in
+the calling function after the called routine returns. A change of
+the value in the called routine changes the contents of the variable in
+the calling function, if it is passed by reference.
+</p><p class="Para"><b>Note:</b> With data types array and object the variable itself contains
+only a reference to the value. When an array or object is passed by
+value, the contents of the array (array elements) or of the object
+(member variables) can be changed in the called function. The actual
+contents of the variable (the reference) is not changed. Changes made to
+the array elements or member variables remain when the
+called function returns.
+
+</p><p class="Para">The reference operator always passes a variable by reference regardless
+of its data type or storage class. If a variable references an array, it
+is possible to pass one of its elements by reference.  Likewise, if a
+variable reference an object, it is possible to pass a reference to one
+of its member variables.  In fact, even field variables can be passed by
+reference.  If a member variable is passed by reference it must be
+declared EXPORTED: and may not have the attribute READONLY.
+</p>
+<h3 class="Heading" id="REF-01160-0100"><a name="Example">The reference operator (@) </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In this example a UDF is written to format a character string
+// so that the first letter is uppercase and the rest of
+// the letters are lowercase. Using this UDF, the difference
+// between the passing as value and passing by reference
+// is demonstrated.
+
+   PROCEDURE Main
+      LOCAL cName := "XBASE++"
+                                       // pass by value
+      ? UpperLower( cName )            // result: Xbase++
+      ? cName                          // result: XBASE++
+
+      UpperLower( @cName )             // pass by reference
+      ? cName                          // result: Xbase++
+
+   RETURN
+
+   FUNCTION UpperLower( cString )
+      cString := Upper( Left(cString,1) ) + ;
+                 Lower( SubStr(cString,2) )
+   RETURN cString
+</pre><h3 class="Heading" id="REF-01160-0110"><a name="Example">Passing arrays with the reference operator (@) </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-01160-0110"></a><pre class="Code">// This example demonstrates the difference of passing of
+// an array as value and by reference.
+
+   PROCEDURE Main
+      LOCAL aArray := { "A", "B", "C" }
+
+      UserProc( aArray )               // pass by value
+      ? aArray[1]                      // result: 10
+      ? aArray[2]                      // result: 20
+      ? aArray[3]                      // result: 30
+
+      UserProc( @aArray )              // pass by reference
+                                       // result:
+      ? aArray                         // That was once an array
+
+      ? aArray[1]                      // runtime error
+   RETURN
+
+   PROCEDURE UserProc( aValue )
+      aValue[1] := 10
+      aValue[2] := 20
+      aValue[3] := 30
+      aValue    := "That was once an array"
+   RETURN
+
+</pre><h3 class="Heading" id="REF-01160-0120"><a name="Example">Passing array elements by reference </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-01160-0120"></a><pre class="Code">// This example demonstrates the difference between passing
+// an array element by value and by reference.
+
+   PROCEDURE Main
+      LOCAL aArray := { "A", "B", "C" }
+
+      Test( aArray[2] )                // pass by value
+      ? aArray[2]                      // result: B
+
+      Test( @aArray[2] )               // pass by reference
+      ? aArray[2]                      // result: b
+   RETURN
+
+   PROCEDURE Test( cString )
+      cString := Lower( cString )
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="FUNCTION.html">FUNCTION</a>
+<br>
+<a href="METHOD_(Declaration).html">METHOD (Declaration)</a>
+<br>
+<a href="PROCEDURE.html">PROCEDURE</a>
+
+</p>
+</div><!-- id="content" -->
+</body>
+</html>

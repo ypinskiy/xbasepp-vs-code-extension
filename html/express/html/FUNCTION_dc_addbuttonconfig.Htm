@@ -1,0 +1,88 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_addbuttonconfig()</h2>
+<h3>Configure buttons added to dialogs by DCREAD GUI</h3>
+DC_AddButtonConfig() is a Get-Set function which is used to 
+configure the caption and size of buttons which are added to
+a dialog by the ADDBUTTONS or BUTTONS clause of DCREAD GUI.
+
+<h3>Syntax:</h3><pre>DC_AddButtonConfig( <a href=#dc_addbuttonconfig:nButton>&#060nButton&#062</a> | &#060aConfig&#062, ;
+                    [<a href=#dc_addbuttonconfig:xCaption>&#060xCaption&#062</a>], ;
+                    [<a href=#dc_addbuttonconfig:nWidth>&#060nWidth&#062</a>], ;
+                    [<a href=#dc_addbuttonconfig:nHeight>&#060nHeight&#062</a>], ; 
+                    [<a href=#dc_addbuttonconfig:oBitmap>&#060oBitmap&#062</a>], ;
+                    [<a href=#dc_addbuttonconfig:cFont>&#060cFont&#062</a>] ) -&#062 aConfig
+
+</pre>
+<h3>Returns:</h3><pre>An array of 4 elements containing the previous configuration of
+the button.
+
+Element  Type   Description
+-------  ----- -----------------------------------------------
+  [1]      N    Numeric value of button (DCGUI_BUTTON_*)
+  [2]      X    Caption of button
+  [3]      N    Width of button in pixels
+  [4]      N    Height of button in pixels
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_addbuttonconfig:nButton"></a>&#060nButton&#062 is the button to configure.  This is a manifest constant
+from the DCGUI_BUTTON_* definitions in DCDIALOG.CH.
+
+  DCGUI_BUTTON_OK - Configures the OK button
+  DCGUI_BUTTON_CANCEL - Configures the CANCEL button
+  DCGUI_BUTTON_EXIT - Configures the EXIT button
+  DCGUI_BUTTON_HELP - Configures the HELP button
+  DCGUI_BUTTON_YES - Configures the YES button
+  DCGUI_BUTTON_NO - Configures the NO button
+
+or &#060aConfig&#062 is a 4 element array containing the numeric value
+of the button to configure, the caption, the width and the height.
+
+<a name="dc_addbuttonconfig:xCaption"></a>&#060xCaption&#062 is the caption of the button.  This may be a character
+string, a numeric resource value that has been linked into the
+application, an XbpBitMap() object, or a string containing the
+name of a .BMP, .JPG or .GIF file.  It may also be a code block
+that returns one of the above values.
+
+<a name="dc_addbuttonconfig:nWidth"></a>&#060nWidth&#062 is the width of the button in pixels.
+
+<a name="dc_addbuttonconfig:nHeight"></a>&#060nHeight&#062 is the height of the button in pixels.
+
+<a name="dc_addbuttonconfig:oBitmap"></a>&#060oBitmap&#062 is an XbpBitMap() object to use on the button.
+
+<a name="dc_addbuttonconfig:cFont"></a>&#060cFont&#062 is the font compound name.
+
+
+</pre>
+<h3>Examples:</h3><pre>#include "dcdialog.ch"
+#include "dcbitmap.ch"
+
+FUNCTION XTest()
+
+LOCAL GetList[0], GetOptions, cUserID, cPassword, aOkConfig, aCancelConfig
+
+cUserId := Space(10)
+cPassword := Space(10)
+
+aOkConfig := DC_AddButtonConfig(DCGUI_BUTTON_OK,BITMAP_OK_1,80,30)
+aCancelConfig := DC_AddButtonConfig(DCGUI_BUTTON_CANCEL,BITMAP_CANCEL_1,80,30)
+
+@ 1,1 DCSAY ' User ID' GET cUserID
+@ 3,1 DCSAY 'Password' GET cPassword PASSWORD
+
+DCGETOPTIONS ;
+   BUTTONALIGN DCGUI_BUTTONALIGN_CENTER
+
+DCREAD GUI FIT ADDBUTTONS TITLE 'Please Login' ;
+   OPTIONS GetOptions
+
+DC_AddButtonConfig(aOkConfig) // restore old configuration
+DC_AddButtonConfig(aCancelConfig) // restore old configuration
+
+RETURN nil
+</pre>
+<h3>Files:</h3><pre>_DCGETBX.PRG, DCLIPX.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCREAD GUI.HTM">DCREAD GUI</A>
+   <A HREF="COMMANDS_DCGETOPTIONS.HTM">DCGETOPTIONS</A>
+</pre>
+</html>

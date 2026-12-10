@@ -1,0 +1,148 @@
+<html>
+<head>
+<title>XbpCrt()xbeP_DragMotion</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link rel=stylesheet type="text/css" href="../css/xppref.css">
+</head>
+<body id="REF-02140-8050">
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<a name="top"></a>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-02140-6780" href="XbpCrt()xbeP_Gesture.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-02140-8210" href="XbpCrt()xbeP_DragLeave.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="XbpCrt()xbeP_DragMotion.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="Hd1">xbeP_DragMotion (XbpCrt)</h1>
+<a id="REF-02140-8060"></a><p class="Descr">Item is being dragged inside a drop zone.
+
+</p>
+<a name="syntax" /><pre class="Syntax">:dragMotion := {| aState, uNIL, self | ... } --&gt; nAction
+:dragMotion( aState, NIL ) --&gt; nAction
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;aState&gt; := { nKeyState, aPos }
+</dt><dd><p class="Para"></p><p class="Para"><i>&lt;aState&gt;</i> contains information about keys pressed while the 
+item is being dragged, as well as about the mouse pointer position. 
+nKeyState is a numeric value with the keys being held. It is a 
+combination of the XBP_MK_xxx defines from XBP.CH. aPos is a
+two-dimensional array with the current x and y position of the
+mouse pointer.
+
+</p><p class="Para"><b>Note:</b> The units used for reporting the mouse pointer position
+depends on the value assigned to <i>:mouseMode</i>. If XBPCRT_MOUSEMODE_VIO
+is assigned to this instance variable, the array contains a position
+in row/column format. Otherwise, the position is specified in pixel.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">Both the code block and the method must return a numeric value
+represented by one of the XBP_DROPMODE_xxx constants defined in XBP.CH.
+The return value indicates whether the application supports dropping
+the item or items being dragged. If both a method and a code block 
+have been defined, the value returned by the code block takes
+precedence.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The xbeP_DragMotion event is generated if an item is dragged around
+over a drop zone. If xbeP_DragMotion is received 
+by an Xbase++ application, it must indicate whether it is prepared to
+accept the item or items being dragged. This is done by returning
+one of the following constants defined in XBP.CH.
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Return values defined for xbeP_DragMotion</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2"> *) Default value</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>XBP_DROPMODE_NONE</td>
+<td>Application cannot handle the item(s) being dragged</td>
+</tr>
+
+<tr>
+<td>XBP_DROPMODE_COPY *)</td>
+<td>Drop results in a copy of the item(s) being dragged</td>
+</tr>
+
+<tr>
+<td>XBP_DROPMODE_MOVE</td>
+<td>Data provider should remove its copy of the item(s) after the drop</td>
+</tr>
+
+<tr>
+<td>XBP_DROPMODE_LINK</td>
+<td>Data provider should create a link to the original item(s)</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">If the application returns a value other than XBP_DROPMODE_NONE, the 
+system displays a type of mouse pointer that indicates to the user
+that the item can be dropped at the current location. If XBP_DROPMODE_NONE
+is returned, the mouse pointer is changed to indicate that dropping
+the item would have no effect.
+
+</p><p class="Para">The xbeP_DragMotion event is sent synchronously via the <i>:handleEvent()</i> 
+method of an XbpCrt object. This means that xbeP_DragMotion is not 
+by the <i>AppEvent()</i> function. As it is generated 
+while the user manipulates an item, we strongly discourage to perform
+lengthy operations while processing the event.
+
+</p><p class="Para">An example that illustrates how to accept items being dragged can be found
+under <a id="REF-02140-1990" href="XbpCrt()$dropZone.html">:dropZone</a>.
+
+</p><p class="Para"><b>Note:</b> The xbeP_DragMotion event is generated only if the value
+.T. (true) is assigned to the object's <i>:dropZone</i> instance
+variable. Also, mouse events must be enabled using SetMouse(.T.).
+</p>
+<a name="Bottom">&nbsp;</a>
+</body>
+</html>

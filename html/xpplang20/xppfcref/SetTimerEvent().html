@@ -1,0 +1,129 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>SetTimerEvent()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-07370-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-03760-0000" href="ShellLinkCreate().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-07360-0000" href="SetPrc().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="SetTimerEvent().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="SetTimerEvent().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('SetTimerEvent().html#Example')">Example</a>
+</li>
+<li>
+<a href="SetTimerEvent().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">SetTimerEvent()</h1>
+<a id="REF-07370-0010"></a><p class="descr">Starts a timer thread which executes a code block at the defined time
+
+interval
+</p>
+<a name="syntax" /><pre class="Syntax">SetTimerEvent( [&lt;nNewInterval&gt;], ;
+               [&lt;bNewBlock&gt;]   )  --&gt; { nOldInterval, bOldBlock }
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nInterval&gt;
+</dt><dd><p class="Para"><i>&lt;nInterval&gt;</i> is a numeric value indicating the time interval in
+1/100 seconds at which the code block <i>&lt;bBlock&gt;</i> is executed. If the
+value zero is passed, the code block is no longer executed.
+</p></dd><dt>&lt;bBlock&gt;
+</dt><dd><p class="Para"><i>&lt;bBlock&gt;</i> is a code block automatically executed in a separate
+thread at specific time intervals.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of SetTimerEvent() is an array of two elements. The
+first element contains the time interval and the second element contains
+the code block previously defined for the timer event. When no code
+block was previously defined, both elements contain the value NIL.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function SetTimerEvent() starts a thread independent of the running
+program in which the code block <i>&lt;bBlock&gt;</i> is evaluated at a
+consistent time interval. In this separate thread, other components of
+the program can be executed but they must be self contained and
+independent of the main program. A common example for the timer thread
+is the display of the time (see example). But more complex program
+components, like print jobs, can be set to run without the main program
+being disturbed.
+</p><p class="Para"><b>Warning:</b>
+Output on the screen from the timer thread should not be performed with
+QOut(), DispOut() or DevOut() without first saving the cursor position
+and then restoring it. Otherwise, the cursor position changes in the
+main program. When screen output must occur in the timer thread, it is
+preferable to use the function DispOutAt() which does not change the
+cursor position.
+</p>
+<h3 class="Heading" id="REF-07370-0120"><a name="Example">SetTimerEvent() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, the time is displayed once per second.
+// The timer thread continues running even though the main
+// program is receiving input from the user using READ.
+
+   PROCEDURE Main
+      LOCAL cVar1:= "Xbase++" , cVar2:="for 32bit"
+      CLS
+
+      SetTimerEvent(100, {|| DispOutAt(0, 0, Time()) } )
+
+      @ 10, 0 Say "Variable1" GET cVar1
+      @ 12, 0 Say "Variable2" GET cVar2
+      READ
+
+      SetTimerEvent(0)
+
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="AppEvent().html">AppEvent()</a>
+<br>
+<a href="Sleep().html">Sleep()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

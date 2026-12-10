@@ -1,0 +1,287 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DbRegisterClient()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04290-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04300-0000" href="DbReindex().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04280-0000" href="DbRefresh().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DbRegisterClient().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DbRegisterClient().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DbRegisterClient().html#Example')">Example</a>
+</li>
+<li>
+<a href="DbRegisterClient().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DbRegisterClient()</h1>
+<a id="REF-04290-0010"></a><p class="descr">Registers an object to receive messages from a work area.
+
+</p>
+<a name="syntax" /><pre class="Syntax">DbRegisterClient( &lt;object&gt; ) --&gt; lSuccess
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;object&gt;
+</dt><dd><p class="Para">The parameter <i>&lt;object&gt;</i> is the object to register to receive
+messages from the current work area.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of DbRegisterClient() is .T. (true) when the object
+could be registered in the current work area, otherwise it is .F.
+(false).
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function DbRegisterClient() synchronizes a database engine (DBE) and
+an object. When a file is opened via USE or DbUseArea(), a
+database object (DBO) is created based on the current DBE. The DBO
+manages the files in the work area, and represents the work area.
+
+</p><p class="Para">In a GUI application, Xbase Parts are used to represent the data stored in a
+file (field variables). A dialog window is generally used along with
+XbpSLE objects to display data from a work area on the screen. Using
+DbRegisterClient(), the objects that display data from a work area are
+registered with the work area (to be precise: with the database object
+which manages the work area).
+
+</p><a id="REF-04290-0100"></a><p class="Para">
+Only objects that support the <i>:notify()</i> method can be registered. A
+database object calls the <i>:notify()</i> method of all registered objects
+before and after performing database operations.
+</p><p class="Para">When an object is registered in a work area (DBO), it automatically
+receives messages about database operations performed in the work area.
+Such messages are especially significant in programming GUI applications
+where multiple windows can simultaneously display or manage data from a
+single database. When a database operation occurs in a work area, the
+xbeDBO_Notify event is generated and all registered objects are
+sequentially notified. The objects must support the method <i>:notify()</i>.
+
+</p><p class="Para"><b>Note:</b> The method <i>:notify()</i> must be redefined by the programmer as
+new classes are derived from existing ones. An example for this method
+can be found in the program ..\SOURCE\SAMPLES\APPS\MDIDEMO\DATADLG.PRG.
+
+</p><a id="REF-04290-0130"></a><p class="Para">When the function AppEvent() returns the event code xbeDBO_Notify, a
+numeric value identifying a database operation is in the first message
+parameter <i>mp1</i>. Constants are defined in the DMLB.CH file for the
+possible values. These are listed in the following table:
+
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Constants for identifying database operations</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>DBO_CLOSE_REQUEST</td>
+<td>File in work area will be closed</td>
+</tr>
+
+<tr>
+<td>DBO_BULK_REQUEST</td>
+<td>Time consuming database operation begins</td>
+</tr>
+
+<tr>
+<td>DBO_BULK_COMPLETE</td>
+<td>Time consuming database operation ends</td>
+</tr>
+
+<tr>
+<td>DBO_CHANGE_ORDER</td>
+<td>Order of records changed (logical or physical order)</td>
+</tr>
+
+<tr>
+<td>DBO_TABLE_UPDATE</td>
+<td>Data in current record modified</td>
+</tr>
+
+<tr>
+<td>DBO_TABLE_DELETED</td>
+<td>Record deleted</td>
+</tr>
+
+<tr>
+<td>DBO_TABLE_APPEND</td>
+<td>New record created</td>
+</tr>
+
+<tr>
+<td>DBO_MOVE_PROLOG</td>
+<td>Record pointer will be moved</td>
+</tr>
+
+<tr>
+<td>DBO_MOVE_DONE</td>
+<td>Movement of record pointer ends</td>
+</tr>
+
+<tr>
+<td>DBO_GOTOP</td>
+<td>Record pointer set to beginning of file</td>
+</tr>
+
+<tr>
+<td>DBO_GOBOTTOM</td>
+<td>Record pointer set to the end of file</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">When one of the database operations listed in this table is performed in
+the work area, the DBO calls the <i>:notify()</i> method of all registered
+objects and passes the appropriate message to it.
+</p>
+<h3 class="Heading" id="REF-04290-0160"><a name="Example">Register objects in a database engine </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-04290-0160"></a><pre class="Code">// This program illustrates the effect of DbRegisterClient()
+// based on the DbGet class which is derived from the Get
+// class and includes the method :notify() in the example.
+// For programming using DbGet objects, two directives are
+// shown which reproduce the @...GET and the READ command
+// for DbGet objects. The Main procedure is the actual test
+// program. The F6 and F7 keys are associated with code blocks
+// that move the record pointer. The DbGet objects are updated
+// after each skip based on the :notify() method.
+
+   #include "Dmlb.ch"
+   #include "AppEvent.ch"
+
+   * Simplified GET command for DbGet objects
+   #command  @ &lt;nRow&gt;, &lt;nCol&gt; DBGET &lt;Var&gt; ;
+         =&gt;  aadd( getList, DbGet():new( &lt;nRow&gt;, &lt;nCol&gt;, ;
+                            anchorCB(@&lt;Var&gt;) ):display() )
+
+   * READ Command for DbGet objects
+   #command  DBREAD ;
+         =&gt;  DbRegisterClient( GetList\[1] ) ;;
+             ReadModal( GetList ) ;;
+             DbDeRegisterClient( GetList\[1] ) ;;
+             GetList := {}
+
+   ********************************************************************
+   * Get class for database fields -&gt; with Notify method
+   ********************************************************************
+   CLASS DbGet FROM Get
+      EXPORTED:
+      METHOD notify
+   ENDCLASS
+
+   ********************************************************************
+   * Notify method: redisplay GetList when record pointer is moved
+   ********************************************************************
+   METHOD DbGet:notify( nEvent, mp1, mp2 )
+
+      IF nEvent == xbeDBO_Notify             // Notify event
+         IF mp1 == DBO_MOVE_DONE             // skip has ended
+            AEval( GetList(), ;              // current GetList
+                    {|oGet| ;                // DbGet object
+                      oGet:varGet(), ;       // read field
+                      oGet:updateBuffer()} ) // update edit buffer
+         ENDIF
+      ENDIF
+   RETURN
+
+   ********************************************************************
+   * Example for DbGet objects
+   ********************************************************************
+   PROCEDURE Main
+      LOCAL GetList := {}
+
+      CLS
+      USE Customer EXCLUSIVE
+
+      SetMouse( .T. )
+
+      @ 24, 2     SAY  "&lt;F6&gt; = Forward  "
+      @ 24, Col() SAY  "&lt;F7&gt; = Back"
+      SetAppEvent( xbeK_F6, {|| DbSkip( 1 )} )  // skip during
+      SetAppEvent( xbeK_F7, {|| DbSkip(-1 )} )  // READ
+
+      @ 10,10 DBGET Customer-&gt;FName
+      @ 12,10 DBGET Customer-&gt;LName
+      DBREAD
+
+      CLOSE Customer
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="AppEvent().html">AppEvent()</a>
+<br>
+<a href="DbDeregisterClient().html">DbDeregisterClient()</a>
+<br>
+<a href="DbClientList().html">DbClientList()</a>
+<br>
+<a href="DbSuspendNotifications().html">DbSuspendNotifications()</a>
+<br>
+<a href="DbeLoad().html">DbeLoad()</a>
+<br>
+<a href="SetAppEvent().html">SetAppEvent()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

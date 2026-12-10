@@ -1,0 +1,175 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_xcarray()</h2>
+<h3>Return an Array Template for X2CLIP interface</h3>
+ DC_XCARRAY() returns an array which is later passed to DC_XCCALL().
+ The array contains information which is passed to the X2CLIP.EXE
+ program needed to perform requested database operations.  This
+ information includes file names, index keys, conditions, etc.<br><br> The definitions of the array elements are contained in DCXTOC.CH.<br><br> Element              Purpose
+ -------------------- --------------------------------------------
+ XC_ARRAY_OPERATION   Operation Type :
+                      
+                       XC_OPENDATA - Open Database
+                       XC_OPENINDEX - Open Index file
+                       XC_CREATEINDEX - Create Index
+                       XC_CLOSEDATA - Close Database
+                       XC_COPYDATA - Copy a Database
+                       XC_PROGRAM - Run Custom Program
+                       
+ XC_ARRAY_DEFAULT      Value for SET DEFAULT (database directory)
+ XC_ARRAY_DATABASE     Name of Database
+ XC_ARRAY_INDEX        Name of Index File
+ XC_ARRAY_RDD          Name of RDD to use
+ XC_ARRAY_SHARED       Logical .TRUE. if file is opened Shared
+ XC_ARRAY_TAG          Name of Index Tag to select or create
+ XC_ARRAY_KEY          Name of Index Key (for creating indexes)
+ XC_ARRAY_RECORD       Starting Record
+ XC_ARRAY_WHILE        WHILE Clause
+ XC_ARRAY_FOR          FOR Clause
+ XC_ARRAY_EVERY        EVERY Value
+ XC_ARRAY_DATE         Reserved
+ XC_ARRAY_TIME         Reserved
+ XC_ARRAY_ERRORCODE    Reserved
+ XC_ARRAY_UNIQUE       Logical .TRUE. if index is Unique
+ XC_ARRAY_DESCEND      Logical .TRUE. if index is Descending
+ XC_ARRAY_CURRCOUNT    Reserved
+ XC_ARRAY_MESSAGE      Reserved
+ XC_ARRAY_DATA         An array of data to transfer (CARGO).
+                       This array is passed as a parameter to the
+                       program defined in XC_ARRAY_PROGRAM.
+ XC_ARRAY_PROGRAM      Program to Run
+ XC_ARRAY_VERBOSE      Logical .TRUE. if X2CLIP.EXE displays
+                       status messages.
+ XC_ARRAY_INTERPRET    Reserved
+ XC_ARRAY_ACTIVE       Reserved
+ XC_ARRAY_DONE         Reserved
+ XC_ARRAY_MAXCOUNT     Reserved
+ XC_ARRAY_USER1        User Field 1 (up to 254 characters)
+ XC_ARRAY_USER2        User Field 2 (up to 254 characters)
+ XC_ARRAY_USER3        User Field 3 (up to 254 characters)
+ XC_ARRAY_USER4        User Field 4 (up to 254 characters)
+ XC_ARRAY_NEXT         Numeric value (NEXT clause)
+ XC_ARRAY_REST         Logical Value (REST clause)<br><br>
+
+<h3>Syntax:</h3><pre>DC_XCArray() -&#062 aParams
+
+</pre>
+<h3>Returns:</h3><pre> An array.
+</pre>
+<h3>Arguments:</h3><pre>&#060nHandle&#062 is the handle previously returned by DC_XCOpen() when
+opening the X2CLIP session.
+
+&#060aParams&#062 is an array of parameters that is passed to the X2CLIP
+program.  A template for this array is returned by DC_XCArray().
+Individual elements are set to required values depending on the
+operation required by the X2CLIP.EXE program.  Defines for this
+array are contained in DCXTOC.CH.
+
+&#060bEval&#062 is an optional code block to evaluate in a loop.  The
+loop runs continuously until a message is received from the
+X2CLIP.EXE program that the requested task is complete.  The
+code block should be constructed as follows:
+
+    {| nCurr, nMax | ... }
+
+    &#060nCurr&#062 is the current value returned by the X2CLIP.EXE
+    program.  Usually this is a record pointer such as RecNo().
+    &#060nMax&#062 is the maximum value returned by the X2CLIP.EXE
+    program.  Usually this is the total number of records such
+    as RecCount().  These values are constantly updated by a
+    call to DC_XCUpdate() which is part of the Clipper program.
+
+&#060nSleep&#062 is the amount of time to Sleep in the loop between
+calls to evaluate &#060bEval&#062.  The default is 5, where the number
+represents 1/100 of a second.
+
+@&#060aReturn&#062 is the name of a variable which will receive an array
+of data returned by the X2CLIP.EXE program.  This array is
+returned by a call to DC_XCReturn() which is part of the Clipper
+program.
+
+</pre>
+<h3>Examples:</h3><pre>#include "dcxtoc.ch"
+
+PROCEDURE XTest()
+
+/*
+This example demonstrates a re-indexing
+progress bar which using the X2CLIP interface.
+This interface spawns a Clipper
+program to create the index.
+*/
+
+LOCAL aParams, nHandle, lStatus := .t., aIndex, oDlg, ;
+      oSay, oProgress, bEval, lOk := .t., GetList := {}, ;
+      i, nSeconds
+
+nHandle := DC_XCOpen()
+IF nHandle &#060= 0
+  RETURN .f.
+ENDIF
+
+@ 1,1 DCSAY 'Creating Indexes'
+@ 2,1 DCSAY '' SAYOBJECT oSay SAYSIZE 40
+@ 4,1 DCPROGRESS oProgress SIZE 40,1.2 ;
+      COLOR GRA_CLR_RED PERCENT ;
+      EVERY IIF( nMode=1,100,1 )
+
+DCREAD GUI EXIT FIT PARENT @oDlg ;
+   TITLE "Indexing Example"
+
+BEGIN SEQUENCE
+
+aParams := DC_XCARRAY()
+aParams[XC_ARRAY_DEFAULT] := 'C:\express\sample'
+aParams[XC_ARRAY_DATABASE] := 'XTEST.DBF'
+aParams[XC_ARRAY_RDD] := 'DBFCDX'
+aParams[XC_ARRAY_OPERATION] := XC_OPENDATA
+IF !DC_XCCALL( nHandle, aParams )
+  lOk := .f.
+  BREAK
+ENDIF
+
+aIndex := { ;
+   { 'AREACODE','AREACODE',nil,.f.,.f.}, ;
+   { 'EXCHANGE','EXCHANGE',nil,.f.,.f.}, ;
+   { 'CITY',    'CITY',nil,.f.,.f.}      ;
+  }
+
+bEval := {|nCurr,nMax|DC_GetProgress(oProgress,nCurr,nMax)}
+
+nSeconds := Seconds()
+
+FOR i := 1 TO Len(aIndex)
+  oSay:setCaption('Creating Tag ' + aIndex[i,2])
+  aParams := DC_XCARRAY()
+  aParams[XC_ARRAY_DEFAULT] := 'C:\express\sample'
+  aParams[XC_ARRAY_INDEX] := 'XTEST.CDX'
+  aParams[XC_ARRAY_OPERATION] := XC_CREATEINDEX
+  aParams[XC_ARRAY_TAG] := aIndex[i,1]
+  aParams[XC_ARRAY_KEY] := aIndex[i,2]
+  aParams[XC_ARRAY_FOR] := aIndex[i,3]
+  aParams[XC_ARRAY_UNIQUE] := aIndex[i,4]
+  aParams[XC_ARRAY_DESCEND] := aIndex[i,5]
+  IF !DC_XCCALL( nHandle, aParams, bEval, 5 )
+    lOk := .f.
+    BREAK
+  ENDIF
+NEXT
+
+END SEQUENCE
+
+oDlg:Destroy()
+
+DC_XCClose( nHandle )
+
+RETURN lOk
+
+
+
+</pre>
+<h3>Files:</h3><pre>_DCXTOC.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_xccall.HTM">dc_xccall()</A>
+</pre>
+</html>

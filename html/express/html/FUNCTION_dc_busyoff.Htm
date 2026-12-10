@@ -1,0 +1,61 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_busyoff()</h2>
+<h3>Destroy a busy window created with DC_BusyOn()</h3>
+DC_BusyOn() is used to embed a dialog window into another dialog
+window to provide a means to display a "busy" message and to
+temporarily disable the drawing area of the parent window 
+during a process. DC_BusyOff() is used to destroy the temporary
+child window.<br><br>
+<h3>Syntax:</h3><pre>DC_BusyOff( <a href=#dc_busyoff:oBusyDlg>&#060oBusyDlg&#062</a> ) -&#062 nil
+
+
+
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_busyoff:oBusyDlg"></a>&#060oBusyDlg&#062 is a pointer to a dialog window created by
+DC_BusyOn().
+
+</pre>
+<h3>Examples:</h3><pre>FUNCTION XTest()
+
+LOCAL lContinue := .t.
+
+oBusyDlg := DC_BusyOn( SetAppWindow(), ;
+                       {||WaitDialog(@lContinue,@oStatus)} )
+
+DO WHILE !Eof() .AND. lContinue
+
+  oStatus:setCaption('Processing Record ' + Alltrim(Str(n)))
+  SKIP
+  DC_CompleteEvents()
+
+ENDDO
+
+DC_BusyOff(oBusyDlg)
+
+RETURN nil
+
+* -------------------
+
+STATIC FUNCTION WaitDialog( lContinue, oStatus )
+
+LOCAL GetList[0], oBusyDlg, GetOptions 
+
+@ 0,0 DCSAY "Processing" FONT '20.Arial Bold' SAYSIZE 0
+
+@ 2,0 DCSAY '' OBJECT oStatus COLOR GRA_CLR_BLUE FONT '12.Arial Bold' SIZE 30
+
+@ 4,8 DCPUSHBUTTON CAPTION 'Cancel' ACTION {||lContinue := .F. } SIZE 9, 1.2
+
+DCGETOPTIONS NOTITLEBAR HIDE
+
+DCREAD GUI FIT EXIT PARENT @oBusyDlg OPTIONS GetOptions
+
+RETURN oBusyDlg
+
+</pre>
+<h3>Files:</h3><pre>_DCMSG.PRG, DCLIPX.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_waiton.HTM">dc_waiton()</A>
+</pre>
+</html>

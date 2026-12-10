@@ -1,0 +1,139 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>RandomKey()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-06920-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F16C33";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-06930-0000" href="RAt().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-06910-0000" href="RandomInt().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="RandomKey().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="RandomKey().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('RandomKey().html#Example')">Example</a>
+</li>
+<li>
+<a href="RandomKey().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">RandomKey()</h1>
+<a id="REF-06920-0010"></a><p class="descr">Calculates a random character string
+
+</p>
+<a name="syntax" /><pre class="Syntax">RandomKey( &lt;nLen&gt; ) --&gt; cKey
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nLen&gt;
+</dt><dd><p class="Para">The parameter <i>&lt;nLen&gt;</i> determines the length of the
+character string returned.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function returns a character string of the length that is
+determined by the parameter. This character string may include
+all characters ranging from Chr(0) to Chr(255).
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function <i>RandomKey()</i> produces a character string of random
+values. The length is determined by the parameter <i>nLen</i>. If available,
+the function hereby uses the Cryptoprovider of the operating system which
+delivers the maximum entropy available.
+
+</p><p class="Para"><b>Note:</b> A cryptoprovider is available on Windows XP / Windows 2003
+and higher.
+
+</p><p class="Para"><i>RandomKey()</i> follows strict cryptographic standards. However, it
+is slower than the function <a id="REF-06910-0000" href="RandomInt().html">RandomInt()</a>.
+
+</p>
+<h3 class="Heading" id="REF-06920-0110"><a name="Example">Fill a CRT with random RGB values per pixel </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">    // This sample requires the program to be linked as GUI application.
+    // (linker switch /PM:PM or GUI=yes in the project file).
+   PROCEDURE Main()
+      LOCAL oBmp, nXS, nYS
+      LOCAL aSize, cBuff
+      LOCAL cHeader
+
+      CLS
+      aSize := SetAppWindow():currentSize()
+      nXS := Int( aSize[1] )
+      nYS := Int( aSize[2] )
+
+      // Create Bitmap 24 Bit color depth
+      oBmp := XbpBitmap():new():create()
+      oBmp:make(nXS, nYS, , 24)
+
+      // Cut Bitmap Header
+      cHeader := SubStr(oBmp:setBuffer(), 1, oBmp:bufferOffset )
+
+      // Append the header with 3 Byte per pixel.
+      // This is a random RGB value for each pixel
+      cBuff := cHeader + RandomKey( nXS*nYS*3 )
+
+      // Set the buffer and paint
+      oBmp:setBuffer( cBuff )
+      oBmp:draw(, {0,0,nXS,nYS})
+
+      oBmp:destroy()
+      wait
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="RandomInt().html">RandomInt()</a>
+<br>
+<a href="Asc().html">Asc()</a>
+<br>
+<a href="Bin2i().html">Bin2i()</a>
+<br>
+<a href="Bin2l().html">Bin2l()</a>
+<br>
+<a href="Bin2u().html">Bin2u()</a>
+<br>
+<a href="Bin2w().html">Bin2w()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

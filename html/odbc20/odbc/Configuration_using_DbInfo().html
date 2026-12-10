@@ -1,0 +1,226 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Configuration using DbInfo()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="ODBC-00470-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CRR";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="ODBC-00480-0000" href="Configuration_using_DacSession$setProperty().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="ODBC-00460-0000" href="Configuration_using_DbeInfo().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Configuration using DbInfo()</span>
+<a id="ODBC-00470-0010"></a><p class="Para">
+Once a table is opened via the ODBCDBE, information about the used workarea
+can be obtained by calling function DbInfo(). Constants are available in
+ODBCDBE.CH that can be used for this purpose.
+
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="4">Constants for DbInfo() with the ODBCDBE</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">*)</td>
+
+<td class="xpprefcoltitle">Type</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="4"> *) ro=READONLY , a=ASSIGNABLE</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>ODBCDBO_CONCURRENCY</td>
+<td>ro</td>
+<td>N</td>
+<td>ODBC concurrency setting as numeric ID.</td>
+</tr>
+
+<tr>
+<td>ODBCDBO_CREATE_INDEX</td>
+<td>a</td>
+<td>L</td>
+<td>If .T., INDEX ON will issue CREATE INDEX</td>
+</tr>
+
+<tr>
+<td>ODBCDBO_CURSORTYPE</td>
+<td>ro</td>
+<td>N</td>
+<td>ODBC cursor type as numeric ID.</td>
+</tr>
+
+<tr>
+<td>ODBCDBO_DELETED_NAME</td>
+<td>a</td>
+<td>C</td>
+<td>Name of the column to be used for DbDelete()</td>
+</tr>
+
+<tr>
+<td>ODBCDBO_MORE_RESULTS</td>
+<td>ro</td>
+<td>N</td>
+<td>Number of result set if more expected.</td>
+</tr>
+
+<tr>
+<td>ODBCDBO_ODBC_TO_XPP</td>
+<td>a</td>
+<td>A</td>
+<td>Array holding data type mapping information.</td>
+</tr>
+
+<tr>
+<td>ODBCDBO_SCROLLABLE</td>
+<td>ro</td>
+<td>N</td>
+<td>Scroll attribute of ODBC cursor as numeric ID.</td>
+</tr>
+
+<tr>
+<td>ODBCDBO_SELECT_STMT</td>
+<td>ro</td>
+<td>C</td>
+<td>SQL SELECT statement as string.</td>
+</tr>
+
+<tr>
+<td>ODBCDBO_SENSITIVITY</td>
+<td>ro</td>
+<td>N</td>
+<td>ODBC cursor sensitivity as numeric ID.</td>
+</tr>
+
+<tr>
+<td>ODBCDBO_UNIQUE_FIELDS</td>
+<td>a</td>
+<td>A</td>
+<td>Use these fields in SQL WHERE clauses for update/delete operations. It is an array of numeric field positions.</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para"><b>ODBCDBO_CONCURRENCY</b>
+</p><p class="Para">Returns the current concurrency update scheme in use.
+
+</p><p class="Para"><b>ODBCDBO_CREATE_INDEX</b>
+</p><p class="Para">If this property is set to .T., the INDEX ON command will issue
+an CREATE INDEX to the data source. Normally, creating an index
+on the server should be left to the data model of the connected
+data source.
+
+</p><p class="Para"><b>ODBCDBO_CURSORTYPE</b>
+</p><p class="Para">Returns the type of the cursor, see "Values for the ODBC cursor type".
+
+</p><p class="Para"><b>ODBCDBO_DELETED_NAME</b>
+</p><p class="Para">The default behaviour of DbDelete() is not to delete the record physically
+but to mark for later deletion executed by DbPack(). This behaviour can only
+be achieved if the table has a field named "_DELETED" of the type Char(1).
+In some cases, the ODBC data source forbids this name or the appliaction
+already has such a delete field. Using the ODBCDBO_DELETED_NAME info slot
+allows the reconfiguration of that field name used by the ODBCDBE.
+
+</p><p class="Para"><b>ODBCDBO_MORE_RESULTS</b>
+</p><p class="Para">If the result set of interest is known in advance, it can be selected
+by setting the session property ODBCSSN_MORE_RESULTS before the
+execution and and ODBCDBO_MORE_RESULTS can be inquired to get the number
+of the result set after the execution. In this case, only one result set
+can be made available at a time. The numbering of result sets starts with 1.
+</p><p class="Para">If all result sets are to be retrieved, ODBC_MORE_RESULT_NEWAREA must be
+passed as soon as the current result set is not any longer of interest.
+After calling <i>DbInfo( ODBCDBO_MORE_RESULTS, ODBC_MORE_RESULT_NEWAREA )</i>,
+the next result set is made available in a new work. The work area of the
+previous result set is still open and status information are functional,
+but no operations like skipping, updating etc. can be performed any more.
+The new workarea will become the current workarea. If the current value
+is read by calling <i>DbInfo( ODBCDBO_MORE_RESULTS )</i>, zero is returned
+if the new area is opened, or ODBC_MORE_RESULT_NOMORE is returned to indicate
+that there are no more result sets available.
+</p><p class="Para">The special value ODBC_MORE_RESULT_AUTO will position to the
+first result set having columns, that is, it will skip all returned result sets
+that are produced by statements like INSERT, UPDATE etc.
+
+</p><p class="Para"><b>ODBCDBO_ODBC_TO_XPP</b>
+</p><p class="Para">This is is current the data type mapping how an ODBC data type
+is seen by Xbase++. A remap is possible if the data types are
+conversion compatible, like "C" and "M", or "D" and "T", or "N" and "I".
+
+</p><p class="Para"><b>ODBCDBO_SCROLLABLE</b>
+</p><p class="Para">Returns ODBC_SCROLLABLE if a bidrectional navigation is possible.
+In other words, DbSkip(-1) won't work otherwise. Please pay attention
+to this flag if the application (ie. a browse function) requires this.
+
+</p><p class="Para"><b>ODBCDBO_SELECT_STMT</b>
+</p><p class="Para">Returns the current SQL Select-statement.
+
+
+</p><p class="Para"><b>ODBCDBO_SENSITIVITY</b>
+</p><p class="Para">Returns the current update-sensitivity.
+
+</p><p class="Para"><b>ODBCDBO_UNIQUE_FIELDS</b>
+</p><p class="Para">An update (REPLACE) or delete operation should affect only one
+row of a table, but a result set of a SQL statement does not
+always have a unique record identifier, ie. no primary key defined,
+or the cursor is is not directly updatable. In this case,
+all available fields will be used to uniquely identify a row by default.
+This property can be retrieved to know which fields the record (row)
+identification is based on.
+</p><p class="Para">Normally, a primary key is set up on the table on the SQL server.
+However, since ODBC also works on drivers which might not have this
+feature or simply don't return the information, this property tells ODBCDBE
+what the primary fields are. The statements will be shorter, and
+probably will execute faster - but that also depends on the backend.
+It has no effect if updates are made on the cursor.
+
+</p></div><!-- id="content" -->
+</body>
+</html>

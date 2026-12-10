@@ -1,0 +1,67 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_inisave()</h2>
+<h3>Save an array to a *.INI (initialization) file</h3>
+ DC_INISAVE() is used to save an array with the contents of
+ an initilization group to a *.INI file.  *.INI files are used
+ by Windows 3.1 for initialization of various sub-systems and
+ applications and have become a defacto-standard for 
+ initialization systems.
+ 
+
+<h3>Syntax:</h3><pre>DC_IniSave( <a href=#dc_inisave:cIniFile>&#060cIniFile&#062</a>, ;
+            <a href=#dc_inisave:cGroup>&#060cGroup&#062</a>, ;
+            <a href=#dc_inisave:aArray>&#060aArray&#062</a>, ;
+            <a href=#dc_inisave:aReference>&#060aReference&#062</a> ) -&#062 lStatus
+</pre>
+<h3>Returns:</h3><pre> A logical .TRUE. if the initialization group was properly
+ saved, FALSE otherwise.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_inisave:cIniFile"></a>&#060cIniFile&#062 is the name of the *.INI file to save.  If the full
+path is not included in the file name, then it is assumed that
+the file must exist in the same directory as the .EXEcutable
+program or in the directory established by the SET DCLIP=&#060path&#062
+command in your AUTOEXEC.BAT file.  If the file does not exist
+it will be created.  If it already exists, then only the GROUP
+<a name="dc_inisave:cGroup"></a>in the file that matches &#060cGroup&#062 will be updated.
+
+&#060cGroup&#062 is the Group Name you wish to save.
+
+<a name="dc_inisave:aArray"></a>&#060aArray&#062 is the array to write to the initialization group.
+This array may contain values of the following types: 
+(C)haracter, (N)umeric, (D)ate, (L)ogical.
+
+<a name="dc_inisave:aReference"></a>&#060aReference&#062 is a parallel array that contains the same number
+of elements as &#060aArray&#062.  This array contains the name of each
+intialization item for each item in &#060aArray&#062.
+
+</pre>
+<h3>Examples:</h3><pre>/* Sample *.INI file */
+
+* MYCOLORS.INI
+
+[COLORSET_1]
+ColorSet=Standard Color Set
+DotPrompt=W+/B
+StatusLine=N/W
+StatusData=N/W
+
+[COLORSET_2]
+ColorSet=Color Set #2
+DotPrompt=GR+/GR
+StatusLine=N*/N
+StatusData=W+*/N
+
+
+/* -- Example 1  (Saving an array to COLORSET_2 -- */
+
+aRef := {'ColorSet','DotPrompt','StatusLine','StatusData'}
+
+DC_INISAVE('MYCOLORS.INI','COLORSET_2',aColors[2],aRef)
+
+</pre>
+<h3>Files:</h3><pre>_DCINI.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_iniload.HTM">dc_iniload()</A>
+</pre>
+</html>

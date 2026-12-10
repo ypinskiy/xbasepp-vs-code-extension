@@ -1,0 +1,213 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>FWrite()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-05270-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BP2";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-09700-0000" href="GATHER_NAME.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-09430-0000" href="FSize().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="FWrite().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="FWrite().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('FWrite().html#Example')">Example</a>
+</li>
+<li>
+<a href="FWrite().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">FWrite()</h1>
+<a id="REF-05270-0010"></a><p class="descr">Writes a character string into an open file.
+
+</p>
+<a name="syntax" /><pre class="Syntax">FWrite( &lt;nHandle&gt;, &lt;cString&gt;, [&lt;nBytes&gt;] ) --&gt; nBytesWritten
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nHandle&gt;
+</dt><dd><p class="Para"><i>&lt;nHandle&gt;</i> is an integer numeric value returned from either
+FCreate() or FOpen(). It is the file handle for the file provided by
+the operating system.
+</p><p class="Para">Alternatively, constants defined in FILEIO.CH can be specified for
+<i>&lt;nHandle&gt;</i>. They indicate a standard device.
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Predefined file handles for standard devices</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2"> *) Not supported by Windows 95</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>FH_STDIN</td>
+<td>Standard input</td>
+</tr>
+
+<tr>
+<td>FH_STDOUT</td>
+<td>Standard output</td>
+</tr>
+
+<tr>
+<td>FH_STDERR *)</td>
+<td>Standard error</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</dd><dt>&lt;cString&gt;
+</dt><dd><p class="Para"><i>&lt;cString&gt;</i> is the character string written into the file.
+</p></dd><dt>&lt;nBytes&gt;
+</dt><dd><p class="Para"><i>&lt;nBytes&gt;</i> is an integer numeric value which determines the number of
+characters written into the file from <i>&lt;cString&gt;</i>. If <i>&lt;nBytes&gt;</i>
+is missing, all of <i>&lt;cString&gt;</i> is written into the file.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">FWrite() returns an integer numeric value indicating the number of bytes
+actually written into the file. When the return value is less than
+<i>&lt;nBytes&gt;</i>, either an error occurred during the write operation or
+the memory capacity of the storage media is exhausted.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The low level file function FWrite() writes a character string into an
+open file. The write operation begins at the current position of the
+file pointer. By specifying <i>&lt;nBytes&gt;</i>, part or all of the character
+string <i>&lt;cString&gt;</i> can be written into the file. The return value of
+FWrite() corresponds to the number of bytes actually written to the
+file. If the value is not the same as <i>&lt;nBytes&gt;</i>, an error occurred
+which can be diagnosed using the function FError().
+
+</p><p class="Para"><a id="REF-05270-0150" name="REF-05270-0150"></a><span class="updated">Note that FWrite() does not automatically truncate existing file contents.
+If a short character is inserted in a file, the file pointer is advanced
+to the end of the insertion by FWrite(), but the rest of the file remains
+unchanged.
+</span></p>
+<h3 class="Heading" id="REF-05270-0160"><a name="Example">Copy files with FRead() and FWrite() </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-05270-0160"></a><pre class="Code">// In the example the function FCopy() is implemented
+// as a user-defined function with FRead() and FWrite().
+
+   #include "Fileio.ch"
+
+   #define BUFFER_SIZE  2^16
+
+   PROCEDURE Main
+
+      ? FCopy( "OLDFILE.DOC", "NEWFILE.DOC" )
+
+   RETURN
+
+   FUNCTION FCopy( cSourceFile, cTargetFile )
+      LOCAL nSource, nTarget, cBuffer, nBytes
+
+      IF ( nSource := FOpen( cSourceFile, FO_READ ) ) == -1
+         ? "File cannot be opened:",cSourceFile
+
+      ELSEIF ( nTarget := FCreate( cTargetFile, FC_NORMAL ) ) == -1
+
+         FClose( nSource )
+         ? "File cannot be opened:", cTargetFile
+
+      ENDIF
+
+      cBuffer := Space( BUFFER_SIZE )
+      nBytes  := BUFFER_SIZE
+
+      DO WHILE FError() == 0 .AND. nBytes &gt; 0
+         nBytes := FRead( nSource, @cBuffer, BUFFER_SIZE )
+         FWrite( nTarget, Left(cBuffer, nBytes) )
+      ENDDO
+
+      FClose( nSource )
+      FClose( nTarget )
+
+   RETURN FError()
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="FClose().html">FClose()</a>
+<br>
+<a href="FCreate().html">FCreate()</a>
+<br>
+<a href="FError().html">FError()</a>
+<br>
+<a href="FOpen().html">FOpen()</a>
+<br>
+<a href="FRead().html">FRead()</a>
+<br>
+<a href="FReadStr().html">FReadStr()</a>
+<br>
+<a href="FWrite().html">FWrite()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

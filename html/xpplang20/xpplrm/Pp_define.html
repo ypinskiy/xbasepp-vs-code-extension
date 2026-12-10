@@ -1,0 +1,257 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>#define</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-00770-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-00780-0000" href="Pp_error.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-00760-0000" href="Pp_command_translate.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="Pp_define.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('Pp_define.html#Example')">Example</a>
+</li>
+<li>
+<a href="Pp_define.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">#define</h1>
+<a id="REF-00770-0010"></a><p class="descr">Defines symbolic constants or pseudofunctions
+
+</p>
+<a name="syntax" /><pre class="Syntax">#define &lt;Constant&gt;  [&lt;ResultCode&gt;]
+#define &lt;FuncName&gt;( [&lt;Arguments,...&gt;] )  [&lt;Expression&gt;]
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;Constant&gt;
+</dt><dd><p class="Para"><i>&lt;Constant&gt;</i> designates the name for a symbolic constant.
+</p></dd><dt>&lt;ResultCode&gt;
+</dt><dd><p class="Para"><i>&lt;ResultCode&gt;</i> defines the characters with which the preprocessor
+replaces those characters matching what is contained in <i>&lt;Constant&gt;</i>.
+<i>&lt;ResultCode&gt;</i> is optional.
+</p></dd><dt>&lt;FuncName&gt;
+</dt><dd><p class="Para"><i>&lt;FuncName&gt;</i> designates the name of a pseudofunction, with which an
+optional argument list <i>&lt;Arguments,...&gt;</i> may be used. The argument
+list must be enclosed in parentheses and individual arguments should
+not be enclosed in angle brackets.
+</p></dd><dt>&lt;Expression&gt;
+</dt><dd><p class="Para"><i>&lt;Expression&gt;</i> defines the expression which the preprocessor outputs
+to the intermediary file. The expression should always be enclosed in
+parentheses to avoid compilation errors.
+</p><p class="Para"><b>Note:</b> Unlike the <i>#translate</i> or <i>#command</i> directives,
+<i>#define</i> differentiates between upper and lower case.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The <i>#define</i> directive is used to define symbolic constants or
+pseudofunctions. <i>#define</i> causes the preprocessor to perform a
+strict search and replace. The preprocessor uses <i>&lt;Constant&gt;</i> or
+<i>&lt;FuncName&gt;</i> as the search pattern, and replaces every instance that
+it finds with those characters identified in the <i>[&lt;ResultCode&gt;]</i> or
+<i>[&lt;Expression&gt;]</i> portion. As with all Directives, the
+intermediary file created by the preprocessor can be saved for review
+after the compile by using the /P compiler switch.
+</p><p class="Para">Constants or pseudofunctions follow the same naming convention as
+variable or function names. They must begin with a letter or an
+underscore (_), and consist entirely of alphanumeric characters. Note
+that because <i>#define</i> differentiates between upper and lower case
+when performing a match, it is generally advisable to use
+<i>#translate</i> or <i>#xtranslate</i> for defining pseudofunctions.
+</p><p class="Para">It is considered standard practice to write <i>#define</i> constants or
+pseudofunctions in capital letters in source code so that they can be
+easily differentiated from other code. Furthermore, a convention used
+by many programmers is to create <i>#define</i> constants with a known
+prefix, by which they can be grouped and easily understood.
+</p><p class="Para">When constructing a <i>#define</i>, there should be one or more blank
+spaces between the <i>#define</i> and the <i>&lt;Constant&gt;</i> or
+<i>&lt;FuncName&gt;</i> portions of the directive. If a <i>&lt;ResultCode&gt;</i> is
+defined, this must also be separated from the other portions of the
+directive by one or more spaces. The symbol =&gt; used with the
+<i>#command</i> and <i>#translate</i> directives is not used with
+<i>#define</i>. Each <i>#define</i> must be coded as a single statement.
+If a particular <i>#define</i> requires several lines, a semicolon must be
+used at the end of the line as a line continuation character.
+</p><p class="Para">A <i>#define</i> directive is recognized by the preprocessor from the
+point it is defined until the end of that program file. Preprocessor
+directives can also be stored in Include files and are recognized by the
+preprocessor from the line in which they are referenced with the
+<i>#include</i> directive, until the end of the program file. Since
+STD.CH is the source of an implicit <i>#include</i> in every program file,
+any additions to this header file are automatically recognized in every
+program. In addition, the command line compiler switch /U allows the
+programmer to specify a replacement for STD.ch, so that any directives
+included in the replacement header file will also be recognized in any
+program they are used. Contrary to the <i>#command</i> and
+<i>#translate</i> directives, <i>#define</i> directives can be undefined
+using <i>#undef</i>, then defined differently at a subsequent point in
+code.
+</p><p class="Para">The directive <i>#define</i> is used for three purposes:
+</p><p class="Para">The definition of symbolic constants that are the subject of <i>#ifdef</i>
+and <i>#ifndef</i> directives for conditional compilation.
+</p><p class="Para">The definition of readily understandable symbolic constants which are
+replaced with less readable values prior to compilation.
+</p><p class="Para">The definition of pseudofunctions.
+
+</p><a id="REF-00770-0220"></a><p class="Para"><b>Preprocessor constants</b>
+
+</p><p class="Para">A preprocessor constant is defined by <i>#define &lt;Constant&gt;</i> without
+any replacement value. The existence of such a constant can be tested
+by the directives <i>#ifdef</i> or <i>#ifndef</i>. This provides the
+ability to conditionally compile blocks of code, depending on the
+presence or absence of a particular preprocessor constant. For example,
+a typical constant is <i>#define DEBUG</i>. Combining this constant with
+blocks of code within <i>#ifdef DEBUG</i> ... <i>#endif</i> directives
+ensures that code will be compiled that provide extra information to
+track errors. When debugging is complete, the <i>#define DEBUG</i>
+directive can be removed. Subsequent compiles will not include the code
+between the <i>#ifdef DEBUG</i> and <i>#endif</i> directives. A
+preprocessor constant can also be defined on the compiler command line
+by using the /D compiler switch.
+
+</p><p class="Para"><b>Symbolic constants</b>
+</p><p class="Para">Symbolic constants are defined by a <i>#define</i> directive that includes
+a result code <i>&lt;ResultCode&gt;</i> value following the <i>&lt;Constant&gt;</i>
+symbol. This constant is the most common use of <i>#define</i>, and in
+practice serves as a strict search and replace mechanism. A typical
+example of such a directive is the definition of a symbol for an Inkey()
+code or for a character string used with the @...BOX command. Here are
+some examples:
+
+</p><pre class="Code">   #define  K_RETURN  13
+   #define  B_SINGLE  Chr(218) + Chr(196) + Chr(191) + Chr(179) + ;
+                      Chr(217) + Chr(196) + Chr(192) + Chr(179) 
+
+   IF LastKey() == K_RETURN
+      @ 10, 10, 20, 50  BOX  B_SINGLE
+   ENDIF
+</pre>
+<p class="Para">When using symbolic constants, the preprocessor replaces all constants
+it finds in the source code with their associated value. This approach
+has the advantages of making source code more readable, and reducing
+runtime overhead. Code is more readable because the constant can be
+much more intuitive than the associated value. Runtime overhead can be
+reduced and execution increased because constants can remove the
+necessity for using variables. In addition, since preprocessor
+directives can be grouped into an Include file, changing the value of a
+constant across the various source code files that reference the Include
+file is a matter of changing the value associated with the constant in
+the appropriate Include file and performing a recompile of the source
+code modules involved (see <i>#include</i>).
+
+</p><a id="REF-00770-0280"></a><p class="Para"><b>Pseudofunctions</b>
+
+</p><p class="Para">A pseudofunction is an expression that follows a similar syntax for
+calling a function. It consists of the function name followed by a list
+of arguments enclosed in parentheses. Contrary to an actual function, a
+pseudofunction does not have a function body. Instead, it has an
+associated expression that is written to the intermediary file in its
+place that is the subject of the compile.
+</p><p class="Para">The following example shows how to use <i>#define</i> to create a
+pseudofunction:
+
+</p><pre class="Code">#define  MinMax( x, min, max )     (x &gt;= min .AND. max &gt;= x)
+</pre>
+<p class="Para">This type of <i>#define</i> differs from the symbolic constant type by
+virtue of the argument list. Instead of doing straight translation, the
+preprocessor detects which values in the source code correspond to the
+individual arguments listed in the search pattern, and writes those
+values to the intermediary file in the location specified by the
+arguments in the output expression.
+</p><p class="Para">The output of the example <i>#define</i> pseudofunction MinMax() is
+demonstrated in the following example:
+
+</p><pre class="Code">   // Code in the source file  (PRG file)
+      IF MinMax( 5, 1, 10 )
+
+   // Code for the compiler
+      IF (5 &gt;= 1 .AND. 10 &gt;= 5)
+</pre>
+<p class="Para">Pseudofunctions make programming easier since less code must be written
+to achieve the desired result. The preprocessor outputs the valid,
+compilable source that in many cases, such as in the above example,
+eliminates the overhead of a function call. The disadvantage of
+pseudofunctions is that each instance of the pseudofunction represents
+insertion of the same translated source code text. If the translated
+code is very large or occurs in many places, this can lead to code bloat
+within the executable (EXE) file. It is important therefore to weigh
+the benefits of inserting code to reduce function call overhead with
+increasing overall code size.
+</p><p class="Para">Note that because the <i>#define</i> directive is used to create
+pseudofunctions, the preprocessor differentiates between upper and lower
+case when identifying text to translate. This means that in order for
+the translation to work, the pseudofunction must be typed exactly as it
+appears in the directive. Furthermore, all arguments listed in the
+directive must be present in the source code for a match to occur. When
+an argument is missing or if case does not match, the preprocessor
+ignores the source code. To support optional arguments or case
+insensitivity, use the <i>#translate</i> or the <i>#xtranslate</i> directive
+instead of <i>#define</i> see <i>#command</i>/<i>#translate</i>).
+</p>
+<h3 class="Heading" id="REF-00770-0370"><a name="Example">#define samples </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-00770-0370"></a><pre class="Code">// This example uses #define constants for indexing into
+// array elements
+
+   #define  DBS_NAME      1            // Field name
+   #define  DBS_TYPE      2            // Field type
+   #define  DBS_LEN       3            // Field length
+   #define  DBS_DEC       4            // Placing of decimal
+
+   PROCEDURE Main
+      LOCAL aStructure, I, nLen
+
+      USE Customer
+
+      aStructure := DbStruct()         // Create an array of
+      nLen       := Len(aStructure)    // .dbf structure
+
+      FOR i:=1 TO nLen
+         ? aStructure[i, DBS_NAME], ;  // Display the structure
+           aStructure[i, DBS_TYPE], ;
+           aStructure[i, DBS_LEN] , ;
+           aStructure[i, DBS_DEC]
+      NEXT
+
+      CLOSE Customer
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Pp_command_translate.html">#command | #translate</a>
+<br>
+<a href="Pp_ifdef.html">#ifdef</a>
+<br>
+<a href="Pp_ifndef.html">#ifndef</a>
+<br>
+<a href="Pp_undef.html">#undef</a>
+<br>
+<a href="Pp_xcommand_xtranslate.html">#xcommand | #xtranslate</a>
+
+</p>
+</div><!-- id="content" -->
+</body>
+</html>

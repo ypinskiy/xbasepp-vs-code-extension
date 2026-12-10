@@ -1,0 +1,276 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Creating a DBF report in HTML format</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="HRF-00190-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CS1";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="HRF-00220-0000" href="HRF_Class_Reference.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="HRF-00180-0000" href="Filling_a_multi_selection_listbox.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Creating a DBF report in HTML format</span>
+<p class="Para">One of the biggest advantages of HTML is the fact that this tag language
+describes the presentation of a document, or <b>how</b> data is to be 
+displayed. There are a variety of tools available which accept HTML
+formatted files and display their data according to the HTML tags embedding
+the textual content. The two common HTML viewers are NetScape and Microsoft's
+Internet Explorer, and at least one of them exists on almost any desktop
+computer. This leads to an obvious question: Why should you not take
+advantage of the capabilities of HTML viewers? For example, whenever you
+need to create a report from your databases that needs to be previewed
+and printed, you could use the capabilities of an HTML viewer to format
+your documents.
+
+</p><p class="Para">The HRF is a connection to HTML. HRF is implemented in Xbase++, and
+Xbase++ gives you database access. This means: HRF can be used as the
+connector beween data stored in databases and HTML files. The only
+question is: <b>How to transfer data from a database file into a HTML
+file?</b> The answer to this question is subject of the following
+discussion.
+
+</p><p class="Para">The example we have choosen requires very little code and demonstrates
+the most important aspects: We are going to extract a list of phone
+numbers from a customer database and list them in a HTML file ordered
+by customer name. This leads to a tabular DBF report having three
+columns: Lastname, Firstname and Phone number.
+
+</p><p class="Para"><b>The HTML template</b>
+</p><p class="Para">According to the discussions in previous sections, we start with the
+design of the HTML template file that defines how our report will
+be presented. The easiest way to accomplish this is a visual HTML editor
+that displays a HTML file WYSIWYG (what you see is what you get). The
+display of the HTML template file used in this discussion is shown in the
+following image and the HTML code of the template comes next.
+
+</p><center class="single_bitmap"><img class="single_bitmap" src="../img/$phone.gif"></center>
+<center><span class="Para"><i><b>Template file</b></i><br>&nbsp;</span></center>
+<pre class="Code">01: &lt;html&gt;
+02:  &lt;style type="text/css"&gt;
+03:  &lt;!--
+04:  tr {font-family:Arial,Helvetica; font-size:10px;}
+05:  th {font-family:Arial,Helvetica; font-size:14px;
+06:     font-weight:bold; color:#FFFFFF;}
+07:  //--&gt;
+08:  &lt;/style&gt;
+09:  &lt;body&gt;
+10:   &lt;table width="350" border="0" cellspacing="0" cellpadding="3"&gt;
+11:    &lt;tr align="left" bgColor="#000000"&gt;
+12:     &lt;th&gt;Lastname&lt;/th&gt;
+13:     &lt;th&gt;Firstname&lt;/th&gt;
+14:     &lt;th&gt;Phone&lt;/th&gt;
+15:    &lt;/tr&gt;
+16:    &lt;tr id="DATA" bgColor="#EFEFEF"&gt;
+17:     &lt;td id="LAST"&gt;$LASTNAME$&lt;/td&gt;
+18:     &lt;td id="FIRST"&gt;$FIRSTNAME$&lt;/td&gt;
+19:     &lt;td id="PHONE"&gt;$PHONE$&lt;/td&gt;
+20:    &lt;/tr&gt;
+21:   &lt;/table&gt;
+22:  &lt;/body&gt;
+23: &lt;/html&gt;
+</pre>
+<p class="Para">The HTML template uses the &lt;style&gt; tag to define how individual
+HTML tags are displayed (&lt;tr&gt; in line #4 and &lt;th&gt; in line#5). Using
+&lt;style&gt; reduces the size of the resulting HTML file, i.e. this approach
+reduces the download time of the final HTML document.
+
+</p><p class="Para">The HTML code relevant for data transfer is listed in lines #16 to #19: the
+table row receiving data has the ID attibute set, just as each single
+cell in the row. The content of the cells in the template is $LASTNAME$,
+$FIRSTNAME$ and $PHONE$, and this is what is visible in a visual Web
+design tool.
+
+</p><p class="Para"><b>Template processing</b>
+</p><p class="Para">Let us first see how the output of the PRG code processing the template is
+displayed. The data we have used for the following image comes from the
+CUSTOMER.DBF file included in the ..\DATA directory of the Xbase++
+samples.
+
+</p><center class="single_bitmap"><img class="single_bitmap" src="../img/phone.gif"></center>
+<center><span class="Para"><i><b>Result of template processing</b></i><br>&nbsp;</span></center>
+<p class="Para">This image illustrates what the template processor is doing: it uses the
+HTML code of the template file and fills a table with data coming
+from a database. The color of each row of data changes, which enhances the
+readability of the phone-number list.
+
+</p><p class="Para">The PRG code used to produce the phone list is given below. It starts
+with loading the HTML template file and continues with retrieving the
+HRF objects required to receive data stored in the CUSTOMER.DBF file:
+
+</p><pre class="Code">01: // PHONE.PRG
+02: #pragma Library( "HrfClass.lib" )
+03: 
+04: PROCEDURE Main
+05:    LOCAL oDocument := HTMLDocument():loadFile( "$Phone.htm" )
+06:    LOCAL oRow      := oDocument:getElementByID( "DATA" )
+07:    LOCAL oTable    := oRow:setParent()
+08:    LOCAL cColor1   := "#EFEFEF"  
+09:    LOCAL cColor2   := "#CDCDCD"
+10:    LOCAL nCount    := 0
+11:
+12:    USE Customer
+13:    SET INDEX TO CustName  // -&gt; Upper( LASTNAME + FIRSTNAME )
+14:
+15:    oRow:destroy()   
+16: 
+17:    DO WHILE ! Eof()
+18:       oRow:getElement( "LAST"  ):setContent( FIELD-&gt;LASTNAME  )
+19:       oRow:getElement( "FIRST" ):setContent( FIELD-&gt;FIRSTNAME )
+20:       oRow:getElement( "PHONE" ):setContent( FIELD-&gt;PHONE     )
+21: 
+22:       oRow:bgColor := IIf( ++nCount % 2 == 0, cColor1, cColor2 )
+23:       oRow:setParent( oTable )
+24: 
+25:       oRow := oRow:clone()
+26:       SKIP
+27:    ENDDO
+28: 
+29:    oDocument:saveFile( "Phone.htm", 0, "" )
+30: RETURN
+</pre>
+<p CLASS="details" style="padding-left:7em">
+<span CLASS="label" style="white-space:nowrap; min-width:7em;margin-left:-7em">
+Line #5
+</span>
+We can recommend from our HRF experience to have a naming convention
+for the HTML template file and the HTML output file resulting from the 
+template. Our naming convention is: the template file starts with the
+"$" sign and the corresponding output file has the same name without
+the "$" sign ( "$Phone.htm" versus "Phone.htm" )
+
+
+</p>
+<p CLASS="details" style="padding-left:7em">
+<span CLASS="label" style="white-space:nowrap; min-width:7em;margin-left:-7em">
+Line #6
+</span>
+The HRF object having the value "DATA" set for its ID attribute is the
+one which displays $LASTNAME$, $FIRSTNAME$ and $PHONE$ in the template.
+This object reflects a table row (&lt;tr&gt; tag).
+
+
+</p>
+<p CLASS="details" style="padding-left:7em">
+<span CLASS="label" style="white-space:nowrap; min-width:7em;margin-left:-7em">
+Line #7
+</span>
+The parent object of a table row reflects the &lt;table&gt; tag. The table
+object must be retrieved to specify the parent for new row objects.
+
+
+</p>
+<p CLASS="details" style="padding-left:7em">
+<span CLASS="label" style="white-space:nowrap; min-width:7em;margin-left:-7em">
+Line #8
+</span>
+The variables <i>cColor1</i> and <i>cColor2</i> contain HTML compliant
+strings for the color definition of table rows.
+
+
+</p>
+<p CLASS="details" style="padding-left:7em">
+<span CLASS="label" style="white-space:nowrap; min-width:7em;margin-left:-7em">
+Line #10
+</span>
+The variable <i>nCount</i> is used to define alternating colors for
+the rows in the resulting HTML table.
+
+
+</p>
+<p CLASS="details" style="padding-left:7em">
+<span CLASS="label" style="white-space:nowrap; min-width:7em;margin-left:-7em">
+Line #15
+</span>
+The <i>:destroy()</i> method removes a HRF object from the child-list array
+of its parent. This method call makes sure that the table row displaying
+$LASTNAME$, $FIRSTNAME$ and $PHONE$ in the template file will not be
+included in the resulting HTML file.
+
+
+</p>
+<p CLASS="details" style="padding-left:7em">
+<span CLASS="label" style="white-space:nowrap; min-width:7em;margin-left:-7em">
+Line #18
+</span>
+The method call <i>:getElement()</i> retrieves HRF objects reflecting
+&lt;td&gt; tags, or single cells in the table. The content of the cells is
+replaced with data stored in the database using <i>:setContent()</i>
+
+
+</p>
+<p CLASS="details" style="padding-left:7em">
+<span CLASS="label" style="white-space:nowrap; min-width:7em;margin-left:-7em">
+Line #22
+</span>
+The effect of alternating colors for each table row is achieved using
+a counter variable, the modulus operator and an IIf() call. One of
+two colors is assigned to <i>:bgColor</i> which changes the BGCOLOR
+attribute of the &lt;tr&gt; tags in the resulting HTML file.
+
+
+</p>
+<p CLASS="details" style="padding-left:7em">
+<span CLASS="label" style="white-space:nowrap; min-width:7em;margin-left:-7em">
+Line #23
+</span>
+Each row object (&lt;tr&gt; tag) must have as parent the table object (&lt;table&gt; tag).
+
+
+</p>
+<p CLASS="details" style="padding-left:7em">
+<span CLASS="label" style="white-space:nowrap; min-width:7em;margin-left:-7em">
+Line #25
+</span>
+The <i>:clone()</i> method duplicates a HRF object. This is an efficient way
+to create an object having the same attributes and child tags as an
+existing HRF object.
+
+
+</p>
+<p CLASS="details" style="padding-left:7em">
+<span CLASS="label" style="white-space:nowrap; min-width:7em;margin-left:-7em">
+Line #29
+</span>
+The HTML file is stored without indentation and line-end markers. This
+leads to a minimum file size.
+
+
+
+</p>
+</table><br>
+<p class="Para"><b>Conclusions</b>
+</p><p class="Para">We have discussed an efficient way to export data from a DBF
+file into a HTML file. The key is the template file which defines the
+layout for data presentation. This layout can be canged without affecting
+the template processing program as long as the ID attributes remain intact.
+The table row receiving data serves as a kind of sub-template within
+the HTML file since it is duplicated, or cloned, for each record in the
+database and only data is replaced in the cloned row object.
+
+
+</p></div><!-- id="content" -->
+</body>
+</html>

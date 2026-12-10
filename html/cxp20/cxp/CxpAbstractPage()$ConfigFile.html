@@ -1,0 +1,145 @@
+<html>
+<head>
+<title>CxpAbstractPage():ConfigFile</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link rel=stylesheet type="text/css" href="../css/xppref.css">
+</head>
+<body id="CXP-00560-0210">
+<script language="JavaScript">feature_id = "F14CDY";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<a name="top"></a>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="CXP-00560-0620" href="CxpAbstractPage()$Data.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="CXP-00560-0320" href="CxpAbstractPage()$Config.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="Hd1">CxpAbstractPage:ConfigFile</h1>
+<p class="Para"><a id="CXP-00560-0240"></a>
+Fully-qualified filename of the config file of the page.
+
+<br>&nbsp;
+<table border="0" cellspacing="0" cellpadding="0">
+<tr><td align="right" class="iVarAttr">   Attribute: &nbsp;</td><td align="left"  class="iVarAttr">EXPORTED</td></tr>
+<tr><td align="right" class="iVarAttr">   Data type: &nbsp;</td><td align="left"  class="iVarAttr">Character (NIL)</td></tr>
+</table>
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The <i>:ConfigFile</i> member variable is only set if the &lt;CXP/&gt; page is not running in the
+context of an MVC application. In general, page-specific configuration allows to fine-tune
+caching behaviour of a page, or to associate a stand-alone &lt;CXP/&gt; page with an MVC application.
+Other configurable options are the configuration of the hierachical storage manager and 
+the session management. 
+
+</p><p class="Para">The following table gives an overview about the directives allowed in a page-specific
+configuration file.
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Page-specific configuration options</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Directive</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2"> </td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>cachepolicy</td>
+<td>Specify caching policy</td>
+</tr>
+
+<tr>
+<td>sessionmanager</td>
+<td>Configure the session manager</td>
+</tr>
+
+<tr>
+<td>storagemanager</td>
+<td>Configure the storage manager</td>
+</tr>
+
+<tr>
+<td>using</td>
+<td>Load MVC solution</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">NOTE: The following sample config file shows the usage of the configuration options outlined previously.
+</p><pre class="Code">&lt;!-- Session management is done using cookies, --&gt;
+&lt;!-- the session times out after 45 minutes.   --&gt;
+&lt;!-- The session timeout counter is reset with --&gt;
+&lt;!-- each incoming request                     --&gt;
+&lt;sessionmanager
+   provider="CxpCookieSessionManager"
+   timeout="45"/&gt;
+
+&lt;!-- Because this page needs to share session  --&gt;
+&lt;!-- state with another application/page, the  --&gt;
+&lt;!-- storage manager is set up accordingly.    --&gt;
+&lt;storagemanager
+   provider="AppStorageManager"
+   store="/user-account-mgmt/cxp-data/hierarchical-storage"/&gt;
+
+&lt;!-- This pages makes use of the authentication--&gt;
+&lt;!-- controller in the user-account-mgmt       --&gt; 
+&lt;!-- application                               --&gt;
+&lt;using&gt;
+  &lt;solution location="/user-account-mgmt"&gt;
+    &lt;requires controller="Authentification"/&gt;
+  &lt;/solution&gt;
+&lt;/using&gt;
+
+&lt;!--- This page has a caching policy of 5      --&gt; 
+&lt;!--- requests, meaning it is served from the  --&gt; 
+&lt;!--- cache and executed only every 5 requests --&gt;
+&lt;cachepolicy
+   provider="CxpCacheTimeoutByRequests"
+   Requests ="5"
+/&gt;
+
+</pre>
+
+<a name="Bottom">&nbsp;</a>
+</body>
+</html>

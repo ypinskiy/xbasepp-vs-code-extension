@@ -1,0 +1,273 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DllInfo()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04840-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04850-0000" href="DllLoad().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-08290-0000" href="DLLFUNCTION.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DllInfo().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DllInfo().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DllInfo().html#Example')">Example</a>
+</li>
+<li>
+<a href="DllInfo().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DllInfo()</h1>
+<a id="REF-04840-0010"></a><p class="descr">Retrieves runtime information about loaded DLLs.
+
+</p>
+<a name="syntax" /><pre class="Syntax">DllInfo( [&lt;cDllName&gt;|&lt;nDllHandle&gt;], &lt;nDllInfo&gt; ) --&gt; xValue
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cDllName&gt;
+</dt><dd><p class="Para"><i>&lt;cDllName&gt;</i> is a character string containing the file name of a DLL
+without path information. DllInfo() does not automatically load this
+DLL, so to obtain some information (e.g. DLL_INFO_FUNCLIST) the DLL needs
+to be loaded with DllLoad() in advance.
+</p></dd><dt>&lt;nDllHandle&gt;
+</dt><dd><p class="Para">Instead of a DLL's file name, it's numeric handle can be passed as first
+parameter. The Dll handle is returned by the function DllLoad() or can
+be obtained by passing DLL_INFO_HANDLE as second parameter.
+</p><p class="Para">If the first parameter is omitted, DLL_INFO_LIST should be passed as
+the second parameter to obtain an array holding the numeric handles
+of all loaded DLLs which are created with Xbase++.
+</p></dd><dt>&lt;nDllInfo&gt;
+</dt><dd><p class="Para">A #define constant listed in DLL.CH must be used as second parameter. It
+starts with the prefix DLL_INFO_* and determines the return value of
+the function (see below).
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of DllInfo() depends on the second parameter
+and yields various information about a DLL. The following #define constants
+can be used for <i>&lt;nDllInfo&gt;</i>:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Return values of DllInfo()</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">&lt;nDllInfo&gt;</td>
+
+<td class="xpprefcoltitle">Return value</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2"></td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>DLL_INFO_CLASSFUNCLIST</td>
+<td>One dimensional array holding the symbols of exported class functions as character strings</td>
+</tr>
+
+<tr>
+<td>DLL_INFO_FUNCLIST</td>
+<td>One dimensional array holding the symbols of exported functions as character strings</td>
+</tr>
+
+<tr>
+<td>DLL_INFO_HANDLE</td>
+<td>Numeric handle of a DLL</td>
+</tr>
+
+<tr>
+<td>DLL_INFO_IMPORTS</td>
+<td>One dimensional array holding the handles of DLLs which are imported (linked statically) by the DLL as numerics</td>
+</tr>
+
+<tr>
+<td>DLL_INFO_LIST</td>
+<td>One dimensional array holding the numeric handles of loaded DLLs created with Xbase++</td>
+</tr>
+
+<tr>
+<td>DLL_INFO_LOADED</td>
+<td>.T. (true) if DLL is loaded, otherwise .F. (false)</td>
+</tr>
+
+<tr>
+<td>DLL_INFO_NAME</td>
+<td>Character string containing the DLL file name without path information</td>
+</tr>
+
+<tr>
+<td>DLL_INFO_PATHNAME</td>
+<td>Character string containing the full qualified file name of DLL</td>
+</tr>
+
+<tr>
+<td>DLL_INFO_PREFIX</td>
+<td>Function prefix of dynamically loaded DLL (see DllLoad(), second parameter)</td>
+</tr>
+
+<tr>
+<td>DLL_INFO_TYPE</td>
+<td>Numeric corresponding to DLL_TYPE_* constants:</td>
+</tr>
+
+<tr>
+<td>&nbsp;</td>
+<td> - DLL_TYPE_UNKNOWN     = unknown type</td>
+</tr>
+
+<tr>
+<td>&nbsp;</td>
+<td> - DLL_TYPE_GENERAL     = DLL not created with Xbase++</td>
+</tr>
+
+<tr>
+<td>&nbsp;</td>
+<td> - DLL_TYPE_XPP_STATIC  = statically linked DLL</td>
+</tr>
+
+<tr>
+<td>&nbsp;</td>
+<td> - DLL_TYPE_XPP_DYNAMIC = DLL loaded with DllLoad()</td>
+</tr>
+
+<tr>
+<td>&nbsp;</td>
+<td> - DLL_TYPE_XPP_DYNAMIC_NOUNLOAD  = DLL loaded by DllLoad() but cannot be unloaded</td>
+</tr>
+
+<tr>
+<td>DLL_INFO_UNLOADABLE</td>
+<td>.T. (true) if no function implemented in the DLL is currently being executed, otherwise .F. (false)</td>
+</tr>
+
+<tr>
+<td>DLL_INFO_USAGELIST</td>
+<td>One dimensional array holding the symbols of currently executed functions as character strings</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function is used to obtain various information about one or more
+DLL(s) created with Xbase++. This is especially useful when a program
+loads and unloads DLLs dynamically at runtime. The function can determine
+whether or not a DLL is loaded, the directory where the DLL is located
+or a list of exported functions contained in a DLL.
+</p><p class="Para">To obtain the handles of all loaded DLLs, the function is called without
+the first parameter and with DLL_INFO_LIST as the second parameter. The
+returned array contains the numeric handles of the DLLs currently being
+loaded. If a DLL handle is passed as first parameter along with
+DLL_INFO_LIST as the second parameter, DllInfo() includes into the
+array only the handles of this DLL and the DLLs loaded afterwards.
+</p>
+<h3 class="Heading" id="REF-04840-0160"><a name="Example">Determining exported functions of a DLL </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example demonstrates a basic usage scenario for DllInfo(),
+// how to obtain the list of exported functions of a DLL and
+// how to call a function dynamically.
+
+   #include "Dll.ch"
+
+   PROCEDURE Main
+      LOCAL nDllHandle, aFunctions, cPrefix
+
+      // Make sure DLL is loaded
+      IF DllInfo( "Funcs.dll", DLL_INFO_LOADED )
+         nDllHandle := DllInfo( "Funcs.dll", DLL_INFO_HANDLE )
+      ELSE
+         nDllHandle := DllLoad( "Funcs.dll", "My" )
+      ENDIF
+
+      // Retrieve function list and prefix
+      aFunctions := DllInfo( nDllHandle, DLL_INFO_FUNCLIST )
+      cPrefix    := DllInfo( nDllHandle, DLL_INFO_PREFIX )
+
+      IF AScan( aFunctions, "DOSOMETHING" ) &gt; 0
+         // Call function dynamically
+         &amp;( cPrefix + "DoSomething" )()
+      ENDIF
+
+      IF DllInfo( nDllHandle, DLL_INFO_UNLOADABLE )
+         // Function has terminated. DLL can be unloaded.
+         DllUnload( nDllHandle )
+      ENDIF
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DllLoad().html">DllLoad()</a>
+<br>
+<a href="DllUnLoad().html">DllUnload()</a>
+<br>
+<a href="SymbolInfo().html">SymbolInfo()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+Dll.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

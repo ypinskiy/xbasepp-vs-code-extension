@@ -1,0 +1,72 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>CONVERTING MENUS</h2>
+<h3>Converting @PROMPT menus from text to GUI</h3>
+ Let's look at the following Clipper Menu scenario:<br><br> We have a menu which we want to display on the screen
+ by first saving a screen area,  painting a box on the screen,
+ writing all the menu PROMPTS in the boxed area, running the
+ menu, then restoring the original screen.  The code might look
+ something like this:<br><br>  FUNCTION Xtest1()<br><br>  LOCAL cScreen, PromptList, nChoice<br><br>  cScreen := SaveScreen( 8,5,16,75 )
+  @ 8,5 CLEAR TO 16,75
+  @ 8,5 TO 15,75 DOUBLE
+  PromptList := {}
+  SET WRAP ON
+  SET MESSAGE TO 16 CENTER<br><br>  @ 10,10 PROMPT ' Enter New Names ' ;
+          MESSAGE 'Add new names and addresses'
+  @ 11,10 PROMPT ' Print List      ' ;
+          MESSAGE 'Print the Customer List'
+  @ 12,10 PROMPT ' Dial            ' ;
+          MESSAGE 'Dial customers starting at top of list'
+  @ 13,10 PROMPT ' Import          ' ;
+          MESSAGE 'Import a new Customer List'<br><br>  @ 10,40 PROMPT ' Manager         ' ;
+          MESSAGE 'Run the Database Manager'
+  @ 11,40 PROMPT ' Calendar        ' ;
+          MESSAGE 'Check the Appointment Schedule'
+  @ 12,40 PROMPT ' Purge           ' ;
+          MESSAGE 'Remove all the dialed numbers from the list'
+  @ 13,40 PROMPT ' Exit            ' ;
+          MESSAGE 'Quit the program'<br><br>  MENU TO nChoice
+  RestScreen( 8,5,16,75,cScreen)<br><br>  RETURN nChoice<br><br>  /* ----------------------- */<br><br>  Now we want to change the code to display the same PROMPTS
+  in a Windows GUI dialogue box:<br><br>
+  FUNCTION Xtest2()<br><br>  LOCAL PromptList, nChoice<br><br>  #include "express.ch"<br><br>  * cScreen := SaveScreen( 3,5,15,75 )  // don't need this
+  * @ 3,5 TO 15,75 DOUBLE               // don't need this
+  * @ 4,6 CLEAR TO 14,74                // don't need this
+  PromptList := {}
+  SET WRAP ON
+  SET MESSAGE TO 16 CENTER
+  GUI ON // turn on GUI<br><br>  @ 10,10 PROMPT ' Enter New Names ' ;
+          MESSAGE 'Add new names and addresses'
+  @ 11,10 PROMPT ' Print List      ' ;
+          MESSAGE 'Print the Customer List'
+  @ 12,10 PROMPT ' Dial            ' ;
+          MESSAGE 'Dial customers starting at top of list'
+  @ 13,10 PROMPT ' Import          ' ;
+          MESSAGE 'Import a new Customer List'<br><br>  @ 10,40 PROMPT ' Manager         ' ;
+          MESSAGE 'Run the Database Manager'
+  @ 11,40 PROMPT ' Calendar        ' ;
+          MESSAGE 'Check the Appointment Schedule'
+  @ 12,40 PROMPT ' Purge           ' ;
+          MESSAGE 'Remove all the dialed numbers from the list'
+  @ 13,40 PROMPT ' Exit            ' ;
+          MESSAGE 'Quit the program'<br><br>  MENU TO nChoice<br><br>  * RestScreen( 3,5,15,75,cScreen)     // don't need this<br><br>  RETURN nChoice<br><br>  /* --------------------- */<br><br>  That's all there is to it.  "express.ch" translates the
+  @PROMPTS so that they add a new kind of object to the
+  PromptList array and it translates the MENU TO command so it
+  passes the PromptList array to DC_MenuTo() instead of _MenuTo().<br><br>  NOTE: These examples are here for general guidelines on how
+  to approach the conversion of existing code to GUI, not 
+  because it is a recommended method of application conversion.
+  After studying the examples in \express\sample by running
+  XDEMO.EXE, it will become more clear on how to approach the
+  conversion of your application to GUI.  EXPRESS.CH is a very
+  simplistic approach to understanding how the preprocessor can
+  be used in a variety of ways to create a command interface to
+  Xbase++ parts which resembles or closely emulates Clipper text-
+  based syntax.  The recommended approach to converting Clipper
+  applications is to study DCDIALOG.CH and the DC* commands. 
+  This is a much more robust command set specifically designed to
+  produce a full GUI application that is easy to write and 
+  maintain.<br><br><br><br>
+<h3>Files:</h3><pre>EXPRESS.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_menu_to.HTM">dc_menu_to()</A>
+</pre>
+</html>

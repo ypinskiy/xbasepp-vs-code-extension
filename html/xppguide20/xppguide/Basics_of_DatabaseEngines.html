@@ -1,0 +1,214 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Basics of DatabaseEngines</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-00860-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BND";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-00870-0000" href="DatabaseEngines_and_programming_language.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-00850-0000" href="The_Xbase_DatabaseEngine.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Basics of DatabaseEngines</span>
+<a id="GUD-00860-0010"></a><p class="Para">
+The architecture of the Xbase++ DatabaseEngines (DBE) is designed to be
+applicable to any database model. This includes both record oriented
+databases (for example, Xbase databases) as well as set oriented and
+relational databases (for example, SQL databases). A database can be
+described abstractly as having four components:
+
+</p><p CLASS="details" style="padding-left:25em">
+<span CLASS="label" style="white-space:nowrap; min-width:25em;margin-left:-25em">
+DATA component
+</span>
+This component describes the database model or how the data itself is
+stored. "Database" here can be considered analogous to a "table" in the
+relational model or a "structure" in the hierarichal database model.
+
+
+</p>
+<p CLASS="details" style="padding-left:25em">
+<span CLASS="label" style="white-space:nowrap; min-width:25em;margin-left:-25em">
+ORDER component
+</span>
+This component makes a mechanism available to allow the definition of
+logical sort orders based on expressions. This allows leaving the
+pre-existing physical order of the tables intact.
+
+
+</p>
+<p CLASS="details" style="padding-left:25em">
+<span CLASS="label" style="white-space:nowrap; min-width:25em;margin-left:-25em">
+RELATION component
+</span>
+This component defines the relationships between data. It links tables
+either physically or logically based on expressions. The task of this
+component can be considered analogous to the "JOIN operator" in the
+relational model or the "Set-pointer" in the file-based network
+database model.
+
+
+</p>
+<p CLASS="details" style="padding-left:25em">
+<span CLASS="label" style="white-space:nowrap; min-width:25em;margin-left:-25em">
+DICTIONARY component
+</span>
+This component describes the database structure and/or integrity rules.
+
+
+</p>
+<a id="GUD-00860-0060"></a><p class="Para"><p CLASS="details" style="padding-left:0em">
+A DatabaseEngine represents one or more of these four components and
+defines how they interact with the underlying database. The DBE itself
+is contained in a DLL file and is loaded at runtime of a program. For
+example, the file DBFDBE.DLL contains the DBE which provides the
+component for managing DBF files (DATA component). The file NTXDBE.DLL
+contains a DBE which represents a component for orders (ORDER component)
+that is valid for record oriented databases (for example, DBF files).
+This DBE manages index files in the NTX format. The DBFDBE and the
+NTXDBE are DatabaseEngines which each contain only one component for
+data and file management. They are each designated as a "component DBE".
+
+</p>
+</p><p class="Para">Two component DBEs which provide different components can be assembled
+into one new DatabaseEngine which then controls both components and
+combines all the characteristics of the component DBEs within the new
+DBE. Such an assembled DatabaseEngine is called a "compound DBE". A
+compound DBE exists only in memory and is not saved in a file on the
+hard disk. Component DBEs, on the other hand, are stored in files.
+</p><p class="Para">Compound DBEs are generally needed when programming with databases and
+must be created at the start of the program. The appropriate component
+DBEs are loaded into memory using the function DbeLoad() and the
+compound DBE is created using the function DbeBuild(). The following
+program example shows the basic approach:
+
+</p><pre class="Code">   IF .NOT. DbeLoad( "DBFDBE", .T. )          // load component DBE
+      Alert( "DatabaseEngine DBFDBE not loaded", {"OK"} )
+   ENDIF
+
+   IF .NOT. DbeLoad( "NTXDBE", .T. )          // load component DBE
+      Alert( "DatabaseEngine NTXDBE not loaded", {"OK"} )
+   ENDIF
+                                              // create compound DBE
+   IF .NOT. DbeBuild( "DBFNTX", "DBFDBE", "NTXDBE" )
+      Alert( "DBFNTX DatabaseEngine not created", {"OK"} )
+   ENDIF
+</pre>
+<a id="GUD-00860-0100"></a><p class="Para">
+In the example, two component DBEs stored in the files DBFDBE.DLL and
+NTXDBE.DLL are loaded into memory. From these two component DBEs a
+compound DBE is created with the name "DBFNTX". This compound DBE can
+manage DBF files (DATA component) as well as NTX files (ORDER
+component).
+
+</p><p class="Para">The example uses only two of the four basic functions available for
+programming using DatabaseEngines. The next table lists all four
+functions:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Functions for the preparation of DatabaseEngines</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Function</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>DbeLoad()</td>
+<td>Loads component DBE into memory</td>
+</tr>
+
+<tr>
+<td>DbeBuild()</td>
+<td>Creates compound DBE and defines it as current DBE</td>
+</tr>
+
+<tr>
+<td>DbeSetDefault()</td>
+<td>Defines default DBE for file operations</td>
+</tr>
+
+<tr>
+<td>DbeUnLoad()</td>
+<td>Removes DBE from memory</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">The function DbeLoad() loads a component DBE into main memory. Such a
+DBE can be loaded in two ways: hidden and visible. A component DBE which
+is loaded as "hidden" can only be used for creating compound DBEs and
+not directly used for data and file management.
+
+</p><pre class="Code">   DbeLoad( "DBFDBE", .F. )           // load component DBE as visible
+   USE Customer                       // open DBF file
+   Browse()                           // perform file operations
+</pre>
+<p class="Para">In this example, the component DBE is loaded as visible (.F. means not
+"hidden" here). Therefore the DBE can be used to open a DBF file, and
+execute file operations. The following example shows the opposite:
+
+</p><pre class="Code">   DbeLoad( "DBFDBE", .T. )           // load component DBE as hidden
+   USE Customer                       // runtime error
+</pre>
+<p class="Para">Here the component DBE is loaded as "hidden" and any attempt to use it
+for file management leads to a runtime error. The DBE can only be used
+to create a compound DBE using the function DbeBuild().
+</p><p class="Para"><b>Note:</b>
+The compound DBE "DBFNTX" is created by default each time an Xbase++
+program is started. This means that all file and index commands and
+functions work with this DatabaseEngine by default. The DBFNTX DBE is
+created in the file DBESYS.PRG. The function DbeSys() contained in this
+file is called each time an Xbase++ program starts.
+
+</p><p class="Para">The DBFNTX DatabaseEngine consists of only two components and is able
+to mimic the database model of Clipper in how it handles DBF files
+and NTX files. The RELATION component is unique in this database model
+in that no DBE is required for the RELATION component. Also there is no
+DICTIONARY component, because this is not supported by the database
+model.
+
+
+</p></div><!-- id="content" -->
+</body>
+</html>

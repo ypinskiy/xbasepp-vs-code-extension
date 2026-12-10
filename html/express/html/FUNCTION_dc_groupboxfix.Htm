@@ -1,0 +1,75 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_groupboxfix()</h2>
+<h3>A Get-Set function used to fix group box problem on XP</h3>
+DC_GroupBoxFix() is a Get-Set function that is used to set the
+method in which DCGROUP static boxes will be created due to an 
+Xbase++ anomoly that displays XbpRadioButton() objects incorrectly
+when the parent is a XbpStatic() type XBPSTATIC_TYPE_GROUPBOX 
+and the application is using a MANIFEST file.<br><br>Run the sample program in \exp18\samples\xp for more information
+about using manifest files to display XP style dialog objects.<br><br>When set to .T., every DCGROUP command will create two XbpStatic() 
+objects instead of one.  The parent of the groupbox will be a 
+static of type text and will be the exact same size.  This 
+eliminates the display problem under XP.
+
+<h3>Syntax:</h3><pre>DC_GroupBoxFix( [<a href=#dc_groupboxfix:lFix>&#060lFix&#062</a>] ) -&#062 lOldFix
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_groupboxfix:lFix"></a>&#060lFix&#062 if .TRUE. will create two XbpStatic objects, if .FALSE.
+will function normally and create only one XbpStatic object.
+</pre>
+<h3>Examples:</h3><pre>#INCLUDE "dcdialog.CH"
+
+FUNCTION main
+
+LOCAL GetList[0], GetOptions, d := Date(), nGroup := 3, i, oGroup, oStatic, ;
+      lCheck := .F.
+
+IF 'Windows XP' $ Os() .AND. File('TEST.EXE.MANIFEST')
+  DC_GroupBoxFix(.t.) 
+ENDIF
+
+FOR i := 1 TO 10
+  @ i,0 DCSAY 'Date ' + Alltrim(Str(i)) GET d POPUP {|d|DC_PopDate(d,,,,,,2)}
+NEXT
+
+@ 1,27 DCGROUP oGroup CAPTION 'Group Test' SIZE 20,10 PARENT oStatic
+
+FOR i := 1 TO 4
+  @ i,1 DCRADIO nGroup VALUE i PROMPT 'Radio Button ' + Alltrim(Str(i)) PARENT oGroup
+NEXT
+
+FOR i := 1 TO 4
+  @ i+4,1 DCCHECKBOX lCheck PROMPT 'Check Box ' + Alltrim(Str(i)) PARENT oGroup
+NEXT
+
+FOR i := 1 TO 10
+  @ i,50 DCPUSHBUTTON CAPTION 'Button ' + Alltrim(Str(i)) ;
+    SIZE 10,1 ACTION {||MsgBox('button test')}
+NEXT
+
+DCGETOPTIONS ;
+   SAYWIDTH 50 ;
+   SAYRIGHTBOTTOM ;
+   HILITEGETS GRA_CLR_RED ;
+   COLORGETS { {GRA_CLR_RED,GRA_CLR_YELLOW} } ;
+   BUTTONALIGN DCGUI_BUTTONALIGN_CENTER
+
+DCREAD GUI ;
+   FIT ;
+   MODAL ;
+   SETAPPWINDOW ;
+   ADDBUTTONS ;
+   OPTIONS GetOptions ;
+   TITLE 'XP Manifest Sample'
+
+RETURN nil
+
+* -----------
+
+PROC appsys
+RETURN
+
+</pre>
+<h3>Files:</h3><pre>_DCCLASS.PRG, DCLIPX.DLL</pre>
+</html>

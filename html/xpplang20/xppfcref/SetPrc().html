@@ -1,0 +1,149 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>SetPrc()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-07360-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-07370-0000" href="SetTimerEvent().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-07350-0000" href="SetPos().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="SetPrc().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="SetPrc().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('SetPrc().html#Example')">Example</a>
+</li>
+<li>
+<a href="SetPrc().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">SetPrc()</h1>
+<a id="REF-07360-0010"></a><p class="descr">Resets the internal counters of the functions PRow() and PCol().
+
+</p>
+<a name="syntax" /><pre class="Syntax">SetPrc( &lt;nRow&gt;, &lt;nCol&gt; ) --&gt; NIL
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nRow&gt;
+</dt><dd><p class="Para"><i>&lt;nRow&gt;</i> is a positive integer which is assigned to the row counter
+of the function PRow().
+</p></dd><dt>&lt;nCol&gt;
+</dt><dd><p class="Para"><i>&lt;nCol&gt;</i> is a positive integer which is assigned to the column
+counter of the function PCol().
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of SetPrc() is always NIL.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function SetPrc() redefines the counters in the two functions
+PRow() and PCol(). This is required when non-printable control
+characters are sent to the printer. These can be special characters
+which affect the font of the printer or those which cause a line feed.
+When control characters are sent to the printer there are differences
+between the current position of the print head and the internal counters
+of the functions PRow() and PCol(). These differences are corrected
+using SetPrc().
+</p><p class="Para">For example, when the print is changed to bold the corresponding control
+characters must be sent to it. These characters increment the counter
+from PCol(), but do not lead to output and consequently do not change
+the position of the print head. Since the control characters differ with
+different printer models, PCol() does not attempt to recognize any
+control characters but counts each character sent to the printer.
+</p><p class="Para">When the print output uses the command @...SAY, an EJECT automatically
+occurs as soon as the row position for the output is less than the row
+position of the last output. SetPrc() can be used to suppress this
+behavior if it sets the counters in PRow() to a new value which is less
+than the last row position.
+</p>
+<h3 class="Heading" id="REF-07360-0130"><a name="Example">SetPrc() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example shows the function PrintEscSequence(),
+// which uses SetPrc() to keep position of the print head
+// in agreement with PCol() when control characters are
+// output.
+// Control characters shown are Epson escape codes.
+
+   PROCEDURE Main
+
+      SET DEVICE TO PRINTER
+
+      @ 0,0 SAY "Normal text"
+
+      PrintEscSequence( Chr(27)+Chr(69) )  // Bold ON
+
+      @ 0,PCol() + 1 SAY "Bold printed text"
+
+      PrintEscSequence( Chr(27)+Chr(70) ) // Bold OFF
+      PrintEscSequence( Chr(27)+Chr(52) ) // Italic ON
+
+      @ 0,PCol() + 1 SAY "Italic printed text"
+
+      PrintEscSequence( Chr(27)+Chr(53) ) // Italic OFF
+
+      EJECT
+      SET DEVICE TO SCREEN
+
+   RETURN
+
+   FUNCTION PrintEscSequence( cEscSeq )
+      LOCAL nRow := PRow(), nCol := PCol()
+
+      ?? cEscSeq
+
+   RETURN SetPrc( nRow, nCol )
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="PCol().html">PCol()</a>
+<br>
+<a href="PRow().html">PRow()</a>
+<br>
+<a href="SET_DEVICE.html">SET DEVICE</a>
+<br>
+<a href="Set().html">Set()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

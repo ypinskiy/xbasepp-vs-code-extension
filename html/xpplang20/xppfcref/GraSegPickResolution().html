@@ -1,0 +1,203 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>GraSegPickResolution()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-05770-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-05780-0000" href="GraSegPriority().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-05760-0000" href="GraSegOpen().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="GraSegPickResolution().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="GraSegPickResolution().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('GraSegPickResolution().html#Example')">Example</a>
+</li>
+<li>
+<a href="GraSegPickResolution().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">GraSegPickResolution()</h1>
+<p class="descr">Determines size of the sensitive region around the mouse pointer used to
+search for segments.
+</p>
+<a name="syntax" /><pre class="Syntax">GraSegPickResolution( [&lt;oPS&gt;], ;
+                      [&lt;aCenter&gt;], [&lt;aSize&gt;] ) --&gt; lSuccess
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;oPS&gt;
+</dt><dd><p class="Para">The argument <i>&lt;oPS&gt;</i> specifies the presentation space in
+which the sensitive rectangle is defined.
+If the current window is an XbpCrt window, <i>&lt;oPS&gt;</i>
+is optional. If it is NIL, the return value of SetAppWindow():presSpace()
+is used. In all other cases <i>&lt;oPS&gt;</i> is not optional. It must be
+created using XbpPresSpace():new().
+A "Micro PS" cannot be used for this function.
+</p></dd><dt>&lt;aCenter&gt; := { &lt;nX&gt;, &lt;nY&gt; }
+</dt><dd><p class="Para"><i>&lt;aCenter&gt;</i> determines the point within the sensitive rectangle by
+which the rectangle is fixed to the tip of the mouse pointer. By default
+this point lies in the middle of the rectangle, meaning it is found at
+half the width and half the height.
+</p></dd><dt>&lt;aSize&gt; := { &lt;nXSize&gt;, &lt;nYSize&gt; }
+</dt><dd><p class="Para"><i>&lt;aSize&gt;</i> determines the dimension of the sensitive rectangle around
+the mouse pointer. <i>&lt;nXSize&gt;</i> specifies the number of pixels in the x
+direction (width) and <i>&lt;nYSize&gt;</i> specifies the number of pixels in
+the y direction (height). If <i>&lt;aSize&gt;</i> is not specified, the function
+sets a default size for the rectangle. This corresponds to the cell size
+of the currently set font (oFont:width and oFont:height; see XbpFont()).
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of GraSegPickResolution() is .T. (true) when the
+sensitive rectangle was defined, otherwise it is .F. (false).
+If the return value equals .F., the cause of error can be determined
+using GraError().
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function GraSegPickResolution() determines the resolution with which
+graphic segments are found using the function GraSegFind(). A
+rectangular area is defined around the mouse pointer and is moved along
+with the mouse pointer. If this rectangle overlaps a graphic segment,
+the corresponding segment ID is included in the array returned by
+GraSegFind().
+</p>
+<h3 class="Heading" id="REF-05770-0130"><a name="Example">Setting the size of the sensitive region </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example three different colored segments are drawn.
+// When the left mouse button clicks in a segment, the priority
+// of the applicable segment is placed first so that the
+// clicked segment is brought into the foreground.
+// By pressing F10, values for the size of the sensitive
+// rectangle around the mouse pointer used to find the
+// segments can be changed.
+
+   #include "Gra.ch"
+   #include "Xbp.ch"
+   #include "Appevent.ch"
+
+   PROCEDURE Main
+      LOCAL nBox1, nBox2, nArc, aAttr, aColor, bSetColor
+      LOCAL aSegment, aFound, mp1, mp2, nEvent := xbe_None
+      LOCAL GetList := {}, nX, nY
+
+      CLS
+                                       // area attributes for
+      aAttr := Array( GRA_AA_COUNT )   // circle and box
+      aAttr [ GRA_AA_SYMBOL ] := GRA_SYM_HALFTONE
+                                       // code block to change color
+      bSetColor  := {|nColor| aAttr [ GRA_AA_COLOR ] := nColor, ;
+                              GraSetAttrArea( NIL, aAttr ) }
+                                       // graphic mouse coordinates
+      SetAppWindow():mouseMode := XBPCRT_MOUSEMODE_PM
+      SetMouse(.T.)                    // activate mouse
+
+      aSegment := {}
+      aColor   := { GRA_CLR_RED, GRA_CLR_GREEN, GRA_CLR_BLUE }
+
+      AAdd( aSegment, GraSegOpen( NIL, GRA_SEG_MODIFIABLE ) )
+      Eval( bSetColor, aColor[1] )     // create segments (red box)
+      GraBox( NIL, { 80,120}, {200,200}, GRA_FILL )
+      GraSegClose()
+
+      AAdd( aSegment, GraSegOpen( NIL, GRA_SEG_MODIFIABLE ) )
+      Eval( bSetColor, aColor[2] )     // green box
+      GraBox( NIL, {150, 70}, {330,150}, GRA_FILL )
+      GraSegClose()
+
+      AAdd( aSegment, GraSegOpen( NIL, GRA_SEG_MODIFIABLE ) )
+      Eval( bSetColor, aColor[3] )     // blue circle
+      GraArc( NIL, {120,100},  80,,,, GRA_FILL )
+      GraSegClose()
+
+      DO WHILE nEvent &lt;&gt; xbeM_RbClick  // cancel with right mouse click
+
+         nEvent := AppEvent( @mp1, @mp2,,0 )
+         IF nEvent == xbeM_LbDown      // left mouse click
+            aFound := GraSegFind(NIL, mp1 )
+            @ MaxRow(),0 SAY Space(80)
+
+            IF ! Empty( aFound )       // segment in foreground
+               GraSegPriority( NIL, aFound[1], 0, GRA_SEG_HIGHER_PRI )
+               GraSegDraw( NIL, aFound[1] )
+               SetPos( MaxRow(), 0 )
+               Aeval( aFound, {|n| QQout(n)} )
+            ENDIF
+
+         ELSEIF nEvent == xbeK_F10     // input new values
+            SetMouse(.F.)              // deactivate mouse
+            nX := 16                   // for input
+            nY :=  8
+            SetCursor(1)
+            @ 0,0 SAY "Resolution in X:" GET nX PICTURE "99"
+            @ 1,0 SAY "Resolution in Y:" GET nY PICTURE "99"
+            READ
+            SetCursor(0)
+            SetMouse(.T.)
+
+            IF Updated()               // resize sensitive region
+               GraSegPickResolution( , , {nX,nY} )
+            ENDIF
+         ENDIF
+
+      ENDDO
+
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="GraError().html">GraError()</a>
+<br>
+<a href="GraSegFind().html">GraSegFind()</a>
+<br>
+<a href="GraSegOpen().html">GraSegOpen()</a>
+<br>
+<a href="GraSegPriority().html">GraSegPriority()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+Gra.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPUI1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

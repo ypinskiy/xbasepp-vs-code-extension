@@ -1,0 +1,125 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_guimemoedit()</h2>
+<h3>A GUI replacement for MemoEdit()</h3>
+ DC_GuiMemoEdit() is a GUI replacement for MemoEdit() that 
+ functions similiar to MemoEdit() except that it is displayed in 
+ GUI mode with extra buttons for Save and Abort and a line/column 
+ counter.  <br><br> DC_GuiMemoEdit() recognizes both the XbpMLE() set of editing 
+ keys (Windows standard) and the MemoEdit() set of editing
+ keys (WordStar standard).
+
+<h3>Syntax:</h3><pre>DC_GuiMemoEdit( <a href=#dc_guimemoedit:cMemo>&#060cMemo&#062</a>, ;
+             <a href=#dc_guimemoedit:nTop>&#060nTop&#062</a>, ;
+             <a href=#dc_guimemoedit:nLeft>&#060nLeft&#062</a>, ;
+             <a href=#dc_guimemoedit:nBottom>&#060nBottom&#062</a>, ;
+             <a href=#dc_guimemoedit:nRight>&#060nRight&#062</a>, ;
+             <a href=#dc_guimemoedit:lEditMode>&#060lEditMode&#062</a>, ;
+             <a href=#dc_guimemoedit:bcUserFunc>&#060bcUserFunc&#062</a>, ;
+             <a href=#dc_guimemoedit:nLineLen>&#060nLineLen&#062</a>, ;
+             <a href=#dc_guimemoedit:nTabSize>&#060nTabSize&#062</a>, ;
+             <a href=#dc_guimemoedit:nBufferRow>&#060nBufferRow&#062</a>, ;
+             <a href=#dc_guimemoedit:nBufferCol>&#060nBufferCol&#062</a>, ;
+             <a href=#dc_guimemoedit:nWindowRow>&#060nWindowRow&#062</a>, ;
+             <a href=#dc_guimemoedit:nWindowCol>&#060nWindowCol&#062</a>, ;
+             <a href=#dc_guimemoedit:cTitle>&#060cTitle&#062</a> ) -&#062 cMemo
+
+
+
+
+
+</pre>
+<h3>Returns:</h3><pre> A Character String.</pre>
+<h3>Arguments:</h3><pre><a name="dc_guimemoedit:cMemo"></a>&#060cMemo&#062 contains a character string or the contents of a memo 
+field. This character string is copied into the text buffer for 
+DC_GuiMemoEdit() and can then be displayed and/or edited. When &#060cString&#062 is not specified, MemoEdit() begins with an empty text buffer. 
+
+<a name="dc_guimemoedit:nTop"></a>&#060nTop&#062 is an integer numeric value specifying the top screen row 
+at which the edit window is displayed by DC_GuiMemoEdit(). The four 
+<a name="dc_guimemoedit:nRight"></a><a name="dc_guimemoedit:nBottom"></a><a name="dc_guimemoedit:nLeft"></a>arguments &#060nTop&#062 , &#060nLeft&#062 , &#060nBottom&#062 and &#060nRight&#062 determine the 
+screen coordinates for the edit window. Row positions for the 
+window can range from zero to MaxRow() and column positions can 
+range from zero to MaxCol(). 
+
+&#060nLeft&#062 is an integer numeric value specifying the left screen 
+column for the edit window display. The default value is zero. 
+
+&#060nBottom&#062 is an integer numeric value specifying the bottom row 
+for the edit window display. The default value is MaxRow(). 
+
+&#060nRight&#062 is an integer numeric value specifying the right screen 
+column for the edit window display. The default value is MaxCol(). 
+
+<a name="dc_guimemoedit:lEditMode"></a>&#060lEditMode&#062 is used to select either the edit or the display mode. 
+If .T. (true) is specified, the text buffer can be edited. When the 
+value .F. (false) is specified for &#060lEditMode&#062 , the text buffer is 
+displayed and the user can only browse (not edit) the text buffer. 
+The default value is .T. (true). 
+
+<a name="dc_guimemoedit:bcUserFunc"></a>&#060bcUserFunc&#062 can contain a code block, a character string with the 
+name of a user-defined function or the value .F. (false). When 
+&#060bcUserFunc&#062 contains a code block, it is executed after each keypress 
+not processed by DC_GuiMemoEdit(). Similarly, when the function name of a 
+user function is passed as a character string (without parentheses),
+this function is called after each keypress not processed by 
+DC_GuiMemoEdit(). If a function name is specified, the function must not 
+be declared STATIC. A code block, however, can call a 
+STATIC FUNCTION.  Only the following keys will activate the evaluation
+of &#060bcUserFunc&#062: F1 thru F12, Ctrl-F1 trhu Ctrl-F12, Alt-F1 thru Alt-F12,
+Alt-A thru Alt-Z.  Two parameters are passed to the code block:
+(1) the key value pressed, (2) a pointer to the XbpMle() object used as
+the memo editor.
+
+<a name="dc_guimemoedit:nLineLen"></a>The argument &#060nLineLen&#062 specifies the length of a line where 
+DC_GuiMemoEdit() automatically performs a word wrap. When &#060nLineLen&#062 is 
+greater than the width of the edit window and an attempt is made 
+to move the cursor past the window border, the text is scrolled 
+horizontally. &#060nRight&#062 - &#060nLeft&#062 is used as the default value 
+for &#060nLineLen&#062 . 
+
+<a name="dc_guimemoedit:nTabSize"></a>&#060nTabSize&#062 specifies the number of blank spaces inserted into the 
+text when the tab key (K_TAB) is pressed. By default four blank 
+spaces are inserted by K_TAB. 
+
+<a name="dc_guimemoedit:nBufferRow"></a>&#060nBufferRow&#062 is an integer numeric value specifying the text row 
+where the cursor is positioned when MemoEdit() is called. The value
+range for &#060nBufferRow&#062 is from one to the entire number of rows in 
+<a name="dc_guimemoedit:nBufferCol"></a>&#060cString&#062 . The default value is one. &#060nBufferRow&#062 and &#060nBufferCol&#062
+<a name="dc_guimemoedit:nWindowRow"></a>position the cursor within the text buffer, while &#060nWindowRow&#062 and 
+<a name="dc_guimemoedit:nWindowCol"></a>&#060nWindowCol&#062 determine the initial position of the cursor in the 
+edit window. 
+
+&#060nBufferCol&#062 is an integer numeric value indicating the column 
+within the text row specified by &#060nBufferRow&#062 where the cursor is 
+positioned when DC_GuiMemoEdit() is called. The value range for 
+&#060nBufferCol&#062 is from zero to &#060nLineLen&#062 . The default value is 
+zero. 
+
+&#060nWindowRow&#062 specifies the row within the edit window where the 
+cursor is positioned when DC_GuiMemoEdit() is called. The value range 
+for &#060nWindowRow&#062 is from zero to &#060nBottom&#062 - &#060nTop&#062 . The default 
+value is zero. 
+
+&#060nWindowCol&#062 specifies the column within the edit window where the 
+cursor is positioned when DC_GuiMemoEdit() is called. The value range 
+for &#060nWindowCol&#062 is from zero and to &#060nRight&#062 - &#060nLeft&#062 . The 
+default value is zero. 
+
+<a name="dc_guimemoedit:cTitle"></a>&#060cTitle&#062 is the title to display in the window.
+
+
+</pre>
+<h3>Examples:</h3><pre> USE Address NEW 
+ 
+ DC_GuiMemoEdit( Address-&#062Memo, 5, 10, 20, 60, .F., .F.) 
+ 
+
+
+ 
+
+
+</pre>
+<h3>Files:</h3><pre>_DCMEMOE.PRG, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre></pre>
+</html>

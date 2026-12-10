@@ -1,0 +1,155 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>SKIP</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-09060-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BJ2";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-07380-0000" href="Sleep().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-07060-0000" href="ShellLinkResolve().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="SKIP.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="SKIP.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('SKIP.html#Example')">Example</a>
+</li>
+<li>
+<a href="SKIP.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">SKIP</h1>
+<a id="REF-09060-0010"></a><p class="descr">Positions the record pointer relative to the current record.
+
+</p>
+<a name="syntax" /><pre class="Syntax">SKIP [&lt;nRecords&gt;] [ALIAS &lt;cAlias&gt; | &lt;nWorkArea&gt;]
+SKIP [&lt;nRecords&gt;] [IN &lt;cAlias&gt; | &lt;nWorkArea&gt;]
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nRecords&gt;
+</dt><dd><p class="Para"><i>&lt;nRecords&gt;</i> is an integer specifying the number of records by
+which the record pointer is moved. If <i>&lt;nRecords&gt;</i> is less than zero,
+the record pointer is moved backward, otherwise it is moved forward. The
+default value for <i>&lt;nRecords&gt;</i> is 1. Movement using this command is
+done on the basis of logical records.
+</p></dd><dt>&lt;cAlias&gt;
+</dt><dd><p class="Para"><i>&lt;cAlias&gt;</i> is either a literal alias name or a character expression
+in parentheses containing the alias name for the work area whose
+record pointer is to be moved.
+</p></dd><dt>&lt;nWorkArea&gt;
+</dt><dd><p class="Para"><i>&lt;nWorkArea&gt;</i> can be specified as an alternative to <i>&lt;cAlias&gt;</i>.
+It is a positive integer indicating the ordinal number of the work area
+whose record pointer is moved. The argument can appear as a literal or
+as a numeric expression in parentheses.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The file command SKIP moves the record pointer in a work area by
+<i>&lt;nRecords&gt;</i> records. When the command is used without the ALIAS
+option, SKIP positions the record pointer in the current work area.
+</p><p class="Para">If an attempt is made to position the record pointer in front of the
+first record, it is set to the first record and the function Bof()
+returns the value .T. (true). When the record pointer is positioned
+after the last record, it is set to the "Phantom" data record (for DBF
+files, it corresponds to the record pointer position LastRec()+1) and
+the function Eof() returns the value .T. (true).
+</p><p class="Para">SKIP moves the record pointer on the basis of the logical records
+in the work area. When an index and/or a filter condition is active,
+sorting and filtering are considered.
+</p><p class="Para">The functional equivalent of the command SKIP is the function DbSkip().
+</p>
+<h3 class="Heading" id="REF-09060-0140"><a name="Example">SKIP </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, the effect of SKIP is displayed
+
+   PROCEDURE Main
+      USE Customer NEW
+
+      ? RecNo()               // result: 1
+      ? LastRec()             // result: 100
+
+      SKIP
+      ? RecNo()               // result: 2
+
+      SKIP 20
+      ? RecNo()               // result: 22
+
+      SKIP -5
+      ? RecNo()               // result: 17
+
+      SKIP -20
+      ? RecNo()               // result: 1
+      ? Bof()                 // result: .T.
+
+      SKIP 1000
+      ? RecNo()               // result: 101
+      ? Eof()                 // result: .T.
+
+      USE
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Bof().html">Bof()</a>
+<br>
+<a href="COMMIT.html">COMMIT</a>
+<br>
+<a href="DbSkip().html">DbSkip()</a>
+<br>
+<a href="Eof().html">Eof()</a>
+<br>
+<a href="GO.html">GO</a>
+<br>
+<a href="LOCATE.html">LOCATE</a>
+<br>
+<a href="RecNo().html">RecNo()</a>
+<br>
+<a href="SEEK.html">SEEK</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+STD.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

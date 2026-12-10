@@ -1,0 +1,86 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_dbgotop()</h2>
+<h3>Go to the Top of a set of Scoped Records</h3>
+ DC_DBGOTOP() is used to go to the first record in a group of
+ "scoped" records.  Scopes are set via the DC_SetScope() function.
+ If a scope is not set or the ADSDBE is the data driver in the
+ current workarea, then DC_DBGOTOP() simply calls dbGoTop()
+ therefore it can be used as a replacement for dbGoTop(). <br><br>
+<h3>Syntax:</h3><pre>DC_DbGoTop () -&#062 nil
+
+
+</pre>
+<h3>Returns:</h3><pre> Nil.
+</pre>
+<h3>Arguments:</h3><pre> None.
+</pre>
+<h3>Notes:</h3>
+<h3>Examples:</h3><pre> #include 'dcdialog.ch'
+ #include 'appevent.ch'
+
+ PROCEDURE XTest()
+
+ LOCAL GetList := {}, oBrowse, aPres, cScopeTop, cScopeBot
+
+ USE ..\XDOC\EXPRESS INDEX ..\XDOC\EXPRESS.CDX ;
+     VIA FOXCDX ALIAS XDOC
+
+ OrdSetFocus('COMMAND')
+ DC_KeyStat(.t.)
+
+ @ 3,1 DCBROWSE oBrowse ALIAS 'XDOC' ;
+   SIZE 77,11.8 ;
+   FREEZELEFT {1}
+
+
+ DCBROWSECOL FIELD XDOC-&#062command ;
+   HEADER "Command" PARENT oBrowse
+
+ DCBROWSECOL FIELD XDOC-&#062type  ;
+   HEADER "Type" PARENT oBrowse
+
+ DCBROWSECOL FIELD XDOC-&#062short ;
+   HEADER "Short Description" PARENT oBrowse
+
+ DCBROWSECOL FIELD XDOC-&#062module ;
+   HEADER "Module" PARENT oBrowse ;
+
+ DCBROWSECOL FIELD XDOC-&#062category ;
+   HEADER "Category" PARENT oBrowse
+
+ DCBROWSECOL FIELD XDOC-&#062see_also ;
+   HEADER "See Also" PARENT oBrowse
+
+ DCREAD GUI ;
+   FIT ;
+   ADDBUTTONS ;
+   TITLE 'Browse Scoping Demo' ;
+   EVAL {||_SetNavBlocks(oBrowse),;
+           DC_SetScope(0,'DC_G'),;
+           DC_SetScope(1,'DC_K'),;
+           DC_DbGoTop(),;
+           oBrowse:RefreshAll() }
+
+ RETURN
+
+ /* -------------------- */
+
+ STATIC PROCEDURE _SetNavBlocks( oBrowse )
+
+ oBrowse:skipBlock     := {|n| DC_DbSkip(n)    }
+ oBrowse:goTopBlock    := {| | DC_DBGOTOP()    }
+ oBrowse:goBottomBlock := {| | DC_DbGoBottom() }
+ oBrowse:phyPosBlock   := {| | Recno()         }
+ oBrowse:posBlock      := {| | DC_KeyNo()      }
+ oBrowse:lastPosBlock  := {| | DC_KeyCount()   }
+ oBrowse:firstPosBlock := {| | 1               }
+
+ RETURN
+
+</pre>
+<h3>Files:</h3><pre>_DCSCOPE.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_setscope.HTM">dc_setscope()</A>
+</pre>
+</html>

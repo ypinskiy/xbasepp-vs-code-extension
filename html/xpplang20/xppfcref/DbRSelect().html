@@ -1,0 +1,267 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DbRSelect()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04420-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04430-0000" href="DbRSuspendSelect().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04410-0000" href="DbRRollback().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DbRSelect().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DbRSelect().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DbRSelect().html#Example')">Example</a>
+</li>
+<li>
+<a href="DbRSelect().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DbRSelect()</h1>
+<a id="REF-04420-0010"></a><p class="descr">Returns the child work area of a relation.
+
+</p>
+<a name="syntax" /><pre class="Syntax">DbRSelect( &lt;nRelation&gt; | &lt;cRelName&gt; ) --&gt; nWorkarea
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nRelation&gt;
+</dt><dd><p class="Para"><i>&lt;nRelation&gt;</i> is a positive integer specifying the ordinal position
+of the relation in a work area. It is the child work area of this
+relation that is returned. The relations are numbered in the order they
+were defined using DbSetRelation() or SET RELATION TO.
+</p></dd><dt>&lt;cRelName&gt;
+</dt><dd><p class="Para">Instead of the numeric ordinal, a string containing the name of the
+desired relation can be specified as first parameter.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of DbRSelect() is a positive integer indicating the
+child work area for the relation specified. If no
+relation exists or if a non-existing
+relation is referred to, the value zero is returned.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function DbRSelect() allows determination of the child work area
+whose record pointer is moved from a parent work area. The child
+work area is specified as an alias name passed to the command SET
+RELATION TO or the function DbSetRelation() when the relation between
+the two work areas is defined.
+</p><p class="Para">When the function is used without the alias operator, it returns the
+number of the child work area linked to the current work area.
+</p><p class="Para">The function DbRSelect() is generally used with DbRelation(), which
+returns the expression used to link the child work area in the specified
+relation.
+</p>
+<h3 class="Heading" id="REF-04420-0130"><a name="Example">DbRSelect() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, a link is produced between an invoice
+// file, an item file, and a customer file. The results
+// of the function DbRSelect() are displayed.
+
+   PROCEDURE Main
+      USE Customer ALIAS Cust NEW EXCLUSIVE
+      INDEX ON CustNo TO CustNo
+      SET INDEX TO CustNo
+
+      USE InvItem ALIAS Items NEW EXCLUSIVE
+      INDEX ON ItemNo TO ItemNo
+      SET INDEX TO ItemNo
+
+      USE Invoice ALIAS Inv NEW
+
+      SET RELATION TO CustNo  INTO Cust , ;
+                   TO ItemNo  INTO InvItem
+
+      ? Select()                    // result: 3
+      ? Alias()                     // result: Inv
+
+      ? DbRSelect(1)                // result: 1
+      ? Alias( DbRSelect(1) )       // result: CUST
+
+      ? DbRSelect(2)                // result: 2
+      ? Alias( DbRSelect(2) )       // result: ITEMS
+
+      SELECT Cust
+      ? Alias()                     // result: CUST
+      ? DbRSelect(1)                // result: 0
+
+      ? Inv-&gt;( DbRSelect(1) )       // result: 1
+      ? Inv-&gt;( DbRSelect(2) )       // result: 2
+      ? Inv-&gt;( DbRSelect(3) )       // result: 0
+
+      CLOSE DATABASES
+   RETURN
+</pre><h3 class="Heading" id="REF-04420-0140"><a name="Example">Cascading deletions </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-04420-0140"></a><pre class="Code">// The example shows how DbRSelect() and DbRelation() can be
+// used to create a deletion function that deletes all of
+// the dependent records in the child work areas when
+// the record in the parent work area is deleted.
+
+   PROCEDURE Main
+      USE Customer ALIAS Cust NEW EXCLUSIVE
+      INDEX ON LastName TO CustName
+      SET INDEX TO CustName
+
+      USE Invoice ALIAS Inv NEW EXCLUSIVE
+      INDEX ON CustNo TO CustNo
+      SET INDEX TO CustNo
+
+      SELECT Cust
+      SET RELATION TO CustNo INTO Inv
+
+      ? Cust-&gt;( LastRec() )         // result: 100
+      ? Inv-&gt;( LastRec() )          // result: 253
+
+      ? Cust-&gt;( DbSeek( "Miller") ) // result: .T.
+      ? Cust-&gt;( CascadeDelete() )   // result: 10
+                                    // a total of ten records
+                                    // were deleted
+      SELECT Cust
+      PACK
+
+      SELECT Inv
+      PACK
+
+      ? Cust-&gt;( LastRec() )         // result:  99
+                                    // one record was deleted
+                                    // from the Customer file
+
+      ? Inv-&gt;( LastRec() )          // result: 244
+                                    // nine records were deleted
+                                    // from the Invoice file
+      CLOSE DATABASES
+   RETURN
+
+// This function deletes the current record and cascades the
+// deletion operation through all dependent child work areas
+   FUNCTION CascadeDelete()
+      STATIC snTotal    := 0
+      STATIC snRecursion:= 0
+      LOCAL nDeleted    := 0
+      LOCAL nRelation   := 1
+      LOCAL aRelation   := {}
+      LOCAL nChildArea, cExpression, xValue, ;
+            n, nMax, nRecno
+
+   ** Go through all child work areas
+      DO WHILE .NOT. ( nChildArea := DbRSelect(nRelation) ) == 0
+
+      ** Child work area has no matching data
+         IF (nChildArea)-&gt;( Eof() )
+            nRelation ++
+            LOOP
+         ENDIF
+
+      ** Save information from child work area
+         cExpression := DbRelation( nRelation )
+         xValue      := (nChildArea)-&gt;( &amp;(cExpression) )
+
+         AAdd( aRelation , ;
+                 { nChildArea , ;   // child work area number
+                   cExpression, ;   // linking expression
+                   xValue     , ;   // value of linking expression
+                  (nChildArea)-&gt;(RecNo()) ; // child record
+                 } ;
+             )
+
+      ** Child work area is parent work area to other
+      ** work areas. Call function recursively.
+         IF .NOT. (nChildArea)-&gt;( DbRSelect(1) ) == 0
+            snRecursion++
+            snTotal += (nChildArea)-&gt;( CascadeDelete() )
+            snRecursion--
+         ENDIF
+
+         nRelation ++               // next child work area
+      ENDDO
+
+      DbDelete()                    // delete record
+      nDeleted ++                   // in parent work area
+
+   ** Delete all records in the child work areas
+      nMax := Len( aRelation )
+
+      FOR n:=1 TO nMax
+         nChildArea  := aRelation[n,1]
+         cExpression := aRelation[n,2]
+         xValue      := aRelation[n,3]
+         nRecno      := aRelation[n,4]
+         (nChildArea)-&gt;( DbGoto(nRecno) )
+
+         DO WHILE (nChildArea)-&gt;( xValue == &amp;(cExpression) )
+            (nChildArea)-&gt;( DbDelete() )
+            (nChildArea)-&gt;( DbSkip() )
+            nDeleted ++
+         ENDDO
+      NEXT
+
+   ** Total deleted records from the recursion,
+   ** and set STATIC variable back to 0, when there are
+   ** no more levels of recursion.
+      IF snRecursion == 0
+         nDeleted += snTotal
+         snTotal  := 0
+         DbGoto( RecNo() )          // position record pointer
+                                    // correctly again in all
+      ENDIF                         // child work areas
+
+   RETURN nDeleted
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DbFilter().html">DbFilter()</a>
+<br>
+<a href="DbRelation().html">DbRelation()</a>
+<br>
+<a href="DbRList().html">DbRList()</a>
+<br>
+<a href="DbROrdName().html">DbROrdName()</a>
+<br>
+<a href="DbSetRelation().html">DbSetRelation()</a>
+<br>
+<a href="SET_RELATION.html">SET RELATION</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

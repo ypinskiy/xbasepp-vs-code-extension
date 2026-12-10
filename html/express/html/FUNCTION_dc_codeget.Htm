@@ -1,0 +1,118 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_codeget()</h2>
+<h3>Get a choice from a code table</h3>
+ DC_CODEGET() is used to allow the operator to select a code
+ from a designated code table.  All codes are stored in the
+ DCCODES.DBF database in separate tables.<br><br> "User defined fields" allow data to easily be extracted from a code 
+ table via the DC_CODEGET() function.<br><br> The "definition" of the three fields is established under the "options"
+ for the code table.  Each of the fields is a character type field with
+ a length of 50.  For example, let's establish a code table named
+ "REPORTS" with the following data:<br><br> Code  Description         User Field 1      User Field 2<br><br> ----  ------------------  ----------------  -----------------
+ R001  Inventory Report    INVREPT.EXE       Executable Program
+ R002  Sales Report        {||SlsRept()}     Code-Block
+ R003  End-of-Month        EOF.RP1           R&R Report<br><br> Now, you can use DC_CODEGET() to place  "virtual" fields on the screen
+ so you can display the Description, User Field 1 and User Field 2
+ based on the code entered into another field.  
+
+<h3>Syntax:</h3><pre>DC_CodeGet ( <a href=#dc_codeget:cTableName>&#060cTableName&#062</a>, ;
+             [@<a href=#dc_codeget:cCode>&#060cCode&#062</a>], ;
+             [<a href=#dc_codeget:cTitle>&#060cTitle&#062</a>], ;
+             [<a href=#dc_codeget:lForcePick>&#060lForcePick&#062</a>], ;
+             [@<a href=#dc_codeget:cDesc>&#060cDesc&#062</a>], ;
+             [@<a href=#dc_codeget:aCode>&#060aCode&#062</a>], ;
+             [<a href=#dc_codeget:lNoPick>&#060lNoPick&#062</a>], ;
+             [<a href=#dc_codeget:lCurrPos>&#060lCurrPos&#062</a>], ;
+             [<a href=#dc_codeget:lValidate>&#060lValidate&#062</a>] ) -&#062 cCode
+
+
+
+</pre>
+<h3>Returns:</h3><pre> The value of the code chosen (a Character string) if &#060lValidate&#062
+ is .FALSE. 
+
+ IF &#060lValidate&#062 is .TRUE. then the returned value is a logical 
+ .TRUE. if the user selected a code from the table, otherwise a 
+ logical .FALSE. is returned.  Also, the selected value is returned
+ in the variable @&#060cCode&#062 when it is passed by reference.
+
+
+
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_codeget:cTableName"></a>&#060cTableName&#062 is the name of the code table in DCCODES.DBF.
+to load (up to 8 characters).  
+
+<a name="dc_codeget:cCode"></a>@&#060cCode&#062 is an optional value to seek in the code table. If
+the value is found and &#060lPickList&#062 is .FALSE. then the 
+full value will be returned and the description will be
+<a name="dc_codeget:cDesc"></a>placed into the @&#060cDesc&#062 variable.  If the value is not
+<a name="dc_codeget:lForcePick"></a>found or &#060lForcePick&#062 is .TRUE., a pick list will be
+displayed for the user to choose a code.
+
+<a name="dc_codeget:cTitle"></a>&#060cTitle&#062 is the title to place at the top of the picklist.
+If no parameter is passed, then a default title is displayed.
+
+@&#060cDesc&#062 is a variable to be passed by reference.  The value
+in the description field (CODE_DESC) will be placed into
+this variable.
+
+<a name="dc_codeget:aCode"></a>@&#060aCode&#062 is a variable to be passed by reference.  The value
+of all database fields for the selected code will be placed
+into an array of 6 elements and placed into this variable.
+
+  Element       Field Name
+  -------       ------------
+     1          CODE_NAME
+     2          CODE_DESC
+     3          CODE_SEQ
+     4          CODE_UR
+     5          CODE_UDF1
+     6          CODE_UDF2
+
+<a name="dc_codeget:lNoPick"></a>&#060lNoPick&#062 if .TRUE. will not display a pick-list if the code
+cannot be found.
+
+<a name="dc_codeget:lCurrPos"></a>&#060lCurrPos&#062 if .TRUE. (default) will display the window at the
+current mouse position.
+
+<a name="dc_codeget:lValidate"></a>&#060lValidate&#062 if .TRUE. will return a logical value rather than
+the selected code table value.  See RETURNS.
+
+
+</pre>
+<h3>Notes:</h3> The DCCODES.DBF file and its indexes will be created by the DC_CodeOpen() function if it they do not already exist.
+<h3>Examples:</h3><pre>--- Example 1 ---
+
+ LOCAL GetList := {}, cTreatment
+
+ cTreatment := Space(10)
+ @ 12,12 DCSAY "Enter Treatment Plan Code" GET cTreatment ;
+   PICT '@!' POPUP {|c|DC_CODEGET('TRTMENT',c,,.t.)} ) 
+
+ DCREAD GUI FIT ADDBUTTONS MODAL TITLE 'Treatment'
+
+ RETURN cTreatMent
+
+
+ --- Example 2 ---
+
+ To display the description:
+  Eval({|a|DC_CodeGet('REPORTS',repttype,,,,@a,.t.),a[2]})
+
+ To display user field 1:
+  Eval({|a|DCC_odeGet('REPORTS',repttype,,,,@a,.t.),a[3]})
+
+ To display user field 2:
+  Eval({|a|DC_CodeGet('REPORTS',repttype,,,,@a,.t.),a[4]})
+
+
+
+
+
+</pre>
+<h3>Files:</h3><pre>_DCCODES.PRG, DCLIP1.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_codeedit.HTM">dc_codeedit()</A>
+   <A HREF="FUNCTION_dc_codeload.HTM">dc_codeload()</A>
+</pre>
+</html>

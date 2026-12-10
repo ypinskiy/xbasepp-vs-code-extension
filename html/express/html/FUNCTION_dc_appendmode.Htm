@@ -1,0 +1,59 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_appendmode()</h2>
+<h3>Set the default mode of operation for DC_AddRec()</h3>
+ DC_APPENDMODE() is used to establish the default operation of
+ the DC_ADDREC() function.  Depending on the mode selected 
+ DC_ADDREC() will attempt to reuse blank records or deleted 
+ before appending a new, blank record.<br><br>
+<h3>Syntax:</h3><pre> DC_AppendMode ( <a href=#dc_appendmode:nMode>&#060nMode&#062</a> ) -&#062 nOldMode                                          
+
+  
+
+
+</pre>
+<h3>Returns:</h3><pre> A numeric value representing the current append mode.
+
+
+
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_appendmode:nMode"></a>&#060nMode&#062 is a number designating the desired append mode.
+
+If the Append Mode is 0 (default), then DC_ADDREC() will always
+append a Blank record.
+
+If the Append Mode is 1, then DC_ADDREC() will first try to
+locate any existing Blank record in the database.  If a Blank
+record is found, the record pointer will be set to the found
+record and the record will be locked.  This mode functions
+differently based on whether or not the current work area
+has an index selected.  If an index is selected, then it is
+assumed that blank records will always appear at the TOP of
+the database so only the first record is tested, otherwise
+the entire database will be search for a blank record.
+
+If the Append Mode is 2, then DC_ADDREC() will first try to
+locate any existing record that is marked for deletion.  If
+a deleted record is found, the record pointer will be set
+to the found record, the record will be recalled (undeleted),
+all fields will be blanked, and the record will be locked.
+
+</pre>
+<h3>Examples:</h3><pre> use sales
+ set index to month
+ DC_APPENDMODE(1)  // re-use blank records
+ if dc_addrec()
+   replace date with date()
+ else
+   break
+ endif
+
+
+
+
+</pre>
+<h3>Files:</h3><pre>_DCLOCK.PRG, DCLIP1.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_addrec.HTM">dc_addrec()</A>
+</pre>
+</html>

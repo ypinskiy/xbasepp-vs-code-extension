@@ -1,0 +1,145 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DllLoad()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04850-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04860-0000" href="DllPrepareCall().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04840-0000" href="DllInfo().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DllLoad().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DllLoad().html#seealso">See also</a>
+</li>
+<li>
+<a href="DllLoad().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DllLoad()</h1>
+<a id="REF-04850-0010"></a><p class="descr">Loads a DLL file dynamically during runtime.
+
+</p>
+<a name="syntax" /><pre class="Syntax">DllLoad( &lt;cDllName&gt; [, &lt;cFuncPrefix&gt; ] [, &lt;lSuppressInitExit&gt;] ) --&gt; nDllHandle
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cDllName&gt;
+</dt><dd><p class="Para"><i>&lt;cDllName&gt;</i> is a character string containing the name of the
+DLL file to be loaded during runtime.
+</p></dd><dt>&lt;cFuncPrefix&gt;
+</dt><dd><p class="Para">The parameter <i>&lt;cFuncPrefix&gt;</i> is only significant when the DLL
+to be loaded complies with the Xbase++ calling convention. In this case,
+an optional character string which is used as prefix for the names of DLL
+functions when they are executed can be specified. This is useful
+when two or more DLLs that contain functions with identical names are
+loaded. Such functions can then be called individually by specifying
+different function prefixes. In this case, the prefix must preceed the
+name of a DLL function name when it is called.
+</p></dd><dt>&lt;lSuppressInitExit&gt;
+</dt><dd><p class="Para">If the optional parameter <i>&lt;lSuppressInitExit&gt;</i> is passed as .T., DllLoad()
+will not execute any INIT PROCEDUREs on load and suppress execution of
+EXIT PROCEDUREs on DllUnload(). This applies to Xbase++ DLLs only. The
+feature can be used for testing and debugging purposes. The code implemented
+in the DLL in question might not work after loading because INIT PROCEDUREs
+are usually used to initialize data structures required by the DLL later.
+The feature can also be used to put the DLL into a demonstration mode.
+The default value of this parameter is .F..
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function DllLoad() loads a DLL and returns its numeric DLL handle.
+When an error occurs, the return value is 0 and the error condition can be determined
+using the DosError() function.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">DllLoad() is used to load 32bit DLL files during runtime of an Xbase++
+application. If the DLL is already requested by another
+process, it is not loaded again. Instead, the current process achieves
+access to the DLL file by using the DLL handle. The function can load
+DLL files which are created by Xbase++ as well as system DLLs and other
+external DLLs. When a DLL is loaded, contained functions can be executed
+without having them specified to the linker during the creation of the
+EXE file. DLL functions are executed using the functions DllCall() or
+DllPrepareCall() and DllExecuteCall().
+
+</p><p class="Para">If other DLLs are linked statically to the loaded DLL, DllLoad() also
+executes the INIT PROCEDUREs that are programmed in the statically linked
+DLLs. However, the parameter specified with <i>&lt;cFuncPrefix&gt;</i> is not
+propagated from the dynamically loaded DLL to statically linked DLLs.
+Therefore, the parameter <i>&lt;cFuncPrefix&gt;</i> is only valid for the
+file <i>&lt;cDllName&gt;</i>.
+
+</p><p class="Para">When DLLs are built with Xbase++ and are to be loaded dynamically, all
+PRG files for that DLL must be compiled with the compiler option /dll:dynamic.
+If /dll:dynamic is not used, an attempt to load the resulting DLL dynamically
+will succeed, but DllUnload() will raise a runtime error.
+
+</p><a id="REF-04850-0150"></a><p class="Para">
+If the name of the DLL file is a full qualified name (including drive
+and path), this file is loaded when it exists. However, the file name
+may be specified without drive and path. In this case, the operating
+system searches for the DLL in the start directory of the application
+program first. If the DLL exists in this directory, it is loaded.
+If the DLL is not found, a further search depends on the operating
+system:
+
+</p><p class="Para">OS/2 searches for the DLL file in all directories listed in the LIBPATH
+environment variable.
+
+</p><p class="Para">Windows searches directories for the DLL file in the following order:
+current directory, Windows System directory, Windows directory and
+finally all directories listed in the PATH environment variable.
+</p>
+<a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DllCall().html">DllCall()</a>
+<br>
+<a href="DllInfo().html">DllInfo()</a>
+<br>
+<a href="DllPrepareCall().html">DllPrepareCall()</a>
+<br>
+<a href="DllUnLoad().html">DllUnLoad()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

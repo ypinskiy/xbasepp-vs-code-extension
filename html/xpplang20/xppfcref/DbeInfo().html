@@ -1,0 +1,253 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DbeInfo()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04050-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BPL";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04060-0000" href="DbeList().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04040-0000" href="DbEdit().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DbeInfo().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DbeInfo().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DbeInfo().html#Example')">Example</a>
+</li>
+<li>
+<a href="DbeInfo().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DbeInfo()</h1>
+<a id="REF-04050-0010"></a><p class="descr">Sets or returns the settings of a database engine.
+
+</p>
+<a name="syntax" /><pre class="Syntax">DbeInfo() --&gt; aComponentNames
+or
+DbeInfo( &lt;nComponent&gt;, &lt;nDefine&gt;, [&lt;xNewSetting&gt;] ) --&gt; xOldSetting
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nComponent&gt;
+</dt><dd><p class="Para"><i>&lt;nComponent&gt;</i> must be a #define constant from the file DMLB.CH. It
+selects the component of a DBE whose settings are to be set or returned:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Constants for selecting a DBE-component</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Component</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2"></td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>COMPONENT_DATA</td>
+<td>DATA component</td>
+</tr>
+
+<tr>
+<td>COMPONENT_ORDER</td>
+<td>ORDER component</td>
+</tr>
+
+<tr>
+<td>COMPONENT_RELATION</td>
+<td>RELATION component</td>
+</tr>
+
+<tr>
+<td>COMPONENT_DICTIONARY</td>
+<td>DICTIONARY component</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</dd><dt>&lt;nDefine&gt;
+</dt><dd><p class="Para">The parameter <i>&lt;nDefine&gt;</i> must be a #define constant from an
+#include file. The file DMLB.CH contains generic constants for use with
+any database engine. These constants must begin with the prefix DBE_.
+There are also constants specific to certain database engines. For the
+DBFDBE, the constants are contained in the DBFDBE.CH and begin with the
+prefix DBFDBE_.
+</p></dd><dt>&lt;xNewSetting&gt;
+</dt><dd><p class="Para">If <i>&lt;nDefine&gt;</i> is a changeable setting of the database engine, the
+setting specified by <i>&lt;nDefine&gt;</i> is replaced by the value
+<i>&lt;xNewSetting&gt;</i>.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">If DbeInfo() is called without parameters, the function returns a one
+dimensional array of character strings identifying the names of the
+individual DBE components. If a particular component is not supported
+the corresponding array element contains NIL.
+</p><p class="Para">Otherwise, the return value of DbeInfo() is
+the value for the setting within a component DBE specified by
+<i>&lt;nDefine&gt;</i>. If it is a changeable setting and <i>&lt;xNewSetting&gt;</i> was
+specified, the function returns the old value.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function DbeInfo() allows reading or changing the settings of the
+default database engine (DBE). Function DbeSetDefault() is used to define
+the default or current DBE. The affected settings depend on the current DBE
+or on the file format managed by the DBE. The DBFDBE allows settings as
+to whether records are automatically locked during concurrent write
+access, or whether they must be explicitly locked using RLock() or
+DbRLock(). When using the DELDBE (COPY TO...DELIMITED), the delimiting
+characters can be specified for a record as well as for fields and
+character strings. When using the SDFDBE (COPY TO...SDF) whether a
+point or a comma-separates the decimal places in numeric values can be
+specified.
+
+</p><p class="Para">The function DbeInfo() allows settings of a DBE to be read and changes
+to be made in the configuration of a DBE by specifying
+<i>&lt;xNewSetting&gt;</i>. When a DBE is configured, the values are valid for
+each work area in which a file is later opened using this DBE. When a
+file is opened in a work area, an instance of the DBE is created. This
+is a called a database object (DBO) and manages the file open in the
+work area until it is closed. The DBO "inherits" the current
+configuration of the DBE. If the DBE is reconfigured after the opening
+of a file in the work area, these changes are not valid for the files
+already opened. Use the following table to get more information about the configuration
+of the various DBEs:
+
+</p><p class="Para">ASCII File Database Engine (SDF/TXT):
+</p><p CLASS="details" style="padding-left:2em"> - <a id="dummy" href="mk:@MSITStore:xpplang20.chm::/xppdbes/configuration_of_the_deldbe_with_dbeinfo().html">DELDBE</a>
+
+</p>
+<p CLASS="details" style="padding-left:2em"> - <a id="dummy" href="mk:@MSITStore:xpplang20.chm::/xppdbes/configuration_of_the_sdfdbe_with_dbeinfo().html">SDFDBE</a>
+
+</p>
+</table><br>
+<p class="Para">No-SQL Database Engines:
+</p><p CLASS="details" style="padding-left:2em"> - <a id="dummy" href="mk:@MSITStore:xpplang20.chm::/xppdbes/configuration_of_the_dbfdbe_with_dbeinfo().html">DBFDBE</a>
+
+</p>
+<p CLASS="details" style="padding-left:2em"> - <a id="dummy" href="mk:@MSITStore:xpplang20.chm::/xppdbes/configuration_of_the_foxdbe_with_dbeinfo().html">FOXDBE</a>
+
+</p>
+<p CLASS="details" style="padding-left:2em"> - <a id="dummy" href="mk:@MSITStore:xpplang20.chm::/xppdbes/configuration_of_the_ntxdbe_with_dbeinfo().html">NTXDBE</a>
+
+</p>
+<p CLASS="details" style="padding-left:2em"> - <a id="dummy" href="mk:@MSITStore:xpplang20.chm::/xppdbes/configuration_of_the_cdxdbe_with_dbeinfo().html">CDXDBE</a>
+
+</p>
+</table><br>
+<p class="Para">Client/Server Database Engines:
+</p><p CLASS="details" style="padding-left:2em"> - <a id="dummy" href="mk:@MSITStore:pg20.chm::/pgdbe/using_dbeinfo()_to_configure_the_databaseengine.html">PGDBE</a>
+</p>
+<p CLASS="details" style="padding-left:2em"> - <a id="dummy" href="mk:@MSITStore:ads20.chm::/ads/configuration_of_the_adsdbe.html">ADSDBE</a>
+</p>
+<p CLASS="details" style="padding-left:2em"> - <a id="dummy" href="mk:@MSITStore:odbc20.chm::/odbc/configuration_using_dbeinfo().html">ODBCDBE</a>
+
+</p>
+</table><br>
+<p class="Para">To read or change settings for a work area (to configure
+a database object), the function DbInfo() must be used.
+</p>
+<h3 class="Heading" id="REF-04050-0650"><a name="Example">Turn on automatic record locking </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-04050-0650"></a><pre class="Code">// The example demonstrates the call of DbeInfo()
+// to turn automatic record locking on for the
+// compound DBE "DBFNTX". Then the names of the two
+// component DBEs are also read.
+
+   #include "DbfDbe.ch"
+
+   PROCEDURE Main
+
+      ? DbeSetDefault()                       // result: DBFNTX
+
+      DbeInfo( COMPONENT_DATA, ;              // automatic
+               DBFDBE_LOCKMODE, ;             // record lock for
+               DBF_AUTOLOCK )                 // database files
+
+      ? DbeInfo( COMPONENT_DATA,  DBE_NAME )  // result: DBFDBE
+      ? DbeInfo( COMPONENT_ORDER, DBE_NAME )  // result: NTXDBE
+
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DbeLoad().html">DbeLoad()</a>
+<br>
+<a href="DbeSetDefault().html">DbeSetDefault()</a>
+<br>
+<a href="DbInfo().html">DbInfo()</a>
+<br>
+<a href="FieldInfo().html">FieldInfo()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+DBFDBE.CH
+DELDBE.CH
+DMLB.CH
+SDFDBE.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

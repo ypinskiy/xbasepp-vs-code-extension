@@ -1,0 +1,61 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_adsrunsql()</h2>
+<h3>Execute a SQL statement in a new work area</h3>
+DC_AdsRunSql() will execute a SQL SELECT statement and return the
+results in a work area which can be navigated with standard
+Xbase++ navigation functions such as dbSkip(), dbGoTop(), etc.<br><br>This requires Xbase++ 1.9 or later and ADSDBE 1.9 or later.<br><br>Before using this function, a connection must be made to ADS server
+See DacSession().
+
+<h3>Syntax:</h3><pre>DC_AdsRunSQL( <a href=#dc_adsrunsql:cSQLStatement>&#060cSQLStatement&#062</a>, ;
+              [<a href=#dc_adsrunsql:cAlias>&#060cAlias&#062</a>], ;
+              [<a href=#dc_adsrunsql:oSession>&#060oSession&#062</a>], ;
+              [<a href=#dc_adsrunsql:nLockingMode>&#060nLockingMode&#062</a>], ;
+              [<a href=#dc_adsrunsql:nIndexMode>&#060nIndexMode&#062</a>] ) -&#062 lStatus
+
+
+</pre>
+<h3>Returns:</h3><pre>A logical .TRUE. if the statement executed successfully, .FALSE.
+otherwise.
+</pre>
+<h3>Arguments:</h3><pre>&#060cSQLstatement&#062 is an SQL SELECT statement that references tables
+in an ADS data-dictionary.
+
+<a name="dc_adsrunsql:cAlias"></a>&#060cAlias&#062 is the alias that will be assigned to the workarea created
+by the SQL cursor.
+
+<a name="dc_adsrunsql:oSession"></a>&#060oSession&#062 is the session object created by DacSession() that is
+used to connect to the Advantage Server.  The default is 
+DacSession():getDefault().
+
+<a name="dc_adsrunsql:nLockingMode"></a>&#060nLockingMode&#062 is the locking mode that is used.  Options are
+ADS_PROPIETARY_LOCKING or ADS_COMPATIBLE_LOCKING (default). The 
+default can be changed with the DC_AdsLockModeDefault() get-set
+function.
+
+<a name="dc_adsrunsql:nIndexMode"></a>&#060nIndexMode&#062 is the index mode (otherwise referred to as table mode)
+that is used.  Options are ADS_CDX (default), ADS_NTX or ADS_ADT.
+The default can be changes with the DC_AdsIndexModeDefault()
+function.
+
+
+
+</pre>
+<h3>Examples:</h3><pre>cServer := DC_Path(AppName(.t.)) + 'sample.add'
+
+oSession := DC_AdsSession( cServer )
+
+TEXT INTO cStatement
+SELECT * FROM XTEST
+ENDTEXT
+
+DC_AdsRunSql( cStatement, 'XTEST' )
+
+Browse()
+</pre>
+<h3>Files:</h3><pre>_DCADS.PRG, DCLIPX.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="CLASS_dc_adsstatement.HTM">dc_adsstatement()</A>
+   <A HREF="FUNCTION_dc_adssession.HTM">dc_adssession()</A>
+</pre>
+</html>

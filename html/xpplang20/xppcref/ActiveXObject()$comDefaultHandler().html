@@ -1,0 +1,125 @@
+<html>
+<head>
+<title>ActiveXObject():comDefaultHandler()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link rel=stylesheet type="text/css" href="../css/xppref.css">
+</head>
+<body id="REF-01850-1810">
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<a name="top"></a>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-01850-0110" href="ActiveXObject()$create().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-01850-0000" href="ActiveXObject().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="ActiveXObject()$comDefaultHandler().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="Hd1">ActiveXObject:comDefaultHandler()</h1>
+<p class="Descr">Default handler for processing COM/ActiveX events.
+</p>
+<a name="syntax" /><pre class="Syntax">:comDefaultHandler( &lt;nDISPID&gt;, [&lt;param1&gt;, ... ] ) --&gt; xReturn
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nDISPID&gt;
+</dt><dd><p class="Para"><i>&lt;nDISPID&gt;</i> is a numeric value specifying the Dispatch ID (event
+code) of the event fired.
+</p></dd><dt>param1 [&lt;param1&gt;, ... ]
+</dt><dd><p class="Para">Optional parameters passed by the object that generated the event identified
+by <i>&lt;nDISPID&gt;</i>. The number and values of the event parameters passed to this
+method vary depending on the event fired.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">This method returns the value returned by the method handling the event
+passed. If <i>:comDefaultHandler()</i> cannot find a method for handling
+the event identified by parameter <i>&lt;nDISPID&gt;</i>, 
+return is the object executing the method (self).
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The method <i>:comDefaultHandler()</i> is the default event handler of
+an ActiveXObject instance. Whenever the ActiveX object connected
+fires an event to be processed by the Xbase++ application,
+<i>:comDefaultHandler()</i> is called with the event's dispatch ID (DISPID)
+and event parameters. The default event handling implemented in method
+<i>:comDefaultHandler()</i> performs the following actions:
+
+</p><p class="Para">Check whether the event generated is suspended. If so, the event
+is simply ignored. An application can suspend processing for COM/ActiveX
+events using method <a id="REF-01850-0570" href="ActiveXObject()$suspendEvent().html">:suspendEvent()</a>.
+
+</p><p class="Para">Determine the human-readable name of the event generated using type
+library information of the COM/ActiveX component connected.
+
+</p><p class="Para">Check whether the ActiveXObject's class implements a method of
+the same name as the COM/ActiveX event. If so, this method is assumed to be an
+event callback method for the event generated. If such
+a method is found, <i>:comDefaultHandler()</i> calls it using the
+following call profile:
+
+</p><pre class="Code">   ::HandlerMethod( nDISPID, [param1, ... ] )
+
+</pre>
+<p class="Para">Check whether a code block had been assigned to the instance variable
+(callback slot) corresponding to the COM/ActiveX event. If such a code
+block had been assigned by the application, <i>:comDefaultHandler()</i>
+evaluates the code block as follows:
+
+</p><pre class="Code">   Eval( ::HandlerBlock, nDISPID, [param1, ... ] )
+
+</pre>
+<p class="Para"><b>Note:</b> Event callback methods are usually coded by component or wrapper
+class designers to implement a component's default behaviour.
+The class XbpActiveXControl uses event callback methods to
+implement default handling for the <i>:click</i> COM/ActiveX event,
+for instance. Event callback methods can only be implemented in classes
+derived from ActiveXObject.
+
+</p><p class="Para"><b>Note:</b> Event callback code blocks can be used by an application to
+customize a component. When writing a class wrapping a COM/ActiveX component
+for usage by other developers, it is recommended to use callback methods
+for implementing the component or wrapper class' behaviour when a certain
+COM/ActiveX event is generated. This leaves the corresponding callback slot
+free for usage on the application-level.
+
+</p><p class="Para">Internally, a COM/ActiveX component uses a protocol defined by the Common
+Object Model (COM) to communicate with the ActiveXObject instance
+it is connected to. The internal notification mechanism is based
+on calls to the generic method <i>:invoke()</i>, which operates based
+on so-called dispatch ids (DISPIDs). A DISPID uniquely identifies
+a property or method defined by a COM/ActiveX component. When an event
+is fired by a COM/ActiveX component, it notifies the application by calling
+method <i>:invoke()</i> of an internal dispatch interface, passing
+it the dispatch identifier (DISPID) of the event in question.
+Instances of the <i>ActiveXObject</i> class pass on the event
+notification to the default event processor, <i>:comDefaultHandler()</i>.
+
+</p><p class="Para">For further information on dispatch interfaces and dispatch ids, please
+see the documentation on <a id="REF-01830-0000" href="AutomationObject().html">AutomationObject()</a>
+and <a id="REF-01830-1240" href="AutomationObject()$invoke().html">AutomationObject:invoke()</a>.
+
+</p><p class="Para"><b>Note:</b> The method <i>:comDefaultHandler()</i> is called automatically
+by the COM event sub-system. Xbase++ applications need not call this
+method directly. To invoke processing for a certain COM/ActiveX event,
+the method <a id="REF-01850-0430" href="ActiveXObject()$fireEvent().html">:fireEvent()</a> should
+be used instead.
+</p>
+<a name="Bottom">&nbsp;</a>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_sqlfieldblock()</h2>
+<h3>Create a code block for browsing an SQL field</h3>
+DC_SQLFieldBlock() is used to create a code block for browsing
+a field in an SQL cursor created by SQLExpress or DC_SQLCursor().<br><br>
+<h3>Syntax:</h3><pre>DC_SQLFieldBlock( <a href=#dc_sqlfieldblock:oCursor>&#060oCursor&#062</a>, ;
+                  <a href=#dc_sqlfieldblock:ncField>&#060ncField&#062</a> ) -&#062 bField
+
+</pre>
+<h3>Returns:</h3><pre>A code block.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_sqlfieldblock:oCursor"></a>&#060oCursor&#062 is a SQL cursor returned by DC_SQLCursor().
+
+<a name="dc_sqlfieldblock:ncField"></a>&#060ncField&#062 if a numeric is the field number in the SQL cursor, or
+if a character string is the field name in the SQL cursor.
+
+</pre>
+<h3>Examples:</h3><pre>DC_SQLConnectString('MYCONNECT.INI')
+oConn := DC_SQLConnection()
+IF Valtype(oConn) # 'O'
+  RETURN nil
+ENDIF
+
+cStatement := 'SELECT * FROM INVOICES'
+
+oCursor := DC_SQLCursor(,,,cStatement)
+
+@ 0,0 DCBROWSE oBrowse DATA oCursor SIZE 100,20
+
+DCBROWSECOL DATA DC_SQLFieldBlock( oCursor, 'INV_NMBR' ) ;
+  PARENT oBrowse WIDTH 10 HEADER 'Invoice #'
+
+DCBROWSECOL DATA DC_SQLFieldBlock( oCursor, 'INV_DATE' ) ;
+  PARENT oBrowse WIDTH 10 HEADER 'Date'
+
+DCREAD GUI FIT
+
+</pre>
+<h3>Files:</h3><pre>_DCSQL.PRG, DCLIPX.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_sqlgetsetblock.HTM">dc_sqlgetsetblock()</A>
+   <A HREF="FUNCTION_dc_sqlcursor.HTM">dc_sqlcursor()</A>
+</pre>
+</html>

@@ -1,0 +1,26 @@
+<!-- \\DSSERVER02\D-Lfw\Produkthilfen\SQLExpress\Texte_E\CommonInformation.txt -->
+
+<head>
+<title>Cursor Concurrency</title>
+<link rel=stylesheet type="text/css" href="format.css">
+<style>
+</style>
+</head>
+
+<BODY>
+<H3>Cursor Concurrency</H3>
+
+<!-- DSHELP_DESCRIPTION_BEGIN -->
+<BR>
+<STRONG><EM>Description:</STRONG></EM><BR>
+ The following concurrency options are supported for server side cursors: <ul type=square> <li><strong>Read-Only</strong><font color="#0000ff">&nbsp; (SQL_CONCUR_READ_ONLY)</font>:<br> Positioned updates through the cursor are not allowed and and no write locks are held on the rows that make up the result set. Shared locks however, may still be issued depending on the transaction isolation level present on the connection. For information on how transaction isolation levels control locking behavior see: <a HREF="SQLCONNECTION__TRANSACTIONISOLATION.html">TransactionIsolation  <BR> <BR> Although this is a read-only cursor</a>, updates to the underlying table may still be performed using the<BR> :FieldPut() and :Delete() methods since SQLExpress will generate a searched UPDATE or DELETE statement to apply the changes.<BR> <BR> <li><strong>Optimistic with Values</strong><font color="#0000ff">&nbsp;(SQL_CONCUR_VALUES)</font>:<br> Optimistic concurrency control is used in situations when there is only a slight chance that a second user may update a row in the interval between when a cursor is opened and when the row is updated. When a cursor is opened with this option, no write locks are held on the underlying rows, which helps maximize throughput. If the user attempts to modify a row, the current values in the row are compared with the values retrieved when the row was last fetched. If any of the values have changed, the server knows that someone else has already updated the row, and it returns an error. If the values are the same, the server performs the modification.<br><br> Selecting this concurrency option forces the user or programmer to accept the responsibility of dealing with the occasional error indicating another user has modified the row. A typical action taken by an application that receives this error is to refresh the cursor, get the new values, and then let the user decide whether to perform the modification on the new values.<br><br> <li><strong>Optimistic with Row Versioning</strong><font color="#0000ff">&nbsp;(SQL_CONCUR_ROWVER)</font>:<br> This optimistic concurrency control option is based on row versioning. With row versioning, the underlying table must have a version identifier of some type (eg. a timestamp column) that the server can use to determine whether the row has been changed after it was read into the cursor. Each time a row with a timestamp column is modified in any way, the server automatically increments the value in the timestamp column. Therefore, to apply changes to a cursor row, the server does not need to compare the values in all columns, only the timestamp column.<br><br> <li><strong>Scroll Locks</strong><font color="#0000ff">&nbsp; (SQL_CONCUR_LOCK)</font>:<br> This option implements pessimistic concurrency control, where the application attempts to lock the underlying database rows at the time they are read into the cursor result set. When using server cursors, an update lock is placed on the row when it is read into the cursor. If the cursor is opened within a transaction, the transaction update lock is held until the transaction is either committed or rolled back; the cursor lock is dropped when the next row is fetched. If the cursor has been opened outside a transaction, the lock is dropped when the next row is fetched. Therefore, a cursor should be opened in a transaction whenever the user wants full pessimistic concurrency control. An update lock prevents any other task from acquiring an update or exclusive lock, which prevents any other task from updating the row. An update lock, however, does not block a shared lock, so it does not prevent other tasks from reading the row unless the second task is also requesting a read with an update lock.<br><br> </ul><br> <BR>
+<!-- DSHELP_DESCRIPTION_END -->
+
+
+
+
+
+
+
+</BODY>
+

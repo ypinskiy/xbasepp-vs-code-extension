@@ -1,0 +1,130 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>AX_AXSLocking()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="ADS-00420-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14B1C";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="ADS-00430-0000" href="AX_DBFDecrypt().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="ADS-00410-0000" href="ADS_Database_Engine_Functions.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="AX_AXSLocking().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="AX_AXSLocking().html#seealso">See also</a>
+</li>
+<li>
+<a href="AX_AXSLocking().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">AX_AXSLocking()</h1>
+<a id="ADS-00420-0010"></a><p class="descr">Query or set the ADS locking scheme.
+
+</p>
+<a name="syntax" /><pre class="Syntax">AX_AXSLocking( [&lt;lScheme&gt;] ) --&gt; lLockMode
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;lScheme&gt;
+</dt><dd><p class="Para">The optional parameter <i>&lt;lScheme&gt;</i> determines either to set the ADS
+locking scheme to <i>ADSDBE_PROPRIETARY_LOCKING</i> ( .T. ) or to
+<i>ADSDBE_COMPATIBLE_LOCKING</i> ( .F. ).
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">This function returns whether the ADSDBE is set to proprietary locking ( .T. )
+or compatible locking ( .F. ).
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">If this function is called without a parameter, it returns whether the ADSDBE
+is operating with a proprietary locking scheme ( .T. ) or with a compatible
+locking scheme ( .F. ).
+</p><p class="Para">By passing a logical value to the function call, it is further possible to
+set a new locking scheme for the ADSDBE. By passing <i>.T.</i> to the function,
+the ADSDBE is instructed to use a proprietary locking scheme. Passing <i>.F.</i>
+will result in a usage of the compatible locking scheme.
+</p>
+<h3 class="Heading" id="ADS-00420-0100"><a name="Example"> </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">   #include "ads.ch"
+
+
+   // Install ADSDBE as default database engine.
+   PROCEDURE DbeSys
+      IF !DbeLoad( "ADSDBE" )
+         Alert( "ADSDBE could not be installed!" )
+      ENDIF
+      DbeSetDefault( "ADSDBE" )
+   RETURN
+
+
+   PROCEDURE Main
+      // Connect to database server.
+      LOCAL cConnect := "DBE=ADSDBE;SERVER=\\ALASKA\VOL1"
+      LOCAL oSession := DacSession():new( cConnect )
+
+      IF .NOT. oSession:isConnected()
+         Alert( "Connection to server could not be established!" )
+         QUIT
+      ENDIF
+
+      // Determine the type of the locking scheme.
+      IF AX_AXSLocking()
+         ? "ADSDBE is using the proprietary locking scheme."
+      ELSE
+         ? "ADSDBE is using the compatible locking scheme."
+      ENDIF
+
+      // Close databases and disconnect from server.
+      DbCloseAll()
+      oSession:disconnect()
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="SET_AXS_LOCKING.html">SET AXS LOCKING</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+ADS.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+ADSUTIL.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+ADSUTIL.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

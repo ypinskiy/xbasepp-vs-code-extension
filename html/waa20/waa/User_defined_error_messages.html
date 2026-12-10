@@ -1,0 +1,144 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>User-defined error messages</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="WAA-00550-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CAT";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="WAA-00350-0000" href="The_Klondike_Computer_Shop.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="WAA-00540-0000" href="User_defined_HTML3_classes.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">User-defined error messages</span>
+<p class="Para">The HTML3 class has three methods used to return informational messages
+to a Web browser when an error condition occurs while the WAA and/or
+a package DLL is accessed. The methods are called by the WAA server
+in these situations:
+
+</p><p CLASS="details" style="padding-left:11em">
+<span CLASS="label" style="white-space:nowrap; min-width:11em;margin-left:-11em">
+<b>:cgiError()</b>
+</span>
+An invalid CGI string is submitted from the Web browser to the WAA.
+The WAA is unable to detect which package DLL to access and/or which
+form function to invoke (WAA_PACKAGE and/or WAA_FORM is not defined
+in a HTML page).
+
+
+</p>
+<p CLASS="details" style="padding-left:11em">
+<span CLASS="label" style="white-space:nowrap; min-width:11em;margin-left:-11em">
+<b>:dllError()</b>
+</span>
+The package DLL specified with WAA_PACKAGE is not loaded or the function
+specified with WAA_FORM does not exist in the DLL.
+
+
+</p>
+<p CLASS="details" style="padding-left:11em">
+<span CLASS="label" style="white-space:nowrap; min-width:11em;margin-left:-11em">
+<b>:prgError()</b>
+</span>
+A runtime error occurred in the package DLL (PRG code level).
+
+
+</p>
+</table><br>
+<p class="Para">The first two methods return standard HTML pages to the Web browser. The
+method <i>:prgError()</i> does not return a HTML page. Instead, it creates
+HTML code and must return it to the WAA server which forwards it on to
+the Web browser. The <i>:prgError()</i> method uses a HTML template file
+and fills it with information about the error condition. The default
+template is the WAA1ERR.HTM file located in the directory where WAA1SRV.EXE
+is found. This HTML file may be edited to display the error text in another
+language than English, for example. It also contains two &lt;META&gt; tags that
+control how the error is reported:
+
+</p><p CLASS="details" style="padding-left:3em"></p>
+<pre class="Code"><p class="Code"><pre style="padding-left:3em;">&lt;meta error_in_new_window="false"&gt;
+</pre></p></pre>
+<p CLASS="details" style="padding-left:6em">By default, the error message is displayed in the current browser window.
+If this meta tag is set to "true", a new browser window is opened for
+the error message. This, however, requires a JavaScript enabled browser.
+
+</p>
+<p CLASS="details" style="padding-left:3em"></p>
+<pre class="Code"><p class="Code"><pre style="padding-left:3em;">&lt;meta admin_email_address=""&gt;
+</pre></p></pre>
+<p CLASS="details" style="padding-left:6em">This meta tag allows for adding the e-mail address of the Web administrator
+responsible for Web applications. If specified, the WAA server additionally
+sends an e-mail containing error information to this address.
+
+</p>
+</table><br>
+<p class="Para">Information about a runtime error is inserted into the WAA1ERR.HTM file
+before it is returned to the client. The file is scanned for placeholders
+identifying error condition details and/or HTML variables. The placeholders
+are then replaced with the corresponding information or the contents of
+HTML variables. The placeholders must appear in the HTML file between
+the characters &lt;% and %&gt;. For example:
+
+</p><pre class="Code">    Package &lt;%var=WAA_PACKAGE%&gt; has failed to
+    fulfill the request of form &lt;%var=WAA_FORM%&gt;.
+</pre>
+<p class="Para">In this text, the name of the package DLL and the form-function causing
+the error is inserted by the HTML3 object, since both are available as
+HTML variables. In addition to HTML variables, the HTML3 class uses
+pre-defined place holders that correspond with instance variables of
+an Error object:
+
+</p><pre class="Code">    Placeholder in HTML file      is replaced with
+    -------------------------     ------------------
+    &lt;%var=ERROR_DESCRIPTION%&gt;     oError:description
+    &lt;%var=ERROR_OPERATION%&gt;       oError:operation
+    &lt;%var=ERROR_GENCODE%&gt;         oError:genCode
+    &lt;%var=ERROR_OSCODE%&gt;          oError:osCode
+
+    &lt;%var=CALLSTACK%&gt;             Callstack when error occurred
+</pre>
+<p class="Para"><b>Note:</b> the place holders and names of HTML variables are case sensitive!
+
+</p><p class="Para"><b>Individual error messages</b>
+</p><p class="Para">Different error messages can be sent for different package DLLs by defining
+the HTML file containing the error message in the HTML variable
+WAA_ERROR. For example:
+
+</p><pre class="Code">   &lt;INPUT TYPE=hidden NAME="WAA_PACKAGE" VALUE="MyDll"&gt;
+   &lt;INPUT TYPE=hidden NAME="WAA_FORM"    VALUE="MyFunc"&gt;
+   <b>&lt;INPUT TYPE=hidden NAME="WAA_ERROR" VALUE="MyError.html"&gt;</b>
+</pre>
+<p class="Para">When a HTML file is specified in this way, the HTML3 object searches this
+file in the directory of the package DLL, loads it
+instead of the default error message file and returns it to the
+client. This way, error messages can be defined individually for
+a single form-function.
+
+</p><p class="Para">Another possibility of producing user-defined error messages is to
+create a user-defined class from the HTML3 class and overload
+the methods <i>:cgiError()</i>, <i>:dllError()</i> and <i>:prgError()</i>.
+</p></div><!-- id="content" -->
+</body>
+</html>

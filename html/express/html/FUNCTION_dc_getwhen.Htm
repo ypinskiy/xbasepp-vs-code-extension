@@ -1,0 +1,68 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_getwhen()</h2>
+<h3>Refresh the WHEN/HIDE status of object(s) in the GetList</h3>
+ DC_GetWhen() is used to refresh the WHEN/HIDE status of objects
+ in the GetList.  If the WHEN clause or HIDE clause is used with
+ a DC* command, it is the function DC_GetWhen() that evaluates
+ the code block associated with the WHEN or HIDE clauses and
+ uses the :disable()/:enable and/or :hide()/:show() method of the
+ Xbase Parts class dependent on the value returned by the 
+ associated code block.<br><br> DC_GetWhen() is called automatically in DC_ReadGuiEventLoop()
+ after events that may change values referenced in WHEN/HIDE
+ code blocks.  DC_GetWhen() is also called from DC_GetRefresh().<br><br><br><br>
+<h3>Syntax:</h3><pre>DC_GetWhen ( <a href=#dc_getwhen:aGetList >&#060aGetList </a>| oXbp&#062, ;
+             [<a href=#dc_getwhen:nElement>&#060nElement&#062</a>], ;
+             [<a href=#dc_getwhen:lTestProtect>&#060lTestProtect&#062</a>], ;
+             [<a href=#dc_getwhen:acID>&#060acID&#062</a>], ;
+             [<a href=#dc_getwhen:acGroup>&#060acGroup&#062</a> ) -&#062 nil
+
+
+</pre>
+<h3>Returns:</h3><pre> Nil.
+
+</pre>
+<h3>Arguments:</h3><pre>&#060aGetList&#062 is an array containing a list of Get objects to
+refresh.  Alternatively, the first parameter may be an object
+of the DC_Xbp*() class.  If this paramter is an object, then
+the remaining parameters are not used.
+
+<a name="dc_getwhen:nElement"></a>&#060nElement&#062 is the element number of the GetList to test.  If 
+this parameter is not passed, then all items in the GetList will
+be tested.
+
+<a name="dc_getwhen:lTestProtect"></a>&#060lTestProtect&#062 is reserved for internal use.
+
+<a name="dc_getwhen:acID"></a>&#060acID&#062 is an Object ID or array of ID's to evaluate. When this
+parameter is used, only this ID or list of ID's will be refreshed.
+
+<a name="dc_getwhen:acGroup"></a>&#060acGroup&#062 is a Group ID or array of Group ID's to evaluate.  When
+this parameter is used, only this Group or list of Groups will
+be refreshed.
+
+
+</pre>
+<h3>Examples:</h3><pre>-- Example 1 --
+
+oXbp := SetAppFocus()
+aGetList := oXbp:cargo[2]
+nElement := oXbp:cargo[1]
+DC_GetWhen( aGetList, nElement )
+
+-- Example 2 --
+
+DC_GetWhen( GetList,,,{'BUTTON1','BUTTON2'} )
+
+-- Example 3 --
+
+DC_GetWhen( GetList,,,,'GROUP1' )
+
+
+</pre>
+<h3>Files:</h3><pre>_DCGETBX.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_readgui.HTM">dc_readgui()</A>
+   <A HREF="FUNCTION_dc_getrefresh.HTM">dc_getrefresh()</A>
+   <A HREF="FUNCTION_dc_readguieventloop.HTM">dc_readguieventloop()</A>
+</pre>
+</html>

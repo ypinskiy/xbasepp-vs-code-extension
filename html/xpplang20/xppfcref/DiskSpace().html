@@ -1,0 +1,151 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DiskSpace()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04750-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04760-0000" href="DispBegin().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04740-0000" href="Directory().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DiskSpace().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DiskSpace().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DiskSpace().html#Example')">Example</a>
+</li>
+<li>
+<a href="DiskSpace().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DiskSpace()</h1>
+<a id="REF-04750-0010"></a><p class="descr">Determines the storage space available on a drive.
+
+</p>
+<a name="syntax" /><pre class="Syntax">DiskSpace( [&lt;cDrive&gt;] ) --&gt; nBytes
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cDrive&gt;
+</dt><dd><p class="Para"><i>&lt;cDrive&gt;</i> is a character expression specifying a drive. It can be
+specified in the form "A" or "C:". When <i>&lt;cDrive&gt;</i> is missing or has
+an invalid data type, the storage space of the current drive is determined.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">DiskSpace() returns an integer numeric value indicating the available
+storage space on the specified drive in bytes. If the operating system
+cannot access the specified drive, a runtime error is generated.
+</p><p class="Para">Under an early Windows 95 version (prior to the OSR 2 release) the return
+value may be incorrect for disk partitions of more than 2 gigabytes.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<a id="REF-04750-0090"></a><p class="Para">
+The environment function DiskSpace() determines the free storage
+capacity on a disk drive. It is often used with routines that copy data
+from a hard disk to a diskette. The size of the files to be copied can
+be determined with the function Directory() or the low level file
+functions FOpen() and FSeek(). When DBF files are to be copied, their
+size can also be determined using the functions RecSize() and LastRec().
+</p><p class="Para">DiskSpace() does not use the drive setting specified with SET DEFAULT.
+</p><p class="Para"><b>Note:</b> For compatibility reasons, a numeric value can be indicated
+for <i>&lt;cDrive&gt;</i>. When <i>&lt;cDrive&gt;</i> is a numeric value, 1 designates
+drive "A", 2 stands for drive "B", 3 for drive "C" etc.
+</p>
+<h3 class="Heading" id="REF-04750-0120"><a name="Example">DiskSpace() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, a data storage routine uses Fseek() to
+// determine the number of bytes to be saved. The
+// function DiskSpace() returns the free storage space.
+// Symbolic constants from the Header file Fileio.ch
+// are used.
+
+   #include "Fileio.ch"
+   PROCEDURE Main
+
+      ? BackUp( "A:" , {"CUSTOMER.DBF","CUSTOMER.DBT"} )
+
+   RETURN
+
+   FUNCTION BackUp( cDrive, aFiles )
+      LOCAL lSuccess    := .F.
+      LOCAL nTotalBytes := 0
+      LOCAL nHandle, n, nLen
+
+      nLen := Len( aFiles )
+      FOR n:= 1 TO nLen                  // sum data sizes
+         IF ( nHandle := FOpen( aFiles[n] ) ) &gt; 0
+            nTotalBytes += FSeek( nHandle, 0, FS_END )
+            FClose( nHandle )
+         ENDIF
+      NEXT
+
+      IF nTotalBytes &lt; DiskSpace( cDrive )
+         FOR n:= 1 TO nLen               // copy files
+            COPY FILE ( aFiles[n] ) TO ( cDrive + "\" + aFiles[n] )
+         NEXT
+         lSuccess := .T.
+      ENDIF
+
+   RETURN lSuccess
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Directory().html">Directory()</a>
+<br>
+<a href="File().html">File()</a>
+<br>
+<a href="FOpen().html">FOpen()</a>
+<br>
+<a href="FSeek().html">FSeek()</a>
+<br>
+<a href="LastRec().html">LastRec()</a>
+<br>
+<a href="LUpdate().html">LUpdate()</a>
+<br>
+<a href="RecCount().html">RecCount()</a>
+<br>
+<a href="RecSize().html">RecSize()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

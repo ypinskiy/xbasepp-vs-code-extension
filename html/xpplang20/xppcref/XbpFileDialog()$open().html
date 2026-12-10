@@ -1,0 +1,134 @@
+<html>
+<head>
+<title>XbpFileDialog():open()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link rel=stylesheet type="text/css" href="../css/xppref.css">
+</head>
+<body id="REF-02190-1190">
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<a name="top"></a>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-02190-0890" href="XbpFileDialog()$openReadOnly.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-02190-0810" href="XbpFileDialog()$noWriteAccess.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="XbpFileDialog()$open().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="Hd1">XbpFileDialog:open()</h1>
+<a id="REF-02190-1200"></a><p class="Descr">Activates the file dialog to open a file.
+
+</p>
+<a name="syntax" /><pre class="Syntax">:open( [&lt;cDefaultFile&gt;],  ;
+       [&lt;lCenter&gt;],       ; 
+       [&lt;lAllowMultiple&gt;],;
+       [&lt;lCreateNewFiles&gt;] ) --&gt; cFileName | aFileNames | NIL
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cDefaultFile&gt;
+</dt><dd><p class="Para">An optional character string can be specified for the
+<i>&lt;cDefaultFile&gt;</i> parameter. If a string is specified and contains
+a valid path, the respective folder is set as the initial directory 
+displayed by the file dialog. If it contains a file name (either with
+or without path information), it is displayed in the entry field "File 
+name:" of the file dialog and denotes the default file name for the 
+file to be opened.
+
+</p><p class="Para">On some Windows platforms, the default folder displayed in the dialog is 
+determined by the operating system. 
+</p><p class="Para"><b>Windows 2000, XP and 2003 Server systems</b> - If no path is specified
+in <i>&lt;cDefaultFile&gt;</i> and the application has opened a file dialog in the
+past, the path most recently is used as the initial directory of the
+dialog. Path info is stored by the operating system only for a certain
+time period. Once the time period has elapsed, or if no file dialog has been 
+opened by the application, the current directory is used if the directory
+contains files of the required type. Otherwise, the "Personal Files" folder is 
+used.
+</p><p class="Para"><b>Windows 98, ME systems</b> - If no path is specified in <i>&lt;cDefaultFile&gt;</i>, 
+the current directory is used as the initial directory if the directory
+contains files of the required type. Otherwise, the "Personal Files" folder 
+is used.
+</p><p class="Para"><b>All other Windows platforms</b> - If no path is specified in 
+<i>&lt;cDefaultFile&gt;</i>, the current directory is used as the initial directory 
+displayed by the dialog.
+</p></dd><dt>&lt;lCenter&gt;
+</dt><dd><p class="Para">The optional parameter <i>&lt;lCenter&gt;</i> determines whether the file dialog
+is centered in the parent window. This parameter must be a logical value
+and its effect is identical to the <i>:center</i> instance variable. If
+<i>&lt;lCenter&gt;</i> is specified, the <i>:center</i> instance variable is
+ignored.
+
+</p><p class="Para">If <i>&lt;lCenter&gt;</i> is set to .T. (true), the dialog window is centered within 
+the parent window. If this is .F. (false), the file dialog is displayed at 
+the upper left corner of the parent window.
+
+</p><p class="Para"><a id="REF-02190-1310" name="REF-02190-1310"></a><span class="updated"><b>Note:</b> Beginning with Windows Vista, the operating system uses
+a classic/compatible window style for dialogs which are customized in
+any way. For this reason, passing .T. in <i>&lt;lCenter&gt;</i> or setting 
+<i>:center</i> to .T. is discouraged on Windows Vista and newer operating 
+systems.
+</span></p></dd><dt>&lt;lAllowMultiple&gt;
+</dt><dd><p class="Para">The optional parameter <i>&lt;lAllowMultiple&gt;</i> specifies whether the user
+should be allowed to select more than one file in the file dialog. If
+this parameter is .T. (true), <i>:open()</i> returns a list of files
+selected by the user. If it is .F. (false), selecting multiple files
+is not allowed. This parameter defaults to .F. (false).
+</p></dd><dt>&lt;lCreateNewFiles&gt;
+</dt><dd><p class="Para">Parameter <i>&lt;lCreateNewFiles&gt;</i> specifies how the file dialog should
+handle names of files that do not exist. This parameter is optional.
+If no value or the value NIL is passed for this parameter, the file
+dialog does not distinguish between existing and non-existing files.
+If the value .T. (true) is passed for <i>&lt;lCreateNewFiles&gt;</i>, the 
+user is informed if a file does not exist and is asked whether it
+should be created. If .F. (false) is passed, file names that denote
+non-existing files are rejected. This parameter defaults to NIL.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of this method depends on the value passed for the
+<i>&lt;lAllowMultiple&gt;</i> parameter. If .F. (or nothing) was passed for
+this parameter, <i>:open()</i> returns the name of the file selected 
+by the user as a character string. If <i>&lt;lAllowMultiple&gt;</i> was set
+to .T., return is an array of character strings with the list of files 
+names selected. The file name(s) returned always include path 
+information, that is, the drive and directory the file or files are 
+located in. If the dialog is not closed using the "OK" pushbutton,
+this method returns NIL.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The <i>:open()</i> method displays and activates the file dialog. This 
+dialog allows the user to select a file or a list of files in any directory 
+on any drive. The user indicates a selection by pressing the "OK" pushbutton. 
+This also closes the dialog and this method returns the selected file name(s),
+including drive and directory information. The dialog can also be closed 
+using the "Cancel" pushbutton or the dialog's window menu. In either of these
+cases, no file has been selected and this method returns NIL.
+</p><p class="Para">The file dialog is generally activated using <i>:open()</i> when a user
+needs to select a file to open. When a file is to be saved (or saved
+with a different name), the file dialog is generally activated using the
+method <i>:saveAs()</i>.
+</p><p class="Para"><b>Note:</b> For compatibility reasons, parameter <i>&lt;cDefaultFile&gt;</i> may
+also contain the asterisk wildcard character (*). However, usage of this
+feature is discouraged. In order to display only certain kinds of files 
+within a file dialog, use file filters instead. See the
+<i>:fileFilters</i> instance variable for further information.
+</p>
+<a name="Bottom">&nbsp;</a>
+</body>
+</html>

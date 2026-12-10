@@ -1,0 +1,65 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Session timeout and slicing</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="CXP-00240-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BBS";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="CXP-00250-0000" href="Caching_dynamic_content.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="CXP-00230-0000" href="Session_management.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Session timeout and slicing</span>
+<p class="Para">The default session timeout is 15 minutes. You can configure this timeout by adding a section to your global.config or
+application.config file. Using the application.config file allows you to manage your sesssion timeouts independently 
+on an per-application level.
+</p><p class="Para">The code below shows the default session configuration. The CxpCookieSessionManager is currently the only provider
+for CXP. However, the CXP architecture allows the development of your own providers. The timeout is 45 minutes.
+</p><pre class="Code">&lt;sessionmanager
+   provider = "CxpCookieSessionManager"
+   timeout  = "45"/&gt;
+</pre>
+<p class="Para">If a session timeout elapses, the information available in the session object is gone and can no longer be 
+retrieved. In fact, the storage may already have been reused by this time. With each new request the session 
+timer is reset. This process is called slicing. As outlined previously, the CXP session manager tracks automatically 
+if data has been assigned to the <i>:session</i> object. However, there are situations where
+this automated tracking unable to detect changes. This the case if your <i>:session</i> references an instance 
+object. If you change values in the member variables of this instance object, the CXP session manager can not 
+detect data changes. Consequently, your changes are lost. To avoid this, you can explicit mark the session as 
+changed using the <i>:setChanged( .T. )</i> method of the session object. Doing so prompts the session manager
+to persist the <i>:session</i> information regardless of whether any changes are detected.
+
+</p><p class="Para">Sometimes the opposite is required, however. There are situations where you need the session timer to not be reset
+when a request is performed by the browser. An automated request from your web application for tracking 
+some state would be such a use case; this request would reset the session timer permanently, even though the user 
+did not perform any action. In cases such as this, use the <i>:session:noSlice()</i> method at the beginning of 
+your CXP page. This way, your CXP page does not reset the session timer when it is requested, and therefore no 
+slicing occurs.
+
+
+</p></div><!-- id="content" -->
+</body>
+</html>

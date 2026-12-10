@@ -1,0 +1,446 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCCOMBOBOX</h2>
+<h3>Create a COMBOBOX object for displaying with GUI reader</h3>
+ The command @..DCCOMBOBOX creates a new Combo Box definition
+ and adds it to the array named GETLIST which is later
+ processed by the DC_Read*() functions or by the DCREAD *
+ commands.  The GETLIST array must be first declared and 
+ initialized to the value of {}.  <br><br> The command DCREAD GUI creates the DC_Xbp*() objects and
+ activates the edit mode for all definitions found in the 
+ GetList array. <br><br> The command DCREAD HTML creates the DC_Html*() objects and 
+ writes the HTML source code.<br><br> A Getlist object remains stored as long as it is referenced 
+ in an array or by a variable.  The commands CLEAR and 
+ CLEAR GETS assign an empty array to the GetList variable. 
+ This also occurs after the completion of the DCREAD command 
+ if it is called without the SAVE option, causing all Get 
+ objects referenced by the GetList array to be released. <br><br> @..DCCOMBOBOX objects can be combined with any objects that
+ that use the DCDIALOG system, such as @..DCSAY..GET, 
+ @..DCRADIO, @..DCPUSHBUTTON, @..DCCHECKBOX or @..DCTABPAGE.<br><br>
+
+<h3>Syntax:</h3><pre>@ &#060nRow&#062,&#060nCol&#062 DCCOMBOBOX &#060uOutVar&#062 LIST &#060aVar&#062 ;
+    [<a href=#DCCOMBOBOX:TYPE>TYPE</a> &#060nType&#062] ;
+    [<a href=#DCCOMBOBOX:SIZE>SIZE</a> &#060nGetWidth&#062 [,&#060nGetHeight&#062]] ;
+    [<a href=#DCCOMBOBOX:PIXEL>PIXEL</a>] ;
+    [<a href=#DCCOMBOBOX:REFRESH>REFRESH</a>] ;
+    [<a href=#DCCOMBOBOX:IMMEDIATE>IMMEDIATE</a>] ;
+    [<a href=#DCCOMBOBOX:ITEMMARKED>ITEMMARKED</a> &#060bItemMarked&#062] ;
+    [<a href=#DCCOMBOBOX:ITEMSELECTED>ITEMSELECTED</a> &#060bItemSelected&#062] ;
+    [<a href=#DCCOMBOBOX:PARENT>PARENT</a> &#060oParent&#062] ;
+    [<a href=#DCCOMBOBOX:PARENTID>PARENTID</a> &#060cParentId&#062] ;
+    [<a href=#DCCOMBOBOX:FONT>FONT</a> &#060bocFont&#062] ;
+    [<a href=#DCCOMBOBOX:MESSAGE>MESSAGE</a> &#060bcMsg&#062 [INTO &#060oMsgBox&#062]] ;
+    [<a href=#DCCOMBOBOX:WHEN>WHEN</a> &#060bWhen&#062] ;
+    [<a href=#DCCOMBOBOX:HIDE>HIDE</a> &#060bHide&#062] ;
+    [<a href=#DCCOMBOBOX:EDITPROTECT>EDITPROTECT</a> &#060bProtect&#062] ;
+    [<a href=#DCCOMBOBOX:VALID>VALID</a> &#060bValid&#062] ;
+    [<a href=#DCCOMBOBOX:HELPCODE>HELPCODE</a> &#060cHelp&#062] ;
+    [<a href=#DCCOMBOBOX:PRESENTATION>PRESENTATION</a> &#060aPres&#062] ;
+    [<a href=#DCCOMBOBOX:TOOLTIP>TOOLTIP</a> &#060bcToolTip&#062] ;
+    [<a href=#DCCOMBOBOX:CURSOR>CURSOR</a> &#060naCursor&#062] ;
+    [<a href=#DCCOMBOBOX:PREEVAL>PREEVAL</a> &#060bPreEval&#062] ;
+    [<a href=#DCCOMBOBOX:EVAL>EVAL</a> &#060bEval&#062] ;
+    [<a href=#DCCOMBOBOX:DATALINK>DATALINK</a> &#060bLink&#062] ; 
+    [<a href=#DCCOMBOBOX:OBJECT>OBJECT</a> &#060oObject&#062] ;
+    [<a href=#DCCOMBOBOX:RELATIVE>RELATIVE</a> &#060oRel&#062] ;
+    [<a href=#DCCOMBOBOX:CARGO>CARGO</a> &#060xCargo&#062] ;
+    [<a href=#DCCOMBOBOX:COLOR>COLOR</a> &#060bncFgC&#062 [,&#060ncBgC&#062] ] ;
+    [<a href=#DCCOMBOBOX:ID>ID</a> &#060cId&#062] ;
+    [<a href=#DCCOMBOBOX:TITLE>TITLE</a> &#060cTitle&#062] ;
+    [<a href=#DCCOMBOBOX:ACCELKEY>ACCELKEY</a> &#060anAccel&#062] ;
+    [<a href=#DCCOMBOBOX:GOTFOCUS>GOTFOCUS</a> &#060bGotFocus&#062] ;
+    [<a href=#DCCOMBOBOX:LOSTFOCUS>LOSTFOCUS</a> &#060bLostFocus&#062] ;
+    [<a href=#DCCOMBOBOX:TABSTOP>TABSTOP</a>] ;
+    [<a href=#DCCOMBOBOX:NOTABSTOP>NOTABSTOP</a>] ;
+    [<a href=#DCCOMBOBOX:TABGROUP>TABGROUP</a> &#060nTabGroup&#062] ;
+    [<a href=#DCCOMBOBOX:VISIBLE>VISIBLE</a>] ;
+    [<a href=#DCCOMBOBOX:INVISIBLE>INVISIBLE</a>] ;
+    [<a href=#DCCOMBOBOX:GROUP>GROUP</a> &#060cGroup&#062 ;
+    [<a href=#DCCOMBOBOX:RESIZE>RESIZE</a> &#060bResize&#062 [SCALEFONT] ] ;
+    [<a href=#DCCOMBOBOX:DRAG>DRAG</a> &#060bDrag&#062 [DIALOG &#060bDD&#062] ;
+    [<a href=#DCCOMBOBOX:DROP>DROP</a> &#060bDrop&#062 [CURSOR &#060nDropCursor&#062] ;
+    [<a href=#DCCOMBOBOX:SUBCLASS>SUBCLASS</a> &#060cSubClass&#062]
+
+
+
+</pre>
+<h3>Arguments:</h3><pre>GUI applications:
+
+&#060nRow&#062 and &#060nCol&#062 are the row and column of the screen.
+Coordinates are always relative to position 0,0 ie. Top,Left 
+<a name="DCCOMBOBOX:RELATIVE"></a>of the parent object, unless the RELATIVE argument is used.
+If no parent is assigned, then the parent is the Dialog box.
+<a name="DCCOMBOBOX:PIXEL"></a>IF the PIXEL option is set to .TRUE. in DCGETOPTIONS, then
+the numbers are in pixels otherwise they are in standard 
+text-based coordinates.  You can also force the pixel
+mode by including PIXEL as a command argument.
+
+HTML applications:
+
+&#060nRow&#062 and &#060nCol&#062 are the row number and column number of 
+the table if the parent of this object is a DCTABLE. The
+text will be inserted in the cell of the table defined by
+the row/column.
+    
+&#060aVar&#062 is a single-dimensional array of character strings
+which is used as the list box of items.
+
+&#060cOutVar&#062 is the input/output variable.  This should be
+initialized to a character string. It must not be a macro, 
+however it may be a code block that contains a macro. The &#060uVar&#062
+is automatically anchored via a Get-Set codeblock created by 
+DC_GetAnchorCB() unless &#060uVar&#062 is a custom Get-Set code block. 
+
+<a name="DCCOMBOBOX:TYPE"></a>TYPE &#060nType&#062 is a numeric constant which is defined in the XBP.CH
+file and are listed in the following table: 
+
+  Constant                Description                                    
+
+  XBPCOMBO_SIMPLE         List box is always dropped down                
+  XBPCOMBO_DROPDOWN   *)  List box dropped down via a mouse click        
+  XBPCOMBO_DROPDOWNLIST   List box dropped down via a mouse click 
+                          and keyboard input in the entry field is
+                          not allowed                                        
+
+  *) Default value
+
+<a name="DCCOMBOBOX:SIZE"></a>SIZE &#060nWidth&#062,&#060nHeight&#062 is the width and height of the 
+combobox.  If the PIXEL option is set to .TRUE. in DCGETOPTIONS, 
+then the numbers are in pixels otherwise they are in standard 
+text-based numbers.  Note:  The height value  determines the total
+height of the combo box including the pull-down listbox.
+   
+<a name="DCCOMBOBOX:PARENT"></a>PARENT &#060oParent&#062 is the name of the variable that was assigned to
+the parent object for this object.  Only use this clause if you 
+are placing this object onto another dialogue object.  If this
+argument is not passed then the parent will be the object set 
+with the DCSETPARENT command. 
+
+<a name="DCCOMBOBOX:PARENTID"></a>PARENTID &#060cParentID&#062 may be used in lieu of the PARENT &#060oParent&#062
+<a name="DCCOMBOBOX:ID"></a>clause.  This identifies the ID of the parent instead of the
+parent's object variable name.
+
+<a name="DCCOMBOBOX:REFRESH"></a>REFRESH will force a refresh of the GetList each time an item is 
+chosen from the pick-list.  Use this clause if other objects in
+<a name="DCCOMBOBOX:HIDE"></a><a name="DCCOMBOBOX:WHEN"></a>the GetList contain a WHEN or HIDE clause which is dependent on
+the value picked.
+
+<a name="DCCOMBOBOX:IMMEDIATE"></a>IMMEDIATE will cause the data in the list box to be set into the
+variable immediately when the item in the list box is marked, 
+otherwise the data will be set when the item is selected.
+
+<a name="DCCOMBOBOX:ITEMMARKED"></a>ITEMMARKED &#060bItemMarked&#062 is a code block to evaluate each time an
+item in the listbox is marked by moving the mouse over the item.
+
+<a name="DCCOMBOBOX:ITEMSELECTED"></a>ITEMSELECTED &#060bItemSelected&#062 is a code block to evaluate when the
+mouse is clicked on an item in the listbox or the ENTER key is
+pressed.
+
+<a name="DCCOMBOBOX:OBJECT"></a>OBJECT &#060oObject&#062 is the variable to use as a container for the
+object after it is created by the GUI reader.
+
+<a name="DCCOMBOBOX:FONT"></a>FONT &#060cFont&#062 is a character string defining an optional font.
+The font string must conform to the Xbase++ standard, ie.
+"10.Courier Bold". It may also be a font object or a code block 
+that returns a character string or a font object to later 
+refresh with DC_GetRefresh().
+
+<a name="DCCOMBOBOX:MESSAGE"></a>MESSAGE &#060bcMsg&#062 is the message you want to display in the
+message area of the dialogue screen defined by the DCMESSAGEBOX
+command when the object is in focus.  Optionally, INTO &#060oMsgBox&#062
+will designate which message box to display the message into. 
+If the INTO clause is not used, then the last message box in the
+GetList is the default.  &#060oMsgBox&#062 may also be any object that
+supports the :setCaption() method.  &#060bcMsg&#062 may be a code block
+that returns a character value.
+
+WHEN &#060bWhen&#062 is a code block that is evaluated in the event loop.
+This code block must return a logical value.  If the value 
+returned is .FALSE. then the object will be disabled and grayed.
+If the value returned is .TRUE. then the object will be enabled.
+The object is passed as a parameter to the code block.
+
+HIDE &#060bHide&#062 is a code block that is evaluated in the event loop.
+This code block must return a logical value.  If the value 
+returned is .TRUE. then the object will be hidden from view.  If
+the value returned is .FALSE. then the object will be displayed.
+the object is passed as a parameter to the code block.
+
+<a name="DCCOMBOBOX:EDITPROTECT"></a>EDITPROTECT &#060bProtect&#062 is an optional condition tested during the 
+execution of the GUI gets by the DCREAD GUI command, before the 
+object receives input focus (before it is activated). When the 
+condition returns the value .T. (true), the object receives the 
+input focus.  Otherwise, it is skipped. &#060bProtect&#062 is a code
+block that must return a logical value when evaluated. The code
+block is evaluated prior to the object receiving input focus.
+This clause behaves similar to the WHEN clause with the exception
+that the object is not disabled (grayed out).  The object is 
+passed as a parameter to the code block.
+
+<a name="DCCOMBOBOX:VALID"></a>VALID &#060bValid&#062 is an optional condition tested during the 
+execution of the GUI gets by the READ command before a Get 
+object loses input focus (before it is deactivated).  When 
+the condition returns the value .T. (true), the Get object 
+loses the input focus.  Otherwise, it remains active. &#060bValid&#062 
+is a code block that must return a logical value when it is
+evaluated.  The object passed as a parameter to the code block.
+
+<a name="DCCOMBOBOX:HELPCODE"></a>HELPCODE &#060cHelp&#062 is a character string that is passed to the
+DC_HelpF1() function if F1 is pressed or the HELP button
+is clicked when this GET has focus.  This HELPCODE allows
+the Help system to override the passing of the Procedure and
+Varname for more specific context-help.
+
+<a name="DCCOMBOBOX:PRESENTATION"></a>PRESENTATION &#060aPres&#062 is a two-dimensional array. If specified,
+this contains presentation parameters for the ComboBox object.
+The first column of the array must contain #define constants 
+from the XBP.CH file starting with the prefix XBP_PP_. These 
+constants define the presentation parameters that can be set 
+for the object and include colors and fonts. The second column 
+of the array in &#060aPres&#062 contains the value for each setting. 
+These are also generally set using #define constants from the
+GRA.CH file.
+
+<a name="DCCOMBOBOX:TOOLTIP"></a>TOOLTIP &#060bcToolTip&#062 is a character string which will display
+as a "Tool Tip" next to the object when the cursor is passed 
+over the object. A semi-colon within the text indicates a new
+line.  If &#060bcToolTip&#062 is a code-block, it must return a character
+string.  NOTE: The Tooltip painting method is run in another 
+thread, therefore the codeblock should not run code that points
+to the current work area.  It may however, contain local, public
+or private variables.
+
+<a name="DCCOMBOBOX:CURSOR"></a>CURSOR &#060naCursor&#062 may be either a numeric value or an array of 
+3 elements which defines an optional mouse pointer to use for 
+this object.  System mouse pointers start with 
+XBPWINDOW_POINTERTYPE_ and are defined in XPB.CH.  The default
+pointer is XBPWINDOW_POINTERTYPE_POINTER.  &#060naCursor&#062 may be a 
+numeric resource ID that points to a Bit-Map that has been 
+compiled with the resource compiler and linked to the .EXE. 
+&#060naCursor&#062 may be a 3-element array described as follows:
+
+   Element  Type  Description
+   -------  ---- ---------------------------------------------
+     [1]      C   Optional name of .DLL containing the pointer
+                  resource.
+
+     [2]      N   The numeric resource ID of the pointer.  If 
+                  element 1 is a NIL, then this resource must be
+                  linked into the .EXE.
+
+     [3]      N   The type of resource as defined in XBP.CH. 
+
+<a name="DCCOMBOBOX:PREEVAL"></a>PREEVAL &#060bPreEval&#062 is a code block to be evaluated by the GUI 
+reader before the Xbase Parts object is created.  The object is
+passed to the code block.
+
+<a name="DCCOMBOBOX:EVAL"></a>EVAL &#060bEval&#062 is a code block to be evaluated by the GUI reader
+after the Xbase Parts object is created.  The object is passed
+to the code block.
+
+<a name="DCCOMBOBOX:DATALINK"></a>DATALINK &#060bLink&#062 is an optional code block that is evaluated 
+every time Get/Set codeblock is evaluated, ie when the data
+is read from the &#060uVar&#062 into the object except when using
+a user-defined Get/Set code block. &#060bLink&#062 is also 
+evaluated when DC_GetRefresh() is called unless the &#060lDataLink&#062
+parameter of DC_GetRefresh() is .FALSE.
+
+ NOTE: Due to anomolies in the event model of the XbpComboBox 
+       class, &#060bLink&#062 may be evaluated erratically, therefore it
+       it recommended that the ITEMSELECTED or ITEMMARKED clause
+       be used.
+
+RELATIVE &#060oRel&#062 is an optional object in the Getlist which
+determines the start coordinates of this object.  If this
+option is used, then the &#060nSrow&#062, &#060nSCol&#062 coordinates are
+relative to the starting coordinates of &#060oRel&#062 rather than
+the parent object.  
+
+<a name="DCCOMBOBOX:CARGO"></a>CARGO &#060xCargo&#062 is any kind of data you wish to to add to the
+:cargo container for this object.  The cargo may be accessed
+at any time via the :cargo exported variable, however it will not
+be stored in the same manner it is entered.  The :cargo container
+of DCDIALOG objects is an array of at least three elements:
+
+  [1] - A numeric value that is a pointer to the Getlist array
+        for this object.
+
+  [2] - A pointer to the GetList array.
+
+  [3] - The value of &#060xCargo&#062.
+
+  [4] and up - optional values added by the GUI reader.
+
+<a name="DCCOMBOBOX:COLOR"></a>COLOR &#060ncFGc&#062, &#060ncBGc&#062 are foreground and background colors.
+They may be character strings representing valid text-based
+colors supported by SetColor() or they may be numeric constants
+which begin with either the prefix GRA_CLR_ or the prefix 
+XBPSYSCLR_ as defined in GRA.CH or XBP.CH.  IF &#060bncFGc&#062 is a 
+code block is must return a 2-element array containing a 
+foreground and background color.
+                    
+ID &#060cId&#062 is a unique identifier for this object.  This ID is used
+with functions like DC_GETORIGUPDATED() to determine the status
+of a get object.
+
+<a name="DCCOMBOBOX:TITLE"></a>TITLE &#060cTitle&#062 is a title to assign to this object.  The title
+is not displayed on the screen but is simply a description of the
+get object which is saved in the GetList.
+
+<a name="DCCOMBOBOX:ACCELKEY"></a>ACCELKEY &#060anAccel&#062 is a numeric "hot-key" assignment that will set
+focus to the checkbox object when the hot-key is pressed.  The key
+must be a valid key with the prefix xbeK_*.  These keys are 
+defined in APPEVENT.CH.  &#060anAccel&#062 may also be an array of numeric
+values to assign more than one key to the object.
+
+<a name="DCCOMBOBOX:GOTFOCUS"></a>GOTFOCUS &#060bGotFocus&#062 is a code block that is evaluated when this
+object receives input focus.  &#060bGotFocus&#062 := {|uNIL1,uNIL2,self|...}
+
+<a name="DCCOMBOBOX:LOSTFOCUS"></a>LOSTFOCUS &#060bLostFocus&#062 is a code block that is evaluated when this
+object loses input focus.  &#060bLostFocus&#062 := {|uNIL1,uNIL2,self|...}
+
+<a name="DCCOMBOBOX:TABSTOP"></a>TABSTOP will cause the object (Xbase Part) to be set when using 
+the Tab key.  Note: When logical groups are defined in a dialog
+<a name="DCCOMBOBOX:TABGROUP"></a>using TABGROUP &#060nTabGroup&#062, TABSTOP is usually set to .T. (true)
+for the first dialog element in the group.  This allows the first 
+dialog element of a group to be activated using the Tab key.
+
+<a name="DCCOMBOBOX:NOTABSTOP"></a>NOTABSTOP will cause the object (Xbase Part) to be ignored when
+using the Tab key. This clause is needed only to override any
+default setting of TabStop by the DCGETOPTIONS [TABSTOP] command.
+
+TABGROUP &#060nTabGroup&#062 allows objects (Xbase Parts) that are created
+immediately after one another in the GetList to be combined into 
+logical groups. This allows the user to navigate within a dialog
+from group to group by pressing the Tab key.  Within a group of 
+dialog elements navigation is performed using the cursor keys. 
+
+Only constants defined in the XBP.CH file can be used as values
+for this instance variable.  The following table lists the 
+available constants: 
+
+ #define constants for &#060nTabGroup&#062:
+
+  Constant             Description                                  
+
+  XBP_NO_GROUP     *)  Dialog element does not belong to a group    
+  XBP_BEGIN_GROUP      Dialog element is the first in a group       
+                       (this begins the definition of the group)    
+  XBP_WITHIN_GROUP     Dialog element is within a group             
+  XBP_END_GROUP        Dialog element is the last in a group        
+                       (this ends the definition of the group)      
+
+ *) Default value
+
+<a name="DCCOMBOBOX:GROUP"></a>GROUP &#060cGroup&#062 is a "group" name (case-sensitive) to assign to
+this GetList object.  Assignment to a group makes it possible to
+perform operations only on GetList items which are members of a
+specified group, using functions such as DC_GetRefresh() or 
+DC_ReadGui().
+
+<a name="DCCOMBOBOX:VISIBLE"></a>VISIBLE determines whether the object is visible immediately after
+the call to the method :create() . By default the object follows
+the VISIBLE clause of the DCGETOPTIONS command.  Use the 
+<a name="DCCOMBOBOX:INVISIBLE"></a>INVISIBLE clause to override the VISIBLE clause of DCGETOPTIONS
+
+<a name="DCCOMBOBOX:RESIZE"></a>RESIZE &#060aResize&#062 is an optional array of two (2) elements
+used for resizing and repositioning the object when the parent
+is resized.
+
+NOTE: RESIZE is to be used in conjunction with the RESIZE clause
+      of DCGETOPTIONS. See the RESIZE clause of DCGETOPTIONS for 
+      examples. 
+
+      The optional SCALEFONT clause will automatically scale the 
+      font size up or down when the object is resized.
+
+<a name="DCCOMBOBOX:DRAG"></a>DRAG &#060bDrag&#062 is a codeblock to evaluate when the left mouse button
+is clicked in the object and the drag is started.  The return 
+value of the code block will be stored in memory to be later
+retrieved by the Drop operation. A pointer to the clicked on
+object is passed to the code block.
+
+DIALOG &#060bDD&#062 is a codeblock that will evaluate when the drag is
+started.  This is used to call a function that will create a 
+dialog window which will move with the mouse during the drag.
+The dialog window will be destroyed upon the drop operation
+or the release of the mouse.
+
+Ex: DRAG {|o|o:getData()} DIALOG {|mp1,mp2,oXbp|DragDialog(mp1,mp2,oXbp)} ;
+
+<a name="DCCOMBOBOX:DROP"></a>DROP &#060bDrop&#062 is a codeblock to evaluate when the left mouse button
+is released in the object and the drag is ended.  A pointer to
+the object and the value stored in memory at the start of the
+Drag are passed to the code block.
+
+CURSOR &#060nDropCursor&#062 is the mouse cursor that will show when it
+is moved over this object during a drag operation.
+
+Ex: DROP {|o,x|o:setData(x),o:invalidateRect()} ;
+       CURSOR CURSOR POINTER_DATADROP_ASSIGN 
+
+<a name="DCCOMBOBOX:SUBCLASS"></a>SUBCLASS &#060cSubClass&#062 is a string containing a class name that
+will be used to create the class, rather than DC_XbpComboBox().
+This class should inherit from DC_XbpComboBox().
+See the example in \exp19\samples\subclass.
+</pre>
+<h3>Notes:</h3> GUI Appications :<br><br> The combobox object created by @ DCCOMBOBOX is an object of  the DC_XbpComboBox() class which inhertis from XbpComboBox(),  therefore it can be manipulated with any iVar or method  supported by XbpComboBox().<br><br> -----------------------------------<br><br> HTML Applications :<br><br> The combobox object created by @ DCCOMBOBOX is an object of  the DC_HtmlComboBox() class.
+<h3>Examples:</h3><pre>-- Example 1 (GUI combobox) ---
+  
+#include "dcdialog.ch"
+
+PROCEDURE Xtest()
+
+LOCAL aFields, Getlist := {}, cField
+
+USE Customer
+aFields := Array(FCount())
+AFields( aFields ) // fill array with field list.
+cField := Space(10)
+
+@ 5,10 DCCOMBOBOX cField LIST aFields FONT "10.Courier"  ;
+    SIZE 15,20
+
+DCREAD GUI FIT ADDBUTTONS
+
+RETURN
+
+-- Example 2 (HTML checkboxes) --
+
+#include "dcdialog.ch"
+#include "dchtml.ch"
+
+FUNCTION Xtest()
+
+LOCAL GetList[0], oForm, cHtml, oTable, aList1, ;
+      aList2, cVar1, cVar2
+
+DCFORM OBJECT oForm
+DCTABLE OBJECT oTable PARENT oForm ROWS 2 COLUMNS 1
+cVar1 := Space(10)
+cVar2 := Space(12)
+aList1 := { 'Men','Women','Dogs','Cats','Mice','Geese','Turkeys' }
+aList2 := { 'Democrat','Republican','HandyMan','Doctor','Plumber','Programmer' }
+
+@ 1,1 DCSAY 'Pick a group' PARENT oTable
+@ 1,1 DCCOMBOBOX cVar1 LIST aList1 PARENT oTable
+@ 2,1 DCSAY 'Pick a profession' PARENT oTable
+@ 2,1 DCCOMBOBOX cVar2 LIST aList2 PARENT oTable
+
+DCREAD HTML TO cHtml
+
+MemoWrit('TEST.HTM',cHtml)
+
+RETURN cHtml
+
+
+</pre>
+<h3>Files:</h3><pre>DCDIALOG.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCLISTBOX.HTM">DCLISTBOX</A>
+   <A HREF="FUNCTION_dc_vartolistbox.HTM">dc_vartolistbox()</A>
+   <A HREF="FUNCTION_dc_readgui.HTM">dc_readgui()</A>
+   <A HREF="FUNCTION_dc_readhtml.HTM">dc_readhtml()</A>
+   <A HREF="CLASS_dc_htmlcombobox.HTM">dc_htmlcombobox()</A>
+</pre>
+</html>

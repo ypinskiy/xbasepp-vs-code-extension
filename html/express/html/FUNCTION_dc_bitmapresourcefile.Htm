@@ -1,0 +1,40 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_bitmapresourcefile()</h2>
+<h3>Get-Set function used to set a list of resource DLLs for bitmaps</h3>
+DC_BitmapResourceFile() is a Get-Set function that is used to 
+establish a list of resource DLLs for finding bitmaps.  All 
+bitmaps in eXpress++ are loaded via the function DC_GetBitmap().  
+This function always returns a bitmap object of type XbpBitmap().  
+This function now runs through a loop to try to load resources 
+from Dlls set with DC_BitmapResourceFile() if the named resource 
+is not linked to the EXE, therefore bitmaps with a numeric resource 
+ID can now be in multiple DLLs and do not need to be linked to the 
+.EXE.<br><br>
+<h3>Syntax:</h3><pre>DC_BitmapResourceFile( [<a href=#dc_bitmapresourcefile:aDllList>&#060aDllList&#062</a>] ) -&#062 aOldDllList
+
+</pre>
+<h3>Returns:</h3><pre>An array.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_bitmapresourcefile:aDllList"></a>&#060aDllList&#062 is an array of numeric DLL handles.
+
+</pre>
+<h3>Examples:</h3><pre>nResDll1 := LoadDll('MYBITMAPS.DLL') // load my custom bitmaps
+nResDll2 := LoadDll('DCRES.DLL')     // load eXpress++ bitmaps
+
+DC_BitmapResourceFile( { nResDll1, nResDll2 } )
+
+DCADDBUTTON CAPTION MYBITMAP_PERSON // defined in MYBITMAPS.DLL
+DCADDBUTTON CAPTION BITMAP_HELP_M   // defined in DCRES.DLL
+
+This eliminates the need to use the RESFILE clause when defined
+bitmap captions.  Also, if the RESTYPE clause is not used, then
+the resources must be of type BITMAP, GIF, JPEG, BMP or PNG in
+your resource DLLs.
+
+</pre>
+<h3>Files:</h3><pre>_DCGETBX.PRG/.OBJ, DCLIPX.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_getbitmap.HTM">dc_getbitmap()</A>
+</pre>
+</html>

@@ -1,0 +1,185 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DbeBuild()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04030-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04040-0000" href="DbEdit().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-09630-0000" href="DbDestroy().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DbeBuild().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DbeBuild().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DbeBuild().html#Example')">Example</a>
+</li>
+<li>
+<a href="DbeBuild().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DbeBuild()</h1>
+<a id="REF-04030-0010"></a><p class="descr">Assembles and loads a compound database engine (DBE) from loaded
+
+component DBEs.
+</p>
+<a name="syntax" /><pre class="Syntax">DbeBuild( &lt;cCompoundDBE&gt;  , ;
+          &lt;cDataDBE&gt;      , ;
+         [&lt;cOrderDBE&gt;]    , ;
+         [&lt;cRelationDBE&gt;] , ;
+         [&lt;cDictionaryDBE&gt;] ) --&gt; lSuccess
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cCompoundDBE&gt;
+</dt><dd><p class="Para"><i>&lt;cCompoundDBE&gt;</i> is a character string containing the name for the
+newly assembled database engine (compound DBE). The new DBE is
+identified by this name.
+</p></dd><dt>&lt;cDataDBE&gt;
+</dt><dd><p class="Para"><i>&lt;cDataDBE&gt;</i> is a character string containing the name of a loaded
+DBE describing the data storage model for the database (the DATA
+component).
+</p></dd><dt>&lt;cOrderDBE&gt;
+</dt><dd><p class="Para"><i>&lt;cOrderDBE&gt;</i> is an optional character string containing the name of
+a loaded DBE describing the order model for a database (the ORDER
+component). The default value is NIL.
+</p></dd><dt>&lt;cRelationDBE&gt;
+</dt><dd><p class="Para"><i>&lt;cRelationDBE&gt;</i> is an optional character string containing the name
+of a loaded DBE describing the relation model for a database (the
+RELATION component). The default value is NIL.
+</p></dd><dt>&lt;cDictionaryDBE&gt;
+</dt><dd><p class="Para"><i>&lt;cDictionaryDBE&gt;</i> is an optional character string containing the
+name of a loaded DBE describing the database structure and/or integrity
+rules for a database (the DICTIONARY component). The default value is
+NIL.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">When a compound DBE was generated from the specified component DBEs, the
+function returns the value .T. (true). Otherwise, it returns .F.
+(false).
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The DBE function DbeBuild() generates a new, assembled database engine
+(compound DBE) from previously loaded DBEs (component DBEs). A compound
+DBE makes use of all the characteristics of the component DBEs. When
+DbeBuild() is successful, it also means that DbeSetDefault() has been
+called with the new DBE, meaning the newly formed DBE is the default
+used for file management. This is then used as the default for commands
+like USE (where the option VIA can be specified) and all functions which
+can optionally specify a database engine.
+</p><p class="Para">In Xbase++ database engines can be assembled from up to four different
+components to build a database model. These individual components are
+the DATA, ORDER, RELATION and DICTIONARY components. A component is
+represented by a database engine (component DBE) which is contained in
+a DLL file and must be loaded into main memory using the function
+DbeLoad() before calling the function DbeBuild(). The function
+DbeBuild() creates a compound DBE from the specified component DBEs.
+</p><p class="Para">The number of component DBEs required for the definition of a database
+model varies depending on the database model. For the Xbase database
+model as defined by Clipper, the DATA component (DBFDBE) and the
+ORDER component (NTXDBE) are sufficient. (See the
+chapter  "The Xbase++ Database Engine" 
+in the Xbase++ documentation).
+</p><a id="REF-04030-0190"></a><p class="Para"><b>Note:</b> In the file DBESYS.PRG the database engines DBFDBE and NTXDBE
+
+are loaded by default and assembled to the DBFNTX database engine. This
+compound DBE is used in Xbase++ as default DBE for data and database
+management.
+</p>
+<h3 class="Heading" id="REF-04030-0200"><a name="Example">Create the DBFCDX Database Engine </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-04030-0200"></a><pre class="Code">// In the example, a compound DBE is created from two
+// component DBEs suitable for managing records
+// and indexes in the DBFCDX database model.
+
+PROCEDURE DbeSys
+
+   IF ! DbeLoad( "DBFDBE", .T.)      // load engine for DBF files
+      ALERT( "Database Engine DBFDBE not loaded" , {"OK"} )
+   ENDIF
+
+   IF ! DbeLoad( "CDXDBE" , .T.)     // load engine for CDX files
+      ALERT( "Database Engine CDXDBE not loaded" , {"OK"} )
+   ENDIF
+                                     // assemble engines for data
+                                     // record and index management
+   IF ! DbeBuild( "DBFCDX", "DBFDBE", "CDXDBE" )
+      ALERT( "Database Engine DBFCDX not created" , {"OK"} )
+   ENDIF
+
+RETURN
+</pre><h3 class="Heading" id="REF-04030-0210"><a name="Example">Create index for files in the SDF format </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-04030-0210"></a><pre class="Code">// In this example, a DBE is generated for files in the
+// SDF format. The SDFNTX DBE is generated with DbeBuild()
+// from the NTXDBE and the SDFDBE as components.
+// The program assumes that NTXDBE is loaded.
+
+   PROCEDURE Main
+      LOCAL aStruct
+
+      IF ! DbeLoad( "SDFDBE", .T. )         // load SDFDBE "hidden"
+         ALERT( "SDFDBE not loaded" , {"OK"} )
+      ENDIF
+                                            // create compound DBE
+      DbeBuild( "SDFNTX", "SDFDBE", "NTXDBE" )
+
+      USE Address VIA Dbfntx                // open DBF file
+      COPY TO Address.txt SDF               // create SDF file
+
+      DbeSetDefault( "SDFNTX" )
+      USE Address.txt                       // open SDF file
+                                            // (ASCII file)
+      INDEX ON Upper(LastName+FirstName) TO Address.ntx
+                                            // index ASCII file
+      Browse()
+
+      CLOSE Address
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DbeList().html">DbeList()</a>
+<br>
+<a href="DbeLoad().html">DbeLoad()</a>
+<br>
+<a href="DbeSetDefault().html">DbeSetDefault()</a>
+<br>
+<a href="DbeUnload().html">DbeUnload()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

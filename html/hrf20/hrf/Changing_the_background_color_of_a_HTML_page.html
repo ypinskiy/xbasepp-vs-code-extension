@@ -1,0 +1,98 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Changing the background color of a HTML page</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="HRF-00140-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CS1";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="HRF-00150-0000" href="Changing_the_URLs_of_all_image_files.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="HRF-00130-0000" href="Creating_a_HTML_document_from_scratch.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Changing the background color of a HTML page</span>
+<p class="Para">After we have seen how to create a HTML document from scratch, we will
+use the created file "Hello.htm" to demonstrate the next technique:
+manipulating HTML tag attributes. Instance variables exist for this purpose
+in HRF classes and we are going to change the background color of the
+HTML page defined in "Hello.htm". This is how it works:
+
+</p><pre class="Code">01: // HELLO1.PRG
+02: #pragma Library( "HrfClass.lib" )
+03: 
+04: PROCEDURE Main
+05:    LOCAL oDocument := HTMLDocument():loadFile( "Hello.htm" )
+06: 
+07:    oDocument:body:bgColor := "Yellow" 
+08:    oDocument:saveFile( "Hello1.htm" )
+09: RETURN
+</pre>
+<p class="Para">The HTML document object is created in line #5 by the <i>:loadFile()</i>
+method. This is one of the most useful methods of the HTMLDocument()
+class since it reads an entire HTML file, parses it and creates a tree
+structure of HRF objects reflecting the file. All objects are accessible
+via the <i>:childList()</i> array, but some of the HRF objects are also
+referenced in instance variables.
+</p><p class="Para">For example, the object reflecting
+the &lt;body&gt; tag is accessible via <i>oDocument:body</i> (line #7), i.e. the
+<i>:body</i> instance variable references a HTMLBodyElement object. An
+attribute of &lt;body&gt; is "bgColor" which is also the name of an instance
+variable of the HTMLBodyElement object. By assigning a
+string to <i>:bgColor</i> in line #7, we simply change the value of this
+tag attribute. As a result, the HTML code stored in "Hello1.htm" (line #8)
+looks like this:
+
+</p><pre class="Code">&lt;html&gt;
+ &lt;body bgColor="Yellow"&gt;
+  &lt;p&gt;
+   Hello World
+  &lt;/p&gt;
+ &lt;/body&gt;
+&lt;/html&gt;
+</pre>
+<p class="Para">To change the attribute of a HTML tag is really simple: just assign the
+value for the tag to the instance variable reflecting the attribute. That's
+all. However, in some rare cases, the DOM standard does not define
+all instance variables reflecting all attributes of a HTML tag. If you
+encounter such a situation, you can use the following approach:
+
+</p><pre class="Code">   oDocument:body:setAttribute( "bgColor", "Yellow" )
+</pre>
+<p class="Para">The <i>:setAttribute()</i> method is implemented in the "root" class of HRF.
+It assigns a value to a HTML attribute and/or adds the attribute if it
+does not exist. The name of the "root" class is HRFTag() and it includes
+methods which are quite handy in daily programming but may not be defined
+in the DOM standard.
+
+</p><p class="Para"></p><p class="Para"><b>Useful links</b>
+</p><p class="Para"><a id="HRF-00220-0000" href="HRF_Class_Reference.html">HTML tags and HRF classes</a>
+</p><p class="Para"><a id="HRF-00790-0000" href="HRFTag().html">HRFTag() class reference</a>
+</p><p class="Para"><a id="HRF-00350-0000" href="HTMLDocument().html">HTMLDocument() class reference</a>
+</p><p class="Para"><a id="HRF-00150-0000" href="Changing_the_URLs_of_all_image_files.html">Next topic</a>
+
+
+</p></div><!-- id="content" -->
+</body>
+</html>

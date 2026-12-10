@@ -1,0 +1,183 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>PARAMETERS</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-01360-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-01370-0000" href="PRIVATE.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-01350-0000" href="MEMVAR.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="PARAMETERS.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="PARAMETERS.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('PARAMETERS.html#Example')">Example</a>
+</li>
+<li>
+<a href="PARAMETERS.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">PARAMETERS</h1>
+<p class="descr">Declares function parameters as variables of the storage class PRIVATE.
+</p>
+<a name="syntax" /><pre class="Syntax">PARAMETERS &lt;Parameters,...&gt;
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;Parameters,...&gt;
+</dt><dd><p class="Para"><i>&lt;Parameters,...&gt;</i> is a comma separated list which contains the names
+of the function parameters. The parameters belong to the storage class
+PRIVATE. The values assigned to the <i>&lt;Parameters,...&gt;</i> are what was
+passed to the called function or procedure.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">"Parameter" designates a variable to which a value is assigned by the
+function call. The passed value is called an argument. The statement
+PARAMETERS declares the formal parameters of a user-defined function as
+variables of the storage class PRIVATE, which are created at runtime
+and affect the execution speed of a user-defined function or procedure.
+</p><p class="Para">Since the PARAMETERS statement creates PRIVATE variables, they remain
+visible in the program until the corresponding function or procedure is
+ended or until they are "hidden" in a subsequently called function or
+procedure.
+</p><p class="Para">The PARAMETERS statement is an executable statement and must therefore
+follow all variable declarations like MEMVAR, FIELD, LOCAL and STATIC
+within a function or procedure.
+</p><p class="Para"><b>Note:</b> When the formal parameters of a function or procedure are
+expressed in the declaration as a list of variable names in parentheses,
+the parameters are of storage class LOCAL, whose references are resolved
+at compile time. This increases the execution speed.
+</p>
+<h3 class="Heading" id="REF-01360-0100"><a name="Example">PARAMETERS usage </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example demonstrates how LOCAL variables are saved in and
+// restored from an .XPF file.
+// Two user-defined commands are formulated with the
+// #command directive, which are translated from the preprocessor
+// to a call to the procedure SaveLocal() or RestLocal().
+// In both procedures, the formal parameters are declared with
+// PARAMETERS.
+// The parameters belong to the storage class PRIVATE and can be saved
+// and read again with the command SAVE or RESTORE.
+// With SaveLocal(), the values of LOCAL variables are assigned to the
+// parameters and the parameters are saved.
+// With RestLocal(), the LOCAL variables are passed by reference, after
+// which the value of the read PRIVATE variable (saved parameter) is
+// assigned to them. If you lengthen the parameter lists of SaveLocal()
+// and Restlocal(), more than 10 LOCAL variables can be saved.
+
+#command SAVE TO &lt;(file)&gt; LOCAL &lt;var,...&gt; ;
+ =&gt;      SaveLocal( &lt;(file)&gt;, &lt;var&gt; )
+
+#command RESTORE FROM &lt;(file)&gt; LOCAL &lt;var1&gt; [,&lt;varN&gt;] ;
+ =&gt;      RestLocal( &lt;(file)&gt;, @&lt;var1&gt; [, @&lt;varN&gt;] )
+
+
+   PROCEDURE Main
+      LOCAL cString:= "Xbase++", ;     // Declares LOCAL variables
+            dDate  := Date()   , ;     // and initializes them
+            nNumber:= 100      , ;
+            lLogic := .T.
+
+      SAVE TO TestFile ;               // Saves value of the LOCALs
+        LOCAL cString, dDate, nNumber, lLogic
+
+      cString := dDate := ;            // Deletes all values of the
+      nNumber := lLogic:= NIL          // locals (assigns NIL)
+
+      RESTORE FROM TestFile ;          // Reads the values again
+        LOCAL cString, dDate, nNumber, lLogic
+
+      ************************************************************
+      * The PPO code for RESTORE FROM...LOCAL is:                *
+      *                                                          *
+      * RestLocal( "TestFile", @cString,@dDate,@nNumber,@lLogic) *
+      *                                                          *
+      * Passes the LOCAL variables by reference!                 *
+      ************************************************************
+
+      ? cString                        // Result: "Xbase++"
+      ? dDate                          // Result: Date()
+      ? nNumber                        // Result: 100
+      ? lLogic                         // Result: .T.
+
+   RETURN
+
+   ** PARAMETER variables are declared as PRIVATE variables and
+   ** can therefore be stored in an .XPF file
+   PROCEDURE SaveLocal
+      PARAMETERS cFile, p1,p2,p3,p4,p5,p6,p7,p8,p9,p10
+
+      SAVE TO (cFile) ALL LIKE p*
+   RETURN
+
+   ** PARAMETER variables are declared as PRIVATE variables and
+   ** can therefore be read out of an .XPF file.
+   ** When LOCAL variables are passed by reference, they
+   ** receive the read values of the PRIVATE variable.
+   PROCEDURE RestLocal
+      PARAMETERS cFile, p1,p2,p3,p4,p5,p6,p7,p8,p9,p10
+
+      RESTORE FROM (cFile) ADDITIVE
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="FUNCTION.html">FUNCTION</a>
+<br>
+<a href="LOCAL.html">LOCAL</a>
+<br>
+<a href="../xppfcref/PCount().html">PCount()</a>
+<br>
+<a href="PRIVATE.html">PRIVATE</a>
+<br>
+<a href="PROCEDURE.html">PROCEDURE</a>
+<br>
+<a href="PUBLIC.html">PUBLIC</a>
+<br>
+<a href="STATIC.html">STATIC</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

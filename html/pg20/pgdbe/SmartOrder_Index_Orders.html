@@ -1,0 +1,119 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>SmartOrder - Index/Orders</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="PGDB-00400-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14B2G";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="PGDB-00410-0000" href="RemoteFilter_LocalFilter.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="PGDB-00390-0000" href="Navigational_Support_(ISAM).html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">SmartOrder - Index/Orders</span>
+<p class="Para">Smart Orders introduce a more sophisticated way of implementing ISAM-emulating orders within a data model.
+They can be categorized into three different kinds:
+
+</p><p class="Para"><b>ISAM Orders:</b> These orders maintain 100% backward compatibility with traditional ISAM indexes, utilizing a special
+order column to represent the synthetic key value of ISAM indexes. This ensures that even user-defined functions in index
+expressions and complex FOR conditions work correctly.
+
+</p><p class="Para"><b>Virtual Orders:</b> use surrogate keys which are calculated on the fly, which include the record number as an
+additional ordering criteria. This ensures proper ISAM ordering, and scan and seek operations that are fully compatible
+with dbf/ntx/cdx orders. The requirement for a virtual order is that the key expression must contain only a single
+table column and the FOR expression, if given, is limited to a single logical column or to the Deleted() function.
+Because virtual orders use a real-time surrogate key, there is no re-indexing operation at the ISAM level as there
+is with ISAM orders and the order column. This results in a massive performance boost and a reduction in overhead for
+larger tables.
+
+</p><p class="Para"><b>Pure Virtual Orders</b> have no physical representation in the ISAM emulation table meta-model. They allow to dynamically
+set the order focus on any column using OrdSetFocus(&lt;fieldname&gt;) and perform database operations such as DbSeek(),
+Skip, or Filter based on that order. Since there is no metadata, FOR conditions are not possible. Note that this type
+of order can have a performance impact on tables with many rows. If there is already a tag name for an order that is
+identical to the column name, the existing order will be used.
+
+</p><span class="subhead">Using SmartOrders</span>
+<p class="Para">The PostgreSQL database engine as well as the upsizing wizard automatically decide on the best order strategy/kind whenever
+a new order is created with <i>OrdCreate()</i>/<i>DbCreateIndex()</i>. The order kind is only bound to the tag and not to
+the bag, so you can have different order kinds in the same index/order bag.
+
+</p><p class="Para">Remember, SmartOrders is an intelligent feature of PostgreSQL ISAM emulation related to orders/indexes
+that works automatically. To control or use SmartOrders, the following settings are available:
+
+</p><div class='block'><span class='block'>&nbsp;</span><p class="Para">Use <i>OrdInfo( PGORD_ISAM_KIND )</i> to determine the order kind of the active order in the selected workarea. It returns "isam",
+"virtual" or "pure-virtual"
+
+</p></div><div class='block'><span class='block'>&nbsp;</span><p class="Para">The usage of SmartOrders can be disabled on the connection level. Simply use the <i>NO-SMART-ORDER</i> token in your connection
+string as shown below. This enforces that all operations use the ISAM order kind with its dedicated column-per-order
+representation. It is not recommended to disable SmartOrders.
+
+</p></div><pre class="Code">   oSession := DacSession():New("DBE=pgdbe;SERVER=localhost;DB=mdidemo;UID=postgres;PWD=postgres;NO-SMART-ORDERS")
+</pre>
+<div class='block'><span class='block'>&nbsp;</span><p class="Para">Upsize operations can also disable SmartOrders on a per-connection level with the connection declaration by
+adding the no-smart-order="true" attribute.
+
+
+</p></div><span class="subhead">Upgrade existing Databases or Orders</span>
+<p class="Para">When working with existing ISAM emulating PostgresSQL Databases which have been upsized with an Xbase++ Build #2158 or
+earlier, the existing meta information as well as order/index kinds need to be upgraded.
+</p><p class="Para">By default, the upgrade of the meta data in alaska-software.isam.orders is done automatically with the first connection.
+
+</p><p class="Para">A meta data upgrade adds the new <i>kind</i> column to the <i>alaska-software.isam.orders</i> table
+and sets the order kind of all existing orders to "isam". This only affects the meta table, not your data or
+order definitions.
+
+</p><p class="Para">However, the order kind of the existing orders is still "isam". This is to ensure that all changes to your tables
+data model are applied in a transparent manner. To enforce a automatic re-classification, you need to delete the order
+and re-create it as shown in the simplified code below.
+
+</p><pre class="Code">     // use table and order and collect order info
+     //
+     USE Customers INDEX customers
+     aOrders := {}
+     FOR n:=1 TO Len(OrdList())
+       AAdd( aOrders, { OrdBagName(), OrdName(), OrdKey(), OrdFor() } )
+     NEXT n
+
+     // destroy all indexes including removal of index columns
+     //
+     OrdDestroy()
+
+     // rebuild orders with automatic classification based on the SmartOrder rules
+     //
+     FOR n:=1 TO Len(aOrders)
+       IF(!Empty( aOrders[n][4] ))
+         OrdCondSet( aOrders[n][4] )
+       ENDIF
+       OrdCreate(  aOrders[n][1], aOrders[n][2], aOrders[n][3] )
+     ENDIF
+</pre>
+<p class="Para">To disable automatic meta data upgrade of your existing Database use the <i>NO-META-UPGRADE</i> token in your
+connection string. Of course, this also means your database can never use SmartOrders.
+
+</p><pre class="Code">   oSession := DacSession():New("DBE=pgdbe;SERVER=localhost;DB=mdidemo;UID=postgres;PWD=postgres;NO-META-UPGRADE")
+</pre>
+</div><!-- id="content" -->
+</body>
+</html>

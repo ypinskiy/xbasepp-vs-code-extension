@@ -1,0 +1,156 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>MemoRead()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-06330-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-06340-0000" href="Memory().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-06320-0000" href="MemoLine().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="MemoRead().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="MemoRead().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('MemoRead().html#Example')">Example</a>
+</li>
+<li>
+<a href="MemoRead().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">MemoRead()</h1>
+<a id="REF-06330-0010"></a><p class="descr">Reads the contents of a file from disk.
+
+</p>
+<a name="syntax" /><pre class="Syntax">MemoRead( &lt;cFilename&gt; ) --&gt; cString
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cFileName&gt;
+</dt><dd><p class="Para"><i>&lt;cFilename&gt;</i> is a character string containing the name of a file
+(including the drive and path, if necessary).
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">MemoRead() reads an entire file and returns its contents as a character
+string. Any size file can be read by MemoRead(). When <i>&lt;cFilename&gt;</i>
+contains an invalid name or is not found, MemoRead() returns a null
+string ("").
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The memo function MemoRead() provides an easy way to read complete files
+from disk to main memory. The contents of the file are returned as a
+character string and can be further processed with other memo functions
+like MemoEdit() or MemoLine(). Using the function MemoWrit() the
+character string can later be written back into the file.
+</p><p class="Para">MemoRead() searches for <i>&lt;cFilename&gt;</i> in the current directory.
+SET DEFAULT and SET PATH settings are ignored by
+MemoRead(). When <i>&lt;cFilename&gt;</i> is found, MemoRead() attempts to
+open the file in Shared and Read-only mode. If the file is already open
+exclusively, MemoRead() returns a null string ("").
+</p>
+<h3 class="Heading" id="REF-06330-0100"><a name="Example">MemoRead() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example reads the contents of a file into a
+// memory variable.
+
+   PROCEDURE Main
+      LOCAL cString := MemoRead("TEST.PRG")
+
+      IF Len(cString) == 0
+         ? "File not found or empty!"
+      ELSE
+         ? "File has", Len(cString) ,"bytes."
+      ENDIF
+   RETURN
+</pre><h3 class="Heading" id="REF-06330-0110"><a name="Example">Transfer files into memo fields </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-06330-0110"></a><pre class="Code">// The example generates a script file containing file names. The
+// script file is read and the contents of the individual files
+// are written into a DBF file.
+
+   PROCEDURE Main
+      LOCAL cString, n, nMax, aFiles
+
+      SET PRINTER TO Help.scr
+      SET PRINTER ON
+      ?? "Help1.txt"
+      ?  "Help2.txt"
+      ?  "Help3.txt"
+      SET PRINTER OFF
+      SET PRINTER TO
+
+      DbCreate( "HELP", { {"HelpID"  , "C", 10, 0 }, ;
+                          {"HelpText", "M", 10, 0 }  } )
+
+      cString := MemoRead("HELP.SCR")
+      nMax    := MlCount( cString, 80 )
+      aFiles  := Array( nMax )
+      FOR n:=1 TO nMax
+          aFiles[n] := MemoLine( cString, 80, n )
+      NEXT
+
+      MakeHelp( aFiles )
+   RETURN
+
+   PROCEDURE MakeHelp( aFiles )
+      LOCAL n, nMax := Len( aFiles )
+      USE Help NEW
+
+      FOR n:=1 TO nMax
+         APPEND BLANK
+         REPLACE HelpID   WITH Str(n,10) , ;
+                 HelpText WITH MemoRead( aFiles[n] )
+      NEXT
+
+      USE
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="MemoEdit().html">MemoEdit()</a>
+<br>
+<a href="MemoWrit().html">MemoWrit()</a>
+<br>
+<a href="REPLACE.html">REPLACE</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

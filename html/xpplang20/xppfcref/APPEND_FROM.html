@@ -1,0 +1,212 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>APPEND FROM</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-08040-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-03290-0000" href="AppEvent().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-08030-0000" href="APPEND_BLANK.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="APPEND_FROM.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="APPEND_FROM.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('APPEND_FROM.html#Example')">Example</a>
+</li>
+<li>
+<a href="APPEND_FROM.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">APPEND FROM</h1>
+<a id="REF-08040-0010"></a><p class="descr">Imports records from a file into the current work area.
+
+</p>
+<a name="syntax" /><pre class="Syntax">APPEND FROM &lt;cFilename&gt; ;
+    [FIELDS &lt;cFieldname,...&gt;] ;
+    [FOR    &lt;lForCondition&gt;] ;
+    [WHILE  &lt;lWhileCondition&gt;] ;
+    [NEXT   &lt;nCount&gt;] ;
+    [RECORD &lt;xRecordID&gt;] ;
+    [ALL] ;
+    [VIA &lt;cDbe&gt; | SDF | DELIMITED [WITH &lt;cDelimiter&gt;] ]
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cFilename&gt;
+</dt><dd><p class="Para"><i>&lt;cFilename&gt;</i> specifies the name of the file whose data is read or
+imported. The name must contain the drive and path if the file is not in
+the default directory. The filename can be specified either as a literal
+file name or as a character expression in parentheses. When the file
+name is specified without a file extension, the default extension
+predetermined by the current database engine (DBE)is used. The default
+file extension of the DBFDBE is ".DBF." If the option SDF or DELIMITED
+is specified, ".TXT" is used as the default file extension.
+</p></dd><dt>&lt;cFieldname,...&gt;
+</dt><dd><p class="Para">The option FIELDS specifies a comma-separated list of field names whose
+data is imported from the file <i>&lt;cFilename&gt;</i>. The field names can be
+specified as literals or as character expressions in parentheses. If
+this option is not included, all fields are imported from the file
+<i>&lt;cFilename&gt;</i>.
+</p></dd><dt>&lt;lForCondition&gt;
+</dt><dd><p class="Para"><i>&lt;lForCondition&gt;</i> is an optional logical expression which sets a
+condition. Only records from the source file for which
+<i>&lt;lForCondition&gt;</i> returns the value .T. (true) are imported.
+</p></dd><dt>&lt;lWhileCondition&gt;
+</dt><dd><p class="Para"><i>&lt;lWhileCondition&gt;</i> is an optional logical expression which sets a
+condition. Records are imported from the source file starting at the
+first record as long as <i>&lt;lWhileCondition&gt;</i> returns the value .T.
+(true). As soon as the expression gives the value .F. (false), the
+import terminates.
+</p></dd><dt>&lt;nCount&gt;
+</dt><dd><p class="Para"><i>&lt;nCount&gt;</i> optionally specifies the number of records to import
+starting with the first record of the source file.
+</p></dd><dt>&lt;xRecordID&gt;
+</dt><dd><p class="Para"><i>&lt;xRecordID&gt;</i> is an optional record ID (for DBF files it is the
+record number). If specified, the data import begins with this data
+record in the source file.
+</p></dd><dt>ALL
+</dt><dd><p class="Para">The option ALL specifies that all records from the source file are
+imported. This is the default setting.
+</p></dd><dt>&lt;cDbe&gt;
+</dt><dd><p class="Para"><i>&lt;cDbe&gt;</i> is a character string containing the name of the DBE used to
+manage the file <i>&lt;cFilename&gt;</i>. The option VIA cannot be specified if
+the options SDF or DELIMITED WITH are specified.
+</p></dd><dt>SDF
+</dt><dd><p class="Para">The option SDF specifies that the source file is an ASCII file in the
+"System Data Format." In this format, all records and fields have
+fixed length. These files are managed by the database engine SDFDBE.
+</p></dd><dt>DELIMITED
+</dt><dd><p class="Para">The option DELIMITED specifies that the source file is an ASCII file
+with data in each line separated by commas and character fields
+appearing in double quotes. Fields and records can have variable
+lengths. ASCII files in the delimited format are managed by the database
+engine DELDBE.
+</p></dd><dt>WITH &lt;cDelimiter&gt;
+</dt><dd><p class="Para">The argument <i>&lt;cDelimiter&gt;</i> specifies the delimiting character for
+character fields in a record (line) of an ASCII file in the
+delimited format. The fields are separated from one another by commas.
+<i>&lt;cDelimiter&gt;</i> can specify a literal or a character expression in
+parentheses.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The file command APPEND FROM imports records from a file into the
+current work area. The format of the source file can differ from the
+format of the target file open in the work area. This allows data
+translation between different file formats to occur. The source file
+must be capable of being opened by a database engine (DBE) for APPEND
+FROM to be successfully executed.
+</p><p class="Para">The options VIA, SDF and DELIMITED determine which DBE is used to open
+and manage the source file <i>&lt;cFilename&gt;</i>. If SDF is specified, the
+source file is opened by the SDFDBE and the file must be an ASCII file
+containing data in the "System Data Format." If DELIMITED is specified,
+the source file is opened by the DELDBE. In this case, <i>&lt;cFilename&gt;</i>
+must be an ASCII file in the "Delimited Format." If VIA <i>&lt;cDbe&gt;</i> is
+specified, any database engine capable of managing the specific file
+format can be specified. The DBE does not need to be loaded prior to
+calling APPEND FROM. If it is not loaded, it is automatically loaded
+into memory and deleted from memory after termination of the command.
+</p><p class="Para">If no database engine is specified, the source file is opened using the
+current DBE. If the source file has a different file format, the
+corresponding DBE capable of opening the source file must be specified.
+Copying data from the source file into the work area (target file)
+occurs based on matching field names and/or equal data types. It should
+be noted that different DBEs can support different data types. In the
+case of the DELDBE, field names are predefined (FIELD1, FIELD2 to
+FIELDn). The option DELIMITED, therefore, uses only the data type of the
+fields and not the field names.
+</p><p class="Para">Generally, only fields of the same data type are imported into the work
+area with APPEND FROM. When the source file and the target file have a
+different file format (meaning they are managed by two different DBEs),
+the data types which can be stored in both file formats must be
+considered.  Available file formats and data types are predetermined by
+the database engines managing the source file and target files. The
+specification of file formats for different DBEs is found in the
+chapter <a id="REF-09940-0000" href="../xppdbes/NoSQL_(DBF_DBT_FPT_NTX_CDX_IDX).html">"The Xbase++ DatabaseEngine"</a>
+in the Xbase++ documentation.
+</p><p class="Para">Specifying FOR, WHILE, RECORD or NEXT limits the number of records
+imported. These options are related to the source file and test data
+records in the source file. If the source file permits the logical
+deletion of records, records marked for deletion are only
+imported when SET DELETED is set to OFF. The records keep their
+deletion flag.
+</p><p class="Para"><b>Note:</b> The command APPEND FROM opens the source file in the mode
+SHARED and READONLY. If this is not successful, a runtime error is
+generated.
+</p>
+<h3 class="Heading" id="REF-08040-0320"><a name="Example">Import data using APPEND FROM </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example illustrates a typical use for the command
+// APPEND FROM. A temporary DBF file is created to
+// store a subset of records. Operations are
+// performed with the subset and then the temporary
+// file is deleted.
+
+   PROCEDURE Main
+
+      USE Customer NEW
+      COPY STRUCTURE TO Temp          // generate temporary file
+      USE Temp
+
+      APPEND FROM Customer FOR "NEW YORK" $ Upper(CITY)
+
+      Browse()
+      USE
+
+      ERASE Temp.dbf                  // delete temporary file
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="COPY_TO.html">COPY TO</a>
+<br>
+<a href="DbAppend().html">DbAppend()</a>
+<br>
+<a href="DbExport().html">DbExport()</a>
+<br>
+<a href="DbImport().html">DbImport()</a>
+<br>
+<a href="UPDATE.html">UPDATE</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+STD.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

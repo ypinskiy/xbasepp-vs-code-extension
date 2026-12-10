@@ -1,0 +1,169 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>SET ORDER</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-08920-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BJY";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-08930-0000" href="SET_PATH.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-08910-0000" href="SET_OPTIMIZE.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="SET_ORDER.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="SET_ORDER.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('SET_ORDER.html#Example')">Example</a>
+</li>
+<li>
+<a href="SET_ORDER.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1"><a id="REF-08920-0000" name="REF-08920-0000"></a><span class="updated">SET ORDER</span></h1>
+<a id="REF-08920-0010"></a><p class="descr"><a id="REF-08920-0010" name="REF-08920-0010"></a><span class="updated">Specifies the controlling index in the current work area or the work area specified.
+
+</span></p>
+<a name="syntax" /><pre class="Syntax">SET ORDER TO [&lt;nIndex&gt;] | TAG &lt;cTagName&gt;
+    [OF &lt;cIndexfile&gt;]
+    [IN &lt;nWorkArea&gt; | &lt;cAlias&gt; ]
+    [ASCENDING | descending]
+
+<b>Scope:</b> thread-local, current work area
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nIndex&gt;
+</dt><dd><p class="Para"><i>&lt;nIndex&gt;</i> is a positive integer specifying the ordinal position
+within the current work area of the index to set as the controlling
+index. Indexes are numbered in the order they were opened using SET
+INDEX TO or DbSetIndex(). When the argument is missing, the value zero
+is assumed.
+</p></dd><dt><a id="REF-08920-0050" name="REF-08920-0050"></a><span class="updated">&lt;cTagName&gt;</span>
+</dt><dd><p class="Para"><a id="REF-08920-0060" name="REF-08920-0060"></a><span class="updated">Instead of the numeric ordinal, the tag name of an index can be used.
+It corresponds with the character string specified for the TAG option of
+the INDEX command. It can be specified as either a literal or a character
+expression in parentheses. 
+</span></p></dd><dt>OF &lt;cIndexFile&gt;
+</dt><dd><p class="Para"><i>&lt;cIndexFile&gt;</i> is a character string containing the file name of the
+index file of which a specific order shall become the controlling index.
+The filename can be specified without pathname and extension.
+</p></dd><dt><a id="REF-08920-0090" name="REF-08920-0090"></a><span class="updated">IN &lt;nWorkArea&gt;</span>
+</dt><dd><p class="Para"><a id="REF-08920-0100" name="REF-08920-0100"></a><span class="updated"><i>&lt;nWorkArea&gt;</i> is a positive integer specifying the ordinal number of
+the work area being selected.
+</span></p></dd><dt><a id="REF-08920-0110" name="REF-08920-0110"></a><span class="updated">IN &lt;cAlias&gt;</span>
+</dt><dd><p class="Para"><a id="REF-08920-0120" name="REF-08920-0120"></a><span class="updated">This argument is either a literal alias name or a character expression
+containing the alias name in parentheses. The alias name indicates
+the work area whose files are to be closed.
+</span></p></dd><dt>ASCENDING
+</dt><dd><p class="Para">The option ASCENDING switch the navigational direction of the order to
+be ascending. This is the default setting.
+</p></dd><dt>DESCENDING
+</dt><dd><p class="Para">The option DESCENDING switches the navigational behaviour of the order
+to be descending. See the function <i>DbSetDescend()</i> for more details.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">SET ORDER determines the controlling index in the current work area.
+This index specifies the logical order of the records in the work
+area.
+</p><p class="Para">The value for <i>&lt;nIndex&gt;</i> must be between zero and the number of open
+index files in the work area. When the value is equal to zero, access to
+the records occurs in their natural order (with no logical
+sorting). However, the open index files continue to be updated. A value
+not equal to zero activates an index based on the order that the index
+files were opened in the work area.
+</p>
+<h3 class="Heading" id="REF-08920-0200"><a name="Example">SET ORDER </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, two index files are created for a
+// customer file. The effect of the command SET
+// ORDER is shown.
+
+   PROCEDURE Main
+
+      USE Customer NEW EXCLUSIVE
+      INDEX ON CustNo             TO CustA
+      INDEX ON Upper(LName+FName) TO CustB
+
+      SET INDEX TO CustA, CustB
+
+      GO TOP                    // ** CustA is controlling
+                                // ** index
+
+      ? IndexKey(IndexOrd())    // result: CustNo
+      ? LName                   // result: King
+      ? CustNo                  // result:  1
+
+      SET ORDER TO 2            // ** CustB becomes controlling
+      GO TOP                    // ** index
+
+      ? IndexKey(IndexOrd())    // result: Upper(LName+FName)
+      ? LName                   // result: Anderson
+      ? CustNo                  // result: 13
+
+      CLOSE Customer
+
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="INDEX.html">INDEX</a>
+<br>
+<a href="IndexKey().html">IndexKey()</a>
+<br>
+<a href="IndexOrd().html">IndexOrd()</a>
+<br>
+<a href="OrdNumber().html">OrdNumber()</a>
+<br>
+<a href="SEEK.html">SEEK</a>
+<br>
+<a href="SET_INDEX.html">SET INDEX</a>
+<br>
+<a href="USE.html">USE</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+STD.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

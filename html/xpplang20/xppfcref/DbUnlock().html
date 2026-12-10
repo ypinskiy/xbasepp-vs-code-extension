@@ -1,0 +1,116 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DbUnlock()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04640-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04650-0000" href="DbUnlockAll().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04630-0000" href="DbTotal().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DbUnlock().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DbUnlock().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DbUnlock().html#Example')">Example</a>
+</li>
+<li>
+<a href="DbUnlock().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DbUnlock()</h1>
+<a id="REF-04640-0010"></a><p class="descr">Releases record and file locks in a work area.
+
+</p>
+<a name="syntax" /><pre class="Syntax">DbUnlock() --&gt; NIL
+</pre>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of DbUnlock() is always NIL.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The database function DbUnlock() removes all existing record and file
+locks in a work area. When the function is used without the alias
+operator, it releases the locks in the current work area. The function
+is only meaningful when files are open in SHARED mode.
+</p><p class="Para">The command UNLOCK can be used instead of DbUnlock(). UNLOCK is
+effective only in the current work area.
+</p>
+<h3 class="Heading" id="REF-04640-0080"><a name="Example">DbUnlock() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, a record is locked before it is
+// marked as deleted. If the record could be locked,
+// the record lock is released after the deletion.
+
+   PROCEDURE Main
+      USE Customer ALIAS Cust NEW SHARED
+      GOTO 10
+
+      IF Cust-&gt;( RLock() )
+         Cust-&gt;( DbDelete() )
+         ? "Record No 10 is deleted"
+         Cust-&gt;( DbUnlock() )
+      ELSE
+         ? "Record No 10 cannot be locked"
+      ENDIF
+
+      CLOSE Cust
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DbRLock().html">DbRLock()</a>
+<br>
+<a href="DbRLockList().html">DbRLockList()</a>
+<br>
+<a href="DbUnlockAll().html">DbUnlockAll()</a>
+<br>
+<a href="FLock().html">FLock()</a>
+<br>
+<a href="RLock().html">RLock()</a>
+<br>
+<a href="UNLOCK.html">UNLOCK</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

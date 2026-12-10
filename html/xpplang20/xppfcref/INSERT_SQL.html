@@ -1,0 +1,160 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>INSERT - SQL</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-09230-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BSU";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="red">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-05980-0000" href="Int().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-08360-0000" href="INPUT.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="INSERT_SQL.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="INSERT_SQL.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('INSERT_SQL.html#Example')">Example</a>
+</li>
+<li>
+<a href="INSERT_SQL.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1"><a id="REF-09230-0000" name="REF-09230-0000"></a><span class="updated">INSERT - SQL</span></h1>
+<p class="descr">Inserts one or more records into a table.
+</p>
+<a name="syntax" /><pre class="Syntax">INSERT INTO &lt;cTableName&gt; [(&lt;cFieldName&gt; [, &lt;cFieldName&gt;, ...])]
+       | VALUES (&lt;Expression&gt; [, &lt;Expression&gt;, ...])
+       | SELECT &lt;SubSelectExpression&gt;
+       | FROM MEMVAR  
+       | FROM ARRAY &lt;aExpression&gt;
+       | FROM OBJECT|NAME &lt;oExpression&gt; 
+       [VIA (&lt;coSession&gt;)]
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cTableName&gt;
+</dt><dd><p class="Para">Specifies the name of the table to which the new records are added. <i>&lt;cTableName&gt;</i> 
+can be set to the alias name of a table which is open in any workarea, or the
+name of a table in any database the application has a connection to.
+</p></dd><dt>[, &lt;cFieldName&gt;, ...])]
+</dt><dd><p class="Para">A comma-separated list with the names of the fields values are to be
+inserted into. If no field names are specified, INSERT initializes 
+the fields in the order the fields appear in the table.
+</p></dd><dt>DEFAULT VALUES
+</dt><dd><p class="Para">DEFAULT VALUES specifies that the records are inserted using the 
+default data defined in the dictionary or database for the corresponding 
+field(s). In the case of free tables empty values are inserted instead. 
+Nullable fields are not touched by the INSERT command.
+</p></dd><dt>(&lt;Expression&gt; [, &lt;Expression&gt;] )
+</dt><dd><p class="Para">A comma-separated list with the field values which are inserted into 
+the new record. The values must be specified in the order defined 
+in the field list.
+</p></dd><dt>&lt;SubSelectExpression&gt; )
+</dt><dd><p class="Para">Instead of a VALUES clause, an SQL SELECT statement can be used in an 
+INSERT command. In this case, a new record is inserted into the table 
+for each row in the result set of the SQL SELECT statement. 
+If a field list is specified using the <i>&lt;cFieldName&gt;</i> parameter, the 
+number of columns in the result set of the SQL SELECT must be the same 
+as the number of fields specified in the field list. If no field list
+is specified, the number of columns in the result set must match the 
+number of columns in the table being updated. Any SQL SELECT statement, 
+including compound SELECTs and SELECT statements with ORDER BY and/or 
+LIMIT clauses may be used in the <i>&lt;SubSelectExpression&gt;</i>
+parameter.
+</p></dd><dt>FROM MEMVAR
+</dt><dd><p class="Para">Specifies that the contents of the memory variables (PRIVATEs/PUBLICs) 
+with the same name as the fields specified in the field list
+are inserted. If no memory variable exists with the same name as 
+a field in the list, the corresponding field remains empty.
+</p></dd><dt>ARRAY &lt;aExpression&gt;
+</dt><dd><p class="Para">Specifies that data from the array specified in <i>&lt;aExpression&gt;</i>
+is inserted into the new record. The fields of the new record are filled 
+in the same order as they appear in the field list. The content of the first 
+array element is inserted into the first field, the content of the second 
+element goes into the second field and so forth.
+</p></dd><dt>OBJECT|NAME &lt;oExpression&gt;
+</dt><dd><p class="Para">Specifies an object whose member variables are used to fill the fields
+of the record being inserted. Each field specified in the field is 
+assigned the value of the member variable with the same name as the 
+field. Only EXPORTED member variables are considered. If a member 
+variable does not exist for a certain field, that field remains empty.
+</p></dd><dt>VIA (&lt;oSession&gt;)
+</dt><dd><p class="Para"><i>&lt;oSession&gt;</i> optionally specifies the Session context for the operation.
+<i>&lt;oSession&gt;</i> is an object of DacSession() or any derived class and must be
+specified as an object expression in parentheses. If <i>&lt;oSession&gt;</i> is not 
+specified, the SQL SELECT statement is executed by the local SQL engine.
+If a VIA clause is specified in an SQL statement on the other hand, the
+statement executes in the context defined
+by the session which in most cases involves a remote backend.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">INSERT inserts new records into a table. The commands inserts as many records
+as specified in the VALUES clause, or via an SQL SELECT statement. Note that
+in the latter case, no record may be inserted if the corresponding result set
+is empty. If the FROM clause is used, one record is inserted.
+</p><p class="Para">The target column names can be listed in any order. If no list of column names 
+is given at all, the default is all the columns of the table in their declared 
+order; or the first N column names, if there are only N columns supplied by the 
+VALUES clause or query. The values supplied by the VALUES clause or query are 
+associated with the explicit or implicit column list left-to-right.
+</p><p class="Para">Each column not present in the explicit or implicit column list will be 
+filled with a default value, either its declared default value or null if there 
+is none.
+</p><p class="Para">If the expression for any column is not of the correct data type, automatic 
+type conversion will be attempted.
+</p>
+<h3 class="Heading" id="REF-09230-0260"><a name="Example">Simple insert </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-09230-0260"></a><pre class="Code">// The example demonstrates the sequence of commands necessary
+// to create and display a GUI browser. The browser is displayed
+// modal. Therefore, an event loop is not necessary.
+
+ USE states
+
+ INSERT INTO states(region,id,name,country) VALUES('south','HE', 'Hessen','DE')
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="UPDATE_SQL.html">UPDATE - SQL</a>
+<br>
+<a href="DELETE_SQL.html">DELETE - SQL</a>
+<br>
+<a href="SELECT_SQL.html">SELECT - SQL</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+STD.CH
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,128 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_guiabrowse()</h2>
+<h3>Browse a multi-dimensional array using Tree-View</h3>
+DC_GUIABROWSE() is an array-browser that provides a tree-view
+style browse of any multi-dimensional array.  
+
+<h3>Syntax:</h3><pre>DC_GuiAbrowse( <a href=#dc_guiabrowse:aArray>&#060aArray&#062</a>, ;
+               [<a href=#dc_guiabrowse:aRef>&#060aRef&#062</a>], ;
+               [<a href=#dc_guiabrowse:oParent>&#060oParent&#062</a>], ;
+               [<a href=#dc_guiabrowse:aPos>&#060aPos&#062</a>], ;
+               [<a href=#dc_guiabrowse:aSize>&#060aSize&#062</a>], ;
+               [<a href=#dc_guiabrowse:cTitle>&#060cTitle&#062</a>], ;
+               [<a href=#dc_guiabrowse:lHasButtons>&#060lHasButtons&#062</a>], ;
+               [<a href=#dc_guiabrowse:lHasLines>&#060lHasLines&#062</a>] ) -&#062 oArrayTree
+
+
+</pre>
+<h3>Returns:</h3><pre>A pointer to the tree-view object.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_guiabrowse:aArray"></a>&#060aArray&#062 is the multi-dimensional array to browse.
+
+<a name="dc_guiabrowse:aRef"></a>&#060aRef&#062 is an optional reference array that is used to format the
+data in the browse.  If &#060aRef&#062 is a NIL then the tree view will 
+display the exact contents of the array.  &#060aRef&#062 is an array of 
+5-element sub-arrays, 1 for each level of the array being browsed.
+The sub-arrays are defined as follows:
+
+ Element Type Description
+ ------- ---- ----------------------------------------------------
+
+   [1]     B  Optional code block used to format the displayed
+              data.  The array item and it's ordinal position
+              within the array are passed as parameters.
+              examples: {|a,n|a[1]}
+                        {|a,n|filedata(a,n)}
+
+   [2]     N  The resource ID of a bitmap or icon image to 
+              visualize the normal state of the array item 
+              (not marked and not expanded). 
+
+   [3]     N  The resource ID of a bitmap or icon image to 
+              visualize the marked state of the array item. 
+
+   [4]     N  The resource ID of a bitmap or icon image to 
+              visualize the expanded state of the array item.
+
+   [5]     A  An optional array of numeric values containing
+              the array elements to include in the expanded 
+              view.  
+
+<a name="dc_guiabrowse:oParent"></a>&#060oParent&#062 is the parent object for the tree-view.  This is usually
+an XbpStatic or XbpTabPage object.  If no parent object is passed,
+then an XbpDialog object will be created as the parent.
+
+<a name="dc_guiabrowse:aPos"></a>&#060aPos&#062 is a 2-element array containing the pixel coordinates 
+of the starting location of the tree-view window.  Default is {0,0}
+
+<a name="dc_guiabrowse:aSize"></a>&#060aSize&#062 is a 2-element array containing the width and height (in
+pixels) of the tree-view window.  Default is {300,400}.
+
+<a name="dc_guiabrowse:cTitle"></a>&#060cTitle&#062 is the title of the Dialog Window.  This parameter is
+ignored if &#060oParent&#062 is a nil.
+
+<a name="dc_guiabrowse:lHasButtons"></a>If &#060lHasButtons&#062 is set to .T. (default), the tree view displays a 
+Plus or Minus sign at each node of the tree. This indicates whether
+the next level of the tree can be expanded or suppressed. 
+
+<a name="dc_guiabrowse:lHasLines"></a>If &#060lHasLines&#062 is set to .T. (default), the tree view displays lines 
+between the nodes of the tree and their leaves. This results in a 
+more readable display. 
+
+</pre>
+<h3>Examples:</h3><pre>#INCLUDE "dcicon.ch"
+
+FUNCTION Xtest()
+
+LOCAL aDirectory, aDirOptions
+
+aDirectory := Directory( '*.*' )
+IF Len(aDirectory) &#062 50
+  ASize(aDirectory,50)
+ENDIF
+
+aDirOptions := { { {|a,n|a[1]},         ;
+                   ICON_CLOSEDFOLDER, ;
+                   ICON_CLOSEDFOLDER, ;
+                   ICON_OPENFOLDER }, ;
+                 { {|a,n|FileData(a,n)}, ;
+                   ICON_CLOSEDFOLDER, ;
+                   ICON_CLOSEDFOLDER, ;
+                   ICON_OPENFOLDER, ;
+                   { 2,3,4,7,8 } } }
+
+DC_GuiABrowse( aDirectory, aDirOptions, nil, nil, nil, ;
+               'Directory of Files' )
+
+RETURN nil
+
+/* ------------------- */
+
+STATIC FUNCTION FileData ( xData, nElement )
+
+LOCAL cData := DC_XtoC( xData ), cPrefix
+
+DO CASE
+  CASE nElement = 2
+    cPrefix := 'File Size: '
+  CASE nElement = 3
+    cPrefix := 'File Date: '
+  CASE nElement = 4
+    cPrefix := 'File Time: '
+  CASE nElement = 7
+    cPrefix := 'Creation Date: '
+  CASE nElement = 8
+    cPrefix := 'Creation Time: '
+  OTHERWISE
+    cPrefix := ''
+ENDCASE
+
+RETURN cPrefix + cData
+
+</pre>
+<h3>Files:</h3><pre>_DCABROW.PRG, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCTREEARRAY.HTM">DCTREEARRAY</A>
+</pre>
+</html>

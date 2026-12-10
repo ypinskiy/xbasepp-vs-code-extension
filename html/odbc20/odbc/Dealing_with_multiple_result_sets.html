@@ -1,0 +1,84 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Dealing with multiple result sets</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="ODBC-00450-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CRR";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="ODBC-00460-0000" href="Configuration_using_DbeInfo().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="ODBC-00440-0000" href="Executing_stored_procedures.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Dealing with multiple result sets</span>
+<p class="Para">The stored procedure described in the previous chapter returns
+more than one result set, but only one is accessible at a time.
+The setting <i>ODBCSSN_MORE_RESULTS</i> is responsible how to
+retrieve the result set of interest.
+</p><p class="Para">The following example shows how to retrieve one specific result set.
+Note if the selected result set does not exist or does not deliver
+columns, the resulting workarea does not provide fields, but might
+be able to deliver RecCount(), that is, the number of affected rows
+of this operation.
+</p><pre class="Code">     // retrieve the 2nd result set only
+     oSession:setProperty(ODBCSSN_MORE_RESULTS, 2)
+     USE ("EXECUTE select_multiple;")
+     ? DbStruct()
+     CLOSE
+</pre>
+<p class="Para">The following example shows how to retrieve the first result set that
+actually delivers data. Note that a simple INSERT, UPDATE or other statements
+always creates a result set in the sense of SQL, but the result set
+might not contain any columns.
+</p><pre class="Code">     // retrieve 1st result set having columns
+     oSession:setProperty(ODBCSSN_MORE_RESULTS, ODBC_MORE_RESULT_AUTO)
+     USE ("EXECUTE select_multiple;")
+     ? DbStruct()
+     CLOSE
+</pre>
+<p class="Para">The following sample demonstrates how to retrieve all result sets subsequently.
+The developer can call DbInfo(ODBCDBO_MORE_RESULTS, ODBC_MORE_RESULT_NEWAREA) anytime
+on the current result set to abandon processing it and to get the next result set
+in a new workarea.
+Note that once the next result set has been set active, the previous result set
+cannot perform any operations or navigation any longer, only the last record and status
+information can be queried. All workareas must be closed afterwards.
+</p><pre class="Code">     USE ("EXECUTE select_multiple;") ALIAS "gettest"
+     lMoreResults := .T.
+     DO WHILE lMoreResults
+        ? Alias()
+        DO WHILE !EOF()
+           AEval(aStr, {|e, i| Qout(aStr[i][1], FieldGet(i))})
+           SKIP
+        ENDDO
+        DbInfo(ODBCDBO_MORE_RESULTS, ODBC_MORE_RESULT_NEWAREA)
+        nInfo := DbInfo(ODBCDBO_MORE_RESULTS)
+        lMoreResults := nInfo != ODBC_MORE_RESULT_NOMORE
+     ENDDO
+     CLOSE ALL
+</pre>
+</div><!-- id="content" -->
+</body>
+</html>

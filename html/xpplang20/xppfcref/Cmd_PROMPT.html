@@ -1,0 +1,208 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>@...PROMPT</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-07990-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-08000-0000" href="Cmd_SAY.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-07980-0000" href="Cmd_GET.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="Cmd_PROMPT.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="Cmd_PROMPT.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('Cmd_PROMPT.html#Example')">Example</a>
+</li>
+<li>
+<a href="Cmd_PROMPT.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">@...PROMPT</h1>
+<a id="REF-07990-0010"></a><p class="descr">Displays a menu item and an optional descriptive message.
+
+</p>
+<a name="syntax" /><pre class="Syntax">@ &lt;nRow&gt;, &lt;nCol&gt; PROMPT &lt;cMenuItem&gt; ;
+               [MESSAGE &lt;bcMessage&gt;]
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nRow&gt;
+</dt><dd><p class="Para"><i>&lt;nRow&gt;</i> specifies the screen row at which the menu item is
+displayed.
+</p></dd><dt>&lt;nCol&gt;
+</dt><dd><p class="Para"><i>&lt;nCol&gt;</i> specifies the screen column at which the menu item is
+displayed.
+</p></dd><dt>&lt;cMenuItem&gt;
+</dt><dd><p class="Para"><i>&lt;cMenuItem&gt;</i> is the character string displayed as the menu item.
+</p></dd><dt>&lt;bcMessage&gt;
+</dt><dd><p class="Para"><i>&lt;bcMessage&gt;</i> is a character string displayed as a message in the
+screen row defined by SET MESSAGE when the menu item is highlighted.
+Instead of a character string, a code block returning a character string
+can be specified for <i>&lt;bcMessage&gt;</i>.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The command @...PROMPT defines menu items and matching messages. The
+messages are displayed at the screen row specified with SET MESSAGE. A
+menu defined using @...PROMPT is activated by the command MENU TO which
+allows the user to make a menu selection. The menu items are displayed
+in the order they were defined with the command @...PROMPT. The menu
+item currently selected is displayed in the "highlighted" color (second
+color value) of the system color set with SetColor(). The other menu
+items are output in the default color (first color value).
+</p><p class="Para">After a menu item is displayed using @...PROMPT, the cursor is located
+immediately after the last character of <i>&lt;cMenuItem&gt;</i>, and the
+functions Row() and Col() return the corresponding values for the row
+and column positions. The user can jump directly to a menu item by
+pressing the first letter character of <i>&lt;cMenuItem&gt;</i> during menu
+execution. If SET WRAP is turned ON and the user attempts to move the
+highlight past the last menu item, the first menu item is highlighted.
+The reverse occurs if the user tries to move up from the first menu
+item.
+</p>
+<h3 class="Heading" id="REF-07990-0140"><a name="Example">@...PROMPT </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-07990-0140"></a><pre class="Code">// In the example, a horizontal menu is shown which outputs
+// three menu items on the uppermost screen row and displays
+// the corresponding messages centered in the bottom row.
+
+   PROCEDURE Main
+      LOCAL nMenuItem := 1
+
+      CLS
+      SetColor( "N/BG,W+/B" )
+      @ 0, 0                  // fill first row with blank spaces
+
+      SET WRAP ON
+      SET MESSAGE TO MaxRow() CENTER
+
+      @ 0, 1 PROMPT " DBF file " ;
+             MESSAGE "Open and close DBF files"
+
+      @ Row(), Col()  PROMPT " NTX file " ;
+                      MESSAGE "Open and close index files"
+
+      @ Row(), Col()  PROMPT " Find " ;
+                      MESSAGE "Find records"
+
+      MENU TO nMenuItem
+
+      DO CASE
+      CASE nMenuItem == 0
+         ? "Terminated without selection"
+      CASE nMenuItem == 1
+         ? "DBF file selected"
+      CASE nMenuItem == 2
+         ? "Index file selected"
+      CASE nMenuItem == 3
+         ? "Find record"
+      ENDCASE
+   RETURN
+</pre><h3 class="Heading" id="REF-07990-0150"><a name="Example">@...PROMPT with MESSAGE code block </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In this example, the same menu shown in the previous
+// example is programmed. It differs in that code blocks
+// that pass the message text to a function are used for
+// MESSAGE. The message is output in multiple lines and
+// in a different color using MemoEdit().
+
+   PROCEDURE Main
+      LOCAL nMenuItem := 1
+
+      CLS
+      SetColor( "N/BG,W+/B" )
+      @ 0, 0                  // fill first row with blank spaces
+
+      SET WRAP ON
+      SET MESSAGE TO MaxRow() CENTER
+
+      @ 0, 1 PROMPT " DBF file " ;
+            MESSAGE {|| TextShow("Open and close DBF files") }
+
+      @ Row(), Col()  PROMPT " NTX file " ;
+            MESSAGE {|| TextShow("Open and close index files") }
+
+      @ Row(), Col()  PROMPT " Find " ;
+            MESSAGE {|| TextShow("Find records") }
+
+      MENU TO nMenuItem
+
+      DO CASE
+      CASE nMenuItem == 0
+         ? "Terminated without selection"
+      CASE nMenuItem == 1
+         ? "Select DBF file"
+      CASE nMenuItem == 2
+         ? "Select index file"
+      CASE nMenuItem == 3
+         ? "Find record"
+      ENDCASE
+   RETURN
+
+   FUNCTION TextShow( cText )
+      LOCAL cColor := SetColor("N/W")
+
+      MemoEdit( cText, 1, 66, 5, 79, .F., .F. )
+
+      SetColor( cColor )
+   RETURN ""
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="AChoice().html">AChoice()</a>
+<br>
+<a href="MENU_TO.html">MENU TO</a>
+<br>
+<a href="SET_MESSAGE.html">SET MESSAGE</a>
+<br>
+<a href="SET_WRAP.html">SET WRAP</a>
+<br>
+<a href="SetColor().html">SetColor()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+STD.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

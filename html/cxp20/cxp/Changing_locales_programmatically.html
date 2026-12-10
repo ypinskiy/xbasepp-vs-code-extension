@@ -1,0 +1,87 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Changing locales programmatically</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="CXP-00220-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BBS";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="CXP-00230-0000" href="Session_management.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="CXP-00210-0000" href="Internationalization_support.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Changing locales programmatically</span>
+<p class="Para">As outlined previously, the default approach for determining the locale is to analyze the "Accept-Language" 
+HTTP request header. However, this approach leads to a limited usability of your website or application as
+it forces your users to change browser settings for changing the locale. To avoid this, the CXP core optionally 
+supports managing the locale independently from your browser settings on a user-specific level.
+</p><p class="Para">Any CXP application can overwrite the browser settings via the <i>:application</i> object of a CXP
+page. The following code sets the user locale to English and makes your application locale independent from
+the user's browser settings. A CXP locale definition takes precedence over the browser's language 
+settings.
+
+</p><pre class="Code">&lt;%
+  // this will set a user cookie: CxcUserLocale = en
+  :application:SetCurrentUserLocale("en")
+%&gt;
+</pre>
+<p class="Para">However, in some cases you may want to provide the users of your web application with a way for changing 
+the locale. For this, the Xbase++ WebUI for browsers features a "setlocale" command which can be triggered
+via a page element such as a href. The command is declared via a data-action "setlocale" attribute in your 
+HTML markup. A data-parameter attribute specifies the new locale. Once the corresponding HTML element is 
+activated by the user, your CXP content is automatically reloaded with the new locale-specific settings. The 
+locale-sample.cxp page shown below makes use of this feature. It uses links defined in the page for 
+changing the locale of the application. Simply click on a link to reload the page and display the
+content in the selected language.
+
+</p><pre class="Code">&lt;!-- locale-sample.cxp --&gt;
+&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+ &lt;head&gt;
+   &lt;script src="http://cdn.computing-anywhere.net/assets/js/jquery/jquery.min.js"&gt;&lt;/script&gt;
+   &lt;script src="http://cdn.computing-anywhere.net/assets/js/alaska-software.webui.js"&gt;&lt;/script&gt;
+   &lt;script src="http://cdn.computing-anywhere.net/assets/js/site.js"&gt;&lt;/script&gt;
+   &lt;title&gt;Internationalization support in CXP&lt;/title&gt;
+ &lt;/head&gt;
+ &lt;body&gt;
+
+ &lt;!-- declarative binding of actions to a HTML element using data-action/data-parameter of WebUI for browsers --&gt;
+ &lt;li&gt;&lt;a href="" data-action="setlocale" data-parameter="en"&gt;English&lt;/a&gt;&lt;/li&gt;
+ &lt;li&gt;&lt;a href="" data-action="setlocale" data-parameter="de"&gt;Deutsch&lt;/a&gt;&lt;/li&gt;
+ &lt;li&gt;&lt;a href="" data-action="setlocale" data-parameter="fr"&gt;French&lt;/a&gt;&lt;/li&gt;
+ &lt;li&gt;&lt;a href="" data-action="setlocale" data-parameter="es"&gt;Spain&lt;/a&gt;&lt;/li&gt;
+
+ &lt;h1&gt;@( L"welcome-today")&lt;small&gt; @(Var2LChar(Date()))&lt;/small&gt;&lt;/h1&gt;
+ &lt;/body&gt;
+&lt;/html&gt;
+</pre>
+<p class="Para"><b>Note:</b> The CXP page above uses jQuery, the Alaska Software WebUI for browsers (pre-release) as well as
+a helper script for initializing the WebUI. The files are retrieved from a download location provided by the 
+Amazon content delivery network in your local region. These resources are not a partof the Xbase++ 
+installation.
+
+</p></div><!-- id="content" -->
+</body>
+</html>

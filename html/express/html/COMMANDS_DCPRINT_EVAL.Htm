@@ -1,0 +1,137 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCPRINT EVAL</h2>
+<h3>Evaluate a code block to imbed custom graphs in printed page</h3>
+ DCPRINT EVAL is used to run any special print routine and imbed
+ the results within the printed page or preview window.  This
+ command is handy for printing routines such as pie-charts and
+ graphs.<br><br>
+<h3>Syntax:</h3><pre>DCPRINT EVAL &#060bEval&#062 ;
+  [<a href=#DCPRINTEVAL:PRINTER>PRINTER</a> &#060oPrinter&#062] ;
+  [<a href=#DCPRINTEVAL:WHEN>WHEN</a> &#060bWhen&#062]
+
+
+
+
+</pre>
+<h3>Arguments:</h3><pre>&#060bEval&#062 is the code block to evaluate.  The DC_Printer() object
+is passed as a parameter to the code block.
+
+<a name="DCPRINTEVAL:PRINTER"></a>PRINTER &#060oPrinter&#062 is the printer object returned by the
+DCPRINT ON command or the DC_Printer() class.  If this clause
+is not used then the printer object referenced by 
+DC_PrinterObject() is the default. 
+
+<a name="DCPRINTEVAL:WHEN"></a>WHEN &#060bWhen&#062 is a condition codeblock that is evaluated before 
+the command is executed during previewing and printing from
+preview.  The DC_Printer() object is passed to the code block.
+The code block must return a logical .TRUE. to enable the command.
+
+
+
+</pre>
+<h3>Examples:</h3><pre>FUNCTION XTest()
+
+LOCAL oPrinter, i
+
+DCPRINT ON TO oPrinter PREVIEW FONT '6.Terminal'
+
+FOR i := 5 TO 20
+  @ i,10 DCPRINT SAY 'This is line ' + Alltrim(Str(i))
+NEXT
+
+FOR i := 25 TO 40
+  GraStringAt( oPrinter:oPS, oPrinter:PenCoords(i,10),  ;
+               'This is line ' + Alltrim(Str(i)) )
+NEXT
+
+DCPRINT EJECT
+
+@ 5,10 DCPRINT SAY 'Look at the below Pie Chart' ;
+       FONT '14.Arial Bold'
+
+DCPRINT EVAL {|o|DrawPieChart(o)}
+
+DCPRINT OFF
+
+RETURN nil
+
+* -------------
+
+FUNCTION DrawPieChart( oPrinter )
+
+LOCAL nX, nY, nRadius,  nStartAngle, aAngle, ;
+      aPattern, i, aPenCoords
+
+aPenCoords := oPrinter:PenCoords(20,40)
+
+nX       := aPenCoords[1]        // mid-point of the
+nY       := aPenCoords[2]        // pie chart
+nRadius  := 350                  // radius
+aAngle   := { 30, 100, 15, 75, 80, 60 }
+aPattern := { ;                  // various fill attributes
+         GRA_SYM_DENSE2, ;
+         GRA_SYM_DIAG1 , ;
+         GRA_SYM_DENSE4, ;
+         GRA_SYM_DIAG2 , ;
+         GRA_SYM_DENSE6, ;
+         GRA_SYM_DIAG3   }
+
+nStartAngle := 45                // starting angle
+
+FOR i := 1 TO LEN( aAngle )      // draw filled arcs
+  DrawFilledPartialArc( {nX, nY}, nRadius, ;
+                               nStartAngle, aAngle[i], ;
+                               aPattern[i], .T., oPrinter:oPS )
+  nStartAngle += aAngle[i]      // increment starting angle
+NEXT
+
+RETURN nil
+
+
+*****************************************
+* Draws filled arcs                     *
+
+*****************************************
+FUNCTION DrawFilledPartialArc( aCenter, ;
+                               nRadius, ;
+                               nStartAngle, ;
+                               nSweepAngle, ;
+                               nPattern , ;
+                               lOutline, ;
+                               oPS )
+LOCAL aAttr, nSegment
+
+aAttr := Array( GRA_AA_COUNT )   // select fill pattern
+aAttr [ GRA_AA_SYMBOL ] := nPattern
+
+aAttr := GraSetAttrArea( oPS, aAttr )
+
+                                // open segment
+nSegment := GraSegOpen( oPS, GRA_SEG_MODIFIABLE )
+GraPathBegin( oPS )             // define path
+GraPos( oPS, aCenter )          // define arc
+GraArc( oPS, aCenter, nRadius,, nStartAngle, nSweepAngle )
+
+GraPathEnd( oPS, .T. )          // end path definition
+GraSegClose( oPS )              // close segment
+
+GraSegDraw( oPS, nSegment )     // create path for drawing
+
+GraPathFill( oPS )              // fill path
+
+IF lOutline
+  GraSegDraw( oPS, nSegment )   // recreate path
+  GraPathOutline( oPS )         // outline path
+ENDIF
+
+GraSegDestroy( oPS, nSegment)   // delete segment
+GraSetAttrArea( oPS, aAttr )    // reset old attributes
+
+RETURN NIL
+
+</pre>
+<h3>Files:</h3><pre>DCPRINT.CH</pre>
+<h3>See Also:</h3><pre></pre>
+</html>

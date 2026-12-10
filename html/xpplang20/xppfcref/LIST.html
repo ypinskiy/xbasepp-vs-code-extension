@@ -1,0 +1,189 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>LIST</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-08400-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-06220-0000" href="LoadResource().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-06210-0000" href="Like().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="LIST.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="LIST.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('LIST.html#Example')">Example</a>
+</li>
+<li>
+<a href="LIST.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">LIST</h1>
+<a id="REF-08400-0010"></a><p class="descr">Outputs records and/or displays them on the screen.
+
+</p>
+<a name="syntax" /><pre class="Syntax">LIST &lt;Expression,...&gt; ;
+   [FOR     &lt;lForCondition&gt;] ;
+   [WHILE   &lt;lWhileCondition&gt;] ;
+   [NEXT    &lt;nCount&gt;] ;
+   [RECORD  &lt;xRecordID&gt;] ;
+   [TO FILE &lt;cFilename&gt;] ;
+   [TO PRINTER] ;
+   [REST] ;
+   [ALL] ;
+   [OFF]
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;Expression,...&gt;
+</dt><dd><p class="Para"><i>&lt;Expression,...&gt;</i> is a comma-separated list of expressions to
+display or output for each record in the current work area.
+</p></dd><dt>&lt;lForCondition&gt;
+</dt><dd><p class="Para"><i>&lt;lForCondition&gt;</i> is an optional logical expression defining a
+condition. The expressions in the list <i>&lt;Expression,...&gt;</i> are
+displayed or output only when <i>&lt;lForCondition&gt;</i> returns the value .T.
+(true).
+</p></dd><dt>&lt;lWhileCondition&gt;
+</dt><dd><p class="Para"><i>&lt;lWhileCondition&gt;</i> is an optional logical expression defining a
+condition. The expressions in the list <i>&lt;Expression,...&gt;</i> are
+displayed starting at the current record only as long as
+<i>&lt;lWhileCondition&gt;</i> returns the value .T. (true). As soon as the
+expression results in the value .F. (false), the operation is
+terminated.
+</p></dd><dt>&lt;nCount&gt;
+</dt><dd><p class="Para"><i>&lt;nCount&gt;</i> optionally specifies the number of records to display
+starting with the current record.
+</p></dd><dt>&lt;xRecordID&gt;
+</dt><dd><p class="Para"><i>&lt;xRecordID&gt;</i> is an optional record ID (for DBF files it is the
+record number). If the record ID is included, only the specified data
+record is displayed.
+</p></dd><dt>FILE &lt;cFilename&gt;
+</dt><dd><p class="Para"><i>&lt;cFilename&gt;</i> specifies the name of the file to which the data is
+also written. The name must contain the drive and path if they are
+necessary. The file name can be specified either as a literal or as a
+character expression in parentheses. When the file name is specified
+without a file extension, ".TXT" is used by default. The file is
+created. If it already exists, it is overwritten without warning.
+</p></dd><dt>TO PRINTER
+</dt><dd><p class="Para">The option TO PRINTER specifies that the output should also be sent to
+the printer.
+</p></dd><dt>REST
+</dt><dd><p class="Para">The option REST specifies whether records are displayed only from
+the current record to the last record. If a condition is specified,
+the option ALL is the default value.
+</p></dd><dt>ALL
+</dt><dd><p class="Para">The option ALL specifies whether all records in the work area are
+displayed. This is the default setting. If a condition is specified, the
+condition is tested for all records.
+</p></dd><dt>OFF
+</dt><dd><p class="Para">Specifying the option OFF indicates that the record ID is not output.
+For DBF files, the record ID is the record number (RecNo()).
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The command LIST outputs the values of the expression list
+<i>&lt;Expression,...&gt;</i> in table form. The values are separated by blank
+spaces. LIST does not display column headings and processes the data
+records in the current work area sequentially. The expression list is
+output for each record matching the conditions or until the specified
+number of records have been output. During processing of the records,
+the display is not paused. LIST is identical to the command DISPLAY,
+except for the default number of records. For LIST, the default option
+is ALL (all records are output).
+</p><p class="Para">The command LIST outputs the values of <i>&lt;Expression,...&gt;</i> on the
+screen. The output can also be sent to the printer or to a file using
+the options TO PRINTER or TO FILE. To suppress output on the screen, the
+command SET CONSOLE OFF must be specified before the call of LIST.
+</p><p class="Para">records marked for deletion are not output when SET DELETED is
+turned ON. Otherwise, the deletion flag is identified in the output
+by an asterisk (*).
+</p><p class="Para">The function DbList() is the functional equivalent of LIST.
+</p>
+<h3 class="Heading" id="REF-08400-0280"><a name="Example">LIST </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, all parts from an inventory file
+// where the inventory quantity is less than the minimum
+// inventory level are listed. This creates and prints
+// out an order list.
+
+   PROCEDURE Main
+
+      USE Inventry NEW
+
+      LIST PartNo, Part, OnStock, MinAmount TO PRINTER ;
+       FOR OnStock &lt; MinAmount
+
+      USE
+   RETURN
+</pre><h3 class="Heading" id="REF-08400-0290"><a name="Example">Pausing output of LIST </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example shows how the screen display can be paused
+// after each MaxRow() rows and how the option to terminate
+// output using the ESC key can be provided.
+
+   #include "Inkey.ch"
+
+   PROCEDURE Main
+      LOCAL nCount := 0
+
+      USE Customer NEW
+
+      LIST LName, FName, Phone ;
+           WHILE IIf( ++nCount % MaxRow()==0, Inkey(0)&lt;&gt;K_ESC, .T. )
+
+      USE
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Cmd_Qout.html">?|??</a>
+<br>
+<a href="DbList().html">DbList()</a>
+<br>
+<a href="DISPLAY.html">DISPLAY</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+STD.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

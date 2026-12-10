@@ -1,0 +1,48 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_getdisplay()</h2>
+<h3>Display a GET on the screen if it falls in scroll region</h3>
+ DC_GETDISPLAY() is used in @SAY..GET translations contained
+ in DCGET.CH in place of the default display method.  This 
+ function will not display the GET on the screen if it
+ has been positioned outside the scroll-region coordinates
+ pre-set by DC_READBOX() or DC_READWINDOW() and will set
+ appropriate static flags for DC_READMODAL() to allow for
+ scrolling the GET in the pre-established window area.<br><br>
+<h3>Syntax:</h3><pre>DC_GetDisplay ( <a href=#dc_getdisplay:GetList>&#060GetList&#062</a> ) -&#062 nil
+</pre>
+<h3>Returns:</h3><pre> Nil
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_getdisplay:GetList"></a>&#060GetList&#062 is the GET array containing a set of GETS.
+
+</pre>
+<h3>Notes:</h3> DC_READWINDOW() or DC_READBOX() must be called before  displaying any GETS with the @SAY..GET command or with  DC_GETDISPLAY().<br><br><br><br>
+<h3>Examples:</h3><pre> #include "dcget.ch"
+
+ LOCAL GetList := {}, aData, i
+
+ use &#060cDataFile&#062
+ aData := Array(Fcount())
+ FOR i := 1 TO LEN( aData )
+   aData[i] := FieldGet(i)
+ NEXT
+ DC_ReadWindow( { 10, 10, 20, 60 } )
+ FOR i := 1 TO LEN(aData)
+   DC_GetDevOut( i, 12, PadL(Field(i),10), )
+   SetPos( Row(), Col()+1 )
+   AAdd( GetList,_GET_(aData[i],"aData[i]",,,) )
+   DC_GETDISPLAY( GetList )
+   GetList := DC_AddCargo(GetList,-1*i)
+   GetList := ;
+      DC_AddCargo(GetList,{ 108, { i, 12, PadL(Field(i),10) }})
+ NEXT
+ DC_ReadModal( GetList,,aReadArea )
+ RETURN nil
+
+</pre>
+<h3>Files:</h3><pre>_DCGETSY.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_readmodal.HTM">dc_readmodal()</A>
+   <A HREF="FUNCTION_dc_readbox.HTM">dc_readbox()</A>
+</pre>
+</html>

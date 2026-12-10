@@ -1,0 +1,215 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_dbchcreate()</h2>
+<h3>Create a database or array pick-list object</h3>
+ DC_DBCHCREATE() is used to create a database pick-list object
+ or an array pick-list object to be used with DC_DBCHOICE().<br><br> This function is used to create "fully-moused" database or 
+ array pick-lists.
+
+<h3>Syntax:</h3><pre>DC_DbChCreate ( <a href=#dc_dbchcreate:aOptions>&#060aOptions&#062</a>, ;
+                <a href=#dc_dbchcreate:aColumns>&#060aColumns&#062</a>, ;
+                [<a href=#dc_dbchcreate:aTags>&#060aTags&#062</a>], ;
+                [<a href=#dc_dbchcreate:aData>&#060aData&#062</a>] ) -&#062 aObject
+</pre>
+<h3>Returns:</h3><pre> A multi-dimensional array to be passed to DC_DBCHOICE() for
+ pick-list operations.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_dbchcreate:aOptions"></a>&#060aOptions&#062 is an array defining the pick-list window size, 
+color, function, and array data when browsing an array.
+
+Element Type   Description
+------- ----  -----------------------------------------------
+   1     N     Start display row
+   2     N     Start display column
+   3     N     End display row
+   4     N     End display column
+   5     C     Heading at top of window
+   6     C     Menubar at top or bottom of window.  The first
+               character in each word will be highlighted
+               or the first character after any tilde ~
+               character will be highlighted.
+   7     C     A color string for the box and lines
+   8     C     A color string for the data items
+   9     C     A color string for the data select bar
+  10     C     A color string for column headings
+  11     C     A color string for the menu bar at the bottom
+               of the window.  This is a two-color string
+               (separated by a comma).  The first color is
+               the bar and words, the second is the highlight
+               color.
+  12     L     If .TRUE. then "Auto-Seek" mode will be enabled.
+               Auto-Seek will cause the pick-list to
+               automatically seek to the item whose index key
+               matches the sequence of keys pressed.
+  13  C/N/D/L  A value to include in a "One-To-Many" style
+               pick-list.  The type of this value must match
+               the index key of the database.  Only database
+               items that match this value will be included
+               in the display.  This is provided for compatability
+               with previous versions.  Parameters 19/20 are
+               recommended for one-to-many browses.
+  14     L     If .TRUE. then a "Tagging" Column will be 
+               displayed.  All records or array elements which
+               have been tagged will contain a check mark.  The
+               operator may tag/untag records with the SPACE bar
+               key, TAG records with the LEFT mouse key, or UNTAG
+               records with the RIGHT mouse key.
+  15     N     The INKEY() value of the key to assign as the
+               Record Tagging key.  The default is 32 (Space bar).
+  16     L     If .FALSE. will display menu at bottom.
+               If .TRUE. will display menu at top (default).
+  17     N     Starting array element to browse
+  18     N     Subscript number of data array that is used for
+               holding tags.  This is required if Tag Mode is
+               enabled and you are browsing an array rather than
+               a database.  The tags must all be initialized to
+               a logical value.
+  19  C/D/N/L  A value that defines the SCOPE TOP of the database
+               for one-to-many browses.
+  20  C/D/N/L  A value that defines the SCOPE BOTTOM of the 
+               database for one-to-many browses.
+  21     A     An optional array of 10 elements.  Each element
+               is a character string to display as the mouse
+               "prompt" message when the mouse is placed over
+               one of the 10 mouse buttons at the bottom of
+               the window.  The 10 default messages are defined
+               in the _DCDBCHO.PRG source code.
+
+Note:  If color elements are not passed, then the system
+       default colors will be used.
+
+<a name="dc_dbchcreate:aColumns"></a>&#060aColumns&#062 is a multi-dimensional array that defines the
+columns in the pick-list window.  One sub-array is required
+for each column in the window.
+
+Element   Type    Description
+-------  ------- --------------------------------------
+   1       C      Expression to evaluate
+       or  B      Code-Block to evaluate
+       or  N      Array sub-element number (array browse mode)
+
+   2       C      Column title
+
+   3       N      Column width.  If 0, then column will
+                  automatically size to expression output
+                  width.
+
+   4       C      Code Block to pass to SETCOLOR()
+                  For example, this could be the name of a color
+                  field in a database and would be passed as
+                  follows: {||APPT_COLOR} .OR. {||'W+/B'}.
+
+<a name="dc_dbchcreate:aTags"></a>&#060aTags&#062 is an optional array of record numbers which will
+may be modified by the operator.  If no valid array name is
+passed and the Tag Mode option was enabled in &#060aOptions&#062
+then the DCTAGS public array will be used for storing the
+record tags. If browsing an array, then the tags are handled
+by including a sub-element in the array being browsed.
+
+<a name="dc_dbchcreate:aData"></a>&#060aData&#062 is an optional multi-dimensional array to browse. 
+If any value other than an array is passed then the current
+database workarea will be browsed.  If tagging is enabled,
+then one of the elements of each sub-array is used to hold
+the logical tag value.
+
+
+</pre>
+<h3>Examples:</h3><pre> -- Example 1 --
+
+ // Using DC_DBCHCREATE() / DC_DBCHOICE() as a main menu for
+ // help database
+
+ local aObject := ;
+    DC_DBCHCREATE( { 0, 0, MaxRow(), 79, ' Help Menu ',;
+                  ' Edit     View     Search     Print' },;
+                   { { 'TYPE','Function Type', 15 } ,;
+                     { 'COMMAND','Command Syntax' },;
+                     { 'SHORT','Description' } } )
+ local nInkey, lPaintScrn := lExplode := .t.
+
+ do while  .t.
+
+   select dchelp
+   aObject := ;
+       dc_dbchoice( aObject, @nInkey,, lPaintScrn, lExplode )
+   cCode := chr(nInkey)
+   store .f. TO lPaintScrn, lExplode
+
+   do case
+
+     case nInkey=27
+       exit
+
+     case nInkey &#060= -101
+       dc_mousekey( { {MaxRow(),0,MaxRow(),9,'E'},;
+                      {MaxRow(),11,MaxRow(),20,'V'},;
+                      {MaxRow(),22,MaxRow(),29,'S'},;
+                      {MaxRow(),31,MaxRow(),37,'P'} } )
+
+     case cCode='E'
+       do editmenu
+     case cCode='V'
+       do viewmenu
+     case cCode='S'
+       do searchmenu
+     case cCode='P'
+       do printmenu
+
+   endcase
+
+ enddo
+
+
+ -- Example 2 --
+
+ // Using DC_DBCHCREATE() / DC_DBCHOICE() to pick a printer
+ // record.
+ 
+ local nInkey
+ local aObject := ;
+   DC_DBCHCREATE( { 2,15,MAXROW()-1, 65, 'Select a Printer' } ,;
+                          { {'PTR_DESC','Description'} ,;
+                            {'STR(RECNO(),6)','Number' } } )
+ DC_DBCHOICE( aObject, @nInkey )
+ IF nInkey = K_ENTER
+   RETURN RECNO()
+ ELSE
+   RETURN 0
+ ENDIF
+
+
+ -- Example 3 --
+
+ // Using DC_DBCHCREATE() / DC_DBCHOICE() to create a
+ // directory pick-list with an array for tagging files.
+
+ local aObject, aDirectory := Directory('*.*'), nInkey, nChoice
+ local i
+
+ for i := 1 TO len(aDirectory)
+   aadd( aDirectory[i], .f. )  // add element for tag
+ next
+
+ aObject := ;
+   DC_DBCHCREATE( {2,7,20,73, ' Tag file(s) ',,,,,,,,,.t.,,.t.,,6},;
+     { { 1,'Name',12 } ,;
+       { 2,'Size',10 } ,;
+       { 3,'Date',8 } ,;
+       { 4,'Time',8 } ,;
+       { 5,'Attr',5 } } ,, aDirectory )
+
+ aObject := DC_DBCHOICE( aObject, @nInkey,, .f., .f. )
+ for i := 1 to len(aDirectory)
+   if aDirectory[i,6]  // tagged element
+     if dc_msgbox(,,{aDirectory[i,1],'Delete File?'},,,,.t.)
+       Ferase( aDirectory[i,1] )
+     endif
+   endif
+ next 
+</pre>
+<h3>Files:</h3><pre>_DCDBCHOI.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_dbchoice.HTM">dc_dbchoice()</A>
+   <A HREF="FUNCTION_dc_readdpick.HTM">dc_readdpick()</A>
+</pre>
+</html>

@@ -1,0 +1,71 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_cgiparamarray()</h2>
+<h3>Return an array of all Data Variables</h3>
+ DC_CGIParmArray() returns a two-dimensional array with the 
+ case-sensitive name and the character string value of each 
+ variable passed to the CGI Program.  This array is created 
+ by DC_CGIInit().
+
+<h3>Syntax:</h3><pre> DC_CGIParamArray( [<a href=#dc_cgiparamarray:oHtml>&#060oHtml&#062</a>] ) -&#062 aVars
+
+</pre>
+<h3>Returns:</h3><pre> A two-dimensional array.  The first element contains the case
+ sensitive variable name.  The second element contains the 
+ character string value.
+
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_cgiparamarray:oHtml"></a>&#060oHtml&#062 is the HTML3 object passed to the program.  If this
+parameter is not used then the HTML3 object posted by the
+DC_CGIInit() function will be used.  CAUTION: When running 
+heavily loaded CGI programs that may receive simultaneous hits
+it is recommended that this parameter be used.
+
+</pre>
+<h3>Examples:</h3><pre>&#060form METHOD="POST" ACTION="/cgi-bin/waa1gate.exe?dummy=0"&#062
+
+     Your Name &#060input NAME="Name" TYPE="TEXT" size="20"&#062  
+       Company &#060input NAME="Company" TYPE="TEXT" size="20"&#062 
+       Street1 &#060input NAME="Street1" TYPE="TEXT" size="20"&#062
+       Street2 &#060input NAME="Street2" TYPE="TEXT" size="20"&#062
+          City &#060input NAME="City" TYPE="TEXT" size="20"&#062  
+         State &#060input NAME="State" SIZE="10" TYPE="TEXT"&#062  
+           Zip &#060input NAME="Zip" TYPE="TEXT" SIZE="10"&#062
+       Country &#060input NAME="Country" TYPE="TEXT" size="20"&#062
+E-Mail Address &#060input NAME="Email" TYPE="TEXT" size="20"&#062
+         Phone &#060input NAME="Phone" TYPE="TEXT" size="20"&#062
+           Fax &#060input NAME="Fax" TYPE="TEXT" size="20"&#062
+
+&#060input type=hidden name="WAA_PACKAGE" value="DS"&#062
+&#060input type=hidden name="WAA_FORM" value="FreeDownload"&#062
+&#060input type=SUBMIT name="FreeDownload" value="Download!"
+&#060/form&#062
+
+
+FUNCTION _register( oPackage )
+
+oPackage:registerForm( 'FreeDownload' )
+
+RETURN .T.
+
+* -----------------
+
+FUNCTION FreeDownload( oHtml, oContext )
+
+LOCAL cName, cStreet1, cStreet2, cCompany, ;
+      cEmail, cState, cZip, cPhone, cFax, cCountry, cCity
+
+IF !DC_CGIInit(oHtml, oContext)
+  RETURN .f.
+ENDIF
+
+aVars := DC_CGIParamArray()
+DC_ASave(aVars,'VARS.TXT')
+
+RETURN nil
+</pre>
+<h3>Files:</h3><pre>_DCCGI.PRG, DCLIPX.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_cgiinit.HTM">dc_cgiinit()</A>
+</pre>
+</html>

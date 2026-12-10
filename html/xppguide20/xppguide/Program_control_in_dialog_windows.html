@@ -1,0 +1,193 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Program control in dialog windows</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-01390-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BGG";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-01400-0000" href="Touch_input.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-01380-0000" href="DataDialog_and_data_entry_screens.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Program control in dialog windows</span>
+<a id="GUD-01390-0010"></a><p class="Para">
+The previous discussions of GUI application concepts have focused on the
+basic organization of a GUI program. The key issues discussed were the
+program start, program execution, and program end. These correspond to
+AppSys() with a menu system, the Main procedure with the event loop and
+AppQuit(), respectively. The DataDialog class was discussed as a
+mechanism for linking dialog windows with DatabaseEngines. This class
+offers solutions to problems that can occur during simultaneous access
+on a network or when a database is opened multiple times in a single
+application. In the previous section, incorporating Xbase Parts into a
+dialog window was illustrated. The final remaining question for
+programming GUI applications is: How is the program controlled within an
+individual dialog window?
+</p><p class="Para">A distinction must be made between controlling a window and controlling
+an application. The overall running of the application is controlled by
+the application menu installed in the application window. In an SDI
+application, control of the application is basically the same as control
+of the dialog window, since the application consists of only a single
+dialog window. In the SDIDEMO example application, control of the
+application through the menu system includes selecting the data entry
+screens for customer data or for parts data. Control within windows
+occurs using pushbuttons that allow record pointer movement within the
+customer file or parts file, cause the current data to be saved or
+terminate the data input.
+</p><p class="Para">In the example application MDIDEMO, the application control is limited
+to opening the customer or parts data entry screen. A child window
+presents data for a customer or a part. As soon as a child window is
+opened, the application and the application menu no longer have control
+over the newly opened window. Program control within a child window is
+performed in an MDI application by a context menu that is an essential
+control element for program control. A context menu is
+generally activated by clicking the right mouse button. It is displayed
+on the screen as a Popup menu. Its menu items provide a selection of
+actions that are appropriate to execute within the window or in relation
+to the dialog element where the right mouse click occurred.
+</p><p class="Para">The context menu in the MDIDEMO example application includes program
+control of database navigation (DbSkip(), DbGoBottom(), DbGoTop()) and
+elementary database operations such as "Search", "Delete" and "New
+record". Programming a context menu requires the definition of an
+XbpMenu object and is otherwise similar to programming application menu
+objects. As an example, the program code to create the context menu for
+the customer database used in MDIDEMO is shown below:
+
+</p><pre class="Code">   ********************************************************************
+   * Create context menu for customer dialog
+   ********************************************************************
+   STATIC FUNCTION ContextMenu()
+      STATIC soMenu
+
+      IF soMenu == NIL
+         soMenu       := DataDialogMenu():new()
+         soMenu:title := "Customer context menu"
+         soMenu:create()
+
+         soMenu:addItem( { "~New", ;
+                           {|mp1,mp2,obj| DbGoTo( LastRec()+1 ) } ;
+                       } )
+
+         soMenu:addItem( { "~Seek" ,  ;
+                           {|mp1,mp2,obj| SeekCustomer( obj:cargo ) } ;
+                       } )
+
+         soMenu:addItem( { "~Delete" , ;
+                           {|mp1,mp2,obj| DeleteCustomer( obj:cargo ) } ;
+                       } )
+
+         soMenu:addItem( { "S~ave" , ;
+                           {|mp1,mp2,obj| obj:cargo:writeData()  } ;
+                       } )
+
+         soMenu:addItem( MENUITEM_SEPARATOR )
+
+         soMenu:addItem( { "~First" , ;
+                           {|mp1,mp2,obj| DbGoTop() } ;
+                       } )
+
+         soMenu:addItem( { "~Last" , ;
+                           {|mp1,mp2,obj| DbGoBottom() } ;
+                       } )
+
+         soMenu:addItem( MENUITEM_SEPARATOR )
+
+         soMenu:addItem( { "~Previous" , ;
+                           {|mp1,mp2,obj| DbSkip(-1) } ;
+                       } )
+
+         soMenu:addItem( { "~Next" , ;
+                           {|mp1,mp2,obj| DbSkip(1) } ;
+                       } )
+
+         // menu items are disabled after Bof() or GoTop()
+         soMenu:disableTop    := { 6, 9 }
+
+         // menu items are disabled after GoBottom()
+         soMenu:disableBottom := { 7, 10 }
+
+         // menu items are disabled at Eof()
+         soMenu:disableEof    := { 1, 2, 3 }
+
+      ENDIF
+
+   RETURN soMenu
+</pre>
+<a id="GUD-01390-0060"></a><p class="Para">
+A code block is defined for each menu item in the context menu. This
+code block is executed when the user selects the menu item. Many of the
+code blocks control database navigation using functions such as
+DbSkip(), DbGoTop(), and DbGoBottom(). The DataDialog object is
+automatically notified of these operations (its <i>:notify()</i> method is
+called) since it is registered in the work area. The context menu itself
+can only be activated on the DataDialog object (child window) which
+currently has focus. The menu is activated with a right mouse click that
+must occur within the DataDialog window. The DataDialog window activates
+its context menu through the following callback code block (see
+MDICUST.PRG file, function Customer()):
+
+</p><pre class="Code">      drawingArea:RbDown := {|mp1,mp2,obj| ;
+           ContextMenu():cargo := obj:setParent(), ;
+           ContextMenu():popup( obj, mp1 ) }
+</pre>
+<p class="Para">The <i>:drawingArea</i> is the drawing area of the DataDialog window. The
+ContextMenu() function is shown above. This function returns the
+contents of the STATIC variable <i>soMenu</i>, which is the context menu.
+The code block parameter <i>obj</i> contains a reference to the Xbase
+Part that is processing the event xbeM_RbDown (right mouse button is
+pressed). In this case, this is the drawing area of the DataDialog
+(<i>:drawingArea</i>) and the expression <i>obj:setParent()</i> returns the
+DataDialog object that is assigned to the <i>:cargo</i> instance variable
+of the context menu. This all occurs before the context menu is
+displayed using the method <i>:popUp()</i>. The current mouse coordinates
+(relative to <i>obj</i>) are contained in <i>mp1</i>. This allows the
+return value of ContextMenu() (the context menu) to be displayed at the
+position of the mouse pointer.
+
+</p><p class="Para">When a menu item is selected in the context menu, the DataDialog object
+where the context menu is activated is always contained in the
+<i>:cargo</i> instance variable. This DataDialog object has the focus
+(otherwise it would not react to a right mouse button click). The
+DataDialog object with the focus was previously selected via the
+callback code block <i>:setDisplayFocus</i> which sets the appropriate
+work area as the current work area. Database navigation can occur in the
+context menu by simply calling DbSkip() or DbGobottom() without the work
+area where the movement is to occur being specified. The work area is
+selected by the DataDialog object when it receives the focus. The
+context menu can only be activated on a DataDialog object that has the
+focus because only the DataDialog object with focus reacts to the event
+xbeM_RbDown and the context menu is only activated in the callback code
+block <i>:RbDown</i>.
+</p><p class="Para">This discussion outlines program control via a context menu as it is
+used in the example application MDIDEMO (it may be easier to follow by
+stepping through the code in the debugger). In conclusion, a context
+menu can be an important control element in a GUI application. Generally
+a context menu is not specific to a work area but calls functionality
+that must operate regardless of the work area. In short: a context menu
+controls an Xbase Part.
+</p></div><!-- id="content" -->
+</body>
+</html>

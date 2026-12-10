@@ -1,0 +1,126 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCPRINT ABORT</h2>
+<h3>Abort the print job</h3>
+ DCPRINT ABORT is used to abort a print job before it gets sent
+ to the printer.  This command must be called before the
+ DCPRINT OFF command to insure that the print is properly 
+ aborted.<br><br>
+<h3>Syntax:</h3><pre>DCPRINT ABORT ;
+  [<a href=#DCPRINTABORT:PRINTER>PRINTER</a> &#060oPrinter&#062]
+</pre>
+<h3>Arguments:</h3><pre><a name="DCPRINTABORT:PRINTER"></a>PRINTER &#060oPrinter&#062 is the printer object returned by the
+DCPRINT ON command or the DC_Printer() class.  If this clause
+is not used then the printer object referenced by 
+DC_PrinterObject() is the default. .
+
+</pre>
+<h3>Notes:</h3> The :Eject() method looks at the current ::nPage instance variable and compares it to ::nFrom and ::nTo.  If the current page is outside the range selected by the user then the page will not be ejected and only the ::nPage instance variable will be incremented.
+<h3>Examples:</h3><pre>#include "dcprint.ch"
+#include "inkey.ch"
+
+PROCEDURE XTest( lPreview )
+
+LOCAL aFor_Sale, oPrinter, i, nLineCount, cMemo, cMemoLine, cScrn
+
+lPreview := IIF( Valtype(lPreview)='L',lPreview,.t.)
+
+USE collect NEW
+
+aFor_Sale := { 'No','Yes','Not Sure' }
+
+BEGIN SEQUENCE
+
+IF lPreview
+  DCPRINT ON SIZE 60,100 TO oPrinter FONT '12.Courier' PREVIEW
+ELSE
+  DCPRINT ON SIZE 60,100 TO oPrinter FONT '12.Courier'
+ENDIF
+
+IF Valtype(oPrinter) # 'O' .OR. !oPrinter:lActive
+  BREAK
+ENDIF
+
+DC_Gui(.t.)
+
+IF !lPreview
+  cScrn := DC_WaitOn()
+ENDIF
+
+DO WHILE !Eof() .AND. DC_PrinterOk() .AND. Inkey(.1) # K_ESC
+
+  @ 2,0,20,45 DCPRINT BITMAP COLLECT-&#062bitmap1
+  @ 2,50,20,95 DCPRINT BITMAP COLLECT-&#062bitmap2
+
+  DCPRINT FONT '12.Courier'
+
+  @ 23, 5, 37, 90 DCPRINT BOX
+
+  @ 24,10 DCPRINT SAY '    Description:'
+  @ 25,10 DCPRINT SAY '           Type:'
+  @ 26,10 DCPRINT SAY '       Sub-Type:'
+  @ 27,10 DCPRINT SAY '      Condition:'
+  @ 28,10 DCPRINT SAY '       Location:'
+  @ 29,10 DCPRINT SAY '      For Sale?:'
+  @ 30,10 DCPRINT SAY '  Original Date:'
+  @ 31,10 DCPRINT SAY '  Acquired Date:'
+  @ 32,10 DCPRINT SAY ' Original Price:'
+  @ 33,10 DCPRINT SAY 'Appraised Value:'
+  @ 34,10 DCPRINT SAY '       Comments:'
+  @ 35,10 DCPRINT SAY '      Bit Map 1:'
+  @ 36,10 DCPRINT SAY '      Bit Map 2:'
+
+  DCPRINT FONT '14.Terminal'
+
+  @ 24,32 DCPRINT SAY COLLECT-&#062descrip
+  @ 25,32 DCPRINT SAY COLLECT-&#062type
+  @ 26,32 DCPRINT SAY COLLECT-&#062sub_type
+  @ 27,32 DCPRINT SAY COLLECT-&#062condition
+  @ 28,32 DCPRINT SAY COLLECT-&#062location
+  @ 29,32 DCPRINT SAY aFor_Sale[COLLECT-&#062for_sale+1]
+  @ 30,32 DCPRINT SAY COLLECT-&#062date_orig
+  @ 31,32 DCPRINT SAY COLLECT-&#062date_acqu
+  @ 32,32 DCPRINT SAY COLLECT-&#062orig_price
+  @ 33,32 DCPRINT SAY COLLECT-&#062appr_value
+  @ 34,32 DCPRINT SAY COLLECT-&#062comments
+  @ 35,32 DCPRINT SAY COLLECT-&#062bitmap1
+  @ 36,32 DCPRINT SAY COLLECT-&#062bitmap2
+
+  DCPRINT FONT '12.Arial'
+
+  cMemo := Alltrim(COLLECT-&#062memo)
+  nLineCount := MLCount(cMemo)
+  FOR i := 1 TO nLineCount - 1
+    cMemoLine := MemoLine( cMemo, nil, i )
+    IF Empty(cMemoLine)
+      EXIT
+    ENDIF
+    @ 40+i,10 DCPRINT SAY cMemoLine
+  NEXT
+
+  DCPRINT EJECT
+
+  SKIP
+
+ENDDO
+
+IF LastKey() = K_ESC
+  DCPRINT ABORT
+ENDIF
+
+IF !lPreview
+  DC_Impl(cScrn)
+ENDIF
+
+END SEQUENCE
+
+DCPRINT OFF
+
+RETURN
+
+
+</pre>
+<h3>Files:</h3><pre>DCPRINT.CH</pre>
+<h3>See Also:</h3><pre></pre>
+</html>

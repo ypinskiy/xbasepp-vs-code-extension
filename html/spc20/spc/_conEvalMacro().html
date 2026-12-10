@@ -1,0 +1,129 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>_conEvalMacro()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="SPC-01050-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CQC";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="SPC-01060-0000" href="_conEvalMacroStr().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="SPC-01040-0000" href="_conEvalB().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="_conEvalMacro().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="_conEvalMacro().html#seealso">See also</a>
+</li>
+<li>
+<a href="_conEvalMacro().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">_conEvalMacro()</h1>
+<p class="descr">Executes a macro expression in a container.
+</p>
+<a name="syntax" /><pre class="Syntax">XPPAPIRET _conEvalMacro(ContainerHandle chres,
+                        ContainerHandle chcMacro);
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>ContainerHandle chres
+</dt><dd><p class="Para">Handle of a container for the result of the macro expression.
+</p></dd><dt>ContainerHandle chcMacro
+</dt><dd><p class="Para">String container which contains a macro expression. Any expression is
+allowed which the Xbase++ macro operator (&amp;) can execute.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">When the passed string container does not have a valid macro expression,
+an error value is returned (XPP_ERR_...). If an error occurs during
+execution of the expression, the error code block is called. <b>Note:</b>
+If the error code block causes a BREAK, the return value of
+_conEvalMacro() is XPP_ERR_BREAK. If the error can be rectified by the 
+error code block, the return value is NULL.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">Using this function, dynamically created expressions can be evaluated.
+For example, initialized multidimensional arrays and code blocks can be
+created, functions with constant parameters can be called and PRIVATE
+and PUBLIC variables can be accessed.
+</p><p class="Para">It should be noted that the runtime execution of macros is not very
+efficient, since the expression must first be translated each time the
+macro is executed. If an expression is to be executed frequently, it is
+recommended that a code block will be created.
+</p>
+<h3 class="Heading" id="SPC-01050-0120"><a name="Example"> </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">/*
+   Execute a string as a macro expression
+*/
+#include &lt;xppcon.h&gt;
+
+XPPAPIRET        xr
+ContainerHandle  chsMacro, chxResult;
+
+chsMacro = _conPutC( NULLCONTAINER, "1+1" );
+chxResult = _conNew( NULLCONTAINER );
+
+if (chsMacro != NULLCONTAINER  &amp;&amp;  chxResult != NULLCONTAINER)
+{
+   xr = _conEvalMacro( chxResult, chsMacro );
+   if (xr == 0)
+   {
+      /* The result should be a numeric */
+      if( XPP_IS_NUM( _conType( chxResult ) ){
+         /* The value should be 2*/
+      }
+   }
+   else
+   {
+      /* error handling ... */
+   }
+   _conRelease( chsMacro );
+   _conRelease( chResult );
+}
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="_conEvalB().html">_conEvalB()</a>
+<br>
+<a href="_conEvalMacroStr().html">_conEvalMacroStr()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+xppcon.h
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XppRt1.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,219 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>XmlSimpleParser()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-09790-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BC1";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-07880-0000" href="Year().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-09770-0000" href="Xml2Var().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="XmlSimpleParser().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="XmlSimpleParser().html#seealso">See also</a>
+</li>
+<li>
+<a href="XmlSimpleParser().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">XmlSimpleParser()</h1>
+<p class="descr">The function XmlSimpleParser() parses an XML document or XML fragment.
+</p>
+<a name="syntax" /><pre class="Syntax">XmlSimpleParser( cXml [, coNode] ) -&gt; oXmlNode
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cXml&gt;
+</dt><dd><p class="Para">The XML document or XML fragment to be processed.
+</p></dd><dt>&lt;coNode&gt;
+</dt><dd><p class="Para">The class object used as the factory for XML nodes. Defaults to class XmlNode.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">An instance of the <a id="REF-03100-0000" href="../xppcref/XmlNode().html">XmlNode()</a> or a derived class, which represents the 
+document node of the XML document.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The XmlSimpleParser() function provides a very simple and easy way for processing 
+XML data using objects and their members. This way, the information in the
+XML document can be easily manipulated using methods and member variables, for 
+example, for iterating over XML nodes or attributes.
+
+</p><p class="Para">Compared to a XML callback processor, using the XmlSimpleParser() is easier and 
+requires fewer lines of code for accessing nodes or attributes. 
+However, using a callback processer is more efficient if large amounts of data 
+(&gt; 1MB) need to be processed.
+
+</p><p class="Para">The following XML document is used as a reference in the paragraphs below. This 
+XML document lists crew members of the Starship Enterprise using different XML 
+notations. Captain James T. Kirk is expressed as child nodes,
+meaning each value of the first crew entity is written as a child node, 
+while Chief Communications Officer Uhura is expressed using a mixture of 
+attributes. Mr. Chekov is used as an example for node
+and attribute names containing punctuation marks and similar characters.
+
+</p><pre class="Code">  TEXT INTO cXml TRIMMED
+  &lt;?xml version="1.0" encoding="UTF-8"?&gt;
+  &lt;list&gt;
+    &lt;crew&gt;
+      &lt;firstname&gt;James&lt;/firstname&gt;
+      &lt;lastname&gt;Kirk&lt;/lastname&gt;
+      &lt;rank&gt;Captain&lt;/rank&gt;
+    &lt;/crew&gt;
+
+    &lt;crew
+       firstname="Nyota"
+       lastname="Uhura"
+       rank="Chief Communications Officer" /&gt;
+
+    &lt;crew first-name="Pavel" last-name="Chekov"&gt;
+       &lt;ra.nk&gt;Navigator&lt;/ra.nk&gt;
+    &lt;/crew&gt;
+   &lt;/list&gt;
+  ENDTEXT
+</pre>
+<p class="Para">The simplicity of the XmlSimpleParser() becomes very clear in the code 
+for retrieving the firstname of the first two crew members. Furthermore,
+we can see in the example that even so the two XML entities are different in 
+the way their data is structured (node-based versus attribute-based), 
+it makes no difference when accessing the data.
+</p><pre class="Code">  oXml := XmlSimpleParser( cXml )
+  ? oXml:list:crew[1]:firstname // James
+  ? oXml:list:crew[2]:firstname // Nyota
+</pre>
+<p class="Para">Since it is legal to use hyphens ("-"), punctuation marks (".") and
+other special characters in node names of an XML document, the data
+associated with the third crew member cannot be expressed via member 
+variables. However, the XmlNode class provides methods for accessing 
+the information. 
+The method <a id="REF-03100-3800" href="../xppcref/XmlNode()$getAttribute().html">:getAttribute()</a> can 
+be used to access any attribute of a node object by name. The 
+<a id="REF-03100-1800" href="../xppcref/XmlNode()$getChild().html">:getChild()</a> method allows retrieving
+specific child nodes as shown below.
+</p><pre class="Code">  oXml := XmlSimpleParser( cXml )
+  ? oXml:list:crew[3]:getAttribute("first-name")     // Pavel
+  ? oXml:list:crew[3]:getChild("ra.nk"):getContent() // Navigator
+</pre>
+<p class="Para"><b>Note:</b> The function raises a runtime error if the XML input data 
+does not conform to the XML syntax. In this case, the oError:subSystem 
+will be "XML" and the error description will include a detailed error 
+description as well as the line number in the input data at which the 
+error occured.
+
+</p><p class="Para"><b>Note:</b> The XmlSimpleParser() supports only XML version 1.0 only.
+</p><p class="Para"><b>Processing and manipulating a XML document</b>
+
+</p><p class="Para">The following example demonstrates how values can be changed in an
+existing XML document. Also shown is how new nodes can be 
+created, initialized with data and added to the XML document.
+</p><pre class="Code">   PROCEDURE Main
+     LOCAL cXml, oXml, oCrew
+     TEXT INTO cXml TRIMMED
+      &lt;?xml version="1.0" encoding="UTF-8"?&gt;
+      &lt;list&gt;
+        &lt;crew&gt;
+          &lt;firstname&gt;James&lt;/firstname&gt;
+          &lt;lastname&gt;Kirk&lt;/lastname&gt;
+          &lt;rank&gt;Captain&lt;/rank&gt;
+        &lt;/crew&gt;
+
+        &lt;crew
+           firstname="Nyota"
+           lastname="Uhura"
+           rank="Chief Communications Officer" /&gt;
+
+        &lt;crew first-name="Pavel" last-name="Chekov"&gt;
+           &lt;ra.nk&gt;Navigator&lt;/ra.nk&gt;
+        &lt;/crew&gt;
+       &lt;/list&gt;
+     ENDTEXT
+
+     oXml := XmlSimpleParser( cXml )
+
+     // Retrieve a certain child node and change its value 
+     oXml:list:crew[1]:firstname := "James T."
+
+     // Create a new node from scratch, add attributes
+     // and child elements 
+     oCrew := XmlNode():createElement("crew")
+     oCrew:addAttribute("firstname","Leonard")
+     oCrew:addAttribute("lastname","McCoy")
+     oCrew:addElement("rank","Chief Medical Officer")
+
+     // Insert the node into the document by
+     // adding it to the list of crew members
+     oXml:list:addChild( oCrew )
+     ? oXml:toXml()
+     WAIT
+   RETURN
+</pre>
+<p class="Para"><b>Result of XML document processing and manipulation</b>
+</p><p class="Para">The following XML section shows the XML document after it was
+manipulated by the example above.
+</p><pre class="Code">&lt;?xml version="1.0" encoding="iso-8859-1" standalone="yes"?&gt;
+&lt;list&gt;
+  &lt;crew&gt;
+    &lt;firstname&gt;James T.&lt;/firstname&gt;
+    &lt;lastname&gt;Kirk&lt;/lastname&gt;
+    &lt;rank&gt;Captain&lt;/rank&gt;
+  &lt;/crew&gt;
+  &lt;crew firstname="Nyota" lastname="Uhura" rank="Chief Communications Officer"/&gt;
+  &lt;crew first-name="Pavel" last-name="Chekov"&gt;
+    &lt;ra.nk&gt;Navigator&lt;/ra.nk&gt;
+  &lt;/crew&gt;
+  &lt;crew firstname="Leonard" lastname="McCoy"&gt;
+    &lt;rank&gt;Chief Medical Officer&lt;/rank&gt;
+  &lt;/crew&gt;
+&lt;/list&gt;
+</pre>
+
+<a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="../xppcref/XmlNode().html">XmlNode()</a>
+<br>
+<a href="Var2Xml().html">Var2Xml()</a>
+<br>
+<a href="Xml2Var().html">Xml2Var()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT2.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT2.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

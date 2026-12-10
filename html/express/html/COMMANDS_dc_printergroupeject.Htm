@@ -1,0 +1,78 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_printergroupeject()</h2>
+<h3>Preview the next print group</h3>
+DC_PrinterGroupEject() is used to allow for previewing of print jobs 
+in "groups" of pages.  For example, this can be used to step through a 
+set of invoices in which each invoice may have a different number of 
+pages.  Each previewed invoice will be a "group" of pages.  <br><br>Clicking the "Next" group button will exit the preview window and 
+return a value of DCPRINT_GROUP_NEXT. By testing for this value in 
+the print loop the record pointer can be moved to the next invoice 
+for printing.  <br><br>The "Print" button will print only the pages that are part of the
+group and are visible in the preview window.  Each time DCPRINT
+GROUPEJECT is encountered in the code, control is given to the
+preview window.  If the user clicks on "Top", "Prev", "Next" or 
+"Bottom", the preview buffer is cleared and a respective numeric
+value is returned to be used for selecting the next group to 
+preview.<br><br><br><br><br><br>
+
+<h3>Syntax:</h3><pre>DC_PrinterGroupEject( &#060oPrinter&#062 ) -&#062 nStatus
+
+</pre>
+<h3>Returns:</h3><pre>A numeric value based on the key clicked by the user.
+
+The values are defined in "DCPRINT.CH"
+
+RETURN VALUE          Description
+------------------    -------------------------------------------
+DCPRINT_GROUP_FIRST   Returned when "Top" button is clicked
+DCPRINT_GROUP_PREV    Returned when "Prev" button is clicked.
+DCPRINT_GROUP_NEXT    Returned when "Next" button is clicked.
+DCPRINT_GROUP_LAST    Returned when "Bottom" button is clicked.
+DCPRINT_GROUP_NONE    Returned when "Ok" or "Cancel" button is clicked.</pre>
+<h3>Arguments:</h3><pre>&#060oPrinter&#062 is the printer object returned by the
+DCPRINT ON command or the DC_Printer() class.  If this clause
+is not used then the printer object referenced by 
+DC_PrinterObject() is the default. 
+
+
+
+</pre>
+<h3>Examples:</h3><pre>#include "dcprint.ch"
+
+PROCEDURE XTest
+
+DCPRINT ON PREVIEW NONSTOP HIDE GROUPBUTTONS TO oPrinter
+
+USE INVOICES
+
+DO WHILE .t.
+
+  PrintInvoice(oPrinter) // code to print multiple pages of invoice
+
+  nStatus := DC_PrinterGroupEject(oPrinter)
+
+  IF nStatus == DCPRINT_GROUP_FIRST
+    INVOICE-&#062(dbGoTop())
+  ELSEIF nStatus == DCPRINT_GROUP_PREV
+    INVOICE-&#062(dbSkip(-1))
+  ELSEIF nStatus == DCPRINT_GROUP_NEXT
+    INVOICE-&#062(dbSkip(1))
+  ELSEIF nStatus == DCPRINT_GROUP_LAST
+    INVOICE-&#062(dbGoBottom())
+  ELSEIF nStatus == DCPRINT_GROUP_NONE
+    EXIT
+  ENDIF
+
+ENDDO
+
+DC_PrinterOff(oPrinter)
+
+RETURN 
+</pre>
+<h3>Files:</h3><pre>DCPRINT.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCPRINT ON.HTM">DCPRINT ON</A>
+   <A HREF="COMMANDS_DCPRINT GROUPEJECT.HTM">DCPRINT GROUPEJECT</A>
+</pre>
+</html>

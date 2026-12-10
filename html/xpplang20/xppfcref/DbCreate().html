@@ -1,0 +1,219 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DbCreate()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-03960-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-03970-0000" href="DbCreateExtStruct().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-03950-0000" href="DbCopyStruct().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DbCreate().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DbCreate().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DbCreate().html#Example')">Example</a>
+</li>
+<li>
+<a href="DbCreate().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DbCreate()</h1>
+<a id="REF-03960-0010"></a><p class="descr">Generates a database file from a file structure array.
+
+</p>
+<a name="syntax" /><pre class="Syntax">DbCreate( &lt;cDbfFile&gt;, &lt;aStructure&gt;, [&lt;cDBE|&lt;oSession&gt;] ) --&gt; NIL
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cDbfFile&gt;
+</dt><dd><p class="Para"><i>&lt;cDbfFile&gt;</i> is a character string containing the name of the new
+database file. It can include drive and path specifications. DBF is
+used as the default extension.
+</p></dd><dt>&lt;aStructure&gt;
+</dt><dd><p class="Para"><i>&lt;aStructure&gt;</i> is a two dimensional array containing the structure of
+<i>&lt;cDbfFile&gt;</i>. Each subarray contains the specification for a field
+and must include the following:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="3">Structure for a subarray to the field specification</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Element No.</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+<td class="xpprefcoltitle">Constant in Dbstruct.ch</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="3"></td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>1</td>
+<td>Field name</td>
+<td>DBS_NAME</td>
+</tr>
+
+<tr>
+<td>2</td>
+<td>Field type</td>
+<td>DBS_TYPE</td>
+</tr>
+
+<tr>
+<td>3</td>
+<td>Field length</td>
+<td>DBS_LEN</td>
+</tr>
+
+<tr>
+<td>4</td>
+<td>Decimal places</td>
+<td>DBS_DEC</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</dd><dt>&lt;cDBE&gt;
+</dt><dd><p class="Para"><i>&lt;cDBE&gt;</i> is a character string containing the name of the database
+engine (DBE) used to manage the database file and its index files.
+</p></dd><dt>&lt;oSession&gt;
+</dt><dd><p class="Para"><i>&lt;oSession&gt;</i> optionally specifies the Session context for the operation.
+<i>oSession</i> is an object of DacSession() or any derived class. If
+<i>oSession</i> is not specified the current session of the current thread is used.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of DbCreate() is always NIL.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<a id="REF-03960-0150"></a><p class="Para">
+The database function DbCreate() creates an empty database file from
+the two dimensional array <i>&lt;aStructure&gt;</i> containing the field
+specifications for each field in the file. Each subarray contains four
+elements which specify the field name, field type, field length and
+number of decimal places. The number of decimals must always be
+specified and should be set to zero for all field types except numeric.
+The length of character fields depends on the database engine (DBE)
+being used. For compatibility reasons the DBFDBE supports character
+fields only up to 64KB in length.
+</p><p class="Para">A new database file can also be created using the commands CREATE and
+CREATE FROM which use a DBF file containing the field definitions.
+</p>
+<h3 class="Heading" id="REF-03960-0170"><a name="Example">DbCreate() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, a two dimensional array containing the
+// structure definition for a database file to contain personnel
+// data is created. The file PERSONAL.DBF is created using
+// DbCreate().
+
+   PROCEDURE Main
+      LOCAL aStructure := { ;
+              { "EMPLOYEENO"   , "C",  6, 0 }, ;
+              { "LASTNAME"     , "C", 20, 0 }, ;
+              { "FIRSTNAME"    , "C", 20, 0 }, ;
+              { "BIRTHDATE"    , "D",  8, 0 }, ;
+              { "GENDER"       , "L",  1, 0 }, ;
+              { "DEPARTMENT"   , "C", 20, 0 }, ;
+              { "INCOME"       , "N",  9, 2 }, ;
+              { "STREET"       , "C", 30, 0 }, ;
+              { "CITY"         , "C", 30, 0 }, ;
+              { "STATE"        , "C",  2, 0 }, ;
+              { "ZIP"          , "C",  5, 0 }, ;
+              { "TELEPHONE"    , "C", 15, 0 }, ;
+              { "MEMO"         , "M", 10, 0 }  ;
+            }
+
+      DbCreate( "EMPLOYEE", aStructure, "DBFNTX" )
+
+      USE Employee NEW
+      Browse()
+      USE
+
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="AFields().html">AFields()</a>
+<br>
+<a href="COPY_STRUCTURE_EXTENDED.html">COPY STRUCTURE EXTENDED</a>
+<br>
+<a href="CREATE.html">CREATE</a>
+<br>
+<a href="CREATE_FROM.html">CREATE FROM</a>
+<br>
+<a href="DbStruct().html">DbStruct()</a>
+<br>
+<a href="DbDestroy().html">DbDestroy()</a>
+<br>
+<a href="../xppcref/DacSession().html">DacSession()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+Dbstruct.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

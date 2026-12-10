@@ -1,0 +1,760 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCSAY GET</h2>
+<h3>Create a SAY..GET object for displaying with the text/GUI reader</h3>
+ The command @..DCSAY...GET creates a new Get object and 
+ adds the object to the array named GETLIST which is later
+ processed by the DC_Read*() functions or by the DCREAD *
+ commands.<br><br> The GETLIST array must be first declared and  initialized to 
+ the value of {}.  The command DCREAD GUI activates the 
+ the edit mode for all Get objects found in the GetList array.
+ The command DCREAD HTML writes the HTML source code to render
+ the objects in a Web Browser.
+ 
+ A Get object remains stored as long as it is referenced 
+ in an array or by a variable.  The commands CLEAR and 
+ CLEAR GETS assign an empty array to the GetList variable. 
+ This also occurs after the completion of the DCREAD command 
+ if it is called without the SAVE option, causing all Get 
+ objects referenced by the GetList array to be released. <br><br> @..DCSAY..GET works nearly identical to the standard
+ Xbase++ command @..SAY..GET except for a major difference.
+ The GetList array has a new structure that supports a more
+ robust dialog system.  This GetList is then passed to the
+ function DC_ReadGui() which creates the objects and starts
+ an event handler, or the GetList can be be passed to the
+ function DC_ReadHtml() which creates the objects and writes
+ HTML source.<br><br> The command is broken into 2 sections to prevent problems
+ with the Microsoft Help Compiler.  See @ .. DCSAY .. GET (2)
+
+<h3>Syntax:</h3><pre>@ &#060nSayRow&#062,&#060nSayCol&#062 DCSAY &#060bcText&#062 ;
+    [<a href=#DCSAYGET:GET>GET</a> &#060uVar&#062] ;
+    [<a href=#DCSAYGET:SAYVAR>SAYVAR</a> &#060uSayVar&#062], ;
+    [<a href=#DCSAYGET:GETPOS>GETPOS</a> &#060nGetRow&#062 [,&#060nGetCol&#062] ] ;
+    [<a href=#DCSAYGET:DATALINK>DATALINK</a> &#060bLink&#062] ;
+    [<a href=#DCSAYGET:SAYCOLOR>SAYCOLOR</a> &#060bncSayFgC&#062,[&#060ncSayBgC&#062] ] ;
+    [<a href=#DCSAYGET:GETCOLOR>GETCOLOR</a> &#060bncGetFgC&#062,[&#060ncGetBgC&#062] ] ;
+  * [<a href=#DCSAYGET:SAYSIZE>SAYSIZE</a> &#060nSayWidth&#062 [,&#060nSayHeight&#062]] ;
+  * [<a href=#DCSAYGET:GETSIZE>GETSIZE</a> &#060nGetWidth&#062 [,&#060nGetHeight&#062]] ;
+    [<a href=#DCSAYGET:SAYFONT>SAYFONT</a> &#060bocSayFont&#062] ;
+    [<a href=#DCSAYGET:GETFONT>GETFONT</a> &#060bocGetFont&#062] ;
+    [<a href=#DCSAYGET:PARENT>PARENT</a> &#060oParent&#062] ;
+    [<a href=#DCSAYGET:PARENTID>PARENTID</a> &#060cParentId&#062] ;
+    [<a href=#DCSAYGET:MESSAGE>MESSAGE</a> &#060bcMsg&#062 [INTO &#060oMsgBox&#062]] ;  
+    [<a href=#DCSAYGET:VALID>VALID</a> &#060bValid&#062] ;
+    [<a href=#DCSAYGET:NOEXITVALID>NOEXITVALID</a> &#060bValid&#062] ;
+  * [<a href=#DCSAYGET:UNREADABLE>UNREADABLE</a>] ;
+  * [<a href=#DCSAYGET:CONFIRM>CONFIRM</a>] ;
+  * [<a href=#DCSAYGET:NOCONFIRM>NOCONFIRM</a>] ;
+    [<a href=#DCSAYGET:POPUP>POPUP</a> &#060bPopUp&#062 ;
+       [<a href=#DCSAYGET:POPCAPTION>POPCAPTION</a> &#060ncCaption] ;
+       [<a href=#DCSAYGET:POPFONT>POPFONT</a> &#060cPopFont&#062] ;    
+       [<a href=#DCSAYGET:POPWIDTH>POPWIDTH</a> &#060nPopWidth&#062] ;
+       [<a href=#DCSAYGET:POPHEIGHT>POPHEIGHT</a> &#060nPopHeight&#062] ;
+       [<a href=#DCSAYGET:POPSTYLE>POPSTYLE</a> &#060nPopStyle&#062] ;
+       [<a href=#DCSAYGET:POPKEY>POPKEY</a> &#060anPopKey&#062] ;
+       [<a href=#DCSAYGET:POPTABSTOP>POPTABSTOP</a>] ;
+       [<a href=#DCSAYGET:POPGLOBAL>POPGLOBAL</a>] ] ;
+       [<a href=#DCSAYGET:POPTOOLTIP>POPTOOLTIP</a> &#060bcPopToolTip&#062] ;
+       [<a href=#DCSAYGET:POPWHEN>POPWHEN</a> &#060bPopWhen&#062] ;
+       [<a href=#DCSAYGET:POPHIDE>POPHIDE</a> &#060bPopHide&#062] ;
+  * [<a href=#DCSAYGET:PROPER>PROPER</a> ;
+       [<a href=#DCSAYGET:PROPOPTIONS>PROPOPTIONS</a> &#060aPropOptions&#062]] ;
+    [<a href=#DCSAYGET:PASSWORD>PASSWORD</a> [PASSCHAR &#060cPassChar&#062] [SHOWLASTCHAR] ;
+    [<a href=#DCSAYGET:WHEN>WHEN</a> &#060bWhen&#062] ;
+    [<a href=#DCSAYGET:HIDE>HIDE</a> &#060bHide&#062] ;
+  * [<a href=#DCSAYGET:EDITPROTECT>EDITPROTECT</a> &#060bProtect&#062] ;
+  * [<a href=#DCSAYGET:SAYOPTIONS>SAYOPTIONS</a> &#060nSayOpt&#062 | SAYRIGHT | SAYLEFT | SAYCENTER]  ;
+    [<a href=#DCSAYGET:ALIGNRIGHT>ALIGNRIGHT</a>] ;
+    [<a href=#DCSAYGET:HELPCODE>HELPCODE</a> &#060cHelp&#062] ;
+  * [<a href=#DCSAYGET:PICTURE>PICTURE</a> &#060bcPicture&#062] ;
+  * [<a href=#DCSAYGET:PIXEL>PIXEL</a>] ;
+  * [<a href=#DCSAYGET:SAYPRESENTATION>SAYPRESENTATION</a> &#060aSayPres&#062] ;
+  * [<a href=#DCSAYGET:GETPRESENTATION>GETPRESENTATION</a> &#060aGetPres&#062] ;
+    [<a href=#DCSAYGET:SAYTOOLTIP>SAYTOOLTIP</a> &#060bcSayToolTip&#062] ;
+    [<a href=#DCSAYGET:GETTOOLTIP>GETTOOLTIP</a> &#060bcGetToolTip&#062] ;
+    [<a href=#DCSAYGET:SAYOBJECT>SAYOBJECT</a> &#060oSayObject&#062] ;
+    [<a href=#DCSAYGET:GETOBJECT>GETOBJECT</a> &#060oGetObject&#062] ;
+  * [<a href=#DCSAYGET:SAYCURSOR>SAYCURSOR</a> &#060naSayCursor&#062] ;
+  * [<a href=#DCSAYGET:GETCURSOR>GETCURSOR</a> &#060naGetCursor&#062] ;
+    [<a href=#DCSAYGET:SAYCARGO>SAYCARGO</a> &#060xSayCargo&#062] ;
+    [<a href=#DCSAYGET:GETCARGO>GETCARGO</a> &#060xGetCargo&#062] ;
+    [<a href=#DCSAYGET:RELATIVE>RELATIVE</a> &#060oRel&#062] ;
+    [<a href=#DCSAYGET:SAYID>SAYID</a> &#060cSayId&#062] ;
+    [<a href=#DCSAYGET:GETID>GETID</a> &#060cGetId&#062] ;
+    [<a href=#DCSAYGET:SAYTITLE>SAYTITLE</a> &#060cSayTitle&#062] ;
+    [<a href=#DCSAYGET:GETTITLE>GETTITLE</a> &#060cGetTitle&#062] ;
+  * [<a href=#DCSAYGET:ACCELKEY>ACCELKEY</a> &#060anAccel&#062] ;
+  * [<a href=#DCSAYGET:GOTFOCUS>GOTFOCUS</a> &#060bGotFocus&#062] ;
+  * [<a href=#DCSAYGET:LOSTFOCUS>LOSTFOCUS</a> &#060bLostFocus&#062] ;
+  * [<a href=#DCSAYGET:TABSTOP>TABSTOP</a>]  ;
+  * [<a href=#DCSAYGET:NOTABSTOP>NOTABSTOP</a>];
+  * [<a href=#DCSAYGET:TABGROUP>TABGROUP</a> &#060nTabGroup&#062] ;
+  * [<a href=#DCSAYGET:VISIBLE>VISIBLE</a>] ;
+  * [<a href=#DCSAYGET:INVISIBLE>INVISIBLE</a>] ;
+    [<a href=#DCSAYGET:GROUP>GROUP</a> &#060cGroup&#062] ;
+  * [<a href=#DCSAYGET:KEYBLOCK>KEYBLOCK</a> &#060bKeyBlock&#062] ;
+
+    &#060more clauses... See @ DCSAY GET (2)
+
+</pre>
+<h3>Arguments:</h3><pre>GUI applications:
+
+&#060nSayRow&#062 and &#060nSayCol&#062 are the row and column of the screen.
+Coordinates are always relative to position 0,0 ie. Top,Left 
+<a name="DCSAYGET:RELATIVE"></a>of the parent object, unless the RELATIVE &#060oRel&#062 argument is
+used.  If no parent is assigned, then the parent is the Dialog
+<a name="DCSAYGET:PIXEL"></a>box. IF the PIXEL option is set to .TRUE. in DCGETOPTIONS, 
+then the numbers are in pixels otherwise they are in standard 
+text-based coordinates.  You can also force the pixel
+mode by including PIXEL as a command argument. 
+
+&#060nSayRow&#062 may be assigned the value DCGUI_ROW.  This will paint
+the object at the same row as the previous object.  It is 
+provided to emulate the Row() function in text-based applications. 
+
+&#060nSayCol&#062 may be assigned the value DCGUI_COL + &#060nOffset&#062.  This
+will paint the object immediately to the right of the previous
+object plus &#060nOffset&#062 pixels.  It is provided to emulate the Col()
+function in text-based applications.
+
+HTML applications:
+
+&#060nRow&#062 and &#060nCol&#062 are the row number and column number of 
+the table if the parent of this object is a DCTABLE. The
+text will be inserted in the cell of the table defined by
+the row/column.
+
+&#060bcText&#062 is the text to display in front of the GET.  This may be
+a character string or a code-block which returns a character 
+string.  If it is a code-block, it is refreshed with the function
+DC_GetRefresh().
+
+<a name="DCSAYGET:GET"></a>GET &#060uVar&#062 is the variable to GET.  This may be a variable 
+of any type except an object or array. It must not be a macro.
+The &#060uVar&#062 is automatically anchored via a Get-Set codeblock
+created by DC_GetAnchorCB() unless &#060uVar&#062 is a custom Get-Set
+code block.  Macros may be used in a custom Get-Set code block. 
+
+<a name="DCSAYGET:SAYVAR"></a>SAYVAR &#060bcSayVar&#062 is the name of a character-type variable
+or a Set Code Block which will may used to set the caption of 
+the SAY text when the Get List is refreshed with DC_GetRefresh().
+
+<a name="DCSAYGET:DATALINK"></a>DATALINK &#060bLink&#062 is an optional code block that is evaluated 
+every time Get/Set codeblock is evaluated, ie when the data
+is read from the &#060uVar&#062 into the object except when using
+a user-defined Get/Set code block.
+
+RELATIVE &#060oRel&#062 is an optional object in the Getlist which
+determines the start coordinates of this object.  If this
+option is used, then the &#060nSrow&#062, &#060nSCol&#062 coordinates are
+relative to the starting coordinates of &#060oRel&#062 rather than
+the parent object.  
+
+<a name="DCSAYGET:GETPOS"></a>GETPOS &#060nGetRow&#062, &#060nGetCol&#062 are the "optional" coordinates 
+of the GET.  If no argument is used, then the GET will be 
+placed at the end of the SAY string.
+
+<a name="DCSAYGET:SAYCARGO"></a>SAYCARGO &#060xCargo&#062 is any kind of data you wish to to add to the
+:cargo container for the SAY object. 
+
+<a name="DCSAYGET:GETCARGO"></a>GETCARGO &#060xCargo&#062 is any kind of data you wish to to add to the
+:cargo container for the GET object. 
+
+The cargo may be accessed at any time via the :cargo exported 
+variable, however it will not be stored in the same manner it is
+entered.  The :cargo container of DCDIALOG objects is an array of
+at least three elements:
+
+ [1] - A numeric value that is a pointer to the Getlist array
+       for this object.
+
+ [2] - A pointer to the GetList array.
+
+ [3] - The value of &#060xCargo&#062.
+
+ [4] and up - optional values added by the GUI reader.
+
+<a name="DCSAYGET:SAYSIZE"></a>SAYSIZE &#060nSayWidth&#062 [,&#060nSayHeight&#062]] is the size to allocate to
+the SAY string.  If the PIXEL option is set to .TRUE. in 
+DCGETOPTIONS, then the size must be entered in pixels otherwise
+it must be entered in standard text length.  If no SAYSIZE
+argument is used, then the say will be automatically sized to
+the size established by the SAYSIZE option of the DCGETOPTIONS
+command.  SAYSIZE 0 will automatically size the SAY (XbpStatic)
+object to the size of the text taking into consideration the 
+selected font.
+
+<a name="DCSAYGET:GETSIZE"></a>GETSIZE &#060nGetWidth&#062 [,&#060nGetHeight&#062]] is the size to 
+allocate to the GET variable.  If the PIXEL option is set to
+.TRUE. in DCGETOPTIONS, then the size must be entered in
+pixels otherwise it must be entered in standard text 
+length.  If no GETSIZE argument is used or GETSIZE is ZERO, then
+the get will be automatically sized to the size established by
+transforming the contents of of the get variable to a string to
+determine the length of the get.   The default font for GETS in
+eXpress++ is 8.Courier because this provides the best user
+font for data-entry, so it is usually not necessary to use
+<a name="DCSAYGET:GETFONT"></a>this option unless you are also using the GETFONT parameter.
+
+<a name="DCSAYGET:SAYFONT"></a>SAYFONT &#060bocSayFont&#062 is a character string defining an optional 
+font for the SAY text.  The font string must conform to the 
+Xbase++ standard, ie. "10.Courier.Bold.  It may also be a font
+object or a code block that returns a character string or a 
+font object to later refresh with DC_GetRefresh().
+
+GETFONT &#060bocGetFont&#062 is a character string defining an optional 
+font for the GET text.  The font string must conform to the 
+Xbase++ standard, ie. "10.Courier Bold".  The default is 
+"8.Courier". It may also be a font object or a code block that 
+returns a character string or a font object to later refresh 
+with DC_GetRefresh().
+
+<a name="DCSAYGET:PARENT"></a>PARENT &#060oParent&#062 is the name of the variable that was assigned to
+the parent object for this object.  Only use this clause if you 
+are placing this object onto another dialogue object.  If this
+argument is not passed then the parent will be the object set
+with the DCSETPARENT command. 
+
+<a name="DCSAYGET:PARENTID"></a>PARENTID &#060cParentID&#062 may be used in lieu of the PARENT &#060oParent&#062
+clause.  This identifies the ID of the parent instead of the
+parent's object variable name.
+
+<a name="DCSAYGET:MESSAGE"></a>MESSAGE &#060bcMsg&#062 is the message you want to display in the
+message area of the dialogue screen defined by the DCMESSAGEBOX
+command when the object is in focus.  Optionally, INTO &#060oMsgBox&#062
+will designate which message box to display the message into. 
+If the INTO clause is not used, then the last message box in the
+GetList is the default.  &#060oMsgBox&#062 may also be any object that
+supports the :setCaption() method.  If &#060bcMsg&#062 is a code-block,
+it must return a character string. 
+
+<a name="DCSAYGET:PICTURE"></a>PICTURE &#060bcPicture&#062 is a character string specifying formatting 
+options for the value of &#060VarName&#062 during display and editing.
+If &#060bcPicture&#062 is a code block, then the code block must return
+a character string.  The code block is evaluated by the DC_GetRefresh()
+function. 
+
+<a name="DCSAYGET:WHEN"></a>WHEN &#060bWhen&#062 is a code block that is evaluated in the event loop.
+This code block must return a logical value.  If the value 
+returned is .FALSE. then the GET object will be disabled and 
+grayed. If the value returned is .TRUE. then the object will be 
+enabled. The object is passed as a parameter to the code block.
+
+<a name="DCSAYGET:HIDE"></a>HIDE &#060bHide&#062 is a code block that is evaluated in the event loop.
+This code block must return a logical value.  If the value 
+returned is .TRUE. then the object will be hidden from view.  If
+the value returned is .FALSE. then the object will be displayed.
+The object is passed as a parameter to the code block.
+
+<a name="DCSAYGET:EDITPROTECT"></a>EDITPROTECT &#060bProtect&#062 is an optional condition tested during the 
+execution of the GUI gets by the DCREAD GUI command, before the 
+object receives input focus (before it is activated). When the 
+condition returns the value .F. (false), the object receives the 
+input focus.  Otherwise, it is skipped. &#060bProtect&#062 is a code
+block that must return a logical value when evaluated. The code
+block is evaluated prior to the object receiving input focus.
+This clause behaves similar to the WHEN clause with the exception
+that the object is not disabled (grayed out).  The object is 
+passed as a parameter to the code block.
+
+<a name="DCSAYGET:UNREADABLE"></a>The UNREADABLE clause will cause text to be displayed as asterisks
+(*) for inputting sensitive data such as passwords.
+
+<a name="DCSAYGET:NOCONFIRM"></a>The NOCONFIRM clause will cause the GET to be exited when the
+cursor reaches the end of the buffer during keyboard entry. 
+Normally, the GET can be exited only by pressing the ENTER key,
+TAB key, UP key, DOWN key or clicked on another object.  This
+<a name="DCSAYGET:CONFIRM"></a>overrides the setting of CONFIRM in DCGETOPTIONS.
+
+The CONFIRM clause will cause the GET to be exited by pressing
+the ENTER key.  This overrides the setting of NOCONFIRM in 
+DCGETOPTIONS.  
+
+<a name="DCSAYGET:VALID"></a>VALID &#060bValid&#062 is an optional condition tested during the 
+execution of the GUI gets by the READ command before a Get 
+object loses input focus (before it is deactivated).  When 
+the condition returns the value .T. (true), the Get object 
+loses the input focus.  Otherwise, it remains active. &#060bValid&#062 
+is a code block that must return a logical value when it is
+evaluated.  The object is passed as a parameter to the code block.
+Note: To exit a dialog with a pushbutton and insure that the
+validation code block is not evaluated, use the clause 
+CARGO 'CANCEL' with the DCPUSHBUTTON command.
+
+<a name="DCSAYGET:NOEXITVALID"></a>NOEXITVALID &#060bValid&#062 is a replacement for the VALID clause.
+This will insure that the &#060bValid&#062 codeblock is only validated
+upon lost focus, and NOT validated with the EXITVALIDATE clause
+of DCGETOPTIONS.
+
+<a name="DCSAYGET:HELPCODE"></a>HELPCODE &#060cHelp&#062 is a character string that is passed to the
+DC_HelpF1() function if F1 is pressed or the HELP button
+is clicked when this GET has focus.  This HELPCODE allows
+the Help system to override the passing of the Procedure and
+Varname for more specific context-help.
+
+AUTOSIZE automatically sizes the SAY string object to the 
+length of the string.
+
+<a name="DCSAYGET:POPUP"></a>POPUP &#060bPopUp&#062 will paint a mouse button at the end of the GET
+variable on the screen which informs the operator than an
+additional picklist will pop-up if the operator single-clicks on
+the button or if the operator presses the CTRL-J or CTRL-ENTER
+key while the GET has input focus.  The code block will be
+evaluated when the button is clicked.  The following tw0
+parameters are passed to the codeblock :
+
+  1. The value in the current GET
+  2. A pointer to the GET object
+
+The value returned by the code block will be placed back in the 
+GET.  The code block may return an optional array of two 
+elements rather than a single value to store to the GET.  If a 
+two-element array is returned, the first element must be the 
+value to store in the GET and the second element must be a 
+pointer to the object which is to receive focus. This provides 
+for the ability to force the focus to a different object on a 
+POPUP other than the GET.
+
+The POPUP clause is used for popups like calendars, calculators,
+picklists, etc.  The default caption on the button is three dots.  
+To change the caption or button display options, use the 
+function DC_GetPopupCaption().
+
+<a name="DCSAYGET:POPCAPTION"></a>POPCAPTION &#060ncaCaption&#062 is the optional caption of the button.  
+This will override the DC_PopupCaption() setting.   This will override the 
+DC_GetPopupCaption() setting. If &#060ncaCaption&#062 is an array, it 
+must be an array of 2 elements where the first element is the
+bitmap resource number of the caption to display when the GET is
+enabled and the second element is the bitmap resource number of 
+the caption to display when the GET is disabled with the WHEN
+clause.
+
+<a name="DCSAYGET:POPFONT"></a>POPFONT &#060cFont&#062 is the optional font of the button.
+
+<a name="DCSAYGET:POPWIDTH"></a>POPWIDTH &#060nWidth&#062 is the width (in pixels) of the button.  This
+will override the default width.
+
+<a name="DCSAYGET:POPHEIGHT"></a>POPHEIGHT &#060nHeight&#062 is the height (in pixels) of the button.  
+This will override the default height. 
+
+<a name="DCSAYGET:POPSTYLE"></a>POPSTYLE &#060nPopStyle&#062 is the style of the popup button:
+ 
+  POPSTYLE &#060nPopStyle&#062       Description
+  -------------------------  ----------------------------------
+  DCGUI_POPUPSTYLE_OUTSIDE   Button is outside and to the right
+                             of the GET.
+  DCGUI_POPUPSTYLE_IMBEDDED  Button is imbedded within the GET.
+
+<a name="DCSAYGET:POPKEY"></a>POPKEY &#060anPopKey&#062 is a numeric key value or an array of numeric
+key values that may be assigned to invoke the popup button when
+<a name="DCSAYGET:POPGLOBAL"></a>the key is pressed.  An additional POPGLOBAL clause may be used
+to establish that the assigned key is active regardless of the
+object that is in focus, otherwise the key will be active only
+when the associated get has focus.  Key values are defined in
+APPEVENT.CH and start with the definition xbeK_*.
+
+<a name="DCSAYGET:TABSTOP"></a><a name="DCSAYGET:POPTABSTOP"></a>POPTABSTOP will cause the TABSTOP key to be active on the popup
+button so the user may tab from the GET to the popup button.
+
+<a name="DCSAYGET:POPTOOLTIP"></a>POPTOOLTIP &#060bcPopToolTip&#062 is a character string which will display
+as a "Tool Tip" next to the popup button the mouse is passed 
+over the popup button. A semi-colon within the text indicates a new
+line.  If &#060bcToolTip&#062 is a code-block, it must return a character
+string.  NOTE: The Tooltip painting method is run in another 
+thread, therefore the codeblock should not run code that points
+to the current work area.  It may however, contain local, public
+or private variables.
+
+<a name="DCSAYGET:POPWHEN"></a>POPWHEN &#060bPopWhen&#062 is a code block to evaluate to determine
+whether the popup button is enabled or disabled.  If the codeblock
+returns a .T., then the button is enabled, otherwise it is
+disabled.
+
+<a name="DCSAYGET:POPHIDE"></a>POPHIDE &#060bPopHide&#062 is a code block to evaluate to determine
+whether the popup button is hidden.  If the codeblock returns
+a .T. then the button is hidden.
+
+<a name="DCSAYGET:PASSWORD"></a>PASSWORD will cause asterisks to be displayed in place of the
+value entered.  This only affects the display, not the value
+entered or returned.  PASSCHAR is an optional clause to define
+the character to be used as a replacement for the asterisk. 
+SHOWLASTCHAR is an optional clause which will show the actual
+last character entered.
+
+<a name="DCSAYGET:PROPER"></a>PROPER will cause the first character of each word to be 
+capitalized and all other characters to be lower case.  The 
+<a name="DCSAYGET:PROPOPTIONS"></a>optional clause PROPOPTIONS designates a two element array
+for alternate behavior:
+
+{ lProperLow, cTriggers }
+
+lProperLow - Logical.  Force upper case characters to lower case
+             If not First character in field or following trigger
+             character.
+
+cTriggers  - A list of characters after which a capital is desired.
+             (ie. " '-1234567890" capitalize after space, apostrophe,
+             hyphen, or any number)
+
+<a name="DCSAYGET:SAYPRESENTATION"></a>SAYPRESENTATION &#060aSayPres&#062 is a two-dimensional array. If 
+specified, this contains presentation parameters for the SAY
+object.  The first column of the array must contain #define 
+constants from the XBP.CH file starting with the prefix 
+XBP_PP_. These constants define the presentation parameters 
+that can be set for the object and include colors and fonts. 
+The second column of the array in &#060aSayPres&#062 contains the value 
+for each setting.  These are also generally set using #define 
+constants from the GRA.CH file.
+
+<a name="DCSAYGET:GETPRESENTATION"></a>GETPRESENTATION &#060aGetPres&#062 is a two-dimensional array. If 
+specified, this contains presentation parameters for the GET
+object.  The first column of the array must contain #define 
+constants from the XBP.CH file starting with the prefix 
+XBP_PP_. These constants define the presentation parameters 
+that can be set for the object and include colors and fonts. 
+The second column of the array in &#060aSayPres&#062 contains the value 
+for each setting.  These are also generally set using #define 
+constants from the GRA.CH file.
+
+<a name="DCSAYGET:SAYOPTIONS"></a>SAYOPTIONS &#060nSayOpt&#062 is a set of options that can be used to
+align the text within the rectangular area of the SAY object.
+Constants defined in the XBP.CH file are used for these options.
+If combinations of alignment options are required, the sum of 
+the appropriate constants must be included in &#060nSayOpt&#062.  
+The below constants are defined in XBP.CH.
+
+ XBPSTATIC_TEXT_LEFT       Text is left aligned             
+ XBPSTATIC_TEXT_CENTER     Text is horizontally centered    
+ XBPSTATIC_TEXT_RIGHT      Text is right aligned            
+ XBPSTATIC_TEXT_TOP        Text is displayed at top         
+ XBPSTATIC_TEXT_VCENTER    Text is vertically centered      
+ XBPSTATIC_TEXT_BOTTOM     Text is displayed at bottom      
+ XBPSTATIC_TEXT_WORDBREAK  Text is wrapped (multi-line)   
+
+ An alternate method of aligning text is by using the following
+ defines in place of SAYOPTIONS &#060nSayOpt&#062:
+
+ SAYRIGHT        
+ SAYLEFT         
+ SAYRIGHTBOTTOM  
+ SAYLEFTBOTTOM   
+ SAYCENTERBOTTOM 
+ SAYRIGHTCENTER  
+ SAYLEFTCENTER   
+ SAYRIGHTTOP     
+ SAYLEFTTOP      
+ SAYCENTER       
+ SAYHCENTER      
+ SAYBOTTOM       
+ SAYBOTTOMLEFT   
+ SAYBOTTOMRIGHT  
+ SAYTOP          
+ SAYTOPCENTER    
+ SAYVCENTER      
+ SAYHVCENTER     
+ SAYWORDBREAK    
+
+<a name="DCSAYGET:ALIGNRIGHT"></a>ALIGNRIGHT causes the end of the SAY object to align with the 
+column given rather than the start of the SAY object.  
+
+<a name="DCSAYGET:SAYTOOLTIP"></a>SAYTOOLTIP &#060bcSayTool&#062 is a character string which will display
+as a "Tool Tip" next to the object when the cursor is passed 
+over the Say object. A semi-colon within the text indicates a new
+line.  If &#060bcToolTip&#062 is a code-block, it must return a character
+string.  NOTE: The Tooltip painting method is run in another 
+thread, therefore the codeblock should not run code that points
+to the current work area.  It may however, contain local, public
+or private variables.
+
+<a name="DCSAYGET:GETTOOLTIP"></a>GETTOOLTIP &#060bcGetTool&#062 is a character string which will display
+as a "Tool Tip" next to the object when the cursor is passed 
+over the Get object. A semi-colon within the text indicates a new
+line.  If &#060bcToolTip&#062 is a code-block, it must return a character
+string.  NOTE: The Tooltip painting method is run in another 
+thread, therefore the codeblock should not run code that points
+to the current work area.  It may however, contain local, public
+or private variables.
+
+<a name="DCSAYGET:SAYOBJECT"></a>SAYOBJECT &#060oSayObject&#062 is the name of the variable to store a
+pointer to the SAY object after it is created.
+
+<a name="DCSAYGET:GETOBJECT"></a>GETOBJECT &#060oGetObject&#062 is the name of the variable to store a
+pointer to the GET object after it is created.
+
+<a name="DCSAYGET:SAYCURSOR"></a>SAYCURSOR &#060nSayCursor&#062 is an optional mouse pointer to use for 
+the SAY portion of the SAY..GET.  System mouse pointers start 
+with XBPWINDOW_POINTERTYPE_  and are defined in XPB.CH.  The 
+default pointer is XBPWINDOW_POINTERTYPE_POINTER.  &#060nCursor&#062 may 
+also be a resource ID that points to a Bit-Map that has been 
+compiled with the resource compiler and linked to the .EXE.
+
+<a name="DCSAYGET:GETCURSOR"></a>GETCURSOR &#060naGetCursor&#062 and SAYCURSOR &#060naSayCursor&#062 may be either
+a numeric value or an array of 3 elements which defines an 
+optional mouse pointer to use for this object.  System mouse
+pointers start with XBPWINDOW_POINTERTYPE_ and are defined in 
+XPB.CH.  The default pointer is XBPWINDOW_POINTERTYPE_POINTER.  
+&#060naGetCursor&#062 / &#060naSayCursor&#062 may be a numeric resource ID that
+points to a Bit-Map that has been compiled with the resource 
+compiler and linked to the .EXE. &#060naGetCursor&#062 / &#060naSayCursor&#062
+may be a 3-element array described as follows:
+
+  Element  Type  Description
+  -------  ---- ---------------------------------------------
+    [1]      C   Optional name of .DLL containing the pointer
+                 resource.
+
+    [2]      N   The numeric resource ID of the pointer.  If 
+                 element 1 is a NIL, then this resource must be
+                 linked into the .EXE.
+
+    [3]      N   The type of resource as defined in XBP.CH. 
+
+<a name="DCSAYGET:SAYCOLOR"></a>SAYCOLOR &#060bncSayFGc&#062, &#060ncSayBGc&#062 are foreground and background
+colors for the SAY text. They may be character strings 
+representing valid text-based colors supported by SetColor() or 
+they may be numeric constants which begin with either the prefix 
+GRA_CLR_ or the prefix XBPSYSCLR_ as defined in GRA.CH or XBP.CH.
+If &#060bncSayFGc&#062 is a code block is must return a 2-element array 
+containing a foreground and background color.
+
+<a name="DCSAYGET:GETCOLOR"></a>GETCOLOR &#060bncGetFGc&#062, &#060ncGetBGc&#062 are foreground and background 
+colors for the GET. They may be character strings representing 
+valid text-based colors supported by SetColor() or they may be 
+numeric constants which begin with either the prefix GRA_CLR_ or 
+the prefix XBPSYSCLR_ as defined in GRA.CH or XBP.CH. If 
+&#060bncGetFGc&#062 is a code block is must return a 2-element array
+containing a foreground and background color.
+
+<a name="DCSAYGET:SAYID"></a>SAYID &#060cSayId&#062 is a unique identifier for the SAY portion of this 
+object.  This ID is used with functions like DC_GETOBJECT() to
+determine the status of a getlist object.
+
+<a name="DCSAYGET:GETID"></a>GETID &#060cGetId&#062 is a unique identifier for the GET portion of this 
+object.  This ID is used with functions like DC_GETOBJECT() to
+determine the status of a getlist object.
+
+<a name="DCSAYGET:ACCELKEY"></a>ACCELKEY &#060anAccel&#062 is a numeric "hot-key" assignment that will set
+focus to the checkbox object when the hot-key is pressed.  The key
+must be a valid key with the prefix xbeK_*.  These keys are 
+defined in APPEVENT.CH.  &#060anAccel&#062 may also be an array of numeric
+values to assign more than one key to the object.
+
+<a name="DCSAYGET:GOTFOCUS"></a>GOTFOCUS &#060bGotFocus&#062 is a code block that is evaluated when the
+GET object receives input focus.  &#060bGotFocus&#062 := {|uNIL1,uNIL2,self|...}
+
+<a name="DCSAYGET:LOSTFOCUS"></a>LOSTFOCUS &#060bLostFocus&#062 is a code block that is evaluated when the
+GET object loses input focus  .&#060bLostFocus&#062 := {|uNIL1,uNIL2,self|...}
+
+TABSTOP will cause the object (Xbase Part) to be set when using 
+the Tab key.  Note: When logical groups are defined in a dialog
+<a name="DCSAYGET:TABGROUP"></a>using TABGROUP &#060nTabGroup&#062, TABSTOP is usually set to .T. (true)
+for the first dialog element in the group.  This allows the first 
+dialog element of a group to be activated using the Tab key.
+
+<a name="DCSAYGET:NOTABSTOP"></a>NOTABSTOP will cause the object (Xbase Part) to be ignored when
+using the Tab key. This clause is needed only to override any
+default setting of TabStop by the DCGETOPTIONS [TABSTOP] command.
+
+TABGROUP &#060nTabGroup&#062 allows objects (Xbase Parts) that are created
+immediately after one another in the GetList to be combined into 
+logical groups. This allows the user to navigate within a dialog
+from group to group by pressing the Tab key.  Within a group of 
+dialog elements navigation is performed using the cursor keys. 
+
+Only constants defined in the XBP.CH file can be used as values
+for this instance variable.  The following table lists the 
+available constants: 
+
+#define constants for &#060nTabGroup&#062:
+
+ Constant             Description                                  
+
+ XBP_NO_GROUP     *)  Dialog element does not belong to a group    
+ XBP_BEGIN_GROUP      Dialog element is the first in a group       
+                      (this begins the definition of the group)    
+ XBP_WITHIN_GROUP     Dialog element is within a group             
+ XBP_END_GROUP        Dialog element is the last in a group        
+                      (this ends the definition of the group)      
+
+*) Default value
+
+<a name="DCSAYGET:GROUP"></a>GROUP &#060cGroup&#062 is a "group" name (case-sensitive) to assign to
+this GetList object.  Assignment to a group makes it possible to
+perform operations only on GetList items which are members of a
+specified group, using functions such as DC_GetRefresh() or 
+DC_ReadGui().
+
+<a name="DCSAYGET:VISIBLE"></a>VISIBLE determines whether the object is visible immediately after
+the call to the method :create() . By default the object follows
+the VISIBLE clause of the DCGETOPTIONS command.  Use the 
+<a name="DCSAYGET:INVISIBLE"></a>INVISIBLE clause to override the VISIBLE clause of DCGETOPTIONS.
+
+<a name="DCSAYGET:KEYBLOCK"></a>KEYBLOCK &#060bKeyBlock&#062 is a code block to evaluate when a key is
+pressed in the GET.  The code block should be formatted as follows:
+{|mp1,xNil,oXbp|MyFunc(mp1,xNil,oXbp)} where &#060mp1&#062 is the 
+numeric value (defined in APPEVENT.CH) of the key pressed and
+oXbp is the GET object.
+
+
+
+</pre>
+<h3>Notes:</h3> Clauses marked by an asterisk ( * ) are not supported by DCREAD HTML or DC_ReadHtml().<br><br> ------------------<br><br> GUI applications:<br><br> The SAY object created by @ DCSAY..GET is an object of the DC_XbpStatic() class unless the GRASTRING clause is used.  The GRASTRING clause causes the say to be painted by the GraStringAt() function and does not create an object.  DC_XbpStatic() inherits from XbpStatic()<br><br> The GET object created by @ DCSAY..GET is an object of the DC_XbpGet() class, therefore it can be manipulated with any iVar or method supported by DC_XbpGet().  DC_XbpGet() is a non-supported class which is provided with Xbase++ as an example.  This class inherits  from the XbpSle() class and the Get() class.  It has been modified to support features required by eXPress++.  The source for DC_XbpGet() is in _DCXBPGT.PRG.<br><br> If the CHECKGET option of GETOPTIONS is used, then the GET object is an object of the DC_XbpCheckBox() class.<br><br> -----------------<br><br> HTML Applications<br><br> The SAY object created by @ DCSAY..GET is an object of the DC_HtmlSay() class.<br><br> The GET object created by @ DCSAY..GET is an object of the DC_HtmlGet() class.<br><br> <br><br><br><br>
+<h3>Examples:</h3><pre>/*  Example 1 (Simple Gets) */
+
+#include "dcdialog.ch"
+
+PROCEDURE Xtest_1()
+
+LOCAL GetList := {}, cLastName := Space(15), cFirstName := Space(15),;
+      cCompany := Space(25), cStreet := Space(25), cCity := Space(25),;
+      cState := Space(2), cCountry := Space(20), cPhone := Space(15),;
+      GetOptions
+
+@ 5,10 DCSAY ' Last Name' GET cLastName
+@ 5,40 DCSAY 'First Name' GET cFirstName
+@ 7,10 DCSAY '   Company' GET cCompany
+@ 8,10 DCSAY '    Street' GET cStreet
+@ 9,10 DCSAY '      City' GET cCity
+@11,10 DCSAY '     State' GET cState
+@11,40 DCSAY '   Country' GET cCountry
+@13,10 DCSAY '     Phone' GET cPhone PICT '(999)-999-9999'
+
+DCGETOPTIONS SAYRIGHTJUST
+
+DCREAD GUI ;
+    FIT ;
+    ADDBUTTONS ;
+    OPTIONS GetOptions
+
+RETURN
+
+
+
+/*  Example 2 (Gets with Whens, Hides, Validations and Pop-ups)  */
+
+PROCEDURE Xtest_2()
+
+LOCAL GetList := {}, cLastName := Space(15), cFirstName := Space(15),;
+      cCompany := Space(25), cStreet := Space(25), cCity := Space(25),;
+      cState := Space(2), cCountry := Space(20), cPhone := Space(15),;
+      dDate1 := Date(), dDate2 := Date()+1, GetOptions
+
+@ 5,10 DCSAY ' Last Name' GET cLastName ;
+       VALID {||DC_ReadEmpty(cLastName)}
+
+@ 5,40 DCSAY 'First Name' GET cFirstName ;
+       VALID {||DC_ReadEmpty(cFirstName)}
+
+@ 7,10 DCSAY '   Company' GET cCompany
+
+@ 8,10 DCSAY '    Street' GET cStreet ;
+       VALID {||DC_ReadEmpty(cStreet)}
+
+@ 9,10 DCSAY '      City' GET cCity ;
+       VALID {||DC_ReadEmpty(cCity)}
+
+@11,10 DCSAY '     State' GET cState PICT '@!' ;
+       VALID {||DC_ReadEmpty(cState)} ;
+       WHEN {||!Empty(cCity)}
+
+@11,40 DCSAY '   Country' GET cCountry
+
+@13,10 DCSAY '     Phone' GET cPhone PICT '(999)-999-9999'
+
+@15,10 DCSAY 'Start Date' GET dDate1 ;
+       POPUP {|d|DC_PopDate(d)}
+
+@16,10 DCSAY '  End Date' GET dDate2 ;
+       HIDE {||dDate1 = Date()}
+
+DCGETOPTIONS SAYRIGHTJUST
+
+DCREAD GUI ;
+    FIT ;
+    ADDBUTTONS ;
+    OPTIONS GetOptions
+
+RETURN
+
+
+
+/* Example 3
+
+  This example shows @ DCSAY..GETs which do direct edits into a
+  database.  The GET variable is a code-block that automatically
+  handles locking/unlocking and macros.  In this example, all 
+  screen dialog is data-driven. */
+
+ LOCAL GetList := {}, aData, i, bBlock, bValid, bWhen
+
+ CLOSE ALL
+ USE COLLECT NEW EXCL
+
+ aData := { { 1, 1, 'Description', 'COLLECT-&#062descrip', '@!', ;
+                    '!Empty(COLLECT-&#062descrip)', '.T.' }, ;
+            { 3, 1, 'Original Price', 'COLLECT-&#062orig_price', '9999.99', ;
+                    '.T.','.T.'}, ;
+            { 5, 1, 'Date Acquired', 'COLLECT-&#062date_acqu', '', ;
+                    '.T.', '.T.' } }
+
+ FOR i := 1 TO Len(aData)
+
+   bBlock := _XTest3(aData[i,4],1)
+   bValid := _XTest3(aData[i,6],2)
+   bWhen  := _XTest3(aData[i,7],2)
+
+   @ aData[i,1], aData[i,2] DCSAY aData[i,3] GET bBlock ;
+     PICTURE aData[i,5] ;
+     VALID bValid ;
+     WHEN bWhen ;
+     SAYRIGHT ;
+     SAYSIZE 15
+
+ NEXT
+
+ DCREAD GUI FIT ADDBUTTONS
+
+RETURN nil
+
+/* -------------------- */
+
+STATIC FUNCTION _XTest3( xValue, nMode )
+
+IF nMode = 1 // Field Anchor
+  RETURN {|x|IIF(x==nil,&xValue,IIF(dbRLock(),&xValue:=x,nil)), ;
+             IIF(!(x==nil),dbUnlock(),nil),&xValue }
+ENDIF
+
+RETURN {||&xValue}  // VALID or WHEN Anchor
+
+
+/* Example 4 - This example shows @ DCSAY..GET ... COMBO. */
+
+PROCEDURE XTest_5()
+
+LOCAL GetList := {}, cCode, aCodes, aCodeDesc
+
+aCodes := { 'A','B','C'}
+
+aCodeDesc := { 'Selection A', ;
+               'Selection B', ;
+               'Selection C' }
+
+cCode := aCodes[1]
+
+@ 1,1 DCSAY 'Enter Code' GET cCode GETSIZE 15 ;
+      COMBO HEIGHT 6 DATA aCodeDesc RETURN {|n|aCodes[n]}
+
+DCREAD GUI FIT ADDBUTTONS TITLE 'Combo Test'
+
+RETURN
+
+</pre>
+<h3>Files:</h3><pre>DCDIALOG.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCSAY GET (2).HTM">DCSAY GET (2)</A>
+   <A HREF="FUNCTION_dc_getpopupcaption.HTM">dc_getpopupcaption()</A>
+   <A HREF="COMMANDS_DCGET.HTM">DCGET</A>
+   <A HREF="FUNCTION_dc_getcombomode.HTM">dc_getcombomode()</A>
+</pre>
+</html>

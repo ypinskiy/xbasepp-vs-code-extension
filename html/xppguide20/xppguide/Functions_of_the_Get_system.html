@@ -1,0 +1,230 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Functions of the Get system</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-01230-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BGD";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-01240-0000" href="Modification_of_the_Get_system.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-01220-0000" href="The_default_Get_system.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Functions of the Get system</span>
+<p class="Para"></p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">READ Service routines</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Function</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>ReadModal()</td>
+<td>Activates data input for all Get objects</td>
+</tr>
+
+<tr>
+<td>ReadExit()</td>
+<td>Defines termination keys for data entry fields</td>
+</tr>
+
+<tr>
+<td>ReadInsert()</td>
+<td>Toggles between insert and overwrite mode</td>
+</tr>
+
+<tr>
+<td>ReadKill()</td>
+<td>Terminates data input for all Get objects in the current GetList array</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">GET Service routines</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Function</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>GetEventReader()</td>
+<td>Get Reader for AppEvent()</td>
+</tr>
+
+<tr>
+<td>GetHandleEvent()</td>
+<td>Allows event processing by current Get object</td>
+</tr>
+
+<tr>
+<td>GetPrevalidate()</td>
+<td>Prevalidates before a Get object receives focus</td>
+</tr>
+
+<tr>
+<td>GetPostvalidate()</td>
+<td>Postvalidates before a Get object loses focus</td>
+</tr>
+
+<tr>
+<td>GetDoSetkey()</td>
+<td>Executes code block which is linked to a key or an event</td>
+</tr>
+
+<tr>
+<td>GetActive()</td>
+<td>Sets the Get object that has the focus</td>
+</tr>
+
+<tr>
+<td>GetKillActive()</td>
+<td>Removes focus from the active Get object</td>
+</tr>
+
+<tr>
+<td>Getlist()</td>
+<td>Determines current GetList array</td>
+</tr>
+
+<tr>
+<td>GetlistPos()</td>
+<td>Returns position of current Get object in the GetList array</td>
+</tr>
+
+<tr>
+<td>GetEnableEvents()</td>
+<td>Toggles between Inkey() and AppEvent()</td>
+</tr>
+
+<tr>
+<td>GetToMousePos()</td>
+<td>Positions cursor in entry field at the mouse pointer</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Compatibility functions supporting only keyboard entry</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Function</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>GetReader()</td>
+<td>Get reader for Inkey()</td>
+</tr>
+
+<tr>
+<td>GetApplykey()</td>
+<td>Allows keys to be processed by the current Get object</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">Two of the functions in the GETSYS.PRG file exist in order to ensure
+compatibility with the Clipper Get system. In these functions, the
+compatibility function Inkey() is used to retrieve keyboard entry. This
+is not compatible with the AppEvent() function which is used to read
+Xbase++ events. To make it easier to port existing Clipper
+applications to Xbase++, the compatibility functions are used by default
+in VIO mode. This means that the Get system reads only the keyboard
+using Inkey() and does not process any events. In this default mode, the
+Get system is completely compatible with Clipper but the mouse is not
+available.
+</p><p class="Para">The default setting is switched when SetMouse(.T.) is called before the
+first READ command or the first call to ReadModal(). Events in the Get
+system are then processed using the functions GetEventReader() and
+GetHandleEvent() instead of the functions GetReader() and GetApplykey().
+In this setting the mouse is available. The function SetAppEvent() must
+be used instead of SetKey() to associate keystrokes with code blocks.
+The function GetEnableEvents( .T. | .F.) can also be used to switch
+between the compatibility mode and the event driven mode of the Xbase++
+Get system.
+</p><p class="Para">The service functions of the Get system are rarely needed. The
+@...SAY...GET command is sufficient to allow complex data entry screens
+to be easily programmed. A detailed knowledge of the additional Get
+system functions is required when the default Get system is modified to
+meet unique requirements.
+
+
+</p></div><!-- id="content" -->
+</body>
+</html>

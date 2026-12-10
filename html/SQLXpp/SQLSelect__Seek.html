@@ -1,0 +1,79 @@
+<!-- \\DSSERVER02\D-Lfw\Produkthilfen\SQLExpress\Texte_E_PRGH\sqlSelect.prgH --><html>
+  <head>
+    <title>Seek</title>
+		<link rel=stylesheet type="text/css" href="format.css">
+		<style></style>
+  </head>
+  <body>
+		<table style="vertical-align:middle;">
+      <tr>
+        <td style="vertical-align:middle;" ><em><h5>Method</h5></em></td>
+				<td style="width=20;"></td>
+				<td style="vertical-align:middle;"><h3>Seek()</h3></td>
+      </tr>
+      <tr>
+				<td></td>
+				<td></td>
+      </tr>
+		  <!-- DSHELP_MEMBER_BEGIN -->
+      <tr>
+				<td><strong><em>Class:</strong></em></td>
+				<td></td>
+				<td><a HREF="SQLSELECT.html">SQLSelect</a></td>
+      </tr>
+			<!-- DSHELP_MEMBER_END -->
+    </table>
+    <br>
+		
+<!-- DSHELP_SYNTAX_BEGIN -->
+<STRONG><EM>Syntax:</EM><br>
+<span style="color: blue;">Seek</STRONG>( axValue, [axColumn], [lSoftSeek] )</span>
+<br>
+
+
+<!-- DSHELP_SYNTAX_END -->
+
+<!-- DSHELP_ARGUMENT_BEGIN -->
+<BR>
+<STRONG><EM>Parameter:</STRONG></EM><BR>
+<TABLE><TR><TD valign="top">axValue</TD><TD width='30'></TD><TD>            can be specified as either a single value or an array of val</TD></TR><TR><TD valign="top">[axColumn]</TD></TR><TR><TD valign="top">[lSoftSeek]</TD></TR></TABLE>
+<!-- DSHELP_ARGUMENT_END -->
+
+<!-- DSHELP_RETURN_BEGIN -->
+<BR>
+<STRONG><EM>Return value:</STRONG></EM><BR>
+lFound
+<!-- DSHELP_RETURN_END -->
+
+<!-- DSHELP_DESCRIPTION_BEGIN -->
+<BR>
+<BR>
+<STRONG><EM>Description:</STRONG></EM><BR>
+Perform a fast binary search for axValue within a scrollable and sorted result set. This method requires that the result set is both scrollable and sorted by axColumn. If the result set is not sorted on the desired column, use the :Locate method instead. A result set can be sorted by specifying an ORDER BY condition in the SQL SELECT statement.<BR> <BR> If a row matching the specified condition is found, the method returns .T. and the row pointer is positioned on this row, otherwise the row pointer is not moved. lSoftSeek is an optional logical parameter controlling the position of the row pointer in cases where axValue is not found within the result set. If this parameter is set to .T. and axValue is not found, the row pointer will be positioned on the first row whose value is greater than axValue. Alternatively, if this parameter is set to .F. (the default), the row pointer will not be moved from the current position.
+<!-- DSHELP_DESCRIPTION_END -->
+
+<!-- DSHELP_HINT_BEGIN -->
+<BR>
+<BR>
+<STRONG><EM>Hint:</STRONG></EM>
+<STRONG> The simple equals operator (=) is used when performing comparisons. Due to this, the search of character strings is dependent on the settings SET EXACT, SET LEXICAL and SET COLLATION. <BR> <BR> A potential problem exists if the collation sequence used for sorting differs between Xbase++ and the ODBC data source. If the sort sequence is different, then the :Seek method may fail to find a valid row. The solution is to change the collation sequence on the DBMS to match the sort sequence of the Xbase++ client (or vice-versa). If this is not possible, then use one of the following alternatives:<BR> 
+<TABLE> <TR>
+<TD valign='top'>1. &nbsp;&nbsp;&nbsp;&nbsp;</TD>
+     <TD valign='top'>Switch to SQLDataSet, use :Sort to sort the result set on the client side and then execute :Seek. </TD></TR>
+<TR><TD valign='top'>2. &nbsp;&nbsp;&nbsp;&nbsp;</TD>
+     <TD valign='top'>Use :Locate instead of :Seek (in this case, the 'ORDER BY' in the SELECT statement will no longer be required). </TD>
+</TR>
+</TABLE>
+ </STRONG>
+<!-- DSHELP_HINT_END -->
+
+
+
+<!-- DSHELP_EXAMPLE_BEGIN -->
+<BR>
+<BR>
+<STRONG><EM>Example:</STRONG></EM>
+<PRE>oCursor := SQLSelect():new("SELECT * FROM Products ORDER BY Type,Make,Model", oMyConn)oCursor:Execute()oCursor:Seek( "Camera" ) // single value/fieldoCursor:Seek( {"Camera","Contax","RTS"} ) // multiple values/fields//==== Example - setting collation sequence for server and client: ===//// MS-SQL Server script to create table using binary collation sequenceCREATE TABLE Products (  ItemNo INT,  Qty INT,  Cost DECIMAL(6,2),  Type VARCHAR(20) COLLATE Latin1_General_BIN,  Make VARCHAR(20) COLLATE Latin1_General_BIN,  Model VARCHAR(20) COLLATE Latin1_General_BIN,  Comments VARCHAR(200))// Xbase++ code to set matching collation sequence on client-sideSET COLLATION TO ASCII // matches Latin1_General_BIN collation in SQL-ServeroCursor := oMyConn:Cursor("SELECT * FROM Products ORDER BY Type")oCursor:Execute()oCursor:Seek("Camera")</PRE>
+<!-- DSHELP_EXAMPLE_END -->
+</BODY>
+

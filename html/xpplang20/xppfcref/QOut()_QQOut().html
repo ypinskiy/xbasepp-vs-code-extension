@@ -1,0 +1,143 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>QOut() | QQOut()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-06900-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-09350-0000" href="QP2Bin().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-06890-0000" href="PValue().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="QOut()_QQOut().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="QOut()_QQOut().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('QOut()_QQOut().html#Example')">Example</a>
+</li>
+<li>
+<a href="QOut()_QQOut().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">QOut() | QQOut()</h1>
+<a id="REF-06900-0010"></a><p class="descr">Displays a list of expressions to the active output device.
+
+</p>
+<a name="syntax" /><pre class="Syntax">QOut(  [&lt;Expression,...&gt;] ) --&gt; NIL
+QQOut( [&lt;Expression,...&gt;] ) --&gt; NIL
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;Expression,...&gt;
+</dt><dd><p class="Para"><i>&lt;Expression,...&gt;</i> is a comma-separated list of expressions. Each
+expression can contain any data type. The value of each
+expression is output to the active output device (normally the screen),
+starting at the current cursor position. Prior the first expression (or
+if <i>&lt;Expression,...&gt;</i> is not included) the function QOut() also
+outputs the control characters carriage-return and line-feed
+(Chr(13)+Chr(10)). This positions the cursor at the beginning of the
+next output line prior to output. For each comma in
+<i>&lt;Expression,...&gt;</i> a blank space is output.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">QOut() and QQOut() always return NIL.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">QOut() and QQOut() are output functions. The commands ? and ?? are
+translated by the preprocessor to QOut() and QQOut(). The difference
+between these two functions is that QOut() outputs the control
+characters carriage return/line feed (Chr(13)+Chr(10)) before output of
+the expression list <i>&lt;Expression,...&gt;</i>. This causes output to always
+begin at the start of a line. QQOut(), on the other hand, begins output
+at the current cursor position.
+</p><p class="Para">Both functions change the cursor position of the active output device.
+When the output occurs on the screen the row and column position of the
+screen cursor (functions Row() and Col()) are changed. When the output
+is to the printer (for example, after SET PRINTER ON) the counters for
+the print head position are updated (functions PRow() and PCol()). If
+<i>&lt;Expression,...&gt;</i> contains more than one expression, the functions
+QOut() and QQOut() both insert a blank space between the individual
+output values.
+</p><p class="Para">Unlike the commands ? and ??, the functions QOut() and QQOut() can be
+used inside code blocks. This allows screen output to occur during
+iteration functions like AEval() and DbEval().
+</p>
+<h3 class="Heading" id="REF-06900-0110"><a name="Example">Simple output with QOut() and QQOut() </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-06900-0110"></a><pre class="Code">// Output of different data types on the screen
+
+   PROCEDURE Main
+      SetPos( 10, 10 )                  // positions cursor
+
+      QQOut( .T., 10, "String")         // output begins at 10,10
+      QOut( Date(), Time(), Seconds() ) // output begins at 11, 0
+
+   RETURN
+</pre><h3 class="Heading" id="REF-06900-0120"><a name="Example">Output with AEval() and QOut() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// Display of the field structure of a DBF file
+// using the iteration function AEval()
+
+   FUNCTION ListStruct()
+      LOCAL aArray := DbStruct()       // creates field structure array
+
+      RETURN AEval( aArray, ;
+                   {|aElem| QOut(aElem[1], ; // output contents of
+                                 aElem[2], ; // each subarray
+                                 aElem[3], ;
+                                 aElem[4]) } )
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Cmd_Qout.html">?|??</a>
+<br>
+<a href="Cmd_SAY.html">@...SAY</a>
+<br>
+<a href="SET_ALTERNATE.html">SET ALTERNATE</a>
+<br>
+<a href="SET_CONSOLE.html">SET CONSOLE</a>
+<br>
+<a href="SET_PRINTER.html">SET PRINTER</a>
+<br>
+<a href="TEXT.html">TEXT</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

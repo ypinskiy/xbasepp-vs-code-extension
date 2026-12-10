@@ -1,0 +1,109 @@
+<html>
+<head>
+<title>XbpStatusBar():caption</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link rel=stylesheet type="text/css" href="../css/xppref.css">
+</head>
+<body id="REF-02540-0650">
+<script language="JavaScript">feature_id = "F14BTD";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<a name="top"></a>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-02540-1360" href="XbpStatusBar()$clear().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-02540-0840" href="XbpStatusBar()$addItem().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="Hd1">XbpStatusBar:caption</h1>
+<p class="Para"><a id="REF-02540-0680"></a>Contains the caption string displayed by an XbpStatusBar object.
+
+
+<br>&nbsp;
+<table border="0" cellspacing="0" cellpadding="0">
+<tr><td align="right" class="iVarAttr">   Attribute: &nbsp;</td><td align="left"  class="iVarAttr">EXPORTED</td></tr>
+<tr><td align="right" class="iVarAttr">   Data type: &nbsp;</td><td align="left"  class="iVarAttr">Character ("")</td></tr>
+</table>
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The instance variable <i>:caption</i> contains a character string
+that defines the caption displayed by an XbpStatusBar object.
+When a character string is assigned to the <i>:caption</i> 
+instance variable, the XbpStatusBar object displays the caption
+string in a single panel that spans the whole width of the
+statusbar's parent object.
+
+</p><p class="Para">Using the <i>:caption</i> instance variable provides a convenient
+way for displaying simple status messages. Also, assigning
+a string to <i>:caption</i> allows an application to temporarily
+hide the status bar panels displayed by the XbpStatusBar object.
+For example, a lengthy operation sometimes results in the temporary 
+unresponsiveness of the application. In such a case, the application 
+may assign the character string "Busy..." to its statusbar's 
+<i>:caption</i> instance variable. After that, all panels (including
+those displaying key state information) will be hidden until
+the operation concluded and the application is again ready to 
+respond to user interaction.
+
+</p><p class="Para">To redisplay status bar panels temporarily hidden by a simple
+status message, assign the empty string ("") to the <i>:caption</i>
+instance variable.
+
+</p><p class="Para"><b>Note:</b> The instance variable <i>:caption</i> can only be used
+after the XbpStatusBar object was created using method <i>:create()</i>.
+If <i>:caption</i> is accessed before <i>:create()</i> was called,
+a runtime error is generated.
+
+</p><pre class="Code">   //
+   // Using :caption to display a simple status message
+   //
+   #include "XBP.CH"
+
+   PROCEDURE Main()
+     LOCAL oSBar
+
+       // Create the XbpStatusBar object
+       oSBar := XbpStatusBar():new()
+       oSBar:create( ,, {0,0}, {SetAppWindow():currentSize()[1],30} )
+
+       SetAppFocus( SetAppWindow() )
+
+       // Add another status bar panel for illustrational
+       // purposes. Also, display some status information
+       oSBar:getItem(1):Caption := "Ready"
+       oSBar:addItem( "Please press a key..." )
+       oSBar:getItem(2):autoSize := XBPSTATUSBAR_AUTOSIZE_SPRING
+       Inkey( 0 )
+
+       // Use :caption to display simple status messages,
+       // temporarily hiding the panels defined previously
+       oSBar:caption   := "This is a simple status message. Please press another key." 
+       Inkey( 0 )
+
+       oSBar:caption   := "Thank you, that felt good. I'll restore the " + ;
+                          "original status bar now."
+       Inkey( 0 )
+
+       oSBar:caption   := ""
+       WAIT "Done. Thank you."
+    RETURN
+
+</pre>
+
+<a name="Bottom">&nbsp;</a>
+</body>
+</html>

@@ -1,0 +1,216 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>RESTORE</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-08530-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-08540-0000" href="RESTORE_SCREEN.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-08520-0000" href="REPORT_FORM.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="RESTORE.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="RESTORE.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('RESTORE.html#Example')">Example</a>
+</li>
+<li>
+<a href="RESTORE.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">RESTORE</h1>
+<a id="REF-08530-0010"></a><p class="descr">Reads memory variables from an XPF file.
+
+</p>
+<a name="syntax" /><pre class="Syntax">RESTORE FROM &lt;cVarFile&gt; [ADDITIVE]
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cVarFile&gt;
+</dt><dd><p class="Para"><i>&lt;cVarFile&gt;</i> specifies the name of the memory variable file from
+which data is read. The name must include the drive and path. The file
+name can be specified either as a literal file name or as a character
+expression in parentheses. When the file name is specified without a
+file extension, ".XPF" is used by default.
+</p></dd><dt>ADDITIVE
+</dt><dd><p class="Para">The option ADDITIVE adds the variables read to the variables already
+available. If variables of the same names as those in the file already
+exist, the values from the file are assigned to the existing variables.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The command RESTORE FROM is identical in its functionality to the
+command with the same name in dBASE or Clipper. It does not,
+however, support the file format of MEM files. In Xbase++, memory
+variables are not saved in MEM files but in XPF files. This file format
+allows saving objects, arrays and code blocks on the hard disk as well as
+the conventional data types character, date, numeric and logical.
+</p><p class="Para">The command RESTORE copies into memory PRIVATE or PUBLIC variables which
+were previously written into an XPF file using the command SAVE. It also
+assigns the saved values. When the option ADDITIVE is not included, all
+PRIVATE and PUBLIC variables are first deleted. If ADDITIVE is used, the
+values from the file are assigned to variables of the same name if they
+exist at the time RESTORE is executed.
+</p><p class="Para">When no variable exists matching the variable name in the file when
+RESTORE is called, a PRIVATE variable of the same name is created. This
+variable has the same lifetime as the function or procedure within which
+the command RESTORE is executed. If a PUBLIC variable of the same name
+exists, it is assigned the value from the file. This variable, like all
+PUBLIC variables, remains after termination of the function or procedure
+which called the command RESTORE.
+</p><p class="Para">References to LOCAL and STATIC variables are resolved at compile time
+and are not affected by the command RESTORE. These variables cannot be
+saved with SAVE or read using RESTORE.
+</p><p class="Para"><b>Restoring objects</b>
+</p><a id="REF-08530-0130"></a><p class="Para">
+If objects are stored in a file, the method <i>:notifyLoaded()</i> is
+executed automatically after RESTORE. This method is called only if
+it is implemented in a user defined class (see the second example).
+</p>
+<h3 class="Heading" id="REF-08530-0140"><a name="Example">Restoring dynamic memory variables </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-08530-0140"></a><pre class="Code">// In the example, an array is assigned to a PRIVATE
+// variable. The variable is saved using SAVE, released
+// with RELEASE and read in again using RESTORE.
+
+
+   PROCEDURE Main
+      MEMVAR aArray
+
+      PRIVATE aArray := { "Xbase++", ;
+                          123.456  , ;
+                          .T.      , ;
+                          Date()   , ;
+                          {|| QOut("Hello World")} ;
+                        }
+
+      SAVE TO Temp
+
+      ? Type("aArray")                  // result: A
+
+      RELEASE aArray
+
+      ? Type("aArray")                  // result: U
+
+      RESTORE FROM Temp
+
+      ? aArray[2]                       // result: 123.456
+      Eval(aArray[5])                   // result: Hello World
+
+      ERASE Temp.XPF
+   RETURN
+</pre><h3 class="Heading" id="REF-08530-0150"><a name="Example">Loading persistent objects </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-08530-0150"></a><pre class="Code">// The example demonstrates how objects are notified when loaded from
+// an XPF file. The method :notifyLoaded() is implemented in the
+// class MyClass and executed after RESTORE.
+
+   #include "Common.ch"
+   
+   PROCEDURE MAIN
+      MEMVAR obj1, obj2 
+
+      LOCAL cString := "Object 1"
+      LOCAL aArray  := {"Hello", "World"}
+
+      PRIVATE obj1 := MyClass():new( cString )
+      PRIVATE obj2 := MyClass():new( aArray )
+
+      ? "Objects are created"
+
+      obj1:show()
+      obj2:show()
+
+      WAIT "Objects are going to be saved. Press a key."
+
+      SAVE ALL LIKE obj* TO Temp 
+      RELEASE ALL
+
+      WAIT "Objects are going to be loaded again. Press a key."
+
+      RESTORE FROM Temp
+
+      WAIT
+   RETURN
+
+
+   *************
+   CLASS MyClass
+      EXPORTED:
+      VAR iVar
+    
+      INLINE METHOD init( xValue )
+         DEFAULT xValue TO ::className()
+         ::iVar := xValue
+      RETURN self
+
+      INLINE METHOD notifyLoaded
+         ? "I am restored:", ::iVar
+      RETURN self
+
+      INLINE METHOD show
+         ? ::iVar
+      RETURN self
+   ENDCLASS
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Bin2Var().html">Bin2Var()</a>
+<br>
+<a href="../xpplrm/LOCAL.html">LOCAL</a>
+<br>
+<a href="../xpplrm/PRIVATE.html">PRIVATE</a>
+<br>
+<a href="../xpplrm/PUBLIC.html">PUBLIC</a>
+<br>
+<a href="SAVE.html">SAVE</a>
+<br>
+<a href="../xpplrm/STATIC.html">STATIC</a>
+<br>
+<a href="Var2Bin().html">Var2Bin()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+STD.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

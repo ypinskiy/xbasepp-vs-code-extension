@@ -1,0 +1,137 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Caching dynamic content</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="CXP-00250-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BBS";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="CXP-00260-0000" href="Organizing_your_code_with_helpers.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="CXP-00240-0000" href="Session_timeout_and_slicing.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Caching dynamic content</span>
+<p class="Para">CXP supports caching of the content that is generated. You can cache the page either on the client-side (browser) 
+making the request, or by making use of CXP server-side caching. Caching offers you a powerful way 
+for improving the performance of your
+web applications. Caching makes it possible to satisfy subsequent requests for a page directly from the 
+cache, so that the code that originally created the page content does not have to be executed again.
+</p><p class="Para">Client-side caching is controlled via the <i>:httpResponse:clientCachePolicy</i> member variable. Use the 
+method <i>:disable()</i>
+of the object stored in this member to disable client-side caching, or use <i>:enable( 3600 )</i> for caching
+your content for a certain timeframe. In this example, the content will
+be cached for 3600 seconds or one hour.
+</p><p class="Para">Server-side caching is more flexible and allows you to specify various conditions under which the 
+cached data is invalidated and the creation of new content is enforced by again executing the CXP page. 
+The CXP core provides a set of predefined caching policies as outlined below.
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">CXP caching policies</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Provider</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>CxpCacheTimeoutByRequests</td>
+<td>The cache is invalidated after a certain number of requests</td>
+</tr>
+
+<tr>
+<td>CxpCacheTimeoutByInterval</td>
+<td>Cache invalidation occurs after a certain period of time</td>
+</tr>
+
+<tr>
+<td>CxpCacheTimeoutByFileChanged</td>
+<td>The cache gets invalidated as soon as one or more referenced files are changed</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">In order to use a caching provider for your CXP page, simply add a provider configuration to the 
+.config file of your CXP page. If you need to cache all files in a specific directory, add the 
+configuration to the application.config file instead. The following .config file configures the "timeout by 
+request" provider so that three page requests are delivered from the cache. Every fourth request leads 
+to a CXP page execution followed by another three requests delivered from cache.
+
+</p><pre class="Code">&lt;?xml version="1.0" encoding="iso-8859-1" standalone="yes"?&gt;
+&lt;config&gt;
+ &lt;cachepolicy
+   provider="CxpCacheTimeoutByRequests"
+   requests ="3" /&gt;
+&lt;/config&gt;
+</pre>
+<p class="Para">The following .config file demonstrates configuration of the "timeout by interval" provider. 
+In this case, we set up an interval of five seconds. All subsequent requests for a cached CXP 
+page occuring within this timeframe are delivered from the cache. Once the timeout elapses, 
+the cache is reset and the page content is recreated upon the next request.
+</p><pre class="Code">&lt;?xml version="1.0" encoding="iso-8859-1" standalone="yes"?&gt;
+&lt;config&gt;
+ &lt;cachepolicy
+   provider="CxpCacheTimeoutByInterval"
+   interval ="5" /&gt;
+&lt;/config&gt;
+</pre>
+<blockquote><p class="Para">The CxpCacheTimeoutByInterval provider is great to avoid race conditions for pages which are under 
+heavy load. An example would be a page which is requested multiple times per second, but 
+whose content generation takes hundreds of milliseconds.
+
+</p></blockquote><p class="Para">The final example demonstrates using the "timeout by file change" provider. For this, we need to specify 
+one or more files on the file system. In the example below, we reference a local file in the 
+root of our c: drive as well as a file on a remote NAS. Keep in mind that your cxp-worker process 
+needs the proper rights for accessing the file location(s). The first time the
+CXP page is executed, the caching provider ensures that the content produced by CXP is cached until 
+the last update date/time of one of the referenced files changes.
+
+</p><pre class="Code">&lt;?xml version="1.0" encoding="iso-8859-1" standalone="yes"?&gt;
+&lt;config&gt;
+ &lt;cachepolicy
+   provider="CxpCacheTimeoutByFileChanged"
+   file ="c:\newsletter.txt"
+   file ="\\nas\shared\global-weather-warning.txt" /&gt;
+&lt;/config&gt;
+</pre>
+</div><!-- id="content" -->
+</body>
+</html>

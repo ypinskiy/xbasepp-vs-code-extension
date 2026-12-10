@@ -1,0 +1,73 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Read-Only Users</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="PGDB-00380-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14B2H";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="PGDB-00390-0000" href="Navigational_Support_(ISAM).html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="PGDB-00370-0000" href="User_accounts_best_practice.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Read-Only Users</span>
+<p class="Para">With the PostgreSQL DBMS security and access rights are managed for different contexts such as
+database, table or actions. An overview is shown below, followed by an practical example
+how to setup a read-only user e.g. for a CRM database with SELECT access to all tables of
+that database.
+
+</p><span class="subhead">Security</span>
+<div class='block'><span class='block'>&nbsp;</span><p class="Para">User Roles: Users and roles manage permissions.
+</p></div><div class='block'><span class='block'>&nbsp;</span><p class="Para">Privileges: Permissions for actions (e.g., SELECT, INSERT) granted to users/roles.
+</p></div><div class='block'><span class='block'>&nbsp;</span><p class="Para">Authentication: Verifies user identities (e.g., passwords).
+
+</p></div><span class="subhead">Access Rights</span>
+<div class='block'><span class='block'>&nbsp;</span><p class="Para">Database Access: Grant or revoke access to databases.
+</p></div><div class='block'><span class='block'>&nbsp;</span><p class="Para">Schema Access: Permissions within a database schema.
+</p></div><div class='block'><span class='block'>&nbsp;</span><p class="Para">Table Access: Specific actions allowed on tables.
+
+</p></div><span class="subhead">Setting Up a Read-Only Application User</span>
+<p class="Para">Create the Read-Only User.
+
+</p><pre class="Code">   CREATE USER crm_readonly_user WITH PASSWORD 'readonly_password';
+   GRANT CONNECT ON DATABASE crm_database TO crm_readonly_user;
+   GRANT USAGE ON SCHEMA public TO crm_readonly_user;
+   GRANT SELECT ON ALL TABLES IN SCHEMA public TO crm_readonly_user;
+   ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO crm_readonly_user;
+</pre>
+<p class="Para">This setup ensures the user can only read data without making any modifications. To ensure that the
+following permissions were not granted:
+
+</p><p class="Para">- INSERT: Prevents the user from adding new rows to tables.
+</p><p class="Para">- UPDATE: Prevents the user from modifying existing rows in tables.
+</p><p class="Para">- DELETE: Prevents the user from removing rows from tables.
+</p><p class="Para">- ALTER: Prevents the user from altering the structure of database objects (e.g., ALTER TABLE, ALTER INDEX).
+</p><p class="Para">- EXECUTE: Prevents the user from executing functions or stored procedures that could modify data.
+</p><p class="Para">By omitting these permissions, we ensure that `crm_readonly_user` can only view data without making any changes, maintaining the integrity and security of the database.
+
+
+</p></div><!-- id="content" -->
+</body>
+</html>

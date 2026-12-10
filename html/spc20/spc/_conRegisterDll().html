@@ -1,0 +1,217 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>_conRegisterDll()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="SPC-01090-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="SPC-01070-0000" href="_conRegisterF().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="SPC-01060-0000" href="_conEvalMacroStr().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="_conRegisterDll().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="_conRegisterDll().html#seealso">See also</a>
+</li>
+<li>
+<a href="_conRegisterDll().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">_conRegisterDll()</h1>
+<p class="descr">Registers DLL written in C at load time
+</p>
+<a name="syntax" /><pre class="Syntax">BOOL XPPAPIENTRY _conRegisterDll(ULONG dllHandle, 
+                                 XppDllRegistration *pDllRecord);
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>dllHandle
+</dt><dd><p class="Para">The handle of the DLL to register. If the handle is not of
+type ULONG, a type cast is necessary when passing the value.
+</p></dd><dt>*pDllRecord
+</dt><dd><p class="Para">The pointer to a static record of the <a id="SPC-01110-0000" href="XppDllRegistration.html">XppDllRegistration</a> type.
+A value of NULL is not allowed. 
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function returns TRUE if the registration was accepted,
+FALSE if not enough memory was available to complete the operation.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">A DLL created by a C-development kit can be linked to an Xbase++ - executable, or 
+can be loaded and unloaded dynamically by using DllLoad() and DllUnload(), respectively.
+Using <a id="SPC-01070-0000" href="_conRegisterF().html">_conRegisterF()</a> for symbol initialization, will make this DLL 
+behave almost as any Xbase++ - DLL. For this to work, <a id="SPC-01090-0000" href="_conRegisterDll().html">_conRegisterDll()</a>
+must be used in the DLL's DllMain() function to register it with the Xbase kernel. 
+
+</p><p class="Para">Although non-Xbase++ DLLs can be loaded dynamically, there is a difference
+in the DLL initialization compared to Xbase++ DLLs that must be recognized:
+An Xbase++ - DLL and other DLLs statically linked to it 
+are first loaded and low-level initialized. Then, the Xbase++ - initialization 
+is performed for each DLL. Finally, all INIT-procedures are called. This ensures 
+the runtime to be fully operational at the time the first INIT-procedure is called. 
+</p><p class="Para">In contrast, a plain C-DLL will be initialized "DLL-by-DLL", that is, each DLL is
+fully initialized before proceeding to the next one. This can lead to errors 
+when using functionality from other DLLs in initialization code because these may
+not yet be initialized. 
+</p><p class="Para">The order in which all initialization (low-level, Xbase++ - level, 
+INIT-procedure-level) is performed, however, depends on the OS loader 
+and must be assumed to be random in all cases.
+
+</p><p class="Para">The function can be used for statically linked DLLs or when dynamic loading is desired.
+
+</p>
+<h3 class="Heading" id="SPC-01090-0150"><a name="Example"> </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// ------------------------------------------------
+// C-API code for dynamic registration of a DLL
+
+#include "windows.h"
+#include "xppdef.h"
+#include "xppcon.h"
+
+// This is a function usable by Xbase++.
+XPPRET XPPENTRY C_TESTFUNC(XppParamList paramList);
+
+XPPRET XPPENTRY C_TESTFUNC(XppParamList paramList) { 
+
+   ContainerHandle chResult = _conNew(NULLCONTAINER); 
+   
+   _conPutCL( chResult, "TESTFUNC", 8 );      
+   _conReturn( paramList, chResult); 
+   _conRelease( chResult); 
+
+} 
+
+/*
+ * This is the description of the symbol registration
+ * information, see _conRegisterF().
+ */
+XppRegisterFunction MyFuncs[1] = { { "_C_TESTFUNC", C_TESTFUNC } };
+XppRegisterTable MyFuncsInfo; 
+
+/*
+ * This is the DLL registration record. It incorporates the
+ * descriptions for the symbol registration, and pointers to
+ * C-implemented INIT/EXIT procedures.
+ */
+XppDllRegistration MyDllRecord = {MyFuncs, 
+                                  sizeof(MyFuncs) / sizeof(XppRegisterFunction), 
+                                  0, cdllinit, cdllexit, "Hi"};
+
+/* 
+ * This is the user-defined INIT procedure for this DLL.
+ * If this function is called, the Xbase++ runtime (and possible
+ * C-Runtime-Dlls) are operational.
+ */
+ULONG XPPAPIENTRY cdllinit(void *data)
+{
+   char *name = (char*)data;
+   /* in this case, data can be casted to (char*)
+    * and points to the "Hi"-string of the 
+    * DLL registration record.
+    */
+   return 1;
+}
+
+/* 
+ * This is the user-defined EXIT procedure for this DLL.
+ * If this function is called, the Xbase++ runtime (and possible
+ * C-Runtime-Dlls) is still operational.
+ */
+ULONG XPPAPIENTRY cdllexit(void *data)
+{
+   char *name = (char*)data;
+   /* in this case, data can be casted to (char*)
+    * and points to the "Hi"-string of the 
+    * DLL registration record.
+    */
+   return 1;
+}
+
+/*
+ * This is the Dll-init function which will be called
+ * by the OS loader. The function symbol must be linked
+ * as the DLL entry point.
+ */
+
+#ifdef __IBMCPP__
+unsigned long __stdcall _DLL_InitTerm(unsigned long hModule, unsigned long
+                                            ulFlag, LPVOID dummy)
+#else
+BOOL WINAPI DllMain(HINSTANCE hModule, DWORD ulFlag, LPVOID dummy)
+#endif
+{
+   switch (ulFlag) {
+
+      case DLL_PROCESS_ATTACH :
+         /* Register the DLL to the Xbase++ Runtime 
+          * This is the only valid call to the C-API at this point.
+          */
+         if (!_conRegisterDll((ULONG)hModule, &amp;MyDllRecord))
+            return 0;
+         break;
+
+      case DLL_PROCESS_DETACH :
+         /* Deregister the DLL.  
+          * This is the only valid call to the C-API at this point.
+          */
+         _conUnRegisterDll((ULONG)hModule);
+         break;
+
+      default:
+         return 0;
+   }
+
+   return 1;
+}
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="_conUnRegisterDll().html">_conUnRegisterDll()</a>
+<br>
+<a href="_conRegisterF().html">_conRegisterF()</a>
+<br>
+<a href="XppDllRegistration.html">XppDllRegistration</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+xppcon.h
+xpppar.h
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XppRt1.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

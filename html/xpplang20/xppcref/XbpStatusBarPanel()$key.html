@@ -1,0 +1,108 @@
+<html>
+<head>
+<title>XbpStatusBarPanel():key</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link rel=stylesheet type="text/css" href="../css/xppref.css">
+</head>
+<body id="REF-02560-0590">
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<a name="top"></a>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-02560-0680" href="XbpStatusBarPanel()$left.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-02560-0460" href="XbpStatusBarPanel()$index.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="Hd1">XbpStatusBarPanel:key</h1>
+<p class="Para"><a id="REF-02560-0620"></a>Specifies a key string that uniquely identifies a XbpStatusBarPanel object.
+
+
+<br>&nbsp;
+<table border="0" cellspacing="0" cellpadding="0">
+<tr><td align="right" class="iVarAttr">   Attribute: &nbsp;</td><td align="left"  class="iVarAttr">EXPORTED</td></tr>
+<tr><td align="right" class="iVarAttr">   Data type: &nbsp;</td><td align="left"  class="iVarAttr">Character ("")</td></tr>
+</table>
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The <i>:key</i> instance variable contains a character string that
+can be used to uniquely identify a panel object within its
+XbpStatusBar container. While the ordinal position of a statusbar
+panel may change as panels are added or deleted at run time,
+a panel's key string must be unique over the lifetime of the
+statusbar object. If an attempt is made to add a panel with a
+duplicate key string, or if the key of an existing panel is 
+to be set to a duplicate value, a runtime value is generated.
+
+</p><p class="Para">The key string assigned to a given XbpStatusBarPanel object can be
+specified using the <i>&lt;cKey&gt;</i> parameter to 
+<a id="REF-02540-0840" href="XbpStatusBar()$addItem().html">XbpStatusBar:addItem()</a>.
+Alternatively, a panel's <i>:key</i> instance variable may be 
+used to change its key string after it has already been added 
+to an XbpStatusBar instance.
+
+</p><p class="Para"><b>Note:</b> Using key strings versus ordinal item positions can
+greately enhance source code maintenance and readability. 
+
+</p><pre class="Code">   //
+   // Example for using :key to distinguish between statusbar
+   // panels in an event handler
+   //
+   #include "XBP.CH"
+
+   PROCEDURE Main()
+     LOCAL oSBar, oPanel
+
+       // Create an XbpStatusBar object with two
+       // status bar panels. Use a callback code 
+       // block to react to "PanelClick" events
+       oSBar := XbpStatusBar():new()
+       oSBar:create( ,, {0,0}, {SetAppWindow():currentSize()[1],30} )
+
+       osbar:panelClick := {|oPanel| HandleClick(oPanel) }
+
+       oPanel           := oSBar:getItem( 1 )
+       oPanel:caption   := "Panel #1"
+       oPanel:key       := "PANEL1"
+
+       oPanel           := oSBar:addItem()
+       oPanel:caption   := "Panel #2"
+       oPanel:key       := "PANEL2"
+       oPanel:autoSize  := XBPSTATUSBAR_AUTOSIZE_SPRING 
+
+       WAIT "Please click a status bar panel or press a key." 
+    RETURN
+
+
+    // Process "PanelClick" event. Use the :key
+    // instance variable to determine which panel
+    // has been clicked on
+    PROCEDURE HandleClick( oPanel )
+
+       IF oPanel:key == "PANEL1" 
+          MsgBox( "Panel #1 was clicked" )
+       ELSEIF oPanel:key == "PANEL2" 
+          MsgBox( "Panel #2 was clicked" )
+       ENDIF
+
+    RETURN
+</pre>
+
+<a name="Bottom">&nbsp;</a>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Process overview</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="PGDB-00460-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14B22";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="PGDB-00470-0000" href="The_Upsize_Tool_dbfupsize_exe.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="PGDB-00450-0000" href="Upsizing_existing_applications.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3"><a id="PGDB-00460-0000" name="PGDB-00460-0000"></a><span class="updated">Process overview</span></span>
+<p class="Para">The first step for upsizing an existing application is to plan 
+the procedure. As outlined in the illustration below, the upsize 
+process can be broken down into four different major tasks.
+
+</p><center class="single_bitmap"><img class="single_bitmap" src="../img/pgdbe-upsize-process.gif"></center>
+<p class="Para"><b>1) Preparation</b>
+</p><p class="Para"><a id="PGDB-00460-0040" name="PGDB-00460-0040"></a><span class="updated">The process of upsizing an existing dbf/ntx/cdx application requires 
+having a PostgreSQL server installed and configured correctly. 
+For testing, it is recommended to install the PostgreSQL server on 
+the local development machine. The server itself consumes very few
+resources and does not impede system performance. The server only 
+requires 10-12 MB of RAM and uses almost no CPU time if no client 
+is connected. Even if client applications send SQL commands to the 
+server, CPU utilization rarely goes any higher than 25% on modern 
+CPUs with 2 or more cores.
+
+</span></p><p class="Para">The second requirement is to determine which data is to be upsized. 
+Depending on the applicaton's specific characteristics, it sometimes 
+makes no sense to upsize all tables. For example, tables 
+which are used only as a temporary intermediate storage -
+</p><p class="Para"><a id="PGDB-00460-0060" name="PGDB-00460-0060"></a><span class="updated">Old tables no longer used?!? 
+</span></p><p class="Para"><a id="PGDB-00460-0070" name="PGDB-00460-0070"></a><span class="updated">Changes not done until now, such as increasing a field size.
+
+</span></p><p class="Para"><b>2) Upsizing data</b>
+</p><p class="Para"><a id="PGDB-00460-0090" name="PGDB-00460-0090"></a><span class="updated">The entire process of upsizing an existing dbf/ntx/cdx data model to 
+the PostgreSQL server can be fully automated by using the Upsize Tool. 
+The Upsize Tool not only translates the data model and transfers the 
+data, it also warns about issues in the existing data model and helps 
+by altering the data during the upsize.
+</span></p><p class="Para">To control the upsize process, an upsize configuraton file (.upsize) 
+must be created first. The configuration file describes
+the tables and indexes which need to be upsized. In addition, 
+information about the changes to be applied to the data model 
+is contained in the .upsize file. For example, the upsize 
+process can rename existing columns or change their type.
+Furthermore, columns can be added to or removed from a table. 
+</p><p class="Para"><b>Hint:</b> While it may look very attractive to apply changes to 
+the data model while upsizing, it is important to understand that 
+data model (schema) changes always have implications for 
+existing code such as the business logic. Therefore, adding 
+schema changes may actually make the upsize process more 
+complex.
+
+</p><p class="Para"><b>3) Application adaption</b>
+</p><p class="Para"><a id="PGDB-00460-0130" name="PGDB-00460-0130"></a><span class="updated">After upsizing the data, the existing application code must be 
+adapted. It is recommended to carefully walk through each of the 
+questions given below and take appropriate actions as
+needed.
+
+</span></p><p class="Para"><a id="PGDB-00460-0140" name="PGDB-00460-0140"></a><span class="updated"><b>When to connect and disconnect?</b> Connecting to a remote server 
+is a relatively expensive operation in terms of time and resources. 
+Therefore, client/server applications typically establish a 
+connection to the server at application startup, and disconnect at 
+application shutdown or when the user logs off. In addition, reacting 
+to 
+ power state events  
+to detect system hibernation or sleep is recommended. In fact, the 
+application should perform a disconnect/connect cycle in these cases.
+
+</span></p><p class="Para"><b>What about multi-threaded applications?</b> It is important to understand that 
+transaction results such as commit and rollback are connection-wide 
+states. It is therefore strongly recommended to create one connection 
+per thread inside a multi-threaded application. Otherwise, threads may
+interfere with each other on the connection level.
+
+</p><p class="Para"><a id="PGDB-00460-0160" name="PGDB-00460-0160"></a><span class="updated"><b>Is the File() function being used?</b> The 
+ File()  function is often used to verify if a table or an 
+index exists. This is because conditions such as the non-existence 
+of a table or an index need to be handled by the application in a 
+file-based scenario.  While table existence can be verified using the 
+ Table()  function when using the PostgreSQL server, testing 
+for indexes no longer makes any sense. In a client/server application 
+it should be considered a guarantee that the required tables exist. 
+
+<b>Hint:</b> The same problem may occur with other file 
+primitives such as FErase(). If  FErase()  is used to 
+erase a table on disk, the corresponding code no longer works when 
+using PostgreSQL. Consider using the SQL command <i>DROP TABLE</i> instead.
+
+</span></p><p class="Para"><a id="PGDB-00460-0170" name="PGDB-00460-0170"></a><span class="updated"><b>Is the VIA clause being used?</b> All occurrances of USE, CREATE FROM, 
+COPY TO, and APPEND FROM commands should be checked for the presence of 
+the VIA clause.  Similarly, code using the the dbUseArea() and dbCreateFrom() 
+functions must be verified regarding use of the &lt;cDBE&gt; parameter. After upsizing
+the data model, the PGDBE needs to be used instead of the DatabaseEngine 
+that was used previously.
+
+</span></p><p class="Para"><b>4) Testing and Verification</b>
+</p><p class="Para"><a id="PGDB-00460-0190" name="PGDB-00460-0190"></a><span class="updated">The upsized data needs to be verified. The same is true for the 
+upsized application. A great opportunity for verifying application 
+behavior and query results is created by upsizing an application without 
+adding any kind of new feature or functionality. Even changing
+the data model, such as by adding columns or changing field widths,
+should be avoided in the first step.
+</span></p><p class="Para"><a id="PGDB-00460-0200" name="PGDB-00460-0200"></a><span class="updated">By having a description of the upsize process in the .upsize 
+file, and by using #ifdefs when adapting the source code, it 
+can easily be ensured that the "legacy" dbf/ntx/cdx-based and the 
+new PostgreSQL-based Xbase++ application can be executed side-by-side. 
+Because they are based on the same data and application code, the 
+basic functionality of the queries and reports can be formally 
+verified in an easy way.
+
+</span></p></div><!-- id="content" -->
+</body>
+</html>

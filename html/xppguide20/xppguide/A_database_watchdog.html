@@ -1,0 +1,871 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>A database watchdog</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-02430-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BFX";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-02440-0000" href="Combo_boxes_and_database_fields.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-02420-0000" href="Incremental_search_in_browses.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">A database watchdog</span>
+<p class="Para">There is an intrinsic problem in multi-user database programming arising
+from the fact that two users may run the same program on two
+computers at the same time. Each instance of the program may use the
+same database file and both users may edit data of the same record
+simultaneously. The user who saves changed data first will loose
+edited data since it will be overwritten when the second user stores
+changed data to the same record. This is commonly termed as "lost update
+situation" (data updated by the first user is lost) and there are a
+variety of strategies to deal with this problem.
+
+</p><p class="Para">The Xbase++ DBFDBE, for example, can be configured via DbeInfo(DBFDBE_LOCKMODE)
+to raise a runtime error before data is written to a record when a lost
+update occurs. This is a legitimate way of handling lost updates. However,
+we will look at another solution and use a thread that warns a user about
+a lost update while data is edited. Literally spoken, a thread is used as a
+kind of "watchdog" that "barks" when something is changed in the current
+record by another program running somewhere else in a network.
+
+</p><p class="Para">Since data can exist not only in a database file but also in the memory
+of multiple computers, the task of the "watchdog" thread is to monitor data
+stored in a database file and compare it with data loaded into the memory
+of the computer which runs the program:
+
+
+</p><center class="single_bitmap"><img class="single_bitmap" src="../img/mt_e9.gif"></center>
+<p class="Para">This diagram visualizes the programming problem to be solved: Thread A uses
+a database and allows for editing, saving and navigating records, while
+thread B compares data in memory with file data and displays a message if
+there is a mismatch. A mismatch can occur when data is saved to the file
+by another program while a record is edited and data is held in memory.
+
+</p><p class="Para">We are going to solve this problem using the same approach as in the
+"incremental search" example discussed in the previous section. By opening
+the same database file in two threads and synchronizing both record pointers,
+we take advantage of the Xbase++ work spaces. However, since all Xbase Parts
+for editing field values are displayed in thread A we cannot run an
+event loop in thread B and intercept events. Instead, we use a feature of
+the Xbase++ DatabaseEngine: notifications. When a database is open, objects
+can be registered in the corresponding work area which are notified
+when the record pointer changes. All we need to make sure of is that the
+object has a method named <i>:notify()</i> because this method is called by
+a DatabaseEngine for registered objects. This means that
+we have to build a user-defined thread class and implement the record
+pointer synchronization using notifications instead of events.
+
+</p><p class="Para">Before we look at the DbWatchDog class implementation let us first see
+a usage example of that class:
+
+</p><pre class="Code">042: PROCEDURE Main
+043:    LOCAL nEvent, mp1, mp2, oXbp, oDlg, nHSem, lSemOwner
+044:
+045:     nHSem := FCreate( "SampleSemaphore.sem" )
+046:     lSemOwner := .NOT. (nHSem==F_ERROR)
+047:
+048:    SET DEFAULT TO ..\..\source\samples\data\misc
+049:    USE Customer
+050:
+051:    oDlg := FrontEnd( lSemOwner )
+052:    oDlg:show()
+053:    SetAppWindow( oDlg )
+054:
+055:    mp1 := mp2 := oXbp := NIL
+056:    nEvent := xbe_None
+057:    DO WHILE nEvent &lt;&gt; xbeP_Close
+058:
+059:       nEvent := AppEvent( @mp1, @mp2, @oXbp )
+060:
+061:       IF     nEvent==WD_RECORD_UPDATED
+062:          MsgBox( "The current record was changed by" +Chr(13)+       ;
+063:                  "another process or client station!",               ;
+064:                  SetAppWindow():Title )
+065:       ELSE
+066:          oXbp:handleEvent( nEvent, mp1, mp2 )
+067:       ENDIF
+068:
+069:    ENDDO
+070:
+071:    CLOSE
+072:
+073:    oDlg:destroy()
+074:
+075:    FClose( nHSem )
+076: RETURN
+</pre>
+<p class="Para">After startup the example program is creating a simple filesemaphore with 
+the function <i>FCreate()</i> (line #45). The local variable <i>lSemOwner</i> is used
+as flag whether the file could be created and then passed to the function
+<i>FrontEnd()</i>. Depending on whether the first instance of the process is
+running or not the user interface is adapted regarding its title and position.
+
+</p><p class="Para">Beginning from line #57 the program implements an event loop that is 
+continiously fetching the next event in the event queue (line #59) and forwards
+that event to the corresponding Xbase Part (line #66). As we will see lateron a
+seperate thread is continiously comparing a record of the database Customer
+with the field values stored in memory. When this thread is detecting a mismatch
+(the record was modified from another thread or process on the same computer 
+or any other computer in the network) a user defined event
+is posted to the application window. In line #57 and line #59 those events are
+handled and a message box is displayed.
+
+</p><p class="Para">As the additional thread is continiously comparing the database record with
+the values available in memory, it is important that when fetching the
+field values no data is read from the database engines internal cache.
+This is accomplished in the procedure DbeSys() by setting the lifetime of the
+data component to zero in line #38. Any read operation is enforced to
+fetch the field values from drive:
+
+</p><pre class="Code">030: PROCEDURE DbeSys()                                            
+031:    IF ! DbeLoad( "DBFDBE" )                                   
+032:       MsgBox( "DBFDBE not loaded. Will exit now" )            
+033:       QUIT                                                    
+034:    ENDIF                                                      
+035:    DbeSetDefault( "DBFDBE" )                                  
+036:    // Any change in the workarea will be visible to different 
+037:    // thread immediatly                                       
+038:    DbeInfo( COMPONENT_DATA, DBFDBE_LIFETIME, 0 )              
+039: RETURN                                                        
+</pre>
+<pre class="Code">079: FUNCTION FrontEnd( lFirstInstance )
+080:    LOCAL oDlg, oXbp, drawingArea, aEditControls, oXbp1, aPos, cTitle
+081:    LOCAL oWatchDog, nArea
+082:
+083:    aEditControls := {}
+084:
+085:    nArea := Select()
+086:
+087:    oWatchDog := DbWatchDog():new()
+088:    oWatchDog:start()
+089:
+090:    IF lFirstInstance
+091:      aPos := {104, 150}
+092:      cTitle := "First instance"
+093:    ELSE
+094:      aPos := {350, 150}
+095:      cTitle := "Second instance"
+096:    ENDIF
+097:
+098:    oDlg := XbpDialog():new( AppDesktop(), , aPos,{230,160},, .F.)
+099:    oDlg:taskList := .T.
+100:    oDlg:title := cTitle
+101:    oDlg:create()
+102:
+103:    drawingArea := oDlg:drawingArea
+104:    drawingArea:setFontCompoundName( FONT_HELV_SMALL )
+105:
+106:    oXbp1 := XbpStatic():new( drawingArea, , {12,44}, {200,60} )
+107:    oXbp1:caption := "Attributes"
+108:    oXbp1:clipSiblings := .T.
+109:    oXbp1:type := XBPSTATIC_TYPE_GROUPBOX
+110:    oXbp1:create()
+111:
+112:    oXbp := XbpStatic():new( oXbp1, , {16,4}, {60,20} )
+113:    oXbp:caption := "Firstname:"
+114:    oXbp:options := XBPSTATIC_TEXT_VCENTER+XBPSTATIC_TEXT_RIGHT
+115:    oXbp:create()
+116:
+117:    oXbp := XbpStatic():new( oXbp1, , {16,24}, {60,20} )
+118:    oXbp:caption := "Lastname:"
+119:    oXbp:options := XBPSTATIC_TEXT_VCENTER+XBPSTATIC_TEXT_RIGHT
+120:    oXbp:create()
+121:
+122:    oXbp := XbpSle():new( oXbp1, , {78, 4}, {116,20} )
+123:    oXbp:tabStop := .T.
+124:    oXbp:dataLink := {|x| IIf( PCOUNT()==0, Trim( (nArea)-&gt;FIRSTNAME ),;
+125:                                            (nArea)-&gt;FIRSTNAME := x ) }
+126:    oXbp:create()
+177:    AAdd ( aEditControls, oXbp )
+128:
+129:    oXbp := XbpSle():new( oXbp1, , {78,24}, {116,20} )
+130:    oXbp:tabStop := .T.
+131:    oXbp:dataLink := {|x| IIf( PCOUNT()==0, Trim( (nArea)-&gt;LASTNAME ),;
+132:                                            (nArea)-&gt;LASTNAME := x ) }
+133:    oXbp:create()
+134:    AAdd ( aEditControls, oXbp )
+135:
+136:
+137:    oXbp := XbpPushButton():new( drawingArea, , {12,8}, {24,24} )
+138:    oXbp:caption := "&lt;"
+139:    oXbp:clipSiblings := .T.
+140:    oXbp:create()
+141:    oXbp:activate := {|| (nArea)-&gt;( DoSkip( aEditControls, -1 ) ) }
+142:
+143:    oXbp := XbpPushButton():new( drawingArea, , {36,8}, {24,24} )
+144:    oXbp:caption := "&gt;"
+145:    oXbp:clipSiblings := .T.
+146:    oXbp:create()
+147:    oXbp:activate := {|| (nArea)-&gt;( DoSkip( aEditControls, 1 ) ) }
+148:
+149:    oXbp := XbpPushButton():new( drawingArea, , {100,8}, {48,24} )
+150:    oXbp:caption := "Commit"
+151:    oXbp:clipSiblings := .T.
+152:    oXbp:create()
+153:    oXbp:activate := {|| (nArea)-&gt;( Write( aEditControls, oWatchDog ) ) }
+154:
+155:    // Set Initial values for the controls
+156:    AEval( aEditControls, {|o| o:setData() } )
+157:
+158: RETURN oDlg
+159:
+160:
+161: STATIC PROCEDURE DoSkip( aEditControls, nSkip )
+162:    DbSkip( nSkip )
+163:    AEval( aEditControls, {|o| o:setData() } )
+164: RETURN
+</pre>
+<p class="Para">In the function <i>FrontEnd()</i> the user interface is created with an
+XbpDialog object (line #98) whereby the position of the dialog on the desktop
+and the dialog's title differ depending on whether the application is the
+first instance of the process or not (line #90). Among other Xbase Parts used to
+display statics and single line entry fields (from line #106 to #134) two
+XbpPushButton in line #137 and line #134 navigate the record pointer (line #162) and
+updating the user interface (line #163).
+A third XbpPushButton (line #149) invokes the procedure Write() that performs an
+an update of the database:
+
+</p><pre class="Code">167: STATIC PROCEDURE Write( aEditControls, oWatchDog )
+168:
+169:    IF RLock()
+170:
+171:       IF .NOT. oWatchDog:beginUpdate()
+172:          UNLOCK
+173:          RETURN
+174:       ENDIF
+175:
+176:       AEval( aEditControls, {|o| o:getData()} )
+177:
+178:       // Unlocking the record also commits
+179:       UNLOCK
+180:
+181:       oWatchDog:endUpdate()
+182:
+183:    ELSE
+184:       MsgBox( "Record is locked" )
+185:    ENDIF
+186:
+187: RETURN
+</pre>
+<p class="Para">The function RLock() (line #169) guaranties that no other process is able to
+modify the record. At this place the DbWatchDog object, which is created in line #87,
+is informed about the update being in progress by calling the method <i>:beginUpdate</i>.
+In case the method returns .F. (false) a lost update situation was detected and
+a corresponding event is about to be processed by the message queue, thus
+the function returns without updating the record.
+When the record is written to the drive (line #179) or after the record pointer
+is moved (line #162) the oWatchDog object's method <i>:notify()</i> is called that loads
+the field values of the new record. Details about the method <i>:notify()</i> is
+discussed later. The DbWatchDog's object <i>:endUpdate()</i> then is called to indicate
+that the update has been accomplished.
+
+</p><p class="Para">According to the discussion in the
+chapter <a id="GUD-02370-0000" href="The_two_sides_of_a_Thread_object.html">The two sides of a Thread object</a>
+we can distinguish a client-side work area from a server-side work area.
+The database in the client-side work area is opened in line #49 and used
+by the XbpDialog, while the Customer database is opened a second time
+in the server-side work area when the thread starts (its method <i>:atStart</i>
+is executing). This two-sided view of the DbWatchDog class helps for understanding
+its implementation:
+
+</p><pre class="Code">195: CLASS DbWatchDog FROM Thread
+196:    PROTECTED:
+197:    VAR aData, nRecno, cFileName, lIsInUpdate
+198:
+199:    // server-side methods
+200:    METHOD atStart, execute, atEnd, readRecord
+201:
+202:    EXPORTED:
+203:
+204:    VAR lMsgPending
+205:
+206:    METHOD init
+207:
+208:    // client-side methods
+209:    METHOD register, notify, beginUpdate, endUpdate, stop
+210:
+211:    // client-side and server-side
+212:    METHOD verifyUpToDate
+213: ENDCLASS
+</pre>
+<pre class="Code">235: METHOD DbWatchDog:init()
+236:     SUPER:init()
+237:     ::register()
+238:     ::setPriority( PRIORITY_IDLE )
+239:     ::lIsInUpdate := .F.
+240:     ::lMsgPending := .F.
+241: RETURN self
+242:
+243: //
+244: // client-side methods
+245: //
+246:
+247:
+248: METHOD DbWatchDog:register
+249:    ::aData     := Array( FCount() )
+250:    ::cFileName := DbInfo( DBO_FILENAME )
+251:
+252:    DbRegisterClient( self )
+253:    DbSkip( 0 )
+254: RETURN self
+</pre>
+<p class="Para">When the DbWatchDog object is instantiated the method <i>:init()</i> is called (line #236)
+from the superclass to create the operating system's thread that then is standing
+by for executing code. Then the <i>:register()</i> method is
+called in line #237 which provides the key logic of the DbWatchDog class by
+registering the object in the current work area (line #252). Note that this work
+area is the client-side work area used by the XbpDialog in the example
+program. This means that the object receives notifications from this work 
+area and that the server-side work area is not used until now, because
+the thread is not started yet. Only the name of the database file open in
+the client-side work area is obtained with the DbInfo() function.
+The first notification is sent to the object due to the DbSkip(0) call
+(line #253) and this causes the <i>:notify()</i> method to be invokded.
+The priority of the thread then is set to lowest (line #238) so that the
+thread runs only if no other thread of the process executes code.
+Finally the flag <i>::lIsInUpdate</i> is initialize as indication 
+whether to allocate and deallocate resources in the event that the thread is
+shutting down (<i>:atEnd()</i>) or starting up (<i>:atStart()</i>).
+
+</p><p class="Para">The DbWatchDog provides the methods <i>:beginUpdate()</i> and <i>:endUpdate()</i>
+to prepare for a record modification from the client side and for recovering
+from such an update situation. From the DbWatchDog's perspective a client-side
+update of the record means to stop the monitoring thread while the update
+is in progress:
+
+</p><pre class="Code">273: METHOD DbWatchDog:beginUpdate()
+274:    LOCAL lUpdatePossible := .T.
+275:
+276:    ::lIsInUpdate := .T.
+277:
+278:    ::setInterval( NIL )
+279:    ::synchronize( 0 )
+280:
+281:    DbSuspendNotifications()
+282:    IF ::lMsgPending .OR. (.NOT. ::verifyUpToDate())
+283:       lUpdatePossible := .F.
+284:    ENDIF
+285:    DbResumeNotifications()
+286:
+287:    IF .NOT. lUpdatePossible
+288:      ::start()
+289:    ENDIF
+290:
+291: RETURN lUpdatePossible
+292:
+293:
+294: METHOD DbWatchDog:endUpdate()
+295:    ::start()
+296: RETURN self
+</pre>
+<p class="Para">Prior the thread is halted (line #278 and #279) the flag <i>:lIsInUpdate</i> is set
+to .T. (true). This is an indication for the methods <i>:atEnd()</i> and <i>:atStart()</i>
+not to free and allocate resources as they are reused after the thread is
+again started in line #288 or line #295. The method <i>:beginUpdate()</i> is returning .T. (true)
+only if no lost update situation is pending. Note that after returning from 
+the method <i>:synchronize()</i> two conditions are met: The record that is
+monitored by the watchdog thread is locked (line #169) and the watchdog thread does not execute
+code. In case a lost update situation was already detected by the watchdog thread
+the IVAR <i>:lMsgPending</i> evaluates to .T.. In the other case the method
+<i>::verifyUpToDate()</i> is called to compare the record of the database with the field
+values stored in hold in memory. As the method <i>:beginUpdate()</i> is called from
+client-side and a <i>DbSkip()</i> is performed in <i>:verifyUpToDate()</i> the
+notifications must be suspended (line #281). In case a lost-update situation is pending
+the monitoring thread is again started in line #288. After the new values are written to the
+database and committed (line #176 and 179) the DbWatchDog's method <i>:endUpdate()</i>
+is called in line #181 and thus the monitoring thread is restarted in line #295.
+
+</p><p class="Para">The method <i>:notify()</i> stores the current position of the record pointer and
+transfers the field values of the record to the <i>:aData</i> instance
+variable (line #265):
+
+</p><pre class="Code">257: METHOD DbWatchDog:notify( nEvent, mp1 )
+258:    IF nEvent &lt;&gt; xbeDBO_Notify
+259:      RETURN self
+260:    ENDIF
+261:
+262:    DO CASE
+263:    CASE mp1 == DBO_TABLE_UPDATE .OR. mp1 == DBO_MOVE_DONE
+264:       ::nRecno := Recno()
+265:       ::readRecord()
+266:
+267:    CASE mp1 == DBO_CLOSE_REQUEST
+268:       ::stop()
+269:
+270:    ENDCASE
+271: RETURN self
+</pre>
+<p class="Para">Whenever a field of the current record is changed, or when the record pointer
+is moved, a DbWatchDog object is notified and reads the current record and field
+values so that it always has the same data buffered as the XbpDialog in the
+example program. When the database is closed, the object is notified
+accordingly and calls its <i>:stop()</i> method (line #268), where it
+removes itself from the notification list with DbDeRegisterClient() (line #300) and
+voids the time interval of the thread so that it is not re-started.
+
+</p><pre class="Code">299: METHOD DbWatchDog:stop()
+300:    DbDeRegisterClient( self )
+301:    ::setInterval( NIL )
+302:    ::synchronize( 0 )
+303: RETURN self
+</pre>
+<p class="Para">When the <i>:start()</i> method is called this invokes <i>:atStart()</i> at the
+beginning of the thread:
+
+</p><pre class="Code">310: METHOD DbWatchDog:atStart()
+311:    IF .NOT. ::lIsInUpdate
+312:       USE (::cFileName)
+313:    ENDIF
+314:    ::lIsInUpdate := .F.
+315:    ::setInterval( 0 )
+316: RETURN self
+</pre>
+<p class="Para">Since the thread is active in <i>:atStart()</i>, the client-side work area
+is not visible and the database is opened a second time if permitted by the flag
+::lIsInUpdate. In any
+case the flag <i>:lIsInUpdate</i> is set to it's default value (line #311) so that the
+method <i>:atEnd()</i> will release resources in case the thread is shutting down.
+From line #312 on, the server-side work area is used and memory
+data held in the <i>:aData</i> array can be compared with field data. This is done
+in the <i>:execute()</i> method which is called continiously as the interval is
+set to zero (line #315):
+
+</p><pre class="Code">319: METHOD DbWatchDog:execute()
+320:    ::lMsgPending := .F.
+321:    IF .NOT. ::verifyUpToDate()
+322:       ::lMsgPending := .T.
+323:       PostAppEvent( WD_RECORD_UPDATED, , , SetAppWindow() )
+324:       ::readRecord()
+325:    ENDIF
+326: RETURN self
+</pre>
+<p class="Para">When comparison of data fails in line #321 an event is sent to the application
+window's message queue. The memory holding the record values then is updated
+in line #324 to be ready for the next iteration of method <i>:execute()</i>.
+It is important to understand that in case the thread is halted in the method
+<i>:beginUpdate()</i> (line #278 and #279) and a message was just posted to the window's message
+queue (line #323) then the IVAR ::lMsgPending evaluates to true (line #322). This is an
+indication in <i>:beginUpdate()</i> that a lost update situation is pending
+allthough <i>:verifyUpToDate()</i> evaluates to .T. (true) as the field values
+holded in memory have been updated in line #324.
+
+</p><pre class="Code">221: METHOD DbWatchDog:verifyUpToDate()
+222:    LOCAL i, iMax
+223:
+224:    iMax := FCount()
+225:    DbGoTo( ::nRecno )
+226:
+277:    FOR i:=1 TO imax
+228:       IF .NOT. (::aData[i] == Fieldget(i))
+229:          RETURN .F.
+230:       ENDIF
+231:    NEXT
+232: RETURN .T.
+</pre>
+<p class="Para">When the data comparison fails in line #377, the FOR..NEXT loop does not
+run to completion which indicates that a field value has changed. The key
+for the comparison, however, is <i>:nRecno</i>. It holds the record pointer
+of the client-side work area which is assigned in the <i>:notify()</i> method
+(line #264). This means that the DbGoto() function (line #225)
+positions the record pointer of the server-side work area to the same
+record. Although both work areas have the same database file open, a
+notification does not occur when DbGoto() is executed since the object is
+not registered in the server-side work area.
+
+</p><p class="Para">The thread is terminated from the client in the methods <i>:beginUpdate()</i>
+and <i>:stop()</i>. The method <i>:beginUpdate</i> is called prior the record
+is updated, the method <i>:stop()</i> is called in line #268 within <i>:notify()</i>
+when the client-side workarea is closed.
+Depending on the flag <i>:lIsInUpdate</i> the server-side work area
+is closed, just before the thread finnally ends executing code (line #336):
+
+</p><pre class="Code">329: METHOD DbWatchDog:atEnd()
+330:    IF .NOT. ::lIsInUpdate
+331:       DbCloseAll()
+332:       ::aData     := NIL
+333:       ::cFileName := ""
+334:       ::nRecno    := 0
+335:    ENDIF
+336: RETURN self
+</pre>
+<p class="Para">Although the DbWatchDog class is limited in this discussion to the
+comparison of the current record in one database and a simple message box
+displayed in a lost update situation, it demonstrates a pretty advanced
+programming technique. The combination of notifications, threads and
+work spaces allows for extending the functionality of almost any database
+application without big changes in the original code. The only thing
+required is to register a user-defined thread object in the used work
+areas so that it can react to notifications. For example, it is very easy
+to extend the DbWatchDog class and detect lost updates for all records
+that have been edited on one computer during the last two hours. This can
+even include a higher granularity on a single field basis instead of
+an entire record. Also, monitoring the number of records in a database and
+displaying new records automatically in a fixed time interval is easily
+programmed using this technique.
+
+</p><p class="Para">The following sample aggregates the different pieces of code discussed
+in this chapter:
+
+</p><pre class="Code">//////////////////////////////////////////////////////////////////////
+//
+//  DBWATCH.PRG
+//
+//  Copyright:
+//      Alaska Software, (c) 2011. All rights reserved.
+//
+//  Contents:
+//      Test for the database watch dog example.
+//
+//      Run this program a second time on the same or another
+//      computer that has access to the ..\data\misc directory, and edit
+//      a field while both programs display the same record.
+//
+//////////////////////////////////////////////////////////////////////
+
+#include "fileio.ch"
+#include "thread.ch"
+#include "dbfdbe.ch"
+#include "appevent.ch"
+#include "xbp.ch"
+#include "font.ch"
+
+#define  WD_RECORD_UPDATED         xbeP_User + 1
+
+PROCEDURE AppSys
+RETURN
+
+
+PROCEDURE DbeSys()
+   IF ! DbeLoad( "DBFDBE" )
+      MsgBox( "DBFDBE not loaded. Will exit now" )
+      QUIT
+   ENDIF
+   DbeSetDefault( "DBFDBE" )
+   // Any change in the workarea will be visible to different
+   // thread immediatly
+   DbeInfo( COMPONENT_DATA, DBFDBE_LIFETIME, 0 )
+RETURN
+
+
+PROCEDURE Main
+   LOCAL nEvent, mp1, mp2, oXbp, oDlg, nHSem, lSemOwner
+
+    nHSem := FCreate( "SampleSemaphore.sem" )
+    lSemOwner := .NOT. (nHSem==F_ERROR)
+
+   SET DEFAULT TO ..\..\source\samples\data\misc
+   USE Customer
+
+   oDlg := FrontEnd( lSemOwner )
+   oDlg:show()
+   SetAppWindow( oDlg )
+
+   mp1 := mp2 := oXbp := NIL
+   nEvent := xbe_None
+   DO WHILE nEvent &lt;&gt; xbeP_Close
+
+      nEvent := AppEvent( @mp1, @mp2, @oXbp )
+
+      IF     nEvent==WD_RECORD_UPDATED
+         MsgBox( "The current record was changed by" +Chr(13)+       ;
+                 "another process or client station!",               ;
+                 SetAppWindow():Title )
+      ELSE
+         oXbp:handleEvent( nEvent, mp1, mp2 )
+      ENDIF
+
+   ENDDO
+
+   CLOSE
+
+   oDlg:destroy()
+
+   FClose( nHSem )
+RETURN
+
+
+FUNCTION FrontEnd( lFirstInstance )
+   LOCAL oDlg, oXbp, drawingArea, aEditControls, oXbp1, aPos, cTitle
+   LOCAL oWatchDog, nArea
+
+   aEditControls := {}
+
+   nArea := Select()
+
+   oWatchDog := DbWatchDog():new()
+   oWatchDog:start()
+
+   IF lFirstInstance
+     aPos := {104, 150}
+     cTitle := "First instance"
+   ELSE
+     aPos := {350, 150}
+     cTitle := "Second instance"
+   ENDIF
+
+   oDlg := XbpDialog():new( AppDesktop(), , aPos,{230,160},, .F.)
+   oDlg:taskList := .T.
+   oDlg:title := cTitle
+   oDlg:create()
+
+   drawingArea := oDlg:drawingArea
+   drawingArea:setFontCompoundName( FONT_HELV_SMALL )
+
+   oXbp1 := XbpStatic():new( drawingArea, , {12,44}, {200,60} )
+   oXbp1:caption := "Attributes"
+   oXbp1:clipSiblings := .T.
+   oXbp1:type := XBPSTATIC_TYPE_GROUPBOX
+   oXbp1:create()
+
+   oXbp := XbpStatic():new( oXbp1, , {16,4}, {60,20} )
+   oXbp:caption := "Firstname:"
+   oXbp:options := XBPSTATIC_TEXT_VCENTER+XBPSTATIC_TEXT_RIGHT
+   oXbp:create()
+
+   oXbp := XbpStatic():new( oXbp1, , {16,24}, {60,20} )
+   oXbp:caption := "Lastname:"
+   oXbp:options := XBPSTATIC_TEXT_VCENTER+XBPSTATIC_TEXT_RIGHT
+   oXbp:create()
+
+   oXbp := XbpSle():new( oXbp1, , {78, 4}, {116,20} )
+   oXbp:tabStop := .T.
+   oXbp:dataLink := {|x| IIf( PCOUNT()==0, Trim( (nArea)-&gt;FIRSTNAME ),;
+                                           (nArea)-&gt;FIRSTNAME := x ) }
+   oXbp:create()
+   AAdd ( aEditControls, oXbp )
+
+   oXbp := XbpSle():new( oXbp1, , {78,24}, {116,20} )
+   oXbp:tabStop := .T.
+   oXbp:dataLink := {|x| IIf( PCOUNT()==0, Trim( (nArea)-&gt;LASTNAME ),;
+                                           (nArea)-&gt;LASTNAME := x ) }
+   oXbp:create()
+   AAdd ( aEditControls, oXbp )
+
+
+   oXbp := XbpPushButton():new( drawingArea, , {12,8}, {24,24} )
+   oXbp:caption := "&lt;"
+   oXbp:clipSiblings := .T.
+   oXbp:create()
+   oXbp:activate := {|| (nArea)-&gt;( DoSkip( aEditControls, -1 ) ) }
+
+   oXbp := XbpPushButton():new( drawingArea, , {36,8}, {24,24} )
+   oXbp:caption := "&gt;"
+   oXbp:clipSiblings := .T.
+   oXbp:create()
+   oXbp:activate := {|| (nArea)-&gt;( DoSkip( aEditControls, 1 ) ) }
+
+   oXbp := XbpPushButton():new( drawingArea, , {100,8}, {48,24} )
+   oXbp:caption := "Commit"
+   oXbp:clipSiblings := .T.
+   oXbp:create()
+   oXbp:activate := {|| (nArea)-&gt;( Write( aEditControls, oWatchDog ) ) }
+
+   // Set Initial values for the controls
+   AEval( aEditControls, {|o| o:setData() } )
+
+RETURN oDlg
+
+
+STATIC PROCEDURE DoSkip( aEditControls, nSkip )
+   DbSkip( nSkip )
+   AEval( aEditControls, {|o| o:setData() } )
+RETURN
+
+
+STATIC PROCEDURE Write( aEditControls, oWatchDog )
+
+   IF RLock()
+
+      IF .NOT. oWatchDog:beginUpdate()
+         UNLOCK
+         RETURN
+      ENDIF
+
+      AEval( aEditControls, {|o| o:getData()} )
+
+      // Unlocking the record also commits
+      UNLOCK
+
+      oWatchDog:endUpdate()
+
+   ELSE
+      MsgBox( "Record is locked" )
+   ENDIF
+
+RETURN
+
+//////////////////////////////////////////////////////////////////////
+//
+//      The watchdog class
+//
+//////////////////////////////////////////////////////////////////////
+
+CLASS DbWatchDog FROM Thread
+   PROTECTED:
+   VAR aData, nRecno, cFileName, lIsInUpdate
+
+   // server-side methods
+   METHOD atStart, execute, atEnd, readRecord
+
+   EXPORTED:
+
+   VAR lMsgPending
+
+   METHOD init
+
+   // client-side methods
+   METHOD register, notify, beginUpdate, endUpdate, stop
+
+   // client-side and server-side
+   METHOD verifyUpToDate
+ENDCLASS
+
+
+METHOD DbWatchDog:readRecord()
+   AEval( ::aData, {|x,i| x := FieldGet(i) } ,,, .T. )
+RETURN self
+
+
+METHOD DbWatchDog:verifyUpToDate()
+   LOCAL i, iMax
+
+   iMax := FCount()
+   DbGoTo( ::nRecno )
+
+   FOR i:=1 TO imax
+      IF .NOT. (::aData[i] == Fieldget(i))
+         RETURN .F.
+      ENDIF
+   NEXT
+RETURN .T.
+
+
+METHOD DbWatchDog:init()
+    SUPER:init()
+    ::register()
+    ::setPriority( PRIORITY_IDLE )
+    ::lIsInUpdate := .F.
+    ::lMsgPending := .F.
+RETURN self
+
+//
+// client-side methods
+//
+
+
+METHOD DbWatchDog:register
+   ::aData     := Array( FCount() )
+   ::cFileName := DbInfo( DBO_FILENAME )
+
+   DbRegisterClient( self )
+   DbSkip( 0 )
+RETURN self
+
+
+METHOD DbWatchDog:notify( nEvent, mp1 )
+   IF nEvent &lt;&gt; xbeDBO_Notify
+     RETURN self
+   ENDIF
+
+   DO CASE
+   CASE mp1 == DBO_TABLE_UPDATE .OR. mp1 == DBO_MOVE_DONE
+      ::nRecno := Recno()
+      ::readRecord()
+
+   CASE mp1 == DBO_CLOSE_REQUEST
+      ::stop()
+
+   ENDCASE
+RETURN self
+
+METHOD DbWatchDog:beginUpdate()
+   LOCAL lUpdatePossible := .T.
+
+   ::lIsInUpdate := .T.
+
+   ::setInterval( NIL )
+   ::synchronize( 0 )
+
+   DbSuspendNotifications()
+   IF ::lMsgPending .OR. (.NOT. ::verifyUpToDate())
+      lUpdatePossible := .F.
+   ENDIF
+   DbResumeNotifications()
+
+   IF .NOT. lUpdatePossible
+     ::start()
+   ENDIF
+
+RETURN lUpdatePossible
+
+
+METHOD DbWatchDog:endUpdate()
+   ::start()
+RETURN self
+
+
+METHOD DbWatchDog:stop()
+   DbDeRegisterClient( self )
+   ::setInterval( NIL )
+   ::synchronize( 0 )
+RETURN self
+
+
+//
+// server-side methods
+//
+
+METHOD DbWatchDog:atStart()
+   IF .NOT. ::lIsInUpdate
+      USE (::cFileName)
+   ENDIF
+   ::lIsInUpdate := .F.
+   ::setInterval( 0 )
+RETURN self
+
+
+METHOD DbWatchDog:execute()
+   ::lMsgPending := .F.
+   IF .NOT. ::verifyUpToDate()
+      ::lMsgPending := .T.
+      PostAppEvent( WD_RECORD_UPDATED, , , SetAppWindow() )
+      ::readRecord()
+   ENDIF
+RETURN self
+
+
+METHOD DbWatchDog:atEnd()
+   IF .NOT. ::lIsInUpdate
+      DbCloseAll()
+      ::aData     := NIL
+      ::cFileName := ""
+      ::nRecno    := 0
+   ENDIF
+RETURN self
+</pre>
+</div><!-- id="content" -->
+</body>
+</html>

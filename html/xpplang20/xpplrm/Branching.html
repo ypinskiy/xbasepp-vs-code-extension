@@ -1,0 +1,143 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Branching</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-00490-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BGR";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-00500-0000" href="Loops.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-00480-0000" href="Control_structures.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Branching</span>
+<a id="REF-00490-0010"></a><p class="Para">
+Xbase++ offers two syntaxes for branching in programs. The first is the
+<i>DO CASE...ENDCASE</i> control structure and the other consists of the
+<i>IF...ENDIF</i> statements. Both branch statements evaluate logical
+expressions and branch to a program section when a logical condition
+returns the value <i>.T.</i> (true). The statements <i>DO CASE...ENDCASE</i>
+and <i>IF...ENDIF</i> offer different syntaxes but have the same effect.
+The general scheme for both control structures is as follows:
+
+</p><pre class="Code">      DO CASE
+      CASE &lt;condition1&gt;            IF &lt;condition1&gt;
+         &lt;Code&gt;                       &lt;Code&gt;
+      CASE &lt;condition2&gt;            ELSEIF &lt;condition2&gt;
+         &lt;Code&gt;                       &lt;Code&gt;
+      CASE &lt;condition3&gt;            ELSEIF &lt;condition3&gt;
+         &lt;Code&gt;                       &lt;Code&gt;
+      OTHERWISE                    ELSE
+         &lt;Code&gt;                       &lt;Code&gt;
+      ENDCASE                      ENDIF
+</pre>
+<p class="Para">The simplest form of the <i>IF</i> statement tests only one condition and
+executes the program code appearing between the <i>IF</i> and <i>ENDIF</i>
+statements when the condition is true.
+
+</p><pre class="Code">      nValue := 1
+
+      IF nValue = 1
+         ? "The value is equal to one"
+      ENDIF
+</pre>
+<p class="Para">If only one condition will be tested, but one of two branches will
+always be executed, the keyword <i>ELSE</i> is used. This means that
+whenever the condition is false, the alternative program code found
+between the <i>ELSE</i> and <i>ENDIF</i> statements is executed. With
+<i>ELSE</i>, no further condition is tested:
+
+</p><pre class="Code">      nValue := 2
+
+      IF nValue = 1
+         ? "The value is equal to one"
+      ELSE
+         ? "The value is not equal to one"
+      ENDIF
+</pre>
+<p class="Para">Additional conditions within the <i>IF..ENDIF</i> control structure are
+defined using the <i>ELSEIF</i> statement. If the statement <i>ELSE</i> is
+used along with <i>ELSEIF</i> statements, <i>ELSE</i> must always appear
+after all <i>ELSEIF</i> statements. In this case, <i>ELSE</i> defines the
+program code which is to be executed if none of the specified conditions
+apply.
+</p><p class="Para">There is no limit to the number of conditions that can be tested using
+<i>IF...ELSEIF...ENDIF</i>. <i>IF</i> branches can also be nested to any
+depth. An example of nesting is shown in the following program code:
+
+</p><pre class="Code">      nValue := 250
+
+      IF nValue &lt; -10
+         ? "The number is less than -10"
+      ELSEIF nValue &lt; 0
+         ? "The number is negative"
+      ELSEIF nValue &gt; 0
+         IF nValue &gt; 1000                        // nested IF
+            ? "The number is greater than 1000"  // branch
+         ELSEIF nValue &gt; 100
+            ? "The number is between 101 and 1000"
+         ELSEIF nValue &gt; 10
+            ? "The number is between 11 and 100"
+         ELSE
+            ? "The number is between 1 and 10"
+         ENDIF
+      ELSE
+         ? "The number is 0"
+      ENDIF
+</pre>
+<p class="Para">The two branch control structures, IF...ENDIF and DO CASE...ENDCASE are
+merely different syntaxes and neither offers advantages in regard to
+runtime behavior. So the above branched code can also be written as
+follows:
+
+</p><pre class="Code">      nValue := 250
+
+      DO CASE
+      CASE nValue &lt; -10
+         ? "The number is less than -10"
+      CASE nValue &lt; 0
+         ? "The number is negative"
+      CASE nValue &gt; 0
+         DO CASE                              // nested
+         CASE nValue &gt; 1000                   // DO CASE branch
+            ? "The number is greater than 1000"
+         CASE nValue &gt; 100
+            ? "The number is between 101 and 1000"
+         CASE nValue &gt; 10
+            ? "The number is between 11 and 100"
+         OTHERWISE
+            ? "The number is between 1 and 10"
+         ENDCASE
+      OTHERWISE
+         ? "The number is 0"
+      ENDCASE
+</pre>
+<p class="Para">A branch using <i>IF...ENDIF</i> is generally used only when only a few
+conditions are to be tested. When many possible conditions are tested
+in program code, it is generally done using <i>DO CASE</i>.
+
+</p></div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,122 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_htmlinput()</h2>
+<h3>A class for creating an HTML input tag</h3>
+DC_HtmlInput() is a class for creating different types
+of input elements to be used within a form.<br><br>The :writeHtml() method returns the source code of the 
+IMG tag.
+
+<h3>Syntax:</h3><pre>DC_HtmlInput():new( [ &#060oParent&#062 ], ;
+                    &#060aGetListItem&#062 ) -&#062 self
+</pre>
+<h3>Arguments:</h3><pre>&#060oParent&#062 is the parent object.  It must be already initialized
+and must be of the DC_Html*() class.
+
+&#060aGetListItem&#062 is the item of the GetList associated with
+this class.</pre>
+<h3>Notes:</h3>Inherits from DC_Html().Parent object may be from any DC_Html*() class.<br><br>
+<h3>Examples:</h3><pre>#include "dcdialog.ch"
+#include "dchtml.ch"
+
+FUNCTION Xtest()
+
+LOCAL i, GetList[0], oHtml, oParent, oTable, cHtml, oMainHtml, ;
+      aGetListItem, bBlock, aClass, aListItems, cUserId, cPassword, ;
+      lCheck, oForm
+
+cUserId := Space(10)
+cPassword := ''
+lCheck := .t.
+aListItems := { 'Men','Women','Dogs','Cats','Mice','Turkeys' }
+
+DCFORM OBJECT oForm
+
+DCTABLE OBJECT oTable ROWS 10 COLUMNS 2 BORDER 1 PARENT oForm
+
+@ 1,1 DCSAY 'User ID' PARENT oTable
+@ 1,2 DCINPUT VALUE cUserId NAME 'Input.Type.Text' ;
+      PARENT oTable MAXLENGTH 10
+
+@ 2,1 DCSAY 'Password' PARENT oTable
+@ 2,2 DCINPUT TYPE "password" VALUE cPassword ;
+      NAME 'Input.Type.PassWord' PARENT oTable MAXLENGTH 10
+
+@ 3,1 DCSAY 'CheckBox' PARENT oTable
+@ 3,2 DCINPUT TYPE "checkbox" NAME 'Input.Type.CheckBox' ;
+      VALUE lCheck CHECKED PARENT oTable
+
+@ 4,1 DCSAY 'Radio Buttons' PARENT oTable
+@ 4,2 DCINPUT TYPE "radio" VALUE 'M' NAME 'Input.Type.RadioButton' ;
+      PARENT oTable POST 'Mint&#060br&#062'
+@ 4,2 DCINPUT TYPE "radio" VALUE 'E' NAME 'Input.Type.RadioButton' ;
+      PARENT oTable POST 'Excellent&#060br&#062'
+@ 4,2 DCINPUT TYPE "radio" VALUE 'G' NAME 'Input.Type.RadioButton' ;
+      CHECKED PARENT oTable POST 'Good&#060br&#062'
+@ 4,2 DCINPUT TYPE "radio" VALUE 'F' NAME 'Input.Type.RadioButton' ;
+      PARENT oTable POST 'Fair&#060br&#062'
+@ 4,2 DCINPUT TYPE "radio" VALUE 'P' NAME 'Input.Type.RadioButton' ;
+      PARENT oTable POST 'Poor&#060br&#062'
+
+@ 5,1 DCSAY 'Submit Button' PARENT oTable
+@ 5,2 DCINPUT TYPE "submit" VALUE 'Hit Me!' ;
+      NAME 'Input.Type.Submit' PARENT oTable
+
+@ 6,1 DCSAY 'Reset Button' PARENT oTable
+@ 6,2 DCINPUT TYPE "reset" VALUE 'Reset Form!' ;
+      NAME 'Input.Type.Reset' PARENT oTable
+
+@ 7,1 DCSAY 'Image' PARENT oTable
+@ 7,2 DCINPUT TYPE "image" SRC '\exp18\images\express2.gif' ;
+      NAME 'Input.Type.Image' PARENT oTable
+
+@ 8,1 DCSAY 'ComboBox' PARENT oTable
+@ 8,2 DCINPUT TYPE "select" ;
+      LIST aListItems ;
+      NAME 'Input.Type.Select' PARENT oTable
+
+@ 9,1 DCSAY 'File' PARENT oTable
+@ 9,2 DCINPUT TYPE "file" ;
+      SIZE 40 ;
+      MAXLENGTH 100 ;
+      NAME 'Input.Type.File' PARENT oTable
+
+@10,1 DCSAY 'Read Me' PARENT oTable
+@10,2 DCINPUT ;
+         TYPE DCHTML_INPUT_TEXTAREA ;
+         WIDTH 60 HEIGHT 20 ;
+         NAME 'Input.Type.TextArea' ;
+         VALUE {||MemoRead('\exp18\samples\html\readme.txt')} ;
+         PARENT oTable
+
+
+aClass := { { GETLIST_HTMLINPUT, {|o,a|DC_HtmlInput():new(o,a)} }, ;
+            { GETLIST_HTMLTABLE, {|o,a|DC_HtmlTable():new(o,a)} }, ;
+            { GETLIST_HTMLFORM,  {|o,a|DC_HtmlForm():new(o,a)} }, ;
+            { GETLIST_SAY      , {|o,a|DC_HtmlSay():new(o,a)} } }
+
+FOR i := 1 TO Len(GetList)
+  oParent := nil
+  aGetListItem := GetList[i]
+  IF Valtype(bBlock := DC_GetBlock(aGetListItem[bGETLIST_PARENT])) == 'B'
+    oParent := Eval(bBlock) // get parent
+  ENDIF
+  IF (nIndex := AScan( aClass, {|a|a[1]==aGetListItem[nGETLIST_TYPE]} )) &#062 0
+    oHtml := Eval(aClass[nIndex,2],oParent,aGetListItem)
+  ENDIF
+  IF Empty(oMainHtml)
+    oMainHtml := oHtml
+  ENDIF
+  IF Valtype(bBlock := DC_GetBlock(aGetListItem[bGETLIST_GROUP])) == 'B'
+    Eval(bBlock,oHtml) // anchor object to variable
+  ENDIF
+NEXT
+cHtml := oMainHtml:writeHtml()
+MemoWrit('TEST.HTM',cHtml)
+RETURN cHtml
+
+</pre>
+<h3>Files:</h3><pre>_DCHTML.PRG</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCREAD HTML.HTM">DCREAD HTML</A>
+</pre>
+</html>

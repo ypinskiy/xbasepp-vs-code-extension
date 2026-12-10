@@ -1,0 +1,354 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Which ODBC drivers are installed?</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="ODBC-00170-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CRR";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="ODBC-00180-0000" href="Which_ODBC_data_sources_are_defined_.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="ODBC-00160-0000" href="Retrieving_local_ODBC_configuration_data.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Which ODBC drivers are installed?</span>
+<a id="ODBC-00170-0010"></a><p class="Para">
+When an application program accesses data sources via the ODBCDBE, it
+relies on the existence of an appropriate ODBC driver being installed
+on a computer. If an application will be installed on computers unkown
+to the application programmer, it might be necessary to detect in the
+application's start-up routine if the required ODBC driver(s) exist on
+that computer.
+
+</p><p class="Para">The following program can be used to list all ODBC drivers available on
+a computer:
+
+</p><pre class="Code">   #include "Odbcdbe.ch"
+   
+   PROCEDURE DbeSys
+      DbeLoad( "ODBCDBE" )
+      DbeSetDefault( "ODBCDBE" )
+   RETURN
+
+   PROCEDURE Main
+      LOCAL aDriver, cDriverName, aAttributes, i, imax
+   
+      aDriver := DbeInfo( COMPONENT_DATA, ODBCDBE_DRIVERS )
+      imax    := Len( aDriver )
+      
+      FOR i:=1 TO imax
+         cDriverName := aDriver[i,1]
+         aAttributes := aDriver[i,2]
+   
+         ? cDriverName
+         AEval( aAttributes, {|x,n| QOut(n,x) } )
+      NEXT
+   RETURN
+</pre>
+<p class="Para">The #define constant ODBCDBE_DRIVERS causes DbeInfo() to return a 2-column
+array. The first column contains the names of available ODBC drivers and
+the second column contains arrays of attributes for the ODBC driver:
+
+</p><pre class="Code">   { { cDriverName1, { xAttribute1, ... , xAttribute1N } }, ;
+     { cDriverName2, { xAttribute2, ... , xAttribute2N } }  ;
+   }
+</pre>
+<a id="ODBC-00170-0060"></a><p class="Para">
+Elements of the array holding ODBC driver attributes can be accessed using
+#define constants listed in the following table.
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="3">Constants for the ODBC driver attribute array</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Data type</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="3"> *) For a list of possible values see table below.</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>ODBC_DRIVER_APILEVEL         *)</td>
+<td>N</td>
+<td>API conformance level of driver</td>
+</tr>
+
+<tr>
+<td>ODBC_DRIVER_CONNECTFUNCTIONS *)</td>
+<td>C</td>
+<td>Series of three letters "Y|N" indicating connect APIs of driver</td>
+</tr>
+
+<tr>
+<td>ODBC_DRIVER_CREATEDSN</td>
+<td>C</td>
+<td>Driver description</td>
+</tr>
+
+<tr>
+<td>ODBC_DRIVER_PATH</td>
+<td>C</td>
+<td>Path of driver DLL</td>
+</tr>
+
+<tr>
+<td>ODBC_DRIVER_ODBCVER</td>
+<td>C</td>
+<td>Supported ODBC version</td>
+</tr>
+
+<tr>
+<td>ODBC_DRIVER_FILEEXTNS</td>
+<td>C</td>
+<td>Comma separated list of supported file extensions</td>
+</tr>
+
+<tr>
+<td>ODBC_DRIVER_FILEUSAGE        *)</td>
+<td>N</td>
+<td>Type of data source</td>
+</tr>
+
+<tr>
+<td>ODBC_DRIVER_SETUP</td>
+<td>C</td>
+<td>Path for setup DLL</td>
+</tr>
+
+<tr>
+<td>ODBC_DRIVER_SQLLEVEL         *)</td>
+<td>N</td>
+<td>Supported SQL-92 grammar</td>
+</tr>
+
+<tr>
+<td>ODBC_DRIVER_USAGECOUNT</td>
+<td>N</td>
+<td>Number of installed components using this driver</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Values for ODBC_DRIVER_APILEVEL</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Value</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>0</td>
+<td>none</td>
+</tr>
+
+<tr>
+<td>1</td>
+<td>level 1 supported</td>
+</tr>
+
+<tr>
+<td>2</td>
+<td>level 2 supported</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Values for ODBC_DRIVER_CONNECTFUNCTIONS</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Value</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>1st Y</td>
+<td>SQLConnect</td>
+</tr>
+
+<tr>
+<td>2nd Y</td>
+<td>SQLDriverConnect</td>
+</tr>
+
+<tr>
+<td>3rd Y</td>
+<td>SQLBrowseConnect</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Values for ODBC_DRIVER_FILEUSAGE</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Value</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>0</td>
+<td>DBMS        (SQL)</td>
+</tr>
+
+<tr>
+<td>1</td>
+<td>Single file (Xbase)</td>
+</tr>
+
+<tr>
+<td>2</td>
+<td>Multi file  (Access)</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Values for ODBC_DRIVER_SQLLEVEL</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Value</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>0</td>
+<td>SQL-92 entry</td>
+</tr>
+
+<tr>
+<td>1</td>
+<td>FIPS127-2 transitional</td>
+</tr>
+
+<tr>
+<td>2</td>
+<td>SQL-92 intermediate</td>
+</tr>
+
+<tr>
+<td>3</td>
+<td>SQL-92 full</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</div><!-- id="content" -->
+</body>
+</html>

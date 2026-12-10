@@ -1,0 +1,234 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DbSeek()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04460-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04470-0000" href="DbSelectArea().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04450-0000" href="DbScope().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DbSeek().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DbSeek().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DbSeek().html#Example')">Example</a>
+</li>
+<li>
+<a href="DbSeek().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DbSeek()</h1>
+<a id="REF-04460-0010"></a><p class="descr">Positions the record pointer to a record based on the value of
+
+an index expression
+</p>
+<a name="syntax" /><pre class="Syntax">DbSeek( &lt;IndexKeyValue&gt;, ;
+       [&lt;lSoftSeek&gt;]   , ;
+       [&lt;nIndex&gt;|&lt;cTagName&gt;],;
+       [&lt;lLast&gt;] ) --&gt; lFound
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;IndexKeyValue&gt;
+</dt><dd><p class="Para"><i>&lt;IndexKeyValue&gt;</i> is an expression used to search the current index
+file. The record pointer (RecNo()) is positioned based on the
+result of the search.
+</p></dd><dt>&lt;lSoftSeek&gt;
+</dt><dd><p class="Para"><i>&lt;lSoftSeek&gt;</i> is an optional logical argument having the value
+.T. (true) or .F. (false). The position of the record pointer
+depends on this value if <i>&lt;IndexKeyValue&gt;</i> is not found. If
+<i>&lt;lSoftSeek&gt;</i> is not specified, the current setting of SET SOFTSEEK
+ON | OFF is used.
+</p></dd><dt>&lt;nIndex&gt;
+</dt><dd><p class="Para"><i>&lt;nIndex&gt;</i> is a positive integer specifying the ordinal position
+within a work area of the index to search in. The
+indexes are numbered in the order that they were activated using
+OrdListAdd() or SET INDEX TO. If this parameter is not specified, the
+search is performed in the controlling index.
+</p></dd><dt>&lt;cTagName&gt;
+</dt><dd><p class="Para"><i>&lt;cTagName&gt;</i> is a character string specifying the name within the
+index file of the index to search.
+</p></dd><dt>&lt;lLast&gt;
+</dt><dd><p class="Para"><i>&lt;lLast&gt;</i> is an optional logical argument having the value
+.T. (true) or .F. (false). .T. seeks the last occurrence of the specified
+&lt;IndexKeyValue&gt;.  .F., the default, seeks the first occurrence.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of DbSeek() is .T. (true) when the specified value was
+found in the active index file. Otherwise it is .F. (false).
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The database function DbSeek() is the most important function for
+quickly searching for data. It searches for a logical record in an
+index file containing a logical sorting for a database file. DbSeek()
+searches for the value in the active index file (the controlling index)
+unless an index is explicitly specified with the parameter <i>&lt;nIndex&gt;</i> or
+<i>&lt;cTagName&gt;</i>.
+The value <i>&lt;IndexKeyValue&gt;</i> being searched for must have the same
+data type as the value of the active index expression. When
+<i>&lt;IndexKeyValue&gt;</i> is found in the index file, the record pointer
+of the database file is positioned on the corresponding record. In this
+case, DbSeek() returns the value .T. (true), and the return value of the
+function Found() is also .T.
+</p><p class="Para">If <i>&lt;IndexKeyValue&gt;</i> is a character string, the first entry beginning
+with this string is searched in the index file. The expression
+DbSeek( "An" ), for example, positions the record pointer on the
+first record whose index key starts with the letters "An".
+</p><p class="Para">If the value of <i>&lt;IndexKeyValue&gt;</i> is not found in the index file, the
+position of the record pointer depends on <i>&lt;lSoftSeek&gt;</i> or on
+the SET SOFTSEEK setting. Normally, SET SOFTSEEK is turned OFF
+(<i>&lt;lSoftSeek&gt;==.F.)</i>), causing the record pointer to be positioned on
+the "phantom" record if <i>&lt;IndexKeyValue&gt;</i> is not found in the
+index file (for DBF files this corresponds to the position LastRec()+1).
+The function Found() then returns the value .F. and the function Eof()
+returns the value .T. If SET SOFTSEEK is turned ON
+(<i>&lt;lSoftSeek&gt;==.T.)</i>) an "inexact" search is performed. This results
+in the record pointer being positioned on the first record whose
+value is greater than <i>&lt;IndexKeyValue&gt;</i>. If such a record
+exists, the function Found() and the function Eof() both return the
+value .F. (false).
+</p><p class="Para">DbSeek() searches for a value only in an index file. If no index file is
+open in a work area, no search is performed and the record pointer is
+not moved. If the function is used without the alias operator, the
+search is performed in the current work area.
+</p><p class="Para">The command SEEK can be used instead of DbSeek(). SEEK is effective only
+in the current work area.
+</p>
+<h3 class="Heading" id="REF-04460-0210"><a name="Example">DbSeek() </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-04460-0210"></a><pre class="Code">// In the example, the effect of the index expression, the
+// search value, and SOFTSEEK ON|OFF on DbSeek() are shown.
+
+   PROCEDURE Main
+      USE Customer NEW EXCLUSIVE
+      INDEX ON Upper(LastName+FirstName) TO CustName
+      SET INDEX TO CustName
+
+      ? LastName                      // result: Anderson
+      ? FirstName                     // result: Ben
+      ? LastRec()                     // result: 100
+
+      SET SOFTSEEK OFF
+      DbGoBottom()
+
+      ** Search value corresponds to index expression
+      ** (upper case letters)
+      ? DbSeek("ANDERSON      BEN")   // result: .T.
+      ? RecNo()                       // result: 13
+
+      ** Search value does not correspond to the index expression
+      ? DbSeek("Anderson      Ben")   // result: .F.
+      ? RecNo()                       // result: 101
+      ? Found()                       // result: .F.
+      ? Eof()                         // result: .T.
+
+      SET SOFTSEEK ON                 // turn on "Inexact" search
+
+      ** Search value corresponds to index expression
+      ? DbSeek("ANDERSON      BEN")   // result: .T.
+      ? LastName                      // result: Anderson
+      ? FirstName                     // result: Ben
+      ? Found()                       // result: .T.
+      ? Eof()                         // result: .F.
+
+      ** Search value does not correspond to index expression
+      ** The record with the next greater value is found
+      ? DbSeek("Anderson      Ben")   // result: .F.
+      ? LastName                      // result: Baker
+      ? FirstName                     // result: Fred
+      ? Found()                       // result: .F.
+      ? Eof()                         // result: .F.
+
+      CLOSE Customer
+
+   RETURN
+
+</pre><h3 class="Heading" id="REF-04460-0220"><a name="Example">DbSeek() with SOFTSEEK ON </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-04460-0220"></a><pre class="Code">// The example shows the UDF dbSeekLast() which finds
+// the last record corresponding to a specific
+// search expression. DbSeek() always positions the
+// record pointer on the first record found. Using
+// an "inexact" search (SOFTSEEK ON), dbSeekLast() finds
+// the last record in the file matching the search
+// expression. The function assumes that the search
+// expression is in the form of a character string.
+
+   FUNCTION dbSeekLast( cString )
+      LOCAL cIndexKey, cIndexVal, nLen
+
+      cIndexKey  := IndexKey(0)
+      IF Empty( cIndexKey )            // no index active
+         RETURN .F.                    // *** RETURN  ***
+      ENDIF
+
+      nLen    := Len( cString )        // increase last Chr()
+      DbSeek( Left(cString,nLen-1) + ; // by 1 for SOFTSEEK
+                 Chr(Asc(Right(cString,1)) + 1 ), ;
+             .T.)                      // SOFTSEEK ON
+      DbSkip(-1)                       // skip back 1
+                                       // determine value of index key
+      IF ( cString == Left(&amp;(cIndexKey),nLen) )
+         RETURN .T.                    // match found!
+      ENDIF
+
+      DbSkip(1)                        // if Eof() was .T.
+
+   RETURN .F.
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DbGoBottom().html">DbGoBottom()</a>
+<br>
+<a href="DbGoTop().html">DbGoTop()</a>
+<br>
+<a href="DbSkip().html">DbSkip()</a>
+<br>
+<a href="Eof().html">Eof()</a>
+<br>
+<a href="Found().html">Found()</a>
+<br>
+<a href="SEEK.html">SEEK</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

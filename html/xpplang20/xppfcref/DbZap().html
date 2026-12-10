@@ -1,0 +1,124 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DbZap()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04680-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-08240-0000" href="DELETE.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04670-0000" href="DbUseArea().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DbZap().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DbZap().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DbZap().html#Example')">Example</a>
+</li>
+<li>
+<a href="DbZap().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DbZap()</h1>
+<a id="REF-04680-0010"></a><p class="descr">Deletes all records in a work area.
+
+</p>
+<a name="syntax" /><pre class="Syntax">DbZap() --&gt; NIL
+</pre>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of DbZap() is always NIL.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">DbZap() deletes all records in the work area and in any open index
+files. If memo fields are in use, the contents of the memo file are also
+deleted.
+</p><p class="Para">The function DbZap() should be used only with caution, since after it
+executes all records are permanently lost. They can no longer be
+recalled using DbRecall().
+</p><p class="Para">In a multi-user application (network operation) the file in the work
+area must be exclusively opened in order to execute DbZap(). Locking the
+file with FLock() is not sufficient to invoke DbZap().
+</p><p class="Para">The command ZAP can be used instead of DbZap(). ZAP is effective only in
+the current work area.
+</p>
+<h3 class="Heading" id="REF-04680-0100"><a name="Example">DbZap() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example shows the use of ZAP in a multi-user
+// application. The records of a temporary
+// transaction file are deleted.
+
+   PROCEDURE Main
+
+      DO WHILE .T.
+         DbUseArea( .T.,,"Sales", "Sale", .F. )
+
+         IF Neterr() .AND. ;
+            Alert( "File cannot be opened!" , ;
+                    {"Retry", "Cancel"} ) &lt;&gt; 2
+            LOOP
+         ENDIF
+
+         EXIT
+      ENDDO
+
+      IF Used()
+         DbZap()
+         DbCloseArea()
+      ENDIF
+
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DbDelete().html">DbDelete()</a>
+<br>
+<a href="DbPack().html">DbPack()</a>
+<br>
+<a href="DbRecall().html">DbRecall()</a>
+<br>
+<a href="Deleted().html">Deleted()</a>
+<br>
+<a href="ZAP.html">ZAP</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

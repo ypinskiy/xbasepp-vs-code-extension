@@ -1,0 +1,65 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_htmlgetvar()</h2>
+<h3>Get the value of a variable from a web app var array</h3>
+DC_HtmlGetVar() is used to extract the value of a variable from
+an array of variable definitions.  This function is used in web-based
+applications that use Xb2.Net or the WAA adapter.
+<h3>Syntax:</h3><pre>DC_HtmlGetVar( <a href=#dc_htmlgetvar:aVars>&#060aVars&#062</a>, ;
+               <a href=#dc_htmlgetvar:cVarName>&#060cVarName&#062</a>, ;
+               [<a href=#dc_htmlgetvar:lAnyCase>&#060lAnyCase&#062</a>] ) -&#062 cValue | NIL
+</pre>
+<h3>Returns:</h3><pre>A character string if the variable is found in the array, otherwise
+a NIL.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_htmlgetvar:aVars"></a>&#060aVars&#062 is a 2-dimensional array containing variable names and
+contents.  Each subelement must contain the following information:
+
+Element  Type  Description
+-------  ----  ----------------------------------------
+  [1]      C   The variable name
+  [2]      C   The variable contents
+
+<a name="dc_htmlgetvar:cVarName"></a>&#060cVarName&#062 is the name of the variable to return.
+
+<a name="dc_htmlgetvar:lAnyCase"></a>&#060lAnyCase&#062 if .TRUE. will find the variable regardless of case.
+If .FALSE. (default) then &#060cVarName&#062 must exactly match the name
+in the &#060aVars&#062 array.
+
+</pre>
+<h3>Examples:</h3><pre>* ----- Xb2.Net example -----
+#include "xb2net.ch"
+
+aVars := {}
+aVarList := oThread:getVar(nil,VAR_CONTENT)
+IF Valtype(aVarList) == 'A'
+  FOR i := 1 TO Len(aVarList)
+    AAdd(aVars,aVarList[i])
+  NEXT
+ENDIF
+
+aVarList := oThread:getVar(nil,VAR_QUERY)
+IF Valtype(aVarList) == 'A'
+  FOR i := 1 TO Len(aVarList)
+   AAdd(aVars,aVarList[i])
+  NEXT
+ENDIF
+
+cAddress1 := DC_HtmlGetVar( aVars, 'Address1' )
+cAddress2 := DC_HtmlGetVar( aVars, 'Address2' )
+cCity := DC_HtmlGetVar( aVars, 'City' )
+
+* ----- WAA example -----
+
+aVars := oHtml:Gateway():aQueryVars
+
+cAddress1 := DC_HtmlGetVar( aVars, 'Address1' )
+cAddress2 := DC_HtmlGetVar( aVars, 'Address2' )
+cCity := DC_HtmlGetVar( aVars, 'City' )
+
+</pre>
+<h3>Files:</h3><pre>_DCHTML.PRG, DCLIPX.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="CLASS_dc_html.HTM">dc_html()</A>
+</pre>
+</html>

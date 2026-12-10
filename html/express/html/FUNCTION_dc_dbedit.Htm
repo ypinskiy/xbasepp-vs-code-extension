@@ -1,0 +1,111 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_dbedit()</h2>
+<h3>A Dual-Mode replacement for DBEDIT()</h3>
+ DC_DBEDIT() is a Dual-mode replacement for Dbedit().  When
+ the GUI flag is ON, DC_DBEDIT() functions similiar to
+ DbEdit() except that it is displayed in GUI mode.  When the
+ GUI flag is OFF, DC_DBEDIT() functions identical to DbEdit()
+ except it is also activated by a mouse.  The left button of the 
+ mouse is used to select the item in the window.  The right button 
+ or double-clicking works identical to the ENTER key.
+
+<h3>Syntax:</h3><pre>DC_DbEdit ( [<a href=#dc_dbedit:nTop>&#060nTop&#062</a>], ;
+            [<a href=#dc_dbedit:nLeft>&#060nLeft&#062</a>], ;
+            [<a href=#dc_dbedit:nBottom>&#060nBottom&#062</a>], ;
+            [<a href=#dc_dbedit:nRight>&#060nRight&#062</a>], ;
+            [<a href=#dc_dbedit:aColumns>&#060aColumns&#062</a>], ;
+            [<a href=#dc_dbedit:cUserFunc>&#060cUserFunc&#062</a> | &#060bUserFunc&#062], ;
+            [<a href=#dc_dbedit:acPicture>&#060acPicture&#062</a>], ;
+            [<a href=#dc_dbedit:acHeading>&#060acHeading&#062</a>], ;
+            [<a href=#dc_dbedit:acHeadSep>&#060acHeadSep&#062</a>], ;
+            [<a href=#dc_dbedit:acColSep>&#060acColSep&#062</a>], ;
+            [<a href=#dc_dbedit:acFootSep>&#060acFootSep&#062</a>], ;
+            [<a href=#dc_dbedit:acFooting>&#060acFooting&#062</a>] ) -&#062 nil         
+
+
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_dbedit:nRight"></a><a name="dc_dbedit:nBottom"></a><a name="dc_dbedit:nLeft"></a><a name="dc_dbedit:nTop"></a>&#060nTop&#062, &#060nLeft&#062, &#060nBottom&#062, &#060nRight&#062 are the screen 
+text-based coordinates.
+
+<a name="dc_dbedit:cUserFunc"></a>&#060cUserFunc&#062 | &#060bUserFunc&#062 is the name of an optional User-Defined
+function to call on exception keystrokes.  See the Xbase++ 
+documentation of ACHOICE() for more information on how to use 
+a UDF.  If the parameter is passed as a character string then
+the function must be a PUBLIC, not STATIC function.
+
+<a name="dc_dbedit:aColumns"></a>&#060aColumns&#062 is an array whose elements may contain only
+character strings. The character strings contain field names
+or expressions which can be macro expanded to determine the
+value displayed in each column.  DbEdit() displays a column 
+on screen for each element in &#060aColumns&#062.  If &#060aColumns&#062 is 
+missing, all fields of the work area are displayed. 
+
+<a name="dc_dbedit:acPicture"></a>&#060acPicture&#062 contains either a parallel array with PICTURE
+formats for formatting values in each individual column or a
+character string containing a PICTURE format for all columns.
+
+<a name="dc_dbedit:acHeading"></a>&#060acHeading&#062 contains either a parallel array of character
+strings specifying the column headings for each individual
+column or a character string to be used as the heading for
+all columns.  Multiple row column headings are created when a
+character string contains a semicolon. Where the semicolon 
+appears, the column heading is wrapped. When &#060acHeading&#062 is 
+not included, the column headings are created from the 
+elements of &#060aColumns&#062 .  If &#060aColumns&#062 is also missing, the 
+field names in the work area are displayed as column headings. 
+
+<a name="dc_dbedit:acHeadSep"></a>&#060acHeadSep&#062 contains either a parallel array of heading
+separators to appear between the heading and data area for
+each individual column, or a character expression which 
+defines the heading separator for all columns.  Chr(205) is 
+used as the default character and displays a double line. 
+
+<a name="dc_dbedit:acColSep"></a>&#060acColSep&#062 contains either a parallel array of characters used 
+to create a separator between each column or a character 
+expression defining the heading separator for all columns. 
+Chr(179) is used as the default character displays a single 
+line. 
+
+<a name="dc_dbedit:acFootSep"></a>&#060acFootSep&#062 contains either a parallel array of footing 
+separators to appear between the data area and footer line 
+for each individual column or a character expression defining 
+the footer separator for all columns. If &#060acFootSep&#062 is missing, 
+no footing separators are displayed. 
+
+<a name="dc_dbedit:acFooting"></a>&#060acFooting&#062 contains either a parallel array of character
+strings specifying the footer lines for each individual column 
+or a character string specifying the footer line for all 
+columns.   Multiple footer lines are created when a character 
+string contains a semicolon.   Where this semicolon appears, 
+the footer line is wrapped.   When &#060acFooting&#062 is not included, 
+no footer lines are displayed.
+
+
+</pre>
+<h3>Examples:</h3><pre> PROCEDURE XTest()
+
+ DC_Gui(.t.)
+
+ USE collect NEW SHARED
+ DC_DBEDIT( 5,10,20,75,,{||MyFunc()} )
+ RETURN
+
+
+ STATIC FUNCTION myfunc
+
+ do case
+   case lastkey() = asc('C')
+     DC_MsgBox('C button pressed')
+   case lastkey() = asc('D')
+     DC_MsgBox('D button pressed')
+   case lastkey() = asc('M')
+     DC_MsgBox('M button pressed')
+ endcase
+ return nil
+
+</pre>
+<h3>Files:</h3><pre>_DCDBED.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre></pre>
+</html>

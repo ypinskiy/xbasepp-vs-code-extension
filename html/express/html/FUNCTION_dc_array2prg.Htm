@@ -1,0 +1,74 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_array2prg()</h2>
+<h3>Save the contents of a multidimensional array to source code</h3>
+ DC_ARRAY2PRG() is used to create a .PRG file from the contents
+ of a multi-dimensional array.   This allows the programmer
+ to capture the contents of any array to a source code file
+ that can be compiled and run to rebuild the array.<br><br><br><br>
+
+<h3>Syntax:</h3><pre> DC_Array2Prg ( <a href=#dc_array2prg:aArray>&#060aArray&#062</a>, ;
+                <a href=#dc_array2prg:cFileName>&#060cFileName&#062</a>, ;
+               [<a href=#dc_array2prg:cFunction>&#060cFunction&#062</a>], ;
+               [<a href=#dc_array2prg:cComments>&#060cComments&#062</a>], ;
+               [<a href=#dc_array2prg:cCode>&#060cCode&#062</a>] ) -&#062 lStatus   
+
+                                                        
+
+                 
+
+
+</pre>
+<h3>Returns:</h3><pre> A logical .t. if the file was created.
+
+
+
+
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_array2prg:aArray"></a>&#060aArray&#062 is the name of the array to write.
+
+<a name="dc_array2prg:cFileName"></a>&#060cFileName&#062 is the name of the file to create.
+
+<a name="dc_array2prg:cFunction"></a>&#060cFunction&#062 is the name of the function to call that will
+return the array contents.  If this parameter is not passed
+then the function will be given the same name as the file.
+
+<a name="dc_array2prg:cComments"></a>&#060cComments&#062 is any comment heading to place at the top of
+the file.
+
+<a name="dc_array2prg:cCode"></a>&#060cCode&#062 is any source code that should be executed at the
+beginning of the function before returning the array 
+contents.
+
+
+
+</pre>
+<h3>Notes:</h3> If the file being created already exists, then the user will be prompted to Append, Overwrite or Abort the  operation.
+<h3>Examples:</h3><pre> -- Example 1 --
+
+ . aMyArray := directory()
+ . DC_ARRAY2PRG( aMyArray, "MYDIR" )
+ . clip mydir  // compile mydir.prg
+ . obj mydir   // load mydir.obj
+ . aNewArray := MYDIR()
+
+
+ -- Example 2 --
+
+ . use all like cust*
+ . browse tile       // configure browse windows
+ . DC_ARRAY2PRG( DCBROWSE, 'MYBROWSE' )
+ . clip mybrowse     // compile mbrowse.prg
+ . obj mybrowse      // load mybrowse.obj
+ . release dcbrowse  // kill old browse array
+ . dcbrowse := MYBROWSE()
+
+
+
+
+</pre>
+<h3>Files:</h3><pre>_DCARRAY.PRG, DCLIP1.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_asave.HTM">dc_asave()</A>
+</pre>
+</html>

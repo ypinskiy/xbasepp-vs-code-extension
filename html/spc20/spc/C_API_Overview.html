@@ -1,0 +1,98 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>C-API Overview</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="SPC-01140-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CQG";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="SPC-00380-0000" href="Example_for_building_a_C_API_project.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="SPC-01130-0000" href="The_Xbase_C_API.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">C-API Overview</span>
+<p class="Para">The C-API of Xbase++ is provided for C developers. Using the C-API, functions 
+developed in C can be used with Xbase++.  The <i>__cdecl</i> 
+convention is used for both Xbase++ functions and C-API functions.
+
+</p><p class="Para">After compilation, the C-code may be treated like Xbase++ object files.
+It can simply be linked into the Xbase++ application either static or as a
+DLL. It is not possible to use 16 bit code with Xbase++. Note that for 
+the debugging of C code within a Xbase++ application, a C-Debugger 
+must be used.
+
+</p><p class="Para"></b>Important: The declaration for a C function to be called from
+Xbase++ looks like this:
+</p><pre class="Code">    XPPRET XPPENTRY xppFunction(XppParamList paramList);
+</pre>
+<p class="Para">The functions can then be called from Xbase++ with any parameters. 
+In order to be able to call the C-function via macro expressions, the Xbase++ code
+must have the following statement:
+</p><pre class="Code">   REQUEST xppFunction
+</pre>
+<p class="Para">This is true even if the function is already called in normal Xbase++
+code.
+</p><p CLASS="details" style="padding-left:9em">
+<span CLASS="label" style="white-space:nowrap; min-width:9em;margin-left:-9em">
+<b>Important:</b>
+</span>
+To ensure correct operation, each function called from
+Xbase++ must post a return value using either one of the <i>_ret...()</i>
+functions or <i>_conReturn()</i>. If a return value is not posted, the
+result is unpredictable and can lead to a process hangup. This also
+applies to procedures which are defined as functions with a return value
+of NIL. Also, all functions must be re-entrant, since Xbase++ applications
+are multi-threaded.
+
+</p>
+<p class="Para"><p CLASS="details" style="padding-left:0em">As long as the multi-threading C-library is used, almost no limitations 
+relating to the use of C-library functions exist. For example, although
+the memory-API makes complete memory management available, <i>malloc()</i> can
+also be used without a problem. However, some functions
+(e.g. printf) require that the C-library is initialized first. 
+These subjects are discussed in the following chapters.
+
+</p>
+</p><p class="Para">Note that the Xbase++ libraries must always be linked before the C-libraries.
+Otherwise it is not guaranteed that the program is initialized as an
+Xbase++ application.
+
+</p><p class="Para">If you are using a C-compiler which defines the same calling convention as
+XPPENTRY for the following standard C-library functions, there will be a 
+name conflict between them and the standard Xbase++ functions:
+</p><pre class="Code">        abs()    exp()    fclose()   ferror()   fopen()
+        fread()  fseek()  fwrite()   getenv()   log()
+        sqrt()   time()
+
+</pre>
+<p class="Para">In this rare case, these C-functions cannot be used if the C-Code is linked
+statically into the Xbase++ 
+application because they are exported both from the C-library and from the 
+Xbase++ import library. If one of these functions is needed, the C-code has to
+be linked into a separate DLL. Most C-compilers define a different calling
+convention for built-in functions, though.
+</p></div><!-- id="content" -->
+</body>
+</html>

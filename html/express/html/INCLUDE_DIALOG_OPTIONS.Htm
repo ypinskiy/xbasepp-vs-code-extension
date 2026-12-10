@@ -1,0 +1,188 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DIALOG OPTIONS</h2>
+<h3>The Dialog Get Options Array</h3>
+ The Dialog Options List is simply a single-dimensionsal array
+ of 24 elements.  eXPress++ Dialog options are included in 
+ DCDIALOG.CH.  Before using the DCGETOPTIONS command you must 
+ first initialize the GetOptions array variable so:
+   
+ LOCAL GetOptions <br><br> The elements of the options array are defined as follows:<br><br> cGETOPT_NAME<br><br>  This is the name of the Dialog screen or application.  It must
+  be all Upper Case characters no longer than characters in
+  length.  It is a unique name assigned to the dialog for saving
+  to the dCLIP++ DIALOG dictionary database.<br><br> cGETOPT_TITLE<br><br>  This is the title or description of the dialog.<br><br> nGETOPT_WNDHEIGHT    <br><br>  This is the dialog window height in pixels.<br><br> nGETOPT_WNDWIDTH        <br><br>  This is the dialog window width in pixels.<br><br> nGETOPT_ROWSPACE        <br><br>  This is the number of pixels between rows when using text-
+  based coordinates in the Getlist.  The default is 20.<br><br> nGETOPT_SAYWIDTH        <br><br>  This is the default width for DCSAY objects if the SAYSIZE
+  parameter is not used with the DCSAY command.<br><br> cGETOPT_SAYFONT         <br><br>  This is the default FONT for DCSAY objects if the FONT
+  parameter is not used with the DCSAY command.  If this parameter
+  is NIL, then the DCSAY object uses the font of the parent.
+   
+ cGETOPT_GETFONT         <br><br>  This is the default FONT for DCGET and @..DCSAY..GET objects if 
+  the FONT parameter is not used with the DCGET or @..DCSAY..GET
+  commands.  If this parameter is NIL, then the object uses the 
+  font of the parent.<br><br> nGETOPT_GETHEIGHT       <br><br>  This is the default HEIGHT (in pixels) of the GET in DCGET and
+  @..DCSAY..GET commands.  If this parameter is nil, then the
+  default height is 20.<br><br> aGETOPT_BUTTONS    // to be implemented in Rev 1.1     <br><br>  This is an optional multi-dimensional array of buttons to add
+  to the bottom of the dialog box.  Each button will be added
+  in sequence from left to right.  Each sub-array is an array of
+  5 elements defining the buttons.<br><br>  Element      Type       Description
+  -------      ----       ------------------------------------
+     1          C         Button Caption
+     2          N         Button Width (in pixels)
+     3          N         Button Height (in pixels)
+     4          B         Action Code Block
+     5          X         Button Cargo<br><br> nGETOPT_WNDROW         <br><br>  This is the starting row of the dialog window (in pixels).  If
+  this element is NIL, then the dialog will be centered vertically
+  in the parent.
+   
+ nGETOPT_WNDCOL         <br><br>  This is the starting column of the dialog window (in pixels).  If
+  this element is NIL, then the dialog will be centered horizontally
+  in the parent.
+   
+ nGETOPT_ROWOFFSET      <br><br>  This is the row offset (in pixels) to add to each dialog object.
+  The default is 0.<br><br> nGETOPT_COLOFFSET      <br><br>  This is the column offset (in pixels) to add to each dialog
+  object.  The default is 0.<br><br> lGETOPT_DESIGN         <br><br>  If this element is .TRUE., then the user can move and resize
+  objects on the screen.  Objects that are moved and resized are
+  saved back in the GetList array.<br><br> aGETOPT_MENU           <br><br>  This is a multi-dimensional array containing an optional menu to 
+  attach to the top of the dialog window.  The menu must conform
+  to the specifications of menus returned by the dCLIP menu
+  dictionary system.  See DC_MenuLoad().<br><br> lGETOPT_PIXEL          <br><br>  If this element is .TRUE., then all coordinates in the Getlist
+  are in pixels, otherwise they are text-based coordinates.<br><br> xGETOPT_SPARE<br><br>  Spare.<br><br> nGETOPT_ICON           <br><br>  This is the resource ID of the ICON to place in the upper left
+  corner of the dialog window.  <br><br> lGETOPT_CHECKGET       <br><br>  If this element is .TRUE., then all DCGET or @..DCSAY..GET
+  objects which GET a logical value will be displayed as a 
+  CheckBox rather than a normal GET.<br><br> cGETOPT_HELPFILE       <br><br>  This is the name of a *.HLP help file to activate when the
+  user clicks on the HELP button on the bottom of the dialog
+  window.<br><br> lGETOPT_VISIBLE        <br><br>  If this element is .TRUE., then the dialog window will be 
+  displayed before objects are created on the window, otherwise
+  the entire dialog will not be displayed until all objects 
+  are created.<br><br> lGETOPT_TRANSLATE<br><br>  If this element is .TRUE., then it is assumed that all
+  coordinates in the GetList are based on 0,0 being the upper
+  left home position of the display or parent object.  It is
+  also assumed that coordinates are text-based unless individually
+  specified as pixel-based by the aGETLIST_PIXEL.  A .TRUE. will
+  also insure that RELATIVE coordinates are based on the 
+  coordinates of the relative objects specified in the Getlist.
+  If this element is .FALSE., then NO TRANLATIONS will occur when
+  the objects are displayed by the GUI reader and all coordinates
+  are assumed to be based on 0,0 being the lower left home position
+  of the display or parent object and are all pixel-based.
+  After the GUI reader translates the coordinates, it writes the
+  translated coordinates back to the Getlist and automatically
+  sets this flag to .FALSE. so that successive calls to the GUI
+  reader with the translated Getlist will not cause anomolies
+  when displaying the objects.<br><br> lGETOPT_SAYRIGHT<br><br>  If this element is .TRUE. then all GETLIST_SAY type objects
+  in the Getlist will display their text right-justified, unless 
+  that object specificies LEFT or CENTER justification via 
+  the aGETLIST_OPTIONS element of the Getlist item.<br><br> nGETOPT_BITMAP<br><br>  This is the resource ID of a Bitmap that is linked into the
+  .EXE.  This bitmap will be sized to fill the main dialog window.<br><br> aGETOPT_PRESENT<br><br>  The PRESENTATION option is a two-dimensional array that contains
+  presentation parameters for the Dialog window. The first column 
+  of the array must contain #define constants from the XBP.CH file
+  starting with the prefix XBP_PP_. These constants define the
+  presentation parameters that can be set for the object and 
+  include colors and fonts. The second column of the array contains
+  the value for each setting. These are also generally set using
+  #define constants from the GRA.CH file.<br><br> nGETOPT_BGCOLOR        <br><br>  This option is a numeric value defining the background color of
+  the dialog windows.  Colors start with GRA_CLR_* (defined in
+  GRA.CH.<br><br> nGETOPT_SAYOPT    <br><br>  Objects created by the @DCSAY command can be given a set of 
+  options which are used to align the text within the rectangular
+  area of the say (XbpStatic) object. Constants defined in the 
+  XBP.CH file are used for these options. These constants are 
+  listed in the table below. If combinations of alignment options
+  are required, the sum of the appropriate constants must are 
+  assigned to the instance variable :options . <br><br>  #define constants for aligning text <br><br>  Constant                  Description                      <br><br>  XBPSTATIC_TEXT_LEFT       Text is left aligned             
+  XBPSTATIC_TEXT_CENTER     Text is horizontally centered    
+  XBPSTATIC_TEXT_RIGHT      Text is right aligned            
+  XBPSTATIC_TEXT_TOP        Text is displayed at top         
+  XBPSTATIC_TEXT_VCENTER    Text is vertically centered      
+  XBPSTATIC_TEXT_BOTTOM     Text is displayed at bottom      <br><br>
+ bGETOPT_EVAL    <br><br>  This option is a code block that is evaluated after the main
+  dialog window (XbpDialog) is created.  This code block is 
+  evaluated before any items from the GetList are created and 
+  added to the Dialog.  The Dialog object is passed to the code
+  block.      <br><br> nGETOPT_MODALSTATE     <br><br>  This element is used to set the Modal State of the dialog
+  window. Options are XBP_DISP_APPMODAL or XBP_DISP_MODELESS
+  (defined in XBP.CH).<br><br> nGETOPT_SAYHEIGHT  <br><br>  This option is the default HEIGHT (in pixels) of the SAY in 
+  @..DCSAY and @..DCSAY..GET commands.  If this element is empty
+  then the default height is 20.    <br><br> lGETOPT_MINBUTTON    <br><br>  A logical .TRUE. in this element will suppress the display of
+  the Minimize button on the dialog window.  <br><br> lGETOPT_MAXBUTTON      <br><br>  A Logical .TRUE. in this element will suppress the display of
+  the Maximize button on the dialog window.<br><br> lGETOPT_TABSTOP  <br><br>  A Logical .TRUE. in this element will cause all objects 
+  (Xbase Parts) to be set when using the Tab key. The default for
+  TabStop is .False. or OFF.  The TabStop setting for individual 
+  objects can be force to ON or OFF by using the TABSTOP or
+  NOTABSTOP commands respectively in each command to override the 
+  default setting.     <br><br> lGETOPT_ABORTQUERY   <br><br>  A Logical .TRUE. in this element will cause a Message Box to 
+  appear Confirming that the cancelling of operation when the 
+  Cancel button is clicked or the Dialog window is closed. <br><br> nGETOPT_ROWPIXELS     <br><br>  A numerical value in this element is the amount of pixels that
+  equate to a row when using text-based coordinates.  The default
+  is 20. <br><br> nGETOPT_COLPIXELS      <br><br>  A numerical value in this element is the amount of pixels that 
+  equate to a column when using text-based coordinates.  The 
+  default is 7.0.<br><br> lGETOPT_ESCAPEKEY <br><br>  A Logical .FALSE. in this element will disable the ESCape key.  
+  Normally, the ESCape key will close the dialog window and cancel
+  operation.     <br><br> cGETOPT_SOURCECODE  // feature available in Rev. 1.1   <br><br>  This element contains the name of the source code (*.PRG) file
+  that contains the DC* commands which created the dialog GetList.
+  This is needed when using the pop-up Dialog Editor in DESIGN mode.
+  Changes made to a dialog are re-written to the source code file
+  only if the command is identified by an ID, GETID or SAYID clause.<br><br> aGETOPT_TOOLCOLOR   <br><br>  This element contains an optional 2-element array defining the
+  he foreground color and background color of tooltips when using 
+  the TOOLTIP clause on eXPress++ commands.  The default colors 
+  are GRA_CLR_BLACK and GRA_CLR_WHITE.<br><br>
+ nGETOPT_BORDER<br><br>  This element defines the border type of the dialog window.
+  Constants defined in the XBP.CH file can be assigned to &#060nBorder&#062.
+  The following table shows the valid #define constants.
+  
+  Constant                            Description                  <br><br>  XBPDLG_NO_BORDER                    No border                    
+  XBPDLG_SIZEBORDER                   Window is sizeable           
+  XBPDLG_THINBORDER               *)  Thin border, window size     
+                                      cannot be changed            
+  XBPDLG_DLGBORDER                    Thick border, window size    
+                                      cannot be changed            
+  XBPDLG_RAISEDBORDERTHICK       **)  Thick, raised border         <br><br>  XBPDLG_RAISEDBORDERTHIN         *)  Thin, raised border          
+  XBPDLG_RECESSEDBORDERTHICK          Thick, recessed border       
+  XBPDLG_RECESSEDBORDERTHIN       *)  Thin, recessed border        
+  XBPDLG_RAISEDBORDERTHICK_FIXED      Thick, raised border,        
+                                      size cannot be changed       
+  XBPDLG_RAISEDBORDERTHIN_FIXED   *)  Thin, raised border,         
+                                      size cannot be changed       <br><br>  XBPDLG_RECESSEDBORDERTHICK_FIXED    Thick, recessed border,      
+                                      size cannot be changed       
+  XBPDLG_RECESSEDBORDERTHIN_FIXED *)  Thin, recessed border,       
+                                      size cannot be changed       <br><br>  *) not supported by Windows    **) Default border<br><br>  If a dialog is embedded as MDI client within another dialog, 
+  Windows ignores all border styles except XBPDLG_RAISEDBORDERTHICK
+  and XBPDLG_RECESSDBORDERTHICK. In all other cases, a border is 
+  displayed for MDI clients that corresponds to 
+  XBPDLG_RAISEDBORDERTHICK. <br><br>
+ lGETOPT_EXVALID<br><br>
+  This element if .TRUE.  will traverse the GetList when the user 
+  clicks on the OK button and test all validations.  If any
+  validation fails, the failed object will receive input focus and 
+  the dialog will remain active.<br><br> lGETOPT_NOTASKLIST<br><br>  This element if .TRUE. will insure that the dialog window is not
+  placed on the Windows task bar.<br><br>
+ nGETOPT_MINSIZE<br><br>  This element is used to establish the minimum size of the dialog
+  window, in pixels,  if the operator attempts to resize the window.<br><br> nGETOPT_MAXSIZE<br><br>  This element is used to establish the maximum size of the dialog 
+  window, in pixels,  if the operator attempts to resize the window.<br><br> lGETOPT_NORESIZE<br><br>  This element if .TRUE. will prevent the operator from resizing
+  the dialog window.<br><br> lGETOPT_NOTITLEBAR<br><br>  This element if .TRUE. will prevent a titlebar from displaying on 
+  the dialog window.  This will also prevent the minimize, maximize,
+  and close buttons from appearing.<br><br>
+ lGETOPT_NOMOVE<br><br>  This element if .TRUE. will prevent the dialog window from 
+  automatically moving when it's owner is moved.<br><br>
+ nGETOPT_ORIGIN<br><br>
+  This element defines the reference point for the position of
+  the dialog window. The value of &#060nOrigin&#062 must be a #define 
+  constant from the file XBP.CH. The available constants are listed
+  in the following table: <br><br>  Constants for the origin of a dialog window <br><br>  Constant                 Description                                    <br><br>  XBPDLG_ORIGIN_OWNER  *)  Origin is point {0,0} of the owner window      
+  XBPDLG_ORIGIN_SCREEN     Origin is point {0,0} of the desktop window    
+  XBPDLG_ORIGIN_MOUSE      Origin is the current mouse position           <br><br>   *) Default value          <br><br>
+ nGETOPT_HILITEGETS<br><br>  This element defines the color of a box that will be drawn around
+  the currently selected GET.  The numeric value must be a GRA_CLR_*
+  color defined in GRA.CH.  This clause highlights only the GET
+  portion of @.DCSAY..GET commands and DCGET commands.  The feature
+  is disabled if this element is a NIL.<br><br>
+ lGETOPT_SUPERVISE<br><br>  This element if .FALSE. will cause the ENTER key to move from the 
+  last get of a group of gets to the first get of the next group of 
+  gets.  Default behavior (.TRUE.) is for the movement from the last
+  get to the first get of a group of gets that all have the same 
+  parent.<br><br>  For example, if there are gets on 3 different tab pages, and
+  the user is in the last get of TabPage 1, and ENTER will cause
+  the first get on TabPage  2 to acquire focus.<br><br><br><br><br><br><br><br><br><br>
+<h3>See Also:</h3><pre>   <A HREF="INCLUDE_DIALOG GETLIST.HTM">DIALOG GETLIST</A>
+</pre>
+</html>

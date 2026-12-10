@@ -1,0 +1,145 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>FieldInfo()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-05130-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-05140-0000" href="FieldName().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-05120-0000" href="FieldGet().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="FieldInfo().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="FieldInfo().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('FieldInfo().html#Example')">Example</a>
+</li>
+<li>
+<a href="FieldInfo().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">FieldInfo()</h1>
+<a id="REF-05130-0010"></a><p class="descr">Sets or returns the settings for a field.
+
+</p>
+<a name="syntax" /><pre class="Syntax">FieldInfo( &lt;nFieldPos&gt;, &lt;nDefine&gt;, ;
+                     [&lt;xNewSetting&gt;] ) --&gt; xOldValue
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nFieldPos&gt;
+</dt><dd><p class="Para"><i>&lt;nFieldPos&gt;</i> is a positive integer specifying the ordinal position
+of the field whose settings are to be accessed within the work area.
+</p></dd><dt>&lt;nDefine&gt;
+</dt><dd><p class="Para">For the parameter <i>&lt;nDefine&gt;</i>, a #define constant from the #include
+file DMLB.CH is used. Constants for <i>&lt;nDefine&gt;</i> begin with the prefix
+FLD_.
+</p></dd><dt>&lt;xNewSetting&gt;
+</dt><dd><p class="Para">If included, the setting specified with <i>&lt;nDefine&gt;</i> is replaced by
+the value <i>&lt;xNewSetting&gt;</i>. A replacement is only possible for
+settings that may be changed.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of FieldInfo() is the value for the field setting
+specified by <i>&lt;nDefine&gt;</i>. If this is a changeable setting and
+<i>&lt;xNewSetting&gt;</i> is specified, the function returns the old value.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function FieldInfo() allows information about individual fields
+(field variables) in a work area to be accessed. To do this, a file
+must be open in the work area. If there is not an open file, a runtime
+error is generated when FieldInfo() is called. A detailed description
+of the information that can be retrieved using FieldInfo() is found in
+the chapter  The Xbase++ Database Engine 
+in the Xbase++ documentation.
+</p><p class="Para"><b>Note:</b> Information about a work area can be retrieved using the
+function DbInfo().
+</p>
+<h3 class="Heading" id="REF-05130-0140"><a name="Example">Determine the structure of a single database field. </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-05130-0140"></a><pre class="Code">// The example shows the UDF FieldStruct() which returns
+// an array containing the structure of a single field.
+// The array structure is the same as a subarray of the
+// DbStruct() array.
+
+   #include "Dmlb.ch"
+
+   **************
+   PROCEDURE Main
+
+      USE Customer
+
+      ? FieldName( 1 )      // result: CUSTOMERNO
+      ? FieldStruct( 1 )    // result: {CUSTOMERNO, C,      6,      0}
+
+      USE
+   RETURN
+
+   *********************************
+   FUNCTION FieldStruct( nFieldPos )
+   RETURN { FieldName( nFieldPos )           , ;  // field name
+            FieldInfo( nFieldPos, FLD_TYPE ) , ;  // data type
+            FieldInfo( nFieldPos, FLD_LEN  ) , ;  // field length
+            FieldInfo( nFieldPos, FLD_DEC  )   }  // decimal places
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DbeInfo().html">DbeInfo()</a>
+<br>
+<a href="DbInfo().html">DbInfo()</a>
+<br>
+<a href="FieldName().html">FieldName()</a>
+<br>
+<a href="FieldPos().html">FieldPos()</a>
+<br>
+<a href="Type().html">Type()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+Dmlb.ch
+Types.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

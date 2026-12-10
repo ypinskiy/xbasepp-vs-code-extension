@@ -1,0 +1,186 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Making it thread-safe</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-02280-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BFF";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-02290-0000" href="Building_an_Animation_class.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-02270-0000" href="Stopping_a_thread.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Making it thread-safe</span>
+<p class="Para">The example program is now in a stage where we can start an animation,
+retrieve user input while the animation is running, stop the thread and
+restart it if this is necessary. However, there is still one major design
+flaw that makes the example unsuitable for reuse. Just recall how the
+animation is displayed:
+
+</p><pre class="Code">01: // Displays a collection of bitmaps
+02: PROCEDURE Animate( oXbp, aBitmaps )
+<b>03:    STATIC nCurrent := 0</b>
+04:    LOCAL oPS := oXbp:lockPS()
+05:
+06:    nCurrent ++
+07:    IF nCurrent &gt; Len( aBitmaps )
+08:       nCurrent := 1
+09:    ENDIF
+10:
+11:    aBitmaps[ nCurrent ]:draw( oPS, {1,1} )
+12:    oXbp:unlockPS()
+13: RETURN
+</pre>
+<p class="Para">Since the Animate() procedure is entirely executed before it is called
+again, the usage of a STATIC variable for tracing the current bitmap of
+the animation is obvious at first sight. A STATIC variable retains its
+last value and we get the next bitmap to be displayed in a new execution
+cycle by simply incrementing the STATIC variable <i>nCurrent</i> in line #6.
+This is an absolutely correct implementation and a sound program logic
+as long as there is only one animation running.
+
+</p><p class="Para">But what happens if two animations are displayed using two threads? The
+STATIC variable <i>nCurrent</i> would be incremented alternating from two
+threads and this would spoil both animations since the sequence of bitmap
+display is not guaranteed in either case. So, this implementation is
+not thread-safe because procedure Animate() is <b>not re-entrant</b>. It
+cannot be called simultaneously from more than one thread.
+
+</p><p class="Para">This situation is something you will most probably run into if you are not
+familiar with multi-threading, and you must be aware of it! Remember
+the key question: <b>How often is a procedure or function called?</b> This
+question includes not only how often something is called in one thread,
+but also <b>How many threads execute the same code simultaneously?</b>
+If a program code runs perfectly in one thread, it does not mean
+that it will work simultaneously in many threads. Take a look back to the
+discussion in the <a id="GUD-02240-0000" href="The_fundamental_technique.html">The fundamental technique</a>
+section where the STATIC variable <i>nCurrent</i> is said to be "the key"
+for an animation. In fact, using a STATIC variable is a great idea from
+the "animation" point of view, but when we look at the program logic from
+the "multi-threading" point of view, we have to come up with a better idea.
+
+</p><p class="Para">The solution for the problem is to program only functions etc. which are
+re-entrant. This means that the value of variables a function relies on
+must not be changed in different threads at the same time. STATIC variables
+are in most cases unsuitable for multi-threading and we have to change the
+implementation of the Animate() procedure. The easiest way to replace the
+variable <i>nCurrent</i> is the array <i>aBitmaps</i>. The problem is solved
+when the array contains not only XbpBitmap objects but also the array index
+pointing to the current bitmap:
+
+</p><pre class="Code">   { Array index, { XbpBitmap1, XbpBitmap2, XbpBitmap3 } }
+</pre>
+<p class="Para">Using an array of this structure, the Animate() procedure becomes
+thread-safe and looks as follows:
+
+</p><pre class="Code"><b>01: #define BMP_IDX 1</b>
+<b>02: #define BITMAP  2</b>
+03:
+04: // User enters data in Main
+05: PROCEDURE Main
+06:    LOCAL oXbp, aAnimContext, oThread
+07:    LOCAL cFirst := "Henry  ", cLast := "Miller "
+08:
+09:    Setcolor( "N/W,W+/B" )
+10:    CLS
+11:
+12:    oXbp     := XbpStatic():new( ,, {10,300}, {44,44} )
+13:    oXbp:create()
+14:
+15:    <b>aAnimContext</b> := PrepareAnimation( { "Phase1.bmp", ;
+16:                                        "Phase2.bmp", ;
+17:                                        "Phase3.bmp"  } )
+18:
+19:    oThread := Thread():new()
+20:    oThread:setInterval( 10 )
+21:    oThread:start( "Animate", oXbp, <b>aAnimContext</b> )
+22:
+23:    SET CURSOR ON
+24:    @ 10, 10 SAY "Firstname:" GET cFirst
+25:    @ 12, 10 SAY " Lastname:" GET cLast
+26:    READ
+27:
+28:    oThread:setInterval( NIL )
+29:    oThread:synchronize( 0 )
+30:
+31:    WAIT "Thread has stopped"
+32: RETURN
+33:
+34: // Displays a collection of bitmaps
+35: PROCEDURE Animate( oXbp, <b>aAnimContext</b> )
+36:    LOCAL nBitmap, aBitmaps, oPS := oXbp:lockPS()
+37:
+<b>38:    aAnimContext[BMP_IDX] ++
+39:    IF aAnimContext[BMP_IDX] &gt; Len( aAnimContext[BITMAP] )
+40:       aAnimContext[BMP_IDX] := 1
+41:    ENDIF
+42:
+43:   nBitmap  := aAnimContext[BMP_IDX]
+44:   aBitmaps := aAnimContext[BITMAP]
+45:   aBitmaps[ nBitmap ]:draw( oPS, {1,1} )
+46:   oXbp:unlockPS()
+47: RETURN
+48:
+49:
+50: // Loads bitmap files
+51: FUNCTION PrepareAnimation( aFiles )
+52:    LOCAL i, imax := Len( aFiles )
+53:    LOCAL aBitmaps:= Array( imax )
+54:
+55:    FOR i:=1 TO imax
+56:       aBitmaps[i] := XbpBitmap():new():create()
+57:       aBitmaps[i]:loadFile( CompleteFileName( aFiles[i] ) )
+58:    NEXT
+!B59: RETURN { 1, aBitmaps }</b>
+60:
+61:
+62: // Iterate the XPPRESOURCE environment variable for the file
+63: FUNCTION CompleteFileName( cFileName )
+64:    LOCAL nAt, cPath, cEnvPath
+65:
+66:    cEnvPath := GetEnv( "XPPRESOURCE" )
+67:    DO WHILE .NOT. Empty( cEnvPath )
+68:      nAt := At( ";", cEnvPath )
+69:      cPath    := AllTrim( Left( cEnvPath, nAt-1 ) )
+70:      IF File( cPath + [\] + cFileName )
+71:        RETURN( cPath + [\] + cFileName )
+72:      ENDIF
+73:      cEnvPath := AllTrim( SubStr( cEnvPath, nAt+1 ) )
+74:    ENDDO
+75: RETURN ""
+</pre>
+<p class="Para">The result of this implementation is that all data required for an animation
+is stored in one array. Two animations, or threads, respectively, use two
+different arrays holding different data for each animation. This means that
+procedure Animate() can be called from different threads, but each thread
+uses its own array when Animate() is executed. The key for the
+program logic is now that each thread gets its own set of data because
+different arrays arrive in the parameter <i>aBitmaps</i> when the procedure
+is called simultaneously from multiple threads.
+
+
+</p></div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Average and standard deviation</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-02400-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BFT";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-02410-0000" href="About_threads_and_event_loops.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-02390-0000" href="Calculating_statistics_from_databases.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Average and standard deviation</span>
+<p class="Para">After we have seen how to calculate a simple statistic from a database in
+a separate thread, we will discuss now a more complex example. Normally,
+a single figure, like a total, is not sufficient to give a full picture,
+there are more things to look at. Average, percentage, total count or
+standard deviation are common figures in statistical analysis and they are
+quite useful for obtaining meaningful information from a set of data.
+Assume the question "How many cars did we sell in the first quarter of
+this year, what was the average price and what was the total revenue
+compared to the last quarter?".
+
+</p><p class="Para">To compute such figures fast, we must get as much information as
+possible by passing once through a database since skipping through a file
+is the "most expensive" operation. This implies that we have to program a
+function that computes multiple results by passing once through a database.
+Let us first see what this means in terms of code. The function programmed
+in the following example calculates the standard deviation, total count and
+total sum for a numeric database field.
+
+</p><p class="Para"><b>Note:</b> The standard deviation
+indicates how much single values deviate from the average of all values. A
+detailed description of the standard deviation goes beyond the scope of this
+discussion. It can be found in any good statistics book.
+
+</p><pre class="Code">01: PROCEDURE Main
+02:    LOCAL nStdDev, nTotal, nCount, bFor
+03:
+04:    USE Cars
+05:
+06:    bFor    := {|| Month(FIELD-&gt;SELLDATE) &lt; 4 }
+07:
+08:    nStdDev := DbStdDev( "SELLPRICE", bFor, @nTotal, @nCount )
+09:
+10:    ? "# of cars sold:", nCount
+11:    ? "Gross income  :", nTotal
+12:    ? "Average price :", nTotal / nCount
+13:    ? "Std. deviation:", nStdDev
+14: RETURN
+15:
+16:
+17: FUNCTION DbStdDev( cFieldName, bFor, nSum, nCnt )
+18:    LOCAL nPos := Fieldpos( cFieldName )
+19:    LOCAL nSqr := 0
+20:
+21:    nSum := 0
+22:    nCnt := 0
+23:
+24:    DbEval( {|n| n := FieldGet( nPos ), ;
+25:                 nSum += n            , ;
+26:                 nSqr += n ^ 2        , ;
+27:                 nCnt ++              ;
+28:            }, bFor                     )
+29:
+30: RETURN Sqrt( ( (nCnt*nSqr) - (nSum^2) ) / ;
+31:                (nCnt * (nCnt-1) ) )
+</pre>
+<p class="Para">The common single-threaded approach to calculate multiple results with one
+function is to pass parameters with the reference operator (@) to the
+function (line #8) where they are used for computation (lines #21-#27).
+The results are displayed after the function returns (line #10-#13).
+However, it is not possible to pass a parameter by reference to a function
+that is executed in a thread. This would mean to use the @ operator when
+calling the <i>:start()</i> method of a Thread object and in this case, the
+operator is ignored. The parameter would "arrive" in the thread but its
+value would remain unchanged in the calling routine when the thread ends.
+
+</p><p class="Para">There are two possibilities to make the function DbStdDev() "threadable".
+We could replace the LOCAL variables <i>nTotal</i> and <i>nCount</i> with a
+two element array. If it holds the value zero in both elements, the
+array elements can be used for the calculations done in lines
+#25 and #26. In this case, function DbStdDev() would receive the array
+as third parameter and the fourth could be dropped.
+
+</p><p class="Para">Although this possibility is feasible, it is not optimal in terms of
+performance because accessing an array element is slightly slower than
+acessing a LOCAL variable. Since the access takes place within the
+DbEval() code block, the "slightly slower" can accumulate to a considerable
+loss in speed, depending on the size of the database. The better approach is,
+therefore, to embed the LOCAL variables in a code block and pass it to the
+<i>:start()</i> method. This is done in the following code which shows the
+modifications that allow the DbStdDev() function to be executed in a thread.
+Note the lines #6 and #36 when you read the code:
+
+</p><pre class="Code">01: PROCEDURE Main
+02:    LOCAL nStdDev, nTotal, nCount, bFor, bAssign, oThread
+03:
+04:    bFor            := {|| Month(FIELD-&gt;SELLDATE) &lt; 4 }
+05:
+<b>06:    bAssign         := {|n1,n2| nTotal:=n1, nCount:=n2 }</b>
+07:
+<b>08:    oThread         := Thread():new()</b>
+<b>09:    oThread:atStart := {|| DbUseArea(,,"Cars") }</b>
+<b>10:    oThread:atEnd   := {|| DbCloseArea() }</b>
+11:
+<b>12:    oThread:start( "DbStdDev", "SELLPRICE", bFor, bAssign )</b>
+<b>13:    oThread:synchronize(0)</b>
+14:
+<b>15:    nStdDev         := oThread:result</b>
+16:
+17:    ? "# of cars sold:", nCount
+18:    ? "Gross income  :", nTotal
+19:    ? "Average price :", nTotal / nCount
+20:    ? "Std. deviation:", nStdDev
+21: RETURN
+22:
+23:
+<b>24: FUNCTION DbStdDev( cFieldName, bFor, bAsgn )</b>
+25:    LOCAL nPos := Fieldpos( cFieldName )
+26:    LOCAL nSqr := 0
+<b>27:    LOCAL nSum := 0</b>
+<b>28:    LOCAL nCnt := 0</b>
+29:
+30:    DbEval( {|n| n := FieldGet( nPos ), ;
+31:                 nSum += n            , ;
+32:                 nSqr += n ^ 2        , ;
+33:                 nCnt ++              ;
+34:            }, bFor                     )
+35:
+<b>36:    Eval( bAsgn, nSum, nCnt )</b>
+37:
+38: RETURN Sqrt( ( (nCnt*nSqr) - (nSum^2) ) / ;
+39:                (nCnt * (nCnt-1) ) )
+</pre>
+<p class="Para">The code demonstrates an elegant solution to work around the shortcoming of
+the reference operator when a function is to run in a thread. The programming
+technique of embedding LOCAL variables in a code block can be used whenever
+LOCALs must be accessible outside the function where they are declared.
+By embedding the two LOCALs <i>nTotal</i> and <i>nCount</i> in line
+#6, they remain accessible <b>inside</b> the code block, and the values
+computed in DbStdDev() are assigned to the variables in line #36 where the
+code block is evaluated and receives the computed data as parameters.
+
+</p><p class="Para">Function DbStdDev() is very useful for statistical analysis since it
+computes three key figures (total count, total sum, standard deviation) that
+can be used to derive other key figures easily, like average or percentage,
+for example. During significant "number crunching" -which can be
+very time consuming- the user can do other things while the thread is
+running. As a matter of fact, you could insert whatever code you like between
+line #12 and #13 where the new thread is started and synchronized with the
+current thread. Note also line #15: the return value of DbStdDev() is obtained
+from the Thread object. It stores the return value of the function
+executed in the thread in its instance variable <i>:result</i>.
+
+</p></div><!-- id="content" -->
+</body>
+</html>

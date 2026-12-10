@@ -1,0 +1,116 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DbUnlockAll()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04650-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04660-0000" href="DbUpdate().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04640-0000" href="DbUnlock().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DbUnlockAll().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DbUnlockAll().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DbUnlockAll().html#Example')">Example</a>
+</li>
+<li>
+<a href="DbUnlockAll().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DbUnlockAll()</h1>
+<a id="REF-04650-0010"></a><p class="descr">Releases all file and record locks in all work areas.
+
+</p>
+<a name="syntax" /><pre class="Syntax">DbUnlockAll() --&gt; NIL
+</pre>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of DbUnlockAll() is always NIL.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<a id="REF-04650-0060"></a><p class="Para">
+The database function DbUnlockAll() removes all existing record and
+file locks in all work areas. The function is only meaningful when files
+are open in SHARED mode.
+</p><p class="Para">The command UNLOCK ALL can be used instead of DbUnlockAll().
+</p>
+<h3 class="Heading" id="REF-04650-0080"><a name="Example">DbUnlockAll() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, a record is locked before it is
+// marked as deleted. If the record could be locked,
+// all record locks are released after the deletion.
+
+   PROCEDURE Main
+
+      USE Customer ALIAS Cust NEW SHARED
+      USE Invoice ALIAS Inv NEW SHARED
+
+      SELECT Cust
+      GOTO 10
+
+      IF Cust-&gt;( RLock() )
+         Cust-&gt;( DbDelete() )
+         ? "Record No 10 is deleted"
+      ELSE
+         ? "Record No 10 cannot be locked"
+      ENDIF
+
+      DbUnlockAll()
+
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DbRLock().html">DbRLock()</a>
+<br>
+<a href="DbUnlock().html">DbUnlock()</a>
+<br>
+<a href="FLock().html">FLock()</a>
+<br>
+<a href="RLock().html">RLock()</a>
+<br>
+<a href="UNLOCK.html">UNLOCK</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

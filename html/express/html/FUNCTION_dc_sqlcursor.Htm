@@ -1,0 +1,91 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_sqlcursor()</h2>
+<h3>Create a SQL cursor via SQLexpress</h3>
+DC_SQLCursor() is a front-end to all the SQLexpress functions
+that return a SQL cursor.  <br><br>
+<h3>Syntax:</h3><pre>DC_SQLCursor( [<a href=#dc_sqlcursor:oConn>&#060oConn&#062</a>], ;
+              [<a href=#dc_sqlcursor:nType>&#060nType&#062</a>], ;
+              [@<a href=#dc_sqlcursor:nSuccess>&#060nSuccess&#062</a>], ;
+              [<a href=#dc_sqlcursor:cStatement>&#060cStatement&#062</a>], ;
+              [<a href=#dc_sqlcursor:bSQLParam>&#060bSQLParam&#062</a>], ;
+              [<a href=#dc_sqlcursor:aPrimaryKeys>&#060aPrimaryKeys&#062</a>], ;
+              [<a href=#dc_sqlcursor:nMaxRows>&#060nMaxRows&#062</a>], ;
+              [<a href=#dc_sqlcursor:abAddCol>&#060abAddCol&#062</a>], ;
+              [<a href=#dc_sqlcursor:bFilter>&#060bFilter&#062</a>], ;
+              [<a href=#dc_sqlcursor:lTrim>&#060lTrim&#062</a>], ;
+              [<a href=#dc_sqlcursor:lDateTimeAsDate>&#060lDateTimeAsDate&#062</a>], ;
+              [<a href=#dc_sqlcursor:cTableName>&#060cTableName&#062</a>] ) -&#062 oCursor
+
+
+</pre>
+<h3>Returns:</h3><pre>An SQLexpress cursor object.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_sqlcursor:oConn"></a>&#060oConn&#062 is an SQL connection object previously created with
+SQLConnection or DC_SQLConnection.  If this parameter is not 
+passed then the value returned by DC_SQLConnection() is the
+default.
+
+<a name="dc_sqlcursor:nType"></a>&#060nType&#062 is the type of cursor to create.  See the SQLexpress
+documentation for more information.
+
+&#060nType&#062 Description
+------- ------------------------------------------------------
+   0    SQLSelect() with a read/write dynamic cursor
+   1    SQLSelect() with a read-only dynamic cursor
+   2    SQLDataSet()
+   3    SQLListColumnPrivileges()
+   4    SQLListColumns()
+   5    SQLListForeignKeys()
+   6    SQLListPrimaryKeys()
+   7    SQLListProcedureColumns()
+   8    SQLListProcedures()
+   9    SQLListSpecialColumns()
+  10    SQLListStatistics()
+  11    SQLListTablePrivileges()
+  12    SQLListTables()
+  13    SQLListTypeInfo()
+
+<a name="dc_sqlcursor:nSuccess"></a>@&#060nSuccess&#062 is a numeric variable, passed by reference, to store
+the value returned by the oCursor:execute() method.  See the
+SQLexpress documention for more information.
+
+<a name="dc_sqlcursor:cStatement"></a>&#060cStatement&#062 is the SQL statement.  This is required only for
+&#060nTypes&#062 1 thru 3.
+
+<a name="dc_sqlcursor:bFilter"></a><a name="dc_sqlcursor:abAddCol"></a><a name="dc_sqlcursor:nMaxRows"></a><a name="dc_sqlcursor:aPrimaryKeys"></a><a name="dc_sqlcursor:bSQLParam"></a>&#060bSQLParam&#062, &#060aPrimaryKeys&#062, &#060nMaxRows&#062, &#060abAddCol&#062, &#060bFilter&#062,
+<a name="dc_sqlcursor:lDateTimeAsDate"></a><a name="dc_sqlcursor:lTrim"></a>&#060lTrim&#062 and &#060lDateTimeAsDate&#062 are used only with &#060nType&#062 of 3.
+See SQLDataSet() in the SQLexpress documentation for more 
+information.
+
+
+</pre>
+<h3>Examples:</h3><pre>DC_SQLConnectString('MYCONNECT.INI')
+oConn := DC_SQLConnection()
+IF Valtype(oConn) # 'O'
+  RETURN nil
+ENDIF
+
+cStatement := 'SELECT * FROM INVOICES'
+
+oCursor := DC_SQLCursor(,,,cStatement)
+
+@ 0,0 DCBROWSE oBrowse DATA oCursor SIZE 100,20
+
+DCBROWSECOL DATA DC_SQLFieldBlock( oCursor, 'INV_NMBR' ) ;
+  PARENT oBrowse WIDTH 10 HEADER 'Invoice #'
+
+DCBROWSECOL DATA DC_SQLFieldBlock( oCursor, 'INV_DATE' ) ;
+  PARENT oBrowse WIDTH 10 HEADER 'Date'
+
+DCREAD GUI FIT
+
+</pre>
+<h3>Files:</h3><pre>_DCSQL, DCLIPX.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_sqlfieldblock.HTM">dc_sqlfieldblock()</A>
+   <A HREF="FUNCTION_dc_sqlgetsetblock.HTM">dc_sqlgetsetblock()</A>
+   <A HREF="FUNCTION_dc_sqlsortblock.HTM">dc_sqlsortblock()</A>
+   <A HREF="FUNCTION_dc_sqlconnection.HTM">dc_sqlconnection()</A>
+</pre>
+</html>

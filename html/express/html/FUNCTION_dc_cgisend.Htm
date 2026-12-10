@@ -1,0 +1,122 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_cgisend()</h2>
+<h3>Send data to the web browser</h3>
+ DC_CGISend() is used to send HTML data to the web browser.
+
+<h3>Syntax:</h3><pre> DC_CGISend( <a href=#dc_cgisend:cHTML>&#060cHTML&#062</a>, [&#060oHtml&#062] ) -&#062 nil
+
+</pre>
+<h3>Returns:</h3><pre> Nil.
+
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_cgisend:cHTML"></a>&#060cHTML&#062 is any HTML response.  The text will be added to any
+previous calls to DC_CGISend() in the program and all text
+will be sent when the program terminates.
+
+&#060oHtml&#062 is the HTML3 object passed to the program.  If this
+parameter is not used then the HTML3 object posted by the
+DC_CGIInit() function will be used.  CAUTION: When running 
+heavily loaded CGI programs that may receive simultaneous hits
+it is recommended that this parameter be used.
+</pre>
+<h3>Notes:</h3> This must be the first DC_CGI*() function called in a WAA  program.
+<h3>Examples:</h3><pre>&#060form METHOD="POST" ACTION="/cgi-bin/waa1gate.exe?dummy=0"&#062
+
+     Your Name &#060input NAME="Name" TYPE="TEXT" size="20"&#062  
+       Company &#060input NAME="Company" TYPE="TEXT" size="20"&#062 
+       Street1 &#060input NAME="Street1" TYPE="TEXT" size="20"&#062
+       Street2 &#060input NAME="Street2" TYPE="TEXT" size="20"&#062
+          City &#060input NAME="City" TYPE="TEXT" size="20"&#062  
+         State &#060input NAME="State" SIZE="10" TYPE="TEXT"&#062  
+           Zip &#060input NAME="Zip" TYPE="TEXT" SIZE="10"&#062
+       Country &#060input NAME="Country" TYPE="TEXT" size="20"&#062
+E-Mail Address &#060input NAME="Email" TYPE="TEXT" size="20"&#062
+         Phone &#060input NAME="Phone" TYPE="TEXT" size="20"&#062
+           Fax &#060input NAME="Fax" TYPE="TEXT" size="20"&#062
+
+&#060input type=hidden name="WAA_PACKAGE" value="DS"&#062
+&#060input type=hidden name="WAA_FORM" value="FreeDownload"&#062
+&#060input type=SUBMIT name="FreeDownload" value="Download!"
+&#060/form&#062
+
+
+FUNCTION _register( oPackage )
+
+oPackage:registerForm( 'FreeDownload' )
+
+RETURN .T.
+
+* -----------------
+
+FUNCTION FreeDownload( oHtml, oContext )
+
+LOCAL cName, cStreet1, cStreet2, cCompany, ;
+      cEmail, cState, cZip, cPhone, cFax, cCountry, cCity
+
+IF !DC_CGIInit(oHtml, oContext)
+  RETURN .f.
+ENDIF
+
+dbeSetDefault('DBFCDX')
+
+cName := DC_CGIGetParmVal('Name')
+cCompany := DC_CGIGetParmVal('Company')
+cStreet1 := DC_CGIGetParmVal('Street1')
+cStreet2 := DC_CGIGetParmVal('Street2')
+cState := DC_CGIGetParmVal('State')
+cZip := DC_CGIGetParmVal('Zip')
+cEmail := DC_CGIGetParmVal('Email')
+cCountry := DC_CGIGetParmVal('Country')
+cCity := DC_CGIGetParmVal('City')
+cPhone := DC_CGIGetParmVal('Phone')
+cFax := DC_CGIGetParmVal('Fax')
+
+IF Empty(cName) .OR. !'@'$cEmail
+
+  oHTML:message( "Error", ;
+  'Please provide a Name and E-mail Address.&#060p&#062' + ;
+  'Click on your Back Button to return to the download page.&#060p&#062')
+  DC_CGIQuit()
+  RETURN .t.
+
+ELSE
+
+  USE register INDEX register.cdx
+  OrdSetFocus('EMAIL')
+  SEEK Upper(Alltrim(cEmail))
+  IF Eof() .AND. DC_AddRec(10)
+    REPL REGISTER-&#062name WITH cName,;
+         REGISTER-&#062company WITH cCompany,;
+         REGISTER-&#062street1 WITH cStreet1,;
+         REGISTER-&#062street2 WITH cStreet2,;
+         REGISTER-&#062city WITH cCity,;
+         REGISTER-&#062country WITH cCountry,;
+         REGISTER-&#062state WITH cState,;
+         REGISTER-&#062zip WITH cZip,;
+         REGISTER-&#062phone WITH cPhone,;
+         REGISTER-&#062fax WITH cFax,;
+         REGISTER-&#062email WITH cEmail,;
+         REGISTER-&#062filename WITH cVariable,;
+         REGISTER-&#062date WITH Date(),;
+         REGISTER-&#062time WITH Time()
+     UNLOCK
+   ENDIF
+
+   RunShell('/C C:\spimail\sm.exe /t:' + Alltrim(cEmail) + ;
+            ' /s:"File Download Instructions"' + ;
+            ' /m:' + MemoRead('download.txt',,.t.,.t. )
+
+   cHtml += 'An email message has been sent to &#060em&#062&#060b&#062' + Alltrim(cEmail) + ;
+            ' &#060/b&#062&#060/em&#062with download instructions&#060br&#062&#060br&#062'
+
+  DC_CGISend(cHtml)
+
+ENDIF
+
+RETURN</pre>
+<h3>Files:</h3><pre>_DCCGI.PRG, DCLIPX.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_cgiinit.HTM">dc_cgiinit()</A>
+</pre>
+</html>

@@ -1,0 +1,191 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>NTXDBE (ORDER component)</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-10020-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BNL";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-10030-0000" href="Configuration_of_the_NTXDBE_with_DbeInfo().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-10010-0000" href="Constants_for_the_function_FieldInfo().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">NTXDBE (ORDER component)</span>
+<a id="REF-10020-0010"></a><p class="Para">
+The DatabaseEngine NTXDBE manages index files in the NTX format. This
+is the native Clipper index file format and used as the default format
+for building indexes in Xbase++. The default can be changed by modifying
+the file DBESYS.PRG in the ..\SOURCE\SYS directory. The DbeSys() function
+in this file is automatically called at program start, prior to the Main
+procedure. A customized DBESYS.PRG must then be linked explicitly to the
+EXE file.
+</p><a id="REF-10020-0020"></a><p class="Para">
+The NTX file format has undergone changes. The NTXDBE supports the NTX
+file format as it is defined by Clipper 5.2 and higher.
+An overview of its features is listed below:
+
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Specifications for NTX files</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Element</td>
+
+<td class="xpprefcoltitle">Specification</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2"> *) With Xbase++ 1.9 or higher</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>File size</td>
+<td>Limited to the offset for record locks, the default is 1 GB (10^9 Bytes)</td>
+</tr>
+
+<tr>
+<td>Data types</td>
+<td>C, D, L, N, no memo</td>
+</tr>
+
+<tr>
+<td>Max. length for:</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td> - index expression</td>
+<td>255 characters</td>
+</tr>
+
+<tr>
+<td> - FOR expression</td>
+<td>255 characters</td>
+</tr>
+
+<tr>
+<td> - TAG name</td>
+<td>10 characters</td>
+</tr>
+
+<tr>
+<td>Indexes per file</td>
+<td>One</td>
+</tr>
+
+<tr>
+<td>FOR expression</td>
+<td>Supported</td>
+</tr>
+
+<tr>
+<td>TAG expression</td>
+<td>Supported</td>
+</tr>
+
+<tr>
+<td>WHILE expression</td>
+<td>Supported *)</td>
+</tr>
+
+<tr>
+<td>EVAL..EVERY clause</td>
+<td>Ignored</td>
+</tr>
+
+<tr>
+<td>RECORD clause</td>
+<td>Ignored</td>
+</tr>
+
+<tr>
+<td>ALL..NEXT..REST clauses</td>
+<td>Ignored</td>
+</tr>
+
+<tr>
+<td>SET CHARSET</td>
+<td>Index is based on the OEM character set</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para"><b>Clipper compatibility issue regarding tag names</b>
+</p><p class="Para">The NTXDBE uses as default value for the TAG option in the INDEX command
+the name of the index file without extension. As a consequence,
+index file names cannot differ only by extension unless the TAG option
+is used in the INDEX command. For example, this is illegal:
+
+</p><pre class="Code">   INDEX ON Lastname TO Name.nt1
+   INDEX ON Firstname TO Name.nt2
+   SET INDEX TO Name.nt1, Name.nt2
+</pre>
+<p class="Para">In this case, "Name" is used implicitly as TAG name for two indexes which
+results in a runtime error. This can be solved by specifying two
+different tag names:
+
+</p><pre class="Code">   INDEX ON Lastname  TAG Last  TO Name.nt1
+   INDEX ON Firstname TAG First TO Name.nt2
+   SET INDEX TO Name.nt1, Name.nt2
+</pre>
+<p class="Para"><b>NTXDBE and runtime collation tables</b>
+</p><p class="Para">The NTX DatabaseEngine uses the collation settings of the Xbase++ runtime
+to compare key-values and determine the sorting order. However, the NTX
+file format does not store any collation table specific information in
+the index header. Therefore great care must be exercised to setup the
+proper collation table using the SET COLLATION TO command when working
+with NTX files. Accessing the same NTX file using different collation tables
+will lead to indeterminate errors; e.g. key-values not found at seek or index
+corruption.
+
+</p><p class="Para"><b>Note:</b> Customers who need support collation tables and/or sorting 
+orders which are not supported by Xbase++ may create their own collation 
+table using the function SetCollationTable(). The resulting user-defined 
+collation table then is used by the NTX DatabaseEngine automatically.
+
+</p></div><!-- id="content" -->
+</body>
+</html>

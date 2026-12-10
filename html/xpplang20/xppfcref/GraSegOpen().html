@@ -1,0 +1,202 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>GraSegOpen()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-05760-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-05770-0000" href="GraSegPickResolution().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-05750-0000" href="GraSegLoad().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="GraSegOpen().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="GraSegOpen().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('GraSegOpen().html#Example')">Example</a>
+</li>
+<li>
+<a href="GraSegOpen().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">GraSegOpen()</h1>
+<a id="REF-05760-0010"></a><p class="descr">Begins the definition of a graphic segment.
+
+</p>
+<a name="syntax" /><pre class="Syntax">GraSegOpen( [&lt;oPS&gt;], [&lt;nMode&gt;], [&lt;nSegmentID&gt;] ) --&gt; nSegmentID
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;oPS&gt;
+</dt><dd><p class="Para">The argument <i>&lt;oPS&gt;</i> specifies the presentation space where
+a graphic segment is defined.
+If the current window is an XbpCrt window, <i>&lt;oPS&gt;</i>
+is optional. If it is NIL, the return value of SetAppWindow():presSpace()
+is used. In all other cases <i>&lt;oPS&gt;</i> is not optional. It must be
+created using XbpPresSpace():new().
+A "Micro PS" cannot be used for this function.
+</p></dd><dt>&lt;nMode&gt;
+</dt><dd><p class="Para">The parameter <i>&lt;nMode&gt;</i> specifies one of the two #define constants
+GRA_SEG_MODIFIABLE or GRA_SEG_NIL. The default value is
+GRA_SEG_MODIFIABLE, which indicates that a segment can later be changed.
+If GRA_SEG_NIL is specified, the segment cannot be changed and it is also
+not registered for the function GraSegFind(). A segment receives the
+segment ID 0 in the mode GRA_SEG_NIL and can only be displayed when no
+segment ID is specified to GraSegDraw().
+</p></dd><dt>&lt;nSegmentID&gt;
+</dt><dd><p class="Para">If a graphic segment is opened in the mode GRA_SEG_MODIFIABLE and closed
+by the GraSegClose() function, it can be re-opened by passing the return
+value of the initial GraSegOpen() call as third parameter. This is
+the numeric ID of the segment.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">GraSegOpen() returns a numeric value by which the graphic segment is
+later identified. If the constant GRA_SEG_NIL is used for <i>&lt;nMode&gt;</i>,
+the return value is always 0.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function GraSegOpen() begins the definition for a graphic segment. A
+segment is created using graphic primitives such as GraLine(), GraArc(),
+GraSpline() or GraStringAt() and must be terminated by the function
+GraSegClose(). A segment records all graphic primitives which are
+executed between GraSegOpen() and GraSegClose(). A segment can then be
+drawn on the screen repeatedly without further calls to the graphic
+primitives. The drawing of a segment occurs using the function
+GraSegDraw().
+</p><p class="Para">When GraSegOpen() is called, the current attribute settings for graphic primitives
+are not stored in the new segment. When a segment is
+to store colors or line attributes, for example, the attributes must be
+re-defined after the segment is opened.
+</p><p class="Para">A graphic segment is similar to a graphic path. But, multiple operations
+can be performed with a segment while only one can be performed with a
+path. For many operations, like scaling or rotation, a segment must be
+identified through its numeric segment ID returned by GraSegOpen().
+</p><p class="Para"><b>Note:</b> That is analogous to the opening of a file with FOpen().
+</p><p class="Para">The functions GraSegOpen() and GraSegClose() cannot be nested. After
+GraSegOpen(), a call to the function GraSegClose() must occur so that
+graphic primitives can again be used for normal drawing without being
+recorded in a segment. In addition, it is not possible to create
+graphic segments as part of a graphic path (a call to GraSegOpen()
+within GraPathBegin() ... GraPathEnd() is illegal).
+</p><p class="Para"><b>Limitations</b>
+</p><p class="Para">Within a presentation space many segments can exist with the segment ID
+0, each segment ID not equal to zero exists only once. The maximum
+number of segments for a presentation space is limited to 16378 (16kB).
+</p><p class="Para"><b>Display modes for graphic segments</b>
+</p><p class="Para">The drawing or output of a graphic segment occurs in a presentation
+space which represents an abstract drawing surface (see XbpPresSpace()).
+The presentation space defines the display mode for graphic segments via
+the method <i>:drawMode()</i>. As an alternative, the display mode can be
+set by the function GraSegDrawMode() (see GraSegDrawMode()). In the
+default display mode GRA_DM_DRAWANDRETAIN, a graphic segment is already
+visible when the function GraSegClose() is called.
+</p>
+<h3 class="Heading" id="REF-05760-0210"><a name="Example">Drawing with graphic segments </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-05760-0210"></a><pre class="Code">// The example shows the basic procedures for the
+// generation and display of graphic segments and demonstrates
+// the effect of both display modes GRA_DM_DRAWANDRETAIN and
+// GRA_DM_RETAIN.
+
+   PROCEDURE Main
+      LOCAL nSegmentA , nSegmentB
+
+      SetColor("N/W")                  // fill window with pale gray
+      CLS
+
+      GraSegDrawMode( NIL, GRA_DM_DRAWANDRETAIN )
+
+      nSegmentA := GraSegOpen()        // create &amp; display segment A
+         GraArc( NIL, { 95,215},  52,,,, GRA_FILL )
+         GraBox( NIL, { 40,160}, {150,270}, GRA_OUTLINE )
+      GraSegClose()
+
+      WAIT "Segment A is created and displayed"
+
+      GraSegDrawMode( NIL, GRA_DM_RETAIN )
+
+      nSegmentB := GraSegOpen()        // create segment B
+         GraArc( NIL, {390,215}, 130,,,, GRA_OUTLINE )
+         GraBox( NIL, {300,120}, {480,310}, GRA_FILL )
+      GraSegClose()
+
+      WAIT "Segment B is created"
+
+      GraSegDraw( NIL, nSegmentB )     // display segment B
+
+      WAIT "Segment B is displayed"
+      CLS                              // erase everything
+
+      WAIT "Both segments will be redisplayed"
+
+      GraSegDraw( NIL, nSegmentA )
+      GraSegDraw( NIL, nSegmentB )
+
+      Inkey(0)
+
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="GraPathBegin().html">GraPathBegin()</a>
+<br>
+<a href="GraSegClose().html">GraSegClose()</a>
+<br>
+<a href="GraSegDestroy().html">GraSegDestroy()</a>
+<br>
+<a href="GraSegDraw().html">GraSegDraw()</a>
+<br>
+<a href="GraSegDrawMode().html">GraSegDrawMode()</a>
+<br>
+<a href="GraSegFind().html">GraSegFind()</a>
+<br>
+<a href="GraSegPriority().html">GraSegPriority()</a>
+<br>
+<a href="../xppcref/XbpPresSpace().html">XbpPresSpace()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+Gra.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPUI1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

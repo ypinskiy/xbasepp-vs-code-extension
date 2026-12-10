@@ -1,0 +1,98 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Using a project file</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="TOOL-00490-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BBL";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="TOOL-00500-0000" href="The_structure_of_a_project_file.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="TOOL-00480-0000" href="Creating_a_project_file_(XPJ_file).html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Using a project file</span>
+<a id="TOOL-00490-0010"></a><p class="Para">
+Once a project file (XPJ) is created, it can be built and maintained by 
+invoking pbuild.exe on the command line. In the following, typical usage
+scenarios involving XPJ files are outlined. For more details and a
+thorough explanation of the ProjectBuilder options used in the examples,
+please refer to the section 
+<a id="TOOL-00520-000" href="Command_line_options_for_PBUILD_EXE.html">Command line options for PBUILD.EXE</a>.
+
+</p><blockquote><p class="Para">Note: By default, the ProjectBuilder searches for a project file named
+project.xpj in the current directory. Also, a default extension of .xpj is
+assumed in case no extension is specified. 
+
+</p></blockquote><span class="subhead">Typical usage scenarios with project files</span>
+<p class="Para"><b>Building the project</b>
+
+</p><p class="Para">This recompiles only modified source files and creates the corresponding
+target(s).
+
+</p><pre class="Code">   1) // Building the project
+      pbuild               // (project.xpj)
+      pbuild customer      // (customer.xpj)
+      pbuild customer.xpj
+
+   2) // Building a specific target
+      pbuild /t:myapp.exe  // (project.xpj)
+      pbuild customer.xpj /t:demo.dll
+</pre>
+<p class="Para"><b>Rebuild everything</b> 
+
+</p><p class="Para">This recompiles all source files and builds the respective target(s),
+regardless of whether changes have been made since the last build.
+
+</p><pre class="Code">   1) // Rebuilding all targets in a project 
+      pbuild /a            // (project.xpj)
+      pbuild customer /a   // (customer.xpj)
+
+   2) // Rebuilding everything in target myapp.exe
+      pbuild customer.xpj /t:myapp.exe /a
+</pre>
+<p class="Para"><b>Cleaning up</b> 
+
+</p><p class="Para">This removes all intermediate files as well as the target
+binaries. Sources and other files referenced in the project
+file are not affected.
+
+</p><pre class="Code">   1) // Cleaning up the whole project
+      pbuild /c   // (project.xpj)
+
+   1) // Cleaning up a single target
+      pbuild customer.xpj /t:myapp.exe /c
+</pre>
+<p class="Para"><b>Rebulding dependencies</b> 
+
+</p><p class="Para">When sources files are added or removed to a project file, the 
+dependenciies of the corresponding target(s) may have to be
+recomputed to ensure the ProjectBuilder correctly detects changes
+in and recompiles these files when the project is next rebuilt.
+
+</p><pre class="Code">   1) pbuild /g   // (project.xpj)
+</pre>
+</div><!-- id="content" -->
+</body>
+</html>

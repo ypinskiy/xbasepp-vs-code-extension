@@ -1,0 +1,235 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Differences in the preprocessor and compiler</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-02140-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BH2";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-02150-0000" href="Differences_between_Clipper_'87_and_Xbase_.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-02130-0000" href="Information_for_Clipper_Programmers.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Differences in the preprocessor and compiler</span>
+<p class="Para">The results of the Xbase++ and Clipper preprocessors and compilers
+differ in some very special situations. The following code examples show
+some situations where the Clipper preprocessor or compiler deviates from
+the Xbase++ preprocessor or compiler.
+
+</p><p class="Para"><b>Command options</b>
+</p><p class="Para">Using reserved function names as options in user-defined commands can
+lead to problems with the preprocessor in Xbase++. For example:
+
+</p><pre class="Code">   #command @ &lt;row&gt;, &lt;col&gt; MYCOMMAND &lt;expr&gt; [MIN &lt;min&gt;] [MAX &lt;max&gt;] ;
+         =&gt; MyFunction( &lt;row&gt;, &lt;col&gt;, &lt;expr&gt;, &lt;min&gt;, &lt;max&gt;)
+</pre>
+<p class="Para">This command is translated correctly unless the function Min() or Max()
+is used for the optional parameters &lt;min&gt; and &lt;max&gt;. The following would
+not be permitted in Xbase++:
+
+</p><pre class="Code">   @ 10,20 MYCOMMAND "DoSomething" MIN Min(10,x)
+</pre>
+<p class="Para">In this case, the keyword used as part of the option of the command is
+identical to the keyword for the optional parameters. This is not
+permitted in Xbase++.
+
+</p><p class="Para"><b>Numeric constants</b>
+</p><p class="Para">Numeric constants can be programmed in Xbase++ using decimal, hexadecimal
+or scientific notation. Clipper understands only decimal notation.
+The following constants are valid in Xbase++:
+
+</p><pre class="Code">     3.1415926     // decimal
+     0xFF          // hexadecimal
+     10.1E-10      // scientific
+</pre>
+<p class="Para"><b>PARAMETERS statement</b>
+</p><p class="Para">With the PARAMETERS statement, the Xbase++ compiler is more strict than
+Clipper. The statement is used to declare formal parameters for functions
+or procedures as variables of the PRIVATE storage class (Clipper '87).
+Since PARAMETERS is an executable statement, it may only be used <b>after</b>
+lexical variable declarations like LOCAL or STATIC. For example:
+
+</p><pre class="Code">    // Permitted                // Not permitted
+    PROCEDURE MyProc            PROCEDURE MyProc            
+       LOCAL cString               PARAMETERS p1, p2        
+       PARAMETERS p1, p2           LOCAL cString            
+                                                            
+       &lt;Code&gt;                      &lt;Code&gt;                   
+    RETURN                      RETURN                      
+</pre>
+<p class="Para"><b>Note:</b> In Xbase++, formal parameters should not be declared using
+PARAMETERS. Instead, a comma-separated list of parameters should be
+written within parentheses when declaring procedures, functions or
+methods:
+</p><pre class="Code">    PROCEDURE MyProc( p1, p2 )
+       LOCAL cString    
+                        
+       &lt;Code&gt;           
+    RETURN              
+</pre>
+<p class="Para"><b>Alias operator</b>
+</p><p class="Para">In Xbase++, only one variable identifier or the macro operator may be
+specified after the alias operator for dynamic memory variables M-&gt; or
+MEMVAR-&gt; and field variables FIELD-&gt;. An expression, with or without
+parentheses, cannot be used in these cases.
+
+
+</p><pre class="Code">   MEMVAR-&gt;(&amp;cField)           // is supported in Clipper,
+   FIELD-&gt;(&amp;cField)            // but not in Xbase++
+</pre>
+<p class="Para">Correct in Xbase++:
+
+</p><pre class="Code">   MEMVAR-&gt;&amp;(cField)
+   FIELD-&gt;&amp;(cField)
+</pre>
+<p class="Para"><b>Macro operator &amp;</b>
+</p><p class="Para">When the macro operator is used within code blocks, Xbase++ always
+employs what is called "late evaluation". This can lead to different
+results in special cases. For example:
+
+</p><pre class="Code">   LOCAL  oTBrowse, oTBColumn, i
+   PRIVATE cFieldName
+
+   USE Customer NEW
+   oTBrowse:= TBrowseNew()
+
+   FOR i:=1 TO FCount()
+      cFieldName := FieldName(i)
+      oTBColumn  := TBColumnNew( cFieldName, {|| &amp;cFieldName } )
+      oTbrowse:addColumn( oTBColumn )
+   NEXT
+</pre>
+<p class="Para">The intention of this program code is to create a TBrowse object that
+displays columns for all fields in a database. The field name is
+assigned to a PRIVATE variable that is macro-expanded within the code
+block. In Clipper, "early evaluation" occurs and the code block
+references the field whose name is contained in the PRIVATE variable
+<i>cFieldName</i> when the code block is created. In Xbase++, the macro
+expression is only evaluated when the code block is evaluated. Because
+of this, all columns in the TBrowse object display the contents of the
+last field, since its name is contained in the variable <i>cFieldName</i>
+after the FOR...NEXT loop terminates. The following would be the correct
+code to use in this situation under Xbase++:
+
+</p><pre class="Code">      oTBColumn  := TBColumnNew( cFieldName, &amp;("{||"+cFieldName+"}") )
+</pre>
+<p class="Para">In this case, "early evaluation" is forced because the code block is
+first created as a character string and then macro-expanded. The code
+block then contains a reference to the actual field variable and not to
+the PRIVATE variable <i>cFieldName</i>.
+
+</p><p class="Para">The creation of file names with consecutive numbers as extension can be
+solved in Clipper in the following way:
+
+</p><pre class="Code">   PRIVATE nNumber := "1"
+
+   RESTORE FROM SaveFile.&amp;nNumber
+</pre>
+<p class="Para">This macro expression is not valid in Xbase++. It must be recoded, for
+example by first assigning the file name to a variable and then using the
+variable as command parameter:
+
+</p><pre class="Code">   PRIVATE nNumber   := "1"
+   PRIVATE cFileName := "SaveFile.&amp;nNumber"
+
+   RESTORE FROM &amp;cFileName
+</pre>
+<p class="Para">If a syntax error is reported when a Clipper program is compiled in
+Xbase++, the Xbase++ preprocessor output should be checked to see if it
+has generated the correct code. The output of the preprocessor can be
+written to a PPO file using the compiler option /p.
+
+</p><pre class="Code">   USE &amp;(dictionary-&gt;cFilename)
+</pre>
+<p class="Para">The line above can be used in Clipper to open a file (cFilename) whose
+name is stored in a database (dictionary). The Xbase++ preprocessor
+converts &amp;(...) to a character string. The correct code for Xbase++ is:
+
+</p><pre class="Code">   USE (dictionary-&gt;cFilename)
+</pre>
+<p class="Para"><a id="GUD-02140-0350" name="GUD-02140-0350"></a><span class="updated"><b>Array operator [ ]</b>
+</span></p><p class="Para"><a id="GUD-02140-0360" name="GUD-02140-0360"></a><span class="updated">The array operator is called index operator in Xbase++ and is not restricted 
+to values of data type Array, but can also be used for character strings, numerics
+or Objects. In this case, the operator retrieves a single character of a string at 
+a specific position, the bit value from a numeric or the exported member variable
+of the object. Using the index operator for Strings increases performance dramatically.
+
+</span></p><pre class="Code">   LOCAL cName := "Xbase++"
+   
+   cChar := SubStr( cName, 3, 1 )   // Clipper style
+
+   cChar := cName[3]                // Xbase++ style
+</pre>
+<p class="Para"><b>Substring operator $</b>
+</p><p class="Para">The substring operator is not restricted to values of data type Character, but
+can also be used to check if a value is stored in an array. If the
+right operand is a value of data type Array, the operator searches the
+value of the left operand in the array and returns .T. (true) if the
+value is found, otherwise it returns .F. (false). This is valid code in
+Xbase++, but not in Clipper:
+
+</p><pre class="Code">   ? 2     $ {2,4,6}                // result: .T.
+   ? 4     $ {{1,2},{4,6}}          // result: .T.
+
+   ? {1,6} $ {1,2,4,6}              // result: .T.
+</pre>
+<p class="Para"><b>Reference operator @</b>
+</p><p class="Para">Clipper allows the following:
+
+</p><pre class="Code">   x := IIf( y, @param, z )
+</pre>
+<p class="Para">When this code is compiled and executed under Clipper, x contains a
+reference to param if y equals .T. (true). This is not the case in
+Xbase++.
+
+</p><p class="Para">On the other hand, with Xbase++, any variable can be passed by reference
+to functions, procedures or methods. This includes array elements,
+member variables and field variables. The following function calls are
+allowed with Xbase++ but not with Clipper:
+ 
+</p><pre class="Code">    MyFunc( @Customer-&gt;Name )
+    MyFunc( @oTBrowse:colorSpec )
+    MyFunc( @aArray[3,12,5] )
+</pre>
+<p class="Para"><b>#define __XPP__</b>
+</p><p class="Para">The Xbase++ compiler defines the constant __XPP__. This allows the maintenance
+of different source code within a single PRG file when it is to be compiled
+by Clipper and Xbase++.
+
+</p><pre class="Code">    #ifdef __XPP__
+       &lt;Xbase++ Code&gt;
+    #else
+       &lt;Clipper Code&gt;
+    #endif
+</pre>
+<p class="Para"><b>#pragma</b>
+</p><p class="Para">The Xbase++ compiler knows pragmas which do not exist in Clipper.
+A pragma is a directive that toggles compile switches at compile time.
+This allows a particular compile switch for a single
+line in a PRG file to be set or unset.
+
+</p></div><!-- id="content" -->
+</body>
+</html>

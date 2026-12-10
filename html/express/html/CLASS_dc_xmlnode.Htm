@@ -1,0 +1,56 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_xmlnode()</h2>
+<h3>A class for managing XML nodes</h3>
+DC_XmlNode() is a class that contains a set of methods for easily
+extracting the data from an XML object tree that was created with
+DC_Xml2ObjectTree().<br><br>
+<h3>Examples:</h3><pre>#Pragma Library("DCXML.LIB")
+
+FUNCTION XTest()
+
+LOCAL oMainNode, oUserNode, aUserTags
+
+SET DEFAULT TO ('..\..\data')
+SET PATH TO ('..\..\data')
+
+USE CUSTOMER
+
+oMainNode := DC_XmlNode():new('DNN_BACKUP')
+
+DO WHILE !CUSTOMER-&#062(Eof())
+
+  aUserTags := { ;
+    {'BillName',    CUSTOMER-&#062bill_name  }, ;
+    {'BillStreet',  CUSTOMER-&#062bill_strt  }, ;
+    {'BillCity',    CUSTOMER-&#062bill_name  }, ;
+    {'BillZip',     CUSTOMER-&#062bill_zip   }, ;
+    {'BillState',   CUSTOMER-&#062bill_state }, ;
+    {'ShipName',    CUSTOMER-&#062ship_name  }, ;
+    {'ShipStreet',  CUSTOMER-&#062ship_strt  }, ;
+    {'ShipCity',    CUSTOMER-&#062ship_name  }, ;
+    {'ShipZip',     CUSTOMER-&#062ship_zip   }, ;
+    {'ShipState',   CUSTOMER-&#062ship_state }, ;
+    {'Phone',       CUSTOMER-&#062phone      }, ;
+    {'Fax',         CUSTOMER-&#062fax        }, ;
+    {'Contact',     CUSTOMER-&#062contact    }, ;
+    {'Email',       CUSTOMER-&#062email      } }
+
+  oUserNode := DC_XmlNode():New('USER',,,,aUserTags)
+  oMainNode:addChild(oUserNode)
+
+  CUSTOMER-&#062(dbSkip())
+
+ENDDO
+
+oMainNode:writeXml('CUSTOMER.XML')
+DCMSGBOX 'Done!'
+
+RETURN nil
+
+</pre>
+<h3>Files:</h3><pre>_DCXML.PRG, DCXML.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_xml2objecttree.HTM">dc_xml2objecttree()</A>
+</pre>
+</html>

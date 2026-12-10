@@ -1,0 +1,147 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Setting up standalone CXP</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="CXP-00300-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F18DB4";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="CXP-00310-0000" href="Configuration_management.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="CXP-00290-0000" href="Standalone_CXP.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Setting up standalone CXP</span>
+<p class="Para">In order to use CXP inside your applications, you need to set up a HttpEndpoint for receiving incoming 
+requests. By default, a HttpEndpoint forwards all requests to a set of preconfigured processors,
+including WebHandlers and WebSocketHandlers. For servicing CXP requests, however, we need to extend the 
+HttpEndpoint sligthly. Fortunately, this is very easy since all web technologies share the same unified 
+web platform in Xbase++. We simply need to add a CXP processor to the HttpEndpoint and add a litte
+configuration code. Afterwards, the end point can process CXP pages right away.
+</p><p class="Para">For simplicity, the following code implements a CxpEndpoint class which is derived from 
+HttpEndpoint  which starts an end point for serving CXP pages located in the current directory of the 
+process. This directory is considered the document root.
+</p><pre class="Code">// Required to link CXP to our application
+//
+#pragma library("cxpcore10.lib")
+REQUEST CxpApplication
+
+#define PORT 81
+
+/// &lt;summary&gt;
+/// First, we create a test CXP page and save it to disk. Then, we start 
+/// up the CxpEndpoint. Afterwards, the URI: http://localhost:PORT/hello.cxp
+/// entered in a browser shows us our hello world.
+/// &lt;/summary&gt;
+PROCEDURE main
+  LOCAL cPort
+  LOCAL oHttp
+  LOCAL cHtml
+  LOCAL lStarted
+
+  cPort := Var2Char(PORT)
+
+TEXT INTO cHtml WRAP
+  &lt;!DOCTYPE html&gt;
+  &lt;html&gt;
+   &lt;body&gt;
+   &lt;h1&gt;Hello World from @(AppName())&lt;/h1&gt;
+   &lt;p&gt;Today is @(Date())&lt;/p&gt;
+   &lt;/body&gt;
+  &lt;/html&gt;
+ENDTEXT
+
+  MemoWrit("hello.cxp",cHtml)
+
+  oHttp := CxpEndpoint():new( PORT, "localhost" )
+  lStarted := oHttp:start()
+  IF .NOT. lStarted
+    ? "Startup error. Check if port "+cPort+" is already in use."
+    WAIT
+    RETURN
+  ENDIF
+
+  ? "http://localhost:"+cPort+"/hello.cxp"
+  WAIT
+RETURN
+
+/// &lt;summary&gt;
+/// Implement a CxpEndpoint class which adds the
+/// CXP processor and handles default configuration
+/// &lt;/summary&gt;
+CLASS CxpEndpoint FROM HttpEndpoint
+  EXPORTED:
+  METHOD defaultProcessors()
+  METHOD defaultConfig()
+ENDCLASS
+
+/// &lt;summary&gt;
+/// We simply add the CxpProcessor to the array of 
+/// default processors of this end point.
+/// &lt;/summary&gt;
+METHOD CxpEndpoint:defaultProcessors()
+  LOCAL aRet
+  aRet := SUPER:DefaultProcessors()
+  AAdd( aRet , "CxpProcessor" )
+RETURN( aRet )
+
+/// &lt;summary&gt;
+/// We need to ensure the FOXCDX DBE is available.
+/// This is a requirement of the CXP storage manager. 
+/// We then use DataObjects to return default 
+/// configuration data for the CXP processor.
+/// &lt;/summary&gt;
+METHOD CxpEndpoint:defaultConfig(cToken)
+  LOCAL oDO := DataObject():New()
+
+  IF !("CDXDBE" $ dbelist()) 
+    DbeLoad("CDXDBE")
+  ENDIF
+  IF !("FOXDBE" $ dbelist()) 
+    DbeLoad("FOXDBE")
+  ENDIF
+  IF !("FOXCDX" $ dbelist()) 
+    DbeBuild("FOXCDX","FOXDBE","CDXDBE")
+  ENDIF
+
+  cToken := Lower(AllTrim(cToken))
+  IF cToken=="session"
+    oDO:Provider := "CxpCookieSessionManager"
+    oDO:Timeout  := 15
+  ELSEIF cToken=="storage" 
+   oDO:Provider := "AppStorageManager"
+   oDO:Store    := "cxp-data\application-storage.dbf"
+  ENDIF
+RETURN( oDO )
+</pre>
+<p class="Para"><b>CxpInstallRoot:</b> By default, CXP is installed on your development machine in the folder 
+\program files\alaska software\cxp20. However, when deploying on a customer site you need to deploy CXP 
+alongside with your Xbase++ application. To do this, install the complete cxp20 directory from 
+your development machine at your customer site. Afterwards, set the following environment 
+variable for telling the CXP processor where to find the cxc-builder:
+</p><pre class="Code">SET CxpInstallRoot=&lt;your install location&gt;\cxp20\
+</pre>
+</div><!-- id="content" -->
+</body>
+</html>

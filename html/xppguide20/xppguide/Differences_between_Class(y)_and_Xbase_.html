@@ -1,0 +1,114 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Differences between Class(y) and Xbase++</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-02180-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-02190-0000" href="Using_the_mouse.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-02170-0000" href="New_functions_in_Xbase_(unknown_in_Clipper).html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Differences between Class(y) and Xbase++</span>
+<p class="Para">Class(y) is the leading third-party product for object-oriented
+programming under Clipper. The Xbase++ syntax for the object model is
+similar to Class(y), but does not copy the syntax because the object
+model and the implementations are different. The most important
+difference is that the Xbase++ compiler takes care of class
+declarations instead of the Clipper preprocessor, as used by Class(y).
+Because of how the preprocessor is used by Class(y), only one class can
+be declared in each PRG file. Xbase++ allows any number of classes to be
+declared in a single file. Class(y) translates each METHOD to a STATIC
+FUNCTION and the CREATE CLASS declaration to a FUNCTION. Xbase++ handles
+things differently. The compiler creates a class function from the CLASS
+declaration and creates references to method implementations, not STATIC
+FUNCTIONs. In Xbase++, a method differs from a static function because
+the variable <i>self</i> implicitly references the object executing the
+method. The variable <i>self</i> cannot be declared or changed within
+methods. Assigning a value to <i>self</i> or passing <i>self</i> to a
+function using the reference operator generates an Xbase++ compiler
+error.
+
+</p><p class="Para">An important instance variable in Class(y) is <i>::super</i>. This
+instance variable does not exist in Xbase++ since it is not appropriate
+for clearly identifying superclass objects in multiple inheritance
+scenarios. Xbase++ accesses the member variables and methods of each
+superclass using the name of the superclass. Example:
+
+</p><pre class="Code">   CLASS DataDialog FROM XbpDialog
+      EXPORTED:
+      METHOD init
+      &lt;...&gt;
+   ENDCLASS
+
+   METHOD DataDialog:init( parameters )
+      ::xbpDialog:init( parameters )
+      &lt;...&gt;
+   RETURN self
+</pre>
+<p class="Para">The <i>:init()</i> method of the superclass must be called by this
+explicit "cast" in Xbase++. Any visible method in any superclass can be
+explicitly called by specifying the class name in the call to the
+method.
+
+</p><p class="Para">Another important difference between Class(y) and Xbase++ is the fact
+that class methods and class variables are only accessible through the
+class object under Class(y). Under Xbase++, each instance of a class has
+access to class methods and class variables. Calling a class method can
+occur via any object (instance) of a class in Xbase++. Class variables
+are also accessible through instances. Xbase++ does not require a
+MESSAGE...TO CLASS to be declared in the class to delegate class variable
+and method calls to the class object.
+
+</p><p class="Para">Since the Xbase++ syntax for declaring classes and methods is so similar
+to the Class(y) syntax, porting Class(y) code to Xbase++ is relatively
+easy with help from the preprocessor. As an example, the preprocessor
+directives included below translate Class(y) code to Xbase++:
+
+</p><pre class="Code">/*  Class(y)                                Xbase++  */
+#ifdef __XPP__
+
+   #command CREATE CLASS &lt;x&gt; [FROM &lt;y&gt;]  =&gt; CLASS &lt;x&gt; [FROM &lt;y&gt;]
+   #command MESSAGE &lt;x&gt; METHOD &lt;y&gt;       =&gt; METHOD &lt;x&gt; IS &lt;y&gt;
+   #command CLASS MESSAGE &lt;x&gt; METHOD &lt;y&gt; =&gt; CLASS METHOD &lt;x&gt; IS &lt;y&gt;
+                                            // Name of the superclass
+   #xtrans :super                        =&gt; :&lt;superClassName&gt;
+
+#else
+   #include "Class(y).ch"
+#endif
+</pre>
+<p class="Para">If Class(y) code is to be ported to Xbase++, the preprocessor can be
+used to accommodate differences in syntax. The #ifdef directive allows
+the same code to be compiled using either Clipper/Class(y) or Xbase++.
+The PRG file containing the Class(y) class declaration just needs to be
+compiled using preprocessor directives that translate the existing code
+into valid Xbase++ code.
+
+
+</p></div><!-- id="content" -->
+</body>
+</html>

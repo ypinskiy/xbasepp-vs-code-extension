@@ -1,0 +1,178 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>GraPathBegin()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-05610-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-05620-0000" href="GraPathClip().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-05600-0000" href="GraMarker().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="GraPathBegin().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="GraPathBegin().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('GraPathBegin().html#Example')">Example</a>
+</li>
+<li>
+<a href="GraPathBegin().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">GraPathBegin()</h1>
+<a id="REF-05610-0010"></a><p class="descr">Begins definition of a graphic path.
+
+</p>
+<a name="syntax" /><pre class="Syntax">GraPathBegin( [&lt;oPS&gt;] ) --&gt; lSuccess
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;oPS&gt;
+</dt><dd><p class="Para">The argument <i>&lt;oPS&gt;</i> specifies the presentation space in
+which the graphic path is initialized. If the current window is an XbpCrt
+window, <i>&lt;oPS&gt;</i> is optional. If it is NIL, the return value of
+SetAppWindow():presSpace() is used. In all other cases <i>&lt;oPS&gt;</i> is not
+optional. It must be created using XbpPresSpace():new() or a "Micro PS"
+must be requested from an Xbase Part using the method
+<a id="REF-02680-2730" href="../xppcref/XbpWindow()$lockPS().html">:lockPS()</a>. After graphic output the Micro
+PS must be released with <i>:unlockPS()</i>.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of GraPathBegin() is .T. (true) if the path was
+initialized, otherwise it is .F. (false). If the return value is .F.,
+the cause of error can be determined with GraError().
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function GraPathBegin() initializes a graphic path. A path is formed
+with graphic primitives like GraLine(), GraArc(), GraSpline() or
+GraStringAt() and must be closed with the function GraPathEnd(). The
+graphic primitives executed between GraPathBegin() and GraPathEnd()
+define the border for a path which can be formed in a variety of ways.
+During the path definition no output occurs. The defined path is made
+visible using the functions GraPathFill() and GraPathOutline() after
+calling the function GraPathEnd().
+</p><p class="Para">A graphic path is always used when complex structured areas are outlined
+or filled. An example of such a complex area is a character string whose
+letters are filled with a pattern. A graphic path can consist of
+any number of enclosed areas (each letter in a string is an area, all
+the letters form the graphic path which is filled or outlined).
+If characters are used in the definition of a graphics path, they must
+be provided by a vector font because bitmap fonts do not use graphic
+primitives to display characters.
+</p><p class="Para">The functions GraPathBegin() and GraPathEnd() cannot be nested. After a
+call to GraPathBegin(), a call to GraPathEnd() must occur so that
+graphic primitives can again be used for normal drawing rather than
+being interpreted as part of a path definition. The graphic path is made
+visible using a path operation such as GraPathFill() or
+GraPathOutline(). For each presentation space, only a single graphic path
+is supported, which is discarded as soon as a path operation like
+"Fill" or "Outline" is executed.
+</p><p class="Para">In order to use a path definition more than once, the path must be
+defined within a graphic segment. By calling GraSegDraw(), the path is
+recreated and a path operation can again be executed.
+</p><p class="Para"><b>Note:</b> Graphic paths are also used for defining a clipping path.
+A clipping
+path limits the output of graphic primitives to a specifically defined
+area (see GraPathClip()).
+</p>
+<h3 class="Heading" id="REF-05610-0130"><a name="Example">Drawing with graphic paths </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-05610-0130"></a><pre class="Code">// In the example, a font is created which is used for the
+// definition of a graphic path. A path is then filled with
+// a pattern and a second path is outlined.
+
+   #include "Gra.ch"
+   #include "Xbp.ch"
+
+   PROCEDURE Main
+      LOCAL oFont, aAttr
+                                       // create font
+      #ifdef __OS2__
+         oFont := XbpFont():new():create( "36.Helv.normal" )
+      #else
+         oFont := XbpFont():new():create( "36.Arial.normal" )
+      #endif
+
+      GraSetFont(,oFont)               // install font
+
+      SetColor("N/W")                  // fill window with
+      CLS                              // pale gray
+
+      aAttr := Array( GRA_AA_COUNT )   // determine fill pattern
+      aAttr [ GRA_AA_SYMBOL ] := GRA_SYM_DIAG2
+      GraSetAttrArea( NIL, aAttr )
+
+      GraPathBegin()                   // open first path
+      GraStringAt( NIL, { 50,150 }, "Graphic path filled" )
+      GraPathEnd()                     // close first path
+      GraPathFill()                    // fill path
+
+      GraPathBegin()                   // open second path
+      GraStringAt( NIL, { 10, 50 }, "Graphic path outlined" )
+      GraPathEnd()                     // close second path
+      GraPathOutline()                 // outline path
+
+      Inkey(0)                         // wait for key press
+
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="GraError().html">GraError()</a>
+<br>
+<a href="GraPathClip().html">GraPathClip()</a>
+<br>
+<a href="GraPathEnd().html">GraPathEnd()</a>
+<br>
+<a href="GraPathFill().html">GraPathFill()</a>
+<br>
+<a href="GraPathOutline().html">GraPathOutline()</a>
+<br>
+<a href="GraSegOpen().html">GraSegOpen()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+Gra.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPUI1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,274 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>The function FieldInfo()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-00910-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BND";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-00930-0000" href="Object_Oriented_Programming.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-00900-0000" href="The_function_DbInfo().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">The function FieldInfo()</span>
+<a id="GUD-00910-0010"></a><p class="Para">
+As soon as a file is opened in a work area, field variables (fields)
+exist within this work area. Similar to Clipper, information about a
+field can be determined using the functions FieldName() or FieldPos().
+Xbase++ also includes the function FieldInfo() to read or change
+information about an individual field in a work area. The function
+FieldInfo() behaves in a manner similar to DbeInfo() and DbInfo(), and
+takes a #define constant as the second parameter. The valid constants
+for FieldInfo() are listed in the following table:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="4">Universal constants for field variables in a work area</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">*)</td>
+
+<td class="xpprefcoltitle">Data type</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="4"> *) ro=READONLY , a=ASSIGNABLE</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>FLD_LEN</td>
+<td>ro</td>
+<td>N</td>
+<td>Length of field</td>
+</tr>
+
+<tr>
+<td>FLD_DEC</td>
+<td>ro</td>
+<td>N</td>
+<td>Number of decimal places</td>
+</tr>
+
+<tr>
+<td>FLD_TYPE</td>
+<td>ro</td>
+<td>C</td>
+<td>Data type of field variable on the Xbase++ language level</td>
+</tr>
+
+<tr>
+<td>FLD_TYPE_AS_NUMERIC</td>
+<td>ro</td>
+<td>N</td>
+<td>as character and numeric value</td>
+</tr>
+
+<tr>
+<td>FLD_NATIVETYPE</td>
+<td>ro</td>
+<td>C</td>
+<td>Original data type of field variable as defined in the DBE</td>
+</tr>
+
+<tr>
+<td>FLD_NATIVETYPE_AS_NUMERIC</td>
+<td>ro</td>
+<td>N</td>
+<td>as character and numeric value</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">FieldInfo() provides important pieces of information about fields in the
+database such as the length and the number of decimal places. Example:
+</p><p class="Para">(In this example, it is assumed that the DBFDBE is loaded)
+
+</p><pre class="Code">   #include "Dmlb.ch"
+
+                                        // create database
+   DbCreate( "Part", { { "PartNo"   , "C",  6, 0 }, ;
+                       { "Part"     , "C", 20, 0 }, ;
+                       { "Price"    , "N",  8, 2 }  } )
+
+   USE Part
+
+   ? FieldInfo( 3, FLD_LEN )            // result: 8
+   ? FieldInfo( 3, FLD_DEC )            // result: 2
+
+   ? FieldInfo( 1, FLD_LEN )            // result: 6
+   ? FieldInfo( 2, FLD_LEN )            // result: 20
+</pre>
+<p class="Para">The first parameter of the function FieldInfo() is the ordinal position
+of a field (as returned by FieldPos()) and the second parameter is a
+#define constant designating what information is being requested. To
+determine the length of a field or its decimal places, two simple pseudo
+functions can be defined for translation by the preprocessor into calls
+to FieldInfo():
+
+</p><pre class="Code">   #xtranslate  FieldLen( &lt;nPos&gt; ) =&gt; FieldInfo( &lt;nPos&gt;, FLD_LEN )
+   #xtranslate  FieldDec( &lt;nPos&gt; ) =&gt; FieldInfo( &lt;nPos&gt;, FLD_DEC )
+</pre>
+<p class="Para">The data type of a field is also important information and can be
+determined by passing the constant FLD_TYPE or FLD_NATIVETYPE. In both
+cases FieldInfo() returns a character value identifying the data type.
+Using the two constants, the data type which is available to be
+manipulated by the appropriate Xbase++ commands and functions can be
+distinguished from the original data type stored in the database. They
+are often, but not always identical. For example, at the language level
+of Xbase++ only a single numeric type exists. When numbers are stored in
+fields, however, integers and floating point numbers might be treated
+differently. Xbase++ recognizes the different representations for
+numbers and other data internally and distinguishes between data types
+that can exist on the language level and on the database level.
+Correspondingly, FieldInfo() can read the data type of a field as it
+exists on the language level (FLD_TYPE) or on the database level
+(FLD_NATIVETYPE). To determine the data type of a field on the Xbase++
+language level, the constant FLD_TYPE is passed to FieldInfo(). The data
+type is returned by FieldInfo() equivalent to the return values of
+Valtype() or Type().
+
+</p><p class="Para">The numeric identification of data types uses constants defined in the
+#include file TYPES.CH. The constants from the following table are
+available for determining data types using FieldInfo() along with
+FLD_TYPE_AS_NUMERIC and FLD_NATIVETYPE_AS_NUMERIC:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Constants for data types (FieldInfo() return values)</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2"> *) Return values with FieldInfo() are dependent on the DBE</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>XPP_CHARACTER</td>
+<td>Character value</td>
+</tr>
+
+<tr>
+<td>XPP_DATE</td>
+<td>Date value</td>
+</tr>
+
+<tr>
+<td>XPP_LOGICAL</td>
+<td>Logical value</td>
+</tr>
+
+<tr>
+<td>XPP_MEMO</td>
+<td>Memo field</td>
+</tr>
+
+<tr>
+<td>XPP_NUMERIC</td>
+<td>Numeric value</td>
+</tr>
+
+<tr>
+<td>XPP_ARRAY *)</td>
+<td>Array</td>
+</tr>
+
+<tr>
+<td>XPP_BLOCK *)</td>
+<td>Code block</td>
+</tr>
+
+<tr>
+<td>XPP_DOUBLE *)</td>
+<td>Numeric value as double</td>
+</tr>
+
+<tr>
+<td>XPP_ILLEGAL *)</td>
+<td>Invalid data type</td>
+</tr>
+
+<tr>
+<td>XPP_OBJECT *)</td>
+<td>Object</td>
+</tr>
+
+<tr>
+<td>XPP_UNDEF *)</td>
+<td>Undefined value (NIL)</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</div><!-- id="content" -->
+</body>
+</html>

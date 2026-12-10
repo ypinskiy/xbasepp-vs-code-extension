@@ -1,0 +1,138 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>ClassObject()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-03580-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-08080-0000" href="CLEAR_ALL.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-03570-0000" href="ClassDestroy().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="ClassObject().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="ClassObject().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('ClassObject().html#Example')">Example</a>
+</li>
+<li>
+<a href="ClassObject().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">ClassObject()</h1>
+<a id="REF-03580-0010"></a><p class="descr">Retrieves the class object of any class.
+
+</p>
+<a name="syntax" /><pre class="Syntax">ClassObject( &lt;cClassName&gt; ) --&gt; oClassObject | NIL
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cClassName&gt;
+</dt><dd><p class="Para">The character expression <i>&lt;cClassName&gt;</i> indicates the name of
+the class whose class object should be returned.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function returns the class object of the class with the name
+<i>&lt;cClassName&gt;</i>. The return value is NIL when the class does not
+exist.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<a id="REF-03580-0080"></a><p class="Para">
+The class object of any class can be retrieved with the
+ClassObject() function. This includes both static and dynamic classes.
+Static classes are known at compile time and have a class function.
+They already exist in Xbase++ or are declared within CLASS...ENDCLASS.
+In contrast, a dynamic class is created at runtime by the ClassCreate()
+function. Dynamic classes have no class function but are represented
+only by their class object.
+</p><p class="Para">The function ClassObject() is especially useful for detecting whether or
+not a dynamic class already exists in a program, whereas the existence
+of static classes can be checked with the Type() function.
+</p>
+<h3 class="Heading" id="REF-03580-0100"><a name="Example">Check if a class exists </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-03580-0100"></a><pre class="Code">// The example demonstrates how to test for the existence of
+// static and dynamic classes. The function Type() can only
+// detect static classes which have a class function.
+
+   #include "Class.ch"
+
+   PROCEDURE Main
+      LOCAL oClass, oObject
+
+      * Static class (with class function)
+      ? Type( "XbpDialog()" )             // Result: O
+
+      * Dynamic class (without class function)
+      ? Type( "MyClass()" )               // Result: U
+
+      * Create class without referencing the class object
+      IF ClassObject( "MyClass" ) == NIL
+         ClassCreate( "MyClass",, {{"IVar",CLASS_EXPORTED}} )
+      ENDIF
+
+      * Retrieve class object of dynamic class
+      oClass := ClassObject( "MyClass" )
+      ? oClass:className()                // Result: MYCLASS
+
+      * Instantiate dynamic class
+      oObject      := oClass:new()
+      oObject:IVar := "Hello World"
+
+      ? oObject:IVar                      // Result: Hello World
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="../xpplrm/CLASS.html">CLASS</a>
+<br>
+<a href="ClassCreate().html">ClassCreate()</a>
+<br>
+<a href="ClassDestroy().html">ClassDestroy()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+CLASS.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

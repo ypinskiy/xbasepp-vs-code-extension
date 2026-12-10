@@ -1,0 +1,71 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_purge()</h2>
+<h3>Purge duplicate records from a database</h3>
+ DC_PURGE() is used to remove records from a database that have
+ duplicates based on a test of specified fields.  The purged
+ records will be marked as *deleted* but will not actually be
+ removed from the data file until the file is packed.  This will
+ allow you to BROWSE the file and monitor the purged information
+ before completing the final reduction.<br><br> DC_PURGE() actually creates a temporary index file based on an
+ expression that is passed or created from the pop-up index
+ builder.<br><br> Purged records can be written to a new data file for recovery
+ at any time.<br><br>
+<h3>Syntax:</h3><pre>DC_Purge ( [<a href=#dc_purge:cIndexExpr>&#060cIndexExpr&#062</a>], ;
+           [<a href=#dc_purge:cFileName>&#060cFileName&#062</a>], ;
+           [<a href=#dc_purge:cRetainExpr>&#060cRetainExpr&#062</a>], ;
+           [<a href=#dc_purge:lMax>&#060lMax&#062</a>], ;
+           [<a href=#dc_purge:cFieldName>&#060cFieldName&#062</a>] ) -&#062 Nil
+
+
+
+</pre>
+<h3>Returns:</h3><pre> Nil.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_purge:cIndexExpr"></a>&#060cIndexExpr&#062 is an expression of field names to use in determining
+how to determine the duplication of records.  For example, if
+you want to purge records that have duplication of information
+in which LAST_NAME, FIRST_NAME and STREET are identical, then
+use "UPPER(LAST_NAME+FIRST_NAME+STREET)" as    the expression.
+
+If &#060cIndex&#062 expression is not given then a window will appear
+with a user prompt to enter an expression or to press ALT-F for
+the index builder.  If ALT-F is pressed, a pick-list of fields
+will appear to aid in building the expression.
+
+<a name="dc_purge:cFileName"></a>&#060cFileName&#062 is an optional parameter that is the name of a new
+database which will contain the purged records.  If no argument
+is given, then no database will be created, instead the delete
+flag of the purged records will be set.
+
+<a name="dc_purge:cRetainExpr"></a>&#060cRetainExpr&#062 is an expression that determines which record of
+the set of duplicate records to retain (not mark for deletion).
+The default is "RECNO()".
+
+<a name="dc_purge:lMax"></a>&#060lMax&#062 if .TRUE. will retain the maximum value.  If .FALSE.
+(default) will retain the minimum value.
+
+<a name="dc_purge:cFieldName"></a>&#060cFieldName&#062 is the name of an optional numeric field in the
+database being purged.  This field is used to write a number
+from 0 to N.  If there are no duplicates, then a 0 will be written
+to the record.  If there ARE   duplicates then a 1 will be written
+to the RETAINED record and a number from 2 to N will be written to
+each duplicate.
+
+
+
+</pre>
+<h3>Examples:</h3><pre> /* Purge all duplicate records that have an exact match
+    for Last Name, First Name, Phone Number and Street.
+    Retain the record that has the latest Mail Date */
+
+ . USE MAILLIST
+ . DC_PURGE("LAST+FIRST+PHONE+STREET",,"MAIL_DATE",.t.)
+ . dc_browsedb()
+ . dc_pack()
+
+</pre>
+<h3>Files:</h3><pre>_DCPURGE.PRG</pre>
+<h3>See Also:</h3><pre></pre>
+</html>

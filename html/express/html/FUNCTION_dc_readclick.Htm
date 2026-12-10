@@ -1,0 +1,53 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_readclick()</h2>
+<h3>Evaluate code-block if mouse is double-clicked in a GET</h3>
+ DC_READCLICK() is designed to be used in a the VALID clause
+ of a GET statement.   This will evaluate a code block only if
+ the mouse left button is double-clicked or the right button 
+ is clicked on the specified GET or if (optionally) the last
+ key hit is the &#060ENTER&#062 key or if (optionally) the value of
+ the GET is empty.<br><br>
+<h3>Syntax:</h3><pre>DC_ReadClick ( [<a href=#dc_readclick:xValue>&#060xValue&#062</a>], ;
+               <a href=#dc_readclick:bEval>&#060bEval&#062</a>, ;
+               [<a href=#dc_readclick:lEnter>&#060lEnter&#062</a>], ;
+               [<a href=#dc_readclick:lNoEmpty>&#060lNoEmpty&#062</a>] ) -&#062 xValue
+</pre>
+<h3>Returns:</h3><pre> If the mouse is double-clicked the returns the value 
+ returned by the evaluated code-block, otherwise returns
+ .TRUE.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_readclick:xValue"></a>&#060xValue&#062 is the value of the GET memory variable. If this
+is passed as a NIL, then the oGET:VarGet() value will be
+used.
+
+<a name="dc_readclick:bEval"></a>&#060bEval&#062 is the code block to evaluate if the mouse is
+double-clicked.
+
+<a name="dc_readclick:lEnter"></a>&#060lEnter&#062 if .TRUE. will evaluate the code-block if the
+ENTER key is hit or the mouse is double-clicked.  If
+.FALSE. (default) then only a double-click will invoke
+the evaluation.
+
+<a name="dc_readclick:lNoEmpty"></a>&#060lNoEmpty&#062 if .TRUE. will evaluate the code-block if
+the &#060xValue&#062 is empty even if the mouse in not double-
+clicked.  The default is .FALSE.
+
+</pre>
+<h3>Notes:</h3> This function must be used with DC_READMODAL().
+<h3>Examples:</h3><pre> // In this example, the calculator will pop-up and return 
+ // the accumulator in the &#060nTax&#062 variable if the mouse 
+ // is double-clicked on the &#060nTax&#062 get or the calendar
+ // will pop-up and return the selected date if the mouse
+ // is double-clicked on the &#060dDate&#062 get.
+
+ @ 12,10 say 'Sales Tax' get nTax ;
+   VALID DC_READCLICK( nTax, { |n| dc_popcalc(n)} )
+ @ 13,10 say '     Date' get dDate ;
+   VALID DC_READCLICK( dDate, { |d| dc_popdate(d)} )
+</pre>
+<h3>Files:</h3><pre>_DCGETSY.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_readmodal.HTM">dc_readmodal()</A>
+</pre>
+</html>

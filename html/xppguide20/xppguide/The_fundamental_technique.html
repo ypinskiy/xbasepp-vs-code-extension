@@ -1,0 +1,176 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>The fundamental technique</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-02240-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BFA";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-02250-0000" href="Identifying_program_code_for_a_thread.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-02230-0000" href="Displaying_animated_bitmaps.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">The fundamental technique</span>
+<p class="Para">An animation consists of a series of single images each of which shows
+a distinct phase of the animation. We are using bitmaps for the animation
+and the first thing to start with is creating the bitmaps. An example of
+a series of three bitmaps is shown below.
+
+</p><center class="single_bitmap"><img class="single_bitmap" src="../img/allphase.gif"></center>
+<center><span class="Para"><i><b>Three phases of an animation</b></i><br>&nbsp;</span></center>
+<p class="Para">A black and white circle rotated twice by 30 degrees is not very
+exciting but is a sufficient example to demonstrate animation and multi-threading.
+A user gets the impression of a rotating circle when the three bitmaps are
+displayed one after the other at the same place and that is basically the
+whole story of animation: displaying different images (or phases) at the
+same or changing position. Once the series of bitmaps is available, we
+need the following two classes to bring the animation to life:
+
+</p><p CLASS="details" style="padding-left:9em">
+<span CLASS="label" style="white-space:nowrap; min-width:9em;margin-left:-9em">
+ XbpBitmap 
+</span>
+One XbpBitmap object is required to load one bitmap file and display its
+contents. We will create three of these objects for a three-phased
+animation and collect them in an array for easy access.
+
+
+</p>
+<p CLASS="details" style="padding-left:9em">
+<span CLASS="label" style="white-space:nowrap; min-width:9em;margin-left:-9em">
+ XbpStatic 
+</span>
+An XbpStatic object is used as a kind of canvas where the bitmaps are
+drawn. It provides for the presentation space required by XbpBitmap
+objects when displaying the image.
+
+
+</p>
+</table><br>
+<p class="Para">Knowing these two classes we can put the pieces together and discuss the
+basic technique for an animation using a simple program:
+
+</p><pre class="Code">01: PROCEDURE Main
+02:    LOCAL oXbp, aBitmaps
+03:
+04:    Setcolor( "N/W" )
+05:    CLS
+06:
+07:    oXbp     := XbpStatic():new( ,, {10,300}, {44,44} )
+08:    oXbp:create()
+09:
+10:    aBitmaps := PrepareAnimation( { "Phase1.bmp", ;
+11:                                    "Phase2.bmp", ;
+12:                                    "Phase3.bmp"  } )
+13:    DO WHILE .T.
+14:       Animate( oXbp, aBitmaps )
+15:       Sleep( 10 )
+16:    ENDDO
+17: RETURN
+18:
+19:
+20: // Loads bitmap files
+21: FUNCTION PrepareAnimation( aFiles )
+22:    LOCAL i, imax := Len( aFiles )
+23:    LOCAL aBitmaps:= Array( imax )
+24:
+25:    FOR i:=1 TO imax
+26:       aBitmaps[i] := XbpBitmap():new():create()
+27:       aBitmaps[i]:loadFile( CompleteFileName( aFiles[i] ) )
+28:    NEXT
+29: RETURN aBitmaps
+30:
+31:
+32: // Displays a collection of bitmaps
+33: PROCEDURE Animate( oXbp, aBitmaps )
+34:    STATIC nCurrent := 0
+35:    LOCAL oPS := oXbp:lockPS()
+36:
+37:    nCurrent ++
+38:    IF nCurrent &gt; Len( aBitmaps )
+39:       nCurrent := 1
+40:    ENDIF
+41:
+42:    aBitmaps[ nCurrent ]:draw( oPS, {1,1} )
+43:    oXbp:unlockPS()
+44: RETURN
+45:
+46:
+47: // Iterate the XPPRESOURCE environment variable for the file
+48: FUNCTION CompleteFileName( cFileName )
+49:    LOCAL nAt, cPath, cEnvPath
+50:
+51:    cEnvPath := GetEnv( "XPPRESOURCE" )
+52:    DO WHILE .NOT. Empty( cEnvPath )
+53:      nAt := At( ";", cEnvPath )
+54:      cPath    := AllTrim( Left( cEnvPath, nAt-1 ) )
+55:      IF File( cPath + [\] + cFileName )
+56:        RETURN( cPath + [\] + cFileName )
+57:      ENDIF
+58:      cEnvPath := AllTrim( SubStr( cEnvPath, nAt+1 ) )
+59:    ENDDO
+60: RETURN ""
+</pre>
+<p class="Para">The bitmap files participating in the animation are loaded into the
+program by XbpBitmap objects in a separate function <i>PrepareAnimation()</i>.
+The function receives an array of bitmap file names and creates for each file
+an XbpBitmap object in line #26 which in turn loads the bitmap file.
+The objects are collected in an array which is returned.
+
+</p><p class="Para">The animation is executed by calling procedure <i>Animate()</i> continuously
+within a DO WHILE loop (line #14). The procedure receives the XbpStatic
+object as the place <i>where</i> to draw the bitmaps, and the
+array containing XbpBitmap objects which know <i>how</i> to draw a bitmap.
+A bitmap becomes visible on the screen in line #42 where the <i>:draw()</i>
+method of an XbpBitmap object is called. Once a bitmap is drawn, the program
+pauses for 0.1 seconds in line #15 (the unit for the Sleep() function is one
+hundredth of a second).
+
+</p><p class="Para">The key for the animation is the variable <i>nCurrent</i>. It is declared
+as STATIC (line #34) and retains its value when procedure Animate()
+returns. The only thing necessary for displaying the next bitmap of the
+animation is, therefore, to increment the STATIC variable and reset it to
+One if its value exceeds the number of available bitmaps (line #37
+through #40). As a result, each call to procedure Animate() displays
+another bitmap.
+
+</p><p class="Para">This program demonstrates the basic techniques required for programming
+an animation: one XbpBitmap object is created for each phase of the
+animation. Each XbpBitmap object loads a single bitmap file and draws
+the image in another Xbase Part. This Xbase Part must know the
+method <i>:lockPS()</i> which returns a presentation space required by an
+XbpBitmap object for drawing its bitmap. The program uses an XbpStatic
+object as a canvas but it could be any Xbase Part derived
+from <i>XbpWindow()</i> (<i>:lockPS()</i> is a method in the <i>XbpWindow()</i>
+class that is inherited by any object derived from <i>XbpWindow()</i>, such as
+<i>XbpStatic()</i>). You can draw an animation in a pushbutton, for
+example, when you use an XbpPushbutton object instead
+of an XbpStatic object. If you change XbpStatic() in line #7 to
+XbpPushbutton(), you see the animation within a pushbutton. So, it lies
+within your imagination how to use this technique in your applications.
+
+</p></div><!-- id="content" -->
+</body>
+</html>

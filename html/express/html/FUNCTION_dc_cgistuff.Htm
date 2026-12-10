@@ -1,0 +1,163 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_cgistuff()</h2>
+<h3>Stuff an HTML response template with data</h3>
+ DC_CGIStuff() is used to merge data with an HTML form.  This
+ function is handy when is it desired to read a "template"
+ HTML form, insert data in the template and then send this to
+ the web browser.<br><br>
+<h3>Syntax:</h3><pre> DC_CGIStuff( <a href=#dc_cgistuff:aStuff>&#060aStuff&#062</a>, ;
+              <a href=#dc_cgistuff:cForm>&#060cForm&#062</a>, ;
+              [<a href=#dc_cgistuff:cDelim>&#060cDelim&#062</a>], ;
+              [<a href=#dc_cgistuff:lMacro>&#060lMacro&#062</a>] ) -&#062 lStatus
+
+
+</pre>
+<h3>Returns:</h3><pre> A logical .TRUE. if the processed was completed successfully.
+
+
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_cgistuff:aStuff"></a>&#060aStuff&#062 is a multi-dimensional array consisting of 3 sub 
+elements per item to stuff:
+
+Element  Type    Description
+-------  ------  --------------------------------------------
+  [1]      C     The name of the variable in the HTML form
+  [2]    CNDLM   Value to stuff into the form
+  [3]      N     The type of variable (See below table)
+
+
+Type [3]  Description
+--------  ---------------------------------------------------
+   0      ANYTHING (value may be any value)     
+   1      TEXT     (value must be character string) DEFAULT
+   2      RADIO    (value must be character string)
+   3      TEXT     (value must be date)
+   4      TEXT     (value must be numeric)
+   5      CHECKBOX (value must be logical)
+   6      TEXTAREA (value must be character string)    
+   7      OPTION   (value must be character string)
+
+<a name="dc_cgistuff:cForm"></a>&#060cForm&#062 is the HTML form template
+
+<a name="dc_cgistuff:cDelim"></a>&#060cDelim&#062 is the delimeter that is used around variables in the
+form.  The default is ".
+
+<a name="dc_cgistuff:lMacro"></a>&#060lMacro&#062 if .TRUE. specifies that element 2 of the stuff array
+is an expression which will return a value.  The default is 
+.FALSE.
+
+
+
+</pre>
+<h3>Examples:</h3><pre>FUNCTION XTest
+
+TEXT TO FILE wishedit.txt
+
+&#060div align="center"&#062
+&#060center&#062
+&#060table border="4" cellpadding="5" width="100%" colspan="1" 
+  BORDERCOLOR="#7D7D7D"&#062
+  &#060tr&#062
+    &#060td bgcolor="#9C6995"&#062
+      &#060font color=#FFFFFF&#062
+      Editing WISHLIST&#060br&#062 &#060font size=+1&#062Record:&#060/font&#062
+       &#060font size=5&#062
+       &#060bold&#062"DCCGI_Record"&#060/font&#062&#060/bold&#062
+      &#060FONT SIZE=+1&#062 "DCCGI_TitleMsg"&#060/FONT&#062
+    &#060/td&#062
+  &#060/tr&#062
+  &#060tr&#062
+    &#060td bgcolor="#008080"&#062
+      &#060input type=submit value="First" name="DbEditAction"&#062
+      &#060input type=submit value="Prev" name="DbEditAction"&#062
+      &#060input type=submit value="Next" name="DbEditAction"&#062
+      &#060input type=submit value="Last" name="DbEditAction"&#062
+      &#060input type=submit value="Abort" name="DbEditAction"&#062
+      &#060input type=submit value="Commit" name="DbEditAction"&#062
+      &#060input type=submit value="New" name="DbEditAction"&#062
+      &#060input type=submit value="Browse" name="DbEditAction"&#062
+    &#060/td&#062
+  &#060/tr&#062
+  &#060tr&#062
+    &#060td valign="top" bgcolor="#FFFFCC"&#062
+      &#060table width=500&#062
+        &#060tr&#062
+          &#060td&#062&#060b&#062&#060em&#062Name of WishMaker:&#060/b&#062&#060/em&#062&#060/td&#062
+          &#060td&#062&#060b&#062&#060em&#062Date of Wish:&#060/em&#062&#060/b&#062&#060/td&#062
+          &#060td&#062&#060b&#062&#060em&#062Status:&#060/em&#062&#060/b&#062&#060/td&#062
+        &#060/tr&#062
+        &#060tr&#062
+          &#060td&#062&#060b&#062&#060font color="#0000FF"&#062"DCCGI_UserName"
+            &#060/font&#062&#060/b&#062&#060/td&#062
+          &#060td&#062&#060b&#062"dCGI_WishDate"&#060/b&#062&#060/td&#062
+          &#060td&#062&#060b&#062"nCGI_WishStatus"&#060/b&#062&#060/td&#062
+        &#060/tr&#062
+        &#060tr&#062
+          &#060td colspan=3&#062&#060b&#062&#060em&#062Short Description:&#060/em&#062&#060/b&#062&#060/td&#062
+        &#060/tr&#062
+        &#060tr&#062
+          &#060td colspan=3&#062&#060input type=text name="cCGI_Description" 
+             size=75 maxlength=75&#062&#060/td&#062
+        &#060/tr&#062
+      &#060/table&#062
+      &#060b&#062&#060em&#062Explanation of Wish:&#060/em&#062&#060/b&#062&#060br&#062
+      &#060TEXTAREA name="mCGI_Memo" rows=7 cols=80&#062&#060/TEXTAREA&#062
+      &#060br&#062
+      &#060b&#062&#060em&#062Donnay Software Reply:&#060/em&#062&#060/b&#062&#060br&#062
+      &#060TEXTAREA name="mCGI_Reply" rows=7 cols=80&#062&#060/TEXTAREA&#062
+    &#060/td&#062
+  &#060/tr&#062
+&#060/table&#062
+&#060/center&#062
+&#060/div&#062
+
+ENDTEXT
+
+cForm := DC_CGIStuff( WishEditFieldMap( .t., .t. ), ;
+                      MemoRead( 'wishedit.txt' )
+
+
+RETURN cForm
+
+* --------------------
+
+FUNCTION WishEditFieldMap( lEditMode )
+
+RETURN  { ;
+    { 'DCCGI_UserName', ;
+       IIF(Empty(WISHLIST-&#062user_name), ;
+       DC_CGIGetParmVal('DCCGI_UserName'),WISHLIST-&#062user_name), ;
+       0 }, ;
+    { 'dCGI_WishDate', ;
+       IIF(Eof(),Date(),WISHLIST-&#062date), ;
+       0 }, ;
+    { 'cCGI_Description', ;
+       WISHLIST-&#062descrip, ;
+       IIF(lEditMode,1,0) }, ;
+    { 'nCGI_WishStatus', ;
+       WISHLIST-&#062status, ;
+       0 }, ;
+    { 'sCGI_Version', ;
+       WISHLIST-&#062version, ;
+       7 }, ;
+    { 'mCGI_Memo', ;
+       IIF(lEditMode,WISHLIST-&#062memo, ;
+       Strtran(WISHLIST-&#062memo,Chr(13),'&#060BR&#062')), ;
+       IIF(lEditMode,6,0) }, ;
+    { 'mCGI_Reply', ;
+       IIF(lEditMode,WISHLIST-&#062reply, ;
+       Strtran(WISHLIST-&#062reply,Chr(13),'&#060BR&#062')), ;
+       IIF(lEditMode .AND. lMasterPassWord,6,0) }, ;
+    { 'DCCGI_Record', ;
+       IIF( Eof(),0, RecNo()), ;
+       0 }, ;
+    { 'DCCGI_TitleMsg', ;
+       TitleMessage(), ;
+       0 } }
+</pre>
+<h3>Files:</h3><pre>_DCCGI.PRG, DCLIPX.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_cgiupdate.HTM">dc_cgiupdate()</A>
+</pre>
+</html>

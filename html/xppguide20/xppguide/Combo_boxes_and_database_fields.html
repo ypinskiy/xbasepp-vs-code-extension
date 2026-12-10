@@ -1,0 +1,504 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Combo boxes and database fields</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-02440-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BFY";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-02450-0000" href="High_speed_browsing_of_record_subsets.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-02430-0000" href="A_database_watchdog.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Combo boxes and database fields</span>
+<p class="Para">Combo boxes offer a convenient possibility to present a limited set
+of valid values for editing to a user. However, from a programmer's point of
+view, they are not as easily used as other Xbase Parts because a combo box
+is a combination of a single line edit field (SLE) and a listbox. Both parts
+of a combo box can have a <i>:dataLink</i> code block and this is what
+makes an XbpComboBox object more complex to program with than a simple XbpSLE
+object, more so when the combo box is used for editing database fields.
+In this case, the SLE part displays the value of the field of the current
+record, while the listbox part holds all values valid for that field. The
+latter adds another level of complexity if the valid values are unknown
+at programming time, i.e. if they are stored in a database. For example,
+a combo box for selecting a month's name is easier programmed than one
+for selecting attributes of parts in a sales database. Names of months
+represent a fixed set of values (they could be hard coded) while data
+representing part attributes, such as the color, for example, may change in
+the life time of an application. This, in turn, makes it necessary to
+provide for a changing set of valid values presented in a combo box.
+
+</p><p class="Para">This introduction outlines the different problems that may occur in the
+usage of combo boxes and we are going to discuss the implementation of
+a DbComboBox() class that makes a programmer's life easier. This class
+is especially designed for database field editing and includes the
+following features:
+
+</p><p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+1.
+</span>
+Correct assignment of the <i>:dataLink</i> code block
+
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+2.
+</span>
+Automatic collection of the value-set in alphabetic order
+
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+3.
+</span>
+"Self learning" capability when a user enters new, or unknown, data
+
+
+</p>
+</table><br>
+<p class="Para">As usual, we start with a usage example and look at the implementation
+later. The combo box programmed below allows for selecting a color for
+a car when a purchase order is entered, for example:
+
+</p><pre class="Code">01:   USE CARS
+02:
+03:   oXbp := DbComboBox():new( oParent, , aPos, aSize )
+04:   oXbp:tabStop := .T.
+05:   oXbp:dataLink := ;
+06:      {|x| IIf( PCOUNT()==0, Trim(CARS-&gt;COLOR), CARS-&gt;COLOR:=x ) }
+07:   oXbp:create()
+</pre>
+<p class="Para">This code is not much different from the creation of a standard XbpSLE
+control, only another class function is called in line #3. However, <i>oXbp</i>
+is a combo box and it displays the value of the field COLOR of the
+current record when <i>:create()</i> is executed. That means, the combo box
+is programmed as easily as an XbpSLE control. What is not obvious in the
+code is that the listbox part of the combo box is still empty after <i>:create()</i>,
+but it is automatically filled with unique values from the COLOR field, and
+this is accomplished in a second thread. Here is what happens:
+
+
+</p><center class="single_bitmap"><img class="single_bitmap" src="../img/mt_e10.gif"></center>
+<p class="Para">The diagram illustrates that thread A is already running the event loop
+while thread B is still busy with scanning the database and collecting
+unique field values. However, this does not matter since the listbox part
+of the combo box is not visible and the SLE part displays the value of
+the current record in thread A. This way, the dialog window containing
+the combo box can be displayed without the user having to wait until the
+value-set for the listbox part is entirely collected in thread B from the
+same database.
+
+</p><p class="Para">Now we can look at the implementational part of the DbComboBox() class and
+discuss the interesting lines of code. The class declaration shows the
+instance variables available in addition to the XbpComboBox() class, and
+which methods are overloaded:
+
+</p><pre class="Code">01: CLASS DbComboBox FROM XbpComboBox
+02:    EXPORTED:
+03:    VAR alias, autoFill, dataLink
+04:
+05:    METHOD init, create
+06:    ACCESS ASSIGN METHOD dataLink
+07:    METHOD editBuffer , setData , getData
+08:    METHOD getAllItems, autoFill, _autofill
+09: ENDCLASS
+10:
+11:
+12: METHOD DbComboBox:init( &lt;parameter list,...&gt; )
+13:    ::XbpComboBox:init( &lt;parameter list,...&gt; )
+14:    ::autoFill := .T.
+15:    ::alias    := Alias()
+16: RETURN self
+17:
+18:
+19: METHOD DbComboBox:create( &lt;parameter list,...&gt; )
+20:    ::XbpComboBox:create( &lt;parameter list,...&gt; )
+21:    IF ::autoFill
+22:       ::autoFill()
+23:    ENDIF
+24: RETURN self
+</pre>
+<p class="Para">The two instance variables <i>:alias</i> and <i>:autoFill</i> serve for
+configuration purposes and must be set when the <i>:create()</i> method is
+called. They are initialized with default values in <i>:init()</i>, and it
+is obvious that objects of the DbComboBox() class require an open database
+as a prerequisite to work. The alias name is required later for the methods
+<i>:autoFill()</i>, <i>:setData()</i> and <i>:getData()</i>.
+It matches with the alias name used in the
+code block assigned to <i>:dataLink</i>. Access to this instance variable is
+overloaded in line #6. This way, we make sure that the code block is always
+assigned to  -or retrieved from-  the SLE part of the combo box. This is
+also the case for the methods declared in line #7 which use the SLE part's
+methods for editing:
+
+</p><pre class="Code">25: METHOD DbCombobox:dataLink( bData )
+26:    IF PCount() == 1
+27:       ::XbpSLE:datalink := bData
+28:    ENDIF
+29: RETURN ::XbpSLE:datalink
+30:
+31:
+32: METHOD DbCombobox:editBuffer
+33: RETURN ::xbpSLE:editBuffer()
+34:
+35:
+36: METHOD DbCombobox:setData( xValue )
+37:    IF xValue == NIL
+38:       xValue := ::xbpSLE:setData()
+39:    ELSE
+40:       xValue := ::xbpSLE:setData( xValue )
+41:    ENDIF
+42: RETURN xValue
+43:
+44:
+45: METHOD DbCombobox:getData
+46:    LOCAL cValue := ::xbpSLE:getData()
+47:    LOCAL aItems := ::getAllItems()
+48:    LOCAL nPos
+49:
+50:    IF Ascan( aItems, {|c| Upper(c) == Upper(cValue) } ) == 0
+51:       nPos := AScan( aItems, {|c| Upper(c) &gt; Upper(cValue) } )
+52:       IF nPos == 0
+53:          ::addItem( cValue )
+54:       ELSE
+55:          ::insItem( nPos, cValue )
+56:       ENDIF
+57:    ENDIF
+58: RETURN cValue
+</pre>
+<p class="Para">It might be helpful to recall the <i>:datalink</i> code block for understanding
+the "self learning" feature of a DbComboBox() object implemented in the
+lines #47-57:
+
+</p><pre class="Code">   oXbp:dataLink := ;
+      {|x| IIf( PCOUNT()==0, Trim(CARS-&gt;COLOR), CARS-&gt;COLOR:=x ) }
+</pre>
+<p class="Para">Assume that the combo box is editable and the user has typed a value into
+the SLE part that does not yet exist in the database, or listbox part,
+respectively. The <i>:getData()</i> call in line #46 evaluates the code block
+and passes the contents of the SLE's edit buffer on to it. This value is
+assigned to the database field within the code block and returned by
+<i>:getData()</i>. Line #47 obtains all strings existing in the listbox
+part and the following lines check if <i>cValue</i> exists and find the
+proper insertion point when it is not found. This way, a user can select
+new values from the combobox without having to type them again.
+
+</p><p class="Para">The "self learning" feature is very convenient for the user, but now let
+us look into what makes the DbComboBox() class convenient for the
+programmer: the <i>:autoFill()</i> method. Remember, this method is called
+in <i>:create()</i> if the <i>:autoFill</i> instance variable is set to .T.
+(true), and it fills the listbox part of the combo box with values from
+the database:
+
+</p><pre class="Code">59: METHOD DbCombobox:autoFill
+60:    LOCAL cFileName := (::alias)-&gt;( DbInfo(DBO_FILENAME) )
+61:    LOCAL oThread   := Thread():new()
+62:
+63:    oThread:atStart := {|| DbUseArea(,, cFileName, ::alias ) }
+64:    oThread:atEnd   := {|| DbCloseArea() }
+65:    oThread:start( {|| ::_autoFill() } )
+66:    ::setData()
+67: RETURN self
+</pre>
+<p class="Para">As we have discussed in an earlier chapter, the "secret" of the <i>:autoFill()</i>
+method is a Thread object that opens the same database a second time via the
+<i>:atStart</i> code block in line #63. The database is then available in the
+thread's work space when the additional <i>:_autoFill()</i> method is executed
+(line #65). The key-logic, however, is provided by the fact that the
+database is opened twice using the <b>same</b> alias name. This way, it
+becomes possible to evaluate the <i>:dataLink</i> code block simultaneously
+in two threads, for two different work areas.
+
+</p><p class="Para">The code block is evaluated in line #66 within <i>:setData()</i> (work area
+for displaying the field value in the SLE part), and in line #77 below
+(work area for collecting field values in the listbox part). Note that
+the code block is referenced in a LOCAL variable (line #71) so that the
+ACCESS method <i>:dataLink()</i> is just called once:
+
+</p><pre class="Code">68: METHOD DbCombobox:_autoFill
+69:    LOCAL nCount := 0
+70:    LOCAL nMax   := 100
+71:    LOCAL bData  := ::dataLink
+72:    LOCAL aData[ nMax ]
+73:    LOCAL cValue, nPos
+74:
+75:    DO WHILE ! Eof()
+76:       cValue := Eval ( bData )
+77:       nPos   := AScan( aData, cValue, 1, nCount+1 )
+78:       IF nPos == 0
+79:          nCount ++
+80:          IF nCount &gt; nMax
+81:             nMax += 100
+82:             ASize( aData, nMax )
+83:          ENDIF
+84:          aData[ nCount ] := cValue
+85:       ENDIF
+86:       SKIP
+87:    ENDDO
+88:
+89:    ASize( aData, nCount )
+90:    ASort( aData,,, {|c1,c2| Upper(c1) &lt; Upper(c2) } )
+91:    FOR nPos := 1 TO nCount
+92:       ::addItem( aData[nPos] )
+93:    NEXT
+94: RETURN self
+</pre>
+<p class="Para">The only task of the second thread is to collect those field values (return value
+of the <i>:dataLink</i> code block) in an array which are not found in the
+array, and to add each array element in sorted order to the listbox part
+when the database is entirely scanned (line #92). That means, the thread
+will end automatically and there is no need to provide for a method that
+stops the thread.
+
+</p><p class="Para">This discussion points out another interesting area where multiple threads
+make an application more comfortable to use: data not required for immediate
+display can be collected in the background while the user decides what to
+do with a dialog window that is freshly displayed. It may take one, two
+or more seconds until a user has made up his or her mind, and this is quite
+a long time for a background thread to collect data.
+
+</p><p class="Para">Here you find the complete source of the sample
+
+</p><pre class="Code">#include "Gra.ch"
+#include "Xbp.ch"
+#include "Appevent.ch"
+#include "Font.ch"
+#include "Dmlb.ch"
+
+PROCEDURE AppSys
+RETURN
+
+
+PROCEDURE Main
+   LOCAL nEvent, mp1, mp2, oXbp
+
+   oDlg := FrontEnd()
+   oDlg:show()
+
+   nEvent := xbe_None
+   DO WHILE nEvent &lt;&gt; xbeP_Close
+      nEvent := AppEvent( @mp1, @mp2, @oXbp )
+      oXbp:handleEvent( nEvent, mp1, mp2 )
+   ENDDO
+RETURN
+
+
+FUNCTION FrontEnd
+   LOCAL oDlg, oXbp, drawingArea, aEditControls := {}, oXbp1
+
+   SET DEFAULT TO ..\..\source\samples\data\misc
+
+   USE Cars ALIAS CARS
+
+   oDlg := XbpDialog():new( AppDesktop(), , {104,150}, {230,185}, , .F.)
+   oDlg:taskList := .T.
+   oDlg:title := "DbComboBox Example"
+   oDlg:create()
+
+   drawingArea := oDlg:drawingArea
+   drawingArea:setFontCompoundName( FONT_HELV_SMALL )
+
+   oXbp1 := XbpStatic():new( drawingArea, , {12,44}, {200,100} )
+   oXbp1:caption := "Attributes"
+   oXbp1:clipSiblings := .T.
+   oXbp1:type := XBPSTATIC_TYPE_GROUPBOX
+   oXbp1:create()
+
+   oXbp := XbpStatic():new( oXbp1, , {16,64}, {48,20} )
+   oXbp:caption := "Producer:"
+   oXbp:options := XBPSTATIC_TEXT_VCENTER+XBPSTATIC_TEXT_RIGHT
+   oXbp:create()
+
+   oXbp := XbpStatic():new( oXbp1, , {16,36}, {48,20} )
+   oXbp:caption := "Make:"
+   oXbp:options := XBPSTATIC_TEXT_VCENTER+XBPSTATIC_TEXT_RIGHT
+   oXbp:create()
+
+   oXbp := XbpStatic():new( oXbp1, , {16,8}, {48,20} )
+   oXbp:caption := "Color:"
+   oXbp:options := XBPSTATIC_TEXT_VCENTER+XBPSTATIC_TEXT_RIGHT
+   oXbp:create()
+
+   oXbp := CARS-&gt;( DbComboBox():new( oXbp1, , {68, 4}, {116,80} ) )
+   oXbp:tabStop := .T.
+   oXbp:dataLink := {|x| IIf( PCOUNT()==0, Trim( CARS-&gt;PRODUCER ),         ;
+                                           CARS-&gt;PRODUCER := x ) }
+   oXbp:create()
+   AAdd ( aEditControls, oXbp )
+
+   oXbp := CARS-&gt;( DbComboBox():new( oXbp1, , {68,-24}, {116,80} ) )
+   oXbp:tabStop := .T.
+   oXbp:dataLink := {|x| IIf( PCOUNT()==0, Trim( CARS-&gt;MAKE ),             ;
+                                           CARS-&gt;MAKE := x ) }
+   oXbp:create()
+   AAdd ( aEditControls, oXbp )
+
+   oXbp := CARS-&gt;( DbComboBox():new( oXbp1, , {68,-52}, {116,80} ) )
+   oXbp:tabStop := .T.
+   oXbp:dataLink := {|x| IIf( PCOUNT()==0, Trim( CARS-&gt;COLOR ),            ;
+                                           CARS-&gt;COLOR := x ) }
+   oXbp:create()
+   AAdd ( aEditControls, oXbp )
+
+   oXbp := XbpPushButton():new( drawingArea, , {12,8}, {92,24} )
+   oXbp:caption := "Previous"
+   oXbp:clipSiblings := .T.
+   oXbp:create()
+   oXbp:activate := {|| CARS-&gt;( LockSkip( aEditControls, -1 ) ) }
+
+   oXbp := XbpPushButton():new( drawingArea, , {120,8}, {92,24} )
+   oXbp:caption := "Next"
+   oXbp:clipSiblings := .T.
+   oXbp:create()
+   oXbp:activate := {|| CARS-&gt;( LockSkip( aEditControls, 1 ) ) }
+RETURN oDlg
+
+
+STATIC PROCEDURE LockSkip( aEditControls, nSkip )
+   IF RLock()
+      AEval( aEditControls, {|o| o:getData() } )
+      DbSkip( nSkip )
+      AEval( aEditControls, {|o| o:setData() } )
+      DbUnlock()
+   ELSE
+      MsgBox( "Record is locked" )
+   ENDIF
+RETURN
+
+
+
+CLASS DbComboBox FROM XbpComboBox
+   EXPORTED:
+   VAR alias, autoFill
+
+   METHOD init, create
+   INTRODUCE ACCESS ASSIGN METHOD setDataLink  VAR Datalink
+   METHOD editBuffer, setData, getData, getAllItems
+   METHOD autoFill  , _autofill
+ENDCLASS
+
+
+METHOD DbComboBox:init( oParent, oOwner, aPos, aSize, aPP, lVisible )
+   SUPER:init( oParent, oOwner, aPos, aSize, aPP, lVisible )
+   ::autoFill := .T.
+   ::alias    := Alias()
+RETURN self
+
+
+METHOD DbComboBox:create( oParent, oOwner, aPos, aSize, aPP, lVisible )
+   SUPER:create( oParent, oOwner, aPos, aSize, aPP, lVisible )
+   IF ::autoFill
+      ::autoFill()
+   ENDIF
+RETURN self
+
+
+METHOD DbCombobox:setDataLink( bData )
+   IF PCount() == 1
+      ::XbpSLE:datalink := bData
+   ENDIF
+RETURN ::XbpSLE:datalink
+
+
+METHOD DbCombobox:editBuffer()
+RETURN ::xbpSLE:editBuffer()
+
+
+METHOD DbCombobox:setData( xValue )
+   IF xValue == NIL
+      xValue := ( ::alias )-&gt;( ::xbpSLE:setData() )
+   ELSE
+      xValue := ( ::alias )-&gt;( ::xbpSLE:setData( xValue ) )
+   ENDIF
+RETURN xValue
+
+
+METHOD DbCombobox:getData
+   LOCAL cValue := ( ::alias )-&gt;( ::xbpSLE:getData() )
+   LOCAL aItems := ::getAllItems()
+   LOCAL nPos
+
+   IF Ascan( aItems, {|c| Upper(c) == Upper(cValue) } ) == 0
+      nPos := AScan( aItems, {|c| Upper(c) &gt; Upper(cValue) } )
+      IF nPos == 0
+         ::addItem( cValue )
+      ELSE
+         ::insItem( nPos, cValue )
+      ENDIF
+   ENDIF
+RETURN cValue
+
+
+METHOD DbCombobox:getAllItems
+RETURN AEval( Array( ::numItems() ), ;
+              {|x,i| x := ::getItem(i) },,, .T. )
+
+
+METHOD DbCombobox:autoFill
+   LOCAL cFileName := (::alias)-&gt;( DbInfo(DBO_FILENAME) )
+   LOCAL oThread   := Thread():new()
+
+   oThread:atStart := {|| DbUseArea(,, cFileName, ::alias ) }
+   oThread:atEnd   := {|| DbCloseArea() }
+   oThread:start( {|| ::_autoFill() } )
+   ::setData()
+RETURN self
+
+
+METHOD DbCombobox:_autoFill
+   LOCAL nCount := 0
+   LOCAL nMax   := 100
+   LOCAL bData  := ::dataLink
+   LOCAL aData[ nMax ]
+   LOCAL cValue, nPos
+
+   DO WHILE ! Eof()
+      cValue := Eval( bData )
+      nPos   := AScan( aData, cValue, 1, nCount+1 )
+      IF nPos == 0
+         nCount ++
+         IF nCount &gt; nMax
+            nMax += 100
+            ASize( aData, nMax )
+         ENDIF
+         aData[ nCount ] := cValue
+      ENDIF
+      SKIP
+   ENDDO
+
+   ASize( aData, nCount )
+   ASort( aData,,, {|c1,c2| Upper(c1) &lt; Upper(c2) } )
+   FOR nPos := 1 TO nCount
+      ::addItem( aData[nPos] )
+   NEXT
+RETURN self
+</pre>
+</div><!-- id="content" -->
+</body>
+</html>

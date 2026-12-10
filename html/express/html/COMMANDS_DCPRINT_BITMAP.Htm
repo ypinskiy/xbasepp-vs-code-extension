@@ -1,0 +1,187 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCPRINT BITMAP</h2>
+<h3>Send BitMap to printer using @..SAY style printing</h3>
+ @..DCPRINT BITMAP prints a Bitmap on the page using 
+ @..SAY style coordinates.  The BitMap may be a resources that
+ has been linked into the program .EXE, a .BMP file or a .JPG
+ file.  <br><br>
+
+<h3>Syntax:</h3><pre>@ &#060nSrow&#062, &#060nScol&#062 [, &#060nErow&#062, &#060nEcol&#062 ] DCPRINT BITMAP &#060ncRes&#062 ;
+      [<a href=#DCPRINTBITMAP:PRINTER>PRINTER</a> &#060oPrinter&#062] ;
+      [<a href=#DCPRINTBITMAP:AUTOSCALE>AUTOSCALE</a>] ;
+      [<a href=#DCPRINTBITMAP:CENTER>CENTER</a>] ;
+      [<a href=#DCPRINTBITMAP:SCALE>SCALE</a>] ;
+      [<a href=#DCPRINTBITMAP:PIXEL>PIXEL</a>] ;
+      [<a href=#DCPRINTBITMAP:WHEN>WHEN</a> &#060bWhen&#062] ;
+      [<a href=#DCPRINTBITMAP:RESTYPE>RESTYPE</a> &#060cResType&#062] ;
+      [<a href=#DCPRINTBITMAP:RESFILE>RESFILE</a> &#060cResFile&#062] ;
+      [<a href=#DCPRINTBITMAP:ALIGN>ALIGN</a> &#060nAlign&#062]
+
+
+
+
+
+
+
+</pre>
+<h3>Arguments:</h3><pre>&#060nSrow&#062, &#060nScol&#062, &#060nErow&#062, &#060nEcol&#062 are the page coordinates 
+to print the bitmap.  These are row/column text coordinates 
+<a name="DCPRINTBITMAP:PIXEL"></a>unless the PIXEL argument was used with the DCPRINT ON
+command, then they are pixel coordinates.  If &#060nErow&#062 and &#060nECol&#062
+are not used then the end row and end column will be calculated
+from the size of the bitmap times the scale.
+
+&#060ncRes&#062 is the name of a .BMP file, a .JPG file or the number
+of a bitmap resource that has been linked to the application.
+
+<a name="DCPRINTBITMAP:PRINTER"></a>PRINTER &#060oPrinter&#062 is the printer object returned by the
+DCPRINT ON command or the DC_Printer() class.  If this clause
+is not used then the printer object referenced by 
+DC_PrinterObject() is the default. 
+
+<a name="DCPRINTBITMAP:AUTOSCALE"></a>AUTOSCALE will automatically scale the bitmap image to the
+coordinates to maintain the aspect ratio. 
+
+<a name="DCPRINTBITMAP:CENTER"></a>CENTER will center the bitmap within the coordinates.
+
+<a name="DCPRINTBITMAP:SCALE"></a>SCALE is a numerical value used to scale the size of the bitmap.
+The default is 1.  This clause is ignored if all four coordinates
+are used.  For example, to print a bitmap two times larger than
+the original size use SCALE 2.
+
+PIXEL will cause coordinates NOT to be text-based.  Normally, 
+coordinates are text-based and are scaled to the coordinate 
+system defined by the UNITS command.  The scaling is based on 
+the SIZE clause.
+
+<a name="DCPRINTBITMAP:WHEN"></a>WHEN &#060bWhen&#062 is a condition codeblock that is evaluated before 
+the command is executed during previewing and printing from
+preview.  The DC_Printer() object is passed to the code block.
+The code block must return a logical .TRUE. to enable the command.
+
+<a name="DCPRINTBITMAP:RESTYPE"></a>RESTYPE &#060cResType&#062 provides support for bitmap resources of type 
+BMP, PNG, GIF and JPEG that have been linked into a .RES file to 
+be used as the caption.
+
+Example:
+
+@ .. DCPUSHBUTTON CAPTION 2000 RESTYPE GIF
+
+// myres.arc
+USERDEF GIF
+2000 = FILE ".\GIFChart.GIF" 
+
+<a name="DCPRINTBITMAP:RESFILE"></a>RESFILE &#060cResFile&#062 is the name of the .DLL that contains the 
+resource stated in the RESTYPE &#060cResType&#062 clause.  If this parameter
+is not used, then the resource must be in the .EXE.
+
+<a name="DCPRINTBITMAP:ALIGN"></a>ALIGN &#060nAlign&#062 is one of the alignment options starting with
+DCPRINT_ALIGN_* defined in DCPRINT.CH.
+
+
+
+</pre>
+<h3>Examples:</h3><pre>#include "dcprint.ch"
+
+PROCEDURE XTest( lPreview )
+
+LOCAL aFor_Sale, oPrinter, i, nLineCount, cMemo, cMemoLine, cScrn
+
+lPreview := IIF( Valtype(lPreview)='L',lPreview,.t.)
+
+USE collect NEW
+
+aFor_Sale := { 'No','Yes','Not Sure' }
+
+BEGIN SEQUENCE
+
+IF lPreview
+  DCPRINT ON SIZE 60,100 TO oPrinter FONT '12.Courier' PREVIEW
+ELSE
+  DCPRINT ON SIZE 60,100 TO oPrinter FONT '12.Courier'
+ENDIF
+
+IF Valtype(oPrinter) # 'O' .OR. !oPrinter:lActive
+  BREAK
+ENDIF
+
+DC_Gui(.t.)
+
+IF !lPreview
+  cScrn := DC_WaitOn()
+ENDIF
+
+DO WHILE !Eof()
+
+  @ 2,0,20,45 DCPRINT BITMAP COLLECT-&#062bitmap1
+  @ 2,50,20,95 DCPRINT BITMAP COLLECT-&#062bitmap2
+
+  DCPRINT FONT '12.Courier'
+
+  @ 23, 5, 37, 90 DCPRINT BOX
+
+  @ 24,10 DCPRINT SAY '    Description:'
+  @ 25,10 DCPRINT SAY '           Type:'
+  @ 26,10 DCPRINT SAY '       Sub-Type:'
+  @ 27,10 DCPRINT SAY '      Condition:'
+  @ 28,10 DCPRINT SAY '       Location:'
+  @ 29,10 DCPRINT SAY '      For Sale?:'
+  @ 30,10 DCPRINT SAY '  Original Date:'
+  @ 31,10 DCPRINT SAY '  Acquired Date:'
+  @ 32,10 DCPRINT SAY ' Original Price:'
+  @ 33,10 DCPRINT SAY 'Appraised Value:'
+  @ 34,10 DCPRINT SAY '       Comments:'
+  @ 35,10 DCPRINT SAY '      Bit Map 1:'
+  @ 36,10 DCPRINT SAY '      Bit Map 2:'
+
+  DCPRINT FONT '14.Terminal'
+
+  @ 24,32 DCPRINT SAY COLLECT-&#062descrip
+  @ 25,32 DCPRINT SAY COLLECT-&#062type
+  @ 26,32 DCPRINT SAY COLLECT-&#062sub_type
+  @ 27,32 DCPRINT SAY COLLECT-&#062condition
+  @ 28,32 DCPRINT SAY COLLECT-&#062location
+  @ 29,32 DCPRINT SAY aFor_Sale[COLLECT-&#062for_sale+1]
+  @ 30,32 DCPRINT SAY COLLECT-&#062date_orig
+  @ 31,32 DCPRINT SAY COLLECT-&#062date_acqu
+  @ 32,32 DCPRINT SAY COLLECT-&#062orig_price
+  @ 33,32 DCPRINT SAY COLLECT-&#062appr_value
+  @ 34,32 DCPRINT SAY COLLECT-&#062comments
+  @ 35,32 DCPRINT SAY COLLECT-&#062bitmap1
+  @ 36,32 DCPRINT SAY COLLECT-&#062bitmap2
+
+  DCPRINT FONT '12.Arial'
+
+  cMemo := Alltrim(COLLECT-&#062memo)
+  nLineCount := MLCount(cMemo)
+  FOR i := 1 TO nLineCount - 1
+    cMemoLine := MemoLine( cMemo, nil, i )
+    IF Empty(cMemoLine)
+      EXIT
+    ENDIF
+    @ 40+i,10 DCPRINT SAY cMemoLine
+  NEXT
+
+  DCPRINT EJECT
+
+  SKIP
+
+ENDDO
+
+IF !lPreview
+  DC_Impl(cScrn)
+ENDIF
+
+END SEQUENCE
+
+DCPRINT OFF
+
+RETURN
+
+
+</pre>
+<h3>Files:</h3><pre>DCPRINT.CH</pre>
+<h3>See Also:</h3><pre></pre>
+</html>

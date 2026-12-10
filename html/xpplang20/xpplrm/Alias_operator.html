@@ -1,0 +1,119 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Alias operator</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-00630-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-00640-0000" href="Macro_operator.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-00620-0000" href="Reference_operator.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Alias operator</span>
+<a id="REF-00630-0010"></a><p class="Para">
+The alias operator is made up of the characters -&gt; and serves to
+explicitly reference memory variables, field variables, or work areas.
+The alias operator is used when working with files managed by a database
+engine. Many files can be opened at the same time. Access to different
+files is managed using work areas. Only one database (a DBF file, for
+example) along with its index files can be opened in a work area. Work
+areas are selected using the SELECT command or they are addressed using
+an alias name or a numeric value. The alias operator, which must be
+preceded by the desired alias name, serves this purpose.
+</p><p class="Para">Alias names are specified when the file is opened. There are also two
+generic alias names: MEMVAR and FIELD. These are used to explicitly
+reference dynamic variables or field variables.
+
+</p><pre class="Code">   **************
+   PROCEDURE Main
+
+      PRIVATE Name := "Alaska Software"
+
+      ? Name                         // result: Alaska Software
+      Proc1()
+
+   RETURN
+
+   ***************
+   PROCEDURE Proc1
+
+      ? Name                         // result: Alaska Software
+
+      USE Address                    // open file via DatabaseEngine
+
+      ? FIELD-&gt;Name                  // result: Miller
+      ? MEMVAR-&gt;Name                 // result: Alaska Software
+      USE
+
+   RETURN
+</pre>
+<p class="Para">After the file is opened using the command USE in the procedure
+<i>Proc1</i>, two undeclared dynamic variables exist having the same
+identifier <i>Name</i>. Such a situation should generally be avoided, but
+it allows the effect of the alias operator and alias names to be
+demonstrated. The alias operator in one case refers to the field
+variable <i>Name</i> and in the other case to the memory variable
+<i>Name</i>. The alias name MEMVAR can be abbreviated as M. Instead of the
+alias name FIELD, the alias name of the file can be used. The alias name
+is identical to the file name unless an alias name is specified for the
+work area when the file is opened. The procedure <i>Proc1</i> could also
+be written as:
+
+</p><pre class="Code">   **************
+   PROCEDURE Main
+
+      PRIVATE Name := "Alaska Software"
+
+      ? Name                          // result: Alaska Software
+      Proc1()
+
+   RETURN
+
+   ***************
+   PROCEDURE Proc1
+
+      ? Name                          // result: Alaska Software
+
+      USE Address                     // open file via DatabaseEngine
+
+      ? Address-&gt;Name                 // result: Miller
+      ? M-&gt;Name                       // result: Alaska Software
+      USE
+
+   RETURN
+</pre>
+<p class="Para">In this example, using the alias operator guarantees that the field
+variable always references the work area having the alias name
+<i>Address</i>, regardless of whether this work area is currently selected
+as the active area. The expression <i>M-&gt;Name</i> is merely an
+abbreviation for the explicit reference to the memory variable
+<i>Name</i>. The primary use of the alias operator is working with files
+and it is described in more detail in the discussion of database
+operations.
+
+</p></div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,22 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>CONVERTING MEMOEDIT()</h2>
+<h3>Converting MEMOEDIT() from text to GUI</h3>
+ Let's look at the following Clipper MemoEdit() scenario:<br><br> We have a memo which we want to edit on the screen
+ by first saving a screen area,  painting a box on the screen,
+ running the Memo Editor, then restoring the original screen.
+ The code might look something like this:<br><br>  FUNCTION Xtest1()<br><br>  LOCAL cScreen, cMemo<br><br>  cScreen := SaveScreen( 5,5,20,75 )
+  @ 5,5 CLEAR TO 20,75
+  @ 5,5 TO 20,75 DOUBLE<br><br>  cMemo := MemoRead('README.TXT')<br><br>  cMemo := MemoEdit(cMemo,6,6,19,74)<br><br>  MemoWrit( 'README.TXT', cMemo )<br><br>  RestScreen( 8,5,20,75,cScreen)<br><br>  RETURN cMemo<br><br>  /* ----------------------- */<br><br>  Now we want to change the code to display the memo editor
+  in a Windows GUI dialogue box:
+  <br><br>  FUNCTION Xtest2()<br><br>  #include "express.ch"<br><br>  LOCAL cScreen, cMemo<br><br>  GUI ON // turn on GUI mode
+  * cScreen := SaveScreen( 5,5,20,75 )    this is not needed
+  * @ 5,5 CLEAR TO 20,75                  this is not needed
+  * @ 5,5 TO 20,75 DOUBLE                 this is not needed<br><br>  cMemo := MemoRead('README.TXT')<br><br>  cMemo := MemoEdit(cMemo,6,6,19,74)<br><br>  MemoWrit( 'README.TXT', cMemo )<br><br>  * RestScreen( 8,5,20,75,cScreen)        this is not needed<br><br>  RETURN cMemo<br><br>  /* ------------------ */<br><br>  That's all there is to it.  "express.ch" translates the
+  MEMOEDIT() function to call DC_MEMOEDIT() which is a Dual-Mode
+  function.
+
+<h3>Files:</h3><pre>EXPRESS.CH</pre>
+<h3>See Also:</h3><pre></pre>
+</html>

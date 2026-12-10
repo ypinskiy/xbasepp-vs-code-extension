@@ -1,0 +1,159 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>StrTran()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-07470-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-07480-0000" href="StrZero().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-09530-0000" href="Str2Unicode().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="StrTran().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="StrTran().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('StrTran().html#Example')">Example</a>
+</li>
+<li>
+<a href="StrTran().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">StrTran()</h1>
+<a id="REF-07470-0010"></a><p class="descr">Replaces characters in a character string or memo field.
+
+</p>
+<a name="syntax" /><pre class="Syntax">StrTran( &lt;cString&gt;, &lt;cSeek&gt;, ;
+        [&lt;cReplace&gt;], [&lt;nStart&gt;], [&lt;nCount&gt;] ) --&gt; cNewString
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cString&gt;
+</dt><dd><p class="Para"><i>&lt;cString&gt;</i> is a character string or a memo field in which characters
+are replaced.
+</p></dd><dt>&lt;cSeek&gt;
+</dt><dd><p class="Para"><i>&lt;cSeek&gt;</i> are the characters which are replaced.
+</p></dd><dt> &lt;cReplace&gt;
+</dt><dd><p class="Para"><i>&lt;cReplace&gt;</i> is the string which replaces <i>&lt;cSeek&gt;</i>. If this
+argument is missing, the characters <i>&lt;cSeek&gt;</i> in <i>&lt;cString&gt;</i> are
+replaced by a null string ("").
+</p></dd><dt>&lt;nStart&gt;
+</dt><dd><p class="Para"><i>&lt;nStart&gt;</i> is a numeric value specifying that the replacement in
+<i>&lt;cString&gt;</i> is to begin from the <i>&lt;nStart&gt;</i> occurrence of
+<i>&lt;cSeek&gt;</i>. By default the replacement is begun with the first
+<i>&lt;cSeek&gt;</i>.
+</p></dd><dt>&lt;nCount&gt;
+</dt><dd><p class="Para"><i>&lt;nCount&gt;</i> is a numeric value specifying how many times <i>&lt;cSeek&gt;</i>
+is replaced. If this argument is missing, all occurrences of
+<i>&lt;cSeek&gt;</i> are replaced.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of StrTran() is a character string in which
+<i>&lt;cSeek&gt;</i> is replaced with <i>&lt;cReplace&gt;</i> from the position
+<i>&lt;nStart&gt;</i> exactly <i>&lt;nCount&gt;</i> times.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The character function StrTran() searches a character string for a
+character or a string and replaces occurrences of this string with
+another character or string. When values are not specified for
+<i>&lt;nStart&gt;</i> and <i>&lt;nCount&gt;</i>, all instances of <i>&lt;cSeek&gt;</i> found are
+replaced with <i>&lt;cReplace&gt;</i>. When <i>&lt;cReplace&gt;</i> is not specified,
+<i>&lt;cSeek&gt;</i> is replaced with a null string (""), causing <i>&lt;cSeek&gt;</i>
+to be deleted from <i>&lt;cString&gt;</i>.
+</p><p class="Para">StrTran() replaces all occurrences of <i>&lt;cSeek&gt;</i>. To replace only a
+single occurrence of <i>&lt;cSeek&gt;</i>, the function Stuff() is used. For
+memo fields or character strings with control characters, the functions
+HardCR() and MemoTran() are used to replace carriage returns.
+</p>
+<h3 class="Heading" id="REF-07470-0180"><a name="Example">StrTran() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example shows various results of the function StrTran()
+
+   PROCEDURE Main
+
+      ? StrTran("Abc;Abc;Abc", "Abc" )
+                                       // result: ;;
+      ? StrTran("Abc;Abc;Abc", "Abc", "Def" )
+                                       // result: Def;Def;Def
+      ? StrTran("Abc;Abc;Abc", "Abc", "Def", 2 )
+                                       // result: Abc;Def;Def
+      ? StrTran("Abc;Abc;Abc", "Abc", "Def", 1, 1 )
+                                       // result: Def;Abc;Abc
+
+   RETURN
+
+</pre><h3 class="Heading" id="REF-07470-0190"><a name="Example">Convert color list into an array </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-07470-0190"></a><pre class="Code">// In this example, StrTran() and the macro operator
+// are used to convert the return value of SetColor()
+// to an array which contains an individual color
+// value with foreground and background color
+// in each of its elements.
+
+   PROCEDURE Main
+      LOCAL aColor := ColorToArray( SetColor() )
+
+      AEval( aColor, {|cColor| QOut( cColor ) } )
+
+   RETURN
+
+   FUNCTION ColorToArray( cColor )
+
+      cColor := '{"' + StrTran( cColor, ',' , '","' ) + '"}'
+
+   RETURN &amp;(cColor)
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="At().html">At()</a>
+<br>
+<a href="HardCR().html">HardCR()</a>
+<br>
+<a href="MemoTran().html">MemoTran()</a>
+<br>
+<a href="RAt().html">RAt()</a>
+<br>
+<a href="Stuff().html">Stuff()</a>
+<br>
+<a href="SubStr().html">SubStr()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,57 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_getlistvalidate()</h2>
+<h3>Validate all objects in GetList</h3>
+ DC_GETLISTVALIDATE() is used to test all VALID clauses in the
+ GetList and set focus to the first object that fails validation.
+
+<h3>Syntax:</h3><pre> DC_GetListValidate( <a href=#dc_getlistvalidate:aGetList>&#060aGetList&#062</a> ) -&#062 lStatus
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_getlistvalidate:aGetList"></a>&#060aGetList&#062 is a valid GetList array.
+
+</pre>
+<h3>Examples:</h3><pre>#include 'dcdialog.ch'
+
+FUNCTION XTest()
+
+LOCAL GetList := {}, cFrom := Space(8), cTo := Space(8), ;
+      dFrom := CTOD('  /  /    '), dTo := CTOD('  /  /    ')
+
+SET DATE FORMAT TO 'mm/dd/yyyy'
+
+@ 1,0 DCSAY 'From Time:' ;
+   GET cFrom ;
+   PICTURE '99:99:99' ;
+   VALID {|| IIF(!EMPTY(Strtran(cFrom,':','')), .T., ;
+             (DC_MsgBox({'From Time cannot be empty.'}), .F.))}
+
+@ 2,0 DCSAY '  To Time:' ;
+   GET cTo ;
+   PICTURE '99:99:99' ;
+   VALID {|| IIF(!EMPTY(StrTran(cTo,':','')), .T., ;
+             (DC_MsgBox({'To Time cannot be empty.'}), .F.))}
+
+@ 3,0 DCSAY 'From Date:' ;
+   GET dFrom ;
+   PICTURE '@D' ;
+   VALID {|| IIF(!EMPTY(dFrom), .T., ;
+             (DC_MsgBox({'From Date cannot be empty.'}), .F.))}
+
+@ 4,0 DCSAY '  To Date:' ;
+   GET dTo ;
+   PICTURE '@D' ;
+   VALID {|| IIF(!EMPTY(dTo), .T., ;
+             (DC_MsgBox({'To Date cannot be empty.'}), .F.))}
+
+@ 6,0 DCPUSHBUTTON CAPTION 'Validate' SIZE 10,2 ;
+      ACTION {||DC_GetListValidate(GetList)}
+
+DCREAD GUI FIT ADDBUTTONS
+
+RETURN nil</pre>
+<h3>Files:</h3><pre>_DCGETBX.PRG, DCLIPX.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_getvalidate.HTM">dc_getvalidate()</A>
+   <A HREF="COMMANDS_DCGETOPTIONS.HTM">DCGETOPTIONS</A>
+</pre>
+</html>

@@ -1,0 +1,29 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>CONVERTING DBEDIT()</h2>
+<h3>Converting DBEDIT() from text to GUI</h3>
+ Let's look at the following Clipper DBEDIT() scenario:<br><br> We have a database which we want to browse on the screen by
+ first saving a screen area,  painting a box on the screen,
+ creating an DBEDIT() browse in the the boxed area, choosing
+ a field, then restoring the original screen.  The original
+ code might look something like this:<br><br>
+  FUNCTION Xtest1()<br><br>  LOCAL cScreen<br><br>  cScreen := SaveScreen( 3,5,20,75 )
+  @ 3,5 TO 20,75
+  @ 4,6 CLEAR TO 19,74
+  USE COLLECT VIA DBFNTX
+  DbEdit( 4, 6, 19, 74 )
+  RestScreen( 3,5,14,75,cScreen)<br><br>  RETURN nil<br><br>  /* ---------------------- */<br><br>  Now we want to change the code to display the same Browse in
+  a Windows GUI dialogue box:<br><br>  FUNCTION XTest2()<br><br>  #include "express.ch"<br><br>  * cScreen := SaveScreen( 3,5,20,75 ) // this isn't needed
+  * @ 3,5 TO 20,75                     // this isn't needed
+  * @ 4,6 CLEAR TO 13,74               // this isn't needed
+  GUI ON  // turn on GUI mode
+  USE COLLECT VIA DBFNTX
+  DbEdit( 4, 6, 19, 74 )
+  * RestScreen( 3,5,14,75,cScreen)     // this isn't needed<br><br>  RETURN nil<br><br>  /* ------------------ */<br><br>  That's all there is to it.  "express.ch" translates the
+  DBEDIT() function to call DC_DBEDIT() which is a Dual-Mode
+  function.<br><br>
+<h3>Files:</h3><pre>EXPRESS.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_dbedit.HTM">dc_dbedit()</A>
+</pre>
+</html>

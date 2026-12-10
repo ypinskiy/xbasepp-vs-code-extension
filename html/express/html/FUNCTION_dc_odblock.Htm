@@ -1,0 +1,100 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_odblock()</h2>
+<h3>Get a Progress indicator code block to pass to dbeval()</h3>
+ DC_ODBLOCK() returns a code-block that is a substitute for the
+ WHILE condition code block that is used with database functions
+ such as DBEVAL().<br><br> Use DC_ODBLOCK() to install a progress odometer to your
+ database operations that perform tasks on multiple records,
+ such as indexing, deleting, copying, recalling, etc.<br><br> The code block returned by DC_ODBLOCK() uses the DC_ODOMETER()
+ function to display the progress indicator.  This odometer also
+ checks the keyboard after each record and will abort the
+ operation if the ESCape key is pressed.
+
+<h3>Syntax:</h3><pre>DC_OdBlock ( [<a href=#dc_odblock:bWhileCondition>&#060bWhileCondition&#062</a>], ;
+             [<a href=#dc_odblock:bForCondition>&#060bForCondition&#062</a>], ;
+             [<a href=#dc_odblock:nNext>&#060nNext&#062</a>], ;
+             [<a href=#dc_odblock:nStep>&#060nStep&#062</a>], ;
+             [<a href=#dc_odblock:cMessage>&#060cMessage&#062</a>], ;
+             [<a href=#dc_odblock:lForExit>&#060lForExit&#062</a>], ;
+             [<a href=#dc_odblock:lWait>&#060lWait&#062</a>], ;
+             [<a href=#dc_odblock:nRecords>&#060nRecords&#062</a>], ;
+             [<a href=#dc_odblock:lRest>&#060lRest&#062</a>], ;
+             [<a href=#dc_odblock:cTitle>&#060cTitle&#062</a>] ) -&#062 bProgress     
+
+
+</pre>
+<h3>Returns:</h3><pre> A code block that usess the DC_ODOMETER() function.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_odblock:bWhileCondition"></a>&#060bWhileCondition&#062 is the same code block that would be passed
+to dbeval() as the WHILE condition.
+
+<a name="dc_odblock:bForCondition"></a>&#060bForCondition&#062 is a code block which will be evaluated for
+each record.  If the code block evaluates .TRUE. then the tally
+count in the progress indicator will be incremented by 1.
+
+<a name="dc_odblock:nNext"></a>&#060nNext&#062 is the number of records.
+
+<a name="dc_odblock:nStep"></a>&#060nStep&#062 is an optional parameter which is used to specify how
+often the odometer function will be called.  &#060nStep&#062 is a
+numeric value representing the number of records that will be
+processed before the odometer function will be called.
+Increasing the &#060nStep&#062 number will improve speed performance,
+however the progress indicator resolution will be lowered.
+
+<a name="dc_odblock:cMessage"></a>&#060cMessage&#062 is the the message to be displayed in the progress
+box. For example, if you are deleting records, then the message
+may be "deleted", or if you are copying records the message may
+be "copied".
+
+<a name="dc_odblock:lForExit"></a>&#060lForExit&#062 if .TRUE. will display the progress indicator until
+the &#060bForCondition&#062 evaluates .TRUE.  Use this option when
+performing an operation such as a LOCATE, where the FOR
+condition terminates the operation as soon as it evaluates
+.TRUE.
+
+<a name="dc_odblock:lWait"></a>&#060lWait&#062 if .TRUE. will leave the odometer status on the screen
+after all records are evaluated until a key is pressed.
+Default is .FALSE.
+
+<a name="dc_odblock:nRecords"></a>&#060nRecords&#062 is used only when working with an index that contains
+a subset of the total records in the database.  An example would 
+be using a filter on the database, a conditional index, or
+features like SCOPETOP and SCOPEBOTTOM.  If your RDD supports
+a function that returns the amount of keys in the index then
+use this value, otherwise you may need to calculate the value.
+If no argument is given or the value of &#060nRecords&#062 doesn't
+exactly match the number of valid records in the database then
+the progress indicator may not be accurate when reporting
+percentage.
+
+<a name="dc_odblock:lRest"></a>&#060lRest&#062 should be the same value as the &#060lRest&#062 parameter in
+your DBEVAL() function that uses DC_ODBLOCK().
+
+<a name="dc_odblock:cTitle"></a>&#060cTitle&#062 is the title you wish to appear at the top of the
+progress window.
+
+
+
+</pre>
+<h3>Examples:</h3><pre> lOdometer := .t.
+ cFor := space(40)
+ @ 10,10 say "Enter FOR condition " get cFor
+ @ 11,10 say "Do you want a progress odometer? " get lOdometer
+ bFor := {||&cFor}
+ if lOdometer
+   bWhile := DC_ODBLOCK( ,bFor,,,"Deleted",,.t.,,,;
+             'Deleting Records' )
+ else
+   bWhile := { || .t. }
+ endif
+ dbeval( { || dbDelete() }, bFor, bWhile )
+
+</pre>
+<h3>Files:</h3><pre>_DCODD.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_odometer.HTM">dc_odometer()</A>
+   <A HREF="FUNCTION_dc_progress.HTM">dc_progress()</A>
+   <A HREF="FUNCTION_dc_working.HTM">dc_working()</A>
+</pre>
+</html>

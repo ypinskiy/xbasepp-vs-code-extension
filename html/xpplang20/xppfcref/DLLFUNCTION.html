@@ -1,0 +1,289 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DLLFUNCTION</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-08290-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04840-0000" href="DllInfo().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04830-0000" href="DllExecuteCall().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DLLFUNCTION.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DLLFUNCTION.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DLLFUNCTION.html#Example')">Example</a>
+</li>
+<li>
+<a href="DLLFUNCTION.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DLLFUNCTION</h1>
+<a id="REF-08290-0010"></a><p class="descr">Creates a user-level function which executes a function of an external DLL.
+
+</p>
+<p class="Para"><a id="REF-08290-0020" name="REF-08290-0020"></a><span class="updated">The command is <b>deprecated</b>. Use the <a id="REF-08300-0000" href="EXTERN.html">EXTERN</a> command instead.
+
+</span></p><a name="syntax" /><pre class="Syntax">DLLFUNCTION &lt;FunctionName&gt;( [[@]&lt;Parameters,...&gt;] ) ;
+      USING CDECL | OSAPI | STDCALL | SYSTEM ;
+       FROM &lt;DllName&gt; 
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;FunctionName&gt;
+</dt><dd><p class="Para"><i>&lt;FunctionName&gt;</i> designates the name of the funtion which must be
+contained in the DLL file <i>&lt;DllName&gt;</i>. It is executed by an Xbase++
+function having the same name.
+</p></dd><dt>&lt;Parameters,...&gt;
+</dt><dd><p class="Para"><i>&lt;Parameters,...&gt;</i> is a comma separated list which contains the names
+of the formal function parameters of the DLL function <i>&lt;FunctionName&gt;</i>.
+If a parameter is to be passed by reference to the DLL function, it must
+be declared with a preceeding reference operator (@).
+</p></dd><dt>&lt;CallingConv&gt;
+</dt><dd><p class="Para">The option USING specifies the calling convention to be used for a DLL
+file. The following key words can be used for this option:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Options for the calling convention of DLL functions</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Key word</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2"> *) Can be used for OS/2 and Windows</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>CDECL</td>
+<td>C calling convention</td>
+</tr>
+
+<tr>
+<td>OSAPI  *)</td>
+<td>Calling convention for the operating system API</td>
+</tr>
+
+<tr>
+<td>STDCALL</td>
+<td>Calling convention for the Windows 32bit API</td>
+</tr>
+
+<tr>
+<td>SYSTEM</td>
+<td>Calling convention for the OS/2 API</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</dd><dt>&lt;DllName&gt;
+</dt><dd><p class="Para"><i>&lt;DllName&gt;</i> is the name of the DLL file that contains the function
+<i>&lt;FunctionName&gt;</i>. The file name can be specified as literal or as
+character expressions in parentheses.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The DLLFUNCTION command is used to call functions from 32bit DLL files
+which are linked dynamically. It allows the utilization of
+functions within an Xbase++ application which are not known by the linker
+at the time when the EXE file is created. This includes operating system
+APIs as well as functions contained in DLLs of 3rd party producers.
+</p><p class="Para">The command creates an Xbase++ wrapper function which has the same
+name as the function contained in the DLL file <i>&lt;DllName&gt;</i>.
+Therefore, a DLL function can be called on the Xbase++ language level
+using a symbolic identifier.
+</p><p class="Para">When the Xbase++ function is called in a program, it first loads the
+DLL and then executes the DLL function of the same name. If parameters
+are declared, the Xbase++ function passes the received arguments
+to the DLL function. All parameters that are declared with a
+preceeding reference operator (@) are passed by reference to the
+DLL function. When the DLL function finishes, the DLL is
+unloaded and the Xbase++ function returns the return
+value of the DLL function.
+
+</p><p class="Para"><b>Note:</b> The functional equivalent of DLLFUNCTION is provided by the
+functions DllLoad(), DllCall() and DllUnload(). 
+
+</p><p class="Para"><b>Warning:</b> When you use DLLs that are not created by Xbase++
+you require a detailed knowledge about the interface of the called
+DLL function and the calling convention. Further information is found
+at function <a id="REF-04820-0000" href="DllCall().html">DllCall()</a>.
+</p>
+<h3 class="Heading" id="REF-08290-0190"><a name="Example">Declaration of system API functions </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-08290-0190"></a><pre class="Code">// The example uses Windows API functions to read the network name of
+// a work station from Windows' Registry database. Reading an entry
+// from the Registry is done with the user defined function 
+// QueryRegistry() 
+
+   #include "Dll.ch"
+
+   // #defines for the Registry database must comply
+   // with the Windows SDK
+
+   #define HKEY_CLASSES_ROOT           2147483648
+   #define HKEY_CURRENT_USER           2147483649
+   #define HKEY_LOCAL_MACHINE          2147483650
+   #define HKEY_USERS                  2147483651 
+
+   #define KEY_QUERY_VALUE              1
+   #define KEY_SET_VALUE                2
+   #define KEY_CREATE_SUB_KEY           4
+   #define KEY_ENUMERATE_SUB_KEYS       8
+   #define KEY_NOTIFY                  16
+   #define KEY_CREATE_LINK             32
+
+
+   PROCEDURE Main
+
+      ? "NETNAME - determines the network name of a work station"
+      ? NetName()
+
+   RETURN
+
+   // Returns network name of a work station
+   FUNCTION NetName()
+   #ifdef __WIN32__
+      LOCAL cKey, cEntry
+
+      cKey   := "System\CurrentControlSet\" + ;
+                "Control\ComputerName\ComputerName"
+
+      cEntry := "ComputerName"
+
+   RETURN QueryRegistry( HKEY_LOCAL_MACHINE, cKey, cEntry )
+   #endif
+   #ifdef __OS2__
+   RETURN GetEnv( "HOSTNAME" )
+   #endif
+
+
+   // Declare Xbase++ wrapper functions for each API-call
+
+   DLLFUNCTION RegOpenKeyExA( nHkeyClass, cKeyName, ;
+                              nReserved , nAccess , @nKeyHandle) ;
+         USING STDCALL ;
+          FROM ADVAPI32.DLL 
+
+   DLLFUNCTION RegQueryValueExA( nKeyHandle, cEntry   , nReserved, ;
+                                 @nType    , @cName   , @nSize   ) ;
+         USING STDCALL ;
+          FROM ADVAPI32.DLL 
+
+   DLLFUNCTION RegCloseKey( nKeyHandle ) ;
+         USING STDCALL ;
+          FROM ADVAPI32.DLL 
+
+
+   // Read values from the Windows Registry database
+
+   FUNCTION QueryRegistry( nHKEY, cKey, cEntry ) 
+      LOCAL cName  := ""            // All parameters passed to
+      LOCAL nSize  := 0             // API functions must have
+      LOCAL nHandle:= 0             // a value not equal to NIL
+      LOCAL nType  := 0
+      LOCAL nRet
+                                    // Open Registry key
+      nRet := RegOpenKeyExA( nHKEY, cKey, ;
+                             0, KEY_QUERY_VALUE, @nHandle )
+
+      IF nRet &lt;&gt; 0                  // Error 
+         RETURN cName               // ** RETURN **
+      ENDIF
+                                    // Determine size and type
+                                    // of the entry
+      RegQueryValueExA( nHandle, cEntry, 0, ;
+                        @nType , @cName, @nSize  )
+
+      IF nSize &gt; 0                  // Prepare empty string. It is 
+         cName := Space( nSize-1 )  // passed by reference to the
+                                    // API and contains the result
+                                    // afterwards
+         RegQueryValueExA( nHandle, cEntry, 0, ;
+                           nType  , @cName, @nSize )
+
+      ENDIF
+
+      RegCloseKey( nHandle )        // Close Registry key
+   RETURN cName
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DllCall().html">DllCall()</a>
+<br>
+<a href="DllLoad().html">DllLoad()</a>
+<br>
+<a href="DllUnLoad().html">DllUnLoad()</a>
+<br>
+<a href="../xpplrm/FUNCTION.html">FUNCTION</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+DLL.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

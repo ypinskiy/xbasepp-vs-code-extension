@@ -1,0 +1,57 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCPRINT SIZE</h2>
+<h3>Set the size of the print page in rows and columns</h3>
+ DCPRINT SIZE is used to change the number of print rows and
+ columns (the text-based grid size).  This command functions the
+ same as the SIZE clause of the DCPRINT ON command except it
+ allows for changing of the print grid within a single document,
+ to allow for such printing variations as a different grid for
+ the header than for the body of the document.
+
+<h3>Syntax:</h3><pre> DCPRINT SIZE &#060nRows&#062, &#060nCols&#062 ;
+    WHEN &#060bWhen&#062
+
+
+</pre>
+<h3>Arguments:</h3><pre>&#060nRows&#062, &#060nCols&#062 is the number of print rows and
+columns.  The default is 66 rows, 80 columns.   
+
+WHEN &#060bWhen&#062 is a condition codeblock that is evaluated before 
+the command is executed during previewing and printing from
+preview.  The DC_Printer() object is passed to the code block.
+The code block must return a logical .TRUE. to enable the command.
+</pre>
+<h3>Examples:</h3><pre>FUNCTION Xtest()
+
+LOCAL oPrinter, i, j, x
+
+DCPRINT ON TO oPrinter PREVIEW
+
+FOR x := 1 TO 5
+  DCPRINT SIZE 40, 80
+  DCPRINT FONT '12.Courier New'
+  @ 1, 20 DCPRINT SAY 'This is Header Line 1 (Row 1, Col 20)'
+  @ 2, 20 DCPRINT SAY 'This is Header Line 2 (Row 2, Col 20)'
+  @ 3, 20 DCPRINT SAY 'This is Header Line 3 (Row 3, Col 20)'
+  @ 4, 20 DCPRINT SAY 'This is Header Line 4 (Row 4, Col 20)'
+
+  DCPRINT SIZE 66, 132
+  DCPRINT FONT '6.Courier New'
+  FOR i := 10 TO 40
+    FOR j := 1 TO 120 STEP 15
+      @ i,j DCPRINT SAY 'Row ' + Str(i,2) + ' Col ' + Alltrim(Str(j,3))
+    NEXT
+  NEXT
+  DCPRINT EJECT
+NEXT
+
+DCPRINT OFF
+
+RETURN nil
+
+</pre>
+<h3>Files:</h3><pre>DCPRINT.CH</pre>
+<h3>See Also:</h3><pre></pre>
+</html>

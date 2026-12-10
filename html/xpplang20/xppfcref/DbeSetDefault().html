@@ -1,0 +1,135 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DbeSetDefault()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04080-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BPN";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04090-0000" href="DbeUnload().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04070-0000" href="DbeLoad().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DbeSetDefault().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DbeSetDefault().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DbeSetDefault().html#Example')">Example</a>
+</li>
+<li>
+<a href="DbeSetDefault().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DbeSetDefault()</h1>
+<a id="REF-04080-0010"></a><p class="descr">Sets or returns the current database engine (DBE).
+
+</p>
+<a name="syntax" /><pre class="Syntax">DbeSetDefault( [&lt;cNewDBEname&gt;] ) --&gt; cOldDBEname
+
+<b>Scope:</b> thread-local, current workspace
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cNewDBEname&gt;
+</dt><dd><p class="Para"><i>&lt;cNewDBEname&gt;</i> is a character string containing the name of the
+database engine (DBE) to use as the default.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of DbeSetDefault() is a character string containing the
+last default DBE. If no argument was passed to the function
+DbeSetDefault(), the return value is the name of the current DBE. If no
+DBE is loaded, a null string ("") is returned.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function DbeSetDefault() sets the default database engine (DBE) used
+to open/manage data and index files. Also using this function, the name
+of the current DBE is returned when no argument is passed. The default
+DBE opens and manages files when no DBE name is specified with the
+command USE or the function DbUseArea().
+</p><p class="Para">Before DbeSetDefault() can be called, the DBE must be loaded. Otherwise
+a runtime error occurs. By default the DBE named DBFNTX is available.
+It is a compound DBE containing component DBEs from the files
+DBFDBE.DLL and NTXDBE.DLL.
+
+</p><p class="Para"><b>Multithreading issues</b>
+</p><p class="Para">The setting for the default database engine is valid for the current
+work space, or thread. If a new thread is started, it "inherits" this
+setting from the current thread, but may define its own default DBE
+for opening database files later on. In this case, the setting of the
+current thread remains unchanged.
+</p>
+<h3 class="Heading" id="REF-04080-0120"><a name="Example">Select a database engine </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-04080-0120"></a><pre class="Code">// The example demonstrates how a DBE is selected as the
+// current DBE with DbeSetDefault(). The return value of
+// DbeSetDefault() is saved in order to reset the
+// previous default DBE.
+
+   PROCEDURE Main
+      LOCAL cOldDbe
+
+      ? DbeSetDefault()                 // result: DBFNTX
+
+      USE Customer                      // open CUSTOMER.DBF
+      COPY TO Temp.txt SDF              // copy to ASCII file
+                                        // (System Data Format)
+
+      ? cOldDbe := DbeSetDefault("SDFDBE") // result: DBFNTX
+                                        // SDFDBE is selected
+                                        // as current DBE
+      USE Temp                          // open ASCII file with USE
+      Browse()
+      CLOSE Temp
+
+      ? DbeSetDefault( cOldDbe )        // result: SDFDBE
+                                        // DBFNTX-DBE reset as
+   RETURN                               // current default
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DbeBuild().html">DbeBuild()</a>
+<br>
+<a href="DbeInfo().html">DbeInfo()</a>
+<br>
+<a href="DbeList().html">DbeList()</a>
+<br>
+<a href="DbeLoad().html">DbeLoad()</a>
+<br>
+<a href="DbeUnload().html">DbeUnload()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

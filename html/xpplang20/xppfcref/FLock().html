@@ -1,0 +1,138 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>FLock()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-05200-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-08150-0000" href="FLUSH.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-05190-0000" href="FkMax().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="FLock().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="FLock().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('FLock().html#Example')">Example</a>
+</li>
+<li>
+<a href="FLock().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">FLock()</h1>
+<a id="REF-05200-0010"></a><p class="descr">Locks a database file opened as SHARED for write access.
+
+</p>
+<a name="syntax" /><pre class="Syntax">FLock() --&gt; lSuccess
+</pre>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of FLock() is .T. (true) if the database file was
+locked for SHARED write access. Otherwise .F. (false) is returned.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The database function FLock() locks an open database file for write
+access preventing write access from other work stations. This is
+required for a multi-user application in a network environment when a
+user is executing file operations on a file which could be in use by
+other users at the same time. When the file could be locked, FLock()
+returns the value .T. (true). The file is then available to other users
+only for read access until the file lock is released with DbUnlock(),
+RLock() or a command like UNLOCK or CLOSE.
+</p><p class="Para">A file must be locked with FLock() when file operations that change
+more than one record are executed. Commands like INDEX ON or UPDATE ON
+which affect all records of a file belong to this group. Also, when
+more than one record will be changed by RECALL, DELETE or REPLACE, a
+file lock must be set in a multi-user application. The effect of
+FLock() is equivalent to a USE command with the option EXCLUSIVE
+specified.
+</p><p class="Para">Each call to FLock() attempts to lock the file in a work area only once.
+When the function is used without the alias operator, the attempt to
+lock the file occurs in the current work area. When the file was locked,
+FLock() returns the value .T. (true). The file then remains locked to
+other users until the file lock is released. Other users have only read
+access to the file after a successful lock.
+</p><p class="Para">When relations are defined for the specified file using SET RELATION or
+DbRelation(), dependent files may also need to be locked. Automatic
+locking of all dependent files does not occur using FLock().
+</p>
+<h3 class="Heading" id="REF-05200-0100"><a name="Example">FLock() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example demonstrates the use of FLock().
+
+   PROCEDURE Main
+      USE Customer NEW
+
+      IF FLock()
+         INDEX ON CustomerNo                TO CustA
+         INDEX ON Upper(LastName+FirstName) TO CustB
+      ELSE
+         ? "File CUSTOMER could not be locked"
+         ? "Index files were not created."
+      ENDIF
+
+      CLOSE Customer
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DbLocked().html">DbLocked()</a>
+<br>
+<a href="DbRLock().html">DbRLock()</a>
+<br>
+<a href="DbUnlock().html">DbUnlock()</a>
+<br>
+<a href="DbUnlockAll().html">DbUnlockAll()</a>
+<br>
+<a href="DbUseArea().html">DbUseArea()</a>
+<br>
+<a href="RLock().html">RLock()</a>
+<br>
+<a href="SET_EXCLUSIVE.html">SET EXCLUSIVE</a>
+<br>
+<a href="UNLOCK.html">UNLOCK</a>
+<br>
+<a href="USE.html">USE</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>OrdListAdd()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-06710-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-06720-0000" href="OrdListClear().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-06700-0000" href="OrdList().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="OrdListAdd().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="OrdListAdd().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('OrdListAdd().html#Example')">Example</a>
+</li>
+<li>
+<a href="OrdListAdd().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">OrdListAdd()</h1>
+<a id="REF-06710-0010"></a><p class="descr">Activate one or more indexes in a work area.
+
+</p>
+<a name="syntax" /><pre class="Syntax">OrdListAdd( &lt;cIndexFile&gt; [,&lt;cTagName&gt;] ) --&gt; NIL
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cIndexFile&gt;
+</dt><dd><p class="Para"><i>&lt;cIndexFile&gt;</i> is a character string containing the file name of the
+index file to open. The file name can be specified without a path or a
+file extension.
+</p></dd><dt>&lt;cTagName&gt;
+</dt><dd><p class="Para"><i>&lt;cTagName&gt;</i> is a character string containing the name of the index
+to become the controlling index. If <i>&lt;cTagName&gt;</i> is missing,
+all indexes from the index file become active and the first one becomes
+the controlling index.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of OrdListAdd() is always NIL.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The index function OrdListAdd() activates one or more indexes from an
+index file in a work area. When the function is used without the alias
+operator, the index file is opened in the current work area and the
+indexes from the index file become active in this area. If no index file
+is open in the work area, OrdListAdd() sets the controlling index for
+the DBF file in the work area. When index files are already open, the
+controlling index remains unchanged. The data record pointer is always
+positioned to the first logical data record of the controlling index
+after the call to OrdListAdd().
+</p><p class="Para">The number of indexes that can be managed within an index file depends
+on the active database engine (DBE). The DBFNTX DBE supports only one
+index per index file.
+</p><p class="Para">When an index file is active, the data records of the DBF file in the
+work area are logically sorted into the order predetermined by the
+index.
+</p>
+<h3 class="Heading" id="REF-06710-0130"><a name="Example">OrdListAdd() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, two index files for a customer file are created
+// and then closed. The effect of the function OrdListAdd() is
+// shown.
+
+   PROCEDURE Main
+
+      USE Customer NEW EXCLUSIVE
+      INDEX ON CUSTNO ;
+           TAG C_Number ;
+            TO CustA
+
+      INDEX ON Upper(LASTNAME+FIRSTNAME) ;
+           TAG C_LastName ;
+            TO CustB
+
+      OrdListClear()
+      DbGoTop()
+                                // ** No index
+      ? RecNo()                 // result: 1
+      ? OrdKey()                // result:   null string ("")
+      ? LastName                // result: King
+
+      OrdListAdd("CustB")       // ** CustB becomes controlling
+                                // ** index, record pointer changes
+
+      ? RecNo()                 // result: 13
+      ? OrdKey(OrdNumber())     // result: Upper(LASTNAME+FIRSTNAME)
+      ? LastName                // result: Anderson
+
+      SKIP 20
+      ? RecNo()                 // result: 21
+      ? LastName                // result: Lammers
+
+      OrdListAdd("CustA")       // ** CustA is opened,
+                                // ** controlling index remains
+                                // ** record pointer changes
+
+      ? RecNo()                 // result: 13
+      ? OrdKey(OrdNumber())     // result: Upper(LASTNAME+FIRSTNAME)
+      ? LastName                // result: Anderson
+
+      CLOSE Customer
+
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DbClearIndex().html">DbClearIndex()</a>
+<br>
+<a href="DbCreateIndex().html">DbCreateIndex()</a>
+<br>
+<a href="DbReindex().html">DbReindex()</a>
+<br>
+<a href="DbSetOrder().html">DbSetOrder()</a>
+<br>
+<a href="OrdCreate().html">OrdCreate()</a>
+<br>
+<a href="OrdListAdd().html">OrdListAdd()</a>
+<br>
+<a href="OrdListClear().html">OrdListClear()</a>
+<br>
+<a href="OrdListRebuild().html">OrdListRebuild()</a>
+<br>
+<a href="SET_INDEX.html">SET INDEX</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,253 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>ACCESS | ASSIGN</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-01450-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-01460-0000" href="CLASS.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-01440-0000" href="Class_Declaration.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="ACCESS_ASSIGN.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="ACCESS_ASSIGN.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('ACCESS_ASSIGN.html#Example')">Example</a>
+</li>
+<li>
+<a href="ACCESS_ASSIGN.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">ACCESS | ASSIGN</h1>
+<a id="REF-01450-0010"></a><p class="descr">Declares a redirection for member variable access
+
+</p>
+<a name="syntax" /><pre class="Syntax">ACCESS | ASSIGN [CLASS] METHOD &lt;MethodName&gt; [VAR &lt;VarName&gt;]
+
+or
+
+ACCESS ASSIGN [CLASS] METHOD &lt;MethodName&gt; [VAR &lt;VarName&gt;]
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;MethodName&gt;
+</dt><dd><p class="Para"><i>&lt;MethodName&gt;</i> is the identifier for the method to be declared.
+</p></dd><dt>&lt;VarName&gt;
+</dt><dd><p class="Para"><i>&lt;VarName&gt;</i> is the identifier for the member variable which gets
+redirected by method <i>&lt;MethodName&gt;</i>. If the member variable
+is accessed, the method is called. When <i>&lt;VarName&gt;</i> is not
+specified, <i>&lt;MethodName&gt;</i> is used as the member variable's identifier.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The syntactical notation <i>object:varName</i> for accessing a member
+variable leads to a redirection of the message sent to an object.
+When the member variable is accessed, a method is called. The return
+value of the method <i>&lt;MethodName&gt;</i> then defines the value of the
+accessed member variable. In case of an ASSIGN method, the value to
+be assigned to the member variable is passed as parameter to the method.
+The message redirection only takes place when the member variable is
+accessed from outside the method. Within the program code of the
+method no redirection occurs and the member variable can be accessed
+directly.
+
+</p><p class="Para"><b>Encapsulation of member variables</b>
+</p><p class="Para">If the member variable <i>&lt;VarName&gt;</i> is declared in the class, access to
+it can be completely encapsulated by ACCESS and ASSIGN methods. 
+Read access invokes an ACCESS method and write access
+calls the ASSIGN method. Read access occurs when a member variable's
+value is retrieved from an object, while write access takes place when
+changing a member variable's value. A method can be declared for one or
+both types of access.
+</p><p class="Para"><b>Note:</b> The member variable must have the same visibility attribute as
+the method. It is not possible, for example, to declare an ACCESS | ASSIGN
+method as EXPORTED: and create the member variable with the PROTECTED:
+attribute. If the method is declared as CLASS METHOD, <i>&lt;VarName&gt;</i>
+must be declared as CLASS VAR.
+
+</p><p class="Para"><b>Computed member variables</b>
+</p><p class="Para">If the member variable is not declared in the class with the
+VAR statement, the identifier <i>&lt;VarName&gt;</i> serves as
+message for invoking the method <i>&lt;MethodName&gt;</i>. In this case,
+an appropriate value must be determined within the method implementation
+and returned.
+This way, an object appears to have a member variable, but the member
+variable's "value" is always the computed return value of a method
+(see the example).
+
+</p><p class="Para">Redirections established using ACCESS and ASSIGN methods behave 
+according to the following rules:
+
+</p><p CLASS="details" style="padding-left:3em">Once declared, the redirection remains established for the lifetime.
+</p>
+<p CLASS="details" style="padding-left:3em">The method <i>&lt;MethodName&gt;</i> can be overloaded in subclasses. 
+</p>
+<p CLASS="details" style="padding-left:3em">Introduction of ACCESS and ASSIGN methods for member variables inherited 
+from superclasses is supported.
+</p>
+<p CLASS="details" style="padding-left:3em">In case a member variable is encapsulated by a ACCESS or ASSIGN method,
+the member variable can only be accessed inside the ACCESS and ASSIGN methods.
+All other methods accessing the member variable are redirected to the
+ACCESS and ASSIGN methods.
+</p>
+
+<h3 class="Heading" id="REF-01450-0190"><a name="Example">ACCESS methods </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-01450-0190"></a><pre class="Code">// The example implements a class to demonstrate the effect of
+// ACCESS methods. The best way for understanding ACCESS methods
+// is running the example program in the debugger and stepping
+// through the code. The message redirection becomes obvious.
+// The method :date() has both attributes ACCESS and ASSIGN.
+// It is invoked for both read and write accessing of the
+// member variable :date.
+   CLASS Days
+      EXPORTED:
+      VAR date
+
+      INLINE METHOD init
+         ::date := Date()
+      RETURN self
+
+      ACCESS ASSIGN METHOD date
+
+      ACCESS METHOD today
+      ACCESS METHOD yesterday
+      ACCESS METHOD tomorrow 
+   ENDCLASS
+
+   METHOD Days:date( dDate )
+      IF Valtype( dDate ) == "D"
+         ::date := dDate
+      ENDIF
+   RETURN ::date
+
+   METHOD Days:yesterday
+   RETURN CDoW( ::date-1 )
+
+   METHOD Days:today    
+   RETURN CDoW( ::date )
+
+   METHOD Days:tomorrow 
+   RETURN CDoW( ::date+1 )
+
+
+   PROCEDURE Main
+      LOCAL oD := Days():new()
+
+      // syntactical access of a member variable
+      // executes a method
+      ? oD:date
+
+      // the "value" of "member variables"
+      // is computed by methods
+      ? oD:yesterday
+      ? oD:today
+      ? oD:tomorrow
+
+      ? oD:date := Date()+3
+      ? oD:yesterday
+      ? oD:today
+      ? oD:tomorrow
+   RETURN
+
+</pre><h3 class="Heading" id="REF-01450-0200"><a name="Example">ASSIGN methods </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-01450-0200"></a><pre class="Code">// Two classes are used in this example to show read and write
+// access to member variables via methods. Each method displays
+// ProcName() and ::className() to visualize program flow.
+
+   PROCEDURE Main
+      LOCAL objA := ClassA():new()
+      LOCAL objB := ClassB():new()
+
+      ? objA:value := 10 
+      ? objA:value ++
+      ? objA:value 
+
+      ? objB:value := 100 
+      ? objB:value /= 2
+      ? objB:value 
+   RETURN
+
+   ************
+   CLASS ClassA
+      EXPORTED:
+      VAR value
+      ASSIGN METHOD put VAR value  // method for write access
+      ACCESS METHOD get VAR value  // method for read access
+   ENDCLASS
+
+   METHOD ClassA:put( xValue )
+      ? "ASSIGN",ProcName(),::className(),xValue
+      ::value := xValue
+   RETURN self
+
+   METHOD ClassA:get
+      ? "ACCESS",ProcName(),::className()
+   RETURN ::value
+
+   ************************
+   CLASS ClassB FROM ClassA        // derived class
+      EXPORTED:
+      METHOD put                   // overloaded method
+   ENDCLASS
+
+   METHOD ClassB:put( xValue )
+      ? "ASSIGN",ProcName(),::className(),xValue
+      ::value := xValue
+   RETURN self
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="CLASS_METHOD_(Declaration).html">CLASS METHOD (Declaration)</a>
+<br>
+<a href="CLASS_VAR.html">CLASS VAR</a>
+<br>
+<a href="METHOD_(Declaration).html">METHOD (Declaration)</a>
+<br>
+<a href="HIDDEN$.html">HIDDEN:</a>
+<br>
+<a href="PROTECTED$.html">PROTECTED:</a>
+<br>
+<a href="VAR.html">VAR</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+Xpprt1.lib
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+Xpprt1.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

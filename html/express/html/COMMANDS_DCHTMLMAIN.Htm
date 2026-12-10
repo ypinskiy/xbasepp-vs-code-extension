@@ -1,0 +1,123 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCHTMLMAIN</h2>
+<h3>A ccommand for creating the main HTML document</h3>
+ DCHTMLMAIN creates the HTML needed at the start of an
+ HTML document.<br><br> The command DCHTMLMAIN creates an HTML element definition and 
+ adds the definition to the array named GETLIST which is later
+ processed by the DC_READHTML() function or by the DCREAD HTML
+ command.  The GETLIST array must be first declared and 
+ initialized to the value of {}.  The command DCREAD HTML
+ creates all the DC_Html*() objects from the GetList array
+ and then invokes the :writeHtml() method of the topmost
+ parent object to generate the HTML code.<br><br> A Getlist object remains stored as long as it is referenced 
+ in an array or by a variable.  The commands CLEAR and 
+ CLEAR GETS assign an empty array to the GetList variable. 
+ This also occurs after the completion of the DCREAD command 
+ if it is called without the SAVE option, causing all  
+ objects referenced by the GetList array to be released. 
+
+<h3>Syntax:</h3><pre>DCHTMLMAIN                           ;
+       [<a href=#DCHTMLMAIN:OBJECT>OBJECT</a> &#060oMain&#062]              ;
+       [<a href=#DCHTMLMAIN:STYLE>STYLE</a> &#060cStyle&#062]              ;
+       [<a href=#DCHTMLMAIN:PARENT>PARENT</a> &#060oParent&#062]            ;
+       [<a href=#DCHTMLMAIN:PARENTID>PARENTID</a> &#060cPID&#062]             ;
+       [<a href=#DCHTMLMAIN:CARGO>CARGO</a> &#060xCargo&#062]              ;
+       [<a href=#DCHTMLMAIN:HIDE>HIDE</a> &#060bHide&#062]                ;
+       [<a href=#DCHTMLMAIN:EVAL>EVAL</a> &#060bEval&#062]                ;
+       [<a href=#DCHTMLMAIN:TITLE>TITLE</a> &#060cTitle&#062]              ;
+       [<a href=#DCHTMLMAIN:PRE>PRE</a>,<a href=#DCHTMLMAIN:PRE>PRE</a>TEXT &#060bcPreText&#062]     ;
+       [<a href=#DCHTMLMAIN:POST>POST</a>,<a href=#DCHTMLMAIN:POST>POST</a>TEXT &#060bcPostText&#062]  ;
+       [<a href=#DCHTMLMAIN:ID>ID</a> &#060cId&#062]                    ;
+       [<a href=#DCHTMLMAIN:GROUP>GROUP</a> &#060cGroup&#062]              ;
+
+
+</pre>
+<h3>Arguments:</h3><pre><a name="DCHTMLMAIN:STYLE"></a>STYLE &#060cStyle&#062 is the name of a *.CSS (cascading style sheet)
+file to use as the style of the document.
+
+<a name="DCHTMLMAIN:OBJECT"></a>OBJECT &#060oMain&#062 is the name of the variable to assign as a 
+storage place for this object.
+
+<a name="DCHTMLMAIN:PARENT"></a>PARENT &#060oParent&#062 is the name of the variable that was 
+assigned to the parent of this object. If this argument 
+is not passed then the parent will be the object set with 
+the DCSETPARENT command. 
+
+<a name="DCHTMLMAIN:PARENTID"></a>PARENTID &#060cParentID&#062 may be used in lieu of the PARENT &#060oParent&#062
+<a name="DCHTMLMAIN:ID"></a>clause.  This identifies the ID of the parent instead of the
+parent's object variable name.
+
+<a name="DCHTMLMAIN:CARGO"></a>CARGO &#060xCargo&#062 is any kind of data you wish to to add to the
+:cargo container of object created by this definition.  
+
+<a name="DCHTMLMAIN:PRE"></a>PRE,PRETEXT &#060bcPreHTML&#062 is a character string or a code block
+that returns a character string containing any HTML text
+that will precede the opening &#060table&#062 tag in the source
+that is written.
+
+<a name="DCHTMLMAIN:POST"></a>POST,POSTTEXT &#060bcPostHTML&#062 is a character string or a code block
+that returns a character string containing any HTML text
+that will follow the closing &#060/table&#062 tag in the source
+that is written.
+
+<a name="DCHTMLMAIN:HIDE"></a>HIDE &#060bHide&#062 is a code block that is evaluated at the
+time the :writeHtml() method is called for the class that
+supports this command.  If the code block returns a .TRUE.,
+then no HTML code will be written.
+
+<a name="DCHTMLMAIN:EVAL"></a>EVAL &#060bEval&#062 is a code block that is evaluated after the
+object is created in DC_ReadHtml().  A pointer to the
+object associated with this command is passed as an
+argument to the code block.
+
+ID &#060cId&#062 is a unique identifier for this object.  This ID is used
+with functions like DC_GETOBJECT() to determine the status
+of a get object.  
+
+<a name="DCHTMLMAIN:TITLE"></a>TITLE &#060cTitle&#062 is a title to assign to this object.  The title
+is not used in the HTML output but is simply a description of the
+get object which is saved in the GetList.
+
+<a name="DCHTMLMAIN:GROUP"></a>GROUP &#060cGroup&#062 is a "group" name (case-sensitive) to assign to
+this GetList object.  Assignment to a group makes it possible to
+perform operations only on GetList items which are members of a
+specified group.
+
+
+
+
+</pre>
+<h3>Notes:</h3>DCHTMLMAIN creates an object of the DC_HtmlMain() class.<br><br>
+<h3>Examples:</h3><pre>#include "dcdialog.ch"
+#include "dchtml.ch"
+
+FUNCTION Xtest()
+
+LOCAL i, GetList[0], oMain, cHtml, oBody
+
+DCHTMLMAIN OBJECT oMain
+
+DCHTMLBODY OBJECT oBody ;
+     BACKGROUND "http://donnay-software.com/graphics/expback1.gif" ;
+     STYLE "\exp18\html\default.css" ;
+     PARENT oMain
+
+DCHTML TEXT MemoRead('\exp18\readme.txt') ;
+     STYLE 'PRE' ;
+     PARENT oBody
+
+DCREAD HTML TO cHtml
+
+MemoWrit('TEST.HTM',cHtml)
+
+RETURN cHtml
+
+</pre>
+<h3>Files:</h3><pre>DCHTML.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCREAD HTML.HTM">DCREAD HTML</A>
+   <A HREF="COMMANDS_DCHTMLMAIN.HTM">DCHTMLMAIN</A>
+   <A HREF="CLASS_dc_htmlmain.HTM">dc_htmlmain()</A>
+</pre>
+</html>

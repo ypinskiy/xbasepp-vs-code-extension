@@ -1,0 +1,591 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DllPrepareCall()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04860-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04870-0000" href="DllUnLoad().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04850-0000" href="DllLoad().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DllPrepareCall().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DllPrepareCall().html#seealso">See also</a>
+</li>
+<li>
+<a href="DllPrepareCall().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DllPrepareCall()</h1>
+<a id="REF-04860-0010"></a><p class="descr"><a id="REF-04860-0010" name="REF-04860-0010"></a><span class="updated">Prepares a call to a DLL function and creates a call-template.
+
+</span></p>
+<a name="syntax" /><pre class="Syntax">DllPrepareCall( &lt;cDllName&gt;|&lt;nDllHandle&gt;, [&lt;nFunctionType&gt;] , ;
+               &lt;cFuncName&gt;|&lt;nOrdinal&gt; &gt;, [&lt;nParameterType1&gt;, ...] )  --&gt; cCallTemplate
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cDllName&gt;
+</dt><dd><p class="Para"><a id="REF-04860-0040" name="REF-04860-0040"></a><span class="updated"><i>&lt;cDllName&gt;</i> is a character string containing the name of the DLL file
+that contains the function <i>&lt;cFuncName&gt;</i>. 
+If the constant WIN32API from dll.ch is assigned to <i>&lt;cDLLName&gt;</i>,
+the function is automatically searched for in the following Win32 API 
+libraries: Kernel32.dll, Gdi32.dll, User32.dll, Mpr.dll and Advapi32.dll.
+</span></p></dd><dt>&lt;nDllHandle&gt;
+</dt><dd><p class="Para"><a id="REF-04860-0060" name="REF-04860-0060"></a><span class="updated">Instead of a file name, the numeric handle <i>&lt;nDllHandle&gt;</i> of an already
+loaded DLL can be passed. It is the return value of the DllLoad() function.
+If the value 0 is assigned to <i>&lt;nDLLHandle&gt;</i>, the function is automatically
+searched for in the following Win32 API libraries: Kernel32.dll, Gdi32.dll, 
+User32.dll, Mpr.dll and Advapi32.dll.
+</span></p></dd><dt>&lt;nFunctionType&gt;
+</dt><dd><p class="Para"><a id="REF-04860-0080" name="REF-04860-0080"></a><span class="updated">A #define constant from the following table can be used for
+<i>&lt;nFunctionType&gt;</i>. It specifies the calling convention to be used
+for the DLL function, the calling mode as well as the DLL function's 
+return type.
+
+</span></p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Constants for the calling convention of DLL functions</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2"> *) Default</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>DLL_CDECL</td>
+<td>C calling convention</td>
+</tr>
+
+<tr>
+<td>DLL_OSAPI</td>
+<td>Calling convention for the operating system API</td>
+</tr>
+
+<tr>
+<td>DLL_STDCALL</td>
+<td>Standard for the Windows 32bit API</td>
+</tr>
+
+<tr>
+<td>DLL_SYSTEM</td>
+<td>Standard for the OS/2 API</td>
+</tr>
+
+<tr>
+<td>DLL_XPPCALL  *)</td>
+<td>Calling convention for Xbase++ DLLs</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">Any calling convention constant can be combined with one or more calling mode
+constants using the '+' -  operator, except DLL_XPPCALL.
+
+</p><a id="REF-04860-0110" name="REF-04860-0110"></a><span class="updated"><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Constants for calling mode</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2"> *) Default</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>DLL_CALLMODE_NORMAL *)</td>
+<td>Fastest mode, original parameters passed</td>
+</tr>
+
+<tr>
+<td>DLL_CALLMODE_COPY</td>
+<td>Safest mode, callee uses a copy of passed parameters</td>
+</tr>
+
+<tr>
+<td>DLL_CALLMODE_RESTOREFPU</td>
+<td>Caller restores FPU control word</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</span><p class="Para"><a id="REF-04860-0120" name="REF-04860-0120"></a><span class="updated">A return type can be defined for the function by adding
+one of the following constants using the '+' -  operator.
+
+</span></p><a id="REF-04860-0130" name="REF-04860-0130"></a><span class="updated"><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Constants for the return type of DLL functions</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2"> *) Default</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>DLL_TYPE_INT16</td>
+<td>16 bit integer</td>
+</tr>
+
+<tr>
+<td>DLL_TYPE_UINT16</td>
+<td>16 bit unsigned integer</td>
+</tr>
+
+<tr>
+<td>DLL_TYPE_BOOL8</td>
+<td>8 bit boolean</td>
+</tr>
+
+<tr>
+<td>DLL_TYPE_BOOL32</td>
+<td>32 bit boolean</td>
+</tr>
+
+<tr>
+<td>DLL_TYPE_INT32 *)</td>
+<td>32 bit integer</td>
+</tr>
+
+<tr>
+<td>DLL_TYPE_UINT32</td>
+<td>32 bit unsigned integer</td>
+</tr>
+
+<tr>
+<td>DLL_TYPE_INT64</td>
+<td>64 bit integer</td>
+</tr>
+
+<tr>
+<td>DLL_TYPE_UINT64</td>
+<td>64 bit unsigned integer</td>
+</tr>
+
+<tr>
+<td>DLL_TYPE_FLOAT32</td>
+<td>32 bit floating point</td>
+</tr>
+
+<tr>
+<td>DLL_TYPE_FLOAT64</td>
+<td>64 bit floating point</td>
+</tr>
+
+<tr>
+<td>DLL_TYPE_STRING</td>
+<td>Character string</td>
+</tr>
+
+<tr>
+<td>DLL_TYPE_IDISPATCH</td>
+<td>COM/ActiveX object (IDispatch)</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</span></dd><dt>&lt;cFuncName&gt;
+</dt><dd><p class="Para"><a id="REF-04860-0150" name="REF-04860-0150"></a><span class="updated"><i>&lt;FunctionName&gt;</i> designates the name of the DLL function to be executed.
+Function names in DLLs are case-sensitive. A runtime error results if an
+attempt is made to call a function which cannot be found in the DLL.
+</span></p></dd><dt>&lt;nOrdinal&gt;
+</dt><dd><p class="Para">Alternatively, the numeric ordinal <i>&lt;nOrdinal&gt;</i> of the DLL function may
+be passed. This avoids a lookup of the function name in the symbol table
+of the DLL.
+</p></dd><dt><a id="REF-04860-0180" name="REF-04860-0180"></a><span class="updated">&lt;nParameterType1&gt;, ...</span>
+</dt><dd><p class="Para"><a id="REF-04860-0190" name="REF-04860-0190"></a><span class="updated">The data type of the parameter(s) of the DLL function can optionally 
+be defined via a list of data types starting with <i>&lt;nParameterType1&gt;</i>. 
+A constant from the following table must be specified for each parameter 
+that is expected. A mixture of typed and untyped parameters is not allowed.
+
+</span></p><p class="Para"><a id="REF-04860-0200" name="REF-04860-0200"></a><span class="updated">If the data type of the parameter(s) is not specified 
+via the type list, the type of the actual parameters passed when calling 
+the DLL function is automatically transformed to a corresponding C
+type. 
+
+</span></p><a id="REF-04860-0210" name="REF-04860-0210"></a><span class="updated"><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="3">Constants for the parameter type of DLL functions</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+<td class="xpprefcoltitle">Supported values</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>DLL_TYPE_INT16</td>
+<td>16 bit integer</td>
+<td>Numeric, Logical, NIL</td>
+</tr>
+
+<tr>
+<td>DLL_TYPE_UINT16</td>
+<td>16 bit unsigned integer</td>
+<td>Numeric, Logical, NIL</td>
+</tr>
+
+<tr>
+<td>DLL_TYPE_BOOL8</td>
+<td>8 bit boolean</td>
+<td>Logical, NIL</td>
+</tr>
+
+<tr>
+<td>DLL_TYPE_BOOL32</td>
+<td>32 bit boolean</td>
+<td>Logical, NIL</td>
+</tr>
+
+<tr>
+<td>DLL_TYPE_INT32</td>
+<td>32 bit integer</td>
+<td>Numeric, Logical, NIL</td>
+</tr>
+
+<tr>
+<td>DLL_TYPE_UINT32</td>
+<td>32 bit unsigned integer</td>
+<td>Numeric, Logical, NIL</td>
+</tr>
+
+<tr>
+<td>DLL_TYPE_INT64</td>
+<td>64 bit integer</td>
+<td>Numeric, Logical, NIL</td>
+</tr>
+
+<tr>
+<td>DLL_TYPE_UINT64</td>
+<td>64 bit unsigned integer</td>
+<td>Numeric, Logical, NIL</td>
+</tr>
+
+<tr>
+<td>DLL_TYPE_FLOAT32</td>
+<td>32 bit floating point</td>
+<td>Numeric, NIL</td>
+</tr>
+
+<tr>
+<td>DLL_TYPE_FLOAT64</td>
+<td>64 bit floating point</td>
+<td>Numeric, NIL</td>
+</tr>
+
+<tr>
+<td>DLL_TYPE_STRING</td>
+<td>Character string</td>
+<td>Numeric, Memo, NIL</td>
+</tr>
+
+<tr>
+<td>DLL_TYPE_IDISPATCH</td>
+<td>COM/ActiveX object (IDispatch)</td>
+<td>Object (AutomationObject), NIL</td>
+</tr>
+
+<tr>
+<td>DLL_TYPE_CALLBACK</td>
+<td>Xbase++ callback function</td>
+<td>Object (DllCallback), NIL</td>
+</tr>
+
+<tr>
+<td>DLL_TYPE_ACALLBACK</td>
+<td>Xbase++ Asynchronous callback function</td>
+<td>Object (DllCallback), NIL</td>
+</tr>
+
+<tr>
+<td>DLL_TYPE_XPPVALUE</td>
+<td>Xbase++ native value</td>
+<td>(all types)</td>
+</tr>
+
+<tr>
+<td>DLL_TYPE_STRUCTURE</td>
+<td>Memory structure</td>
+<td>Structure instance, NIL</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</span><p class="Para"><a id="REF-04860-0220" name="REF-04860-0220"></a><span class="updated"><b>Notes:</b>
+
+</span></p><p class="Para"> - <b>Value NIL:</b> NIL can be passed as a value for all
+parameter types. It corresponds to the numeric value 0 or a NULL pointer.
+However, unless the parameter is of type DLL_TYPE_STRING or DLL_TYPE_IDISPATCH, 
+passing NIL by reference (@) yields a runtime error.
+
+</p><p class="Para"><a id="REF-04860-0240" name="REF-04860-0240"></a><span class="updated"> - <b>AutomationObjects (IDispatch):</b> 
+Input values in parameters of type DLL_TYPE_IDISPATCH must be objects  
+of a class derived from AutomationObject. Output values are instances of 
+class AutomationObject. NIL as an input value denotes "no input".
+
+</span></p><p class="Para"><a id="REF-04860-0250" name="REF-04860-0250"></a><span class="updated"> - <b>Callback functions:</b> A callback function refers to Xbase++ 
+code that is called implicitly by the DLL function, for example, for processing
+data about operating system objects that are enumerated. A callback function
+must be defined using the <a id="REF-01730-0000" href="../xppcref/DllCallback().html">DllCallback</a> class. Using
+callbacks is supported only for DLL functions using the DLL_CDECL or DLL_OSAPI
+calling conventions.
+
+</span></p><p class="Para"><a id="REF-04860-0260" name="REF-04860-0260"></a><span class="updated">- <b>STRUCTUREs:</b> <a id="REF-01690-0000" href="../xpplrm/STRUCTURE_UNION.html">STRUCTURE</a> instances can be passed as-is to a DLL 
+or API function, provided the corresponding parameter is declared AS STRUCTURE. 
+Structure parameters declared are type-safe, meaning is it not 
+possible to assign a value of a different data type. Attempting to
+do so yields a runtime error. See the <a id="REF-01340-0000" href="../xpplrm/LOCAL.html">LOCAL</a> statement for further 
+details on creating structure instances. 
+
+</span></p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function returns a binary character string which must be passed
+as first parameter to DllExecuteCall().
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para"><a id="REF-04860-0300" name="REF-04860-0300"></a><span class="updated"><b>Note:</b> DllPrepareCall() is a low-level function. The <a id="REF-08300-0000" href="EXTERN.html">EXTERN</a> 
+command provides a higher-level interface to the same functionality and 
+should be used in normal application scenarios. DllPrepareCall() in conjunction 
+with the <a id="REF-04830-0000" href="DllExecuteCall().html">DllExecuteCall()</a> function is intended for usage in 
+code providing specialized access to DLL functions, for example, in custom 
+application frameworks.
+
+</span></p><p class="Para">The function DllPrepareCall() is designed for using DLL files which do
+not comply with the Xbase++ calling convention. 
+Functions contained in such DLLs cannot be called via macro-operator. 
+DllPrepareCall() creates a call-template (binary string) which contains 
+all information about a DLL function that must be known when the function 
+is executed. The call-template is then processed by DllExecuteCall(), 
+which finally executes the DLL function.
+
+</p><p class="Para"><b>Warning:</b> The call-template must not be altered!
+</p><p class="Para">DllPrepareCall() will cause a runtime error if the parameters are
+invalid, the DLL could not be loaded or the function <i>&lt;cFuncName&gt;</i>
+could not be found.
+</p><p class="Para">Executing a DLL function via the function pair DllPrepareCall()
+/ DllExecuteCall() is a recommended technique when the function is
+called multiple times, like in a FOR...NEXT loop. The function call
+is prepared outside the loop and the execution part is done within the
+loop. However, if a DLL function is executed only once within a
+user-defined function, a direct call using DllCall() is faster than
+DllPrepareCall() / DllExecuteCall().
+</p><p class="Para">If a DLL file complies with the Xbase++ calling convention, the fastest
+possibility of executing a DLL function is provided by the macro-operator
+(refer to <a id="REF-04830-0000" href="DllExecuteCall().html">DllExecuteCall()</a>). However, when a Xbase++ DLL function
+is to be executed via call-template, the original function name must be
+specified for <i>&lt;cFuncName&gt;</i>, even if the DLL is loaded with a function
+prefix.
+
+</p><p class="Para"><a id="REF-04860-0360" name="REF-04860-0360"></a><span class="updated"><b>Automatic data type conversion</b>
+</span></p><a id="REF-04860-0370"></a><p class="Para"><a id="REF-04860-0370" name="REF-04860-0370"></a><span class="updated">The following automatic conversion rules as well as numeric range
+checking rules apply when
+the data type of the parameter(s) is not specified via the type list.
+
+
+</span></p><a id="REF-04860-0380" name="REF-04860-0380"></a><span class="updated"><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="3">Conversion of data types to C</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Data type</td>
+
+<td class="xpprefcoltitle">Passing as value</td>
+
+<td class="xpprefcoltitle">Passing by reference</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>Character</td>
+<td>const char*</td>
+<td>char*</td>
+</tr>
+
+<tr>
+<td>Numeric</td>
+<td>long</td>
+<td>long*</td>
+</tr>
+
+<tr>
+<td>&nbsp;</td>
+<td>FLOAT is converted to unsigned long</td>
+<td>unsigned long*</td>
+</tr>
+
+<tr>
+<td>Logical</td>
+<td>long</td>
+<td>long*</td>
+</tr>
+
+<tr>
+<td>NIL</td>
+<td>long with value zero</td>
+<td>n/a</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</span><p class="Para"><a id="REF-04860-0390" name="REF-04860-0390"></a><span class="updated">The range of the Xbase++ data type Numeric is larger than the
+C data type unsigned long (0..0xFFFFFFFF). If the passed value is out
+of the unsigned long range, a runtime error is posted to indicate loss
+of data. NIL will be accepted and converted to a long with the value of
+zero. Passing a reference to a variable containing NIL is not possible
+and will cause a runtime error.
+</span></p>
+<a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DllCall().html">DllCall()</a>
+<br>
+<a href="DllExecuteCall().html">DllExecuteCall()</a>
+<br>
+<a href="DllLoad().html">DllLoad()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

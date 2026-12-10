@@ -1,0 +1,226 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>ThreadInfo()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-07610-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-07620-0000" href="ThreadObject().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-07600-0000" href="ThreadID().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="ThreadInfo().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="ThreadInfo().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('ThreadInfo().html#Example')">Example</a>
+</li>
+<li>
+<a href="ThreadInfo().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">ThreadInfo()</h1>
+<a id="REF-07610-0010"></a><p class="descr">
+Retrieves information about existing threads.
+</p>
+<a name="syntax" /><pre class="Syntax">ThreadInfo( &lt;nWhichInfo&gt;, [&lt;nThreadID&gt;] ) --&gt; aInfo
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nWhichInfo&gt;
+</dt><dd><p class="Para">#define constants from the file THREAD.CH must be used for this
+parameter. They determine the type of information returned by
+the function. Multiple constants can be combined with '+'.
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="3">Constants for ThreadInfo()</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Sequence</td>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>A</td>
+<td>THREADINFO_TID</td>
+<td>The numeric thread ID</td>
+</tr>
+
+<tr>
+<td>B</td>
+<td>THREADINFO_SYSTHND</td>
+<td>The numeric handle used by the operating system for this thread.</td>
+</tr>
+
+<tr>
+<td>C</td>
+<td>THREADINFO_FUNCINFO</td>
+<td>The function name and line number currently being executed.</td>
+</tr>
+
+<tr>
+<td>D</td>
+<td>THREADINFO_TOBJ</td>
+<td>The thread object representing the thread</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</dd><dt>&lt;nThreadID&gt;
+</dt><dd><p class="Para">An optional thread ID can be passed to obtain information about one
+particular thread. If this parameter is omitted, all threads are
+queried.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function returns a two-dimensional array where each thread has one
+sub-array containing one or more elements controlled by <i>&lt;nWhichInfo&gt;</i>.
+If <i>&lt;nWhichInfo&gt;</i> is a combination of constants, the elements of the
+sub-array (the array columns) appear in the sequence order of each constant
+(first column in the table).
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function ThreadInfo() returns various information about existing
+threads of the current process. The constant THREADINFO_TID retrieves the
+Xbase++ thread ID which is also returned  by the ThreadId() function for the
+current thread. THREADINFO_SYSTHND retrieves the thread IDs used by the
+operating system. They are provided for calling API functions or for
+passing system IDs to third-party tools which require this low-lovel
+information. THREADINFO_FUNCINFO results in two elements being added to
+the sub-arrays. They contain program line and name of the function or
+method currently being executed in the corresponding thread. Both elements
+contain NIL if the thread is idle and does not process program code.
+THREADINFO_TOBJ finally retrieves the Thread object representing a thread.
+</p>
+<h3 class="Heading" id="REF-07610-0120"><a name="Example">Obtaining information about threads </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example lists full and partial information
+// about threads that can be retrieved with ThreadInfo()
+
+   #include "Thread.ch"
+
+   PROCEDURE Main
+      LOCAL aInfo, aThread := { Thread():new(), Thread():new() }
+
+      CLS
+      aThread[1]:start( "Test1" )
+      aThread[2]:start( "Test2" )
+
+      ? "Retrieve all thread information"
+      aInfo := ThreadInfo( THREADINFO_TID      + ;
+                           THREADINFO_SYSTHND  + ;
+                           THREADINFO_FUNCINFO + ;
+                           THREADINFO_TOBJ       )
+
+      AEval( aInfo, {|a| QOut( Var2Char(a) ) } )
+
+      ?
+      ? "Retrieve partial thread information"
+      aInfo := ThreadInfo( THREADINFO_FUNCINFO + ;
+                           THREADINFO_TID        )
+
+      ?
+      AEval( aInfo, {|a| QOut( Var2Char(a) ) } )
+   RETURN
+
+
+   PROCEDURE Test1
+      DO WHILE .T.
+         DispOutAt( 10, 10, Time() )
+         Sleep(100)
+      ENDDO
+   RETURN
+
+
+   PROCEDURE Test2
+      LOCAL nCount := 0
+      DO WHILE .T.
+         DispOutAt( 12, 10, nCount ++ )
+         Sleep(17)
+      ENDDO
+   RETURN
+
+   // Program output
+
+   // Retrieve all thread information
+   // {1, 324, 14, MAIN, thread}
+   // {2, 724, 31, TEST1, thread}
+   // {3, 748, 40, TEST2, thread}
+   //
+   // Retrieve partial thread information
+   // {1, 21, MAIN}
+   // {2, 31, TEST1}
+   // {3, 40, TEST2}
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="../xppcref/Thread().html">Thread()</a>
+<br>
+<a href="ThreadID().html">ThreadID()</a>
+<br>
+<a href="ThreadObject().html">ThreadObject()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+thread.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+Xppui1.lib
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+Xppui1.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!-- \\DSSERVER02\D-Lfw\Produkthilfen\SQLExpress\Texte_E_PRGH\sqlDataSet.prgH --><html>
+  <head>
+    <title>new</title>
+		<link rel=stylesheet type="text/css" href="format.css">
+		<style></style>
+  </head>
+  <body>
+		<table style="vertical-align:middle;">
+      <tr>
+        <td style="vertical-align:middle;" ><em><h5>Method</h5></em></td>
+				<td style="width=20;"></td>
+				<td style="vertical-align:middle;"><h3>new()</h3></td>
+      </tr>
+      <tr>
+				<td></td>
+				<td></td>
+      </tr>
+		  <!-- DSHELP_MEMBER_BEGIN -->
+      <tr>
+				<td><strong><em>Class:</strong></em></td>
+				<td></td>
+				<td><a HREF="SQLDATASET.html">SQLDataSet</a></td>
+      </tr>
+			<!-- DSHELP_MEMBER_END -->
+    </table>
+    <br>
+		
+<!-- DSHELP_SYNTAX_BEGIN -->
+<STRONG><EM>Syntax:</EM><br>
+<span style="color: blue;">new</STRONG>([xSQLSelect],[oConnection],[xSQLParam],[aPrimaryKey],[nMaxRows],[abAddCols],[bFilter],[lTrim],[lDateTimeAsDate],[lReadOnly])</span>
+<br>
+
+
+<!-- DSHELP_SYNTAX_END -->
+
+<!-- DSHELP_ARGUMENT_BEGIN -->
+<BR>
+<STRONG><EM>Parameter:</STRONG></EM><BR>
+<TABLE><TR><TD valign="top">xSQLSelect</TD><TD width='30'></TD><TD>  Can be specified as a SQL 'SELECT' string or a SQLSelect object. If this parameter is not provided, an empty dataset is returned that can then be populated ad-hoc by the programmer. When a 'SELECT' string is provided, a temporary cursor is created on the DBMS to fetch the result set to the client. Once the entire result set is fetched, the temporary server-side cursor is closed.</TD></TR><TR><TD valign="top">oConnection</TD><TD width='30'></TD><TD> A SQLConnection object, if not specified then an existing connection (if one exists on the current thread) will be used, otherwise the user will be prompted to connect to a data source. If an SQLSelect object is passed instead of a string for xSQLSelect, then this parameter is ignored.</TD></TR><TR><TD valign="top">xSQLParam</TD><TD width='30'></TD><TD>   This parameter is used to specify the parameter(s) that will be used for executing the SQL 'SELECT' statement. If the SELECT statement does not contain parameter markers then xSQLParam should be NIL. A parameter marker is a variable in an SQL statement that is represented by a question mark (?), example: <BR> <font color="#0000ff">SELECT RowID, * FROM Orders WHERE CustId=? AND DateReq=? <BR> </font> <BR> xSQLParam can be specified either as a simple datatype (in the case that there is only one parameter marker), as an array containing the parameter values, or as a codeblock which when evaluated returns either a simple datatype or an array of parameter values.</TD></TR><TR><TD valign="top">aPrimaryKey</TD><TD width='30'></TD><TD> An array of column names or column numbers used for generating unique keys. It is very important that the dataset contain all necessary fields for generating a unique key so that updates and deletes may be applied to the desired row.</TD></TR><TR><TD valign="top">nMaxRows</TD><TD width='30'></TD><TD>    An optional numeric value specifying the maximum number of rows to read into the dataset. If specified and the the number of rows in the result set is greater than nMaxRows, the result set is truncated and :isTruncated will be set to .T.</TD></TR><TR><TD valign="top">abAddCols</TD><TD width='30'></TD><TD>   An optional array of codeblocks that will be used to fill additional columns in the dataset set, example:<BR> <font color="#0000ff">{ {|oDb,x| iif(x==nil, oDb:FieldGet("MyField"), oDb:FieldPut("MyField",x)) },... }</font> <BR> <BR> These columns can later be accessed by ordinal position, example: oDataset:FieldGet(4)<BR> It is also possible to specify column names by passing an array of subarrays in the following format:<BR> <font color="#0000ff">{"Column Name", {|o| o:FieldGet("MyField")}, example: <BR> { {'ColX', bBlockX}, {'ColY', bBlockY}, {'ColZ', bBlockZ},... }     </font></TD></TR><TR><TD valign="top">bFilter</TD><TD width='30'></TD><TD>     An optional codeblock used to filter out rows of data. If specified, the codeblock will be stored in the :CustomFilter instance variable and will later be evaluated for each row of data fetched from the data source. A temporary SQLSelect object is passed as a single parameter to this codeblock, if the codeblock returns .T., the current SQLSelect row is fetched otherwise the row is skipped. Example, fetch all rows where the IP_NUMBER matches an internal list of bad IP numbers:<BR> <font color="#0000ff">{|oCursor| AScan(aBadIP, oCursor:FieldGet('IP_NUMBER')) &gt; 0} </font></TD></TR><TR><TD valign="top">lTrim</TD><TD width='30'></TD><TD>       An optional logical value which when set to .T. will cause columns of character data to be stored in a trimmed format. The advantage of doing this is that it reduces memory usage on the client machine. Fixed length fields are automatically padded to their correct length when the field is accessed using the :FieldGet() method. A potential problem however arises when variable length fields are used, since it is impossible to determine if a field had any trailing blank characters. If not specified, this parameter defaults to .F. (store character data exactly as returned by the data source).</TD></TR><TR><TD valign="top">lDateTimeAsDate</TD><TD width='30'></TD><TD> An optional logical value which when set to .T. will cause SQL datetime values (this does not include timestamps) to be converted to native Xbase++ date types. Since Xbase++ does not have a native datetime datatype, the default behaviour is to return datetime values as character strings with complete date and time portions intact. Setting this parameter to .T. will cause the time portion of a SQL datetime value to be lost in the converstion. Default is .F.</TD></TR><TR><TD valign="top">lReadOnly</TD><TD width='30'></TD><TD>   An optional logical value than can be set to .T. to designate the dataset as read-only. This results in a dataset that uses a smaller client-side memory footprint however changes cannot be commited to the source database. Executing :commit() will return .F. and result in no action. A read-only dataset will automatically be generated (regardless of the lReadOnly setting) when the parent SQLConnection is designated as read-only.</TD></TR></TABLE>
+<!-- DSHELP_ARGUMENT_END -->
+
+<!-- DSHELP_RETURN_BEGIN -->
+<BR>
+<STRONG><EM>Return value:</STRONG></EM><BR>
+self
+<!-- DSHELP_RETURN_END -->
+
+<!-- DSHELP_DESCRIPTION_BEGIN -->
+<BR>
+<BR>
+<STRONG><EM>Description:</STRONG></EM><BR>
+Creates a new instance of the SQLDataSet class used for managing a client-side cursor. When instantiated, this class will open the fastest and least expensive (read-only, forward) server-side cursor, retrieve the entire result set into memory and then close the server side cursor in order to reduce server resources. Once the result set is retrieved, this class provides very fast forward and backward scrolling through the dataset and allows relations to be built between other SQLDataSet objects that may be connected to different database servers.
+<!-- DSHELP_DESCRIPTION_END -->
+
+
+
+
+
+
+</BODY>
+

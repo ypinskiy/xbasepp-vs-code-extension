@@ -1,0 +1,159 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>FOR</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-01300-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-01310-0000" href="FUNCTION.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-01290-0000" href="FIELD.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="FOR.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="FOR.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('FOR.html#Example')">Example</a>
+</li>
+<li>
+<a href="FOR.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">FOR</h1>
+<a id="REF-01300-0010"></a><p class="descr">Iteratively executes a program loop up to a maximum count.
+
+</p>
+<a name="syntax" /><pre class="Syntax">FOR &lt;CounterVar&gt; := &lt;nStart&gt; TO &lt;nEnd&gt; [STEP &lt;nStep&gt;]
+    &lt;SourceCode&gt;...
+    [EXIT]
+    &lt;SourceCode&gt;...
+    [LOOP]
+    &lt;SourceCode&gt;...
+NEXT
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;CounterVar&gt;
+</dt><dd><p class="Para"><i>&lt;CounterVar&gt;</i> designates the variable in which the loop counter is
+stored and updated after each pass through the FOR...NEXT loop. If
+<i>&lt;CounterVar&gt;</i> does not exist, it is generated as a PRIVATE variable.
+</p></dd><dt>&lt;nStart&gt;
+</dt><dd><p class="Para"><i>&lt;nStart&gt;</i> is a numeric value which is assigned to the variable
+<i>&lt;CounterVar&gt;</i> at the beginning of the loop. When <i>&lt;nStep&gt;</i> is a
+negative value, the value of <i>&lt;nEnd&gt;</i> must be less than the value of
+<i>&lt;nStart&gt;</i>.
+</p></dd><dt>&lt;nEnd&gt;
+</dt><dd><p class="Para"><i>&lt;nEnd&gt;</i> is a numeric value which determines the end of the loop. As
+soon as <i>&lt;CounterVar&gt;</i> reaches the value of <i>&lt;nEnd&gt;</i>, the loop is
+exited. When <i>&lt;nStep&gt;</i> is a negative value, the value of <i>&lt;nEnd&gt;</i>
+must be less than the value of <i>&lt;nStart&gt;</i>.
+</p></dd><dt>&lt;nStep&gt;
+</dt><dd><p class="Para">The optional STEP numeric value <i>&lt;nStep&gt;</i> can be defined so that the
+loop counter <i>&lt;CounterVar&gt;</i> is changed by this value after each loop.
+The default value is 1. When <i>&lt;nStep&gt;</i> has a negative value,
+<i>&lt;CounterVar&gt;</i> is reduced and the value of <i>&lt;nEnd&gt;</i> must be less
+than the value of <i>&lt;nStart&gt;</i>.
+</p></dd><dt>EXIT
+</dt><dd><p class="Para">The EXIT statement terminates the FOR...NEXT loop and branches the
+program to the program line following the NEXT statement.
+</p></dd><dt>LOOP
+</dt><dd><p class="Para">The LOOP statement branches the program to the beginning of the
+FOR...NEXT loop.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The FOR..NEXT control structure defines a block of program statements
+which is continuously executed until the value of the variable
+<i>&lt;CounterVar&gt;</i> has exceeded the value of the expression <i>&lt;nEnd&gt;</i>.
+When the program hits the NEXT statement, it begins again with the FOR
+statement and evaluates all expressions in this line. That means
+that within a FOR...NEXT loop, the value of the variable
+<i>&lt;CounterVar&gt;</i> and/or the value of the expressions <i>&lt;nEnd&gt;</i> and
+<i>&lt;nStep&gt;</i> can be changed. <i>&lt;nStart&gt;</i> cannot be changed since this
+value is assigned to the counter variable at the initial entry into the
+loop. If a LOOP statement is executed within the FOR..NEXT body, the
+loop begins again without executing source code between LOOP and NEXT.
+By using the EXIT statement, the loop can be immediately exited without
+<i>&lt;CounterVar&gt;</i> changing again. In this case, the program continues at
+the first executable program line following NEXT.
+</p><p class="Para">The beginning value <i>&lt;nStart&gt;</i> can be greater than the end value
+<i>&lt;nEnd&gt;</i>. In this case, STEP must be defined with a negative value
+and the variable <i>&lt;CounterVar&gt;</i> is decremented until it reaches the
+value of <i>&lt;nEnd&gt;</i>.
+</p><p class="Para">FOR...NEXT loops can be nested and can contain other control structures
+except BEGIN SEQUENCE in connection with the RECOVER statement. Within
+the BEGIN SEQUENCE..RECOVER control structure, no LOOP or EXIT statement
+is permitted.
+</p>
+<h3 class="Heading" id="REF-01300-0190"><a name="Example">FOR...NEXT usage </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example shows a typical use for FOR...NEXT loops: stepping
+// through an array. The first loop fills the array in ascending order;
+// the second loop steps through the array in descending order,
+// displaying every other element.
+
+   PROCEDURE Main
+      LOCAL aArray[100]
+
+      FOR n := 1 TO 100        // logarithm, squared number, square root
+         aArray[n] := { Log(n), n**2, Sqrt(n) }
+      NEXT
+
+      FOR n := 100 TO 1 STEP -2  // Output only for even numbers
+         ? n, aArray[n,1], aArray[n,2], aArray[n,3]
+      NEXT
+
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="../xppfcref/AEval().html">AEval()</a>
+<br>
+<a href="BEGIN_SEQUENCE.html">BEGIN SEQUENCE</a>
+<br>
+<a href="DO_CASE.html">DO CASE</a>
+<br>
+<a href="DO_WHILE.html">DO WHILE</a>
+<br>
+<a href="IF.html">IF</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

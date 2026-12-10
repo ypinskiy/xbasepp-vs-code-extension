@@ -1,0 +1,301 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>XML function overview</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="XML-00380-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CDT";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="XML-00390-0000" href="A_final_word.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="XML-00370-0000" href="Alaska_XML_parser_technology.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">XML function overview</span>
+<p class="Para">The ASXML library provides a callback processing parser for XML documents.
+A generic usage pattern for the parser can be split into the following
+steps:
+
+</p><p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+1.
+</span>
+Open the XML document with the XMLDocOpenFile() function.
+
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+2.
+</span>
+Register functions to process the tags of interest, i.e. we have to
+define the action the parser should take for a node in the XML structure.
+This is done using the  XMLDocSetAction() function, which allows us to
+associate a code block with a particular XML tag. We can set as many actions
+for a document as we want, as long as there is only one action per node.
+
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+3.
+</span>
+Start the callback processor using the XMLDocProcess() function.
+
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+4.
+</span>
+Close the document using the XMLDocClose() function.
+
+
+</p>
+</table><br>
+<p class="Para">That's all about it. There are only four functions required from the
+ASXML library to process our document.
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">XML functions used to process a XML document</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Function</td>
+
+<td class="xpprefcoltitle">Purpose</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>XMLDocOpenFile( cFileName )</td>
+<td>Load a XML document from file</td>
+</tr>
+
+<tr>
+<td>XMLDocSetAction( nHandle, cNode, bCallback)</td>
+<td>Sets the action per node</td>
+</tr>
+
+<tr>
+<td>XMLDocProcess()</td>
+<td>Process the document and execute all callback functions</td>
+</tr>
+
+<tr>
+<td>XMLDocClose()</td>
+<td>Close the document an release the parser</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">The source code below implements the XML document loader and processing
+part. For illustrational purposes we have left out error handling. In our
+configuration file, we have specified two primary tags, &lt;load&gt; and
+&lt;build&gt;. Both tags must be located between the opening and closing
+&lt;DatabaseEngines&gt; tag, i.e. they are child tags. That means we have to
+register our callback functions at "//DatabaseEngines/load" and
+"//DatabaseEngines/build" to process these tags. The first slash in this
+node-string is a place holder for all tags preceding the &lt;DatabaseEngines&gt;
+tag in the XML file structure. The following slashes delimit the names of
+the tags we are interested in. The implementation
+how to process each tag is programmed in our callback functions
+handleLoad() and handleBuild().
+
+</p><pre class="Code">01:/*
+02: * Document Processor cFilename must be a XML document
+03: * according to our configuration file syntax sample.
+04: */
+05:FUNCTION processConfig(cFileName)
+06:  LOCAL nXMLDoc,nActions
+07:
+08:  // load XML document
+09:  nXMLDoc := XMLDocOpenFile(cFileName)
+10:
+11:  // register functions by setting actions.
+12:  nActions := XMLDocSetAction(nXMLDoc, "//DatabaseEngines/load",;
+13:                              {|n,c,a,ch|handleLoad(n,c,a,ch)})
+14:
+15:  nActions := XMLDocSetAction(nXMLDoc, "//DatabaseEngines/build",;
+16:                              {|n,c,a,ch|handleBuild(n,c,a,ch)})
+17:
+18:  // If there is something to process, we start the processor
+19:  // to call our callback functions handleLoad() and handleBuild()
+21:  IF nActions != 0
+22:    XMLDocProcess(nXMLDoc)
+23:    XMLDocResetAction(nXMLDoc)
+24:  ELSE
+25:    RETURN(.F.)
+26:  ENDIF
+27:  XMLDocClose(nXMLDoc)
+28:RETURN(.T.)
+</pre>
+<p class="Para">As you can see, writing the processor for our own XML document format
+is a relatively simple task. The most important part is the design of
+the XML document, and the specification of the nodes in the tree we are
+interested in.
+
+</p><p class="Para">To process each tag, we have to implement the callback functions
+handleLoad() and handleBuild(). We start with the handleLoad() function
+which is easy since the name of the DBE is the content of the tag.
+Therefore, we simply retrieve the tag from its handle and use the tag's
+content (the string between the opening and closing tag) as the name for
+the DBE to be loaded. The source code of this task is outlined next.
+
+</p><pre class="Code">01:/* Callback function to handle the DbeLoad action
+02: *
+03: * Tag: &lt;load&gt;#PCDATA&lt;/load&gt;
+04: */
+05:FUNCTION handleLoad(cTag,cContent,aMember,nHandle)
+06:  LOCAL aCH
+07:  XMLGetTag(nHandle,@aCH)
+08:  DbeLoad(aCH[XMLTAG_CONTENT],.F.)
+09:RETURN (XML_PROCESS_CONTINUE)
+</pre>
+<p class="Para">The XMLGetTag() functions retrieves an array of values for a specific tag
+determined by its unique handle. The array is comprised of the following
+attributes.
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">define constants for the TAG attribute array</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">#define</td>
+
+<td class="xpprefcoltitle">Content</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>XMLTAG_NAME</td>
+<td>Name of the tag</td>
+</tr>
+
+<tr>
+<td>XMLTAG_CONTENT</td>
+<td>The string between the opening and closing tag</td>
+</tr>
+
+<tr>
+<td>XMLTAG_CHILD</td>
+<td>Array of handles for the child tags</td>
+</tr>
+
+<tr>
+<td>XMLTAG_ACTION</td>
+<td>Codeblock if action was registered</td>
+</tr>
+
+<tr>
+<td>XMLTAG_ATTRIB</td>
+<td>Array of attributes for tag</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">The next sample-code illustrates the implementation of our &lt;build&gt; tag
+processing, which is more complex. Remember, we have used an attribute
+for the tag to specify the name of the DBE to be built, and we have added a
+couple of child tags to specify the Data and/or Order component of the
+DBE. Therefore, we have to obtain the attributes of an XML tag
+and we have to access specific child tags.
+
+</p><pre class="Code">01:/* Callback function to handle DbeBuild action
+02: *
+03: */
+04:FUNCTION handleBuild(cTag,cContent,aMember,nHandle)
+05:  LOCAL aCH :={}
+06:  LOCAL nHChild,cName,cOrder,cData
+07:
+08:  cName := XMLGetAttribute(nHandle,"name")
+09:
+10:  nHChild := XMLGetChild(nHandle,"data")
+11:  XMLGetTag(nHChild,@aCH)
+12:  cData := aCH[XMLTAG_CONTENT]
+13:
+14:  nHChild := XMLGetChild(nHandle,"order")
+15:  XMLGetTag(nHChild,@aCH)
+16:  cOrder:= aCH[XMLTAG_CONTENT]
+17:
+18:  DbeBuild(cName,cData,cOrder)
+19:RETURN (XML_PROCESS_CONTINUE)
+</pre>
+<p class="Para">Our callback function handleBuild() is executed each time the parser finds
+a node "//DatabaseEngine/build" in our XML document. To retrieve an attribute
+of a tag by name, we can use the XMLGetAttribute() function (line #8), which
+returns the value of the attribute. This is the name of the DBE to be built. 
+
+</p><p class="Para">Now we must access the child tags &lt;data&gt; and &lt;order&gt; and retrieve
+their contents which is a little bit more complex. First we have
+to retrieve the child tag by its tag name. This is done using the
+XMLGetChild() function (line #10) which accepts the numeric handle of the
+&lt;build&gt; tag currently being processed (the parent tag). This function
+returns a numeric handle for the requested child tag. The retrieval
+of the contents of the &lt;order&gt; and &lt;data&gt; tags is then accomplished by
+the XMLGetTag() function, just as we have done it already with the &lt;load&gt; tag.
+
+</p><p class="Para">That's all! To process XML documents, we have implemented the document
+loader and processor and we have registered two callback functions to
+process two specific tags. Then we have implemented both callback functions
+to process each tag. With this code you have a full working reader and
+processor for the example configuration file to handle loading and building
+of DatabaseEngines.
+
+</p><p class="Para">For your convenience, we have added the full source code and a sample XML file 
+to this document's appendix. Try it out and adapt it to your specific needs.
+We are sure that XML will now find its place in your code-library of 
+ready-to-use solutions.
+
+</p></div><!-- id="content" -->
+</body>
+</html>

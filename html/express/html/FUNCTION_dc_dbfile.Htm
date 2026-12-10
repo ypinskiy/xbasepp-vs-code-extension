@@ -1,0 +1,123 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_dbfile()</h2>
+<h3>Open a database file in a work area</h3>
+ DC_DBFILE() is used to open a database file in a manner that
+ will prevent runtime errors.  If the file can't be found, the
+ user will be prompted to enter a directory path to search, or
+ to abort.<br><br> If a structure array is passed then the behavior of DC_DBFILE()
+ is as follows:<br><br> 1. If the database is not found in the specified or default
+    directory, it will be created from the contents of the
+    array.<br><br> 2. If the database is opened but any of the fields do not
+    match the structure of the passed array, then the
+    database structure will be updated to the array structure
+    and the old data will be retained.<br><br>
+<h3>Syntax:</h3><pre>DC_DbFile( [<a href=#dc_dbfile:cDirectory>&#060cDirectory&#062</a>], ;
+            <a href=#dc_dbfile:cDataFile>&#060cDataFile&#062</a>, ;
+           [<a href=#dc_dbfile:lUserPrompt>&#060lUserPrompt&#062</a>], ;
+           [<a href=#dc_dbfile:lExclusive>&#060lExclusive&#062</a>], ;
+           [<a href=#dc_dbfile:nWait>&#060nWait&#062</a>], ;
+           [<a href=#dc_dbfile:cDbe>&#060cDbe&#062</a>], ;
+           [<a href=#dc_dbfile:lReOpen>&#060lReOpen&#062</a>], ;
+           [<a href=#dc_dbfile:aStructure>&#060aStructure&#062</a>], ;
+           [<a href=#dc_dbfile:cAlias>&#060cAlias&#062</a>], ;
+           [<a href=#dc_dbfile:lNoErrorDisp>&#060lNoErrorDisp&#062</a>], ;
+           [<a href=#dc_dbfile:lCreateDbf>&#060lCreateDbf&#062</a>], ;
+           [@<a href=#dc_dbfile:lStruUpdated>&#060lStruUpdated&#062</a>], ;
+           [<a href=#dc_dbfile:lStruMessage>&#060lStruMessage&#062</a>] ) -&#062 lStatus
+
+
+
+
+</pre>
+<h3>Returns:</h3><pre> Logical .TRUE. if the file is opened, .FALSE. otherwise.
+
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_dbfile:cDirectory"></a>&#060cDirectory&#062 is the directory to search for the database file.
+If no argument is given or a null ("") argument is passed, then
+the current default directory (SET DEFAULT) will be search,
+followed by the current path directory (SET PATH).
+
+<a name="dc_dbfile:cDataFile"></a>&#060cDataFile&#062 is the name of the database to open.  If the file
+extension is not included, then the default extension for the
+designated DBE is used.
+
+<a name="dc_dbfile:lUserPrompt"></a>&#060lUserPrompt&#062 will pop-up a menu to prompt the user if the file
+cannot be found.
+
+<a name="dc_dbfile:lExclusive"></a>If &#060lExclusive&#062 is .TRUE., the file will be opened in
+EXCLUSIVE, mode, if .FALSE. it will be opened in SHARED mode.
+If no argument is given the file will be opened in the default
+system mode.
+
+<a name="dc_dbfile:nWait"></a>&#060nWait&#062 is the number of seconds to wait if a SHARED file
+cannot be opened until the user is notified of the error.  ( 0
+- wait forever ).
+
+<a name="dc_dbfile:cDbe"></a>&#060cDbe&#062 is the Database Driver to use.  If no argument is given,
+then the currently selected DBE will be used.
+
+<a name="dc_dbfile:lReOpen"></a>&#060lReOpen&#062 if .TRUE. will reopen the file in the current work
+area even if it is already opened in another work area.
+
+<a name="dc_dbfile:aStructure"></a>&#060aStructure&#062 multi-dimensional array that contains the
+structure of the data base.  This array is only required in
+the event that the database could not be found or if you
+want to update any existing database to the new structure.
+A new database will be created from the information in the
+array.  If a code block is passed instead of an array, then it
+will be evaluated.  The code block must return an array of the
+same structure as &#060aStructure&#062. If a fifth element is included
+in each sub-array, then a single-record will be appended to
+the newly created database with the default information in
+element 5.
+
+Element   Type    Length   Description
+-------   ----    ------   ----------------------------
+  [1]      C         1     Field Name
+  [2]      C         1     Field Type (C,D,N,L,M)
+  [3]      N         4     Field Length
+  [4]      N         2     Field Decimals
+  [5]     Any       Any    Field Default value.  Must be
+                           same type as Field Type.
+
+<a name="dc_dbfile:cAlias"></a>&#060cAlias&#062 is the alias to assign to the work area.  If no
+argument is given, then the name of the database (less the
+extension) will be used as the alias.
+
+<a name="dc_dbfile:lNoErrorDisp"></a>&#060lNoErrorDisp&#062 if .TRUE. will suppress any error window output
+in the event that the file cannot be opened.  If .FALSE.
+(default) then errors will be displayed.
+
+<a name="dc_dbfile:lCreateDbf"></a>&#060lCreateDbf&#062 if .TRUE. (default) will create the database
+from the contents of &#060aStructure&#062 if the database does not
+exist, otherwise if .FALSE., the database will not be
+created.
+
+<a name="dc_dbfile:lStruUpdated"></a>@&#060lStruUpdated&#062 is a logical variable (passed by reference).
+If the database structure was updated, this variable will be
+set to .TRUE., otherwise it will be set to .FALSE.
+
+<a name="dc_dbfile:lStruMessage"></a>&#060lStruMessage&#062 if .TRUE. will prompt the user before updating
+the structure.  IF .FALSE. the structure will be updated with
+no prompt.
+
+
+</pre>
+<h3>Examples:</h3><pre>local aStructure := ;
+  {{'DBF_NAME','C',8,0},;
+   {'DESC','C',30,0},
+   {'QUERY','C',1000,0}}
+if !DC_DBFILE( DC_SETDCLIP(),'DCQUERY.DBF',.t.,,,'DBFNTX',,;
+    aStructure)
+  return .F.
+endif
+
+
+</pre>
+<h3>Files:</h3><pre>_DCDBFIL.PRG, DCLIP1.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_usearea.HTM">dc_usearea()</A>
+   <A HREF="INTERP_USE.HTM">USE</A>
+</pre>
+</html>

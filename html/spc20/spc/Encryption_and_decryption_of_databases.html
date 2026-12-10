@@ -1,0 +1,82 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Encryption and decryption of databases</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="SPC-00270-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CNN";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="SPC-00280-0000" href="Building_secure_applications.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="SPC-00260-0000" href="Simple_encryption_and_decryption.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Encryption and decryption of databases</span>
+<p class="Para">Xbase++ integrates encryption of data also into it's DatabaseEngines.
+Currently, only tables managed by the FOXDBE can be encrypted.
+To use encryption for a table, a key will be required again, and a
+crypto provider. The <a id="SPC-00330-0000" href="CryptTable().html">CryptTable()</a>class 
+manages the configuration
+of the DBE, using the supplied crypto provider instance (ie. of AesCrypt()).
+
+</p><p class="Para">A database is encrypted by openening the source table, setting up
+the structure for the target table by calling oCryptTable:setupStruct(),
+and enabling encryption for the target table by calling oCryptTable:enable().
+Now, the records of the source table can be appended to the target table.
+If an index is used, it must be created after enabling encryption.
+
+</p><p class="Para">If creating an encrypted table the method &lt;oCryptTable:setupStruct()&gt; is
+essential. This is because most encryption provider require a specific
+records size. In the context of the AES encryption provider the block size 
+is 16 bytes leading to the fact that record-sizes have to be a multiple.of
+16 bytes. The &lt;oCryptTable:setupStruct()&gt; is automatically adding a __FILL field to
+the table structure to ensure that recsize matches this rule. In addition
+a special __IV - initialization vector - field is added as the first
+field in the table. By default the crypt provider fills that __IV with random
+data to increase the level of security. 
+
+</p><p class="Para">If an encrypted table is used without enabling encryption (ie. supplying
+the key, essentially), garbled output will be read and can lead to
+runtime errors, for example when reading memo fields. Writing will
+lead to unrecoverable data loss, because even after the key is supplied 
+the decryption will return senseless data.
+
+</p><p class="Para"><b>Notes for this release:</b> 
+</p><p CLASS="details" style="padding-left:3em">The current implementation of table encryption does not encrypt header information,
+and the only possible operation mode is CRYPT_OP_CTS.
+
+</p>
+<p CLASS="details" style="padding-left:3em">The FOXDBE.DLL comes as a replacement DLL. Please make a backup copy of
+the original FOXDBE.DLL.
+
+</p>
+<p CLASS="details" style="padding-left:3em">Fields of type Memo are not yet encrypted.
+
+</p>
+<p CLASS="details" style="padding-left:3em">AesCrypt() uses one block size of 16 byte.
+
+</p>
+</div><!-- id="content" -->
+</body>
+</html>

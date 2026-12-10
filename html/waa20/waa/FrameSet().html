@@ -1,0 +1,179 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>FrameSet()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="WAA-00600-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14B7N";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="WAA-00600-0780" href="FrameSet()$addFrame().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="WAA-00580-1180" href="Context()$setCargo().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="FrameSet().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="FrameSet().html#seealso">See also</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">FrameSet()</h1>
+<p class="descr">Class function of the FrameSet class.
+</p>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function returns the class object of the FrameSet class.
+</p>
+<h3 class="Heading">Superclass</h3>
+<p class="Para">
+<a id="WAA-00590-0000" href=Html3().html class="OutLink">Html3()</a>
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The Frameset class is derived from the HTML3 class, but its usage is
+limited to the creation of framesets which consist of more than one
+HTML file. The HTML code for a single frame is then defined by a
+Frame object created by a Frameset object. A comprehensive
+example for framesets is included in the directory ..\samples\waa\frameset.
+The following steps describe a general usage scenario:
+
+</p><p class="Para">In the HTML startup page, the HTML3 class to be
+used by the WAA server must be defined:
+
+</p><pre class="Code">   &lt;INPUT TYPE=hidden NAME="WAA_PACKAGE" VALUE="MyDll"&gt;
+   &lt;INPUT TYPE=hidden NAME="WAA_FORM"    VALUE="MyFunc"&gt;
+   <b>&lt;INPUT TYPE=hidden NAME="WAA_HTML3CLASS" VALUE="Frameset"&gt;</b>
+</pre>
+<p class="Para">When the value of the hidden variable WAA_HTML3CLASS is set to "Frameset",
+the WAA server is instructed to pass a Frameset object to the function
+MyFunc().
+
+</p><p class="Para">The form-function receives the Frameset object and must create
+Frame objects which, in turn, create the HTML code for each frame:
+
+</p><pre class="Code">    FUNCTION MyFunc( oFrameset, oContext )
+       LOCAL oFrame
+
+       oFrameset:header()
+       oFrameset:beginFrameset( , "50,*" )
+
+       oFrame := oFrameset:newFrame( 'Left', 'SCROLLING="NO"', ;
+                                              "/temp/LEFT.HTM" )
+       oFrame:header()
+       oFrame:put   ( "&lt;p&gt;Left frame&lt;/p&gt;" )
+       oFrame:footer()
+
+       oFrame := oFrameset:newFrame( 'Right', , "/temp/RIGHT.HTM" )
+
+       oFrame:header()
+       oFrame:put   ( "&lt;p&gt;Right frame&lt;/p&gt;" )
+       oFrame:footer()
+
+       oFrameset:endFrameset()
+       oFrameset:footer()
+    RETURN .T.
+</pre>
+<p class="Para"><b>Note:</b> A Frame object is created by a the Frameset object with the
+<i>:newFrame()</i> method. A Frame object is then used in the same way
+as an HTML3 object for creating HTML output to be displayed in the
+frame.
+</p><p class="Para">The methods of a Frameset object must be called in the following sequence
+to successfully create a frameset:
+</p><pre class="Code">    :header()
+    :beginFrameset()
+    :newFrame()
+    :newFrame()
+    :endFrameset()
+    :footer()
+</pre>
+
+<h3 class="heading"><a name="WAA-00600-0150">Methods</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="WAA-00600-0170" href="FrameSet()$header().html">:header()</a></td>
+ <td class="Para" valign="top">Mark the begin of information sent to the Web browser.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="WAA-00600-0290" href="FrameSet()$beginFrameset().html">:beginFrameset()</a></td>
+ <td class="Para" valign="top">Begins a new frameset definition.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="WAA-00600-0390" href="FrameSet()$newFrame().html">:newFrame()</a></td>
+ <td class="Para" valign="top">Create a new frame.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="WAA-00600-0560" href="FrameSet()$endFrameset().html">:endFrameset()</a></td>
+ <td class="Para" valign="top">Ends a frameset definition.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="WAA-00600-0660" href="FrameSet()$footer().html">:footer()</a></td>
+ <td class="Para" valign="top">Mark the end of a frameset.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="WAA-00600-0780" href="FrameSet()$addFrame().html">:addFrame()</a></td>
+ <td class="Para" valign="top">Adds a frame to the frameset.
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Html3().html">Html3()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+header file
+
+</dd>
+<dt>Static library</dt>
+<dd>
+waa1user.lib
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+waa1user.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

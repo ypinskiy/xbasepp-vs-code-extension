@@ -1,0 +1,113 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Priorities of threads</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-01710-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-01720-0000" href="Getting_information_about_threads.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-01700-0000" href="Visibility_of_variables_in_threads.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Priorities of threads</span>
+<a id="GUD-01710-0010"></a><p class="Para">
+Multi-threading allows different programs to
+run at the same time or the same program code to be simultaneously
+executed multiple times in different threads. When a value is assigned
+to a variable, the value of the variable depends on the thread which is allocated
+processor time by the operating system. The processor time allocated to
+a thread can be influenced by its defined priority. So the result of the
+last example program can be changed if a single program line is added:
+
+</p><pre class="Code">   STATIC snNumber := 0                  // file-wide visible STATIC
+
+   PROCEDURE Main
+      LOCAL i, oThread := Thread():new() // create thread object
+                                         // increase priority level
+      oThread:setPriority( PRIORITY_ABOVENORMAL )
+      oThread:start( "Decrement" )       // decrement snNumber
+
+      FOR i:=1 TO 10000
+         snNumber ++                     // increment snNumber
+      NEXT
+
+      ? "Result:", snNumber              // this is always 0
+   RETURN
+
+   PROCEDURE Decrement
+      LOCAL i
+      FOR i:=1 TO 10000
+         snNumber --                     // decrement snNumber
+      NEXT
+   RETURN
+</pre>
+<p class="Para">In this example, the priority of the new thread is increased
+in relation to the current thread using the method <i>:setPriority()</i>.
+This causes processor time to be preferentially allocated to the new
+thread. This means that the FOR...NEXT loop in the Decrement procedure
+is processed first, since the thread in which this loop runs has a
+higher priority than the thread in which the Main procedure is running.
+In this case, the FOR...NEXT loop in the Decrement procedure runs
+before the FOR...NEXT loop in the Main procedure. The result of the
+program is always zero because <i>snNumber</i> is first decremented 10000
+times and then incremented 10000 times.
+
+</p><p class="Para">The example represents an extreme case in which the order of execution
+can be precisely controlled by raising the priority of individual
+threads. Generally, the order of execution of threads (the allocation
+of processor time) depends on several factors which are controlled
+by the operating system.
+
+</p><p class="Para">By default, threads in an Xbase++ program have the priority PRIORITY_NORMAL
+and this is generally adequate. This results in an Xbase++
+application being given processor time on equal precedence with most
+other programs. In normal situations, the priority should not be changed.
+Changing the priority requires a detailed knowledge of the manner in
+which the operating system distributes processor time. Threads receive
+processor time based on their priority. Low priority threads receive
+CPU access if no thread with higher priority is running or if a
+higher priority thread has entered a wait state. A higher priority may
+be temporarily assigned to a thread with a lower priority to allow it
+to be executed (starvation boost).
+
+</p><p class="Para">The thread object allows the priority of threads to be changed and it
+remains the programmer's responsibility to use this power responsibly.
+Raising the priority of threads only provides more processor time to
+the thread from the operating system. It does not cause the program to
+run faster. In the worst scenario, if the priority is set too high,
+multi-tasking and multi-threading are no longer possible, since the
+Xbase++ application (or a single thread in the Xbase++ application) is
+allocated all the processor time. In this case, other programs cannot
+run until the Xbase++ application has terminated. Changing the priority
+of threads demands special care. These settings directly
+influence preemptive execution of several programs, or processes,
+respectively (multi-tasking). They do not affect the performance of an
+individual Xbase++ application.
+
+
+</p></div><!-- id="content" -->
+</body>
+</html>

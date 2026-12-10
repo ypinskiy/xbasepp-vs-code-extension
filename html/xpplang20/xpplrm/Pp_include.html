@@ -1,0 +1,169 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>#include</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-00870-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BBN";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-00820-0000" href="Pp_pragma.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-00810-0000" href="Pp_ifndef.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="Pp_include.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('Pp_include.html#Example')">Example</a>
+</li>
+<li>
+<a href="Pp_include.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">#include</h1>
+<a id="REF-00870-0010"></a><p class="descr">Inserts the contents of an Include file into a source code file
+
+</p>
+<a name="syntax" /><pre class="Syntax">#include "&lt;IncludeFilename&gt;"
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;IncludeFilename&gt;
+</dt><dd><p class="Para"><i>&lt;IncludeFilename&gt;</i> designates the name of the file that the
+preprocessor should insert into the source code file. The file name
+must be enclosed in double quotes and can optionally contain a full or
+relative path and a file extension. If a relative path or no path is
+given, the preprocessor searches for the file in the following places,
+and in the following order:
+
+</p><p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+1.
+</span>
+In the current directory
+
+
+</p>
+<a id="REF-00870-0060" name="REF-00870-0060"></a><span class="updated"><p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+<a id="REF-00870-0060" name="REF-00870-0060"></a><span class="updated">2.</span>
+</span>
+In the directory of the file containing the <i>#include</i> directive
+
+
+</p>
+</span><p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+3.
+</span>
+In the path specified by the compiler switch /I
+
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+4.
+</span>
+In the path specified by the environment variable INCLUDE
+
+
+</p>
+<p class="Para"><p CLASS="details" style="padding-left:0em">The <i>#include</i> directive can also be present within an Include file.
+This provides the ability to nest Include files (to a limit of 25 levels),
+so that only a single <i>#include</i> directive is necessary in the source code.
+</p>
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The <i>#include</i> directive causes the preprocessor to insert the
+contents of the indicated file into the source code file. Files that
+are inserted into the source code by the preprocessor are called
+Include files and should contain only Directives or REQUEST declarations.
+The contents of an Include file is inserted at the location of the
+<i>#include</i> directive. The default file extension for include files is
+".CH". All Xbase++ Include files are located in the ..\INCLUDE directory.
+
+</p><p class="Para"><i>#include</i> directives are generally placed at the beginning of a
+source code file. Include files solve a fundamental problem with
+directives. Directives are scoped to the source file in which they are
+defined. This means that if the same directive is used in several
+source files, it must be defined in each file. The Include file
+provides a method to define directives in one file, and then just
+<i>#include</i> that file in each source file requiring one or more
+directives contained in that file. By their nature, Include files also
+promote better modularity, since maintenance of the various directives
+can be performed in one location.
+
+</p><p class="Para">The Include file "STD.CH" is automatically inserted into each PRG file by
+the preprocessor, without requiring a corresponding <i>#include</i> directive.
+The file "STD.CH" contains the directives for the translation of all Xbase++
+commands. Instead of "STD.CH", another file can be used as the automatic
+Include file by using the /U compiler switch. The original "STD.CH" file
+should not be changed, though. If changes are desired, a copy of "STD.CH"
+should be made and that new copy should be incorporated using the /U compiler
+switch.
+
+</p><p class="Para"><b>Note:</b> If an Include file contains executable program code, such as
+functions or procedures, that source code can't be viewed in the debugger.
+</p>
+<h3 class="Heading" id="REF-00870-0150"><a name="Example">#include usage sample </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example three Include files are inserted into the PRG file,
+// which contain various symbolic constants used in the source code.
+
+   #include "Set.ch"              // Constants for the Set() function
+   #include "Inkey.ch"            // Constants for Inkey() codes
+   #include "SetCurs.ch"          // Constants for SetCursor() function
+
+   PROCEDURE Main()
+      LOCAL cVar1 := Space(10)
+      LOCAL cVar2 := Space(20)
+      LOCAL cVar3 := Space(30)
+      LOCAL bBlock
+      // Setting code block for insert key
+      bBlock := SetKey(K_INS, {|| ChangeCursor()})
+
+      CLS
+      @ 10, 10 SAY "Value1:" GET cVar1
+      @ 11, 10 SAY "Value2:" GET cVar2
+      @ 12, 10 SAY "Value3:" GET cVar3
+      READ
+
+      SetKey(K_INS, bBlock)       // Restoring old value
+   RETURN
+
+   PROCEDURE ChangeCursor()
+      Set(_SET_INSERT, .NOT. Set(_SET_INSERT))
+      SetCursor(IIf(Set(_SET_INSERT), SC_SPECIAL1, SC_NORMAL))
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Pp_command_translate.html">#command | #translate</a>
+<br>
+<a href="Pp_define.html">#define</a>
+<br>
+<a href="Pp_pragma.html">#pragma</a>
+
+</p>
+</div><!-- id="content" -->
+</body>
+</html>

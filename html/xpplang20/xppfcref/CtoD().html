@@ -1,0 +1,162 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>CtoD()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-03770-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-03780-0000" href="CurDir().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-03750-0000" href="CreateObject().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="CtoD().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="CtoD().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('CtoD().html#Example')">Example</a>
+</li>
+<li>
+<a href="CtoD().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">CtoD()</h1>
+<p class="descr">Converts a date character string to a date value.
+</p>
+<a name="syntax" /><pre class="Syntax">CtoD( &lt;cDate&gt;[, &lt;cDateFormat&gt;] ) --&gt; dDate
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cDate&gt;
+</dt><dd><p class="Para"><i>&lt;cDate&gt;</i> is a character string specifying a date value. Typically, 
+the string consists of numbers for month, day and year which are separated by a
+character which is not a number. The exact format of the character string
+depends on the selected date format.
+</p><p class="Para">When the numbers for the century are missing from the character string,
+or when the string represents a numeric value of less than 100,
+the character string is interpreted according to the rules set by the
+command SET EPOCH.
+</p></dd><dt>&lt;cDateFormat&gt;
+</dt><dd><p class="Para">The optional parameter <i>&lt;cDateFormat&gt;</i> is a character string specifying
+the format of the date string assigned to <i>&lt;cDate&gt;</i>. By default, this
+is the current date format set via <a id="REF-08690-0000" href="SET_DATE.html">SET DATE</a>.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">CtoD() returns a date value. When <i>&lt;cDate&gt;</i> is an invalid date,
+CtoD() returns an empty date.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<a id="REF-03770-0110"></a><p class="Para">
+CtoD() converts a character string to a date value. Date values can only
+be created using CtoD(), StoD() and Date(). To create an empty date
+value (such as to prepare for date input), a null string (""), Space(8),
+or "  /  /  " must be passed as <i>&lt;cDate&gt;</i> to CtoD(). Note that the 
+exact format of the character string and the delimiters contained in the
+string depends on the date format selected via the <i>&lt;cDateFormat&gt;</i> 
+parameter. 
+
+</p><p class="Para">CtoD() is used when literal date values must be converted to a date
+value in a program. The counterpart function <a id="REF-04910-0000" href="DtoC().html">DtoC()</a> reverses the
+function CtoD(). 
+</p><p class="Para"><b>Caution:</b> When character strings and date values are combined in an
+index key, the function DtoC() should not be used. The function DtoS(),
+which also converts date values to a character string, should be used
+instead. DtoS() returns the character string in the format YYYYMMDD as
+required for correct sorting.
+</p>
+<h3 class="Heading" id="REF-03770-0140"><a name="Example">The significance of SET DATE for CtoD() </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-03770-0140"></a><pre class="Code">// The example demonstrates the result of the conversion of a
+// character string to a date value dependent on SET DATE
+
+   PROCEDURE Main
+
+      // Select German date format
+      SET DATE GERMAN
+
+      ? CMonth( CtoD( "12.06.94" ) )             // -&gt; "June"
+
+      ? CMonth( CtoD( "06/12/94", "mm/dd/yy" ) ) // -&gt; "June"
+
+      // Select US date format
+      SET DATE AMERICAN
+
+      ? CMonth( CtoD( "12/06/94" ) )             // -&gt; "December"
+
+   RETURN
+
+</pre><h3 class="Heading" id="REF-03770-0150"><a name="Example">Input date values with GET </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-03770-0150"></a><pre class="Code">// In the example, two variables are initialized
+// with the function CtoD() to an empty date value
+// prior to editing in two GET fields.
+
+   PROCEDURE Main
+      dArrival   := CtoD("")
+      dDeparture := CtoD("")
+
+      @ 10, 10 SAY  "Arrival:" GET dArrival ;
+               RANGE Date() ,  Date()+365
+
+      @ 12, 10 SAY   "Departure:" GET dDeparture ;
+               RANGE dArrival , dArrival+365
+
+      READ
+
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Date().html">Date()</a>
+<br>
+<a href="DtoC().html">DtoC()</a>
+<br>
+<a href="DtoS().html">DtoS()</a>
+<br>
+<a href="SET_CENTURY.html">SET CENTURY</a>
+<br>
+<a href="SET_DATE.html">SET DATE</a>
+<br>
+<a href="SET_EPOCH.html">SET EPOCH</a>
+<br>
+<a href="StoD().html">StoD()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

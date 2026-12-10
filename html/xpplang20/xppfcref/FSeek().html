@@ -1,0 +1,244 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>FSeek()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-05260-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BP1";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-09430-0000" href="FSize().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-05250-0000" href="FRename().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="FSeek().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="FSeek().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('FSeek().html#Example')">Example</a>
+</li>
+<li>
+<a href="FSeek().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">FSeek()</h1>
+<a id="REF-05260-0010"></a><p class="descr"><a id="REF-05260-0010" name="REF-05260-0010"></a><span class="updated">Positions the file pointer within a file.
+
+</span></p>
+<a name="syntax" /><pre class="Syntax">FSeek( &lt;nHandle&gt;, &lt;nOffset&gt;, [&lt;nOrigin&gt;] ) --&gt; nPosition
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nHandle&gt;
+</dt><dd><p class="Para"><i>&lt;nHandle&gt;</i> is an integer numeric value returned from either
+FCreate() or FOpen(). It is the file handle for the file provided by
+the operating system.
+</p></dd><dt>&lt;nOffset&gt;
+</dt><dd><p class="Para"><i>&lt;nOffset&gt;</i> is an integer numeric value indicating the number of
+bytes the file pointer is moved starting from the position specified
+with <i>&lt;nOrigin&gt;</i>. If <i>&lt;nOffset&gt;</i> is a negative number, the file
+pointer is moved backwards within the file, otherwise it is moved
+forwards.
+</p><p class="Para"><a id="REF-05260-0070" name="REF-05260-0070"></a><span class="updated"><b>Note:</b> The parameter &lt;nOffset&gt; must be a numeric value in the range between
+-2^45 and +2^45.
+</span></p></dd><dt>&lt;nOrigin&gt;
+</dt><dd><p class="Para"><i>&lt;nOrigin&gt;</i> specifies the beginning position from which the file
+pointer is moved. Symbolic constants for the start point are defined in
+the header file "Fileio.ch" and should be used for <i>&lt;nOrigin&gt;</i>.
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Origin points for the movement of the file pointer with FSeek()</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Origin point for file pointer</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2"> *) Default</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>FS_SET      *)</td>
+<td>beginning of file</td>
+</tr>
+
+<tr>
+<td>FS_RELATIVE</td>
+<td>current position of file pointer</td>
+</tr>
+
+<tr>
+<td>FS_END</td>
+<td>end of file</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">FSeek() returns an integer numeric value corresponding to the position
+of the file pointer relative to the start of the file.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The low level file function FSeek() moves the file pointer of an open
+file forward or backward. The contents of the file are not read.
+The initial position from which the file pointer is moved is
+specified by <i>&lt;nOrigin&gt;</i> and can be the beginning of the file, end of
+the file, or current position of the file pointer. FSeek() returns the
+new position of the file pointer.
+</p><p class="Para"><a id="REF-05260-0150" name="REF-05260-0150"></a><span class="updated"><b>Note:</b> The maximum supported filesize is 2^45. An attemp to navigate the filepointer
+beyond this limit will result in a runtime error.
+</span></p>
+<h3 class="Heading" id="REF-05260-0160"><a name="Example">Extended low level file functions using FSeek() </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-05260-0160"></a><pre class="Code">// In this example, several functions analogous to the
+// functions Eof(), Bof(), DbSkip(), DbGoTop() and
+// DbGoBottom() for DBF files are created using FSeek():
+
+   #include "Fileio.ch"
+
+   #define  F_HANDLE   1
+   #define  F_POS      2
+   #define  F_LASTREC  3
+
+   PROCEDURE Main
+      LOCAL aFile
+
+      aFile := F_Use( "TEST.TXT" ) // open file
+
+      ? F_Bof( aFile )             // result: .T.
+
+      DO WHILE ! F_Eof( aFile )    // Continuously read 20 bytes
+         ?? F_Read( aFile, 20 )    // from the file until the end
+      ENDDO                        // of the file is reached
+      FClose( aFile[F_HANDLE] )
+   RETURN
+
+   ** Open a file
+   FUNCTION F_Use( cFileName )
+      LOCAL aFile := { 0, 0, 0 }
+
+      aFile[ F_HANDLE ] := FOpen( cFileName, FO_READWRITE )
+
+      IF FError() == 0
+         aFile[ F_LASTREC ] := FSeek( aFile[F_HANDLE], 0 , FS_END )
+         FSeek( aFile[F_HANDLE], 0 , FS_SET )
+      ENDIF
+   RETURN aFile
+
+   ** Go to begin of file
+   FUNCTION F_GoTop( aFile )
+      aFile[ F_POS ] := FSeek( aFile[F_HANDLE], 0 , FS_SET )
+   RETURN NIL
+
+   ** Go to end of file
+   FUNCTION F_GoBottom( aFile )
+      aFile[ F_POS ] := FSeek( aFile[F_HANDLE], 0 , FS_END )
+   RETURN NIL
+
+   ** "Skip" file pointer by nBytes
+   FUNCTION F_Skip( aFile, nBytes )
+      aFile[ F_POS ] := FSeek( aFile[F_HANDLE], nBytes, FS_RELATIVE )
+   RETURN  aFile[ F_POS ]
+
+   ** Read characters
+   FUNCTION F_Read( aFile, nBytes )
+      LOCAL cBuffer := Space( nBytes )
+      nBytes := FRead( aFile[F_HANDLE], @cBuffer, nBytes )
+      aFile[ F_POS ] += nBytes
+   RETURN  Left( cBuffer, nBytes )
+
+   ** Check for BOF
+   FUNCTION F_Bof( aFile )
+   RETURN  aFile[ F_POS ] == 0
+
+   ** Check for EOF
+   FUNCTION F_Eof( aFile )
+   RETURN  aFile[ F_POS ] == aFile[ F_LASTREC ]
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="FClose().html">FClose()</a>
+<br>
+<a href="FCreate().html">FCreate()</a>
+<br>
+<a href="FError().html">FError()</a>
+<br>
+<a href="FOpen().html">FOpen()</a>
+<br>
+<a href="FRead().html">FRead()</a>
+<br>
+<a href="FReadStr().html">FReadStr()</a>
+<br>
+<a href="FSize().html">FSize()</a>
+<br>
+<a href="FWrite().html">FWrite()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+Fileio.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

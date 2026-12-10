@@ -1,0 +1,76 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Using the mouse</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-02190-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-02200-0000" href="Deployment_of_Xbase_applications.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-02180-0000" href="Differences_between_Class(y)_and_Xbase_.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Using the mouse</span>
+<p class="Para">The first step in porting existing Clipper programs to a
+32bit operating system is
+integrating the mouse for program navigation. In Xbase++, all dialog
+functions and commands can be controlled using the mouse. This includes
+@...SAY...GET, MENU TO, Alert(), TBrowse(), and Memoedit(). To provide
+mouse support, the function SetMouse(.T.) needs to be inserted into the
+start routine of the program. If this is included, the function
+AppEvent() is used to retrieve events instead of the function Inkey(),
+which reads only keyboard input. Both functions return a numeric value
+corresponding to either the key code of a pressed key (Inkey()) or the
+identity of the last event that occurred (AppEvent()). With Clipper,
+Inkey() is the function generally used to retrieve keyboard input. This
+function only exists in Xbase++ for compatibility. Xbase++ replaces
+Inkey() with the function AppEvent() in order to read events from the
+event queue.
+
+</p><p class="Para">The return values of AppEvent() and Inkey() may be different when the
+same key is pressed because the DOS Inkey() code is not compatible with
+the AppEvent() code. For this reason, the transition to mouse
+support using SetMouse(.T.) also requires that calls to SetKey() be
+replaced by calls to the function SetAppEvent(). Code blocks that are
+associated to keys using SetKey() must be associated to the same key
+using SetAppEvent(). The #define constant used to identify keys is also
+different. For example:
+
+</p><pre class="Code">      SetKey( K_F10, {|| DoSomething() } )          // Clipper
+
+      SetAppEvent( xbeK_F10, {|| DoSomething() } )  // Xbase++
+</pre>
+<p class="Para">The first line contains Clipper code. This call associates the function
+key F10 to a code block. This code also works correctly in Xbase++ as
+long as the mouse is not activated. After SetMouse(.T.) is called to
+activate the mouse, the code block {|| DoSomething() } will not be
+executed when the F10 key is pressed. To guarantee execution of the
+appropriate code block after the F10 key is pressed, the code block
+must be associated to the xbeK_F10 event code rather than the K_F10 key
+code using SetAppEvent().
+
+</p></div><!-- id="content" -->
+</body>
+</html>

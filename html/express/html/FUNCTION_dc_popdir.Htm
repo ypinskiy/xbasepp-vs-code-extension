@@ -1,0 +1,68 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_popdir()</h2>
+<h3>A dialog for choosing a directory</h3>
+ DC_POPDIR() is a directory picker that can be called from Xbase++
+ code or in a code-block via the POPUP clause in the DCSAY..GET
+ command.
+<h3>Syntax:</h3><pre> DC_PopDir ([<a href=#dc_popdir:cDirectory>&#060cDirectory&#062</a>], ;
+            [<a href=#dc_popdir:cAvailDrives>&#060cAvailDrives&#062</a>], ;
+            [<a href=#dc_popdir:cExcludeDrives>&#060cExcludeDrives&#062</a>], ;
+            [<a href=#dc_popdir:cWildCard>&#060cWildCard&#062</a>] ) -&#062 cDirectory
+
+</pre>
+<h3>Returns:</h3><pre>When the file dialog is closed with the "OK" pushbutton, this 
+function returns the selected directory.  If it is closed with
+the "CANCEL" button, then the passed directory is returned.
+ 
+
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_popdir:cDirectory"></a>&#060cDirectory&#062 is the name of the default directory.  If this
+argument is not passed, then the current directory is default.
+
+<a name="dc_popdir:cAvailDrives"></a>&#060cAvailDrives&#062 is a character string containing the letters of
+all drives which are available for browsing.  For example the
+string "CDEHIJK" will allow only these drives to be accessed.
+The default is all mapped drives.
+
+<a name="dc_popdir:cExcludeDrives"></a>&#060cExcludeDrives&#062 is a character string containing the letters of
+all drives which are excluded from browsing.  For example the
+string "AB" will prevent the floppy drives (A and B) from
+being accessed.  The default is no excluded drives.
+
+<a name="dc_popdir:cWildCard"></a>&#060cWildCard&#062 is a wildcard template for files to include in the
+files panel.
+
+
+</pre>
+<h3>Examples:</h3><pre> #include "dcdialog.ch"
+
+ FUNCTION XTest()
+
+ LOCAL GetList := {}, cDirectory := Space(60), oMsgBox
+
+ DC_GUI(.t.)
+
+ @ 1,1 DCSAY 'Enter Directory' GET cDirectory ;
+  POPUP {|c|DC_PopDir(c)} ;
+  MESSAGE 'Click on button for directory picker dialog' ;
+  INTO oMsgBox
+
+ @ 3,1 DCMESSAGEBOX OBJECT oMsgBox SIZE 30
+
+ DCREAD GUI FIT ADDBUTTONS
+
+ RETURN nil
+
+
+
+
+ 
+
+</pre>
+<h3>Files:</h3><pre>_DCFUNCT.PRG/.OBJ, DCLIPX.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_popfile.HTM">dc_popfile()</A>
+   <A HREF="COMMANDS_DCDIRTREE.HTM">DCDIRTREE</A>
+</pre>
+</html>

@@ -1,0 +1,118 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_menuto()</h2>
+<h3>A Moused replacement for MENU TO</h3>
+ DC_MENUTO() is a Dual-mode replacement for _MenuTo().  When
+ the GUI flag is ON, DC_MENUTO() functions similiar to
+ _MenuTo() except that it is displayed in GUI mode.  When the
+ GUI flag is OFF, DC_MENUTO() functions identical to _MenuTo()
+ except it is also activated by a mouse.  The left button of the 
+ mouse is used to select the menu item.  The right button 
+ or double-clicking works  identical to the ENTER key.<br><br> In Text mode, DC_MENUTO() also supports highlighting of special 
+ characters to use as "hot-keys".
+
+<h3>Syntax:</h3><pre>DC_MenuTo( <a href=#dc_menuto:nRow>&#060nRow&#062</a>, ;
+           <a href=#dc_menuto:nCol>&#060nCol&#062</a>, ;
+           [<a href=#dc_menuto:cTitle>&#060cTitle&#062</a>], ;
+           [<a href=#dc_menuto:cBoxColor>&#060cBoxColor&#062</a>], ;
+           [<a href=#dc_menuto:lType>&#060lType&#062</a>], ;
+           [<a href=#dc_menuto:lBar>&#060lBar&#062</a>], ;
+           [<a href=#dc_menuto:lReturnVal>&#060lReturnVal&#062</a>], ;
+           [<a href=#dc_menuto:nStart>&#060nStart&#062</a>], ;
+           <a href=#dc_menuto:aItems>&#060aItems&#062</a>, ;
+           [<a href=#dc_menuto:aBlocks>&#060aBlocks&#062</a>], ;
+           [<a href=#dc_menuto:nExitKey>&#060nExitKey&#062</a>] ) -&#062 cMenuLetter  
+
+
+</pre>
+<h3>Returns:</h3><pre> The letter corresponding to the Hot-Key assigned to the menu item
+ that was selected, a &#060 sign if the left arrow was pressed, a &#062 if
+ the right arrow was pressed, or a null string if an error occured.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_menuto:nRow"></a>&#060nRow&#062 is the upper-left row (for pull-downs), or lower-left
+row (for pop-up menus).
+
+<a name="dc_menuto:nCol"></a>&#060nCol&#062 is the upper-left column (for pull-downs), or lower-left
+column (for pop-up menus).
+
+<a name="dc_menuto:cTitle"></a>&#060cTitle&#062 is an Optional title to be displayed centered on the
+top line of the box.  If no title is desired use a null string
+("").
+
+<a name="dc_menuto:cBoxColor"></a>&#060cBoxColor&#062 is a single string of four colors to be used for
+the frame, menu items, highlighted letters, and select bar,
+respectively.
+
+<a name="dc_menuto:lType"></a>&#060lType&#062 is .t. for pull-down menu, .f. for pop-up menu
+
+<a name="dc_menuto:lBar"></a>&#060lBar&#062 - If this is true (.t.) it will make the menu resemble a
+MENU TO, with a select bar.  If you do not want a select bar,
+and just want the items to be chosen by pressing the hot-key
+letter only, set this to false (.f.).
+
+<a name="dc_menuto:lReturnVal"></a>&#060lReturnVal&#062 - If this is false (.f.), only the hot-key letter
+is returned. If this is true (.t.), the entire menu item is
+returned.
+
+<a name="dc_menuto:nStart"></a>&#060nStart&#062 is the number for which menu item to start on.
+
+<a name="dc_menuto:aItems"></a>&#060aItems&#062 is an array of up to 23 menu items to be displayed.
+Each item is a character string.  By default, the first letter
+of each menu item will be highlighted and will be designated as
+that menu item's "hot-key".  If a different hot-key letter is
+desired for a item, precede the desired hot-key letter with a
+tilde (~).
+
+If the item is a "gray-scale" item (i.e. it displays only but
+is not selectable), it must be preceded by an "*" character.
+If the item is a separator line, it must be passed as an "@"
+character.  If the item is a separator line with a sub-title,
+then it must be passed as a "@" character plus the sub-title
+string.
+
+<a name="dc_menuto:aBlocks"></a>&#060aBlocks&#062 is an optional parallel array of up to 23 code blocks
+to be evaluated.  The code block evaluated will be the one
+corresponding to the menu item selected from &#060aItems&#062.
+
+<a name="dc_menuto:nExitKey"></a>&#060nExitKey&#062 is the INKEY() number of the key to exit the menu
+after evaluating the code block.  Default is ESCape key (27).
+
+
+</pre>
+<h3>Notes:</h3> DC_MENUTO() is supported for compatability with previous releases. It will not be supported in future releases.  Use DC_MENU_P() instead.
+<h3>Examples:</h3><pre> // This example returns a code letter equal to the Hot Key of
+ // the selected item
+
+ code := DC_MENUTO( 23, 10,' FILE OPTIONS ', '', .f., .t., ;
+         .f., 1, ;
+   { 'Select/Open ~Data File',;
+     'Select/Open ~Index File',;
+     'Open New Data File',;
+     '@',;
+     'IIF(!EMPTY(ALIAS()),'','*')+'Close Data File',;
+     'IIF(!EMPTY(INDEXKEY(0)),'','*')+'Close Index ~File(s)',;
+     'Set Default Directory',;
+     'Set ~Path Directories' } )
+
+
+ // This example executes a code block for the selected item.
+ // and exits the menu only if ESCape is pressed.
+
+ DC_MENUTO( 23,10, ' UTILITIES ', '', .f., .t., .f., 1,
+   { 'Select/Open ~Data File',
+     'Select/Open ~Index File',
+     'Open New Data File',
+     '@',
+     'IIF(!EMPTY(ALIAS()),'','*')+'Close Data File',
+     'IIF(!EMPTY(INDEXKEY(0)),'','*')+'Close Index ~File(s)' } ,;
+      { {||DC_DBFSEL()},;
+       {||DC_DBISEL()},;
+       {||DC_DBFOPEN()},;
+       {||dbCloseArea()},;
+       {||dbClearIndex()} }, K_ESC )
+</pre>
+<h3>Files:</h3><pre>_DCMENU2.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_menumain.HTM">dc_menumain()</A>
+</pre>
+</html>

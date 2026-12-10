@@ -1,0 +1,50 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_printeroff()</h2>
+<h3>Destroy a printer object</h3>
+ DC_PRINTEROFF() destroys a printer object that was created
+ with DC_PRINTERON().
+
+<h3>Syntax:</h3><pre>DC_PrinterOff( [<a href=#dc_printeroff:oPrinter>&#060oPrinter&#062</a>] ) -&#062 nil
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_printeroff:oPrinter"></a>&#060oPrinter&#062 is the printer object.  If no parameter is passed then
+the STATIC printer object created by the last DCPRINT ON command
+is the default.
+</pre>
+<h3>Examples:</h3><pre>PROCEDURE Xtest()
+
+LOCAL oPrinter
+
+USE COLLECT NEW SHARED
+
+BEGIN SEQUENCE
+
+oPrinter := dc_printeron()
+
+IF Valtype(oPrinter) # 'O' .OR. !oPrinter:lActive
+  BREAK
+ENDIF
+
+oPrinter:AtSay(24,10,'    Description:')
+oPrinter:AtSay(25,10,'           Type:')
+oPrinter:AtSay(26,10,'       Sub-Type:')
+oPrinter:SetFont('14.Terminal')
+oPrinter:AtSay(24,32,COLLECT-&#062descrip)
+oPrinter:AtSay(25,32,COLLECT-&#062type)
+oPrinter:AtSay(26,32,COLLECT-&#062sub_type)
+oPrinter:Eject()
+
+END SEQUENCE
+
+DC_PRINTEROFF()
+
+CLOSE
+
+RETURN
+</pre>
+<h3>Files:</h3><pre>_DCPRC.PRG, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_printeron.HTM">dc_printeron()</A>
+   <A HREF="COMMANDS_DCPRINT OFF.HTM">DCPRINT OFF</A>
+</pre>
+</html>

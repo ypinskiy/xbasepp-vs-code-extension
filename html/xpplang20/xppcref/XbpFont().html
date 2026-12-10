@@ -1,0 +1,564 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>XbpFont()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-02200-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-02200-0270" href="XbpFont()$antiAliased.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-02190-1080" href="XbpFileDialog()$validatePath.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="XbpFont().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="XbpFont().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('XbpFont().html#Example')">Example</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">XbpFont()</h1>
+<a id="REF-02200-0010"></a><p class="descr">Class function of the XbpFont class.
+
+</p>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function XbpFont() returns the class object of the XbpFont class.
+</p>
+<h3 class="Heading">Superclass</h3>
+<p class="Para">
+</p>
+<h3 class="Heading">Subclass</h3>
+<p class="Para">
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">Objects of the XbpFont class allow the fonts for character output to be
+selected and managed. Fonts can be defined for character output on the
+screen or any other output device. XbpFont objects are required by the
+Xbase++ graphics engine (GRA) functions in order to display different
+fonts. The most important GRA functions for displaying different fonts
+on the screen
+are <a id="REF-05850-0000" href="../xppfcref/GraSetFont().html">GraSetFont()</a>, <a id="REF-05830-0000" href="../xppfcref/GraSetAttrString().html">GraSetAttrString()</a>, <a id="REF-05870-0000" href="../xppfcref/GraStringAt().html">GraStringAt()</a>
+and <a id="REF-05670-0000" href="../xppfcref/GraQueryTextBox().html">GraQueryTextBox()</a> (see each of these
+functions for more information on their capabilities). Other Xbase
+Parts, for example XbpPushButton and XbpCheckBox, also use XbpFont
+objects for text output on the screen.
+</p><p class="Para">The XbpFont class provide programmers an easy way to select different
+fonts. In order to use different fonts, XbpFont objects must be created.
+This is done when the class object generates a new XbpFont object via
+the class method <i>:new()</i>. After an XbpFont object is created, values
+describing the desired font must be assigned to the instance variables
+of the XbpFont object. The corresponding font then needs to be created
+before it can be used. This is comparable to opening a file. If a file
+already exists, the information in it can be used only after the file is
+opened.
+</p><p class="Para">Fonts are requested using the <i>:create()</i> method of the XbpFont
+object. This passes the description of the desired font to the
+operating system which actually provides the font. Whether a font is
+successfully requested can be determined using the <i>:status()</i>
+method. This method returns the value of the #define constant
+XBP_STAT_CREATE when the font is available (all #define constants for
+Xbase Parts are in the #include file XBP.CH). If the definition of the
+desired font does not match an existing font, the available font that
+has the "best fit" (the closest match) with the definition is selected.
+</p><p class="Para">The values in the instance variables of the XbpFont object may be
+different before and after the font is created. Before the method
+<i>:create()</i> is executed, these instance variables contain the values
+for the desired font. After the <i>:create()</i> method terminates, these
+instance variables contain values describing the font actually created.
+</p><p class="Para">After the font is loaded, it is available within the Xbase++ program.
+However, since several fonts can be loaded at the same time, the
+desired font for the display must be specified by assigning the font
+object to the GRA module. This occurs using the function
+<i>GraSetFont()</i>.  Characters are output in the current font using the
+function <i>GraStringAt()</i>. The basic mechanism for installing and
+using a font is shown in the following lines of code:
+</p><pre class="Code">   oFont := XbpFont():new()              // Create XbpFont object
+
+   oFont:familyName := "Times New Roman" // Describe font
+   oFont:height     := 16
+   oFont:width      :=  8
+
+   oFont:create()                        // Create font
+
+   GraSetFont ( , oFont )                // Select font
+   GraStringAt( , {10,300}, "Font" )     // Output characters
+</pre>
+<p class="Para">Using fonts extensively requires knowledge of "presentation spaces"
+(see <a id="REF-02370-0000" href="XbpPresSpace().html">XbpPresSpace()</a> for more information). This is an Xbase Part that
+provides an abstract drawing surface where characters can be output
+using any font (a presentation space is analogous to a blank sheet of
+paper).
+
+</p><p class="Para">A presentation space is generally required to output fonts to the
+printer. A context device is also required and is provided by
+the <a id="REF-02380-0000" href="XbpPrinter().html">XbpPrinter()</a> class. See the
+chapter  "Graphic output devices"  in the
+the Xbase++ documentation.
+
+</p><p class="Para"><b>Note:</b>
+Displaying or printing characters in different fonts is by nature a very
+complex task. The difficulty lies not only in the large number of
+possible fonts but in the fact that the available fonts depend on the
+capabilities of the hardware. The operating system
+provides a number of system fonts
+that can be used with most hardware installations. Special device
+dependent fonts can include a large number of possible parameters that
+describe the font. For this reason creation of a specific font cannot
+be guaranteed. To ensure that the correct font was created, the values
+of the instance variable of the XbpFont after the font is created should
+be compared with the description of the desired font. In the examples at
+the end of this discussion, a program is shown that determines the
+parameters of all fonts available on the particular computer system,
+writes this to a DBF file and allows it to be viewed on the screen.
+These parameters can be used as values for describing and selecting a
+font.
+</p><p class="Para">The XbpFontDialog class provides the standard font dialog that allows
+fonts to be selected and installed by the user at runtime (see
+<a id="REF-02210-0000" href="XbpFontDialog().html">XbpFontDialog()</a> for more information).
+</p>
+<h3 class="heading"><a name="REF-02200-0170">Class methods</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02200-0180" href="XbpFont()$new().html">:new()</a></td>
+ <td class="Para" valign="top"><a id="REF-02200-0190"></a>Creates an instance of the XbpFont class.
+
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="heading"><a name="REF-02200-0250">Instance variables</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02200-0270" href="XbpFont()$antiAliased.html">:antiAliased</a></td>
+ <td class="Para" valign="top">Determines whether the font is an "antialiased" font.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02200-0340" href="XbpFont()$baseLine.html">:baseLine</a></td>
+ <td class="Para" valign="top">Determines the base line for the font.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02200-0400" href="XbpFont()$bold.html">:bold</a></td>
+ <td class="Para" valign="top"><a id="REF-02200-0430"></a>Determines whether the font is "Bold".
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02200-0470" href="XbpFont()$codePage.html">:codePage</a></td>
+ <td class="Para" valign="top"><a id="REF-02200-0500"></a>Determines the code page (character set) for which the font can be used.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02200-0540" href="XbpFont()$compoundName.html">:compoundName</a></td>
+ <td class="Para" valign="top"><a id="REF-02200-0570"></a>Determines the font family and font attributes.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02200-0630" href="XbpFont()$dbcs.html">:dbcs</a></td>
+ <td class="Para" valign="top">Determines whether the font uses a "double byte character set" (DBCS).
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02200-0700" href="XbpFont()$familyName.html">:familyName</a></td>
+ <td class="Para" valign="top"><a id="REF-02200-0730"></a>Determines the name of the font family (for example, "Times New Roman").
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02200-0780" href="XbpFont()$fixed.html">:fixed</a></td>
+ <td class="Para" valign="top"><a id="REF-02200-0810"></a>Determines whether the font is a non-proportional font.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02200-0850" href="XbpFont()$generic.html">:generic</a></td>
+ <td class="Para" valign="top"><a id="REF-02200-0880"></a>Determines whether the font is a device independent font.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02200-0920" href="XbpFont()$height.html">:height</a></td>
+ <td class="Para" valign="top">Determines the height of a font.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02200-0990" href="XbpFont()$italic.html">:italic</a></td>
+ <td class="Para" valign="top"><a id="REF-02200-1020"></a>Determines whether the font is an italic font.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02200-1060" href="XbpFont()$kerning.html">:kerning</a></td>
+ <td class="Para" valign="top">Determines whether a font has "kerning" information.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02200-1130" href="XbpFont()$mbcs.html">:mbcs</a></td>
+ <td class="Para" valign="top">Determines whether the font uses a "mixed byte character set" (MBCS).
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02200-1200" href="XbpFont()$nominalPointSize.html">:nominalPointSize</a></td>
+ <td class="Para" valign="top"><a id="REF-02200-1230"></a>Determines the type size of the font in points.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02200-1270" href="XbpFont()$outlined.html">:outlined</a></td>
+ <td class="Para" valign="top">Determines whether the font is an outline font.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02200-1340" href="XbpFont()$strikeout.html">:strikeout</a></td>
+ <td class="Para" valign="top"><a id="REF-02200-1370"></a>Determines whether the font is a "strikeout" font.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02200-1400" href="XbpFont()$underscore.html">:underscore</a></td>
+ <td class="Para" valign="top"><a id="REF-02200-1430"></a>Determines whether the font is an "underscored" font.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02200-1460" href="XbpFont()$vector.html">:vector</a></td>
+ <td class="Para" valign="top"><a id="REF-02200-1490"></a>Determines whether the font is a vector font.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02200-1530" href="XbpFont()$weightClass.html">:weightClass</a></td>
+ <td class="Para" valign="top">Determines the weight or thickness of a font.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02200-1630" href="XbpFont()$width.html">:width</a></td>
+ <td class="Para" valign="top">Determines the width of font characters.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02200-1710" href="XbpFont()$widthClass.html">:widthClass</a></td>
+ <td class="Para" valign="top">Determines the distance between two characters of the font.
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="heading"><a name="REF-02200-1790">Life cycle</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02200-1810" href="XbpFont()$create().html">:create()</a></td>
+ <td class="Para" valign="top"><a id="REF-02200-1820"></a>Selects a font that corresponds with the instance variables of the XbpFont object.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02200-2030" href="XbpFont()$configure().html">:configure()</a></td>
+ <td class="Para" valign="top">Installs a font corresponding to the updated instance variable values of
+the XbpFont object.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02200-2150" href="XbpFont()$destroy().html">:destroy()</a></td>
+ <td class="Para" valign="top">Unloads the font and releases the memory used by the font.
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="heading"><a name="REF-02200-2220">Methods</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02200-2230" href="XbpFont()$getIFont().html">:getIFont()</a></td>
+ <td class="Para" valign="top"><a id="REF-02200-2240"></a>Return font as an IFont automation object.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02200-2300" href="XbpFont()$list().html">:list()</a></td>
+ <td class="Para" valign="top"><a id="REF-02200-2310"></a>Creates an array containing matching XbpFont objects.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02200-2370" href="XbpFont()$setIFont().html">:setIFont()</a></td>
+ <td class="Para" valign="top"><a id="REF-02200-2380"></a>Initialize font through an IFont automation object.
+
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="Heading" id="REF-02200-2470"><a name="Example">Display various system fonts </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-02200-2470"></a><pre class="Code">// This example sequentially selects various system fonts
+// and displays the font name as a sample.
+
+   #include "Font.ch"
+
+   PROCEDURE  Main
+      LOCAL oFont, aSettings, i, imax
+
+      aSettings := { ;
+         FONT_DEFFIXED_SMALL , ;
+         FONT_DEFPROP_MEDIUM , ;
+         FONT_HELV_LARGE     , ;
+         FONT_TIMES_SMALL    , ;
+         FONT_TIMES_MEDIUM   , ;
+         FONT_TIMES_LARGE    , ;
+         FONT_TIMES_XLARGE + FONT_STYLE_BOLD , ;
+         FONT_TIMES_XLARGE + FONT_STYLE_ITALIC + FONT_STYLE_BOLD  ;
+      }
+
+      SETCOLOR( "N/W" )
+      CLS
+
+      imax   := LEN(aSettings)
+      oFont  := XbpFont():new()             // Create font object
+      oFont:create()                        // and font
+
+      FOR i:=1 TO imax
+         oFont:configure( aSettings[i] )    // Load new font
+
+         GraSetFont ( , oFont )             // Set current font
+
+         graStringAt( , {10, 360 - 30* i } , ;       // Graphics x,y
+                     STR(oFont:nominalPointSize,2)+; // coordinates!
+                      "." + oFont:compoundName   )    
+      NEXT
+
+      SETPOS( MAXROW()-1, 0 )
+      WAIT "Press a key"
+
+   RETURN
+</pre><h3 class="Heading" id="REF-02200-2480"><a name="Example">Write the attributes of available system fonts into a DBF file </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-02200-2480"></a><pre class="Code">// In this example, an XbpFont object is created and the method
+// :list() is immediately executed. This creates an array
+// containing XbpFont objects that describe all available
+// system fonts. The instance variables of the XbpFont objects
+// are written into a DBF file and displayed.
+
+   #include "inkey.ch"
+
+   PROCEDURE Main
+      LOCAL oFont, aFontList, aStruct, aIVars, oTbrowse, oColumn
+
+      oFont         := XbpFont():New() // Create XbpFont object
+      aFontList     := oFont:list()    // Create array of fonts
+      oFont:familyName:= "Default values of font object"
+
+      AINS( aFontList, 1, oFont )      // Insert XbpFont object at
+                                       // the beginning of the list.
+      aIVars := { ;                    // Code to access all of the
+         {|o| o:antiAliased      }, ;  // instance variables of an
+         {|o| o:baseLine         }, ;  // XbpFont object in code
+         {|o| o:bold             }, ;  // blocks.
+         {|o| o:codePage         }, ;
+         {|o| o:compoundName     }, ;
+         {|o| o:dbcs             }, ;
+         {|o| o:familyName       }, ;
+         {|o| o:fixed            }, ;
+         {|o| o:generic          }, ;
+         {|o| o:height           }, ;
+         {|o| o:italic           }, ;
+         {|o| o:kerning          }, ;
+         {|o| o:mbcs             }, ;
+         {|o| o:nominalPointSize }, ;
+         {|o| o:outlined         }, ;
+         {|o| o:strikeout        }, ;
+         {|o| o:underscore       }, ;
+         {|o| o:vector           }, ;
+         {|o| o:weightClass      }, ;
+         {|o| o:width            }, ;
+         {|o| o:widthClass       }  ;
+      }
+
+      aStruct := { ;                   // Structure for DBF file
+         { "antiAlias"  , "L", 1, 0 }, ;
+         { "baseLine"   , "N", 3, 0 }, ;
+         { "bold"       , "L", 1, 0 }, ;
+         { "codePage"   , "N", 5, 0 }, ;
+         { "compName"   , "C",32, 0 }, ;
+         { "dbcs"       , "L", 1, 0 }, ;
+         { "familyName" , "C",32, 0 }, ;
+         { "fixed"      , "L", 1, 0 }, ;
+         { "generic"    , "L", 1, 0 }, ;
+         { "height"     , "N", 3, 0 }, ;
+         { "italic"     , "L", 1, 0 }, ;
+         { "kerning"    , "L", 1, 0 }, ;
+         { "mbcs"       , "L", 1, 0 }, ;
+         { "pointSize"  , "N", 3, 0 }, ;
+         { "outlined"   , "L", 1, 0 }, ;
+         { "strikeout"  , "L", 1, 0 }, ;
+         { "underscore" , "L", 1, 0 }, ;
+         { "vector"     , "L", 1, 0 }, ;
+         { "weightClas" , "N", 3, 0 }, ;
+         { "width"      , "N", 3, 0 }, ;
+         { "widthClass" , "N", 3, 0 }  ;
+      }
+
+      DBCREATE("FONTS", aStruct)            // Create and open
+      USE Fonts                             // DBF file
+
+      AEVAL( aFontList, ;                   // Import all fonts into
+             {|o| oFont := o, DBAPPEND(), ; // file. Write instance
+                  AEVAL( aIVars, ;          // variables to fields
+                         {|b,i| FIELDPUT(i, EVAL(b,oFont)) } ;
+                       ) ;                  // in the file
+             } ;
+           )
+
+      oTBrowse := TBROWSEDB(2, 2, 22, 77)   // Create Tbrowse
+      AEVAL( DBSTRUCT(), ;                  // object
+             {|a| oTBrowse:AddColumn( ;     // Add columns
+                  TBColumnNew(a[1], &amp;("{||"+a[1]+"}")) );
+             } ;
+           )
+
+      oColumn  := oTbrowse:delColumn( 5 ) // Place column with
+      oTBrowse:insColumn( 1, oColumn )    // :compoundName at left
+      oTBrowse:freeze := 1                // and freeze
+
+      DISPBOX(1, 1, 23, 78, 1 )
+
+      DO WHILE LASTKEY() &lt;&gt; K_ESC         // browse
+         DO WHILE ! oTBrowse:stabilize()
+            IF (nKey := INKEY()) &lt;&gt; 0
+               EXIT
+            ENDIF
+         ENDDO
+
+         IF oTBrowse:stable
+            nKey := INKEY(0)
+         ENDIF
+
+         TBNavigate(oTBrowse, nKey)
+      ENDDO
+
+   RETURN
+
+   *********************************
+   PROCEDURE TBNavigate( oTB, nKey )
+
+      DO CASE
+      CASE nKey == K_DOWN       ; oTB:down()
+      CASE nKey == K_PGDN       ; oTB:pageDown()
+      CASE nKey == K_CTRL_PGDN  ; oTB:goBottom()
+      CASE nKey == K_LEFT       ; oTB:left()
+      CASE nKey == K_CTRL_LEFT  ; oTB:panLeft()
+      CASE nKey == K_HOME       ; oTB:home()
+      CASE nKey == K_CTRL_HOME  ; oTB:panHome()
+      CASE nKey == K_RIGHT      ; oTB:right()
+      CASE nKey == K_CTRL_RIGHT ; oTB:panRight()
+      CASE nKey == K_END        ; oTB:_end()
+      CASE nKey == K_CTRL_END   ; oTB:panEnd()
+      CASE nKey == K_UP         ; oTB:up()
+      CASE nKey == K_PGUP       ; oTB:pageUp()
+      CASE nKey == K_CTRL_PGUP  ; oTB:goTop()
+      ENDCASE
+
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="../xppfcref/GraSetAttrString().html">GraSetAttrString()</a>
+<br>
+<a href="../xppfcref/GraQueryTextBox().html">GraQueryTextBox()</a>
+<br>
+<a href="../xppfcref/GraSetFont().html">GraSetFont()</a>
+<br>
+<a href="../xppfcref/GraStringAt().html">GraStringAt()</a>
+<br>
+<a href="XbpFontDialog().html">XbpFontDialog()</a>
+<br>
+<a href="XbpPresSpace().html">XbpPresSpace()</a>
+<br>
+<a href="XbpPrinter().html">XbpPrinter()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+Xbp.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,52 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_printercol()</h2>
+<h3>Returns the current Printer Column position</h3>
+DC_PRINTERCOL() is used as a replacement for PCOL() when using
+DCPRINT commands to convert existing text-based reports.  This
+function makes it easy to convert reports that are heavily-laden
+with commands like @ PROW(), PCOL() SAY &#060text&#062.
+
+<h3>Syntax:</h3><pre>DC_PrinterCol( [<a href=#dc_printercol:oPrinter>&#060oPrinter&#062</a>] ) -&#062 nRow
+</pre>
+<h3>Returns:</h3><pre>A numeric value.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_printercol:oPrinter"></a>&#060oPrinter&#062 is the printer object.  If no parameter is passed then
+the STATIC printer object created by the last DCPRINT ON command
+is the default.
+</pre>
+<h3>Examples:</h3><pre>#include "dcprint.ch"
+
+procedure Xtest()
+
+USE COLLECT
+
+DCPRINT ON PREVIEW
+
+DCPRINT EJECT
+
+DO WHILE !Eof()
+
+  @ dc_printerrow()+1, 10 DCPRINT SAY COLLECT-&#062descrip
+  @ dc_printerrow(), DC_PRINTERCOL()+2 DCPRINT SAY COLLECT-&#062type
+
+  SKIP
+
+  IF dc_printerrow() &#062 60
+    DCPRINT EJECT
+  ENDIF
+
+ENDDO
+
+DCPRINT OFF
+
+RETURN
+
+  
+</pre>
+<h3>Files:</h3><pre>_DCPRC.PRG, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_printerrow.HTM">dc_printerrow()</A>
+   <A HREF="COMMANDS_DCPRINT ON.HTM">DCPRINT ON</A>
+</pre>
+</html>

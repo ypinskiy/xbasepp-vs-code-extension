@@ -1,0 +1,179 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>SetAppWindow()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-07210-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-07220-0000" href="SetBlink().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-07200-0000" href="SetAppFocus().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="SetAppWindow().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="SetAppWindow().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('SetAppWindow().html#Example')">Example</a>
+</li>
+<li>
+<a href="SetAppWindow().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">SetAppWindow()</h1>
+<a id="REF-07210-0010"></a><p class="descr">Sets or returns the application window.
+
+</p>
+<a name="syntax" /><pre class="Syntax">SetAppWindow( [&lt;oXbp&gt;] ) --&gt; oOldWindow
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;oXbp&gt;
+</dt><dd><p class="Para"><i>&lt;oXbp&gt;</i> is a window which to be used as application window.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of SetAppWindow() is the window that was passed
+to the function. If no window is passed, the return value is either
+NIL (text-mode application), or it is identical with the return value
+of AppDesktop() (GUI application).
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function SetAppWindow() is called by default at start-up of a
+program within APPSYS.PRG and determines the default application window.
+This window is not explicitly referenced in a memory variable but can
+be retrieved any time in a program by calling this function.
+</p><p class="Para">The application window serves as default parent for all Xbase Parts that
+are created without a specific parent.
+</p><p class="Para">If an XbpCrt window is used as application window (hybrid application),
+it becomes the output device for text-mode screen output. This affects
+functions like QOut() or DispOut(), for example. In this case it must
+be emphasized that only one XbpCrt window can have output focus for
+text-oriented screen output. If multiple XbpCrt windows are required
+for such output, the desired window must be passed to SetAppWindow()
+prior to calling an output function.
+</p><p class="Para">For device-specific text output, like @...SAY or DevOut(), an XbpCrt
+window becomes the output device only if SET DEVICE TO SCREEN is set
+when calling SetAppWindow(). If the printer is defined as output
+device using SET DEVICE TO PRINTER device-specific output is still
+directed to the printer.
+</p>
+<h3 class="Heading" id="REF-07210-0120"><a name="Example">Determine output focus with multiple XbpCrt windows </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-07210-0120"></a><pre class="Code">// In the example, two windows are created. In the main window a
+// pushbutton is displayed which transfers output focus from one
+// window to the next. This occurs in the UDF ChangeFocus(),
+// which is executed from the Activate code block of the
+// pushbutton. After pressing a key, the event code for the key
+// is displayed in the window which has output focus.
+
+   #include "Appevent.ch"
+
+   PROCEDURE Main
+      LOCAL nEvent, mp1, mp2, oXbp, oButton, aWindow[3], i := 1
+
+      SetMouse( .T. )                  // process mouse events
+      SetColor( "N/W" )                // fill window pale gray
+      CLS
+      ? "Press any key..."
+                                       // store window in array
+      aWindow[1] := SetAppWindow()     // parent window
+      aWindow[1]:setTitle( "Parent" )
+
+      // child window within parent window
+      aWindow[2] := XbpCrt():new( aWindow[1], NIL, ;
+                                  { 50, 100 }, 10, 45, "Child A" )
+      aWindow[2]:create()
+
+      // child window outside of parent window
+      aWindow[3] := XbpCrt():new( NIL, NIL, ;
+                                  { 300, 300 }, 15, 45, "Child B" )
+      aWindow[3]:create()
+
+      oButton := XbpPushButton():new (,, {25, 10}, {130, 30} )
+      oButton:caption      := "Output focus"
+      oButton:pointerFocus := .F.      // pushbutton to change
+      oButton:create()                 // the output focus
+      oButton:activate := ;
+         {|mp1,mp2,self| ChangeFocus( aWindow, @i ), self:show() }
+
+      nEvent := 0                      // event loop
+      DO WHILE nEvent &lt;&gt; xbeP_Close
+         nEvent := AppEvent( @mp1, @mp2, @oXbp, 0 )
+
+         IF nEvent == xbeK_ESC         // terminate on Esc
+            EXIT
+
+         ELSEIF nEvent &lt; xbeB_Event    // output in the window
+                                       // with focus
+            ? "The key has the event code:", nEvent
+
+         ELSEIF oXbp &lt;&gt; NIL            // event for pushbutton
+            oXbp:handleEvent( nEvent, mp1, mp2, oXbp )
+         ENDIF
+      ENDDO
+
+   RETURN
+
+   ////////////////////////////////////////
+   // change output focus
+   ////////////////////////////////////////
+   PROCEDURE ChangeFocus( aWindow, nIndex )
+      IF ++nIndex &gt; Len(aWindow)
+         nIndex := 1
+      ENDIF
+
+      SetAppWindow( aWindow[nIndex] )  // set output focus
+      CLS                              // delete window contents
+      ? "Press any key..."
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="AppDesktop().html">AppDesktop()</a>
+<br>
+<a href="SetAppFocus().html">SetAppFocus()</a>
+<br>
+<a href="../xppcref/XbpCrt().html">XbpCrt()</a>
+<br>
+<a href="../xppcref/XbpDialog().html">XbpDialog()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>REPLACE</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-08510-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-07050-0000" href="Replicate().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-08500-0000" href="RENAME.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="REPLACE.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="REPLACE.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('REPLACE.html#Example')">Example</a>
+</li>
+<li>
+<a href="REPLACE.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">REPLACE</h1>
+<a id="REF-08510-0010"></a><p class="descr">Assigns values to field variables.
+
+</p>
+<a name="syntax" /><pre class="Syntax">REPLACE &lt;cFieldname&gt; WITH &lt;Expression&gt; ;
+     [, &lt;cFieldname&gt; WITH &lt;Expression&gt;... ] ;
+[FOR    &lt;lForCondition&gt;] ;
+[WHILE  &lt;lWhileCondition&gt;] ;
+[NEXT   &lt;nCount&gt;] ;
+[RECORD &lt;xRecordID&gt;] ;
+[REST] ;
+[ALL] ;
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cFieldname&gt;
+</dt><dd><p class="Para"><i>&lt;cFieldname&gt;</i> is the name of the field variable to which the value
+<i>&lt;Expression&gt;</i> is assigned. If an alias name is not specified,
+<i>&lt;cFieldname&gt;</i> indicates a field variable in the current work area.
+</p></dd><dt>&lt;Expression&gt;
+</dt><dd><p class="Para"><i>&lt;Expression&gt;</i> is an expression whose value is assigned to the field
+<i>&lt;cFieldname&gt;</i>. The data type of <i>&lt;Expression&gt;</i> must match the
+field data type.
+</p></dd><dt>&lt;lForCondition&gt;
+</dt><dd><p class="Para"><i>&lt;lForCondition&gt;</i> is an optional logical expression which sets a
+condition. Values are assigned only to those records where
+<i>&lt;lForCondition&gt;</i> returns the value .T. (true).
+</p></dd><dt>&lt;lWhileCondition&gt;
+</dt><dd><p class="Para"><i>&lt;lWhileCondition&gt;</i> is an optional logical expression which sets a
+condition. Values are assigned to the current record only as long
+as <i>&lt;lWhileCondition&gt;</i> returns the value .T. (true). As soon as the
+expression returns the value .F. (false), the process terminates.
+</p></dd><dt>&lt;nCount&gt;
+</dt><dd><p class="Para"><i>&lt;nCount&gt;</i> optionally specifies the number of records to which
+values are assigned, starting with the current record. By default,
+an assignment occurs only for the current record. This corresponds
+to NEXT 1.
+</p></dd><dt>&lt;xRecordID&gt;
+</dt><dd><p class="Para"><i>&lt;xRecordID&gt;</i> is an optional record ID (for DBF files, it is the
+record number). If a record ID is specified, a value is assigned only to
+the indicated record.
+</p></dd><dt>REST
+</dt><dd><p class="Para">The option REST determines whether an assignment occurs only from the
+current record to the last record. If a condition is specified, the
+option ALL is the default.
+</p></dd><dt>ALL
+</dt><dd><p class="Para">The option ALL assigns a value to all records. If a condition is
+specified, the condition is tested for all records.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The file command REPLACE assigns values to specific field variables.
+After the key word REPLACE, a list of assignments can be specified
+(separated by commas) conforming to <i>&lt;Field1&gt; WITH &lt;Expr1&gt;, &lt;FieldN&gt;
+WITH &lt;ExprN&gt;</i>. The command has the same functionality as the
+assignment operator (:=). Of course, the variable referenced is always a
+field variable, even when no alias name is indicated with REPLACE.
+Values can also be assigned to field variables using the assignment
+operator when the alias name and alias operator are placed in front of
+the field name, or when the variable is explicitly declared as a field
+variable by the declaration FIELD.
+</p><p class="Para">When neither a condition nor the number of records are specified,
+REPLACE works with only the current record by default. Otherwise,
+the specified number of records or the records matching the
+condition are used.
+</p><p class="Para">In a multi-user application in a network operation, a record must
+be locked before the command REPLACE is executed or before an assignment
+occurs.
+</p><p class="Para"><b>Warning:</b> When a value is assigned to a field variable which is part
+of the index expression of the controlling index, the index is updated
+after the assignment. This can change the logical order of the data
+records. If only one record is changed using REPLACE, no problems
+occur. But if several records are changed, it can lead to
+unexpected results. In this case, the records should be in natural
+order, which is accomplished with the command SET ORDER TO 0. The index
+files remain open and continue to be updated.
+</p>
+<h3 class="Heading" id="REF-08510-0240"><a name="Example">REPLACE </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, the data for a record is
+// read into memory variables which are edited.
+// After editing is complete, the variables are
+// assigned to the field variables using REPLACE
+
+   PROCEDURE Main
+      LOCAL cPartNo , cPart
+
+      USE Part INDEX PartA, PartB ALIAS Part NEW
+      cPartNo  := Part-&gt;PartNo
+      cPart    := Part-&gt;Part
+
+      CLS
+      @ 10,5 SAY "Part number     :" GET cPartNo
+      @ 11,5 SAY "Part designation:" GET cPart
+      READ
+
+      IF .NOT. Empty( cPartNo + cPart )
+         REPLACE PartNo WITH cPartNo   , ;
+                 Part   WITH cPart
+      ENDIF
+
+      CLOSE Part
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="COMMIT.html">COMMIT</a>
+<br>
+<a href="DbRLock().html">DbRlock()</a>
+<br>
+<a href="FLock().html">FLock()</a>
+<br>
+<a href="RLock().html">RLock()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+STD.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

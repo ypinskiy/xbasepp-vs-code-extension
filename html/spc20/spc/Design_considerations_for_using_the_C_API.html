@@ -1,0 +1,308 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Design considerations for using the C-API</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="SPC-00390-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CNS";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="SPC-00400-0000" href="Creating_Xbase_DLLs_with_the_C_API.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="SPC-00380-0000" href="Example_for_building_a_C_API_project.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Design considerations for using the C-API</span>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+<b>1.</b>
+</span>
+<b>Using C-runtime functions</b>
+
+
+</p>
+<p CLASS="details" style="padding-left:3em">Since you will hardly write plain C-code, you need to use
+the C-runtime functionality. The problem is in this case that some
+functions need an initialization.
+</p>
+<p CLASS="details" style="padding-left:3em">Also, if you write C++ code, you are forced to let the C-runtime
+initialize several things for you. Initialization can be accomplished
+in two ways:
+
+</p>
+<p CLASS="details" style="padding-left:6em">
+<span CLASS="label" style="white-space:nowrap; min-width:6em;margin-left:-6em">
+<b>    1.1</b>
+</span>
+<b>Link to the C-runtime DLL</b>
+
+
+</p>
+<p CLASS="details" style="padding-left:6em">The easiest way is linking the C-runtime import library to your EXE.
+You only need to specify it in your link directive:
+
+</p>
+<pre class="Code"><p class="Code"><pre style="padding-left:6em;">           alink &lt;options&gt; &lt;OBJ files&gt; msvcrt.lib
+</pre></p></pre>
+<p CLASS="details" style="padding-left:6em">This way, the C-runtime DLL will be initialized automatically when
+the Xbase++ application is started. However, there is a slight disadvantage
+due to a larger overhead at program startup and, of course, you have to
+distribute the C-runtime DLL(s) along with your application.
+
+</p>
+<p CLASS="details" style="padding-left:6em">
+<span CLASS="label" style="white-space:nowrap; min-width:6em;margin-left:-6em">
+<b>    1.2</b>
+</span>
+<b>Split your C-project</b>
+
+
+</p>
+<p CLASS="details" style="padding-left:6em">The second possibility also uses DLLs. However, they are created from
+different "types" of C-code. If you separate the actual C-code from
+the C-API code, you can build a DLL for the C-sources which access
+the C-runtime functions. The C-API is then used to program wrapper
+functions which call the C-functions. 
+</p>
+<p CLASS="details" style="padding-left:6em">When you use this possibility, you are required to create an import
+library for the DLL which contains C-functions and link it together
+with the modules containing Xbase++ code and the C-API functions to
+the EXE file. In this scenario, your program consists of three layers:
+</p>
+<p CLASS="details" style="padding-left:12em">PRG code which calls functions programmed with the C-API (OBJ module).
+</p>
+<p CLASS="details" style="padding-left:12em">C-API code which calls functions programmed in C (OBJ module).
+</p>
+<p CLASS="details" style="padding-left:12em">C code which uses C-runtime functionality (separated in DLL).
+</p>
+<p CLASS="details" style="padding-left:6em">The advantage is that you can use functions like sprintf(), strcpy()
+and so on in your C-code and can debug it prior to including it into
+your Xbase++ application.
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+<b>2.</b>
+</span>
+<b>Debugging</b>
+
+
+</p>
+<p CLASS="details" style="padding-left:3em">Due to the different language levels, you must use the
+appropriate linker and debugger.
+
+</p>
+<p CLASS="details" style="padding-left:6em">
+<span CLASS="label" style="white-space:nowrap; min-width:6em;margin-left:-6em">
+<b>    2.1</b>
+</span>
+<b>Debugging Xbase++ code</b>
+
+</p>
+<p CLASS="details" style="padding-left:6em">If you want to debug the C-API functions at the Xbase++ level, you
+must use ALINK to link and XPPDBG to debug.
+
+</p>
+<p CLASS="details" style="padding-left:6em">
+<span CLASS="label" style="white-space:nowrap; min-width:6em;margin-left:-6em">
+<b>    2.2</b>
+</span>
+<b>Debugging C-code</b>
+
+
+</p>
+<p CLASS="details" style="padding-left:6em">If you want to debug the C-code, you can use the linker and debugger that 
+comes with Visual C++.
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+<b>3.</b>
+</span>
+<b>Function name mangling</b>
+
+</p>
+<p CLASS="details" style="padding-left:3em">The C-compiler mangles all __cdecl functions with a leading underscore.
+If you link statically, you must use these mangled function names
+in your Xbase++ code. With some C-compilers you are able to turn off
+this behaviour. However, you can map function names used in the Xbase++
+code to the mangled C-function names. The Xbase++ compiler uses the
+directive <i>#pragma map</i> for that purpose:
+
+</p>
+<pre class="Code"><p class="Code"><pre style="padding-left:3em;">      #pragma map(&lt;funcname in PRG&gt;,"&lt;funcname in C&gt;")
+</pre></p></pre>
+<p CLASS="details" style="padding-left:3em">This maps an implemented or referenced function name to a new name for
+the current source file. Note that the second function name must be enclosed
+in double quotes while the first one is not. Also, be aware that this
+may also map an Xbase++ function name.
+
+
+</p>
+<p CLASS="details" style="padding-left:3em">If you create a DLL which isolates the C-functionality, you can change
+the function names already by mapping them in a DEF-file. Then the import
+library contains the mapped function names. The file F2BIN.DEF for the
+example discussed in the previous section would look like this:
+
+</p>
+<pre class="Code"><p class="Code"><pre style="padding-left:3em;">      LIBRARY F2Bin.Dll
+      EXPORTS
+            F2BIN = _F2BIN
+            BIN2F = _BIN2F
+</pre></p></pre>
+<p CLASS="details" style="padding-left:3em">From this DEF file, you create an import library and a binary export definition
+file with AImplib:
+
+</p>
+<pre class="Code"><p class="Code"><pre style="padding-left:3em;">      aimplib f2bin.def
+</pre></p></pre>
+<p CLASS="details" style="padding-left:3em">At this stage, you should delete all previously declared <i>#pragma map</i>
+directives from your Xbase++ code. 
+
+</p>
+<p CLASS="details" style="padding-left:3em">Finally, your makefile must be modified to reflect the correct build rules:
+
+</p>
+<pre class="Code"><p class="Code"><pre style="padding-left:3em;">      CC   = cl /LD /Tc  
+      LINK = alink /DE
+
+      sample.exe: sample.obj f2bin.lib f2bin.dll
+          $(LINK) sample.obj f2bin.lib
+
+      sample.obj: sample.prg 
+           xpp /b /q $*
+
+      f2bin.dll: f2bin.c f2bin.exp 
+           $(CC) f2bin.c /link xpprt1.lib f2bin.exp
+
+      f2bin.exp f2bin.lib: f2bin.def
+           aimplib $*.def
+</pre></p></pre>
+<p CLASS="details" style="padding-left:3em">This makefile creates a SAMPLE.EXE file, which uses the F2BIN.DLL file.
+
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+<b>4.</b>
+</span>
+<b>Compile and link options</b>
+
+
+</p>
+</table><br>
+<p class="Para">The following table summarizes all compile and link options which must
+be used at different stages of a C-API project:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="4">Description of options</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Tool</td>
+
+<td class="xpprefcoltitle">Option</td>
+
+<td class="xpprefcoltitle">Meaning</td>
+
+<td class="xpprefcoltitle">Use when</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>alink</td>
+<td>/DE</td>
+<td>include debug info</td>
+<td>debugging Xbase++ code</td>
+</tr>
+
+<tr>
+<td>xpp</td>
+<td>/b</td>
+<td>include debug info</td>
+<td>debugging Xbase++ code</td>
+</tr>
+
+<tr>
+<td>cl</td>
+<td>/c</td>
+<td>compile only</td>
+<td>you link with ALINK</td>
+</tr>
+
+<tr>
+<td>cl</td>
+<td>/LD</td>
+<td>compile for DLL</td>
+<td>separating C-code in a DLL</td>
+</tr>
+
+<tr>
+<td>cl</td>
+<td>/link</td>
+<td>specify link option</td>
+<td>separating C-code in a DLL</td>
+</tr>
+
+<tr>
+<td>cl</td>
+<td>/Tc</td>
+<td>compile as plain C</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>cl</td>
+<td>/Zl</td>
+<td>no default libs</td>
+<td>no C-runtime functions are used</td>
+</tr>
+
+<tr>
+<td>cl</td>
+<td>/Z7</td>
+<td>include debug info</td>
+<td>debugging C code</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</div><!-- id="content" -->
+</body>
+</html>

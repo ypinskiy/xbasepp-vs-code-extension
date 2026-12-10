@@ -1,0 +1,324 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>SDFDBE (DATA component)</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-10070-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BNQ";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-10080-0000" href="Configuration_of_the_SDFDBE_with_DbeInfo().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-10060-0000" href="ASCII_file_(SDF_TXT).html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">SDFDBE (DATA component)</span>
+<a id="REF-10070-0010"></a><p class="Para">
+The SDFDBE manages ASCII files in System Data Format. The default file
+extension is ".TXT". Each line in the file has the same length and
+contains one record. Character, date, logical and numeric data types are
+supported, but the memo data type does not exist under the SDFDBE. The
+specification for a TXT file is as follows:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Specification for the System Data Format (TXT file)</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Element</td>
+
+<td class="xpprefcoltitle">Specification</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2"> *) configurable</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>File extension</td>
+<td>TXT    *)</td>
+</tr>
+
+<tr>
+<td>File size</td>
+<td>Limited only by system resources</td>
+</tr>
+
+<tr>
+<td>File end</td>
+<td>Chr(26)</td>
+</tr>
+
+<tr>
+<td>Record end</td>
+<td>Carriage return + line feed = Chr(13)+Chr(10), all records have the same number of characters</td>
+</tr>
+
+<tr>
+<td>Field separation characters</td>
+<td>None</td>
+</tr>
+
+<tr>
+<td>Data types</td>
+<td>C, D, L, N, no memo</td>
+</tr>
+
+<tr>
+<td>Character values</td>
+<td>Padded with blank spaces on the right</td>
+</tr>
+
+<tr>
+<td>Date values</td>
+<td>YYYYMMDD</td>
+</tr>
+
+<tr>
+<td>Logical values</td>
+<td>T or F      *)</td>
+</tr>
+
+<tr>
+<td>Numeric values</td>
+<td>Left filled with zeros</td>
+</tr>
+
+<tr>
+<td>Decimal character</td>
+<td>Period      *)</td>
+</tr>
+
+<tr>
+<td>SET CHARSET</td>
+<td>Is ignored</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">When a TXT file in SDF format is created, either with COPY TO...SDF,
+DbExport(), or DbCreate(), a second file is created containing the
+structure description for the fields in the TXT file. By default this
+file has the extension SDF and is an ASCII file which could also be
+created using a simple text editor. The structure definition is
+supported in the familiar INI file format that can be written in its
+generalized form as follows:
+
+</p><pre class="Code">   [&lt;Section&gt;]
+   &lt;Keyword&gt;=&lt;Value&gt;
+</pre>
+<p class="Para">In an SDF file there are two sections: [INFO] and [FIELDS]. The
+following program example creates a TXT file in SDF format which
+illustrates this:
+
+</p><pre class="Code">   PROCEDURE Main
+      LOCAL i
+
+                                          // create TXT file
+      DbCreate( "TEST", { {"CHARACTER", "C", 10, 0}, ;
+                          {"DATE"     , "D",  8, 0}, ;
+                          {"LOGICAL"  , "L",  1, 0}, ;
+                          {"NUMERIC"  , "N",  6, 2}  }, ;
+                "SDFDBE" )
+
+      USE Test VIA SDFDBE                 // open using SDF engine
+
+      FOR i:=1 TO 10                      // append 10 records
+         DbAppend()
+         REPLACE FIELD-&gt;character WITH Replicate( Chr(64+i), i ), ;
+                 FIELD-&gt;Date      WITH Date()+i                 , ;
+                 FIELD-&gt;Logical   WITH (i % 2 == 0)             , ;
+                 FIELD-&gt;Numeric   WITH (i ^ 2) / 2
+      NEXT
+
+      CLOSE Test                          // close file
+   RETURN
+</pre>
+<a id="REF-10070-0070"></a><p class="Para">
+The example creates a TXT file with four fields and appends 10 records
+to the file. The file TEST.SDF is created as a structure file along
+with the data file TEST.TXT holding the data created in the FOR..NEXT
+loop. The structure file TEST.SDF looks like this:
+
+</p><pre class="Code">[INFO]
+file=TEST.TXT
+fieldcount=4
+recsize=27
+reccount=10
+
+[FIELDS]
+CHARACTER=C,10,0
+DATE=D,8,0
+LOGICAL=L,1,0
+NUMERIC=N,6,2
+[END]
+</pre>
+<p class="Para">The first section [INFO] describes the file TEST.TXT that contains the
+data. This includes the file name without directory (file), the number of
+fields (fieldcount), the length of a record (recsize) and the number of
+records (reccount).
+The second section [FIELDS] describes the fields in the file
+TEST.TXT. Field names appear on the left side of the equals operator and
+data type, field length and decimal places are specified as a comma
+separated list on the right side. The definition is terminated with the
+section [END]. Note that both files (SDF and TXT file) must be located
+in the same directory.
+</p><p class="Para">After the example code above has run, the file TEST.TXT contains ten
+records with the following contents:
+
+</p><pre class="Code">A         19950822F000.50
+BB        19950823T002.00
+CCC       19950824F004.50
+DDDD      19950825T008.00
+EEEEE     19950826F012.50
+FFFFFF    19950827T018.00
+GGGGGGG   19950828F024.50
+HHHHHHHH  19950829T032.00
+IIIIIIIII 19950830F040.50
+JJJJJJJJJJ19950831T050.00
+</pre>
+<p class="Para">The SDF DatabaseEngine manages this file and allows database operations
+to be performed on the file. This includes defining filter conditions
+using SET FILTER or DbSetFilter(), as well as creating relations with
+DbSetRelation() or SET RELATION. If the SDFDBE is connected to a
+compound DBE that contains the NTXDBE (SDFNTX), indexes can also be
+created for an ASCII file existing in the SDF format.
+</p><p class="Para">The SDF format imposes certain restrictions in programming. For example,
+it is not possible to delete records, because there is no provision in
+the SDF file format for deletion flags. For this reason, a call to the
+function DbDelete() causes a runtime error if the file is managed using
+the SDFDBE. Also, the SDFDBE opens the file exclusively which means
+ASCII files in the SDF format cannot be simultaneously used in the
+concurrent operation of several programs. The following table lists all
+common operations not supported by the SDFDBE:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Database operations that are not supported by the SDFDBE</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Function/Command</td>
+
+<td class="xpprefcoltitle">Result of call</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>DbDelete()</td>
+<td>Runtime error</td>
+</tr>
+
+<tr>
+<td>DbRecall()</td>
+<td>Runtime error</td>
+</tr>
+
+<tr>
+<td>DbPack()</td>
+<td>Runtime error</td>
+</tr>
+
+<tr>
+<td>DbRLock()</td>
+<td>Runtime error</td>
+</tr>
+
+<tr>
+<td>DbSort()</td>
+<td>Runtime error</td>
+</tr>
+
+<tr>
+<td>RLock()</td>
+<td>Runtime error</td>
+</tr>
+
+<tr>
+<td>DbRLockList()</td>
+<td>Returns an empty array</td>
+</tr>
+
+<tr>
+<td>Deleted()</td>
+<td>Always returns .F.</td>
+</tr>
+
+<tr>
+<td>FLock()</td>
+<td>Always returns .T.</td>
+</tr>
+
+<tr>
+<td>Header()</td>
+<td>Returns zero</td>
+</tr>
+
+<tr>
+<td>USE...READONLY</td>
+<td>READONLY is ignored</td>
+</tr>
+
+<tr>
+<td>USE...SHARED</td>
+<td>SHARED is ignored</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</div><!-- id="content" -->
+</body>
+</html>

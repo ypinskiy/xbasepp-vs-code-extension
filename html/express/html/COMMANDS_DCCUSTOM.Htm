@@ -1,0 +1,515 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCCUSTOM</h2>
+<h3>Create a CUSTOM object for displaying with GUI reader</h3>
+ The command DCCUSTOM is used to create a reference to a 
+ custom object and adds it to the array named GETLIST which is 
+ later processed by the DC_READGUI() function or by the DCREAD GUI
+ command.  The GETLIST array must be first declared and 
+ initialized to the value of {}.  The command DCREAD GUI activates 
+ the edit mode for all objects found in the GetList array. 
+ A Getlist object remains stored as long as it is referenced 
+ in an array or by a variable.  The commands CLEAR and 
+ CLEAR GETS assign an empty array to the GetList variable. 
+ This also occurs after the completion of the DCREAD command 
+ if it is called without the SAVE option, causing all Get 
+ objects referenced by the GetList array to be released. <br><br> DCCUSTOM is used add a reference to a "custom" object.  This
+ command is used when there is a requirement to use a custom
+ class or to manipulate an Xbase Parts class in a manner that
+ is not currently supported by the DCDIALOG system.  The
+ DCCUSTOM command allows the programmer to combine any type
+ of dialog object with stand DC* objects using a common dialog
+ management system.  Think of DCCUSTOM as an "extend" system
+ for the eXPress++ dialog system.
+
+<h3>Syntax:</h3><pre>@ &#060nRow&#062,&#060nCol&#062 DCCUSTOM &#060bCustom&#062 ;
+    [<a href=#DCCUSTOM:SIZE>SIZE</a> &#060nWidth&#062 [,&#060nHeight&#062]] ;
+    [<a href=#DCCUSTOM:VAR>VAR</a> &#060uVar&#062] ;
+    [<a href=#DCCUSTOM:PARENT>PARENT</a> &#060oParent&#062] ;
+    [<a href=#DCCUSTOM:PARENTID>PARENTID</a> &#060cParentId&#062] ;
+    [<a href=#DCCUSTOM:CAPTION>CAPTION</a> &#060cCaption&#062] ;
+    [<a href=#DCCUSTOM:PRESENTATION>PRESENTATION</a> &#060aPres&#062] ;
+    [<a href=#DCCUSTOM:TYPE>TYPE</a> &#060nType&#062] ;
+    [<a href=#DCCUSTOM:OBJECT>OBJECT</a> &#060oCustom&#062] ;
+    [<a href=#DCCUSTOM:COLOR>COLOR</a> &#060bncFgC&#062 [,&#060ncBgC&#062] ] ;
+    [<a href=#DCCUSTOM:OPTIONS>OPTIONS</a> &#060aOptions&#062] ;
+    [<a href=#DCCUSTOM:DATALINK>DATALINK</a> &#060bLink&#062] ;
+    [<a href=#DCCUSTOM:FONT>FONT</a> &#060bocFont&#062] ;
+    [<a href=#DCCUSTOM:MESSAGE>MESSAGE</a> &#060bcMsg&#062 [INTO &#060oMsgBox&#062]] ;  
+    [<a href=#DCCUSTOM:HIDE>HIDE</a> &#060bHide&#062] ;
+    [<a href=#DCCUSTOM:WHEN>WHEN</a> &#060bWhen&#062] ;
+    [<a href=#DCCUSTOM:EDITPROTECT>EDITPROTECT</a> &#060bProtect&#062] ;
+    [<a href=#DCCUSTOM:VALID>VALID</a> &#060bValid&#062] ;
+    [<a href=#DCCUSTOM:HELPCODE>HELPCODE</a> &#060cHelpCode&#062] ;
+    [<a href=#DCCUSTOM:TOOLTIP>TOOLTIP</a> &#060bcToolTip&#062] ;
+    [<a href=#DCCUSTOM:ACTION>ACTION</a> &#060bAction&#062] ;
+    [<a href=#DCCUSTOM:CURSOR>CURSOR</a> &#060naCursor&#062] ;
+    [<a href=#DCCUSTOM:CARGO>CARGO</a> &#060xCargo&#062] ;
+    [<a href=#DCCUSTOM:PREEVAL>PREEVAL</a> &#060bPreEval&#062] ;
+    [<a href=#DCCUSTOM:EVAL>EVAL</a> &#060bEval] ;
+    [<a href=#DCCUSTOM:PIXEL>PIXEL</a>] ;
+    [<a href=#DCCUSTOM:RELATIVE>RELATIVE</a> &#060oRel&#062] ;
+    [<a href=#DCCUSTOM:ID>ID</a> &#060cId&#062] ;
+    [<a href=#DCCUSTOM:TITLE>TITLE</a> &#060cTitle&#062] ;
+    [<a href=#DCCUSTOM:ACCELKEY>ACCELKEY</a> &#060anAccel&#062] ;
+    [<a href=#DCCUSTOM:GOTFOCUS>GOTFOCUS</a> &#060bGotFocus&#062] ;
+    [<a href=#DCCUSTOM:LOSTFOCUS>LOSTFOCUS</a> &#060bLostFocus&#062] ;
+    [<a href=#DCCUSTOM:TABSTOP>TABSTOP</a>] ;
+    [<a href=#DCCUSTOM:NOTABSTOP>NOTABSTOP</a>] ;
+    [<a href=#DCCUSTOM:TABGROUP>TABGROUP</a> &#060nTabGroup&#062] ;
+    [<a href=#DCCUSTOM:VISIBLE>VISIBLE</a>] ;
+    [<a href=#DCCUSTOM:INVISIBLE>INVISIBLE</a>] ;
+    [<a href=#DCCUSTOM:GROUP>GROUP</a> &#060cGroup&#062] ;
+    [<a href=#DCCUSTOM:RESIZE>RESIZE</a> &#060aResize&#062] ;
+    [<a href=#DCCUSTOM:DRAG>DRAG</a> &#060bDrag&#062 [DIALOG &#060bDD&#062] ;
+    [<a href=#DCCUSTOM:DROP>DROP</a> &#060bDrop&#062 [CURSOR &#060nDropCursor&#062]
+
+
+</pre>
+<h3>Arguments:</h3><pre>&#060nRow&#062, &#060nCol&#062 are the coordinates on the screen.  
+Coordinates are always relative to position 0,0 ie. Top,Left 
+<a name="DCCUSTOM:RELATIVE"></a>of the parent object, unless the RELATIVE &#060oRel&#062 argument is
+used.  If no parent is assigned, then the parent is the Dialog
+<a name="DCCUSTOM:PIXEL"></a>box.  IF the PIXEL option is set to .TRUE. in DCGETOPTIONS, 
+then the numbers are in pixels otherwise they are in standard
+text-based coordinates.  You can also force the pixel mode by 
+including PIXEL as a command argument.
+&#060nRow&#062 is stored in element nGETLIST_STARTROW.  
+&#060nCol&#062 is stored in element nGETLIST_STARTCOL.
+
+&#060bCustom&#062 is a required code block.  This is the code block
+that is evaluated to create the custom object.  It requires 
+the following form:
+
+  { | &#060a&#062 | &#060MyFunc&#062( &#060a&#062 ) }
+
+  &#060a&#062 is an array of information that is passed to the custom
+  function.
+
+
+  Element  Type Description
+  -------  ---- ------------------------------------------------
+
+    [1]     A   The GetList array
+
+    [2]     N   The GetList pointer (the element containing this 
+                object).
+
+    [3]     O   The Parent object
+
+    [4]     A   A two element array containing the start column
+                and start row.  The values will be converted to 
+                pixel coordinates.
+
+    [5]     A   A two element array containing the width and 
+                height of the object.  The values will be
+                converted to pixels.
+
+    [6]     A   Optional Presentation Parameters
+
+    [7]     L   A .TRUE. if the object is VISIBLE.
+
+RELATIVE &#060oRel&#062 is an optional object in the Getlist which
+determines the start coordinates of this object.  If this
+option is used, then the &#060nSrow&#062, &#060nSCol&#062 coordinates are
+relative to the starting coordinates of &#060oRel&#062 rather than
+the parent object.  
+
+<a name="DCCUSTOM:SIZE"></a>SIZE &#060nWidth&#062, &#060nHeight&#062 defines the size of the object.
+IF the PIXEL option is set to .TRUE. in DCGETOPTIONS, then 
+the numbers are in pixels otherwise they are in standard 
+text-based coordinates.  You can also force the pixel mode by 
+including PIXEL in the command.
+&#060nWidth&#062 is stored in element nGETLIST_WIDTH
+&#060nHeight&#062 is stored in element nGETLIST_HEIGHT
+
+<a name="DCCUSTOM:VAR"></a>VAR &#060uVar&#062 is an optional memory variable that is used with
+this object.  It is converted to a code block using the 
+function DC_GetAnchorCB() and stored in element bGETLIST_VAR.
+This code block is usually attached to the :dataLink instance
+var of an Xbase Parts object.  If &#060uVar&#062 is a code block, then
+it will not be converted by DC_GetAnchorCB().  In this case, it
+must be a valid Get-Set code block.
+
+<a name="DCCUSTOM:PARENT"></a>PARENT &#060oParent&#062 is the name of the variable that was assigned to
+the parent object for this object.  Only use this clause if you 
+are placing this object onto another dialogue object.  If this 
+clause is not used, then the object will be displayed in the 
+top-level dialogue screen or in the object set with the 
+DCSETPARENT command. This is converted to a code-block by 
+the function DC_GetAnchorCB() and is stored in element 
+oGETLIST_PARENT.
+
+<a name="DCCUSTOM:PARENTID"></a>PARENTID &#060cParentID&#062 may be used in lieu of the PARENT &#060oParent&#062
+<a name="DCCUSTOM:ID"></a>clause.  This identifies the ID of the parent instead of the
+parent's object variable name.
+
+&#060oGroup&#062 is the name of the variable to assign as a storage
+place for this object.  It is converted to a code-block by
+the function DC_GetAnchorCB() and is stored in element
+oGETLIST_GROUP.
+
+<a name="DCCUSTOM:CAPTION"></a>CAPTION &#060cCaption&#062 is the caption to use with the object
+and is stored in element cGETLIST_CAPTION.
+   
+<a name="DCCUSTOM:PRESENTATION"></a>PRESENTATION &#060aPres&#062 is a two-dimensional array. If specified,
+this contains presentation parameters for the object.
+The first column of the array must contain #define constants 
+from the XBP.CH file starting with the prefix XBP_PP_. These 
+constants define the presentation parameters that can be set 
+for the object and include colors and fonts. The second column 
+of the array in &#060aPres&#062 contains the value for each setting. 
+These are also generally set using #define constants from the
+GRA.CH file.  The array is stored in element 
+aGETLIST_PRESENTATION.
+
+<a name="DCCUSTOM:TYPE"></a>TYPE &#060nType&#062 defines the "type" of the object and is stored 
+in element nGETLIST_TYPE. 
+
+<a name="DCCUSTOM:OBJECT"></a>OBJECT &#060oObject&#062 is a local variable to store a reference to
+this object.  It is converted to a code-block by the function
+DC_GetAnchorCB() and is stored in element oGETLIST_OBJECT.
+   
+<a name="DCCUSTOM:COLOR"></a>COLOR &#060cColor&#062 is a text-based color string for the object
+that is stored in element cGETLIST_COLOR.
+
+<a name="DCCUSTOM:OPTIONS"></a>OPTIONS &#060xOptions&#062 can be any type of variable.  It is stored
+in element xGETLIST_OPTIONS.
+
+<a name="DCCUSTOM:DATALINK"></a>DATALINK is an optional code block that is attached to the
+&#060uVar&#062 via the function DC_GetAnchorCB().  This code block is
+evaluated when the :dataLink var is evaluated by an Xbase
+Parts object.
+
+<a name="DCCUSTOM:FONT"></a>FONT &#060cFont&#062 is a font to use with this object and is stored
+in element cGETLIST_FONT. It may be a character string, a font
+object or a code block that returns a character string or a font 
+object to later refresh with DC_GetRefresh().
+
+<a name="DCCUSTOM:MESSAGE"></a>MESSAGE &#060cMsg&#062 is the message you want to display in the
+message area of the dialogue screen defined by the DCMESSAGEBOX
+command when the object is in focus.  Optionally, INTO &#060oMsgBox&#062
+will designate which message box to display the message into. 
+If the INTO clause is not used, then the last message box in the
+GetList is the default. &#060oMsgBox&#062 may also be any object that
+supports the :setCaption() method.  If &#060bcMsg&#062 is a code-block,
+it must return a character string.
+
+PICTURE &#060cPict&#062 is a character string specifying formatting 
+options for the value of &#060uVar&#062 during display and editing.
+It is stored in element cGETLIST_PICTURE.
+
+<a name="DCCUSTOM:WHEN"></a>WHEN &#060bWhen&#062 is a code block that is evaluated in the event loop.
+This code block must return a logical value.  If the value 
+returned is .FALSE. then the object will be disabled and grayed.
+If the value returned is .TRUE. then the object will be enabled.
+The code block is stored in element bGETLIST_WHEN.
+The object is passed as a parameter to the code block.
+
+<a name="DCCUSTOM:HIDE"></a>HIDE &#060bHide&#062 is a code block that is evaluated in the event loop.
+This code block must return a logical value.  If the value 
+returned is .TRUE. then the object will be hidden from view.  If
+the value returned is .FALSE. then the object will be displayed.
+The object is passed as a parameter to the code block.
+
+<a name="DCCUSTOM:EDITPROTECT"></a>EDITPROTECT &#060bProtect&#062 is an optional condition tested during the 
+execution of the GUI gets by the DCREAD GUI command, before the 
+object receives input focus (before it is activated). When the 
+condition returns the value .T. (true), the object receives the 
+input focus.  Otherwise, it is skipped. &#060bProtect&#062 is a code
+block that must return a logical value when evaluated. The code
+block is evaluated prior to the object receiving input focus.
+This clause behaves similar to the WHEN clause with the exception
+that the object is not disabled (grayed out).  The object is 
+passed as a parameter to the code block.
+
+<a name="DCCUSTOM:VALID"></a>VALID &#060bValid&#062 is an optional condition tested during the 
+navigation through the dialog objects when an object loses 
+focus (before it is deactivated).  If the condition returns the
+value .T. (true), the object loses the input focus, otherwise, 
+it remains active. &#060bValid&#062 is a code block that must return a
+logical value when it is evaluated.  The object is passed to the 
+code block prior to the object losing input focus.  The
+code block is stored in element bGETLIST_VALID.
+
+<a name="DCCUSTOM:HELPCODE"></a>HELPCODE &#060cHelp&#062 is a character string that is passed to the
+DC_HelpF1() function if F1 is pressed or the HELP button
+is clicked when this object has focus.  This HELPCODE allows
+the Help system to override the passing of the Procedure and
+Varname for more specific context-help.  The help code is
+stored in element cGETLIST_HELPCODE.
+
+<a name="DCCUSTOM:TOOLTIP"></a>TOOLTIP &#060bcToolTip&#062 is a character string which will display
+as a "Tool Tip" next to the object when the cursor is passed 
+over the object. A semi-colon within the text indicates a new
+line.  If &#060bcToolTip&#062 is a code-block, it must return a character
+string.  NOTE: The Tooltip painting method is run in another 
+thread, therefore the codeblock should not run code that points
+to the current work area.  It may however, contain local, public
+or private variables.
+
+<a name="DCCUSTOM:CURSOR"></a>CURSOR &#060naCursor&#062 may be either a numeric value or an array of 
+3 elements which defines an optional mouse pointer to use for 
+this object.  System mouse pointers start with 
+XBPWINDOW_POINTERTYPE_ and are defined in XPB.CH.  The default
+pointer is XBPWINDOW_POINTERTYPE_POINTER.  &#060naCursor&#062 may be a 
+numeric resource ID that points to a Bit-Map that has been 
+compiled with the resource compiler and linked to the .EXE. 
+&#060naCursor&#062 may be a 3-element array described as follows:
+
+  Element  Type  Description
+  -------  ---- ---------------------------------------------
+    [1]      C   Optional name of .DLL containing the pointer
+                 resource.
+
+    [2]      N   The numeric resource ID of the pointer.  If 
+                 element 1 is a NIL, then this resource must be
+                 linked into the .EXE.
+
+    [3]      N   The type of resource as defined in XBP.CH. 
+
+<a name="DCCUSTOM:CARGO"></a>CARGO &#060xCargo&#062 is any kind of data you wish to to add to the
+:cargo container for this object.  The cargo may be accessed
+at any time via the :cargo exported variable, however it will not
+be stored in the same manner it is entered.  The :cargo container
+of DCDIALOG objects is an array of at least three elements:
+
+ [1] - A numeric value that is a pointer to the Getlist array
+       for this object.
+
+ [2] - A pointer to the GetList array.
+
+ [3] - The value of &#060xCargo&#062.
+
+ [4] and up - optional values added by the GUI reader.
+
+&#060xCargo&#062 is stored in element xGETLIST_CARGO.
+
+<a name="DCCUSTOM:ACTION"></a>ACTION &#060bAction&#062 is a code-block to be used with objects 
+that execute an action, like push-buttons.  This code block
+is stored in element bGETLIST_ACTION.
+
+COLOR &#060ncFGc&#062, &#060ncBGc&#062 are foreground and background colors.
+They may be character strings representing valid text-based
+colors supported by SetColor() or they may be numeric constants
+which begin with either the prefix GRA_CLR_ or the prefix 
+XBPSYSCLR_ as defined in GRA.CH or XBP.CH.
+
+ID &#060cId&#062 is a unique identifier for this object.  This ID is used
+with functions like DC_GETORIGUPDATED() to determine the status
+of a get object.
+
+<a name="DCCUSTOM:TITLE"></a>TITLE &#060cTitle&#062 is a title to assign to this object.  The title
+is not displayed on the screen but is simply a description of the
+get object which is saved in the GetList.
+
+<a name="DCCUSTOM:ACCELKEY"></a>ACCELKEY &#060anAccel&#062 is a numeric "hot-key" assignment that will set
+focus to the checkbox object when the hot-key is pressed.  The key
+must be a valid key with the prefix xbeK_*.  These keys are 
+defined in APPEVENT.CH.  &#060anAccel&#062 may also be an array of numeric
+values to assign more than one key to the object.
+
+<a name="DCCUSTOM:GOTFOCUS"></a>GOTFOCUS &#060bGotFocus&#062 is a code block that is evaluated when this
+object receives input focus.  &#060bGotFocus&#062 := {|uNIL1,uNIL2,self|...}
+
+<a name="DCCUSTOM:LOSTFOCUS"></a>LOSTFOCUS &#060bLostFocus&#062 is a code block that is evaluated when this
+object loses input focus.  &#060bLostFocus&#062 := {|uNIL1,uNIL2,self|...}
+
+<a name="DCCUSTOM:TABSTOP"></a>TABSTOP will cause the object (Xbase Part) to be set when using 
+the Tab key.  Note: When logical groups are defined in a dialog
+<a name="DCCUSTOM:TABGROUP"></a>using TABGROUP &#060nTabGroup&#062, TABSTOP is usually set to .T. (true)
+for the first dialog element in the group.  This allows the first 
+dialog element of a group to be activated using the Tab key.
+
+<a name="DCCUSTOM:NOTABSTOP"></a>NOTABSTOP will cause the object (Xbase Part) to be ignored when
+using the Tab key. This clause is needed only to override any
+default setting of TabStop by the DCGETOPTIONS [TABSTOP] command.
+
+TABGROUP &#060nTabGroup&#062 allows objects (Xbase Parts) that are created
+immediately after one another in the GetList to be combined into 
+logical groups. This allows the user to navigate within a dialog
+from group to group by pressing the Tab key.  Within a group of 
+dialog elements navigation is performed using the cursor keys. 
+
+Only constants defined in the XBP.CH file can be used as values
+for this instance variable.  The following table lists the 
+available constants: 
+
+#define constants for &#060nTabGroup&#062:
+
+ Constant             Description                                  
+
+ XBP_NO_GROUP     *)  Dialog element does not belong to a group    
+ XBP_BEGIN_GROUP      Dialog element is the first in a group       
+                      (this begins the definition of the group)    
+ XBP_WITHIN_GROUP     Dialog element is within a group             
+ XBP_END_GROUP        Dialog element is the last in a group        
+                      (this ends the definition of the group)      
+
+*) Default value
+
+<a name="DCCUSTOM:GROUP"></a>GROUP &#060cGroup&#062 is a "group" name (case-sensitive) to assign to
+this GetList object.  Assignment to a group makes it possible to
+perform operations only on GetList items which are members of a
+specified group, using functions such as DC_GetRefresh() or 
+DC_ReadGui().
+
+<a name="DCCUSTOM:VISIBLE"></a>VISIBLE determines whether the object is visible immediately after
+the call to the method :create() . By default the object follows
+the VISIBLE clause of the DCGETOPTIONS command.  Use the 
+<a name="DCCUSTOM:INVISIBLE"></a>INVISIBLE clause to override the VISIBLE clause of DCGETOPTIONS
+
+<a name="DCCUSTOM:PREEVAL"></a>PREEVAL &#060bPreEval&#062 is a code block to be evaluated by the GUI 
+reader before the Xbase Parts object is created.  The object is
+passed to the code block.
+
+<a name="DCCUSTOM:EVAL"></a>EVAL &#060bEval&#062 is a code block to be evaluated by the GUI reader
+after the Xbase Parts object is created.  The object is passed
+to the code block.
+
+<a name="DCCUSTOM:RESIZE"></a>RESIZE &#060aResize&#062 is an optional array of two (2) elements
+used for resizing and repositioning the object when the parent
+is resized.
+
+NOTE: RESIZE is to be used in conjunction with the RESIZE clause
+      of DCGETOPTIONS. See the RESIZE clause of DCGETOPTIONS for 
+      examples. 
+
+<a name="DCCUSTOM:DRAG"></a>DRAG &#060bDrag&#062 is a codeblock to evaluate when the left mouse button
+is clicked in the object and the drag is started.  The return 
+value of the code block will be stored in memory to be later
+retrieved by the Drop operation. A pointer to the clicked on
+object is passed to the code block.
+
+DIALOG &#060bDD&#062 is a codeblock that will evaluate when the drag is
+started.  This is used to call a function that will create a 
+dialog window which will move with the mouse during the drag.
+The dialog window will be destroyed upon the drop operation
+or the release of the mouse.
+
+Ex: DRAG {|o|o:getData()} DIALOG {|mp1,mp2,oXbp|DragDialog(mp1,mp2,oXbp)} ;
+
+<a name="DCCUSTOM:DROP"></a>DROP &#060bDrop&#062 is a codeblock to evaluate when the left mouse button
+is released in the object and the drag is ended.  A pointer to
+the object and the value stored in memory at the start of the
+Drag are passed to the code block.
+
+CURSOR &#060nDropCursor&#062 is the mouse cursor that will show when it
+is moved over this object during a drag operation.
+
+Ex: DROP {|o,x|o:setData(x),o:invalidateRect()} ;
+       CURSOR CURSOR POINTER_DATADROP_ASSIGN
+</pre>
+<h3>Notes:</h3>Another method of creating "custom" eXPress++ commands is to create "User-Defined Commands" which operate on the GetList system and are processed by DC_ReadGUI().<br><br>
+<h3>Examples:</h3><pre> #include "dcdialog.ch"
+
+ PROCEDURE Xtest()
+
+ LOCAL GetList := {}, oBanner, bCustom, oTabPage
+
+ @ 3,3 DCTABPAGE oTabPage CAPTION 'Banner'  SIZE 70, 10
+
+ bCustom := {|a,b,c,d,e|DemoBanner(a,b,c,d,e)}
+
+ @ 4,5 DCSAY 'Move the mouse across the banner' PARENT oTabPage
+
+ @ 5,5 DCCUSTOM bCustom PARENT oTabPage OBJECT oBanner ;
+   CAPTION 'This is a custom Banner object that scrolls from left to ' + ;
+           'right and right to left when the mouse is moved across the banner' ;
+   SIZE 62,2 FONT "20.Helv.Bold" ;
+   PRESENTATION { { XBP_PP_FGCLR, GRA_CLR_DARKRED }, ;
+                  { XBP_PP_BGCLR, GRA_CLR_WHITE } }
+
+ DCREAD GUI ;
+   TITLE 'Banner on a Tabpage' ;
+   FIT ;
+   ADDBUTTONS
+
+ RETURN
+
+
+/* ---- Custom Class ----------------- */
+
+CLASS XbpBanner FROM XbpStatic
+
+   EXPORTED:
+
+   VAR    ScrollMouseCol          // Last Scroll Mouse Column
+   VAR    ScrollType              // Scroll Type
+   VAR    ScrollPos               // Scroll Position
+   VAR    ScrollCaption           // Scroll Caption
+   VAR    ScrollNum               // Scroll number
+
+   METHOD Init, Create
+   METHOD Scroll
+
+ENDCLASS
+
+/* ------------------- */
+
+METHOD XbpBanner:Create( oParent, oOwner, aPos, aSize, aPP, lVisible )
+
+::XbpStatic:Create( oParent, oOwner, aPos, aSize, aPP, lVisible )
+
+RETURN self
+
+/* --------------------- */
+
+METHOD XbpBanner:Init( oParent, oOwner, aPos, aSize, aPP, lVisible )
+
+DEFAULT aPP := {}
+
+* initialize base class
+::XbpStatic:init( oParent, oOwner, aPos, aSize, aPP, lVisible )
+
+::scrollPos       := 1
+::scrollType      := 1
+::scrollCaption   := ''
+::scrollMouseCol  := 0
+::scrollNum       := 3
+::motion := { | aPos | ::Scroll( aPos[1] ) }
+
+RETURN self
+
+/* --------------------- */
+
+METHOD XbpBanner:Scroll( nMouseCol )
+
+::SetCaption( Substr(::scrollCaption,::scrollPos) )
+IF nMouseCol &#062 ::scrollMouseCol .AND. ::scrollPos &#060 Len(::scrollCaption)-15
+  ::scrollPos += ::scrollNum
+  ELSEIF nMouseCol &#060 ::scrollMouseCol .AND. ::scrollPos &#062 1
+  ::scrollPos -= ::scrollNum
+ENDIF
+::scrollMouseCol := nMouseCol
+RETURN self
+
+/* --------------------- */
+
+STATIC FUNCTION ;
+  DemoBanner ( GetList, nGetPointer, oParent, aPos, aSize, aLocals )
+
+LOCAL oXbp
+
+oXbp := XbpBanner():new( oParent, , aPos, aSize, ;
+          GetList[nGetPointer,aGETLIST_PRESENTATION], .t., ;
+          GetList, nGetPointer )
+
+oXbp:scrollType    := Getlist[nGetPointer,nGETLIST_SUBTYPE]
+oXbp:scrollCaption := GetList[nGetPointer,cGETLIST_CAPTION]
+oXbp:scrollNum     := 10
+IF !Empty(Getlist[nGetPointer,cGETLIST_FONT])
+  oXbp:SetFontCompoundName( Getlist[nGetPointer,cGETLIST_FONT] )
+ENDIF
+oXbp:clipSiblings := .T.
+oXbp:caption := oXbp:scrollCaption
+oXbp:create()
+RETURN oXbp
+
+
+</pre>
+<h3>Files:</h3><pre>DCDIALOG.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_USER-DEFINED COMMANDS.HTM">USER-DEFINED COMMANDS</A>
+</pre>
+</html>

@@ -1,0 +1,68 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCQOUT WINDOW</h2>
+<h3>Establish or Create a CRT window for debugging GUI apps</h3>
+ DCQOUT WINDOW is used to Create a CRT window for debugging
+ GUI applications.  The CRT window is used with the DC_Qout()
+ function and DCQOUT command to echo any information.  Using the
+ ? command or Qout() function will cause an error if SetAppWindow()
+ is not set to an XbpCrt() object.  This makes it very difficult
+ to use ? or Qout() inside GUI applications where SetAppWindow()
+ is pointing to a GUI object like an XbpDialog().  <br><br>
+<h3>Syntax:</h3><pre>DCQOUT WINDOW  [ oCrt ] ;   
+   [ EVAL &#060bEval&#062 ] ;    
+   [ APPWINDOW ] )                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            
+
+</pre>
+<h3>Arguments:</h3><pre>&#060oCrt&#062 is a pointer to an existing XbpCrt() object to post
+as the object for DCQOUT commands.  If no argument is passed
+then a new XbpCrt() object will be created.
+
+EVAL &#060bEval&#062 is a code block to evaluate after the XbpCrt() window
+is created.  The Crt object is passed to the code block.
+
+APPWINDOW set the Crt object as the application window with 
+SetAppWindow().
+</pre>
+<h3>Examples:</h3><pre> #include "dcapp.ch"
+ #include "dcdialog.ch"
+
+ PROCEDURE Xtest()
+
+ LOCAL GetList := {}, oStatic, oAppEdit
+
+ USE COLLECT NEW SHARED
+
+ DCQOUT WINDOW
+
+ DCQOUT Alias(), RecCount()
+
+ @  0,0 DCSTATIC XBPSTATIC_TYPE_RAISEDBOX SIZE 78,7 ;
+    GROUP oStatic
+
+ DCAPPEDIT INTO oAppEdit STYLE 3D POSITION 0,0 PARENT oStatic
+
+ DCQOUT COLLECT-&#062descrip
+
+ DCAPPFIELD COLLECT-&#062descrip INTO oAppEdit ;
+   CAPTION 'Description' ;
+   COLOR GRA_CLR_BLUE
+
+ DCQQOUT COLLECT-&#062type
+
+ DCAPPFIELD COLLECT-&#062type INTO oAppEdit  ;
+   CAPTION 'Type'       ;
+   COLOR GRA_CLR_BLUE
+
+ DCREAD GUI ;
+   FIT ;
+   ADDBUTTONS
+
+ RETURN
+</pre>
+<h3>Files:</h3><pre>DCDIALOG.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_qoutwindow.HTM">dc_qoutwindow()</A>
+   <A HREF="FUNCTION_dc_qout.HTM">dc_qout()</A>
+</pre>
+</html>

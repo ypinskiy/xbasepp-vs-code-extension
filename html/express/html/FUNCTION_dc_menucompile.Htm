@@ -1,0 +1,132 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_menucompile()</h2>
+<h3>Compile a Menu Array</h3>
+ DC_MENUCOMPILE() is used to convert a menu array that was
+ created by DC_MENUEDIT() or retrieved by DC_MENULOAD().<br><br> A menu that is stored as an array file or is retreived from 
+ the DCMENU.DBF menu-dictionary cannot contain code blocks, 
+ therefore they it must contain character-string equivalents 
+ of code-blocks. This type of menu-array is formatted in a way 
+ that provides for easy browsing and storage/retreival however, 
+ it is not formatted in a way that can be passed to the menu 
+ execution programs - DC_MENURUN(), DC_MENUMAIN(), DC_MENUPULL()
+ or DC_MENUOSYS() therefore it must be converted or "compiled" 
+ into an array that can be used by these menu functions.<br><br> This function also supports conditional compiling based on
+ sets of keys or code blocks.<br><br><br><br>
+<h3>Syntax:</h3><pre>dc_menucompile ( <a href=#dc_menucompile:aPreMenu>&#060aPreMenu&#062</a>, ;
+                 [<a href=#dc_menucompile:cCompileKeys>&#060cCompileKeys&#062</a>],;
+                 [<a href=#dc_menucompile:cAccessKeys>&#060cAccessKeys&#062</a>],;
+                 [@<a href=#dc_menucompile:aAccelKeys>&#060aAccelKeys&#062</a>] ) -&#062 aMenuRun
+
+
+</pre>
+<h3>Returns:</h3><pre> A multi-dimensional array containing all information about a 
+ menu including prompts, sub-menus, message-text,  help-codes, 
+ code-blocks, access codes, and return values.
+
+ If the menu type is a Top-Bar Menu (Type A,B,C) or a TreeView
+ menu then the array returned conforms to the specification for 
+ the array passed to DC_MENUMAIN(), DC_MENUOSYS() or 
+ DC_MENUTREE().
+
+ If the menu type is a Pull-Down Menu (Type P) then the
+ array returned conforms to the specification for the array
+ passed to DC_MENUPULL().
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_menucompile:aPreMenu"></a>&#060aPreMenu&#062 is a menu array that conforms to the
+specifications of the array returned by DC_MENUEDIT().
+
+<a name="dc_menucompile:cCompileKeys"></a>&#060cCompileKeys&#062 is an optional list of keys (5-digit character
+strings separated by commas).  Compile Keys are used for
+conditional compiling of menu items.  Conditional compiling
+allows for optionally excluding items from a menu in which the
+COMPILE KEY does not match one of the keys in the list.
+&#060cCompileKeys&#062 supports wildcards.  This allows for designing 
+of menus that are similar but may have minor changes.  Conditional 
+compiling reduces redundancy and keeps the DCMENU.DBF dictionary 
+from growing too large.  See DC_MENUEDIT() for more information.  
+If this parameter is not used, then all menu items will be compiled 
+and included in the menu, otherwise, only the items in which
+the COMPILE KEY EMPTY or matches one of the keys in the
+list will be compiled.
+
+<a name="dc_menucompile:cAccessKeys"></a>&#060cAccessKeys&#062 is an optional list of keys (5-digit character
+strings separated by commas).  Access Keys are used for
+conditional compiling of menu items based on a list of keys 
+assigned to a Logged-On user.  Conditional compiling allows for 
+optionally excluding items from a menu in which the ACCESS key 
+does not match one of the keys in the list.  &#060cAccessKeys&#062 supports 
+wildcards.  This allows for designing of menus allow access to 
+menu items based on assigned user keys.   See DC_MENUEDIT() for 
+more information.  If this parameter is not used, then all menu 
+items will be compiled and included in the menu, otherwise, only 
+the items in which the ACCESS KEY is EMPTY or matches one of the 
+keys in the list will be compiled.
+
+<a name="dc_menucompile:aAccelKeys"></a>@&#060aAccelKeys&#062 is a reference to store an array of Accelerator
+key data.  Accelerator keys are hot-keys that perform the
+same function as selecting the item from the menu, except
+that the menu is not painted.  This array is passed to
+DC_MENUACCEL() along with the value of the key that was hit.
+See DC_MENUACCEL() for a specification of this array.
+
+&#060aPreMenu&#062 is a menu array that conforms to the
+specifications of the array returned by DC_MENUEDIT().
+
+&#060cCompileKeys&#062 is an optional list of keys (5-digit character
+strings separated by commas).  Compile Keys are used for
+conditional compiling of menu items.  Conditional compiling
+allows for optionally excluding items from a menu in which the
+COMPILE KEY does not match one of the keys in the list.
+&#060cCompileKeys&#062 supports wildcards.  This allows for designing 
+of menus that are similar but may have minor changes.  Conditional 
+compiling reduces redundancy and keeps the DCMENU.DBF dictionary 
+from growing too large.  See DC_MENUEDIT() for more information.  
+If this parameter is not used, then all menu items will be compiled 
+and included in the menu, otherwise, only the items in which
+the COMPILE KEY EMPTY or matches one of the keys in the
+list will be compiled.
+
+&#060cAccessKeys&#062 is an optional list of keys (5-digit character
+strings separated by commas).  Access Keys are used for
+conditional compiling of menu items based on a list of keys 
+assigned to a Logged-On user.  Conditional compiling allows for 
+optionally excluding items from a menu in which the ACCESS key 
+does not match one of the keys in the list.  &#060cAccessKeys&#062 supports 
+wildcards.  This allows for designing of menus allow access to 
+menu items based on assigned user keys.   See DC_MENUEDIT() for 
+more information.  If this parameter is not used, then all menu 
+items will be compiled and included in the menu, otherwise, only 
+the items in which the ACCESS KEY is EMPTY or matches one of the 
+keys in the list will be compiled.
+
+@&#060aAccelKeys&#062 is a reference to store an array of Accelerator
+key data.  Accelerator keys are hot-keys that perform the
+same function as selecting the item from the menu, except
+that the menu is not painted.  This array is passed to
+DC_MENUACCEL() along with the value of the key that was hit.
+See DC_MENUACCEL() for a specification of this array.
+
+
+
+</pre>
+<h3>Examples:</h3><pre> /* --- Load menu from menu-dictionary --- */
+ aPreMenu := DC_MenuLoad( 'MAINMENU' )
+
+ /* --- Compile menu --- */
+ aMenuMain := DC_MENUCOMPILE( aPreMenu )
+
+ /* --- Run Menu --- */
+ cMenuString := DC_MenuRun( aMenuMain )
+
+ /* -- Compile menu and include Conditional Items -- */
+ aMenuMain := DC_MENUCOMPILE( aPreMenu, 'A**,B2*', ;
+                              DC_UserInfo(USER_KEYS) )
+
+</pre>
+<h3>Files:</h3><pre>_DCMENUE.PRG</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_menurun.HTM">dc_menurun()</A>
+   <A HREF="FUNCTION_dc_menuload.HTM">dc_menuload()</A>
+</pre>
+</html>

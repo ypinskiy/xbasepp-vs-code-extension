@@ -1,0 +1,196 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>The address form</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="WAA-00370-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CAG";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="WAA-00380-0000" href="Session_management.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="WAA-00360-0000" href="The_menu.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">The address form</span>
+<a id="WAA-00370-0010"></a><p class="Para">
+The first selection in the menu page leads to the Address Entry Form where
+a potential customer can enter address data and submit the form. This is
+a common task of Web applications and requires two form-functions: the first
+sends an HTML page to a Web browser presenting input controls to the user,
+and the second receives input data and stores it in a database on the
+server side. The two functions <i>EnterAddress()</i> and <i>SaveAddress()</i>
+serve this purpose in the Klondike Computer Shop example and are programmed
+in the file ADDRESS.PRG. Let us start with looking at <i>EnterAddress()</i>:
+
+</p><pre class="Code">01: FUNCTION EnterAddress( oHTML, oContext )
+<b>02:    OpenCustomerDbf()</b>
+<b>03:    KlondikeHeader( oHtml )</b>
+04: 
+05:    oHtml:formStart()
+06:
+07:    oHtml:put( '&lt;H3&gt;&lt;B&gt;Please enter your complete address:&lt;/B&gt;&lt;/H3&gt;' )
+08:
+<b>09:    BuildAddressTable( oHtml, oContext )</b>
+10: 
+11:    oHtml:put( '&lt;BR&gt;' )
+12: 
+13:    oHtml:setVar( "WAA_PACKAGE", "Klondike"    )
+14:    oHtml:setVar( "WAA_FORM"   , "SaveAddress" )
+15:    oHtml:submitButton( "Send Address" )
+16:
+17:    oHtml:formEnd()
+18: 
+<b>19:    KlondikeFooter( oHtml )</b>
+20:    CloseCustomerDbf()
+21: RETURN .T.
+</pre>
+<p class="Para">The code starts with opening a Customer database which is encapsulated
+in the user-defined function <i>OpenCustomerDbf()</i>. This function simply
+checks for the existence of CUSTOMER.DBF and CUSTOMER.CDX and creates
+these files if missing. The HTML code creation starts in <i>KlondikeHeader()</i>
+which is a wrapper function for the <i>oHtml:header()</i> method call. This
+way, a uniform head line can be created easily for all HTML pages of the
+Klondike Computer Store (KlondikeHeader() and KlondikeFooter() are
+programmed in KLONDIKE.PRG). If the head line needs to be changed, there is
+only one place to adapt PRG code.
+
+</p><p class="Para">The form definition between <i>:formStart()</i> and <i>:formEnd()</i> includes
+the required submit button in line #15 which invokes the <i>SaveAddress()</i>
+function when the user has entered address data. The HTML code for the 
+corresponding input controls is created by the procedure <i>BuildAddressTable()</i>
+in line #9 whose code follows:
+
+</p><pre class="Code">01: PROCEDURE BuildAddressTable( oHtml, oContext )
+02: 
+03:    &lt;... position record pointer ...&gt;
+04: 
+05:    oHtml:put( '&lt;TABLE WIDTH="80%" BORDER=0 BGCOLOR="#CCCCCC"&gt;' )
+06:
+07:    oHtml:put( '&lt;TR&gt;&lt;TD&gt;' )
+<b>08:    oHtml:SLE( 'First Name:' , 'F_FIRSTNAME', Trim( Cust-&gt;FIRSTNAME ) )</b>
+09: 
+10:    oHtml:put( '&lt;/TD&gt;&lt;TD&gt;' )
+<b>11:    oHtml:SLE( 'Last Name:'  , 'F_LASTNAME' , Trim( Cust-&gt;LASTNAME  ) )</b>
+12: 
+13:    &lt;... rest of input controls ...&gt;
+14: 
+15:    oHtml:put( '&lt;/TD&gt;&lt;/TR&gt;&lt;/TABLE&gt;' )
+16: RETURN
+</pre>
+<p class="Para">Single line edit controls are created for the different database fields
+of CUSTOMER.DBF using the <i>oHtml:SLE()</i> method in line #8 and #11. This
+method builds the HTML code for SLEs, including caption, variable name and
+initial value for the SLE's edit buffer (parameters 1-3). The latter is
+taken from the database if a user has visited this HTML page already.
+However, this is discussed later when we
+look at <a id="WAA-00380-0000" href="Session_management.html">session management</a> since we
+have to finish the discussion of the Edit/Save cycle first. Just keep in
+mind that the record pointer of CUSTOMER.DBF is moved to an existing
+record in line #3 or ends up at the ghost record so that the SLEs are
+initialized with empty data.
+
+</p><p class="Para">All input controls are arranged in the HTML page in tabular form, and the
+HTML code for the table is added with the <i>:put()</i> method. The procedure
+returns when the table is completely defined. This means that the only task
+of procedure <i>BuildAddressTable()</i> is to create the HTML code for one
+complex control, the address entry table, consisting of well arranged
+standard input controls. Since no other HTML code is created in this
+procedure, like header, footer or text, for example, it can be re-used
+in the definition of other HTML pages, and that is the reason why the
+code is isolated from the form-function <i>EnterAddress()</i> (as a
+matter of fact, the address table is used in two HTML pages of the
+Klondike Computer Shop).
+
+</p><p class="Para">When a user has filled in address data in a Web browser and submits the
+form, entered data is processed in the <i>SaveAddress()</i> function which
+starts with validating retrieved data:
+
+</p><pre class="Code">01: FUNCTION SaveAddress( oHTML, oContext )
+02:    LOCAL cLastName  := oHtml:getVar( "F_LASTNAME"  )
+03:    LOCAL cFirstName := oHtml:getVar( "F_FIRSTNAME" )
+04:    LOCAL cEmail     := oHtml:getVar( "F_EMAIL"     )
+05:    &lt;...&gt;
+06:    
+07:    IF Empty( cLastName ) .OR. Empty( cFirstName ) .OR. Empty( cEmail )
+08:       oHtml:message( "Missing data", ;
+09:             "Please fill First Name, Last Name and EMail address." )
+10:       RETURN .T.
+11:    ENDIF
+12: 
+13:    cSeek := Upper( PadR( cLastName , 30 ) + ;
+14:                    PadR( cFirstName, 30 ) + ;
+15:                    PadR( cEmail    , 40 )   )
+16: 
+17:    OpenCustomerDbf()
+18: 
+19:    IF ! DbSeek( cSeek )
+20:       APPEND BLANK
+21:    ENDIF
+22:    
+23:    IF ! Rlock()
+24:       CloseCustomerDbf()
+25:       oHtml:message( "Unavailable file", ;
+26:             "Sorry, your data cannot be processed at the moment." )
+27:       RETURN .T.
+28:    ENDIF
+29: 
+30:    REPLACE Cust-&gt;FIRSTNAME WITH oHtml:getVar( "F_FIRSTNAME" )  
+31:    REPLACE Cust-&gt;LASTNAME  WITH oHtml:getVar( "F_LASTNAME"  )  
+32: 
+33:    &lt;...&gt;
+34: 
+35:    CloseCustomerDbf()
+36: 
+37: RETURN ViewShowRoom( oHtml, oContext, ... )
+</pre>
+<p class="Para">Edited data is retrieved from input controls by passing the variable name
+attached to the control to the <i>:getVar()</i> method (lines #2-4). It
+returns the edited value as a string. Since HTML controls do not support any
+kind of data validation, it is the Web application's responsibility to
+verify data submitted from a Web browser. This example tests for three
+"must fill" input fields and returns a message if one is left empty.
+Note the RETURN .T. statement in line #10. It must follow immediately
+after the <i>:message()</i> call and no other method of the HTML3 object
+may be called after <i>:message()</i>.
+
+</p><p class="Para">The example program uses first name, last name and e-mail address as
+unique identifier for a potential customer and adds a new record to the
+database if this data is not found (line #20). Since the database is opened
+in shared mode, the record must be locked before data is finally written
+into the database. When this is done, the function returns an HTML page
+which is created in anothter form-function and presents the "showroom" of
+the Klondike Computer Shop.
+
+</p><p class="Para"><b>Note:</b> When your Web application allows for data input in a Web browser,
+it must use at least two form-functions. One creates the HTML page with
+input controls and the other stores received data in a database. For this,
+you must open the database in shared mode because your Web application can
+be accessed simultaneously as many times as you have dimensioned the pool
+of worker threads for the WAA server (refer to the configuration
+of the <a id="WAA-00220-0000" href="WAA_server.html">WAA server</a>).
+
+
+</p></div><!-- id="content" -->
+</body>
+</html>

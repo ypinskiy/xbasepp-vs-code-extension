@@ -1,0 +1,415 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>The definitions in a project file</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="TOOL-00510-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BRY";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="TOOL-00520-0000" href="Command_line_options_for_PBUILD_EXE.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="TOOL-00500-0000" href="The_structure_of_a_project_file.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">The definitions in a project file</span>
+<a id="TOOL-00510-0010"></a><p class="Para">
+All definitions supported in the project file are listed below. Definitions
+in the [PROJECT] section are valid for all targets in the project.
+Target sections may contain definitions that overwrite project wide
+definitions.
+
+</p><p CLASS="details" style="padding-left:15em">
+<span CLASS="label" style="white-space:nowrap; min-width:15em;margin-left:-15em">
+<b>COFF_LINKER=</b>
+</span>
+This optional definition can be used to define the linker to be invoked
+by the ProjectBuilder when OBJ_FORMAT= is set to COFF (Common Object File
+Format). If COFF_LINKER= is not defined in this case, the ProjectBuilder
+uses the linker defined with LINKER=.
+
+
+</p>
+<p CLASS="details" style="padding-left:15em">
+<span CLASS="label" style="white-space:nowrap; min-width:15em;margin-left:-15em">
+<b>COMPILE=</b>
+</span>
+This indicates the name of the Xbase++ compiler. It is always XPP.
+
+
+</p>
+<a id="TOOL-00510-0040"></a><a id="TOOL-00510-0040" name="TOOL-00510-0040"></a><span class="updated"><p CLASS="details" style="padding-left:15em">
+<span CLASS="label" style="white-space:nowrap; min-width:15em;margin-left:-15em">
+<a id="TOOL-00510-0040" name="TOOL-00510-0040"></a><span class="updated"><b>COMPILE_FLAGS=</b></span>
+</span>
+
+All compiler switches to be set for compilation are defined here. Note
+that the compiler switches /o and /b are not allowed to be used. Note
+also that /i is a compatibility switch which should not be used for
+integrating project-level .ch files. See <b>INCLUDE=</b> for further information.
+
+
+</p>
+</span><p CLASS="details" style="padding-left:15em">
+<span CLASS="label" style="white-space:nowrap; min-width:15em;margin-left:-15em">
+<b>DEBUG=</b>
+</span>
+This definition can be set to YES (debug version) or NO (non debug version).
+Executable files are created accordingly with or without debug information.
+An executable file must be created with DEBUG=YES so that it can be
+monitored with the debugger.
+
+
+</p>
+<a id="TOOL-00510-0060" name="TOOL-00510-0060"></a><span class="updated"><p CLASS="details" style="padding-left:15em">
+<span CLASS="label" style="white-space:nowrap; min-width:15em;margin-left:-15em">
+<a id="TOOL-00510-0060" name="TOOL-00510-0060"></a><span class="updated"><b>DEPENDS_ON=</b> *)</span>
+</span>
+This definition can be used to define a target name which this target depends on.
+More than one <b>DEPENDS_ON=</b> definition can be present in a section if this target
+depends on more then one other target in the project.
+The ProjectBuilder resolves the
+list of dependencies and automatically builds the targets in the required
+order. If the values specified for <b>DEPENDS_ON=</b> lead to a cyclic 
+dependency or if a dependency cannot be resolved, the ProjectBuilder terminates 
+with an error.
+
+
+</p>
+</span><a id="TOOL-00510-0070"></a><p CLASS="details" style="padding-left:15em">
+<span CLASS="label" style="white-space:nowrap; min-width:15em;margin-left:-15em">
+<b>GUI=</b>
+</span>
+
+If a program is to run as text mode application, GUI=NO must be set.
+Whenever a program performs graphic output, be it with Gra..() functions
+or by using Xbase Parts, GUI=YES must be defined.
+
+
+</p>
+<p CLASS="details" style="padding-left:15em">
+<span CLASS="label" style="white-space:nowrap; min-width:15em;margin-left:-15em">
+<b>INCLUDE=</b>
+</span>
+Add a search path to find .CH - files to the INCLUDE path inherited by the
+process which calls PBUILD.EXE.
+
+
+</p>
+<a id="TOOL-00510-0090" name="TOOL-00510-0090"></a><span class="updated"><p CLASS="details" style="padding-left:15em">
+<span CLASS="label" style="white-space:nowrap; min-width:15em;margin-left:-15em">
+<a id="TOOL-00510-0090" name="TOOL-00510-0090"></a><span class="updated"></span>
+</span>
+<b>Note:</b> <b>INCLUDE=</b> is an environmental switch intended for
+integrating include files on the tool or framework-level.
+Using <b>INCLUDE=</b> for adding additional search directories for .ch files 
+which belong to your project is discouraged. Instead, .ch files should be 
+referenced explicitly in the corresponding #include directive using 
+target-relative addressing.
+
+</p>
+</span><a id="TOOL-00510-0100" name="TOOL-00510-0100"></a><span class="updated"><p CLASS="details" style="padding-left:15em">
+<span CLASS="label" style="white-space:nowrap; min-width:15em;margin-left:-15em">
+<a id="TOOL-00510-0100" name="TOOL-00510-0100"></a><span class="updated"><b>INCLUDE_FROM=</b> *)</span>
+</span>
+A single target from another project can be included into a project
+with <b>INCLUDE_FROM</b>. This is done by adding a target section with an
+<b>INCLUDE_FROM</b> definition to a project. The name of the target section must match
+the name of a target in the project file which is referenced by <b>INCLUDE_FROM</b>.
+By default, the ProjectBuilder uses the definitions specified for the target in 
+the referenced project file for building the target. However, these
+definitions can be superseded by adding definitions to the 
+target section containing the <b>INCLUDE_FROM</b> definition.
+
+
+</p>
+</span><a id="TOOL-00510-0110" name="TOOL-00510-0110"></a><span class="updated"><p CLASS="details" style="padding-left:15em">
+<span CLASS="label" style="white-space:nowrap; min-width:15em;margin-left:-15em">
+<a id="TOOL-00510-0110" name="TOOL-00510-0110"></a><span class="updated"></span>
+</span>
+The path to the other project can be specified either as a fully-qualified path, 
+or as a path relative to the current project directory. The syntax
+of <b>INCLUDE_FROM</b> is as follows:
+INCLUDE_FROM = &lt;path&gt;\&lt;projectfile&gt;[:&lt;targetname&gt;]
+
+
+</p>
+</span><a id="TOOL-00510-0120" name="TOOL-00510-0120"></a><span class="updated"><p CLASS="details" style="padding-left:15em">
+<span CLASS="label" style="white-space:nowrap; min-width:15em;margin-left:-15em">
+<a id="TOOL-00510-0120" name="TOOL-00510-0120"></a><span class="updated"></span>
+</span>
+The optional specifier &lt;targetname&gt; can be used to explicitly specify the target name
+in the project referenced by <b>INCLUDE_FROM</b>. This allows the usage of different 
+target names in the including and the referenced project.
+
+
+</p>
+</span><a id="TOOL-00510-0130" name="TOOL-00510-0130"></a><span class="updated"><p CLASS="details" style="padding-left:15em">
+<span CLASS="label" style="white-space:nowrap; min-width:15em;margin-left:-15em">
+<a id="TOOL-00510-0130" name="TOOL-00510-0130"></a><span class="updated"></span>
+</span>
+Intermediate file as well as target file locations are defined by the including project.
+
+
+</p>
+</span><p CLASS="details" style="padding-left:15em">
+<span CLASS="label" style="white-space:nowrap; min-width:15em;margin-left:-15em">
+<b>LIB=</b>
+</span>
+Add a search path to find .LIB and .OBJ files to the LIB path inherited by
+the process which calls PBUILD.EXE.
+
+</p>
+<p CLASS="details" style="padding-left:15em">
+<span CLASS="label" style="white-space:nowrap; min-width:15em;margin-left:-15em">
+<b>LINKER=</b>
+</span>
+This definition indicates the name of the linker that is used to
+create EXE or DLL files from OBJ files. It is the linker that is
+shipped with the operating system-specific Xbase++ version.
+
+
+</p>
+<a id="TOOL-00510-0160"></a><p CLASS="details" style="padding-left:15em">
+<span CLASS="label" style="white-space:nowrap; min-width:15em;margin-left:-15em">
+<b>LINK_FLAGS=</b>
+</span>
+
+All linker flags which are not covered by GUI= and DEBUG= are listed in
+this definition. However, if the flags /PM and /DE are used here as well,
+they override the corresponding definitions GUI= and DEBUG=.
+
+
+</p>
+<p CLASS="details" style="padding-left:15em">
+<span CLASS="label" style="white-space:nowrap; min-width:15em;margin-left:-15em">
+<b>OBJ_DIR=</b>
+</span>
+Optionally, the directory for OBJ files can be defined. The compiler
+creates OBJ files in this directory, and the linker searches it for these
+files. Only one directory can be set for each target.
+
+
+</p>
+<p CLASS="details" style="padding-left:15em"><b>Note:</b> The OBJ_DIR setting affects only the OBJ files listed in the
+section of a project file that is delimited with // $START-AUTODEPEND
+and // $STOP-AUTODEPEND. The ProjectBuilder completes these OBJ file names 
+with the OBJ_DIR directory so that no path information may be specified 
+for the files listed in the auto-dependency section. Additional OBJ files 
+can be specified with a full qualified path outside the auto-dependency 
+section.
+
+</p>
+<a id="TOOL-00510-0190" name="TOOL-00510-0190"></a><span class="updated"><p CLASS="details" style="padding-left:15em">
+<span CLASS="label" style="white-space:nowrap; min-width:15em;margin-left:-15em">
+<a id="TOOL-00510-0190" name="TOOL-00510-0190"></a><span class="updated"><b>INTERMEDIATE_DEBUG=</b></span>
+</span>
+Specifies the location of the intermediate files such as OBJ and RES
+files for debug builds. If this definition is specified, OBJ_DIR
+is ignored.
+
+
+</p>
+</span><a id="TOOL-00510-0200" name="TOOL-00510-0200"></a><span class="updated"><p CLASS="details" style="padding-left:15em">
+<span CLASS="label" style="white-space:nowrap; min-width:15em;margin-left:-15em">
+<a id="TOOL-00510-0200" name="TOOL-00510-0200"></a><span class="updated"><b>INTERMEDIATE_RELEASE=</b></span>
+</span>
+Specifies the location of the intermediate files such as OBJ and RES
+files for non-debug/release builds. If this definition is specified, OBJ_DIR
+is ignored.
+
+
+</p>
+</span><p CLASS="details" style="padding-left:15em">
+<span CLASS="label" style="white-space:nowrap; min-width:15em;margin-left:-15em">
+<b>OBJ_FORMAT=</b>
+</span>
+Two values can be used for this definition to select the object file format:
+COFF (Common Object File Format) or OMF (Object Module Format).
+The ProjectBuilder then starts the
+<a id="TOOL-00290-000" href="The_Xbase_Compiler_XPP_EXE.html">Xbase++ compiler XPP.EXE</a> and invokes
+<a id="TOOL-00590-000" href="The_utility_program_AIMPLIB_EXE.html">AIMPLIB.EXE</a>, if necessary,
+using the corresponding switches /coff or /omf. In addition, the linker
+specified with COFF_LINKER= or OMF_LINKER= is used in the build process.
+
+
+</p>
+<p CLASS="details" style="padding-left:15em">
+<span CLASS="label" style="white-space:nowrap; min-width:15em;margin-left:-15em">
+<b>OMF_LINKER=</b>
+</span>
+This optional definition can be used to define the linker to be invoked
+by the ProjectBuilder when OBJ_FORMAT= is set to OMF (Object Module
+Format). If OMF_LINKER= is not defined in this case, the ProjectBuilder
+uses the linker defined with LINKER=.
+
+
+
+</p>
+<p CLASS="details" style="padding-left:15em">
+<span CLASS="label" style="white-space:nowrap; min-width:15em;margin-left:-15em">
+<b>POST_BUILD=</b> *)
+</span>
+This definition can be used to execute a command after the target is built.
+The statement that follows the equal sign ("=") is then executed in a
+command shell. More than one POST_BUILD definition can be present in a
+section. In this case, the commands are executed sequentially, in the order
+they were defined. If a command returns an error, execution of the 
+ProjectBuilder is aborted. This behavior can be overridden by specifying a 
+hyphen character ("-") as first character behind the equal sign ("=").
+
+
+</p>
+<p CLASS="details" style="padding-left:15em">
+<span CLASS="label" style="white-space:nowrap; min-width:15em;margin-left:-15em">
+<b>POST_CLEAN=</b> *)
+</span>
+This definition can be used to execute a command after the target is cleaned.
+The statement that follows the equal sign ("=") is then executed in a
+command shell. More than one POST_CLEAN definition can be present in a
+section. In this case, the commands are executed sequentially, in the order
+in which they were defined. If a command returns an error, execution of
+the ProjectBuilder is aborted. This behavior can be overridden by specifying 
+a hyphen character ("-") as first character behind the equal sign ("=").
+
+
+
+</p>
+<p CLASS="details" style="padding-left:15em">
+<span CLASS="label" style="white-space:nowrap; min-width:15em;margin-left:-15em">
+<b>PRE_BUILD=</b> *)
+</span>
+This definition can be used to execute a command before the target is built.
+The statement that follows the equal sign ("=") is then executed in a
+command shell. More than one PRE_BUILD definition can be present in a
+section. In this case, the commands are executed sequentially, in the order
+in which they were defined. If a command returns an error, execution of
+the ProjectBuilder is aborted. This behaviour can be overridden by specifying 
+a hyphen character ("-") as first character behind the equal sign ("=").
+
+
+</p>
+<p CLASS="details" style="padding-left:15em">
+<span CLASS="label" style="white-space:nowrap; min-width:15em;margin-left:-15em">
+<b>PRE_CLEAN=</b> *)
+</span>
+This definition can be used to execute a command before the target is cleaned.
+The statement that follows the equal sign ("=") is then executed in a
+command shell. More than one PRE_CLEAN definition can be present in a
+section. In this case, the commands are executed sequentially, in the order
+in which they were defined. If a command returns an error, execution of
+the ProjectBuilder is aborted. This behaviour can be overridden by specifying 
+a hyphen character ("-") as first character behind the equal sign ("=").
+
+
+
+</p>
+<p CLASS="details" style="padding-left:15em">
+<span CLASS="label" style="white-space:nowrap; min-width:15em;margin-left:-15em">
+<b>RC_COMPILE=</b>
+</span>
+This definition contains the name of the resource compiler as it is
+shipped with Xbase++. Normally, additional resources are used for
+GUI applications only.
+
+
+</p>
+<p CLASS="details" style="padding-left:15em">There are additional notes at the end of this section for the OS/2 platform.
+
+</p>
+<a id="TOOL-00510-0410"></a><p CLASS="details" style="padding-left:15em">
+<span CLASS="label" style="white-space:nowrap; min-width:15em;margin-left:-15em">
+<b>RC_FLAGS=</b>
+</span>
+
+The flags for the resource compiler are set with this definition.
+
+
+</p>
+<a id="TOOL-00510-0420"></a><p CLASS="details" style="padding-left:15em">
+<span CLASS="label" style="white-space:nowrap; min-width:15em;margin-left:-15em">
+<b>RUNPARAMETERS=</b>
+</span>
+
+The parameters which are passed to your application when it is run or debugged in the
+Xbase++ Workbench are set with this definition. The option has no effect when the project is 
+built or cleaned. The value following the equal sign ("=") corresponds to the set of
+options or parameters that you would specify when running your application from the
+command line. It is normally specified using the
+<a id="dummy" href="mk:@MSITStore:workbench20.chm::/vxide/Parameters.html">Run -&gt; Parameters</a> dialog in the 
+Xbase++ Workbench.
+
+
+</p>
+<p CLASS="details" style="padding-left:15em">
+<span CLASS="label" style="white-space:nowrap; min-width:15em;margin-left:-15em">
+<b>&lt;SECTION&gt;</b>
+</span>
+All entries in the [PROJECT] section defined without equal signs are used
+as a reference to subsequent user-defined sections which are to be
+analyzed by the ProjectBuilder. Normally, only one additional section
+(the root section) is referenced. There must be at least one user-defined
+section.
+
+
+</p>
+<a id="TOOL-00510-0480" name="TOOL-00510-0480"></a><span class="updated"><p CLASS="details" style="padding-left:15em">
+<span CLASS="label" style="white-space:nowrap; min-width:15em;margin-left:-15em">
+<a id="TOOL-00510-0480" name="TOOL-00510-0480"></a><span class="updated"><b>TARGET_DIR=</b></span>
+</span>
+The TARGET_DIR definition in the [PROJECT] section specifies a single folder
+where all targets of the project are deployed to.
+
+
+</p>
+</span><a id="TOOL-00510-0490" name="TOOL-00510-0490"></a><span class="updated"><p CLASS="details" style="padding-left:15em">
+<span CLASS="label" style="white-space:nowrap; min-width:15em;margin-left:-15em">
+<a id="TOOL-00510-0490" name="TOOL-00510-0490"></a><span class="updated"></span>
+</span>
+By default, a binary target is created in the folder of the project file (XPJ) or
+in a target specific sub-folder. To isolate dbf tables, configuration files or other
+auxiliary data from the build/source directories and manage a dedicated deployment location,
+TARGET_DIR shall be used.
+
+
+</p>
+</span><a id="TOOL-00510-0500" name="TOOL-00510-0500"></a><span class="updated"><p CLASS="details" style="padding-left:15em">
+<span CLASS="label" style="white-space:nowrap; min-width:15em;margin-left:-15em">
+<a id="TOOL-00510-0500" name="TOOL-00510-0500"></a><span class="updated"></span>
+</span>
+Using TARGET_DIR in a target section defines the deployment location for that target only
+and supersedes a potential definiton at the project level.
+
+
+</p>
+</span><p class="Para"><p CLASS="details" style="padding-left:0em">*) These definitions are target-specific. They cannot be used in the [PROJECT] section.
+
+</p>
+</p><p class="Para"><p CLASS="details" style="padding-left:0em"><b>Note:</b> If definitions are passed to PBUILD.EXE on the command line using
+the /d switch, all existing definitions with the same name are ignored.
+
+
+</p>
+</p></div><!-- id="content" -->
+</body>
+</html>

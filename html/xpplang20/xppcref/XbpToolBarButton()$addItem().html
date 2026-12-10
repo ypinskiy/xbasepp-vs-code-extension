@@ -1,0 +1,126 @@
+<html>
+<head>
+<title>XbpToolBarButton():addItem()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link rel=stylesheet type="text/css" href="../css/xppref.css">
+</head>
+<body id="REF-02630-1370">
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<a name="top"></a>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-02630-0100" href="XbpToolBarButton()$bottom.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-02630-0000" href="XbpToolBarButton().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="XbpToolBarButton()$addItem().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="Hd1">XbpToolBarButton:addItem()</h1>
+<a id="REF-02630-1380"></a><p class="Descr">Adds an item to the menu of a drop-down tool bar button.
+
+</p>
+<a name="syntax" /><pre class="Syntax">:addItem( [&lt;cCaption&gt;], [&lt;cKey&gt;] ) =&gt; &lt;oMenu&gt;
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cCaption&gt;
+</dt><dd><p class="Para"><i>&lt;cCaption&gt;</i> is a character string that specifies the caption to be displayed
+by the menu item after it is added to the tool bar button's menu. This parameter 
+is optional. 
+</p></dd><dt>&lt;cKey&gt;
+</dt><dd><p class="Para">Parameter <i>&lt;cKey&gt;</i> is an optional character string that specifies
+a key string to be assigned to the menu item to be added. 
+If a key string is passed in parameter <i>&lt;cKey&gt;</i>, it can later be 
+used to address the menu item, eg. for changing its caption
+string. Key strings must be unique within a tool bar button's
+drop-down menu. If a duplicate key string is passed in parameter 
+<i>&lt;cKey&gt;</i>, a runtime error results.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The method <i>:addItem()</i> returns a reference to the 
+<a id="REF-02650-0000" href="XbpToolBarButtonMenuItem().html">XbpToolBarButtonMenuItem</a> object added to 
+the tool bar button's menu item array.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The method <i>:addItem()</i> is used to add a new menu item
+to a tool bar button's drop-down menu. tool bar buttons with a drop-down 
+menu are defined by passing the XBPTOOLBAR_BUTTON_DROPDOWN style in the
+<i>&lt;nStyle&gt;</i> parameter to 
+<a id="REF-02630-1370" href="XbpToolBarButton()$addItem().html">XbpToolBarButton:addItem()</a>.
+Alternatively, the button's <i>:style</i> instance variable may be
+used to set this style.
+
+</p><p class="Para">The items added to a button's drop-down menu are displayed when the
+user selects the drop-down arrow next to the tool bar button's
+image. When a menu item is selected, a <i>xbeTBAR_ButtonMenuClick</i>
+notification is sent to the XbpToolBar object that contains
+the tool button.
+
+</p><pre class="Code">   //
+   // Example for using :addItem() to add menu items
+   // to a tool bar button
+   //
+   #include "XBP.CH"
+
+   PROCEDURE Main()
+     LOCAL oTBar
+     LOCAL oButton
+
+       // Create the XbpToolBar object
+       oTBar := XbpToolBar():new()
+       oTBar:create( ,, {0,SetAppWindow():ySize-40},;
+                        {SetAppWindow():xSize,40} )
+
+       // Add a drop-down tool bar button to the
+       // tool bar object 
+       oButton := oTBar:addItem( "Menu Button",,,,,XBPTOOLBAR_BUTTON_DROPDOWN )
+
+       // Add items to the button's drop-down menu
+       oButton:addItem( "Item #1", "ITEM1" )
+       oButton:addItem( "Item #2", "ITEM2" )
+       oButton:addItem( "Item #3", "ITEM3" )
+
+       // Assign a code block for processing
+       // "menu item selected" notifications
+       oTBar:ButtonMenuClick := {|oMenu| HandleItemClick(oMenu)}
+
+       SetAppFocus( SetAppWindow() )
+
+       SetPos( 5,0 )
+       WAIT
+   RETURN
+
+   // Process notifications sent when an
+   // item is selected on a tool bar button's 
+   // drop-down menu
+   PROCEDURE HandleItemClick( oMenu )
+      DO CASE
+         CASE oMenu:Key == "ITEM1"
+            MsgBox( "Drop-down menu item #1 selected!" )
+         CASE oMenu:Key == "ITEM2"
+            MsgBox( "You clicked on item #2." )
+         CASE oMenu:Key == "ITEM3"
+            MsgBox( "This time, you picked item #3." )
+      ENDCASE
+   RETURN
+</pre>
+
+<a name="Bottom">&nbsp;</a>
+</body>
+</html>

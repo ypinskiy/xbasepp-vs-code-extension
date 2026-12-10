@@ -1,0 +1,77 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_readguidebug()</h2>
+<h3>Enable/Disable DEBUG mode in the GUI reader</h3>
+ DC_READGUIDEBUG() is used to turn on debugging information for
+ DC_READGUI().  When debug mode is ON, information about the 
+ type of Getlist object is echoed to a CRT window while the 
+ objects are being created by DC_READGUI().  This is handy when
+ an error occurs in the DC_READGUI() due incorrect arguments in
+ the GetList array passed to the function.  The last line of 
+ information in the CRT window will contain information to help
+ determine which GET caused the error.<br><br> Debug mode may also echo the "define" name of all events that 
+ occur while in the event loop to see the order in which events 
+ occur when using the mouse or keyboard.
+
+<h3>Syntax:</h3><pre>DC_ReadGuiDebug ( [<a href=#dc_readguidebug:nDebug>&#060nDebug&#062</a>] ) -&#062 nStatus
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_readguidebug:nDebug"></a>&#060nDebug&#062, is a numeric value which determines the level of 
+debugging required.  DCDIALOG.CH contains a set of defines 
+starting with DCGUI_DEBUG_*.  The numeric values from the below
+table are summed together to enable desired debugging features.
+
+  Constant            Description
+ -------------------  -------------------------------------------
+ DCGUI_DEBUG_CREATE   Display debugging information while creating
+                      objects.
+
+ DCGUI_DEBUG_EVENTS   Display debugging information about events
+                      in the event loop.
+
+ DCGUI_DEBUG_VALIDATE Display debugging information during 
+                      Validation routine.
+
+
+
+</pre>
+<h3>Examples:</h3><pre>  #include "dcdialog.ch"
+
+  PROCEDURE Xtest()
+
+  LOCAL GetList := {}, GetOptions, cOption, oMyGroup
+
+  cOption := 'P'
+
+  @ 4,10 DCGROUP oMyGroup CAPTION "Select an Operation" ;
+    SIZE 40,8
+
+  @ 1,2 DCRADIO cOption PROMPT 'Save to Dictionary' VALUE 'D' ;
+        PARENT oMyGroup
+
+  @ 2,2 DCRADIO cOption PROMPT 'Save to Source Code' VALUE 'S' ;
+        PARENT oMyGroup
+
+  @ 3,2 DCRADIO cOption PROMPT 'Make a Backup file' VALUE 'B' ;
+        PARENT oMyGroup
+
+  @ 4,2 DCRADIO cOption PROMPT 'Pack the File' VALUE 'P' ;
+        PARENT oMyGroup
+
+  DC_READGUIDEBUG( DCGUI_DEBUG_CREATE + DCGUI_DEBUG_EVENTS )
+
+  DCREAD GUI ;
+    TITLE 'My Dialogue' ;
+    FIT ;
+    ADDBUTTONS
+
+  RETURN
+
+</pre>
+<h3>Files:</h3><pre>_DCGETBX.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_readgui.HTM">dc_readgui()</A>
+   <A HREF="FUNCTION_dc_appeventdefine.HTM">dc_appeventdefine()</A>
+   <A HREF="FUNCTION_dc_getlisttype.HTM">dc_getlisttype()</A>
+   <A HREF="FUNCTION_dc_qout.HTM">dc_qout()</A>
+</pre>
+</html>

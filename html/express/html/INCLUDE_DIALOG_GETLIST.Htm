@@ -1,0 +1,298 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DIALOG GETLIST</h2>
+<h3>The Dialog Get-List Array</h3>
+ The eXPress++ dialogue system is based on a "Get-List" concept,
+ similar to the one employed in Clipper and in Xbase++ text mode.
+ The advantages of this concept are multifold:<br><br> 1. A dialog screen can be designed as a simple set of commands.<br><br> 2. The dialog can be saved to databases or arrays and used in
+    data-driven applications.<br><br> 3. A dialog can be easily passed from one application to another
+    or from one function to another in the same application.<br><br> 4. The dialog can be easily modified.<br><br> The Get-List is simply an array of dialog objects.  eXPress++
+ commands are used to add objects to the Get-List.  These commands
+ are included in DCDIALOG.CH.  Before using any DCDIALOG.CH
+ commands you must first initialize the Getlist as an empty array
+ like so:
+   
+ LOCAL GetList := {}<br><br> You may add as many commands as you wish to the Getlist and
+ create complicated dialogue screens with multiple tabpages,
+ static groups, browses, etc.<br><br> Use the function DC_READGETS(GetList) to invoke the Text or GUI
+ reader.  NOTE: some commands are only available in GUI mode so
+ will be ignored the the text reader.<br><br> Each DC* command adds a sub-array of 61 elements to the main
+ GetList array, with the exception of @ ..SAY..GET which adds two
+ sub-arrays, one for the SAY and one for the GET.  Each sub-array
+ consists of the following items:<br><br> nGETLIST_TYPE<br><br>  This is the type of object to paint on the dialogue screen.  The
+  supported types are defined in DCDIALOG.CH and are listed below:<br><br>    GETLIST_DIALOG        - DIALOG, XbpDialog()
+    GETLIST_STATIC        - STATIC, XbpStatic()
+    GETLIST_GET           - GET, XbpGet()
+    GETLIST_MLE           - MULTI-LINE GET, XbpMLE()
+    GETLIST_3STATE        - 3-STATE, Xbp3State()
+    GETLIST_CHECKBOX      - CHECKBOX, XbpCheckBox()
+    GETLIST_COMBOBOX      - COMBOBOX, XbpCombobox()
+    GETLIST_LISTBOX       - LIST BOX, XbpListBox()
+    GETLIST_PUSHBUTTON    - PUSHBUTTON, XbpPushButton()
+    GETLIST_RADIOBUTTON   - RADIO BUTTON, XbpRadioButton()
+    GETLIST_SAY           - SAY, XbpStatic() text
+    GETLIST_ADDBUTTON     - RADIO BUTTON, XbpStatic() on Toolbar
+    GETLIST_SPINBUTTON    - SPIN BUTTON, XbpSpinButton()
+    GETLIST_GROUPBOX      - GROUP BOX, XbpStatic()
+    GETLIST_TABPAGE       - TAB PAGE, XbpTabPage()
+    GETLIST_SCROLLBAR     - SCROLL BAR, XbpScrollBar()
+    GETLIST_BITMAP        - BIT MAP, XbpBitMap(), XbpPresSpace()
+    GETLIST_METAFILE      - METAFILE, XbpMetaFile()
+    GETLIST_TOOLBAR       - TOOLBAR, XbpStatic()
+    GETLIST_MENUBAR       - MENUBAR, XbpMenu()
+    GETLIST_SUBMENU       - SUB MENU, XbpMenu()
+    GETLIST_MENUITEM      - MENU ITEM, XbpMenu():additem
+    GETLIST_BROWSE        - BROWSE, XbpBrowse()
+    GETLIST_BROWSECOL     - BROWSE COLUMN, XbpColumn()
+    GETLIST_MESSAGEBOX    - MESSAGE AREA, XbpStatic()
+    GETLIST_CUSTOM        - CUSTOM OBJECT, Anything
+    GETLIST_APPCRT        - Application CRT Window - XbpCrt()
+    GETLIST_APPEDIT       - Application EDIT Window - APPEDIT
+    GETLIST_APPBROWSE     - Application BROWSE Window - APPBROWSE
+    GETLIST_APPFIELD      - Application FIELD - APPFIELD
+    GETLIST_DIRTREE       - Directory Tree DIALOG - XbpTreeView()
+    GETLIST_STATUS        - Status Bar
+    GETLIST_PROGRESS      - Progress Bar, XbpStatic()
+    GETLIST_HOTKEY        - Hot Key accelerator
+    GETLIST_PICKLIST      - Special Pick-List Dialog
+    GETLIST_USER          - User-Defined Commands (Start Offset)
+    GETLIST_DATASTORE     - Reserved for storage of Static Data<br><br>
+ nGETLIST_SUBTYPE<br><br>  This is used only on objects that have a sub-type such as
+  DCSTATIC objects.  Sub-Types are usually defined in XBP.CH.<br><br> cGETLIST_CAPTION<br><br>  This is used on objects that have a caption like DCSTATIC,
+  DCPUSHBUTTON, etc.<br><br> bGETLIST_VAR<br><br>  This is an "anchor" code block which is usually used as the
+  :datalink to the Xbase part.  The function DC_GetAnchorCB() is
+  used to create a code block which provides access to a local
+  memory variable.  For example, if this object were a GET, the
+  code block may look like this:<br><br>    {|x| IIf( PCount()==0 , uVar, uVar:=x) }<br><br>  It is also be used to provide a link to a local array which is
+  used for list-boxes, combo-boxes, etc.<br><br>  It can be passed as a single code block or as an array of two
+  elements: the first being the code block and the second being 
+  the string representation of the code block.  Passing an array
+  allows for "data-driven" applications because the reader will
+  automatically macro-compile the string to a code-block if the
+  code block does not exist.
+   <br><br> nGETLIST_STARTROW<br><br>  This is the Start Row of the object, relative to 0 (top) of the
+  parent object, unless bGETLIST_RELATIVE contains a code-block.
+  If lGETLIST_PIXEL is .TRUE. then this should  be in pixels, 
+  otherwise it is in text-based coordinates.<br><br> nGETLIST_STARTCOL<br><br>  This is the Start Column of the object, relative to 0 (left) of
+  the parent object, unless bGETLIST_RELATIVE contains a 
+  code-block.  If lGETLIST_PIXEL is .TRUE. then this should be in 
+  pixels, otherwise it is in text-based coordinates.<br><br> nGETLIST_ENDROW<br><br>  This is the End Row of the object, relative to 0 (top) of the
+  parent object.  If lGETLIST_PIXEL is .TRUE. then this should
+  be in pixels, otherwise it is in text-based coordinates.<br><br> nGETLIST_ENDCOL<br><br>  This is the End Column of the object, relative to 0 (left) of
+  the parent object.  If lGETLIST_PIXEL is .TRUE. then this should
+  be in pixels, otherwise it is in text-based coordinates.<br><br> nGETLIST_WIDTH<br><br>  This is the Width of the object.  If lGETLIST_PIXEL is .TRUE.
+  then this should be in pixels, otherwise it is a text-based
+  number.<br><br> nGETLIST_HEIGHT<br><br>  This is the Height of the object.  If lGETLIST_PIXEL is .TRUE.
+  then this should be in pixels, otherwise it is a text-based
+  number.<br><br> oGETLIST_FONT<br><br>  The is the Font.  If left empty, then the font is inherited
+  from the parent.  This may be a font object created by XbpFont()
+  or the name of a font.<br><br> cGETLIST_PICTURE<br><br>  This is a picture clause and is used only with GET objects to
+  define the picture of the GET, ex: "99/99/9999".<br><br> bGETLIST_WHEN<br><br>  This is a code block which is evaluated after other events which
+  may affect memory variables or database pointers in the 
+  application.  If the return value of the code block is .FALSE.
+  then the object is disabled with the :disable() method.  If the
+  return value of the code block is .TRUE. then the object is
+  enabled with the :enable() method.<br><br>  It can be passed as a single code block or as an array of two
+  elements: the first being the code block and the second being 
+  the string representation of the code block.  Passing an array
+  allows for "data-driven" applications because the reader will
+  automatically macro-compile the string to a code-block if the
+  code block does not exist.<br><br> bGETLIST_VALID<br><br>  This is a code block which is evaluated when the object loses
+  focus.  If the return value is .FALSE. then the object remains
+  in focus.<br><br>  It can be passed as a single code block or as an array of two
+  elements: the first being the code block and the second being 
+  the string representation of the code block.  Passing an array
+  allows for "data-driven" applications because the reader will
+  automatically macro-compile the string to a code-block if the
+  code block does not exist.<br><br> cGETLIST_TOOLTIP<br><br>  This is a message to display in a "tool-tip" when the mouse is
+  placed over the object.<br><br> xGETLIST_CARGO<br><br>  This is any kind of data you wish to to add to the :cargo 
+  container for this object.  The cargo may be accessed at any 
+  time via the &#060oObject&#062:cargo exported variable, however it will 
+  not be stored in the same manner it is entered.  The :cargo 
+  container of DCDIALOG objects is an array of at least three
+  elements:<br><br>  [1] - A numeric value that is a pointer to the Getlist array
+        for this object.<br><br>  [2] - A pointer to the GetList array.<br><br>  [3] - The value of &#060xCargo&#062.<br><br>  [4] and up - optional values added by the GUI reader.<br><br>
+ aGETLIST_PRESENTATION<br><br>  This is an array of presentation parameters that conforms to
+  the standard presentation specification for Xbase parts.<br><br>  This is a two dimensional array. If specified, this contains
+  presentation parameters for the Xbase Parts object. The first
+  column of the array must contain #define constants from the
+  XBP.CH file starting with the prefix XBP_PP_. These constants
+  define the presentation parameters that can be set for the
+  Xbase Parts object and include colors and fonts. The second
+  column of the array contains the value for each setting.
+  These are usually set using #define constantse from the
+  GRA.CH file:<br><br> bGETLIST_ACTION<br><br>  This is a code block that is evaluated by some Xbase Parts
+  objects which cause an action, such as a Push-Button or a
+  menu item.<br><br>  It can be passed as a single code block or as an array of two
+  elements: the first being the code block and the second being 
+  the string representation of the code block.  Passing an array
+  allows for "data-driven" applications because the reader will
+  automatically macro-compile the string to a code-block if the
+  code block does not exist.
+   
+ oGETLIST_OBJECT<br><br>  This is a spare.
+  This is an "anchor" code block which is used to assign a local
+  variable to the Xbase Part after it is created by DC_ReadGui().<br><br> xGETLIST_ORIGVALUE<br><br>  This is an empty container which is used by DC_ReadGui() to
+  store the original value of the variable which has been data-
+  linked to the Xbase Parts object.<br><br> xGETLIST_OPTIONS<br><br>  This is used to pass optional parameters to the Xbase Part.
+  Some objects have additional features, such as the :spinFast
+  option of a SPIN BUTTON.  Features that are unique to an object
+  are handled here.<br><br> aGETLIST_COLOR<br><br>  This is a two-element array consisting of a ForeGround and a
+  BackGround color for the object.  By default, the object inherits
+  the colors of the parent object.  The values in the array my be
+  color-strings that conform to SetColor() type colors or numerical
+  values that conform to GRA_* type colors defined in GRA.CH.<br><br>  The colors may also be set via aGETLIST_PRESENTATION.<br><br> cGETLIST_MESSAGE<br><br>  This is the text of a message which is display in a DCMESSAGEBOX
+  object when this object has focus.<br><br> cGETLIST_HELPCODE<br><br>  This is the help code that is passed to DC_HelpF1() "in text
+  mode" or to a *.HLP file "in GUI mode" if the F1 (Help) key is
+  pressed when this object is in focus.  In GUI mode, the GET
+  option HELPFILE &#060cHelpFile&#062 is required to identify the Windows
+  .HLP file containing the context help.<br><br> cGETLIST_VARNAME<br><br>  This is the character string name of the variable that has been
+  data-linked to the object via bGETLIST_VAR<br><br> bGETLIST_READVAR<br><br>  This is provided for compatability with DC_ReadModal(), text-
+  based gets.<br><br>  It can be passed as a single code block or as an array of two
+  elements: the first being the code block and the second being 
+  the string representation of the code block.  Passing an array
+  allows for "data-driven" applications because the reader will
+  automatically macro-compile the string to a code-block if the
+  code block does not exist.<br><br> bGETLIST_DELIMVAR<br><br>  This is an "anchor" code block which is used to assign a local
+  variable to the delimeter variable.  A delimeter variable is
+  only used by text-based Radio-Buttons and Check-boxes and is
+  needed with DC_ReadModal(), the Text-based reader.<br><br>  It can be passed as a single code block or as an array of two
+  elements: the first being the code block and the second being 
+  the string representation of the code block.  Passing an array
+  allows for "data-driven" applications because the reader will
+  automatically macro-compile the string to a code-block if the
+  code block does not exist.   <br><br> bGETLIST_GROUP<br><br>  This is an "anchor" code block which is used to assign a local
+  variable to the Xbase Part after it is created by DC_ReadGui().
+  The local variable is used as a pointer to this object when it
+  it needed as a "parent" to other objects.<br><br>  It can be passed as a single code block or as an array of two
+  elements: the first being the code block and the second being 
+  the string representation of the code block.  Passing an array
+  allows for "data-driven" applications because the reader will
+  automatically macro-compile the string to a code-block if the
+  code block does not exist.<br><br> nGETLIST_POINTER<br><br>  This is a numeric pointer to another GetList item which may be
+  associated with this item.  The number is a GetList sub-array.
+  For example, a GETLIST_GET item is associated with a GETLIST_SAY
+  item.<br><br> bGETLIST_PARENT<br><br>  This is an "anchor" code block which is used to assign a local
+  variable to the Xbase Part after it is created by DC_ReadGui().
+  The local variable is used as a pointer to the "parent" object
+  which this object attaches itself to.<br><br>  It can be passed as a single code block or as an array of two
+  elements: the first being the code block and the second being 
+  the string representation of the code block.  Passing an array
+  allows for "data-driven" applications because the reader will
+  automatically macro-compile the string to a code-block if the
+  code block does not exist.
+      
+ bGETLIST_REFVAR<br><br>  This is an "anchor" code block which is usually used as the
+  :datalink to the Xbase part.  The function DC_GetAnchorCB() is
+  used to create a code block which provides access to a local
+  memory variable.  This is used only when bGETLIST_VAR is used
+  for another purpose such as a pointer to an array for a
+  LIST BOX.<br><br>  It can be passed as a single code block or as an array of two
+  elements: the first being the code block and the second being 
+  the string representation of the code block.  Passing an array
+  allows for "data-driven" applications because the reader will
+  automatically macro-compile the string to a code-block if the
+  code block does not exist.
+   
+ lGETLIST_PROTECT<br><br>  This is used on objects that get and display information. If
+  this is .TRUE. then the data is protected from editing.<br><br> lGETLIST_PIXEL<br><br>  This is used to establish whether coordinate and size parameters
+  are in PIXELS or text-based.  If this is .FALSE., then the
+  coordinate and size parameters are converted to pixel-based by
+  the GUI reader.<br><br> nGETLIST_CURSOR<br><br>  This is the resource id of an alternate mouse cursor to use for
+  this object.<br><br> bGETLIST_EVAL<br><br>  This code-block is evaluated as the "last step" after an object
+  is created by the GUI reader.  The object is passed to the code
+  block.  It may be used for anything that may be required during
+  the intialization process of an object by the GUI reader.  For
+  example, let's say we have a static object that displays a color
+  using GraBox().  We want to insure that the object is refilled
+  with the color whenever it is repainted.  We accomplish this
+  with the following codeblock:<br><br>     {|o|o:paint := {|o|RGB(o,nRed,nGreen,nBlue)} }<br><br>  It can be passed as a single code block or as an array of two
+  elements: the first being the code block and the second being 
+  the string representation of the code block.  Passing an array
+  allows for "data-driven" applications because the reader will
+  automatically macro-compile the string to a code-block if the
+  code block does not exist.<br><br> bGETLIST_RELATIVE<br><br>  This is an "anchor" code block which is used to assign a local
+  variable to the Xbase Part after it is created by DC_ReadGui().
+  The local variable is used as a pointer to a "relative" object
+  which contains the master coordinates.  If this codeblock 
+  evaluates to an object type, then the object's current position
+  coordinates are used to locate this object and the start
+  column / start row are relative to the start coordinates of 
+  the object.<br><br>  RELATIVE addressing is recommended because dialog screen 
+  objects usually have a positional relationship to each other on
+  the screen and designing screens is much faster when a master
+  object is moved and all other objects move in relationship to
+  the master.<br><br>  It can be passed as a single code block or as an array of two
+  elements: the first being the code block and the second being 
+  the string representation of the code block.  Passing an array
+  allows for "data-driven" applications because the reader will
+  automatically macro-compile the string to a code-block if the
+  code block does not exist.
+   
+ aGETLIST_OPTIONS2 - aGETLIST_OPTIONS9<br><br>  These elements are provided for special use.<br><br> aGETLIST_LEVEL<br><br>  This is an optional character string used for "sorting" the 
+  Getlist and to establish a heirarchy tree for GetList items.
+  It is used by the dCLIP++ DC_DlgEdit() DIALOG editor to 
+  associate parent items with child items. <br><br> aGETLIST_TITLE<br><br>  This is an optional character string used as a "title" for the
+  Getlist object.  It is used by the dCLIP++ DC_DlgEdit() DIALOG
+  editor when displaying a Tree-style browse of the Get List.<br><br> cGETLIST_ACCESS<br><br>  This is an optional "lock code" to apply to the Getlist item.
+  It is used by dCLIP++ to provide lock and key access to 
+  individual items in the Getlist dependent on user access rights.<br><br> bGETLIST_COMPILE<br><br>  This is an optional code block which is evaluated at the time
+  the GetList is loaded by the reader.  If the code block returns
+  a .TRUE., then this item is added to the dialog window,  If the
+  code block returns a .FALSE. then this item is ignored.  Use
+  this option when it is necessary to have "conditional compiling"
+  capability in applications.<br><br> cGETLIST_ID<br><br>  This is a unique ID for the GetList item.  It is reserved for
+  use by dCLIP++.<br><br> dGETLIST_REVDATE<br><br>  This is the last revised date for this object in the Getlist.
+  It is used by the dCLIP++ DIALOG editor.<br><br> cGETLIST_REVTIME<br><br>  This is the last revised time for this object in the Getlist.
+  It is used by the dCLIP++ DIALOG editor.<br><br> cGETLIST_REVUSER<br><br>  This is the USER ID of the user or programmer who last revised
+  this Getlist item via the dCLIP++ DIALOG editor.<br><br> bGETLIST_HIDE<br><br>  This is a code block which is evaluated after other events which
+  may affect memory variables or database pointers in the 
+  application.  If the return value of the code block is .FALSE.
+  then the object is hidden with the :hide() method.  If the
+  return value of the code block is .TRUE. then the object is
+  displayed with the :show() method.<br><br>  It can be passed as a single code block or as an array of two
+  elements: the first being the code block and the second being 
+  the string representation of the code block.  Passing an array
+  allows for "data-driven" applications because the reader will
+  automatically macro-compile the string to a code-block if the
+  code block does not exist.<br><br> nGETLIST_ACCELKEY<br><br>  This is a numeric value equal to xbeK_* numbers that define
+  keyboard keys in appevent.ch. Pressing the associated key will
+  either perform the action associated with the object for objects
+  like PushButtons, Check-Boxes, Radio-Buttons, Menu Items, etc.
+  or will set input focus to the associated object if the object
+  is not an action object.<br><br> bGETLIST_GOTFOCUS <br><br>  This optional code block is evaluated when this object receives
+  input focus.<br><br> bGETLIST_LOSTFOCUS<br><br>  This optional code block is evaluated when this object loses
+  input focus.
+ 
+ lGETLIST_TABSTOP, <br><br>  This logical value when .TRUE. will cause the object (Xbase Part) 
+  to be set when using the Tab key.  Note: When logical groups are 
+  defined in a dialog using TABGROUP &#060nTabGroup&#062, TABSTOP is 
+  usually set to .T. (true) for the first dialog element in the
+  group.  This allows the first dialog element of a group to be 
+  activated using the Tab key. <br><br> nGETLIST_TABGROUP<br><br>  This option numeric value allows objects (Xbase Parts) that are 
+  created immediately after one another in the GetList to be
+  combined into logical groups. This allows the user to navigate 
+  within a dialog from group to group by pressing the Tab key.  
+  Within a group of dialog elements navigation is performed using 
+  the cursor keys. <br><br>  Only constants defined in the XBP.CH file can be used as values
+  for this instance variable.  The following table lists the 
+  available constants: <br><br>  #define constants for &#060nTabGroup&#062:<br><br>  Constant             Description                                  <br><br>  XBP_NO_GROUP     *)  Dialog element does not belong to a group    
+  XBP_BEGIN_GROUP      Dialog element is the first in a group       
+                       (this begins the definition of the group)    
+  XBP_WITHIN_GROUP     Dialog element is within a group             
+  XBP_END_GROUP        Dialog element is the last in a group        
+                       (this ends the definition of the group)      <br><br>  *) Default value<br><br> lGETLIST_VISIBLE<br><br>  This option determines whether the object is visible immediately
+  after the call to the method :create() . By default the object 
+  follows the VISIBLE clause of the DCGETOPTIONS command.  Use the
+  INVISIBLE clause to override the VISIBLE clause of DCGETOPTIONS<br><br> cGETLIST_GETGROUP<br><br>  This option is a "group" name (case-sensitive) to assign to
+  this GetList object.  Assignment to a group makes it possible to
+  perform operations only on GetList items which are members of a
+  specified group, using functions such as DC_GetRefresh() or 
+  DC_ReadGui().<br><br> lGETLIST_FLAG<br><br>  This logical element is reserved for the form designer.<br><br>
+
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_readgets.HTM">dc_readgets()</A>
+   <A HREF="FUNCTION_dc_readgui.HTM">dc_readgui()</A>
+   <A HREF="INCLUDE_DIALOG OPTIONS.HTM">DIALOG OPTIONS</A>
+</pre>
+</html>

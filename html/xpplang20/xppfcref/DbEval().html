@@ -1,0 +1,203 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DbEval()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04100-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04110-0000" href="DbExport().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04090-0000" href="DbeUnload().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DbEval().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DbEval().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DbEval().html#Example')">Example</a>
+</li>
+<li>
+<a href="DbEval().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DbEval()</h1>
+<a id="REF-04100-0010"></a><p class="descr">Evaluates a code block for each record in a work area.
+
+</p>
+<a name="syntax" /><pre class="Syntax">DbEval( &lt;bBlock&gt;, ;
+       [&lt;bForCondition&gt;], ;
+       [&lt;bWhileCondition&gt;], ;
+       [&lt;nCount&gt;], ;
+       [&lt;xRecordID&gt;], ;
+       [&lt;lRest&gt;]  ) --&gt; NIL
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;bBlock&gt;
+</dt><dd><p class="Para"><i>&lt;bBlock&gt;</i> contains a code block which is executed for each data
+record.
+</p></dd><dt>&lt;bForCondition&gt;
+</dt><dd><p class="Para"><i>&lt;bForCondition&gt;</i> is an optional code block containing a condition as
+a logical expression. <i>&lt;bBlock&gt;</i> is only executed for the data
+records where <i>&lt;bForCondition&gt;</i> returns the value .T. (true).
+</p></dd><dt>&lt;bWhileCondition&gt;
+</dt><dd><p class="Para"><i>&lt;bWhileCondition&gt;</i> is an optional code block containing a condition
+as a logical expression. DbEval() terminates as soon as
+<i>&lt;bWhileCondition&gt;</i> returns the value .F. (false).
+</p></dd><dt>&lt;nCount&gt;
+</dt><dd><p class="Para">The optional argument <i>&lt;nCount&gt;</i> specifies the number of records
+for which <i>&lt;bBlock&gt;</i> is evaluated beginning with the current data
+record.
+</p></dd><dt>&lt;xRecordID&gt;
+</dt><dd><p class="Para">The optional argument <i>&lt;xRecordID&gt;</i> specifies a record ID (for DBF
+files it is the record number). If <i>&lt;xRecordID&gt;</i> is specified,
+the evaluation of <i>&lt;bBlock&gt;</i> begins with the specified record.
+</p></dd><dt>&lt;lRest&gt;
+</dt><dd><p class="Para">The logical value <i>&lt;lRest&gt;</i> optionally specifies whether
+<i>&lt;bBlock&gt;</i> is evaluated for all records of a work area
+(<i>&lt;lRest&gt;==.F.</i>), or only for the records from the current to
+the last record (<i>&lt;lRest&gt;==.T.</i>). The default value is .F.
+(false), indicating that <i>&lt;bBlock&gt;</i> is evaluated for all data
+records.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of DbEval() is always NIL.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<a id="REF-04100-0180"></a><p class="Para">
+The database function DbEval() evaluates a code block and increments the
+record pointer of a work area after each execution of the code block.
+When the function is used without the alias operator, it moves the
+record pointer in the current work area. By default, DbEval() begins
+with the first logical record and evaluates the code block
+<i>&lt;bBlock&gt;</i> for each record until the last logical record is
+reached. The number of records for which the code block is
+evaluated can be influenced by the optional arguments.
+</p><p class="Para">By specifying code blocks for <i>&lt;bForCondition&gt;</i> or
+<i>&lt;bWhileCondition&gt;</i>, a logical condition can be defined which must
+return the value .T. (true) for the code block <i>&lt;bBlock&gt;</i> to be
+evaluated. The <i>&lt;bForCondition&gt;</i> code block is evaluated for all data
+records. When it returns .T. (true), <i>&lt;bBlock&gt;</i> is executed. When
+<i>&lt;bWhileCondition&gt;</i> is specified, <i>&lt;bBlock&gt;</i> is only executed
+until <i>&lt;bWhileCondition&gt;</i> returns .F. (false), causing DbEval() to
+terminate.
+</p><p class="Para">Alternatively the number of records can be explicitly determined
+with <i>&lt;nCount&gt;</i> or <i>&lt;lRest&gt;</i>. Specifying <i>&lt;xRecordID&gt;</i>
+positions the record pointer on this record and the code block
+<i>&lt;bBlock&gt;</i> is evaluated for this and following records.
+</p><p class="Para">DbEval() passes no arguments to the code blocks.
+</p>
+<h3 class="Heading" id="REF-04100-0220"><a name="Example">DbEval() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example shows DbEval() with a FOR condition. All customers
+// in a customer file having the name "Smith" are listed.
+
+   PROCEDURE Main
+      USE Customer NEW
+
+      DbEval( {|| QOut(LastName,FirstName) }    , ; // &lt;bBlock&gt;,
+              {|| "SMITH" $ Upper(LastName) } )     // &lt;bForCondition&gt;
+      USE
+   RETURN
+</pre><h3 class="Heading" id="REF-04100-0230"><a name="Example">Implementation of file commands with DbEval() </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-04100-0230"></a><pre class="Code">// The example shows a command based on DbEval() which calls
+// DbDelete() from a code block. Many other commands using
+// DbEval() can be found in STD.CH.
+
+#command   DELETE ;
+          [   FOR &lt;for&gt;] ;
+          [ WHILE &lt;whl&gt;] ;
+          [  NEXT &lt;nxt&gt;] ;
+          [RECORD &lt;rcd&gt;] ;
+          [ &lt;rst: REST&gt;] ;
+          [ ALL ] ;
+      =&gt;  dbEval( {|| dbDelete()}, ;
+                 &lt;{for}&gt;, &lt;{whl}&gt;, &lt;nxt&gt;, &lt;rcd&gt;, &lt;.rst.&gt;)
+
+</pre><h3 class="Heading" id="REF-04100-0240"><a name="Example">DbEval() in a user-defined function </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-04100-0240"></a><pre class="Code">// In the example, a UDF is illustrated in which the RecNo()
+// of all records fulfilling a condition are written
+// into an array with DbEval(). The example lists all customers
+// from a customer file which have not yet paid an invoice.
+   PROCEDURE Main
+      LOCAL aRecno
+
+      USE Customer ALIAS Cust NEW EXCLUSIVE
+      INDEX ON CustNo TO CustNo
+      SET INDEX TO CustNo
+
+      USE Invoice ALIAS Inv NEW
+                                      // get RecNo(), for PAYMENT=0
+      aRecno := Inv-&gt;( CollectRecID( {|| Payment == 0} ) )
+
+                                      // output customer name
+      AEval( aRecno, {|n| Inv-&gt;( DbGoto(n) ), ;
+                          Cust-&gt;( DbSeek(Inv-&gt;CustNo) ), ;
+                          Cust-&gt;( QOut(LastName,FirstName) );
+                     };
+           )
+
+      CLOSE Cust
+      CLOSE Inv
+
+   RETURN
+
+   FUNCTION CollectRecID( bFor, bWhile, nCount, lRest )
+      LOCAL aArray := {}
+      IF PCount() &gt; 0
+         DbEval( {|| AAdd( aArray, RecNo() ) } , ;
+                  bFor, bWhile, nCount, , lRest  )
+      ENDIF
+   RETURN aArray
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="AEval().html">AEval()</a>
+<br>
+<a href="DbJob().html">DbJob()</a>
+<br>
+<a href="Eval().html">Eval()</a>
+<br>
+<a href="WorkSpaceEval().html">WorkSpaceEval()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

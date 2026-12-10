@@ -1,0 +1,293 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>CryptTable()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="SPC-00330-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CNP";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="SPC-00330-0370" href="CryptTable()$disable().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="SPC-00320-0080" href="CryptFile()$new().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="CryptTable().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="CryptTable().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('CryptTable().html#Example')">Example</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">CryptTable()</h1>
+<a id="SPC-00330-0010"></a><p class="descr">Class function of the CryptTable() class
+
+</p>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function CryptTable() returns the class object of the CryptTable class. 
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The CryptTable class manages encryption and decryption of database tables.
+A database table is encrypted by specifying the encryption type
+and which key to use. The key must be retained in a safe place and
+is required to open the table after closing. It is also required to use
+the same CryptProvider, of course.
+</p><p class="Para">Data is encrypted record-wise using the operation mode CBC/CTS by
+default. This mode requires an additional field to store the initialization
+vector (IV), which is a prerequisite for CBC. The IV is filled with
+random data, and serves as the first block to be XOR'ed with the following
+data block. This enhances the level of security for records containing
+data with minor differences, such as customer numbers, timestamp fields etc.
+It also prevents the record from being falsified by exchanging a block.
+
+</p><p class="Para">The method <a id="SPC-00330-0440" href="CryptTable()$setupStruct().html">:setupStruct()</a>
+will adapt a given table structure to comply with the encryption mode.
+If the length of the record is less than 1 block length, it will be extended.
+
+</p><p class="Para"><a id="SPC-00340-0390" href="SecureKey()$destroy().html">SecureKey():destroy()</a> can be called 
+right after passing the key object.
+
+</p>
+<h3 class="heading"><a name="SPC-00330-0090">Class methods</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="SPC-00330-0100" href="CryptTable()$new().html">:new()</a></td>
+ <td class="Para" valign="top">Creates an instance of the CryptTable class.
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="heading"><a name="SPC-00330-0190">Instance variables</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="SPC-00330-0200" href="CryptTable()$ivFieldName.html">:ivFieldName</a></td>
+ <td class="Para" valign="top">Name of initialization vector field.
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="heading"><a name="SPC-00330-0260">Methods</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="SPC-00330-0270" href="CryptTable()$enable().html">:enable()</a></td>
+ <td class="Para" valign="top">Enables automatic encryption/decryption of a table, opened in a workarea.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="SPC-00330-0370" href="CryptTable()$disable().html">:disable()</a></td>
+ <td class="Para" valign="top">Disables automatic encryption/decryption of the attached workarea.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="SPC-00330-0440" href="CryptTable()$setupStruct().html">:setupStruct()</a></td>
+ <td class="Para" valign="top">Set up a table structure to comply with the choosen encryption operation
+mode.
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="Heading" id="SPC-00330-0560"><a name="Example">Encrypting an uncrypted table </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// Open a table and encrypt data
+
+   #include "crypt.ch"
+
+   PROCEDURE MAIN(cKey)
+      LOCAL oKey
+      LOCAL oCryptedDbf
+      LOCAL aTarStruct
+
+      // Load FOXCDX DatabaseEngine as it is required
+      DbeLoad("FOXDBE")
+      DbeLoad("CDXDBE")
+      DbeBuild("FOXCDX","FOXDBE","CDXDBE")
+      
+      // use default key
+      IF(cKey==NIL)
+        cKey :=  "A5:25:11:DA:1C:5C:72:9A:C9:78:03:FD:65:DF:0A:32"
+      ENDIF
+
+      // setup secure key object 
+      oKey := SecureKey():new()
+      oKey:setStrKey(cKey)
+
+      // create a CryptTable()-instance
+      oCryptedDbf := CryptTable():new(,oKey)
+
+      // destroy key instance
+      oKey:destroy()
+  
+      // open source table
+      USE customer NEW VIA DBFNTX 
+      aTarStruct := oCryptedDbf:setupStruct(,"FOXCDX")
+
+      // create and open new table
+      DbCreate("crypted", aTarStruct)
+      USE crypted NEW ALIAS secure
+
+      // enable automatic encrypting/decrypting for workarea
+      oCryptedDbf:enable()
+
+      DO WHILE !customer-&gt;(eof())
+          secure-&gt;(DbAppend())
+          FOR i:= 1 TO customer-&gt;(Fcount())
+              secure-&gt;(FieldPut(oCryptedDbf:fieldOffset+i, customer-&gt;(FieldGet(i))))
+          NEXT
+          customer-&gt;(dbskip()) 
+      ENDDO
+      // disable automatic encrypting/decrypting 
+      oCryptedDbf:disable()
+      CLOSE ALL
+
+   RETURN
+</pre><h3 class="Heading" id="SPC-00330-0570"><a name="Example">Open a encrypted table </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// Open a encrypted table using a given key
+
+   #include "crypt.ch"
+
+   PROCEDURE MAIN(cKey)
+      LOCAL oKey
+      LOCAL oCryptedDbf
+      LOCAL aTarStruct
+
+      // Load FOXCDX DatabaseEngine as it is required
+      DbeLoad("FOXDBE")
+      DbeLoad("CDXDBE")
+      DbeBuild("FOXCDX","FOXDBE","CDXDBE")
+
+      // use default key
+      IF(cKey==NIL)
+        cKey :=  "A5:25:11:DA:1C:5C:72:9A:C9:78:03:FD:65:DF:0A:32"
+      ENDIF
+
+      oKey := SecureKey():new()
+      oKey:setStrKey(cKey)
+
+      // create a CryptTable()-instance
+      oCryptedDbf := CryptTable():new(,oKey)
+
+      // destroy key instance
+      oKey:destroy()
+  
+      // crypted tables are automatically detected
+      USE crypted NEW ALIAS secure
+      oCryptedDbf:enable()
+      Browse()
+      CLOSE ALL
+   RETURN
+</pre><h3 class="Heading" id="SPC-00330-0580"><a name="Example">Filling a new table using encryption </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In this example, a new table is filled with data
+// using encryption
+
+   #include "crypt.ch"
+
+   PROCEDURE MAIN()
+      LOCAL oKey
+      LOCAL oCryptedDbf
+      LOCAL aTarStruct
+
+      oKey := SecureKey():generate()
+      ? "Key:", oKey:toString(,":")
+
+      // create a CryptTable()-instance
+      oCryptedDbf := CryptTable():new(,oKey)
+
+      // destroy key instance
+      oKey:destroy()
+
+      aTarStruct := oCryptedDbf:setupStruct({{"ID", "C", 4, 0}, {"NAME", "C", 20, 0}}
+                                            ,"FOXCDX")
+
+      DbCreate("crypted", aTarStruct)
+      USE crypted NEW ALIAS secure
+
+      // enable automatic encrypting/decrypting 
+      oCryptedDbf:enable()
+
+      secure-&gt;(DbAppend())
+      secure-&gt;id   := "0001"
+      secure-&gt;name := "Valentina Titowa"
+      secure-&gt;(DbAppend())
+      secure-&gt;id   := "0002"
+      secure-&gt;name := "Natalya Sayko"
+      secure-&gt;(DbAppend())
+      secure-&gt;id   := "0003"
+      secure-&gt;name := "Leonid Menaker"
+
+      // disable automatic encrypting/decrypting 
+      oCryptedDbf:disable()
+      CLOSE ALL
+  
+   RETURN
+
+   // Load FOXCDX DatabaseEngine as it is required
+   PROCEDURE DBESYS
+     DbeLoad("FOXDBE")
+     DbeLoad("CDXDBE")
+     DbeBuild("FOXCDX","FOXDBE","CDXDBE")
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="AesCrypt().html">AesCrypt()</a>
+<br>
+<a href="SecureKey().html">SecureKey()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+crypt.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+ASUED10.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+ASUED10.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,94 @@
+<html>
+<head>
+<title>XmlNode():getNodes()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link rel=stylesheet type="text/css" href="../css/xppref.css">
+</head>
+<body id="REF-03100-2110">
+<script language="JavaScript">feature_id = "F18DAQ";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<a name="top"></a>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-03100-2210" href="XmlNode()$getParent().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-03100-3010" href="XmlNode()$getNamespace().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="XmlNode()$getNodes().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="Hd1">XmlNode:getNodes()</h1>
+<a id="REF-03100-2120"></a><p class="Descr">Gets all or a subset of subnodes.
+
+</p>
+<a name="syntax" /><pre class="Syntax">:getNodes( [&lt;bFilter&gt;] ) --&gt; aNodes
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;bFilter&gt;
+</dt><dd><p class="Para"><a id="REF-03100-2150" name="REF-03100-2150"></a><span class="updated">A codeblock representing a logical expression which is evaluated
+for each subnode. The codeblock receives as its first parameter
+the <a id="REF-03100-0000" href="XmlNode().html">XmlNode()</a> object for which the codeblock is evaluated.
+Only nodes for which the codeblock returns .T. (true) are added 
+to the return array.
+If <i>&lt;bFilter&gt;</i> is not passed, all subnodes are added to the
+return array.
+</span></p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">An array of <a id="REF-03100-0000" href="XmlNode().html">XmlNode()</a> objects representing the subnodes assigned 
+to the node object.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para"><a id="REF-03100-2190" name="REF-03100-2190"></a><span class="updated">The method <i>:getNodes()</i> collects all or a subset of subnodes
+assigned to a node object. By passing a codeblock in the optional 
+<i>&lt;bFilter&gt;</i> parameter, a user-defined filter can be implemented 
+so that <i>:getNodes()</i> returns only subnodes matching a certain
+criteria.
+
+</span></p><pre class="Code">// In this example, a codeblock is used to implement a filter criteria for
+// XML nodes to be returned by the method XmlNode:getNodes()
+PROCEDURE Main
+   LOCAL cXml
+   LOCAL oRootNode
+   LOCAL bFilter
+   LOCAL aNodes
+
+   TEXT INTO cXml TRIMMED
+   &lt;?xml version="1.0" encoding="UTF-8"?&gt;
+   &lt;list&gt;
+     &lt;crew firstname="James" lastname="Kirk" rank="Captain" /&gt;
+     &lt;crew firstname="Nyota" lastname="Uhura" rank="Chief Communications Officer" /&gt;
+     &lt;crew firstname="Pavel" lastname="Chekov" rank="Navigator" /&gt;
+    &lt;/list&gt;
+   ENDTEXT
+
+   /*
+    * Query all nodes having "Uhura" assigned to the attribute "lastname"
+    */
+   oRootNode := XmlSimpleParser( cXml )
+   bFilter := { |oXmlNode| oXmlNode:LastName == "Uhura" }
+   aNodes := oRootNode:getNodes( bFilter )
+
+   ? aNodes[1]:toXML() // -&gt; &lt;crew firstname="Nyota" lastname="Uhura" rank="Chief Communications Officer"/&gt;
+
+   WAIT
+RETURN
+</pre>
+
+<a name="Bottom">&nbsp;</a>
+</body>
+</html>

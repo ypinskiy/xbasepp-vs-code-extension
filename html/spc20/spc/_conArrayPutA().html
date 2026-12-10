@@ -1,0 +1,161 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>_conArrayPutA()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="SPC-00460-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CNY";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="SPC-00470-0000" href="_conCharSetIsAnsi().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="SPC-00450-0000" href="_conArrayPut().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="_conArrayPutA().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="_conArrayPutA().html#seealso">See also</a>
+</li>
+<li>
+<a href="_conArrayPutA().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">_conArrayPutA()</h1>
+<p class="descr">Assign the value of a container to an element of an array of any dimension.
+</p>
+<a name="syntax" /><pre class="Syntax">XPPAPIRET _conArrayPutA(ContainerHandle chArray,
+                        ContainerHandle chValue,
+                        int *index);
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>ContainerHandle chArray
+</dt><dd><p class="Para">Handle of a container of array type whose element is to have its
+value changed.
+</p></dd><dt>ContainerHandle chValue
+</dt><dd><p class="Para">Handle of a container which has the new value.
+</p></dd><dt>Integer* index
+</dt><dd><p class="Para"><i>index</i> is a 0-terminated field of integers that describe the array index.
+For example, if the value of element [1][2] of the Array <i>chArray</i> has to
+be changed, <i>index</i> has to point to a field {1,2,0}.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function returns an error code (XPP_ERR_...) when the operation
+was not successful, otherwise the return value is NULL.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function <i>_conArrayPutA()</i> is used to change the values of array
+elements. Xbase++ arrays can contain elements of different types. The
+value of the passed container <i>chValue</i> is merely copied into the array element
+defined by the field pointed to by <i>index</i>.
+</p><p class="Para"></p>
+<h3 class="Heading" id="SPC-00460-0140"><a name="Example"> </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">#include &lt;windows.h&gt;
+
+#include "xppdef.h"
+#include "xpppar.h"
+#include "xppcon.h"
+
+XPPRET XPPENTRY MyCAPIFunction(XppParamList paramList)
+{
+   /* Declare and initialize variables */
+   ContainerHandle chArray;
+   ContainerHandle chDest;
+   ContainerHandle chOldValue;
+   BOOL bchArrayRef;
+   int index[] = { 1,2,0 };
+
+   /* Get array from parameter list. It is expected to */
+   /* be the first parameter.                          */
+   chArray = _conParam( paramList, 1, &amp;bchArrayRef );
+
+   /* Get old value from array field [1,2]. */
+   /* A two dimensional array is expected.  */
+   chOldValue = _conArrayGetA( chArray, NULLCONTAINER, index);
+
+   /* Prepare container */
+   chDest = _conPutC( NULLCONTAINER, "New Value" );
+
+   /* Store new value to array field [1,2] */
+   if (_conArrayPutA( chArray, chDest, index))
+   {
+     /* Operation unsuccessful... */
+     /* ...handle the error.      */
+   }
+
+   /* Return old value */
+   _conReturn( paramList, chOldValue );
+
+   /* Release containers */
+   _conRelease( chArray );
+   _conRelease( chDest );
+   _conRelease( chOldValue );
+}
+
+
+
+/* Xbase++ Code */
+PROCEDURE Main
+   LOCAL aMyArray := { {"A", "A"}, ;
+                       {"B", "B"}, ;
+                       {"C", "C"}  }
+
+   CLS
+
+   ? aMyArray
+
+   ? MyCAPIFunction( aMyArray )
+
+   ? aMyArray
+RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="_conArrayGet().html">_conArrayGet()</a>
+<br>
+<a href="_conArrayGetA().html">_conArrayGetA()</a>
+<br>
+<a href="_conNewArray().html">_conNewArray()</a>
+<br>
+<a href="_conSizeA().html">_conSizeA()</a>
+<br>
+<a href="_conTypeA().html">_conTypeA()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+xppcon.h
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XppRt1.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>-&gt;</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-01150-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-01080-0000" href="Op_and.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-00980-0000" href="Op_decrement.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="Op_alias.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('Op_alias.html#Example')">Example</a>
+</li>
+<li>
+<a href="Op_alias.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">-&gt;</h1>
+<a id="REF-01150-0010"></a><p class="descr">Alias operator (binary): selects a work area.
+
+</p>
+<a name="syntax" /><pre class="Syntax">&lt;AliasName&gt; -&gt; &lt;FieldName&gt;
+&lt;AliasName&gt; -&gt; (&lt;Expression&gt;)
+(&lt;nArea&gt;)   -&gt; &lt;FieldName&gt;
+(&lt;nArea&gt;)   -&gt; (&lt;Expression&gt;)
+FIELD       -&gt; &lt;VarName&gt;
+MEMVAR      -&gt; &lt;VarName&gt;
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;AliasName&gt;
+</dt><dd><p class="Para"><i>&lt;AliasName&gt;</i> designates the alias name of a work area where a file
+previously opened with the command USE or the function DbUseArea() is
+available.
+</p></dd><dt>&lt;nArea&gt;
+</dt><dd><p class="Para"><i>&lt;nArea&gt;</i> is a numeric expression which indicates the ordinal
+position of the work area that is to be selected.
+</p></dd><dt>&lt;FieldName&gt;
+</dt><dd><p class="Para"><i>&lt;FieldName&gt;</i> designates the name of a field variable which exists in
+the work area specified with <i>&lt;AliasName&gt;</i> or <i>&lt;nArea&gt;</i>.
+</p></dd><dt>&lt;Expression&gt;
+</dt><dd><p class="Para"><i>&lt;Expression&gt;</i> is any expression which is to be executed in the
+indicated work area. If the expression is not a name for a field
+variable, it must be enclosed in parentheses.
+</p></dd><dt>&lt;VarName&gt;
+</dt><dd><p class="Para"><i>&lt;VarName&gt;</i> designates the name for a memory variable or a field
+variable which can be referenced with one of the two standard alias
+names MEMVAR or FIELD (respectively). The alias name MEMVAR can only be
+used for memory variables which are of storage class PRIVATE or PUBLIC.
+LOCAL and STATIC variables cannot be referenced with the alias
+operator. The alias FIELD always indicates a field variable in the
+current work area.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The alias operator <i>-&gt;</i> explicitly selects a work area (in which a
+file is open) and then evaluates the expression. On the left side of the
+operator should be either the alias name of the work area or a numeric
+value in parentheses indicating the ordinal position of the desired
+work area. On the right side of the operator is either the name of a
+field variable or an expression enclosed in parentheses. The alias
+operator implicitly uses the command SELECT, which selects a work
+area. After the evaluation of the expression on the right side of the
+operator the original work area is restored as the current work area.
+</p><p class="Para">In Xbase++ there are two reserved alias names FIELD and MEMVAR, which
+are used with undeclared variables to specify to the compiler that they
+are field variables or memory variables which are of storage class
+PRIVATE or PUBLIC. These two alias names exist for compatibility reasons
+and their use is not recommended. Instead, declaring or explicitly
+associating each variable with a work area is highly recommended.
+</p><p class="Para">When an undeclared variable in a procedure or user defined function can
+indicate either a memory variable or a field variable, the field
+variable is accessed by default. This default behavior can be changed by
+the compiler switch /V.
+</p>
+<h3 class="Heading" id="REF-01150-0170"><a name="Example">The alias operator (-&gt;) </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// This example demonstrates the various syntax
+// possibilities of the alias operator.
+
+   PROCEDURE Main
+     LOCAL nCustArea, nInvArea
+
+      USE Customer NEW
+      INDEX ON Name TO Customer
+      USE Invoices ALIAS Inv NEW
+      nCustArea := Customer-&gt;(Select())
+      nInvArea := Inv-&gt;(Select())
+
+      SELECT 100                       // select empty work area
+
+      ? Customer-&gt;Name                 // result: Miller
+      ? Customer-&gt;(Eof())              // result: .F.
+
+      ? (nInvArea)-&gt;(Eof())            // result: .F.
+
+      Inv-&gt;(DbAppend())                // create new record
+
+      REPLACE Inv-&gt;CustomerNr ;        // data copied from work area
+          WITH (nCustArea)-&gt;CustomerNr // (numeric) to work area (Alias)
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="FIELD.html">FIELD</a>
+<br>
+<a href="../xppfcref/FieldName().html">FieldName()</a>
+<br>
+<a href="../xppfcref/FieldPos().html">FieldPos()</a>
+<br>
+<a href="../xppfcref/FieldGet().html">FieldGet()</a>
+<br>
+<a href="MEMVAR.html">MEMVAR</a>
+<br>
+<a href="../xppfcref/SELECT.html">SELECT</a>
+
+</p>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Bin2Var()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-03450-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-03460-0000" href="Bin2w().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-09390-0000" href="Bin2UUE().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="Bin2Var().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="Bin2Var().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('Bin2Var().html#Example')">Example</a>
+</li>
+<li>
+<a href="Bin2Var().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">Bin2Var()</h1>
+<a id="REF-03450-0010"></a><p class="descr">Converts the return value of Var2Bin() back to the original value.
+
+</p>
+<a name="syntax" /><pre class="Syntax">Bin2Var( &lt;cBinaryString&gt; ) --&gt; xValue
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cBinaryString&gt;
+</dt><dd><p class="Para"><i>&lt;cBinaryString&gt;</i> is a character string containing the binary
+representation of a value. It is being created by the function Var2Bin().
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function Bin2Var() returns the original value previously converted to a
+binary string by Var2Bin().
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">Bin2Var() is the inverse function of Var2Bin(). A binary character string
+created by Var2Bin() is converted back to the original value with
+Bin2Var().
+</p><a id="REF-03450-0090"></a><p class="Para"><b>Conversion of objects</b>
+
+</p><p class="Para">When objects are converted with Bin2Var(), the method <i>:notifyLoaded()</i>
+is automatically executed if it is declared in the corresponding class.
+This allows for taking appropriate action if an object has non-persistent
+instance variables (VAR...NOSAVE).
+</p>
+<h3 class="Heading" id="REF-03450-0110"><a name="Example">Converting persistent objects </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-03450-0110"></a><pre class="Code">// The example demonstrates how objects are notified when they are
+// converted from binary representation to the original data type.
+// The method :notifyLoaded() is implemented in the class MyClass
+// and executed after Bin2Var().
+
+   #include "Common.ch"
+
+   PROCEDURE MAIN
+      LOCAL cString := "Object 1"
+      LOCAL aArray  := {"Hello", "World"}
+      LOCAL obj1, obj2
+
+      obj1 := MyClass():new( cString )
+      obj2 := MyClass():new( aArray )
+
+      ? "Objects are created"
+
+      obj1:show()
+      obj2:show()
+
+      WAIT "About to convert objects, press a key"
+
+      ? Valtype( obj1 ) + Valtype( obj2 )  // Result: "OO"
+
+      obj1 := Var2Bin( obj1 )
+      obj2 := Var2Bin( obj2 )
+
+      ? Valtype( obj1 ) + Valtype( obj2 )  // Result: "CC"
+
+      WAIT "About to convert back, press a key"
+
+      obj1 := Bin2Var( obj1 )
+      obj2 := Bin2Var( obj2 )
+
+      WAIT
+   RETURN
+
+
+   ************
+   CLASS MyClass
+      EXPORTED:
+      VAR iVar
+
+      INLINE METHOD init( xValue )
+         DEFAULT xValue TO ::className()
+         ::iVar := xValue
+      RETURN self
+
+      INLINE METHOD notifyLoaded
+         ? "I am restored:", ::iVar
+      RETURN self
+
+      INLINE METHOD show
+         ? ::iVar
+      RETURN self
+   ENDCLASS
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="RESTORE.html">RESTORE</a>
+<br>
+<a href="Var2Bin().html">Var2Bin()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Dynamic library</dt>
+<dd>
+XPPRTL.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

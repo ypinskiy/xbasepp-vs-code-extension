@@ -1,0 +1,80 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_codeedit()</h2>
+<h3>Edit a Code Table</h3>
+ DC_CodeEdit() is an editor that is used to maintain the DCCODES.DBF
+ dictionary file.  Code Tables are groups of records that are 
+ loaded into an array pick-list and used in validations when 
+ using the eXPress++ data-driven Browse and Edit (data-entry)
+ system.  When a "T" validation is used in a field-array, this 
+ pops-up a code table pick-list for the operator to choose 
+ possible values.  Code tables can also be used in custom 
+ applications where validations and/or choice boxes are required.<br><br> For example a code table named "POSITION" can be added to
+ provide a picklist of available entries for a field of
+ baseball player positions.  They would be entered in a code
+ table as follows:<br><br>  1B  -  First Base
+  2B  -  Second Base
+  3B  -  Third Base
+  P   -  Pitcher
+  SS  -  Short Stop
+  RF  -  Right Field
+  LF  -  Left Field
+  CF  -  Center Field
+  C   -  Catcher<br><br> A choice from this table can then be selected by calling 
+ DC_CodeGet() in a validation or popup routine.<br><br>
+<h3>Syntax:</h3><pre>dc_codeedit ( [ <a href=#dc_codeedit:cCodeTable>&#060cCodeTable&#062</a> | &#060aCodeTable&#062 ] ) -&#062 aCodeTable
+</pre>
+<h3>Returns:</h3><pre> A 2-dimensional array of two sub-arrays.
+
+ The first array contains general information about the
+ screen group.
+
+  Element  Type   Description
+  -------  ----  --------------------------------------
+    [1]     C    Code Table Name (up to 8 characters)
+    [2]     C    Code Table Description
+
+ The second array contains one sub-array for each code
+ table item.
+
+  Element  Type   Description
+  -------  ----  ---------------------------------------
+    [1]     C    Code Table Name (up to 8 chars)
+    [2]     C    Code Name (up to 10 chars)
+    [3]     C    Code Description (up to 50 chars)
+    [4]     C    Code Sequence (used for indexing file)
+    [5]     C    Code UR (reserved)
+
+
+
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_codeedit:cCodeTable"></a>&#060cCodeTable&#062 is the name of the code table in DCCODES.DBF
+to load and edit (up to 8 characters) or &#060aCodeTable&#062 is a
+Code Table array.  See RETURNS for a specification of this
+array.  If no parameter is passed, a pick-list of all Code
+Tables in DCCODES.DBF will be displayed.
+
+</pre>
+<h3>Notes:</h3> The DCCODES.DBF file and its indexes will be created by the DC_CodeOpen() function if it they do not already exist.
+<h3>Examples:</h3><pre> -- Example 1 --
+ // Load a code table from the dictionary and edit it //
+ DC_CODEDIT()
+
+ -- Example 2 --
+ // Edit code table "POSITION"
+ DC_CODEEDIT("POSITION")
+
+ -- Example 3 --
+ // Edit a code table array and save it to dictionary //
+ aCodeTable := DC_CodePick()
+ aCodeTable := DC_CODEDIT( aCodeTable )
+ DC_CodeSave( aCodeTable )
+
+
+
+</pre>
+<h3>Files:</h3><pre>_DCCODES.PRG, DCLIP1.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="INTERP_CODE EDIT.HTM">CODE EDIT</A>
+</pre>
+</html>

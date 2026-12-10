@@ -1,0 +1,181 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Macro operator</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-00640-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-00650-0000" href="Operations_and_Operators_for_Complex_Data_Types.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-00630-0000" href="Alias_operator.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Macro operator</span>
+<a id="REF-00640-0010"></a><p class="Para">
+The macro operator interprets character strings as program code during
+runtime of a program and executes the code contained in the character
+string. When the macro operator is found within a character string or
+within text, parts of the text are replaced with the contents of the
+variable which follows the macro operator.
+</p><p class="Para">The character string that the macro operator interprets at runtime can
+contain only expressions and not commands or statements. Also, all names
+or symbols for functions and variables referenced within the character
+string must exist at runtime. A character string containing names for
+LOCAL or STATIC variables or STATIC functions cannot be interpreted by
+the macro operator, since the corresponding symbol references are
+resolved at compile time and no longer exist at runtime.
+</p><p class="Para">The length of character strings which the macro operator can interpret
+or compile is not limited in Xbase++.
+</p><p class="Para"><b>Text substitution</b>
+</p><p class="Para">Within a character string, the names (or symbols) of PRIVATE or PUBLIC
+variables can appear preceded by the macro operator. A period can appear
+after the variable name to separate the symbol from the remaining text.
+In such a character string, the variable references within the character
+string are replaced at runtime with the contents of the corresponding
+memory variables. This substitution can only occur when the contents of
+the memory variable is also a character string. An example of text
+substitution is shown in the following program code:
+
+</p><pre class="Code">      PRIVATE cDay, cTime
+
+      cDay  := CDow(Date())
+      cTime := Time()
+
+      ? "Today is &amp;cDay., the time is &amp;cTime.!"
+
+      // result: Today is Tuesday, the time is 17:46:28!
+</pre>
+<p class="Para">This type of text substitution can only be performed using the contents
+of PRIVATE and PUBLIC variables. When the symbol for the variable does
+not exist at runtime, a runtime error occurs.
+</p><p class="Para"><b>Compiling at runtime</b>
+</p><p class="Para">When the macro operator appears in front of a variable of "character"
+data type or when it appears in front of a character expression enclosed
+in parentheses, the character string is interpreted as program code, the
+code is executed, and the result is returned. The macro operator
+compiles the contents of the character variable or the result of the
+character expression during runtime of the program. The following
+program code shows an example:
+
+</p><pre class="Code">      cDay := "CDow(Date())"          // variable containing character
+                                      // expression
+                                      // compile contents of variable
+      ? &amp;cDay                         // result: Tuesday
+
+      ? FieldName(1)                  // result: NAME
+
+      cFieldValue := &amp;(FieldName(1))  // compile character expression
+      ? cFieldValue                   // result: King
+</pre>
+<p class="Para">When the characters to be compiled contain references to functions or
+variables, the names or symbols must be visible at runtime. Functions
+referenced in the string cannot be declared using STATIC FUNCTION and
+must be linked into the program. Note that if a function is called only
+via the macro operator, its function name only appears within character
+strings and does not otherwise appear in the program. The corresponding
+function must, therefore, be identified to the linker using the
+statement REQUEST in order for the function to be linked into the
+executable file.
+</p><p class="Para">Variables referenced within the character string must be of the storage
+class PRIVATE or PUBLIC. The symbols for LOCAL and STATIC variables do
+not exist at runtime of the program and therefore cannot be compiled
+using the macro operator. The value of a PRIVATE or PUBLIC variable can
+be of any data type. This means that within a character string that is
+macro compiled at runtime, arrays and objects can be accessed if they
+are referenced in a PRIVATE or PUBLIC variable.
+
+</p><pre class="Code">      PRIVATE nNumber := 100, cString := "Xbase++"
+
+      cMacro := "QOut( nNumber, cString )"
+      ? &amp;cMacro                               //  result: 100 Xbase++
+                                              //            NIL
+</pre>
+<p class="Para">The macro operator returns the value of the last expression from the
+compiled character string as the result. For this reason, the
+<i>&amp;cMacro</i> in the above example outputs the specified values and NIL
+on two lines. On the first line, the values are output from the compiled
+character string using QOut(). In the second line the result of the
+macro operator is displayed using the command <i>?</i> (the return value
+of QOut() is NIL). The macro operator compiles a character string at
+runtime, executes the code resulting from it, and returns the result of
+the last expression in the character string.
+</p><p class="Para"><b>Create variables at runtime</b>
+</p><p class="Para">Using the macro operator, it is possible to dynamically create
+variables at runtime of a program whose name (or identifier) is not
+known when the application is written. This is demonstrated in the
+following example:
+
+</p><pre class="Code">      cVarName := "cPrivate"
+      ? Type("cPrivate")                      // result: U
+
+      PRIVATE &amp;cVarName := "Xbase++"
+
+      ? cVarName                              // result: cPrivate
+      ? &amp;cVarName                             // result: Xbase++
+
+      ? Type("cPrivate")                      // result: C
+      ? cPrivate                              // result: Xbase++
+</pre>
+<p class="Para">An example of how this technique could be used would be in programming a
+command line interpreter using Xbase++.
+</p><p class="Para"><b>Nested macro operations</b>
+</p><p class="Para">The macro operator can be nested to any depth. The following program
+code shows an example of nesting:
+
+</p><pre class="Code">      LOCAL   cLocal   := "Xbase"
+      PUBLIC  cString  := "James Bond's BMW"
+      PRIVATE Xbase    := "&amp;cString"
+
+      ? cLocal                            // result: Xbase
+      ? &amp;cLocal                           // result: James Bond's BMW
+</pre>
+<p class="Para">In the example, the expression <i>&amp;cLocal</i> is compiled to the
+expression <i>&amp;cString</i>, because the variable <i>cLocal</i> contains the
+identifier of the PRIVATE variable <i>XBase</i>. Subsequently,
+<i>&amp;cString</i> is compiled and results in the character string "James
+Bond's BMW", which is the contents of the PUBLIC variable <i>cString</i>.
+
+</p><p class="Para"><b>The macro operator in commands</b>
+</p><p class="Para">The macro operator cannot interpret Xbase++ commands, since these are
+translated to function calls by the preprocessor. However, the operator
+can be used in command arguments. The following lines show an example:
+
+</p><pre class="Code">      PRIVATE cFileName := "CUSTOMER.DBF"
+
+      USE Customer                        // USE with literal
+      USE (cFileName)                     // USE with parentheses
+
+      USE &amp;cFileName                      // USE with macro operator
+</pre>
+<p class="Para">In the example, the filename for the command USE is specified in three
+different ways. The file name can be optionally specified as a literal,
+a character expression in parentheses or a macro expression. This is
+only possible with commands whose arguments can be specified as a
+literal or as a character expression in parentheses. Generally, with
+these commands the argument should be enclosed in parentheses and not be
+specified using the macro operator.
+</p></div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Query field properties</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="ADS-00320-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BY1";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="ADS-00340-0000" href="ADS_Database_Engine_Commands.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="ADS-00310-0000" href="Inquiring_information_about_the_ADS.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Query field properties</span>
+<p class="Para">When connecting to the Advantage Database Server and using a dictionary connection 
+extended attributes such as field description and validation rules are available. The
+table below lists the DAC constants supported by the ADSDBE.
+</p><p class="Para">Access to the extended attributes is provided through the :setProperty() method of
+the DacField() class.
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="3">DacField() extended properties</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">*)</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="3"> *) ro = read only, rw = read write</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>DAC_FIELD_NULLABLE</td>
+<td>ro</td>
+<td>if .T. field is nullable</td>
+</tr>
+
+<tr>
+<td>DAC_FIELD_READONLY</td>
+<td>ro</td>
+<td>if .T. field is read only</td>
+</tr>
+
+<tr>
+<td>DAC_FIELD_DEFAULT</td>
+<td>ro</td>
+<td>default value for append operation</td>
+</tr>
+
+<tr>
+<td>DAC_FIELD_DESCRIPTION</td>
+<td>ro</td>
+<td>descriptive text for field</td>
+</tr>
+
+<tr>
+<td>DAC_FIELD_RULE</td>
+<td>ro</td>
+<td>validation rule</td>
+</tr>
+
+<tr>
+<td>DAC_FIELD_RULEMESSAGE</td>
+<td>ro</td>
+<td>message if validation rule is violated</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para"><b>DAC_FIELD_NULLABLE</b>
+</p><p class="Para">If .T. field can be nullable, NIL can be assigned and NIL is a valid "value" of the
+database field. Note that ADT tables always default to DAC_FIELD_NULLABLE = .T.
+
+</p><p class="Para"><b>DAC_FIELD_READONLY</b>
+</p><p class="Para">If .T. the database field can only read. An attempt to write to the field
+will raise an runtime error. If.F. read and write operation with the database 
+field are allowed. Note that fields of type AUTOINC are always readonly.
+
+</p><p class="Para"><b>DAC_FIELD_DEFAULT</b>
+</p><p class="Para">If specified this is the default value of the database field at append or
+insert operations.
+
+</p><p class="Para"><b>DAC_FIELD_DESCRIPTION</b>
+</p><p class="Para">Holds a descriptive text for the specific database field.
+
+</p><p class="Para"><b>DAC_FIELD_RULE</b>
+</p><p class="Para">The Advantage Database Server supports validation rules for fields. Using the
+Advantage Dictionary one can specify a maximum and minimum value for a specific
+database field. The ADSDBE automatically creates a valid Xbase++ expression
+to be used by the client application. If for example your table CUSTOMER has an
+AGE field of type numeric and the dictionary has stored a min value of 1 and a 
+max value of 120 the validation rule returned is "FIELD-&gt;AGE &gt;=1 .AND. FIELD-&gt;AGE &lt;= 120".
+The rule expression returned can be used by the client application to perform 
+input validation on the client side instead of relaying on the validation
+mechanism of the Advantage Database Server.
+</p><p class="Para"><b>Note:</b>It is considered a good practice to perform input validation as soon
+as the user enters data, instead of relying on the server side validation
+which happens only when a commit operation takes place.
+
+
+</p><p class="Para"><b>DAC_FIELD_RULEMESSAGE</b>
+</p><p class="Para">This is the message the application can show to the user if the validation
+rule is violated.
+
+</p><p class="Para">The following sample code illustrates how DacField() objects can be retrieved and
+this way access to the extended attributes provided by the Advantage Data Dictionary
+can be achieved.
+
+</p><pre class="Code">01: #include "dac.ch"
+02: #include "adsdbe.ch"
+03:
+04: #pragma library("adac20b.lib")
+05:
+06: PROCEDURE MAIN
+07:
+08: // establish a dictionary connection to the the SALES database
+09: //
+10: oSession := DacSession():New("DBE=ADSDBE";SERVER=\\alaska01\somewhere\sales.add") 
+11:
+12: // open tables
+13: //
+14: USE Customer VIA oSession
+15: USE Orders VIA oSession
+16:
+17: // assuming the customer table has an AGE field
+18: // the DacField object can be retrieved as following:
+19: //
+20: oAge := DacField():QueryObject("CUSTOMER-&gt;AGE")
+21:
+22: // assuming customer has a ZIP Code field the DacField
+23: // object can be retrieved through the dataset reflecting
+24: // the workarea.
+25: //
+26: oCustomer := DacSDataset():QueryObject("CUSTOMER")
+27: oZip      := oCustomer:QueryField("ZIPCODE")
+28:
+29: // access to extended field attributes is provided through
+30: // the :setProperty() method of the object
+31: //
+32: ? "Description:", oAge:setProperty(DAC_FIELD_DESCRIPTION)
+33: ? "Rule       :", oAge:setProperty(DAC_FIELD_RULE)
+34:
+33: RETURN
+</pre>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>RECALL</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-08470-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BJN";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-07010-0000" href="RecCount().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-07000-0000" href="ReadVar().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="RECALL.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="RECALL.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('RECALL.html#Example')">Example</a>
+</li>
+<li>
+<a href="RECALL.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1"><a id="REF-08470-0000" name="REF-08470-0000"></a><span class="updated">RECALL</span></h1>
+<a id="REF-08470-0010"></a><p class="descr"><a id="REF-08470-0010" name="REF-08470-0010"></a><span class="updated">Removes the deletion flag for one or more records.
+
+</span></p>
+<a name="syntax" /><pre class="Syntax">RECALL    ;
+  [FOR    &lt;lForCondition&gt;] ;
+  [WHILE  &lt;lWhileCondition&gt;] ;
+  [NEXT   &lt;nCount&gt;] ;
+  [RECORD &lt;xRecordID&gt;] ;
+  [REST]  ;
+  [ALL]   ;
+  [IN &lt;nWorkArea&gt; | &lt;cAlias&gt; ] ;
+  [NOOPTIMIZE]
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;lForCondition&gt;
+</dt><dd><p class="Para"><i>&lt;lForCondition&gt;</i> is an optional logical expression specifying a
+condition. The deletion flag is removed only for records where
+<i>&lt;lForCondition&gt;</i> returns the value .T. (true).
+</p></dd><dt>&lt;lWhileCondition&gt;
+</dt><dd><p class="Para"><i>&lt;lWhileCondition&gt;</i> is an optional logical expression specifying a
+condition. The deletion flag is removed only as long as
+<i>&lt;lWhileCondition&gt;</i> provides the value .T. (true). As soon as the
+expression results in the value .F. (false), the operation terminates.
+</p></dd><dt>&lt;nCount&gt;
+</dt><dd><p class="Para"><i>&lt;nCount&gt;</i> optionally specifies the number of records whose
+deletion flags are to be removed, starting with the current record.
+</p></dd><dt>&lt;xRecordID&gt;
+</dt><dd><p class="Para"><i>&lt;xRecordID&gt;</i> is an optional record ID (for DBF files it is the
+record number). If a record ID is specified, the deletion flag is
+removed only for the indicated record.
+</p></dd><dt>REST
+</dt><dd><p class="Para">The option REST determines whether the deletion flag is removed only for
+the records from the current record up to the last record. If
+a condition is specified, the option ALL is the default value.
+</p></dd><dt>ALL
+</dt><dd><p class="Para">The option ALL specifies that deletion flags are removed from all data
+records. If a condition is specified, the condition is tested for all
+records.
+</p></dd><dt><a id="REF-08470-0150" name="REF-08470-0150"></a><span class="updated">IN &lt;nWorkArea&gt;</span>
+</dt><dd><p class="Para"><a id="REF-08470-0160" name="REF-08470-0160"></a><span class="updated"><i>&lt;nWorkArea&gt;</i> is a positive integer specifying the ordinal number of
+the work area being selected.
+</span></p></dd><dt><a id="REF-08470-0170" name="REF-08470-0170"></a><span class="updated">IN &lt;cAlias&gt;</span>
+</dt><dd><p class="Para"><a id="REF-08470-0180" name="REF-08470-0180"></a><span class="updated">This argument is either a literal alias name or a character expression
+containing the alias name in parentheses. The alias name indicates
+the work area whose files are to be closed.
+</span></p></dd><dt><a id="REF-08470-0190" name="REF-08470-0190"></a><span class="updated">NOOPTIMIZE NOOPTIMIZE</span>
+</dt><dd><p class="Para"><a id="REF-08470-0200" name="REF-08470-0200"></a><span class="updated">This command option is ignored in Xbase++ 2.0
+</span></p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The file command RECALL removes the deletion flag from records in
+the current work area. When the command is used without further
+specifications, it removes the "Deleted" status only for the current
+record. The deletion flag is set by the command DELETE or the
+function DbDelete(), which cause only a logical deletion of data
+records.
+</p><p class="Para">The visibility of records having the "Deleted" flag can be set
+using the command SET DELETED ON | OFF. Prior to the execution of the
+command RECALL, SET DELETED must be OFF. Otherwise the "Deleted" data
+records are not visible. The command PACK permanently deletes all data
+records with deletion flags from the file. After PACK is called, the
+deleted records can no longer be "undeleted" using RECALL.
+</p><p class="Para">The function DbRecall() used with DbEval() is the functional equivalent
+of the command RECALL.
+</p><p class="Para"><b>Note:</b> When multi-user access is allowed, a record must be
+locked using RLock() before executing the command RECALL. If multiple
+deletion marks are to be removed, the entire file is locked using
+FLock().
+</p>
+<h3 class="Heading" id="REF-08470-0260"><a name="Example">RECALL </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example shows various operations illustrating the
+// effect of the "Deleted" flag of a record
+
+   PROCEDURE Main
+      USE Customer NEW
+
+      SET DELETED ON             // filter out records
+                                 // with deletion flag
+      GO TOP
+      ? RecNo()                  // result: 1
+      ? LName                    // result: King
+
+      DELETE                     // set deletion flag
+      ? Deleted()                // result: .T.
+
+      GO TOP
+      ? RecNo()                  // result: 2
+      ? LName                    // result: Fisher
+      ? Deleted()                // result: .F.
+
+      SET DELETED OFF
+      GO TOP
+
+      ? RecNo()                  // result: 1
+      ? LName                    // result: King
+      ? Deleted()                // result: .T.
+
+      RECALL
+      ? Deleted()                // result: .F.
+
+      CLOSE Customer
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DbEval().html">DbEval()</a>
+<br>
+<a href="DbRecall().html">DbRecall()</a>
+<br>
+<a href="DELETE.html">DELETE</a>
+<br>
+<a href="Deleted().html">Deleted()</a>
+<br>
+<a href="FLock().html">FLock()</a>
+<br>
+<a href="PACK.html">PACK</a>
+<br>
+<a href="ZAP.html">ZAP</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+STD.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

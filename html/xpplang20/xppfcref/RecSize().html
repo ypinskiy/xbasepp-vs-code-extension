@@ -1,0 +1,122 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>RecSize()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-07030-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BQS";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-08480-0000" href="REINDEX.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-07020-0000" href="RecNo().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="RecSize().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="RecSize().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('RecSize().html#Example')">Example</a>
+</li>
+<li>
+<a href="RecSize().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">RecSize()</h1>
+<a id="REF-07030-0010"></a><p class="descr">Returns the length of a record in a work area.
+
+</p>
+<a name="syntax" /><pre class="Syntax">RecSize() --&gt; nBytes
+</pre>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of RecSize() is a integer numeric value indicating the
+length of a record in a work area (in number of bytes). When no
+table is used in the specified work area, the value zero is returned.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The table function RecSize() returns the number of bytes taken up by
+a record in a work area. A table must be open in a work area.
+When the function is used without the alias operator, it returns the
+record length for the current work area. RecSize() returns the sum of
+all field lengths. For DBF files the current length of a record is
+RecSize() + 1, since each record includes a byte reserved for
+indicating "deleted" status (the Deleted() flag).
+</p><p class="Para"><a id="REF-07030-0070" name="REF-07030-0070"></a><span class="updated">With ISAM/DBF tables this function is used with LastRec() and Header() to 
+determine the size of an open DBF file. The file size may be needed for 
+back-up routines creating copies of DBF files, for example.
+</span></p><p class="Para"><a id="REF-07030-0080" name="REF-07030-0080"></a><span class="updated"><b>Note:</b> With SQL result sets the function RecSize() returns an average
+of bytes used by a single record in memory. The SQL LIMIT clause can be used
+to restrict the amount of records hold im memory.
+</span></p>
+<h3 class="Heading" id="REF-07030-0090"><a name="Example">RecSize() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, a UDF is shown which determines
+// the size of a DBF file.
+
+   PROCEDURE Main
+      USE Customer NEW
+
+      ? Header()                  // result: 224
+      ? RecSize()                 // result: 184
+      ? LastRec()                 // result: 100
+
+      ? DbfFileSize()             // result: 18625
+
+      USE
+   RETURN
+
+   FUNCTION DbfFileSize()
+   RETURN ( (RecSize() * LastRec()) + Header() + 1 )
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DiskSpace().html">DiskSpace()</a>
+<br>
+<a href="FCount().html">FCount()</a>
+<br>
+<a href="FieldName().html">FieldName()</a>
+<br>
+<a href="Header().html">Header()</a>
+<br>
+<a href="LastRec().html">LastRec()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

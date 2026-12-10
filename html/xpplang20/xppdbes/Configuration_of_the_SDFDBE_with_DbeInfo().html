@@ -1,0 +1,166 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Configuration of the SDFDBE with DbeInfo()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-10080-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BNQ";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-10090-0000" href="DELDBE_(DATA_Component).html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-10070-0000" href="SDFDBE_(DATA_component).html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Configuration of the SDFDBE with DbeInfo()</span>
+<a id="REF-10080-0010"></a><p class="Para">
+The SDF DatabaseEngine can be configured in specific ways using the
+function DbeInfo(). The SDF file format and the access mechanism can be
+affected when the SDF or TXT file are created. The following table gives
+an overview of the special #define constants that can be passed to the
+function DbeInfo() when the DatabaseEngine is SDFDBE:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="5">Constants for DbeInfo() with the SDF-DBE</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">*)</td>
+
+<td class="xpprefcoltitle">Value</td>
+
+<td class="xpprefcoltitle">Data type</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="5"> *) ro=READONLY , a=ASSIGNABLE</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>SDFDBE_AUTOCREATION</td>
+<td>a</td>
+<td>.F.</td>
+<td>L</td>
+<td>TXT file is automatically created by DbCreate()</td>
+</tr>
+
+<tr>
+<td>SDFDBE_DECIMAL_TOKEN</td>
+<td>a</td>
+<td>.</td>
+<td>C</td>
+<td>Character for decimal point</td>
+</tr>
+
+<tr>
+<td>SDFDBE_LOGICAL_TOKEN</td>
+<td>a</td>
+<td>TF</td>
+<td>C</td>
+<td>Character for logical values</td>
+</tr>
+
+<tr>
+<td>SDFDBE_STRUCTURE_EXT</td>
+<td>a</td>
+<td>SDF</td>
+<td>C</td>
+<td>Extension for the structure file</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">The default values are shown in the column "Value".
+</p><p class="Para"><b>SDFDBE_AUTOCREATION</b>
+</p><p class="Para">This constant determines whether only the SDF file or the SDF file and
+the TXT file are created by DbCreate(). The default value for this
+setting is .F. (false) and the function DbCreate() creates only the SDF
+file (structure file) and not the TXT file by default. If the TXT file
+does not exist when USE or DbUseArea() opens the file, it is created.
+</p><p class="Para">If this setting is .T. (true), DbCreate() generates the SDF file as well
+as an empty TXT file. Any previously existing TXT file with this name is
+overwritten.
+</p><p class="Para"><b>SDFDBE_DECIMAL_TOKEN</b>
+</p><p class="Para">The delimiter for decimal places in numeric values can be set using this
+value. The default is the period. The comma is specified as the
+separator for decimal places in numeric values by the following code:
+</p><pre class="Code">        DbeInfo( COMPONENT_DATA, SDFDBE_DECIMAL_TOKEN, "," )
+</pre>
+<p class="Para">When the delimiter is specified as the ASCII character 0 (= Chr(0)) the
+SDFDBE ignores any delimiters for numeric fields. It then uses the field
+specification as found in the structure extended file (SDF file).
+Example:
+</p><p class="Para">   SDF file:
+
+</p><pre class="Code">      CHAR=C,4,0
+      NUMERIC=N,6,2
+</pre>
+<p class="Para">   TXT file:
+</p><pre class="Code">      AAAA004321
+      BBBB987654
+</pre>
+<p class="Para">In this case the field NUMERIC would have the value 43.21 for the first
+record and 9876.54 for the second one.
+
+</p><p class="Para"><b>SDFDBE_LOGICAL_TOKEN</b>
+</p><p class="Para">This setting specifies the two characters used for logical values and
+specify the values that represent true and false. The default is "TF". A
+character string containing two characters is specified for this
+setting. The first character represents true and the second character
+represents false. The following program code specifies the character "1"
+for the logical value true and the character "0" for the logical value
+false.
+
+</p><pre class="Code">        DbeInfo( COMPONENT_DATA, SDFDBE_LOGICAL_TOKEN, "10" )
+</pre>
+<p class="Para"><b>SDFDBE_STRUCTURE_EXT</b>
+</p><p class="Para">This constant determines the file extension for the structure file (SDF
+file). The default is .SDF.
+
+</p></div><!-- id="content" -->
+</body>
+</html>

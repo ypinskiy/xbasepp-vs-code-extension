@@ -1,0 +1,154 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Filling a multi-selection listbox</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="HRF-00180-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CS1";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="HRF-00190-0000" href="Creating_a_DBF_report_in_HTML_format.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="HRF-00170-0000" href="Retrieving_individual_HTML_tags.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Filling a multi-selection listbox</span>
+<p class="Para">There is a variety of HTML tags that are only valid if they are embedded
+in another particuler tag. The &lt;option&gt; tag is an example for this since
+it must exist within &lt;select&gt;..&lt;/select&gt; and nowhere else, i.e. &lt;option&gt;
+is always a child tag of &lt;select&gt;. In such a case, the HRF class reflecting
+the parent tag has methods for manipulating child tags directly.
+
+</p><p class="Para">We will discuss this by filling a multi-selection listbox dynamically in
+a HTML page and use the template approach as described in the previous
+section. This is the HTML template code:
+
+</p><pre class="Code">&lt;html&gt;
+ &lt;body&gt;
+  &lt;form&gt;
+   &lt;p&gt;Select an option:&amp;nbsp;
+    &lt;select name="LISTBOX"&gt;&lt;/select&gt;
+   &lt;/p&gt;
+  &lt;/form&gt;
+ &lt;/body&gt;
+&lt;/html&gt;
+</pre>
+<p class="Para">We just fill the days of the week as options into the selection list
+because this data is easy to create in PRG code. Note that the MULTIPLE 
+attribute is not set in the template, but will be set in the PRG code.
+
+</p><pre class="Code">01: // LISTBOX.PRG
+02: #pragma Library( "HrfClass.lib" )
+03: 
+04: PROCEDURE Main
+05:    LOCAL oDocument := HTMLDocument():loadFile( "$Listbox.htm" )
+06:    LOCAL oSelect   := oDocument:getElementByName( "LISTBOX" )
+07:    LOCAL oOption, n
+08:    
+09:    FOR n:=1 TO 7
+10:       oOption := oSelect:add( CDoW(Date()+n), Dow(Date()+n) )
+11:       oOption:value := "day" + Ltrim(Str( Dow(Date()+n) ))
+12: 
+13:       IF CDoW( Date()+n ) == CDoW( Date() )
+14:          oOption:selected := .T.
+15:       ENDIF
+16:    NEXT
+17: 
+18:    oSelect:multiple := .T.
+19:    oSelect:size     :=  3
+20:
+21:    oDocument:saveFile( "Listbox.htm" )
+22: RETURN
+</pre>
+<p class="Para">The interesting part of this example program is the FOR..NEXT loop which
+creates the HTMLOptionElement() objects required to reflect the &lt;option&gt;
+tags. The objects are not created via the <i>:new()</i> method, but returned
+by the <i>:add()</i> method in line #10. The HTMLSelectElement() class has
+this method which creates the child objects and inserts them at the
+position specified with the second parameter.
+
+</p><p class="Para">An additional value for an option is assigned to an option object
+in line #11, and today's day is marked as being selected in the list (line #14).
+The HTML code resulting from template file processing then looks like this:
+
+</p><pre class="Code">&lt;html&gt;
+ &lt;body&gt;
+  &lt;form&gt;
+   &lt;p&gt;
+    Select an option:&amp;nbsp;
+    &lt;select name="LISTBOX" multiple size="3"&gt;
+     &lt;option value="day1"&gt;
+      Sunday
+     &lt;/option&gt;
+     &lt;option value="day2"&gt;
+      Monday
+     &lt;/option&gt;
+     &lt;option value="day3"&gt;
+      Tuesday
+     &lt;/option&gt;
+     &lt;option value="day4"&gt;
+      Wednesday
+     &lt;/option&gt;
+     &lt;option value="day5" selected&gt;
+      Thursday
+     &lt;/option&gt;
+     &lt;option value="day6"&gt;
+      Friday
+     &lt;/option&gt;
+     &lt;option value="day7"&gt;
+      Saturday
+     &lt;/option&gt;
+    &lt;/select&gt;
+   &lt;/p&gt;
+  &lt;/form&gt;
+ &lt;/body&gt;
+&lt;/html&gt;
+</pre>
+<p class="Para">Compared to the template, the output contains quite a lot more HTML code, 
+of which the data contribute the smallest part. Most of the additional
+code comes from indentation and the &lt;option&gt; tag. This is something you
+should be aware of when you create complex HTML pages and publish them
+on the Web. Indentation is good to check the HTML output for correctness,
+but it also blows up a HTML file in size which slows down the transfer
+of the file when it is published. 
+ 
+</p><p class="Para">To keep the file size as small as possible, you can remove all indentation
+and line breaks by saving the HTML file in this way:
+
+</p><pre class="Code">   oDocument:saveFile( "Listbox.htm", 0, "" )
+</pre>
+<p class="Para">The result is a stream of HTML code without superfluous indentation and
+line-end markers.
+
+
+</p><p class="Para"></p><p class="Para"><b>Useful links</b>
+</p><p class="Para"><a id="HRF-00670-0000" href="HTMLSelectElement().html">HTMLSelectElement() class reference</a>
+</p><p class="Para"><a id="HRF-00610-0000" href="HTMLOptionElement().html">HTMLOptionElement() class reference</a>
+</p><p class="Para"><a id="HRF-00720-0000" href="HTMLTableElement().html">HTMLTableElement() class reference</a>
+</p><p class="Para"><a id="HRF-00730-0000" href="HTMLTableRowElement().html">HTMLTableRowElement() class reference</a>
+</p><p class="Para"><a id="HRF-00190-0000" href="Creating_a_DBF_report_in_HTML_format.html">Next topic</a>
+
+
+</p></div><!-- id="content" -->
+</body>
+</html>

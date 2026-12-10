@@ -1,0 +1,334 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Using the Standard Package DLL</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="WAA-00530-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CAS";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="WAA-00540-0000" href="User_defined_HTML3_classes.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="WAA-00520-0000" href="My_first_Web_application.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Using the Standard Package DLL</span>
+<a id="WAA-00530-0010"></a><p class="Para">
+The WAA server development kit contains a standard Web application for
+accessing arbitrary database files. It is located in
+the ..\SAMPLES\WAA\ALASKA1 directory where you find the full HTML and PRG
+source code as well as a ready-to-use package DLL. If you don't own Xbase++
+yet, you can develop Web applications with database integration using the
+ALASKA1.DLL package.
+</p><p class="Para">The standard Web application for databases provides for an Edit and a
+Browse view, data collection from remote workstations is possible as well
+as searching data remotely in index files, and filter conditions can be
+defined on the remote station to view subsets of records in a database
+file. An example of how to use the standard Web application is given in
+the file ALASKA1.HTML where all available database operations are used.
+</p><p class="Para">You can program your own Web database applications with the standard
+package DLL by using the predefined name/value pairs for hidden INPUT
+TYPEs. The two views, for example, can be programmed this way:
+
+</p><pre class="Code">01: &lt;HTML&gt;
+02: &lt;HEAD&gt;
+03: &lt;TITLE&gt;Using the Standard Package-DLL&lt;/TITLE&gt;
+04: &lt;/HEAD&gt;
+05: &lt;B&gt;Connect to Customer database &lt;/B&gt;&lt;HR&gt;
+06:
+07: &lt;TABLE ALIGN=LEFT COLS=2 WIDTH=250&gt;&lt;TR&gt;
+08: &lt;TD&gt;
+09: &lt;FORM ACTION="/cgi-bin/waa1gate.exe" METHOD=POST&gt;
+10:    &lt;INPUT TYPE=hidden NAME="WAA_PACKAGE" VALUE="alaska1"&gt;
+11:    &lt;INPUT TYPE=hidden NAME="WAA_FORM"    VALUE="dbedit"&gt;
+12:    &lt;INPUT TYPE=hidden NAME="WAA_USE"     VALUE="customer.dbf"&gt;
+13:    &lt;INPUT TYPE=hidden NAME="WAA_OPTIONS" VALUE="RW"&gt;
+14:    &lt;INPUT TYPE=submit VALUE="   Edit   "&gt;
+15: &lt;/FORM&gt;&lt;/TD&gt;
+16: &lt;TD&gt;
+17: &lt;FORM ACTION="/cgi-bin/waa1gate.exe" METHOD=POST&gt;
+18:    &lt;INPUT TYPE=hidden NAME="WAA_PACKAGE" VALUE="alaska1"&gt;
+19:    &lt;INPUT TYPE=hidden NAME="WAA_FORM"    VALUE="dbbrowse"&gt;
+20:    &lt;INPUT TYPE=hidden NAME="WAA_USE"     VALUE="customer.dbf"&gt;
+21:    &lt;INPUT TYPE=hidden NAME="WAA_OPTIONS" VALUE="RO"&gt;
+22:    &lt;INPUT TYPE=submit VALUE="Browse"&gt;
+23: &lt;/FORM&gt;&lt;/TD&gt;
+24: &lt;/TR&gt;&lt;/TABLE&gt;
+25: &lt;/BODY&gt;
+26: &lt;/HTML&gt;
+</pre>
+<p class="Para">This HTML code is all you need for displaying databases on a remote client
+station and storing remotely edited data on the server. The output
+looks like this:
+
+</p><center class="single_bitmap"><img class="single_bitmap" src="../img/waa03.gif"></center>
+<center><span class="Para"><i><b>Connecting to a DBF file</b></i><br>&nbsp;</span></center>
+<p class="Para">When the Edit pushbutton is clicked, all fields of the current record
+in the CUSTOMER.DBF file are displayed in an Edit view, while the Browse
+pushbutton causes the Web application to return data in tabular form to
+the client station.
+
+</p><center class="single_bitmap"><img class="single_bitmap" src="../img/waaedit.gif"></center>
+<center><span class="Para"><i><b>Remote Edit view of a database</b></i><br>&nbsp;</span></center>
+<center class="single_bitmap"><img class="single_bitmap" src="../img/waabrow.gif"></center>
+<center><span class="Para"><i><b>Remote Browse view of a database</b></i><br>&nbsp;</span></center>
+<p class="Para">The example code
+demonstrates the pattern for using the standard package DLL: the NAME=
+attribute of the &lt;INPUT&gt; tag selects a service while the VALUE= attribute
+is used to specify data for a Web application. We have seen "WAA_PACKAGE"
+and "WAA_FORM" in the previous section already. They are used to address
+the package DLL (<i>alaska1</i> in lines 10 and 18) and the contained function
+(<i>dbedit</i> in line 11 and <i>dbbrowse</i> in line 19). The database to use
+in the Web application is specified with NAME="WAA_USE" in lines 12 and 20,
+where the VALUE= attribute indicates the name of the file (customer.dbf).
+The value "RW" for "WAA_OPTIONS" in line 13 means Read/Write and is the
+opposite of "RO" (read-only) used in line 21.
+</p><p class="Para">As a conclusion, the standard package DLL (ALASKA1.DLL) allows for
+programming standard database applications by using predefined NAME=
+attributes and specifying VALUE= data in the &lt;INPUT&gt; tag of your HTML page.
+All TYPE= attributes are <i>hidden</i> except TYPE=submit (lines 14 and 22).
+The table below gives an overview, a detailed description follows:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Name/Value pairs for the standard package DLL</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Name</td>
+
+<td class="xpprefcoltitle">Value description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>WAA_PACKAGE</td>
+<td>Name of the DLL</td>
+</tr>
+
+<tr>
+<td>WAA_FORM</td>
+<td>Name of the function</td>
+</tr>
+
+<tr>
+<td>WAA_USE</td>
+<td>Database and index file to open</td>
+</tr>
+
+<tr>
+<td>WAA_DBE</td>
+<td>Database Engine for opening the files</td>
+</tr>
+
+<tr>
+<td>WAA_OPTIONS</td>
+<td>Edit mode and list of field names</td>
+</tr>
+
+<tr>
+<td>WAA_KEY</td>
+<td>Record number or index key to search for</td>
+</tr>
+
+<tr>
+<td>WAA_FILTER</td>
+<td>Filter condition for database</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para"><b>NAME="WAA_PACKAGE"</b>
+</p><p CLASS="details" style="padding-left:3em">To access the standard package DLL, VALUE="alaska1" must be used.
+
+</p>
+</table><br>
+<p class="Para"><b>NAME="WAA_FORM"</b>
+</p><p CLASS="details" style="padding-left:3em">Two values can be specified for "WAA_FORM". VALUE="dbedit" displays the
+Edit view and VALUE="dbbrowse" creates a Browse view.
+
+</p>
+<a id="WAA-00530-0200"></a></table><br>
+<p class="Para">
+<b>NAME="WAA_USE"</b>
+</p><p CLASS="details" style="padding-left:3em">The database and optional index files are specified with "WAA_USE". The
+file name of the database comes first and may be followed by a comma
+separated list of index file names. If the file names do not include the
+directory, the files are searched only in the directory of the package DLL.
+For example, these are legal file definitions:
+
+</p>
+<pre class="Code"><p class="Code"><pre style="padding-left:3em;">&lt;INPUT TYPE=hidden NAME="WAA_USE" VALUE="customer.dbf,customer.ntx"&gt;
+
+&lt;INPUT TYPE=hidden NAME="WAA_USE" VALUE="d:\data\customer.dbf"&gt;
+</pre></p></pre>
+<a id="WAA-00530-0230"></a></table>
+<p class="Para">
+<b>NAME="WAA_DBE"</b>
+</p><p CLASS="details" style="padding-left:3em">The DatabaseEngine for opening the database file on the server can be
+selected with "WAA_DBE". Three DatabaseEngines are available for
+database handling: DBFNTX, DBFCDX and FOXCDX.
+
+</p>
+<p class="para"
+ style="padding-left:3em;"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Available DatabaseEngines</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">VALUE=</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2"> *) Default</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>"DBFNTX"  *)</td>
+<td>Memo fields in DBT format, index file in NTX format (Clipper 5.2 compatible)</td>
+</tr>
+
+<tr>
+<td>"DBFCDX"</td>
+<td>Memo fields in DBT format, index file in CDX format (compatible with Clipper 5.2 plus CDX RDD)</td>
+</tr>
+
+<tr>
+<td>"FOXCDX"</td>
+<td>Memo fields in FPT format, index file in CDX format (Visual FoxPro compatible)</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p CLASS="details" style="padding-left:3em">If "WAA_DBE" is omitted, the default DatabaseEngine is used (DBFNTX).
+The following two lines demonstrate how to open a database file together
+with a CDX index file:
+
+</p>
+<pre class="Code"><p class="Code"><pre style="padding-left:3em;">&lt;INPUT TYPE=hidden NAME="WAA_DBE" VALUE="DBFCDX"&gt;
+
+&lt;INPUT TYPE=hidden NAME="WAA_USE" VALUE="customer.dbf,customer.cdx"&gt;
+</pre></p></pre>
+<a id="WAA-00530-0280"></a></table>
+<p class="Para">
+<b>NAME="WAA_OPTIONS"</b>
+</p><p CLASS="details" style="padding-left:3em">The value for "WAA_OPTIONS" defines whether or not data can be edited
+on a remote station and which fields are displayed. The first option
+is "RW" (editable) or "RO" (read-only). After this, a comma separated
+list of field names can be specified. If no fields are given, all
+fields are displayed in a view. The following example specifies two
+fields that can be edited:
+
+</p>
+<pre class="Code"><p class="Code"><pre style="padding-left:3em;">&lt;INPUT TYPE=hidden NAME="WAA_OPTIONS" VALUE="RW,Firstname,Lastname"&gt;
+</pre></p></pre>
+<a id="WAA-00530-0310"></a></table>
+<p class="Para">
+<b>NAME="WAA_KEY"</b>
+</p><p CLASS="details" style="padding-left:3em">The purpose of "WAA_KEY" is to navigate the record pointer or to search
+for data if an index file is open. Without an open index file, the
+VALUE= attribute indicates the record number and must be provided using
+digits. If a database is opened along with an index file, the VALUE=
+attribute indicates the character string to search for in the index. Since
+it is only possible to search for character strings, the index expression
+must yield a value of the data type Character, or Valtype()=="C".
+
+</p>
+<p CLASS="details" style="padding-left:3em">Examples for positioning the record pointer using the record number or
+using an index are found in the ALASKA1.HTML file. The number of the
+desired record or the string to search for is entered in the Web browser
+(client side), and an appropriate response is created by the standard
+package DLL on the server side.
+
+
+</p>
+<a id="WAA-00530-0340"></a></table><br>
+<p class="Para">
+<b>NAME="WAA_FILTER"</b>
+</p><p CLASS="details" style="padding-left:3em">With this attribute, a filter condition can be specified on the client side
+in the VALUE= attribute. This causes the Web application to respond with a
+subset of records, which is a recommended way for keeping the response
+time short. A filter is particularly useful for Browse views, since no
+filter results in an HTML page that lists all records of a database file.
+This can result in quite a long response time, depending
+on how many fields are to be displayed and how many records are stored
+in the database on the server.
+</p>
+<p CLASS="details" style="padding-left:3em">The filter condition must be a valid Xbase++ expression that can be
+compiled using the macro operator. An example is this line:
+
+</p>
+<pre class="Code"><p class="Code"><pre style="padding-left:3em;">&lt;INPUT TYPE=hidden NAME="WAA_FILTER"  VALUE="EMP_ID=='0001'"&gt;
+</pre></p></pre>
+<p CLASS="details" style="padding-left:3em">The filter expression is defined as hidden and the standard package DLL
+would return only those records where the field EMP_ID contains the
+string '0001'. If a filter expression is to be entered on a remote
+station, we would provide for an entry field in the HTML page:
+
+</p>
+<pre class="Code"><p class="Code"><pre style="padding-left:3em;">Enter filter: &lt;INPUT TYPE=text NAME="WAA_FILTER" SIZE=80&gt;
+</pre></p></pre>
+<p CLASS="details" style="padding-left:3em">This example lets a user enter a filter condition which is processed by
+the standard package DLL. If a filter condition entered on a remote station
+contains wrong syntax or field names, the standard package DLL responds
+with an error message.
+
+</p>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,123 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_cgitrans()</h2>
+<h3>Write a transacation to log file</h3>
+ DC_CGITrans() is used to write a transaction record to a 
+ database log named DCCGI.DBF. The record will contain the date
+ and time, the names and values of all passed data variables 
+ (in array format) and the names and values of all passed
+ environment variables (in array format).<br><br> A call to DC_CGITrans() is recommended right after the call to
+ DC_CGIInit() in a CGI program.  This will insure that all 
+ information passed to the program is permanently captured in
+ the event of an error in the program.  It can also be used
+ as a history log to monitor all activity by the program.
+
+<h3>Syntax:</h3><pre> DC_CGITrans() -&#062 lStatus
+</pre>
+<h3>Returns:</h3><pre> A logical .TRUE. if the transaction record was written, .FALSE.
+ otherwise.
+</pre>
+<h3>Arguments:</h3><pre> None.
+</pre>
+<h3>Notes:</h3> The function DC_CGIInit() must be called before using this function.<br><br>
+<h3>Examples:</h3><pre>&#060form METHOD="POST" ACTION="/cgi-bin/waa1gate.exe?dummy=0"&#062
+
+     Your Name &#060input NAME="Name" TYPE="TEXT" size="20"&#062  
+       Company &#060input NAME="Company" TYPE="TEXT" size="20"&#062 
+       Street1 &#060input NAME="Street1" TYPE="TEXT" size="20"&#062
+       Street2 &#060input NAME="Street2" TYPE="TEXT" size="20"&#062
+          City &#060input NAME="City" TYPE="TEXT" size="20"&#062  
+         State &#060input NAME="State" SIZE="10" TYPE="TEXT"&#062  
+           Zip &#060input NAME="Zip" TYPE="TEXT" SIZE="10"&#062
+       Country &#060input NAME="Country" TYPE="TEXT" size="20"&#062
+E-Mail Address &#060input NAME="Email" TYPE="TEXT" size="20"&#062
+         Phone &#060input NAME="Phone" TYPE="TEXT" size="20"&#062
+           Fax &#060input NAME="Fax" TYPE="TEXT" size="20"&#062
+
+&#060input type=hidden name="WAA_PACKAGE" value="DS"&#062
+&#060input type=hidden name="WAA_FORM" value="FreeDownload"&#062
+&#060input type=SUBMIT name="FreeDownload" value="Download!"
+&#060/form&#062
+
+
+FUNCTION _register( oPackage )
+
+oPackage:registerForm( 'FreeDownload' )
+
+RETURN .T.
+
+* -----------------
+
+FUNCTION FreeDownload( oHtml, oContext )
+
+LOCAL cName, cStreet1, cStreet2, cCompany, ;
+      cEmail, cState, cZip, cPhone, cFax, cCountry, cCity
+
+IF !DC_CGIInit(oHtml, oContext)
+  RETURN .f.
+ENDIF
+
+DC_CGITrans()
+
+dbeSetDefault('DBFCDX')
+
+cName := DC_CGIGetParmVal('Name')
+cCompany := DC_CGIGetParmVal('Company')
+cStreet1 := DC_CGIGetParmVal('Street1')
+cStreet2 := DC_CGIGetParmVal('Street2')
+cState := DC_CGIGetParmVal('State')
+cZip := DC_CGIGetParmVal('Zip')
+cEmail := DC_CGIGetParmVal('Email')
+cCountry := DC_CGIGetParmVal('Country')
+cCity := DC_CGIGetParmVal('City')
+cPhone := DC_CGIGetParmVal('Phone')
+cFax := DC_CGIGetParmVal('Fax')
+
+IF Empty(cName) .OR. !'@'$cEmail
+
+  oHTML:message( "Error", ;
+  'Please provide a Name and E-mail Address.&#060p&#062' + ;
+  'Click on your Back Button to return to the download page.&#060p&#062')
+  DC_CGIQuit()
+  RETURN .t.
+
+ELSE
+
+  USE register INDEX register.cdx
+  OrdSetFocus('EMAIL')
+  SEEK Upper(Alltrim(cEmail))
+  IF Eof() .AND. DC_AddRec(10)
+    REPL REGISTER-&#062name WITH cName,;
+         REGISTER-&#062company WITH cCompany,;
+         REGISTER-&#062street1 WITH cStreet1,;
+         REGISTER-&#062street2 WITH cStreet2,;
+         REGISTER-&#062city WITH cCity,;
+         REGISTER-&#062country WITH cCountry,;
+         REGISTER-&#062state WITH cState,;
+         REGISTER-&#062zip WITH cZip,;
+         REGISTER-&#062phone WITH cPhone,;
+         REGISTER-&#062fax WITH cFax,;
+         REGISTER-&#062email WITH cEmail,;
+         REGISTER-&#062filename WITH cVariable,;
+         REGISTER-&#062date WITH Date(),;
+         REGISTER-&#062time WITH Time()
+     UNLOCK
+   ENDIF
+
+   RunShell('/C C:\spimail\sm.exe /t:' + Alltrim(cEmail) + ;
+            ' /s:"File Download Instructions"' + ;
+            ' /m:' + MemoRead('download.txt',,.t.,.t. )
+
+   cHtml += 'An email message has been sent to &#060em&#062&#060b&#062' + Alltrim(cEmail) + ;
+            ' &#060/b&#062&#060/em&#062with download instructions&#060br&#062&#060br&#062'
+
+  DC_CGISend(cHtml)
+
+ENDIF
+
+RETURN</pre>
+<h3>Files:</h3><pre>_DCCGI.PRG, DCLIPX.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_cgiinit.HTM">dc_cgiinit()</A>
+</pre>
+</html>

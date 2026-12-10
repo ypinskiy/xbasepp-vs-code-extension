@@ -1,0 +1,118 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_dbchoice()</h2>
+<h3>A browse-style, moused, database/array pick-list</h3>
+ DC_DBCHOICE() is a database pick-list function that supports
+ one-to-many style picklists, Auto-seeking operation, record
+ tagging, and mouse.<br><br> DC_DBCHOICE() is used with an array object created by
+ DC_DBCHCREATE().
+
+<h3>Syntax:</h3><pre>DC_DbChoice ( <a href=#dc_dbchoice:aObject>&#060aObject&#062</a>, ;
+              @<a href=#dc_dbchoice:nInkey>&#060nInkey&#062</a>, ;
+              [<a href=#dc_dbchoice:cUdfName>&#060cUdfName&#062</a>], ;
+              [<a href=#dc_dbchoice:lPaintItems>&#060lPaintItems&#062</a>], ;
+              [<a href=#dc_dbchoice:lPaintWindow>&#060lPaintWindow&#062</a>], ;
+              [<a href=#dc_dbchoice:lExit>&#060lExit&#062</a>], ;
+              [<a href=#dc_dbchoice:nStartRow>&#060nStartRow&#062</a>], ;
+              [<a href=#dc_dbchoice:aTags>&#060aTags&#062</a>] ) -&#062 aObject      
+
+
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_dbchoice:aObject"></a>&#060aObject&#062 is an array of window and field information created
+by DC_DBCHCREATE().
+
+<a name="dc_dbchoice:nInkey"></a>@&#060nInkey&#062 is a memory variable (passed by reference) to store
+the value of the key hit or mouse-event used to exit the
+pick-list.
+
+<a name="dc_dbchoice:cUdfName"></a>&#060cUdfName&#062 is a User defined function to call between
+keystrokes.
+
+<a name="dc_dbchoice:lPaintItems"></a>&#060lPaintItems&#062 if .TRUE. will repaint all items in the display.
+
+<a name="dc_dbchoice:lPaintWindow"></a>&#060lPaintWindow&#062 if .TRUE. will repaint the entire display window
+and all items.
+
+<a name="dc_dbchoice:lExit"></a>&#060lExit&#062 if .TRUE. will exit after painting the window and/or
+items. If .FALSE. then DC_DBCHOICE() will exit only if a key is
+hit that is a non-navigation key.
+
+<a name="dc_dbchoice:nStartRow"></a>&#060nStartRow&#062 is the display row to place the select bar.
+
+<a name="dc_dbchoice:aTags"></a>&#060aTags&#062 is an optional array of record numbers which will
+may be modified by the operator.  If no valid array name is
+passed and the Tag Mode option was enabled in the &#060aObject&#062
+then the DCTAGS public array will be used for storing the
+record tags.
+
+
+</pre>
+<h3>Examples:</h3><pre> -- Example 1 --
+
+ // Using DC_DBCHCREATE() / DC_DBCHOICE() as a main menu for
+ // help database
+
+  local aObject := ;
+    dc_dbchcreate( { 0, 0, MaxRow(), 79, ' Help Menu ',;
+                  ' Edit     View     Search     Print' },;
+                   { { 'TYPE','Function Type' } ,;
+                     { 'COMMAND','Command Syntax' },;
+                     { 'SHORT','Description' } } )
+ local nInkey, lPaintScrn := lExplode := .t.
+
+ do while  .t.
+
+   select dchelp
+   aObject := ;
+      DC_DBCHOICE( aObject, @nInkey,, lPaintScrn, lExplode )
+   cCode := chr(nInkey)
+   store .f. TO lPaintScrn, lExplode
+
+   do case
+
+     case nInkey=27
+       exit
+
+     case nInkey &#060= -101
+       dc_mousekey( { {MaxRow(),0,MaxRow(),9,'E'},;
+                      {MaxRow(),11,MaxRow(),20,'V'},;
+                      {MaxRow(),22,MaxRow(),29,'S'},;
+                      {MaxRow(),31,MaxRow(),37,'P'} } )
+
+     case cCode='E'
+       do editmenu
+     case cCode='V'
+       do viewmenu
+     case cCode='S'
+       do searchmenu
+     case cCode='P'
+       do printmenu
+
+   endcase
+
+ enddo
+
+
+ -- Example 2 --
+
+ // Using DC_DBCHCREATE() / DC_DBCHOICE() to pick a printer
+ // record.
+
+ local nInkey
+ local aObject := ;
+    DC_DBCHCREATE( { 2,15,MAXROW()-1, 65, 'Select a Printer' } ,;
+                           { {'PTR_DESC','Description'} ,;
+                             {'STR(RECNO(),6)','Number' } } )
+ DC_DBCHOICE( aObject, @nInkey )
+ IF nInkey = K_ENTER
+   RETURN RECNO()
+ ELSE
+   RETURN 0
+ ENDIF
+
+</pre>
+<h3>Files:</h3><pre>_DCDBCHO.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_dbchcreate.HTM">dc_dbchcreate()</A>
+</pre>
+</html>

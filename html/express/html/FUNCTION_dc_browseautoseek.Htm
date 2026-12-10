@@ -1,0 +1,124 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_browseautoseek()</h2>
+<h3>Seek a record/array element based on a data entered into a GET</h3>
+When browsing a database, DC_BrowseAutoSeek() is used to
+automatically seek to a record in a database that matches the 
+text entered into a GET and refresh an associated browse object.<br><br>When browsing an array, DC_BrowseAutoSeek() is used to 
+automatically seek to an element of the array that matches the 
+text entered into a GET and refresh an associated browse object.<br><br>DC_BrowseAutoSeek() is intended to be used in a codeblock that
+is assigned to the :keyboard callback slot of a DCGET object or
+the GET portion of an @..DCSAY..GET object.  It is also intended
+to be used with an @..DCBROWSE object.
+<h3>Syntax:</h3><pre>DC_BrowseAutoSeek( <a href=#dc_browseautoseek:nKey>&#060nKey&#062</a>, ;
+                   <a href=#dc_browseautoseek:oGET>&#060oGET&#062</a>, ;
+                   <a href=#dc_browseautoseek:oBrowse>&#060oBrowse&#062</a>, ;
+                   [<a href=#dc_browseautoseek:aData>&#060aData&#062</a>], ;
+                   [<a href=#dc_browseautoseek:nColumn>&#060nColumn&#062</a>], ;
+                   [<a href=#dc_browseautoseek:bcPrefix>&#060bcPrefix&#062</a>], ;
+                   [<a href=#dc_browseautoseek:bFormat>&#060bFormat&#062</a>], ;
+                   [<a href=#dc_browseautoseek:nSeekDelay>&#060nSeekDelay&#062</a>], ;
+                   [<a href=#dc_browseautoseek:bSeek>&#060bSeek&#062</a>], ;
+                   [@<a href=#dc_browseautoseek:nPointer>&#060nPointer&#062</a>], ;
+                   [<a href=#dc_browseautoseek:lClearGet>&#060lClearGet&#062</a>], ;
+                   [<a href=#dc_browseautoseek:lSeekLast>&#060lSeekLast&#062</a>] ) -&#062 NIL
+
+
+</pre>
+<h3>Returns:</h3><pre> NIL.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_browseautoseek:nKey"></a>&#060nKey&#062 is the numeric value of the key pressed.
+
+<a name="dc_browseautoseek:oGET"></a>&#060oGET&#062 is the DCGET object that is being used to enter the seek
+string.
+
+<a name="dc_browseautoseek:oBrowse"></a>&#060oBrowse&#062 is the @..DCBROWSE object that will be refreshed.
+
+<a name="dc_browseautoseek:aData"></a>&#060aData&#062 is the array being browsed.  If this parameter is not
+used then it is assumed that a database is being browsed.
+
+<a name="dc_browseautoseek:nColumn"></a>&#060nColumn&#062 is the column element of the array to scan for a 
+match.  This parameter is used only with &#060aData&#062 and is a
+required parameter when browsing an array.
+
+<a name="dc_browseautoseek:bcPrefix"></a>&#060bcPrefix&#062 is the a value to insert at the beginning of the 
+seek string.  If a code block, then it must return a string.
+
+<a name="dc_browseautoseek:bFormat"></a>&#060bFormat&#062 is a seek string code block. The user input buffer
+passed to this code block and the return value of code block 
+is used for the seek.
+
+ex: {|c|Right(Space(7)+Alltrim(cString),7)}
+
+<a name="dc_browseautoseek:nSeekDelay"></a>&#060nSeekDelay&#062 is the number of seconds after a key is pressed to
+wait before performing the seek.  This allows a string to be
+typed without performing a seek everytime a key is pressed.
+The default is .1 seconds.
+
+<a name="dc_browseautoseek:bSeek"></a>&#060bSeek&#062 is a code block to use to do the actual seek.  If this 
+argument is not used then the function DC_DbSeek() will be used.
+The code block will receive the keyboard buffer as an argument.
+The code block must return a logical value - .TRUE. if record 
+was found, .FALSE. if not found.
+
+<a name="dc_browseautoseek:nPointer"></a>@&#060nPointer&#062 is a numeric variable (passed by reference) to store
+the array element selected when the user double-clicks on the
+browse or presses ENTER.  This value will be stored only when
+using an array.
+
+<a name="dc_browseautoseek:lClearGet"></a>&#060lClearGet&#062 if .TRUE. (default) will clear the value in the GET
+or the SLE when the ENTER key is pressed.
+
+<a name="dc_browseautoseek:lSeekLast"></a>&#060lSeekLast&#062 will seek the last occurence in the index when seeking
+into a database, other the first occurence will be seeked.
+
+
+</pre>
+<h3>Notes:</h3>When browsing a database, an index must be in focus and thekey of the index must match whatever is being entered by theuser into the GET.<br><br>The seek is a SOFTSEEK, meaning that the record that closelymatches the entered data will be selected.<br><br>When browsing an array the &#060nColumn&#062 element of the array mustmatch whatever is being entered by the user into the GET.<br><br>
+<h3>Examples:</h3><pre>FUNCTION XTest
+
+LOCAL GetList := {}, cSeek := Space(20), oBrowse
+
+SET DEFA TO ..\XDOC
+USE EXPRESS VIA FOXCDX EXCLUSIVE ALIAS 'XDOC'
+SET INDEX TO EXPRESS.CDX
+OrdSetFocus('COMMAND')
+SET DEFA TO
+
+@ 1,1 DCSAY 'Seek' GET cSeek SAYRIGHT PICT '@!' ;
+      KEYBLOCK {|a,b,o|DC_BrowseAutoSeek(a,o,oBrowse)} 
+
+@ 3,1 DCBROWSE oBrowse ALIAS 'XDOC' SIZE 77,11.8
+
+DCBROWSECOL FIELD XDOC-&#062command HEADER "Command" PARENT oBrowse ;
+  WIDTH 7
+
+DCBROWSECOL FIELD XDOC-&#062type  HEADER "Type" PARENT oBrowse ;
+  WIDTH 6
+
+DCBROWSECOL FIELD XDOC-&#062category HEADER "Category" PARENT oBrowse ;
+  WIDTH 6
+
+DCBROWSECOL FIELD XDOC-&#062short HEADER "Short Description" PARENT oBrowse
+
+DCBROWSECOL FIELD XDOC-&#062module HEADER "Module" PARENT oBrowse ;
+
+DCBROWSECOL FIELD XDOC-&#062see_also HEADER "See Also" PARENT oBrowse
+
+DCBROWSECOL DATA {||XDOC-&#062(recno())} HEADER "Record" PARENT oBrowse ;
+  WIDTH 4
+
+DCREAD GUI ;
+    TITLE 'DC_BrowseAutoSeek() Demo' ;
+    FIT ;
+    ADDBUTTONS
+
+RETURN nil
+
+</pre>
+<h3>Files:</h3><pre>_DCFINDX.PRG, DCLIPX.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCBROWSE.HTM">DCBROWSE</A>
+   <A HREF="FUNCTION_dc_findbrowse.HTM">dc_findbrowse()</A>
+</pre>
+</html>

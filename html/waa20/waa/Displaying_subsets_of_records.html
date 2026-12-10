@@ -1,0 +1,169 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Displaying subsets of records</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="WAA-00400-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CAG";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="WAA-00410-0000" href="Displaying_multiple_records.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="WAA-00390-0000" href="The_showroom.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Displaying subsets of records</span>
+<a id="WAA-00400-0010"></a><p class="Para">
+When a Web application distributes data from multiple records of a database,
+it is always a good idea to estimate the volume of data to be transferred
+to a remote station. As a rule of thumb: if the amount of data exceeds
+approximately 50Kb, it is advantageous to transfer subsets of records
+rather than the entire database in order to keep the response time, or
+download time, low. Data for the showroom of the Klondike Computer Shop,
+for example, sum up to an amount of 200Kb. Therefore, the showroom is split
+into four HTML pages displaying consecutive records of the COMPUTER.DBF file.
+This requires the Web application to keep track of the current HTML page
+sent to the client station so that the next or previous set of records can
+be transferred when the user decides to view the corresponding page.
+
+</p><p class="Para">Keeping track of data sent to a Web browser means to maintain the state on
+the client side of the Web application. This can be done
+via <a id="WAA-00380-0000" href="Session_management.html">session management</a>, as described in the previous chapter,
+or by binding a state variable to each HTML page sent to the client station.
+The latter approach is used for the showroom of the Klondike Computer Shop
+to demonstrate another technique for maintaining a state. This approach
+can be used as long as a state requires only one or few variables. Let us
+see now how this is done in SHOWROOM.PRG:
+
+</p><pre class="Code">01: #define  RECORDS_PER_PAGE   8
+02:
+03: FUNCTION PageCount( nRecordsPerPage )
+04: RETURN Int( ( LastRec() / nRecordsPerPage )  + ;
+05:          IIf( LastRec() % nRecordsPerPage &lt;&gt; 0, 1, 0 ) )
+06:
+07:
+08: FUNCTION ViewShowRoom( oHTML, oContext, cPage )
+09:    LOCAL nPageCount 
+10:
+11:    OpenComputerDbf()
+12:    nPageCount := PageCount( RECORDS_PER_PAGE )
+13:
+14:    IF cPage == NIL
+15:       cPage := oHtml:getVar( "START_PAGE" )
+16:    ENDIF
+17:
+18:    IF Val( cPage ) &lt; 1
+19:       cPage := "1"
+20:    ELSEIF Val( cPage ) &gt; nPageCount
+21:       cPage := LTrim( Str(nPageCount) )
+22:    ENDIF
+23:
+24:    Comp-&gt;( DbSkip( RECORDS_PER_PAGE * ( Val(cPage)-1 ) ) )
+25:
+26:    KlondikeHeader( oHtml )
+27:    oHtml:formStart()
+28:
+29:    BuildShopTable( oHtml, oContext )
+30:
+31:    oHtml:setVar( "WAA_PACKAGE" , "Klondike"   )
+32:    oHtml:setVar( "WAA_FORM"    , "Dispatcher" )
+33:    oHtml:setVar( "START_PAGE"  , cPage        )
+34:
+35:    IF cPage &lt;&gt; "1" .AND. nPageCount &gt; 1
+36:       oHtml:submitButton( " Previous Page " , 'NAME="WEB_ACTION"' )
+37:    ENDIF
+38:
+39:    IF Val(cPage) &lt;&gt; nPageCount
+40:       oHtml:submitButton( "   Next Page   " , 'NAME="WEB_ACTION"' )
+41:    ENDIF
+42: 
+43:    oHtml:formEnd()
+44:    KlondikeFooter( oHtml ) 
+45:
+46:    CloseComputerDbf()
+47: RETURN .T.
+48:
+49:
+50: FUNCTION Dispatcher( oHTML, oContext )
+51:    LOCAL cPage   := oHtml:getVar( "START_PAGE" )
+52:    LOCAL cAction := ALLtrim( oHtml:getVar( "WEB_ACTION" ) )
+53: 
+54:    DO CASE
+55:    CASE cAction == "Previous Page"
+56:       cPage := LTrim( Str( Val(cPage)-1 ) )
+57:    CASE cAction == "Next Page"
+58:       cPage := LTrim( Str( Val(cPage)+1 ) )
+59:    ENDCASE
+60: RETURN ViewShowRoom( oHtml, oContext, cPage )
+</pre>
+<p class="Para">Function <i>ViewShowRoom()</i> is invoked by the WAA server. It starts with
+opening the database COMPUTER.DBF in line #11 and determining how many
+HTML pages are required to display all records of the database using the
+RECORDS_PER_PAGE constant. The next step is to retrieve the value of the
+state variable START_PAGE from the HTML3 object in line #15 which is a null
+string when <i>ViewShowRoom()</i> is executed for the first time. As a result,
+the function begins with the first page, or first set of records, and
+moves the record pointer accordingly (lines #18-24).
+
+</p><p class="Para">The definition of the HTML page begins when the record pointer is positioned
+on the first record of the required record set. Data from the records is
+added to the HTML page in function <i>BuildShopTable()</i> which is discussed
+in a next chapter. For now it is important to know that checkboxes are
+created as input controls in this function which allow for selecting one
+or more records when the HTML page is transferred to the client station.
+This means that the checkboxes belong to the same form-definition
+(<i>:formStart()</i> and <i>:formEnd()</i>) as the two submit buttons created
+in lines #36 and #40. Also, the state variable START_PAGE, which is set in
+line #33 for indicating the current page, belongs to this form-definition. 
+
+</p><p class="Para">This leads to the situation that two different submit buttons return
+the same values to the Web application if the user
+clicks either button in the Web browser. However, both submit buttons
+must trigger different actions in the Web application. The ambiguity of
+having two submit buttons returning the same data is resolved by using
+a dispatcher function that detects which submit button is clicked by a
+user. The function's name is bound to the WAA_FORM varible in line #33
+and the variable name WEB_ACTION is attached to both submit buttons.
+
+</p><p class="Para">Now we assume that <i>ViewShowRoom()</i> has completed the HTML page and the
+user has clicked the "Next page" button. What happens? The WAA server
+calls the <i>Dispatcher()</i> function in line #50 where the value of the
+state variable START_PAGE is retrieved from the HTML3 object, plus the
+value of the variable named WEB_ACTION. Its value is the caption of the
+clicked submit button, so that we know that the next page is requested.
+Consequently, the current page is incremented in line #58
+and <i>ViewShowRoom()</i> is called again to build the HTML page containing
+the next set of records.
+
+</p><p class="Para"><b>Note:</b> The program logic for displaying a database page-wise is based on a
+state variable, a dispatcher function and two submit buttons having the
+same variable name but two different captions. This programming technique
+can be used in all situations where a HTML page allows for user input and
+returned data may be processed in different functions. If more than one
+submit button is included in an HTML page, the clicked button can be
+detected by its caption so that the Web application can branch to the
+appropriate function.
+
+</p></div><!-- id="content" -->
+</body>
+</html>

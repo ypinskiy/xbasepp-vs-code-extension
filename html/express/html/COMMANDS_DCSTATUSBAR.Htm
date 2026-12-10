@@ -1,0 +1,501 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCSTATUSBAR</h2>
+<h3>Create a Status Bar area on the perimiter of a dialog</h3>
+DCSTATUSBAR is used to create areas around the perimiter of the
+a dialog window that are automatically resized when the dialog
+is resized and are children of the main XbpDialog() object
+rather than the drawingArea.  This allows for toolbars, message
+areas, progress bars, etc that are anchored to the main dialog
+window and cannot be hidden by other child windows.<br><br>A single dialog may have multiple status bars.  Each status bar 
+can be individually hidden from view which will shift all other
+status bars to the top, bottom, etc.  The status bar is a window
+of the XbpStatic() type class and can be the parent of any other
+type of DC* object.<br><br>
+
+<h3>Syntax:</h3><pre>DCSTATUSBAR &#060oObject&#062          ;
+      [<a href=#DCSTATUSBAR:TYPE>TYPE</a> &#060nType&#062]           ;
+      [<a href=#DCSTATUSBAR:ALIGN>ALIGN</a> &#060nAlign&#062]         ;
+      [<a href=#DCSTATUSBAR:HEIGHT>HEIGHT</a> &#060nHeight&#062]       ;
+      [<a href=#DCSTATUSBAR:WIDTH>WIDTH</a> &#060nWidth&#062]         ;
+      [<a href=#DCSTATUSBAR:SPACING>SPACING</a> &#060nSpacing&#062]     ;
+      [<a href=#DCSTATUSBAR:CARGO>CARGO</a> &#060xCargo&#062]         ;
+      [<a href=#DCSTATUSBAR:PRESENTATION>PRESENTATION</a> &#060aPres&#062]   ;
+      [<a href=#DCSTATUSBAR:PREEVAL>PREEVAL</a> &#060bPreEval&#062] ;
+      [<a href=#DCSTATUSBAR:EVAL>EVAL</a> &#060bEval&#062]           ;
+      [<a href=#DCSTATUSBAR:TITLE>TITLE</a> &#060cTitle&#062]         ;
+      [<a href=#DCSTATUSBAR:HIDE>HIDE</a> &#060bHide&#062]           ;
+      [<a href=#DCSTATUSBAR:ID>ID</a> &#060cId&#062]               ;
+      [<a href=#DCSTATUSBAR:GROUP>GROUP</a> &#060cGroup&#062]         ;
+      [<a href=#DCSTATUSBAR:COLOR>COLOR</a> &#060nFG&#062, &#060nBG&#062]     ;
+      [<a href=#DCSTATUSBAR:ANCHOR>ANCHOR</a> &#060nAnchor&#062]       ;
+
+
+</pre>
+<h3>Arguments:</h3><pre>&#060oStatus&#062 is the name of the variable to assign as a storage
+place for this object.
+
+<a name="DCSTATUSBAR:TYPE"></a>TYPE &#060nType&#062 is the type of status bar.  Status Bars are created 
+using XbpStatic() objects, so valid constants start with the 
+prefix XBPSTATIC_TYPE_ and are listed in XBP.CH.  The default 
+is XBPSTATIC_TYPE_RAISEDBOX.
+
+<a name="DCSTATUSBAR:ALIGN"></a>ALIGN &#060nAlign&#062 is a numeric constant defined in DCDIALOG.CH.
+
+DCGUI_ALIGN_TOP    - Attach statusbar to top of window
+DCGUI_ALIGN_BOTTOM - Attach statusbar to bottom of window
+DCGUI_ALIGN_RIGHT  - Attach statusbar to right side of window
+DCGUI_ALIGN_LEFT   - Attach statusbar to left side of window
+
+<a name="DCSTATUSBAR:HEIGHT"></a>HEIGHT &#060nHeight&#062 is the height (in pixels) of the status bar if
+it has a top or bottom alignment.  This clause is ignored if the
+status bar has a left or right alignment.
+
+<a name="DCSTATUSBAR:WIDTH"></a>WIDTH &#060nWidth&#062 is the width (in pixels) of the status bar if
+it has a left or right alignment.  This clause is ignored if the
+status bar has a top or bottom alignment.
+
+<a name="DCSTATUSBAR:SPACING"></a>SPACING &#060nSpacing&#062 is the number of pixels between child objects
+on the status bar.  The default is 3 pixels.  When a child object
+is placed on a top or bottom status bar, only the &#060row&#062 address
+is significant because this determines the vertical location of
+the object on the status bar.  The &#060column&#062 address is ignored
+because the object is placed to the right of the previous child
+object spaced by &#060nSpacing&#062 pixels.  When a child object is 
+placed on a left or right status bar, only the &#060column&#062 address
+is significant because this determines the horizontal location
+of the object on the status bar.  The &#060row&#062 address is ignored
+because the object is below the previous child object spaced by
+&#060nSpacing&#062 pixels. 
+
+<a name="DCSTATUSBAR:PRESENTATION"></a>PRESENTATION &#060aPres&#062 is a two-dimensional array. If specified,
+this contains presentation parameters for the Statusbar object.
+The first column of the array must contain #define constants 
+from the XBP.CH file starting with the prefix XBP_PP_. These 
+constants define the presentation parameters that can be set 
+for the object and include colors and fonts. The second column 
+of the array in &#060aPres&#062 contains the value for each setting. 
+These are also generally set using #define constants from the
+GRA.CH file.
+
+<a name="DCSTATUSBAR:PREEVAL"></a>PREEVAL &#060bPreEval&#062 is a code block to be evaluated by the GUI 
+reader before the Xbase Parts object is created.  The object is
+passed to the code block.
+
+<a name="DCSTATUSBAR:EVAL"></a>EVAL &#060bEval&#062 is a code block to be evaluated by the GUI reader
+after the Status Bar object is created.  The object is passed
+to the code block.
+
+<a name="DCSTATUSBAR:HIDE"></a>HIDE &#060bHide&#062 is a code block that is evaluated in the event loop.
+This code block must return a logical value.  If the value 
+returned is .TRUE. then the status bar will be hidden from view.  If
+the value returned is .FALSE. then the status bar will be displayed.
+The object is passed as a parameter to the code block.
+
+<a name="DCSTATUSBAR:CARGO"></a>CARGO &#060xCargo&#062 is any kind of data you wish to to add to the
+:cargo container for this object.  The cargo may be accessed
+at any time via the :cargo exported variable, however it will not
+be stored in the same manner it is entered.  The :cargo container
+of DCDIALOG objects is an array of at least three elements:
+
+ [1] - A numeric value that is a pointer to the Getlist array
+       for this object.
+
+ [2] - A pointer to the GetList array.
+
+ [3] - The value of &#060xCargo&#062.
+
+ [4] and up - optional values added by the GUI reader.
+
+<a name="DCSTATUSBAR:ID"></a>ID &#060cId&#062 is a unique identifier for this object.  This ID is used
+with functions like DC_GETOBJECT() to determine the status
+of a get object.  
+
+<a name="DCSTATUSBAR:TITLE"></a>TITLE &#060cTitle&#062 is a title to assign to this object.  The title
+is not displayed on the screen but is simply a description of the
+get object which is saved in the GetList.
+
+<a name="DCSTATUSBAR:GROUP"></a>GROUP &#060cGroup&#062 is a "group" name (case-sensitive) to assign to
+this GetList object.  Assignment to a group makes it possible to
+perform operations only on GetList items which are members of a
+specified group, using functions such as DC_GetRefresh() or 
+DC_ReadGui().
+
+<a name="DCSTATUSBAR:COLOR"></a>COLOR &#060nFG&#062, &#060nBG&#062 are foreground and background colors for the
+statusbar.
+
+<a name="DCSTATUSBAR:ANCHOR"></a>ANCHOR &#060nAnchor&#062 is an option that is used to anchor child items
+to the left rather than the right (default) side of the status bar.
+
+Ex. ..ANCHOR DCGUI_ALIGN_LEFT
+
+</pre>
+<h3>Examples:</h3><pre>/*
+This example demonstrates status bars of all four alignment
+styles in an MDI application.  The first status bar is used as
+a toolbar with buttons to HIDE or SHOW the other status bars.
+*/
+
+
+FUNCTION XTest()
+
+LOCAL GetList := {}, GetOptions, oMenuBar, oFileMenu, oToolBottom, ;
+      oDlg, oDrawingArea, oStatBottom, bReSize, oMsgBox, oProgress, ;
+      oMsgStatic, lTesting := .f., oInsStatic, oNumStatic, ;
+      oCapsStatic, oStatTop, oToolTop, oStatTop2, oToolTop2, ;
+      lHideStatus2 := .f., lHideStatus3 := .f., lHideStatus4 := .f., ;
+      lHideStatus5 := .f., oStatLeft1, oStatLeft2, oStatRight1, ;
+      oToolLeft1, oToolleft2, oToolRight1, oProgressStatic, ;
+      oStatRight2, oToolRight2, lHideStatus6 := .f., lHideStatus7 := .f.
+
+DCMENUBAR oMenuBar
+
+  DCSUBMENU oFileMenu CAPTION 'File' ;
+    MESSAGE 'File Options' INTO oMsgBox ;
+    PARENT oMenuBar
+
+    DCMENUITEM CAPTION 'Browse' ;
+      MESSAGE 'Browse the Documentation Database' ;
+      INTO oMsgBox ;
+      PARENT oFileMenu ;
+      ACTION {|o|o:=Thread():new(), ;
+              o:start({||BrowseWindow(oDlg:drawingArea,oMsgBox,;
+                         oProgress,@lTesting,GetList)}) }
+
+    DCMENUITEM CAPTION 'Exit' ;
+      MESSAGE 'Quit this Program' INTO oMsgBox ;
+      PARENT oFileMenu ;
+      ACTION {||DC_ReadGuiEvent(DCGUI_EXIT_OK,GetList)}
+
+// Top Statusbar #1 with Toolbar
+DCSTATUSBAR oStatTop HEIGHT 20 ALIGN DCGUI_ALIGN_TOP SPACING 0
+
+@ 0,0 DCTOOLBAR oToolTop SIZE 400,20 BUTTONSIZE 100,20 ;
+      TYPE XBPSTATIC_TYPE_RAISEDBOX PARENT oStatTop PIXEL
+
+DCADDBUTTON CAPTION 'Top ToolBar 2' ;
+  ACTION {||lHideStatus2 := !lHideStatus2, ;
+            DC_GetRefresh(GetList), ;
+            DC_StatusBarRePaint(oDlg)} ;
+  PARENT oToolTop PIXEL
+
+DCADDBUTTON CAPTION 'Bottom StatusBar' ;
+  ACTION {||lHideStatus3 := !lHideStatus3, ;
+            DC_GetRefresh(GetList), ;
+            DC_StatusBarRePaint(oDlg)} ;
+  PARENT oToolTop PIXEL
+
+DCADDBUTTON CAPTION 'Left ToolBar #1' ;
+  ACTION {||lHideStatus4 := !lHideStatus4, ;
+            DC_GetRefresh(GetList), ;
+            DC_StatusBarRePaint(oDlg)} ;
+  PARENT oToolTop PIXEL
+
+DCADDBUTTON CAPTION 'Left ToolBar #2' ;
+  ACTION {||lHideStatus5 := !lHideStatus5, ;
+            DC_GetRefresh(GetList), ;
+            DC_StatusBarRePaint(oDlg)} ;
+  PARENT oToolTop PIXEL
+
+DCADDBUTTON CAPTION 'Right ToolBar #1' ;
+  ACTION {||lHideStatus6 := !lHideStatus6, ;
+            DC_GetRefresh(GetList), ;
+            DC_StatusBarRePaint(oDlg)} ;
+  PARENT oToolTop PIXEL
+
+DCADDBUTTON CAPTION 'Right ToolBar #2' ;
+  ACTION {||lHideStatus7 := !lHideStatus7, ;
+            DC_GetRefresh(GetList), ;
+            DC_StatusBarRePaint(oDlg)} ;
+  PARENT oToolTop PIXEL
+
+
+// Top Statusbar #2 (Hideable) with toolbar
+DCSTATUSBAR oStatTop2 HEIGHT 20 ALIGN DCGUI_ALIGN_TOP ;
+   HIDE {||lHideStatus2}
+
+@ 0,0 DCTOOLBAR oToolTop2 SIZE 400,20 BUTTONSIZE 50,20 ;
+      TYPE XBPSTATIC_TYPE_RAISEDBOX PARENT oStatTop2 PIXEL
+
+DCADDBUTTON CAPTION 'Button4' ;
+  ACTION {||DC_ReadGuiEvent(DCGUI_EXIT_OK,GetList)} ;
+  PARENT oToolTop2 PIXEL
+
+DCADDBUTTON CAPTION 'Button5' ;
+  ACTION {||DC_ReadGuiEvent(DCGUI_EXIT_OK,GetList)} ;
+  PARENT oToolTop2 PIXEL
+
+DCADDBUTTON CAPTION 'Button6' ;
+  ACTION {||DC_ReadGuiEvent(DCGUI_EXIT_OK,GetList)} ;
+  PARENT oToolTop2 PIXEL
+
+// Bottom Statusbar (Hideable) with message, scrollbar, buttons, key status
+DCSTATUSBAR oStatBottom HEIGHT 28 ALIGN DCGUI_ALIGN_BOTTOM ;
+   HIDE {||lHideStatus3}
+
+@ 3,0 DCSTATIC TYPE XBPSTATIC_TYPE_RECESSEDBOX ;
+      SIZE 300,20 ;
+      PARENT oStatBottom PIXEL OBJECT oMsgStatic
+
+@ 2,2 DCMESSAGEBOX TYPE XBPSTATIC_TYPE_TEXT ;
+      SIZE 300,20 MOTION ;
+      COLOR GRA_CLR_BLUE, GRA_CLR_BACKGROUND ;
+      OBJECT oMsgBox PARENT oMsgStatic PIXEL
+
+@ 3,0 DCSTATIC TYPE XBPSTATIC_TYPE_RECESSEDBOX ;
+      OBJECT oProgressStatic ;
+      SIZE 100,20 PARENT oStatBottom PIXEL
+
+@ 2,3 DCPROGRESS oProgress ;
+      COLOR GRA_CLR_DARKRED, GRA_CLR_BACKGROUND ;
+      TYPE XBPSTATIC_TYPE_TEXT ;
+      SIZE 96,16 PARENT oProgressStatic PIXEL
+
+@ 3,0 DCTOOLBAR oToolBottom SIZE 126,20 BUTTONSIZE 40,20 ;
+      TYPE XBPSTATIC_TYPE_RECESSEDBOX PARENT oStatBottom PIXEL
+
+DCADDBUTTON CAPTION '&Exit' ;
+  ACTION {||DC_ReadGuiEvent(DCGUI_EXIT_OK,GetList)} ;
+  PARENT oToolBottom PIXEL
+
+DCADDBUTTON TYPE XBPSTATIC_TYPE_RAISEDBOX SIZE 3,22 ;
+  PARENT oToolBottom PIXEL
+
+DCADDBUTTON CAPTION '&Cancel' ;
+  ACTION {||lTesting := .f.} ;
+  WHEN {||lTesting} ;
+  PARENT oToolBottom PIXEL
+
+DCADDBUTTON TYPE XBPSTATIC_TYPE_RAISEDBOX SIZE 3,22 ;
+  PARENT oToolBottom PIXEL
+
+DCADDBUTTON CAPTION '&Browse' ;
+  PARENT oToolBottom ;
+  ACTION {|o|o:=Thread():new(), ;
+    o:start({||BrowseWindow(oDlg:drawingArea,oMsgBox:ChildList()[1], ;
+                oProgress,@lTesting,GetList)}) } ;
+  PIXEL
+
+@ 3,0 DCSTATIC TYPE XBPSTATIC_TYPE_RECESSEDBOX ;
+      SIZE 30,20 PARENT oStatBottom PIXEL OBJECT oCapsStatic
+
+@ 1,1 DCSAY '' PARENT oCapsStatic ID 'CAPSLOCK' ;
+      SAYSIZE 28,18 SAYCENTER PIXEL
+
+@ 3,0 DCSTATIC TYPE XBPSTATIC_TYPE_RECESSEDBOX ;
+      SIZE 30,20 PARENT oStatBottom PIXEL OBJECT oNumStatic
+
+@ 1,1 DCSAY '' PARENT oNumStatic ID 'NUMLOCK' ;
+      SAYSIZE 28,18 SAYCENTER PIXEL
+
+@ 3,0 DCSTATIC TYPE XBPSTATIC_TYPE_RECESSEDBOX ;
+      SIZE 30,20 PARENT oStatBottom PIXEL OBJECT oInsStatic
+
+@ 1,1 DCSAY '' PARENT oInsStatic ID 'INSERT' ;
+      SAYSIZE 28,18 SAYCENTER PIXEL
+
+
+// Left Statusbar #1 (Hideable) with toolbar
+DCSTATUSBAR oStatLeft1 WIDTH 45 ALIGN DCGUI_ALIGN_LEFT ;
+   HIDE {||lHideStatus4} TYPE XBPSTATIC_TYPE_TEXT
+
+@ 0,0 DCTOOLBAR oToolLeft1 SIZE 45,1000 BUTTONSIZE 45,20 ;
+      TYPE XBPSTATIC_TYPE_RAISEDBOX PARENT oStatLeft1 PIXEL
+
+DCADDBUTTON CAPTION '1-Test1' PARENT oToolLeft1 PIXEL
+DCADDBUTTON CAPTION '1-Test2' PARENT oToolLeft1 PIXEL
+DCADDBUTTON CAPTION '1-Test3' PARENT oToolLeft1 PIXEL
+DCADDBUTTON CAPTION '1-Test4' PARENT oToolLeft1 PIXEL
+
+// Left Statusbar #2 (Hideable) with toolbar
+DCSTATUSBAR oStatLeft2 WIDTH 45 ALIGN DCGUI_ALIGN_LEFT ;
+   HIDE {||lHideStatus5} TYPE XBPSTATIC_TYPE_TEXT
+
+@ 0,0 DCTOOLBAR oToolLeft2 SIZE 45,1000 BUTTONSIZE 45,20 ;
+      TYPE XBPSTATIC_TYPE_RAISEDBOX PARENT oStatLeft2 PIXEL
+
+DCADDBUTTON CAPTION '2-Test1' PARENT oToolLeft2 PIXEL
+DCADDBUTTON CAPTION '2-Test2' PARENT oToolLeft2 PIXEL
+DCADDBUTTON CAPTION '2-Test3' PARENT oToolLeft2 PIXEL
+DCADDBUTTON CAPTION '2-Test4' PARENT oToolLeft2 PIXEL
+
+// Right Statusbar #1 (Hideable) with toolbar
+DCSTATUSBAR oStatRight1 WIDTH 30 ALIGN DCGUI_ALIGN_RIGHT ;
+   HIDE {||lHideStatus6} TYPE XBPSTATIC_TYPE_TEXT
+
+@ 0,0 DCTOOLBAR oToolRight1 SIZE 30,1000 BUTTONSIZE 30,25 ;
+      TYPE XBPSTATIC_TYPE_RAISEDBOX PARENT oStatRight1 PIXEL
+
+DCADDBUTTON CAPTION BITMAP_EXECUTE_M PARENT oToolRight1 PIXEL
+DCADDBUTTON CAPTION BITMAP_UNDO_M PARENT oToolRight1 PIXEL
+DCADDBUTTON CAPTION BITMAP_REDO_M PARENT oToolRight1 PIXEL
+DCADDBUTTON CAPTION BITMAP_BOLD_M PARENT oToolRight1 PIXEL
+DCADDBUTTON CAPTION BITMAP_ITALIC_M PARENT oToolRight1 PIXEL
+DCADDBUTTON CAPTION BITMAP_UNDERLINE_M PARENT oToolRight1 PIXEL
+DCADDBUTTON CAPTION BITMAP_CODEWRITE_M PARENT oToolRight1 PIXEL
+DCADDBUTTON CAPTION BITMAP_CONFIG_M PARENT oToolRight1 PIXEL
+DCADDBUTTON CAPTION BITMAP_DESIGN_M PARENT oToolRight1 PIXEL
+DCADDBUTTON CAPTION BITMAP_COMMENT_M PARENT oToolRight1 PIXEL
+
+
+// Right Statusbar #2 (Hideable) with toolbar
+DCSTATUSBAR oStatRight2 WIDTH 30 ALIGN DCGUI_ALIGN_RIGHT ;
+   HIDE {||lHideStatus7} TYPE XBPSTATIC_TYPE_TEXT
+
+@ 0,0 DCTOOLBAR oToolRight2 SIZE 30,1000 BUTTONSIZE 30,25 ;
+      TYPE XBPSTATIC_TYPE_RAISEDBOX PARENT oStatRight2 PIXEL
+
+DCADDBUTTON CAPTION BITMAP_BROWSER_M PARENT oToolRight2 PIXEL
+DCADDBUTTON CAPTION BITMAP_CHECKBOX_M PARENT oToolRight2 PIXEL
+DCADDBUTTON CAPTION BITMAP_LISTBOX_M PARENT oToolRight2 PIXEL
+DCADDBUTTON CAPTION BITMAP_DIALOG_M PARENT oToolRight2 PIXEL
+DCADDBUTTON CAPTION BITMAP_EDIT_M PARENT oToolRight2 PIXEL
+DCADDBUTTON CAPTION BITMAP_SPINBUTTON_M PARENT oToolRight2 PIXEL
+DCADDBUTTON CAPTION BITMAP_MLE_M PARENT oToolRight2 PIXEL
+DCADDBUTTON CAPTION BITMAP_GET_M PARENT oToolRight2 PIXEL
+
+
+DCHOTKEY xbeK_INS ACTION {||ReadInsert(!ReadInsert())}
+
+DCGETOPTIONS WINDOWWIDTH 610 ;
+             WINDOWHEIGHT 400
+
+DCREAD GUI OPTIONS GetOptions ;
+   PARENT @oDlg ;
+   TITLE 'Status Bar Example' ;
+   EVAL {|o|SetTimerEvent(100,{||_UpdateStats(GetList)}) }
+
+SetTimerEvent(0)
+
+RETURN nil
+
+* ------------------
+
+STATIC FUNCTION _UpdateStats( GetList )
+
+LOCAL oCapsLock := DC_GetObject(GetList,'CAPSLOCK')
+LOCAL oNumLock  := DC_GetObject(GetList,'NUMLOCK')
+LOCAL oInsert   := DC_GetObject(GetList,'INSERT')
+LOCAL lCaps     := AppKeystate( VK_CAPITAL, .T. )
+LOCAL lNum      := AppKeystate( VK_NUMLOCK, .T. )
+
+IF lNum == APPKEY_PRESSED
+  oNumlock:SetCaption( "Num" )
+ELSE
+  oNumlock:SetCaption( "" )
+ENDIF
+IF lCaps == APPKEY_PRESSED
+  oCapslock:SetCaption( "Caps" )
+ELSE
+  oCapslock:SetCaption( "" )
+ENDIF
+IF ReadInsert()
+  oInsert:SetCaption( "Ins" )
+ELSE
+  oInsert:SetCaption( "Ovr" )
+ENDIF
+
+RETURN nil
+
+* ------------
+
+STATIC FUNCTION BrowseWindow( oDlg, oMsgBox, oProgress, ;
+                lTesting, aMainGetList )
+
+LOCAL GetList := {}, oBrowse, GetOptions
+
+IF !File('..\XDOC\EXPRESS.DBF')
+  DC_MsgBox({'Sorry.  The database required to show this feature',;
+             'is not included in the demonstration version', ;
+             'or the ..\XDOC\EXPRESS.DBF file does not exist'})
+  RETURN nil
+ENDIF
+
+SET DEFA TO ..\XDOC
+USE EXPRESS VIA FOXCDX SHARED ALIAS 'XDOC'
+SET INDEX TO EXPRESS.CDX
+OrdSetFocus('COMMAND')
+SET DEFA TO
+
+@ 0,0 DCSAY ''
+@ 1,0 DCBROWSE oBrowse ALIAS 'XDOC' SIZE 50, 8
+
+DCBROWSECOL DATA {||XDOC-&#062command} HEADER 'Command' ;
+   PARENT oBrowse ;
+   MESSAGE 'This is the Command, Function or Class' ;
+   INTO oMsgBox
+
+DCBROWSECOL DATA {||XDOC-&#062short} HEADER 'Short' ;
+   PARENT oBrowse ;
+   MESSAGE 'This is the Short Description' ;
+   INTO oMsgBox
+
+DCBROWSECOL DATA {||XDOC-&#062type} HEADER 'Type' ;
+   PARENT oBrowse ;
+   MESSAGE 'This is the Type of Help Item' ;
+   INTO oMsgBox
+
+DCBROWSECOL DATA {||XDOC-&#062module} HEADER 'Module' ;
+   PARENT oBrowse ;
+   MESSAGE 'This is the name of the Module containing this item' ;
+   INTO oMsgBox
+
+DCBROWSECOL DATA {||XDOC-&#062see_also} HEADER 'See Also' ;
+   PARENT oBrowse ;
+   MESSAGE 'This is a list of related items' ;
+   INTO oMsgBox
+
+@ 9.5,40 DCPUSHBUTTON CAPTION 'Test' SIZE 10,1.2 ;
+  TOOLTIP 'Test all the records in the database' ;
+  WHEN {||!lTesting} ;
+  TITLE 'eXPress++ Documentation' ;
+  ACTION {||_TestRecords(oMsgBox,oProgress,@lTesting,aMainGetList)}
+
+DCHOTKEY xbeK_INS ACTION {||ReadInsert(!ReadInsert())}
+
+DCGETOPTIONS ;
+   AUTORESIZE ;
+   WINDOWCOL 5 ;
+   CASCADE
+
+DCREAD GUI FIT ;
+   OPTIONS GetOptions ;
+   APPWINDOW oDlg ;
+   TITLE 'eXPress++ Help File'
+
+RETURN nil
+
+* -------------
+
+STATIC FUNCTION _TestRecords( oMsgBox, oProgress, lTesting, aMainGetList )
+
+LOCAL nRecNo := RecNo(), nCount
+
+lTesting := .t.
+DC_GetRefresh(aMainGetList)
+oMsgBox:setCaption('Test in Progress...')
+GO TOP
+nCount := 0
+DO WHILE !Eof() .AND. lTesting
+  DC_AppEvent(@lTesting,0,.01)
+  DC_GetProgress( oProgress, nCount++, RecCount() )
+  Sleep(1)
+  // .. put test code here
+  SKIP
+ENDDO
+oMsgBox:setCaption('Test Completed!  No Errors!')
+
+DC_GetProgress( oProgress, -1, 0 ) // Clear progress box
+
+GO nRecNo
+lTesting := .f.
+DC_GetRefresh(aMainGetList)
+
+RETURN nil
+
+</pre>
+<h3>Files:</h3><pre>DCDIALOG.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCPANEL.HTM">DCPANEL</A>
+</pre>
+</html>

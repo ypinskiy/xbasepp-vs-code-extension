@@ -1,0 +1,55 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_search()</h2>
+<h3>Search all fields in a set of databases for a value</h3>
+ DC_SEARCH() is used to search all fields of specified work
+ areas for matching text and list all occurences of found text.<br><br> The output can be sent to the screen, printer or a file and all
+ occurrences where the text is found will be listed as follows:<br><br> File        Record  Field        Text
+ ----------- ------  ------------ ---------------------------
+ CUSTOMER       123  PHONE        714-555-1212
+ MAILLIST     23567  PHONE_NUM    (619)555-1212<br><br>
+<h3>Syntax:</h3><pre>dc_search ( [<a href=#dc_search:cFileName>&#060cFileName&#062</a>], ;
+            [<a href=#dc_search:cText>&#060cText&#062</a>], ;
+            [<a href=#dc_search:cOutput>&#060cOutput&#062</a>] ) -&#062 nil
+</pre>
+<h3>Returns:</h3><pre> Nil.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_search:cFileName"></a>&#060cFileName&#062 is the name of the database to search.  If no path
+is given then the current SET DEFAULT directory is assumed.  If
+&#060cFileName&#062 is "ALL", then all databases that match the
+currently selected RDD will be searched.  If no argument is 
+passed then a GUI dialog will be displayed prompting for a 
+file name, text and output.
+
+<a name="dc_search:cText"></a>&#060cText&#062 is the text to search for.  This is a case
+non-sensitive search and the first occurrence of the text in
+each field will be listed.  If no argument is passed then a 
+GUI dialog will be displayed prompting for a file name, text 
+and output.
+
+<a name="dc_search:cOutput"></a>&#060cOutput&#062 is the name of the output device.  If no argument is
+given or &#060cOutPut&#062 is a null "" string then the output will go
+to the screen. If &#060cOutPut&#062 = 'PRN' then the output will go to
+the printer, otherwise the output will go to a file named
+&#060cOutPut&#062.  If no extension is included then .PRN is assumed.
+The file will be created in the SET DEFAULT directory.
+
+</pre>
+<h3>Examples:</h3><pre> // search CUSTOMER.DBF for occurrences of "O'BRIEN"
+ // and display results on screen
+ set rdd to 'DBFNTX'
+ DC_SEARCH( 'CUSTOMER', "O'BRIEN" )
+
+ // search CUSTOMER.DBF for occurrences of "O'BRIEN"
+ // and copy results to file OBRIEN.TXT
+ set rdd to 'DBFNTX'
+ DC_SEARCH( 'CUSTOMER', "O'BRIEN", "OBRIEN" )
+
+ // search all .DBF's for occurences of "CLIPPER"
+ set rdd to 'DBFNTX'
+ DC_SEARCH( 'ALL', 'CLIPPER' )
+</pre>
+<h3>Files:</h3><pre>_DCSRCH.PRG, DCLIP2.DLL</pre>
+<h3>See Also:</h3><pre></pre>
+</html>

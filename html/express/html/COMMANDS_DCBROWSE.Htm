@@ -1,0 +1,734 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCBROWSE</h2>
+<h3>Create a BROWSE object for displaying with GUI reader</h3>
+ The command @..DCBROWSE creates a new Browse definition and 
+ adds it to the array named GETLIST which is later processed 
+ by the DC_Read*() functions or by the DCREAD * commands.  
+ The GETLIST array must be first declared and initialized to 
+ the value of {}.  <br><br> The command DCREAD GUI creates the DC_Xbp*() objects and
+ activates the edit mode for all definitions found in the
+ GetList array.<br><br> The command DCREAD HTML creates the DC_Html*() objects and
+ writes the HTML source code.<br><br> A Getlist object remains stored as long as it is referenced 
+ in an array or by a variable.  The commands CLEAR and 
+ CLEAR GETS assign an empty array to the GetList variable. 
+ This also occurs after the completion of the DCREAD command 
+ if it is called without the SAVE option, causing all Get 
+ objects referenced by the GetList array to be released. <br><br> A DCBROWSE object is a parent to DCBROWSECOL objects (the
+ columns of the browse).  DCBROWSE is used to browse either
+ arrays or databases.<br><br> @..DCBROWSE objects can be combined with any objects that
+ that use the DCDIALOG system, such as @..DCSAY..GET, @..DCCHECKBOX, 
+ @..DCRADIO, @..DCBUTTON, @..DCTABPAGE, @..DCTABLE or @..DCHTML*.<br><br> The command is broken into 2 sections to prevent problems
+ with the Microsoft Help Compiler.  See @ .. DCSAY .. GET (2)
+<h3>Syntax:</h3><pre>@ &#060nRow&#062, &#060nCol&#062 DCBROWSE &#060oBrowse&#062 ;
+    [<a href=#DCBROWSE:DATA>DATA</a> &#060aoData&#062 [ELEMENT &#060nElement&#062] ] ;
+    [<a href=#DCBROWSE:ALIAS>ALIAS</a> &#060cAlias&#062] ;
+    [<a href=#DCBROWSE:SIZE>SIZE</a> &#060nWidth&#062 [,&#060nHeight&#062]] ;
+    [<a href=#DCBROWSE:PARENT>PARENT</a> &#060oParent&#062] ;
+    [<a href=#DCBROWSE:PARENTID>PARENTID</a> &#060cParentId&#062] ;
+    [<a href=#DCBROWSE:INTO>INTO</a> &#060aVar&#062] ;
+  * [<a href=#DCBROWSE:POINTER>POINTER</a> &#060nVar&#062] ;
+  * [<a href=#DCBROWSE:DATALINK>DATALINK</a> &#060bLink&#062] ;
+  * [<a href=#DCBROWSE:PRESENTATION>PRESENTATION</a> &#060aPres&#062] ;
+  * [<a href=#DCBROWSE:HEADPRES>HEADPRES</a> &#060aHeadPres&#062] 
+  * [<a href=#DCBROWSE:CURSORMODE>CURSORMODE</a> &#060nCursorMode&#062] ;
+    [<a href=#DCBROWSE:COLOR>COLOR</a> &#060bncFgC&#062 [,&#060ncBgC&#062] ] ;
+    [<a href=#DCBROWSE:CARGO>CARGO</a> &#060xCargo&#062] ;
+  * [<a href=#DCBROWSE:PIXEL>PIXEL</a>] ;
+    [<a href=#DCBROWSE:MESSAGE>MESSAGE</a> &#060bcMsg&#062 [INTO &#060oMsgBox&#062]] ;
+    [<a href=#DCBROWSE:HIDE>HIDE</a> &#060bHide&#062] ;
+    [<a href=#DCBROWSE:WHEN>WHEN</a> &#060bWhen&#062] ;
+  * [<a href=#DCBROWSE:RBSELECT>RBSELECT</a>] ;
+    [<a href=#DCBROWSE:PREEVAL>PREEVAL</a> &#060bPreEval&#062] ;
+    [<a href=#DCBROWSE:EVAL>EVAL</a> &#060bEval&#062] ;
+    [<a href=#DCBROWSE:FONT>FONT</a> &#060bocFont&#062] ;
+  * [<a href=#DCBROWSE:EDIT>EDIT</a> &#060nEditEvent&#062 | &#060aEditEvent&#062 ;
+       [ MODE &#060nbEditMode&#062] ;
+       [ ACTION &#060bEditAction&#062] ;
+       [ EXIT &#060bEditExit&#062 ] ] ;
+  * [<a href=#DCBROWSE:INSERT>INSERT</a> &#060nInsertEvent&#062 ;
+       [ INSMODE &#060nInsMode&#062 ] ;
+       [ DEFAULT &#060abDefault&#062] ;
+       [ ACTION &#060bInsertAction&#062] ;
+       [ EXIT &#060bInserExit&#062] ] ;
+       [ APPEND &#060nAppendEvent&#062] [ APPMODE &#060nAppMode&#062 ] ];
+  * [<a href=#DCBROWSE:DELETE>DELETE</a> &#060nDeleteEvent&#062 ;
+       [ ACTION &#060bDeleteAction&#062] ;
+       [ EXIT &#060bDeleteExit&#062 ] ] ;
+  * [<a href=#DCBROWSE:HANDLER>HANDLER</a> &#060handler&#062 [REFERENCE &#060xRef&#062]] ;
+    [<a href=#DCBROWSE:RELATIVE>RELATIVE</a> &#060oRel&#062] ;
+  * [<a href=#DCBROWSE:ITEMMARKED>ITEMMARKED</a> &#060bItemMarked&#062] ;
+  * [<a href=#DCBROWSE:ITEMSELECTED>ITEMSELECTED</a> &#060bItemSelected&#062] ;
+  * [<a href=#DCBROWSE:MARK>MARK</a> &#060nbMark&#062] ;
+  * [<a href=#DCBROWSE:MKCOLOR>MKCOLOR</a> &#060nbMarkEval&#062, &#060nMFgC&#062 [,&#060nMBgC&#062] ] ;
+    [<a href=#DCBROWSE:ID>ID</a> &#060cId&#062] ;
+  * [<a href=#DCBROWSE:FREEZELEFT>FREEZELEFT</a> &#060aColLeft&#062  ;
+  * [<a href=#DCBROWSE:FREEZERIGHT>FREEZERIGHT</a> &#060aColRight&#062] ;
+  * [<a href=#DCBROWSE:ACCELKEY>ACCELKEY</a> &#060nKey&#062] ;
+  * [<a href=#DCBROWSE:GOTFOCUS>GOTFOCUS</a> &#060bGotFocus&#062] ;
+  * [<a href=#DCBROWSE:LOSTFOCUS>LOSTFOCUS</a> &#060bLostFocus&#062] ;
+  * [<a href=#DCBROWSE:TABSTOP>TABSTOP</a>] ;
+  * [<a href=#DCBROWSE:NOTABSTOP>NOTABSTOP</a>];
+  * [<a href=#DCBROWSE:TABGROUP>TABGROUP</a> &#060nTabGroup&#062] ;
+  * [<a href=#DCBROWSE:VISIBLE>VISIBLE</a>] ;
+  * [<a href=#DCBROWSE:INVISIBLE>INVISIBLE</a>] ;
+    [<a href=#DCBROWSE:SCOPE>SCOPE</a>] ;
+  * [<a href=#DCBROWSE:THUMBLOCK>THUMBLOCK</a> &#060nbThumbLock&#062] ;
+  * [<a href=#DCBROWSE:NOVSCROLL>NOVSCROLL</a>] ;
+  * [<a href=#DCBROWSE:NOHSCROLL>NOHSCROLL</a>] ;
+  * [<a href=#DCBROWSE:NOSOFTTRACK>NOSOFTTRACK</a>] ;
+  * [<a href=#DCBROWSE:NOSIZECOLS>NOSIZECOLS</a>] ;
+    [<a href=#DCBROWSE:GROUP>GROUP</a> &#060cGroup&#062] ;
+  * [<a href=#DCBROWSE:HEADLINES>HEADLINES</a> &#060nHeaderLines&#062 [DELIMITER &#060cHeadDelim&#062]] ;
+  * [<a href=#DCBROWSE:FOOTLINES>FOOTLINES</a> &#060nFooterLines&#062 [DELIMITER &#060cFootDelim&#062]] ;
+  * [<a href=#DCBROWSE:FIT>FIT</a> [MAX &#060nMaxFitWidth&#062]] ; 
+  * [<a href=#DCBROWSE:OPTIMIZE>OPTIMIZE</a>] ;
+    [<a href=#DCBROWSE:TITLE>TITLE</a> &#060cTitle&#062] ;
+  * [<a href=#DCBROWSE:AUTOREFRESH>AUTOREFRESH</a> &#060nTimer&#062 [REFRESHBLOCK &#060bRefresh&#062] ;
+       [<a href=#DCBROWSE:WHEN>WHEN</a> &#060bRefreshWhen&#062]] ;
+
+  ... MORE Clauses ( See @ DCBROWSE (2) )
+
+
+   
+
+
+
+
+
+</pre>
+<h3>Arguments:</h3><pre>GUI applications:
+
+&#060nRow&#062, &#060nCol&#062 are the coordinates on the screen.   
+Coordinates are always relative to position 0,0 ie. Top,Left
+<a name="DCBROWSE:RELATIVE"></a>of the parent object, unless the RELATIVE &#060oRel&#062 argument is
+used.  If no parent is assigned, then the parent is the Dialog
+<a name="DCBROWSE:PIXEL"></a>box.  IF the PIXEL option is set to .TRUE. in DCGETOPTIONS, 
+then the numbers are in pixels otherwise they are in standard 
+text-based coordinates.  You can also force the pixel mode by 
+including PIXEL as a command argument.
+
+HTML applications:
+
+&#060nRow&#062 and &#060nCol&#062 are the row number and column number of 
+the table if the parent of this object is a DCTABLE. The
+text will be inserted in the cell of the table defined by
+the row/column.
+
+&#060oBrowse&#062 is the name of the variable to assign as a storage
+place for this object.
+
+RELATIVE &#060oRel&#062 is an optional object in the Getlist which
+determines the start coordinates of this object.  If this
+option is used, then the &#060nSrow&#062, &#060nSCol&#062 coordinates are
+relative to the starting coordinates of &#060oRel&#062 rather than
+the parent object.
+
+<a name="DCBROWSE:ALIAS"></a>ALIAS &#060cAlias&#062 defines the browse as a database browse. &#060cAlias)
+is a variable containing the alias of the database to browse.
+   
+  or
+
+<a name="DCBROWSE:DATA"></a>DATA &#060aoData&#062 defines the browse as an array browse or an object
+browse.  &#060aoData&#062 is a variable containing a pointer to the 
+array to or object to browse.  ELEMENT &#060nElement&#062 is an optional 
+clause defining the selected element of if &#060aoData&#062 is an array.
+CAUTION: If a new array pointer is created that points to a 
+different array, then DC_GetBrowArray() must be used to update 
+the array pointer in the browse object.
+
+If &#060aoData&#062 is an object, then it must conform to one of the
+following classes:
+
+SQLStatement - SQLExpress
+SQLDataSet - SQLExpress
+dsACEServer - ACE Server
+dbfServer - DBFSERVER
+spSql - SPSQL Server
+
+<a name="DCBROWSE:SIZE"></a>SIZE &#060nWidth&#062,&#060nHeight&#062 is the width and height of the 
+prompt.  If the PIXEL option is set to .TRUE. in DCGETOPTIONS, 
+then the numbers are in pixels otherwise they are in standard 
+text-based numbers.
+
+<a name="DCBROWSE:INTO"></a>INTO &#060aVar&#062 is a memory variable to store a sub-array. This clause
+is used only when browsing arrays.  Each time the user clicks on
+a new row of the array browse, the sub-array selected will be
+stored in &#060aVar&#062.  &#060aVar&#062 must be initialized to an array. 
+
+<a name="DCBROWSE:POINTER"></a>POINTER &#060nVar&#062 is a memory variable to store the current array 
+element pointer. This clause  is used only when browsing arrays. 
+Each time the user clicks on a new row of the array browse, the 
+browse row (element number) will be stored in &#060nVar&#062.  &#060nVar&#062
+must be initialized to a numeric value.
+
+<a name="DCBROWSE:PARENT"></a>PARENT &#060oParent&#062 is the name of the variable that was assigned to
+the parent object for this object.  Only use this clause if you 
+are placing this object onto another dialogue object.  If this
+argument is not passed then the parent will be the object set 
+with the DCSETPARENT command. 
+
+<a name="DCBROWSE:PARENTID"></a>PARENTID &#060cParentID&#062 may be used in lieu of the PARENT &#060oParent&#062
+<a name="DCBROWSE:ID"></a>clause.  This identifies the ID of the parent instead of the
+parent's object variable name.
+
+<a name="DCBROWSE:DATALINK"></a>DATALINK &#060bDataLink&#062 is an optional code block to evaluate 
+whenever the user double-clicks the mouse or presses the ENTER key
+within the browse area.  The browse object is passed as a 
+parameter to the code block.
+
+<a name="DCBROWSE:FONT"></a>FONT &#060cFont&#062 is a character string defining an optional font.
+The font string must conform to the Xbase++ standard, ie.
+"10.Courier.Bold". It may also be a font object or a code block 
+that returns a character string or a font object to later 
+refresh with DC_GetRefresh().
+
+<a name="DCBROWSE:EDIT"></a>EDIT &#060nEditEvent&#062 is an optional clause that enables "cell-editing"
+of the browse cells whenever a specified event occurs that is
+associated with the browse object.  &#060nEditEvent&#062 is a numeric 
+value equivalent to an xbe* event or keyboard value which has 
+been defined in APPEVENT.CH.  For example, cell editing will 
+occur within the selected cell when &#060nEditEvent&#062 is equal to
+xbeBRW_ItemSelected and the cell is selected with a mouse
+double-click or the ENTER key is pressed.  MODE &#060nbEditMode&#062 is
+the navigation mode within the cells.  &#060nbEditMode&#062 is a numeric
+value from the below table.  If &#060nbEditMode&#062 is a codeblock then
+it must return a numeric value.
+
+  &#060nEditMode&#062                 Description
+  -----------                 ------------------------------------
+  DCGUI_BROWSE_EDITEXIT       Exit cell editing after ENTER key
+ 
+  DCGUI_BROWSE_EDITACROSS     Move to next column after ENTER key 
+
+  DCGUI_BROWSE_EDITDOWN       Move to next row after ENTER key
+
+  DCGUI_BROWSE_EDITACROSSDOWN Move to next column after ENTER key
+                              and move to next row at end of column
+
+  DCGUI_BROWSE_EDITACROSSDOWN_APPEND 
+                              Move to next column after ENTER key
+                              and move to next row at end of column
+                              Pressing ENTER at last row/last column
+                              appends new element.  Pressing DOWN
+                              arrow key at last row appends new
+                              element.
+
+&#060aEditEvent&#062 is a 2-element array.  The first element is the
+same as that described above for &#060nEditEvent&#062.  The second element
+is a code block to evaluate when a key is pressed in the browse.  
+The value of the key pressed is passed to the code block.  The 
+code block must return a numeric value equivalent to the key to
+enter into the cell, or an array of numeric values to enter into
+the cell.  If a proper value is returned then cell editing will
+start.   
+                          
+&#060bEditAction&#062 is an optional code block that is evaluated before 
+the cells are edited.  &#060bEditExit&#062 is an optional code block that
+is evaluated after the cells are edited.  The browse object is
+passed as a parameter to &#060bEditAction&#062 and &#060bEditExit&#062.
+
+<a name="DCBROWSE:INSERT"></a>INSERT &#060nInsertEvent&#062 is an optional clause that enables the
+inserting of an element into the array and editing the cell
+items. &#060nInsertEvent&#062 is a numeric value equivalent to an xbe*
+event or keyboard value which has been defined in APPEVENT.CH.  
+For example, cell insertion will occur at the selected row of
+the browse when &#060nEditEvent&#062 is equal to xbeK_INS and the browse
+is in focus and the INSERT key is pressed.  &#060bInsertAction&#062 is an 
+optional code block that is evaluated before a new element is
+inserted in the array.  &#060bInsertExit&#062 is an optional code block 
+that is evaluated after exiting the cell editor.  The Browse 
+Object is passed as a parameter when evaluating &#060bInsertAction&#062
+and &#060bInsertExit&#062.  INSMODE &#060nInsMode&#062 is an additional optional
+clause that can only be used with the INSERT clause.  &#060nInsMode&#062
+determines the behavior of insert mode.
+
+  &#060nInsMode&#062             Description
+  -----------            ------------------------------------
+  DCGUI_BROWSE_SUBMODE_1 Up/Down arrow keys are ignored.
+                         Enter key on last column exits insert.
+
+  DCGUI_BROWSE_SUBMODE_2 Up/Down arrow key will move to previous
+                         or next row respectively.  If down arrow
+                         pressed in last row, will append new
+                         element.
+
+APPEND &#060nAppendEvent&#062 is an additional optional clause that can 
+only be used with the INSERT clause.  &#060nAppendEvent&#062 is a numeric 
+value equivalent to an xbe* event or keyboard value. This event
+forces the insertion of the new element at the end of the array 
+rather than at the selected row.  APPMODE &#060nAppMode&#062 is an
+additional optional clause that can only be used with the APPEND
+clause.  &#060nAppMode&#062 determines the behavior of append mode.
+
+  &#060nAppMode&#062             Description
+  -----------            ------------------------------------
+  DCGUI_BROWSE_SUBMODE_1 Up/Down arrow keys are ignored.
+                         Enter key on last column exits append.
+
+  DCGUI_BROWSE_SUBMODE_2 Up/Down arrow key will move to previous
+                         or next row respectively.  If down arrow
+                         pressed in last row, will append new
+                         element.
+
+ 
+<a name="DCBROWSE:DELETE"></a>DELETE &#060nDeleteEvent&#062 is an optional clause that enables the
+deleting the current selected element (row) of an array or the
+currently selected record. &#060nDeleteEvent&#062 is a numeric value
+equivalent to an xbe* event or keyboard value which has been
+defined in APPEVENT.CH.  For example, cell deletion will occur 
+at the selected row of the browse when &#060nEditEvent&#062 is equal to
+xbeK_DEL and the browse is in focus and the DELETE key is pressed.
+&#060bDeleteAction&#062 is an optional code-block that is evaluated before 
+the element is deleted.  &#060bDeleteExit&#062 is an optional code block
+that is evaluated after the element is deleted.  The Browse Object
+is passed as a parameter when evaluating &#060bDeleteAction&#062 and 
+&#060bDeleteExit&#062.
+
+<a name="DCBROWSE:HANDLER"></a>HANDLER &#060cEventHandler&#062 is the name of a Function which points 
+to a custom event handler.  The cell editor uses it's own, default
+event handler to manage the objects during the running of the 
+program.  The default event handler makes a call to the 
+custom event handler before processing it's default events.
+The custom event handler uses Appevent() to get information 
+on the current event and passes the following parameters:
+
+  1. nEvent   - The event type.
+  2. mp1      - The first event parameter.
+  3. mp2      - The second event parameter.
+  4. oXbp     - A pointer to the object creating the event.
+  5. oDlg     - A pointer to the main dialogue object.
+  6. aGetlist - A pointer to the GetList array.
+  7. aRef     - A pointer to an optional Reference array.
+ 
+  The Function should look like this:
+
+  STATIC FUNCTION MyHandler ( nEvent, mp1, mp2, oXbp, oDlg, 
+                              aGetlist, aRef )
+
+  /* custom code */
+
+  RETURN DCGUI_NONE
+
+ The function must return a numeric value which controls the 
+ behavior of the event loop as follows:
+
+  Return Value   Behavior
+  ------------   --------------------------------------------
+  DCGUI_NONE     Continue processing the event
+  DCGUI_IGNORE   Ignore event
+  DCGUI_CLEAR    Ignore event and clear all events from queue
+  DCGUI_EXIT     Exit the Cell editor
+   
+REFERENCE &#060aRef&#062 is any array to pass to the custom event handler.
+Programming dialogue systems that must manipulate many variables
+is much simpler if all the variables are placed into a single 
+array and then passed to the dialogue system and its event 
+handler. 
+
+<a name="DCBROWSE:PRESENTATION"></a>PRESENTATION &#060aPres&#062 is a two-dimensional array. If specified,
+this contains presentation parameters for the Browse object.
+The first column of the array must contain #define constants 
+from the XBP.CH file starting with the prefix XBP_PP_. These 
+constants define the presentation parameters that can be set 
+for the object and include colors and fonts. The second column 
+of the array in &#060aPres&#062 contains the value for each setting. 
+these are also generally set using #define constants from the
+GRA.CH file.
+
+<a name="DCBROWSE:HEADPRES"></a>HEADPRES &#060aHeadPres&#062 is a two-dimensional array. If specified,
+this contains presentation parameters for the Header object.
+The first column of the array must contain #define constants 
+from the XBP.CH file starting with the prefix XBP_PP_. These 
+constants define the presentation parameters that can be set 
+for the header and include colors and fonts. The second column 
+of the array in &#060aPres&#062 contains the value for each setting. 
+These are also generally set using #define constants from the
+GRA.CH file.  
+
+<a name="DCBROWSE:CURSORMODE"></a>CURSORMODE &#060nCursorMode&#062 determines the browse cursor to be
+displayed by the Browse object. #define constants from XBP.CH
+must be used for this mode:
+
+  Constant            Description          
+
+  XBPBRW_CURSOR_NONE  No visible cursor    
+  XBPBRW_CURSOR_CELL  Cell cursor (default)         
+  XBPBRW_CURSOR_ROW   Row cursor           
+
+<a name="DCBROWSE:PREEVAL"></a>PREEVAL &#060bPreEval&#062 is a code block to be evaluated by the GUI 
+reader before the Xbase Parts object is created.  The object is
+passed to the code block.
+
+<a name="DCBROWSE:EVAL"></a>EVAL &#060bEval&#062 is a code block to be evaluated by the GUI reader
+after the Xbase Parts object is created.  The object is passed
+to the code block.
+   
+<a name="DCBROWSE:CARGO"></a>CARGO &#060xCargo&#062 is any kind of data you wish to to add to the
+:cargo container for this object.  The cargo may be accessed
+at any time via the :cargo exported variable, however it will not
+be stored in the same manner it is entered.  The :cargo container
+of DCDIALOG objects is an array of at least three elements:
+
+  [1] - A numeric value that is a pointer to the Getlist array
+        for this object.
+
+  [2] - A pointer to the GetList array.
+
+  [3] - The value of &#060xCargo&#062.
+
+  [4] and up - optional values added by the GUI reader.
+   
+<a name="DCBROWSE:COLOR"></a>COLOR &#060bncFGc&#062, &#060ncBGc&#062 are foreground and background colors.
+They may be character strings representing valid text-based
+colors supported by SetColor() or they may be numeric constants
+which begin with either the prefix GRA_CLR_ or the prefix 
+XBPSYSCLR_ as defined in GRA.CH or XBP.CH. IF &#060bncFGc&#062 is a 
+code block is must return a 2-element array containing a 
+foreground and background color.
+
+<a name="DCBROWSE:ITEMMARKED"></a>ITEMMARKED &#060bItemMarked&#062 is a code block to evaluate when a data
+row or a cell is highlighted in the browser.  The code block
+must be formatted as {| aRowCol, uNIL2, self | ... } where
+&#060aRowCol&#062 is a two-element array { nRowPos, nColPos } which
+indicates the row and column position of the cell that is
+clicked with the left mouse button. 
+
+<a name="DCBROWSE:ITEMSELECTED"></a>ITEMSELECTED &#060bItemSelected&#062 is a code block to evaluate when
+a data row is selected with a double-click of the left mouse
+button or by pressing the ENTER key in the browser.  The code
+block must be formatted as {| uNIL1, uNIL2, self | ... }.
+
+<a name="DCBROWSE:MARK"></a>MARK &#060nbMark&#062 is a numeric value or a code block.  A numeric
+value is used to point to the array sub-element which contains 
+a logical value.  When the mouse is double-clicked in a browse
+column (item selected), the value in the sub-element is toggled
+between .TRUE. and .FALSE.  IF a code block is entered, then
+a double-click will evaluate the code block.  For example a
+code block can be used to toggle the value of a logical field
+in the selected record.
+
+<a name="DCBROWSE:MKCOLOR"></a>MKCOLOR &#060nbMarkEval&#062 is an optional code block to evaluate 
+to display "marked" records or array elements.  This code block
+must return a LOGICAL value.  When the value returned is .TRUE., 
+the color of the entire row (all columns) is set to the &#060ncMFgC&#062
+and &#060ncMBgC&#062 colors.  When the value returned is .FALSE., each
+column in the row is displayed in the color established for that
+individual row.
+
+&#060ncMFgC&#062, &#060ncMBgC&#062 are foreground and background colors that 
+are selected when &#060nbMarkEval&#062 evaluates .TRUE.  They may be 
+character strings representing valid text-based colors supported 
+by SetColor() or they may be numeric constants which begin with 
+either the prefix GRA_CLR_ or the prefix XBPSYSCLR_ as defined 
+in GRA.CH or XBP.CH.
+                    
+ID &#060cId&#062 is a unique identifier for this object.  This ID is used
+with functions like DC_GETORIGUPDATED() to determine the status
+of a get object.
+
+<a name="DCBROWSE:FREEZELEFT"></a>FREEZELEFT &#060aColsLeft&#062 is an array of numeric values equal to
+the position of the columns in the browse which should be frozen
+at the left side of the browse window and prevented from 
+scrolling off the screen.  Note: Frozen columns cannot be resized.
+
+<a name="DCBROWSE:FREEZERIGHT"></a>FREEZERIGHT &#060aColsRight&#062 is an array of numeric values equal to
+the position of the columns in the browse which should be frozen
+at the right side of the browse window and prevented from 
+scrolling off the screen.  Note: Frozen columns cannot be resized.
+
+<a name="DCBROWSE:MESSAGE"></a>MESSAGE &#060bcMsg&#062 is the message you want to display in the
+message area of the dialogue screen defined by the DCMESSAGEBOX
+command when the object is in focus.  Optionally, INTO &#060oMsgBox&#062
+will designate which message box to display the message into. 
+If the INTO clause is not used, then the last message box in the
+GetList is the default.  If &#060bcMsg&#062 is a code-block, it must 
+return a character string. 
+ 
+<a name="DCBROWSE:HIDE"></a>HIDE &#060bHide&#062 is a code block that is evaluated in the event loop.
+This code block must return a logical value.  If the value 
+returned is .TRUE. then the object will be hidden from view.  If
+the value returned is .FALSE. then the object will be displayed.
+
+<a name="DCBROWSE:WHEN"></a><a name="DCBROWSE:WHEN"></a>WHEN &#060bWhen&#062 is a code block that is evaluated in the event loop.
+This code block must return a logical value.  If the value 
+returned is .FALSE. then the object will be disabled and grayed.
+If the value returned is .TRUE. then the object will be enabled.
+
+<a name="DCBROWSE:RBSELECT"></a>RBSELECT will cause the right button of the mouse to select a
+browse cell in the same manner as the left button.
+
+<a name="DCBROWSE:ACCELKEY"></a>ACCELKEY &#060anAccel&#062 is a numeric "hot-key" assignment that will set
+focus to the browse object when the hot-key is pressed.  The key
+must be a valid key with the prefix xbeK_*.  These keys are 
+defined in APPEVENT.CH.  &#060anAccel&#062 may also be an array of numeric
+values to assign more than one key to the object.
+
+<a name="DCBROWSE:GOTFOCUS"></a>GOTFOCUS &#060bGotFocus&#062 is a code block that is evaluated when this
+object receives input focus.  &#060bGotFocus&#062 := {|uNIL1,uNIL2,self|...}
+
+<a name="DCBROWSE:LOSTFOCUS"></a>LOSTFOCUS &#060bLostFocus&#062 is a code block that is evaluated when this
+object loses input focus. &#060bLostFocus&#062 := {|uNIL1,uNIL2,self|...}
+
+<a name="DCBROWSE:TABSTOP"></a>TABSTOP will cause the object (Xbase Part) to be set when using 
+the Tab key.  Note: When logical groups are defined in a dialog
+<a name="DCBROWSE:TABGROUP"></a>using TABGROUP &#060nTabGroup&#062, TABSTOP is usually set to .T. (true)
+for the first dialog element in the group.  This allows the first 
+dialog element of a group to be activated using the Tab key.
+
+<a name="DCBROWSE:NOTABSTOP"></a>NOTABSTOP will cause the object (Xbase Part) to be ignored when
+using the Tab key. This clause is needed only to override any
+default setting of TabStop by the DCGETOPTIONS [TABSTOP] command.
+
+TABGROUP &#060nTabGroup&#062 allows objects (Xbase Parts) that are created
+immediately after one another in the GetList to be combined into 
+logical groups. This allows the user to navigate within a dialog
+from group to group by pressing the Tab key.  Within a group of 
+dialog elements navigation is performed using the cursor keys. 
+
+Only constants defined in the XBP.CH file can be used as values
+for this instance variable.  The following table lists the 
+available constants: 
+
+ #define constants for &#060nTabGroup&#062:
+
+  Constant             Description                                  
+
+  XBP_NO_GROUP     *)  Dialog element does not belong to a group    
+  XBP_BEGIN_GROUP      Dialog element is the first in a group       
+                       (this begins the definition of the group)    
+  XBP_WITHIN_GROUP     Dialog element is within a group             
+  XBP_END_GROUP        Dialog element is the last in a group        
+                       (this ends the definition of the group)      
+
+ *) Default value
+
+<a name="DCBROWSE:SCOPE"></a>SCOPE is an optional argument that enables the browse to display only 
+the records that adhere to a previous scope that has been set by 
+DC_SetScope().  This feature utilizes the functions DC_dbGoTop(), 
+DC_dbGoBottom(), DC_dbSkipper(), DC_KeyCount() and DC_KeyNo() in the 
+navigation code blocks of the browse to stay in scope.  In addition, the
+vertical scrollbar will accurately show the record position within the
+current scope.
+
+If this argument is not used, the browse will utilize dbGoTop(),
+dbGoBottom(), dbSkipper(), OrdKeyNo() and a modified RecCount() in the 
+navigation code blocks of the browse.  These functions will disregard any
+previous settings of DC_SetScope().  Additional filtering must be 
+accomplished by using SET FILTER or conditional indexes.
+
+Note: When using the DBFNTX, DBFCDX or FOXCDX drivers,the eXPress++ scoping 
+system can slow performance therefore it is recommended that you do not use 
+<a name="DCBROWSE:THUMBLOCK"></a>it on large databases unless you also use the THUMBLOCK clause.  The 
+eXPress++ scoping system has been designed for optimization, however, when 
+using third-party DBE's such as COMIX and Advantage Server and will 
+automatically detect that these drivers are being used.  SCOPE also utilizes 
+the percentage method for determining the position of the scrollbar thumb by 
+using the DC_KeyNo() and DC_KeyCount() functions. If the database contains 
+more than 32000 records the thumb is scaled to compensate for the limitation 
+of the XbpScrollbar class to only 32k positions. DC_KeyNo() is enabled with 
+DC_KeyStat(.T.).
+
+NOTE: If DC_KeyStat() is set to .FALSE. or a Filter is set on the
+      database, DC_KeyCount() will return a -1 thereby causing
+      the vertical scrollbar thumb to occupy the entire scroll
+      area.  It is not possible to determine the key count
+      when a filter is set.
+
+THUMBLOCK &#060nbThumbLock&#062 should be used on very large databases which 
+are indexed or on databases that have a filter. This option forces the 
+thumb to remain locked in the middle of the vertical scrollbar region 
+to prevent the user from forcing a skip request that can take a very 
+long time or to move to an incorrect record when a filter is set on
+the database.  If &#060nbThumbLock&#062 is a numeric value and the database 
+contains more than &#060nbThumbLock&#062 records the thumb will be locked 
+however the user may still click above and below the thumb for page 
+up/page down respectively.  The default is 32,000 records.  If
+&#060nbThumbLock&#062 is a numeric 0 then the thumb will be locked all the
+time.  If &#060nbThumbLock&#062 is a codeblock, then the codeblock must
+return a logical .T. to lock the thumb or .F. to unlock the thumb.
+The codeblock is evaluated with DC_GetRefresh() or oBrowse:refreshAll().
+
+<a name="DCBROWSE:NOVSCROLL"></a>NOVSCROLL will suppress the vertical scroll bar.
+
+<a name="DCBROWSE:NOHSCROLL"></a>NOHSCROLL will suppress the horizontal scroll bar.
+
+<a name="DCBROWSE:NOSOFTTRACK"></a>NOSOFTTRACK will force movement of the scroll bars to automatically refresh
+the browse while the bar is moving.
+
+<a name="DCBROWSE:NOSIZECOLS"></a>NOSIZECOLS will prevent the user from sizing columns.
+
+<a name="DCBROWSE:VISIBLE"></a>VISIBLE determines whether the object is visible immediately after
+the call to the method :create() . By default the object follows
+the VISIBLE clause of the DCGETOPTIONS command.  Use the 
+<a name="DCBROWSE:INVISIBLE"></a>INVISIBLE clause to override the VISIBLE clause of DCGETOPTIONS
+
+<a name="DCBROWSE:GROUP"></a>GROUP &#060cGroup&#062 is a "group" name (case-sensitive) to assign to
+this GetList object.  Assignment to a group makes it possible to
+perform operations only on GetList items which are members of a
+specified group, using functions such as DC_GetRefresh() or 
+DC_ReadGui().
+
+<a name="DCBROWSE:HEADLINES"></a>HEADLINES &#060nHeaderLines&#062 is the number of lines (rows) to use
+in the column headers.  The default is 1.  DELIMITER &#060cHeadDelim&#062
+is the delimiter character(s) which are used to denote the start
+of a new line in the HEADER clause of DCBROWSECOL.  The default
+delimiter is a semi-colon.
+
+ Example: DCBROWSECOL HEADER 'Street Address;City/State'
+
+<a name="DCBROWSE:FOOTLINES"></a>FOOTLINES &#060nFooterLines&#062 is the number of lines (rows) to use
+in the column footers.  The default is 1.  DELIMITER &#060cFootDelim&#062
+is the delimiter character(s) which are used to denote the start
+of a new line in the FOOTER clause of DCBROWSECOL.  The default
+delimiter is a semi-colon.
+
+<a name="DCBROWSE:FIT"></a>FIT will automatically size the WIDTH of the browse to the sum
+of the widths of all the columns.  CAUTION: this clause only
+overrides the browse width, not the height.  The SIZE clause must
+still be used to set the browse height and width or a runtime error 
+will occur.  The MAX &#060nMaxFitWidth&#062 sub clause is used to set
+the maximum width of the browse.
+
+<a name="DCBROWSE:OPTIMIZE"></a>OPTIMIZE will enable a double-click in the header column to
+resize the column to the optimum width so all items will fit in
+the column with no truncated items.  The OPTIMIZE clause will
+only work when browsing an array.
+
+<a name="DCBROWSE:TITLE"></a>TITLE &#060cTitle&#062 is a title to assign to this object.  The title
+is not displayed on the screen but is simply a description of the
+get object which is saved in the GetList.
+
+<a name="DCBROWSE:AUTOREFRESH"></a>AUTOREFRESH &#060nTimer&#062 is used to set a timer event that automatically
+refreshes the browse window (when it is visible) every 
+&#060nTimer&#062/100 seconds.  REFRESHBLOCK &#060bRefresh&#062 is an optional 
+code block to evaluate rather than using the default :refresh()
+method.  WHEN &#060bRefreshWhen&#062 is an option codeblock to evaluate
+to cause the refresh to occur only when the codeblock returns a
+.TRUE. value.
+
+
+
+
+
+</pre>
+<h3>Notes:</h3>Gui Applications :<br><br>The browse object created by @ DCBROWSE is an object of theDC_XbpBrowse() class which inherits from the XbpBrowse()class, therefore it can be manipulated with any iVar or method supported by XbpBrowse().<br><br>The browse navigation system for arrays looks like this.  <br><br>  oXbp:skipBlock     := {|n,o| SkipArray( n, o:cargo ) }  oXbp:goTopBlock    := {|o| o:cargo[4] := 1 }  oXbp:goBottomBlock := {|o| o:cargo[4] := Len( o:cargo[5] ) }  oXbp:posBlock      := {|o| o:cargo[4] }  oXbp:phyPosBlock   := {|o| o:cargo[4] }  oXbp:lastPosBlock  := {|o| Len( o:cargo[5] ) }  oXbp:firstPosBlock := {|| 1 }<br><br>The :cargo instance variable contains an array of pointers, VALID, HIDE, WHEN and FREEZE information.  When installing a custom"skipper" system, use :cargo[3] as a complete cargo sub-system.  <br><br>Here is the standard CARGO convention for all objects created by DC_ReadGUI():<br><br>:cargo[1] is a pointer to the GetList number:cargo[2] is a pointer to the Getlist array:cargo[3] is USER-DEFINED cargo:cargo[4] and up are reserved. <br><br>All custom skipper methods should use pointers in cargo[3].  Acustom skipper system would be installed after the objects werecreated by DC_ReadGUI().  This can be accomplished by using theEVAL clause in the DCREAD GUI command to call a user-definedfunction.<br><br>Example:<br><br>  oXbp:cargo[3]      := Array(2)  oXbp:skipBlock     := {|n,o| MySkipArray( n, o:cargo ) }  oXbp:goTopBlock    := {|o| o:cargo[3,1] := 1 }  oXbp:goBottomBlock := {|o| o:cargo[3,1] := Len( o:cargo[3,2] ) }  oXbp:posBlock      := {|o| o:cargo[3,1] }  oXbp:phyPosBlock   := {|o| o:cargo[3,1] }  oXbp:lastPosBlock  := {|o| Len( o:cargo[3,2] ) }  oXbp:firstPosBlock := {|| 1 }<br><br>/* ---------------------- */<br><br>STATIC FUNCTION MySkipArray( nWantSkip, aCargo )<br><br>LOCAL nDidSkip, nLastRec := Len( aCargo[3,2] )<br><br>   IF aCargo[3,1] + nWantSkip &#060 1              // "BoF"      nDidSkip := 1 - aCargo[3,1]   ELSEIF aCargo[3,1] + nWantSkip &#062 nLastRec   // "EoF"      nDidSkip := nLastRec - aCargo[3,1]   ELSE      nDidSkip := nWantSkip   ENDIF   aCargo[3,1] += nDidSkip<br><br>RETURN nDidSkip<br><br>/* ------------------------- */<br><br>CAUTION:  When overloading the Skipper system, you must also          overload the :itemSelected instance variable.  The          default codeblock for :itemSelected refers to array          elements in :cargo which have been previously set-up          to work with the default Skipper.  If the :cargo array          is modified, then a double-click on a browse column          will cause a runtime error.<br><br>------------------------------<br><br>HTML Applications :<br><br>The browse object created by @ DCBROWSE is an object of theDC_HtmlBrowse() class.
+<h3>Examples:</h3><pre> /*
+ This example demonstrates both a database browse and an
+ array browse in the same dialogue screen.  The database
+ browse is on Tab Page 1 and the Array browse (directory
+ listing) is on Tab Page 2.
+ */
+
+ #include "dcdialog.ch"
+ #include "xbp.ch"
+
+
+ PROCEDURE Xtest()
+
+ LOCAL GetList := {}, GetOptions, oTabPage1, oTabPage2, ;
+       oBrowse, cAlias, aDirectory, oDirectory
+
+ USE COLLECT NEW SHARED
+
+ /* ---- Tab Page #1 ---- */
+
+ @ 3,3 DCTABPAGE oTabPage1 CAPTION 'Browse' ;
+   SIZE 60,12
+
+ cAlias := "COLLECT"
+
+ @ 2,2 DCBROWSE oBrowse PARENT oTabPage1  ;
+       DATA cAlias SIZE 55,9 FREEZELEFT { 1, 2 }
+
+ DCBROWSECOL FIELD COLLECT-&#062descrip ;
+   HEADER "Description" PARENT oBrowse
+
+ DCBROWSECOL FIELD COLLECT-&#062type ;
+   HEADER "Type" PARENT oBrowse
+
+ DCBROWSECOL FIELD COLLECT-&#062sub_type ;
+   HEADER "SubType" PARENT oBrowse
+
+ DCBROWSECOL FIELD COLLECT-&#062location ;
+   HEADER "Location" PARENT oBrowse
+
+ DCBROWSECOL DATA {|a|a:={'Yes','No','Not Sure'},a[COLLECT-&#062for_sale+1]} ;
+   HEADER "For Sale?" PARENT oBrowse
+
+ DCBROWSECOL FIELD COLLECT-&#062date_orig ;
+   HEADER "Orig Date" PARENT oBrowse
+
+ DCBROWSECOL FIELD COLLECT-&#062date_acqu ;
+   HEADER "Acqu Date" PARENT oBrowse
+
+ DCBROWSECOL FIELD COLLECT-&#062orig_price ;
+   HEADER "Acqu Price" PARENT oBrowse
+
+ DCBROWSECOL FIELD COLLECT-&#062appr_value ;
+   HEADER "Appr Value" PARENT oBrowse
+
+ DCBROWSECOL FIELD COLLECT-&#062condition ;
+   HEADER "Condition" PARENT oBrowse
+
+ DCBROWSECOL DATA {||IIF(COLLECT-&#062original,'Yes','No')} ;
+   HEADER "Orig Owner?" PARENT oBrowse
+
+
+ /* ---- Tab Page #2 ---- */
+
+ @  0,0 DCTABPAGE oTabPage2 CAPTION 'Directory' ;
+    RELATIVE oTabPage1
+
+ aDirectory := Directory()
+
+ @ 2,2 DCBROWSE oDirectory PARENT oTabPage2 ;
+       DATA aDirectory SIZE 55,9
+
+ DCBROWSECOL ELEMENT 1 HEADER "Name" PARENT oDirectory WIDTH 10
+
+ DCBROWSECOL ELEMENT 2 HEADER "Size" PARENT oDirectory WIDTH 8
+
+ DCBROWSECOL ELEMENT 3 HEADER "Date" PARENT oDirectory WIDTH 8
+
+ DCBROWSECOL ELEMENT 4 HEADER "Time" PARENT oDirectory WIDTH 8
+
+ DCREAD GUI ;
+   TITLE "My COLLECTION" ;
+   FIT ;
+   ADDBUTTONS ;
+   EVAL {||oBrowse:hide(), oBrowse:show()}
+
+ RETURN
+
+ /*
+ This example demonstrates an array browse with source
+ written to HTML.
+ */
+
+FUNCTION XTest2()
+
+LOCAL i, j, GetList[0], cHtml, oBrowse, aDir := Directory()
+
+@ 0,0 DCBROWSE oBrowse SIZE 4,10 DATA aDir
+
+DCBROWSECOL ELEMENT 1 HEADER 'File Name' PARENT oBrowse
+DCBROWSECOL ELEMENT 2 HEADER 'File Size' PARENT oBrowse
+DCBROWSECOL ELEMENT 3 HEADER 'File Date' PARENT oBrowse
+DCBROWSECOL ELEMENT 4 HEADER 'File Time' PARENT oBrowse
+
+DCREAD HTML TO cHtml
+MemoWrit('TEST.HTM',cHtml)
+
+RETURN nil
+
+
+</pre>
+<h3>Files:</h3><pre>DCDIALOG.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCBROWSE (2).HTM">DCBROWSE (2)</A>
+   <A HREF="COMMANDS_DCBROWSECOL.HTM">DCBROWSECOL</A>
+   <A HREF="FUNCTION_dc_getbrowarray.HTM">dc_getbrowarray()</A>
+   <A HREF="FUNCTION_dc_browserow.HTM">dc_browserow()</A>
+</pre>
+</html>

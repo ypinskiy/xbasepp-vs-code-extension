@@ -1,0 +1,158 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>GetNew()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-05380-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-05390-0000" href="GetObject().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-07900-0000" href="GetLogicalProcessorCount().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="GetNew().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="GetNew().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('GetNew().html#Example')">Example</a>
+</li>
+<li>
+<a href="GetNew().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">GetNew()</h1>
+<p class="descr">Generates an object of the Get class.
+</p>
+<p class="Para">This function is <b>deprecated</b>.
+
+</p><a name="syntax" /><pre class="Syntax">GetNew( [&lt;nRow&gt;], ;
+        [&lt;nCol&gt;], ;
+        [&lt;bVarBlock&gt;], ;
+        [&lt;cVarName&gt;] , ;
+        [&lt;cPicture&gt;] , ;
+        [&lt;cColor&gt;]   ) --&gt; oGet
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nRow&gt;
+</dt><dd><p class="Para"><i>&lt;nRow&gt;</i> is a numeric value specifying the row position at which the
+Get object displays its entry field. The default value is zero.
+</p></dd><dt>&lt;nCol&gt;
+</dt><dd><p class="Para"><i>&lt;nCol&gt;</i> is a numeric value specifying the column position at which
+the Get object displays its entry field. The default value is zero.
+</p></dd><dt>&lt;bVarBlock&gt;
+</dt><dd><p class="Para"><i>&lt;bVarBlock&gt;</i> is a set/get code block which returns the value of the
+variable displayed or edited by the Get object or assigns it a value.
+The default value is NIL.
+</p></dd><dt>&lt;cVarName&gt;
+</dt><dd><p class="Para"><i>&lt;cVarName&gt;</i> is a character string containing the name of the
+variable whose value is displayed and edited using the Get object. The
+argument is assigned to the instance variable oGet:name. It is not
+needed by the Get object itself, but is used as the return value for the
+function ReadVar(). The default value is a null string ("").
+</p></dd><dt>&lt;cPicture&gt;
+</dt><dd><p class="Para"><i>&lt;cPicture&gt;</i> is a character string with information on the format
+used during display and editing of the value returned from
+<i>&lt;bVarBlock&gt;</i>. The default value is "@D" when the return value of
+<i>&lt;bVarBlock&gt;</i> is data type "Date", otherwise the default value is
+NIL.
+</p></dd><dt>&lt;cColor&gt;
+</dt><dd><p class="Para"><i>&lt;cColor&gt;</i> is a character string containing two color values. The
+first color value determines the color for the Get object when it is
+displayed without input focus. The second color value indicates the
+color used for display of the edit buffer during editing. The Get object
+is displayed in this color only while it has input focus. If
+<i>&lt;cColor&gt;</i> contains only one color, this color is used for display
+and during editing. When the argument is missing, the system color
+setting defined with SetColor() is used.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of GetNew() is a new Get object.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">GetNew() is a compatibility function, which should no longer be used
+since Xbase++ makes a complete object model available. Instead of the
+function call GetNew(), the message <i>:new()</i> should be sent to the
+class object of the Get class. The same arguments are passed to the
+method <i>:new()</i> and the function GetNew().
+</p><p class="Para">More information can be found under the class <i>Get</i>. For more
+information on display formatting using <i>&lt;cPicture&gt;</i>, see the
+description of the command @...GET.
+</p>
+<h3 class="Heading" id="REF-05380-0210"><a name="Example">GetNew() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example shows three syntactic approaches to editing
+// a variable using a Get object.
+
+   PROCEDURE Main
+      LOCAL oGet, cString := "Xbase++"
+
+                                        // command syntax
+      @ 10,20 GET cString PICTURE "!@" COLOR "N/BG,W+/B"
+      READ
+
+                                        // function syntax
+      oGet := GetNew( 10, 20, ;
+                      {|x|IIf(x==NIL,cString,cString:=x)}, ;
+                      "cString", ;
+                      "@!", "N/BG,W+/B" )
+      oGet:display()
+      ReadModal( { oGet } )
+
+
+                                        // object oriented
+      oGet := Get():new( 10, 20, ;      // syntax
+                         {|x|IIf(x==NIL,cString,cString:=x)}, ;
+                         "cString", ;
+                         "@!", "N/BG,W+/B" )
+      oGet:display()
+      ReadModal( { oGet } )
+
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Cmd_GET.html">@...GET</a>
+<br>
+<a href="../xppcref/Get().html">Get()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+Get.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

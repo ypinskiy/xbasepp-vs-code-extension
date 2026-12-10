@@ -1,0 +1,117 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_keyno()</h2>
+<h3>Return the ordinal position of the current record</h3>
+ DC_KEYNO() is used to calculate the ordinal position of the
+ current record in a "scoped" database.  This is accomplished by
+ using a special agorithm that skips through the index in a manner
+ must faster than simply skipping one record at a time and counting
+ records. In many cases, this calculation can be accomplished in a
+ fraction of a second, however, conditions can exist that may 
+ require a several seconds.
+
+<h3>Syntax:</h3><pre>DC_KeyNo ( [<a href=#dc_keyno:nTimeOut>&#060nTimeOut&#062</a>], ;
+           [@<a href=#dc_keyno:nKeyCount>&#060nKeyCount&#062</a>] ) -&#062 nKeyNo
+</pre>
+<h3>Returns:</h3><pre> 1. If there is no controlling index and no filter set then 
+    the current record number (RECNO()) will be returned.
+
+ 2. If there is a controlling index then the ordinal position
+    of the current record within the index will be returned.
+
+ 3. -1 if DC_KeyStat() is set to .FALSE.
+
+
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_keyno:nTimeOut"></a>&#060nTimeOut&#062 is the amount of time (in seconds) to allow 
+DC_KEYNO() to calculate the number of records.  If the 
+database is too large or the computer is too slow, this 
+calculation may take too much time to be practical.  If the 
+calculation takes longer than &#060nTimeOut&#062 then -1 will be 
+returned.
+
+<a name="dc_keyno:nKeyCount"></a>@&#060nKeyCount&#062 is the name of a memory variable to save the
+number of active records.  This count is the same as
+returned by DC_KEYCOUNT().
+
+</pre>
+<h3>Notes:</h3> DC_KEYNO() is required to determine the ordinal position when using SCOPEs via DC_SetScope(), otherwise the Xbase++ function OrdKeyNo() provides this information.
+<h3>Examples:</h3><pre> #include 'dcdialog.ch'
+ #include 'appevent.ch'
+
+ PROCEDURE XTest()
+
+ LOCAL GetList := {}, oBrowse, aPres, cScopeTop, cScopeBot
+
+ USE ..\XDOC\EXPRESS INDEX ..\XDOC\EXPRESS.CDX ;
+    VIA FOXCDX ALIAS XDOC
+
+ OrdSetFocus('COMMAND')
+ DC_KeyStat(.t.)
+
+ aPres := ;
+  { { XBP_PP_COL_HA_FGCLR, GRA_CLR_WHITE },    /*  Header FG Color  */ ;
+    { XBP_PP_COL_HA_BGCLR, GRA_CLR_DARKGRAY }, /*  Header BG Color  */ ;
+    { XBP_PP_COL_DA_ROWSEPARATOR, XBPCOL_SEP_DOTTED }, /* Row Sep  */  ;
+    { XBP_PP_COL_DA_COLSEPARATOR, XBPCOL_SEP_DOTTED }  /* Col Sep  */  ;
+  }
+
+ @ 3,1 DCBROWSE oBrowse ALIAS 'XDOC' ;
+   SIZE 77,11.8 ;
+   FREEZELEFT {1} ;
+   PRESENTATION aPres
+
+ DCBROWSECOL FIELD XDOC-&#062command ;
+   HEADER "Command" PARENT oBrowse
+
+ DCBROWSECOL FIELD XDOC-&#062type  ;
+   HEADER "Type" PARENT oBrowse
+
+ DCBROWSECOL FIELD XDOC-&#062short ;
+   HEADER "Short Description" PARENT oBrowse
+
+ DCBROWSECOL FIELD XDOC-&#062module ;
+   HEADER "Module" PARENT oBrowse ;
+
+ DCBROWSECOL FIELD XDOC-&#062category ;
+   HEADER "Category" PARENT oBrowse
+
+ DCBROWSECOL FIELD XDOC-&#062see_also ;
+   HEADER "See Also" PARENT oBrowse
+
+ DCREAD GUI ;
+   FIT ;
+   ADDBUTTONS ;
+   TITLE 'Browse Scoping Demo' ;
+   EVAL {||_SetNavBlocks(oBrowse),;
+           DC_SetScope(0,'DC_G'),;
+           DC_SetScope(1,'DC_K'),;
+           DC_DbGoTop(),;
+           oBrowse:RefreshAll() }
+
+ RETURN
+
+ /* -------------------- */
+
+ STATIC PROCEDURE _SetNavBlocks( oBrowse )
+
+ oBrowse:skipBlock     := {|n| DC_DbSkip(n)    }
+ oBrowse:goTopBlock    := {| | DC_DbGoTop()    }
+ oBrowse:goBottomBlock := {| | DC_DbGoBottom() }
+ oBrowse:phyPosBlock   := {| | Recno()         }
+ oBrowse:posBlock      := {| | DC_KEYNO()      }
+ oBrowse:lastPosBlock  := {| | DC_KeyCount()   }
+ oBrowse:firstPosBlock := {| | 1               }
+
+ RETURN
+
+
+</pre>
+<h3>Files:</h3><pre>_DCSCOPE.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_keycount.HTM">dc_keycount()</A>
+   <A HREF="FUNCTION_dc_keyno.HTM">dc_keyno()</A>
+   <A HREF="FUNCTION_dc_keystat.HTM">dc_keystat()</A>
+   <A HREF="FUNCTION_dc_setscope.HTM">dc_setscope()</A>
+</pre>
+</html>

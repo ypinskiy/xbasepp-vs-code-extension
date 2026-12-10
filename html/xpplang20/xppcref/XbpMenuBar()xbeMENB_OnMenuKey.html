@@ -1,0 +1,140 @@
+<html>
+<head>
+<title>XbpMenuBar()xbeMENB_OnMenuKey</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link rel=stylesheet type="text/css" href="../css/xppref.css">
+</head>
+<body id="REF-02300-3040">
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<a name="top"></a>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-02300-2680" href="XbpMenuBar()xbeP_DrawItem.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-02300-2410" href="XbpMenuBar()xbeMENB_EndMenu.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="XbpMenuBar()xbeMENB_OnMenuKey.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="Hd1">xbeMENB_OnMenuKey (XbpMenuBar)</h1>
+<a id="REF-02300-3050"></a><p class="Descr">Notifies the application about a menu shortcut.
+
+</p>
+<a name="syntax" /><pre class="Syntax">:onMenuKey := {| nKeyCode, uNil, self | ... } --&gt; nProcess
+:onMenuKey( nKeyCode ) --&gt; nProcess
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nKeyCode&gt;
+</dt><dd><p class="Para">Parameter <i>&lt;nKeyCode&gt;</i> specifies the numeric key code of the pressed key.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">This method returns a numerical value to specify whether the
+application recognizes the character pressed as a menu shortcut key.
+See below for a discussion of the possible return values.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">With regular menu items, a character must be preceded with a tilde (~) in 
+order to be recognized as a menu shortcut character. Whenever such 
+a key is pressed while the menu is active, the system automatically 
+activates the corresponding menu item. If owner-drawing is selected
+for a menu item, however, it is the application's responsibility 
+to define the menu item's caption. Processing the xbeMENB_OnMenuKey
+notification allows an application to associate a shortcut character
+with a menu item, even if no caption was specified when
+calling the method <a id="REF-02300-0530" href="XbpMenuBar()$addItem().html">XbpMenubar:addItem()</a>. 
+
+</p><p class="Para">If a menu is active and a key is pressed that cannot be attributed 
+to a menu item, the system sends the application a xbeMENB_OnMenuKey 
+notification. Parameter <i>&lt;nKeyCode&gt;</i> contains the numeric code 
+of the key pressed. Once it receives the notification, the application 
+can examine the key code passed to determine whether it matches a 
+shortcut character of one of the menu items defined. After
+processing, the application returns a numeric value that specifies
+how the key press should be handled by the system. 
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Possible return values for the xbeMENB_OnMenuKey event</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Value</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td colspan="2">0</td>
+</tr>
+
+<tr>
+<td>1</td>
+<td>Close active menu</td>
+</tr>
+
+<tr>
+<td>2</td>
+<td>Parameter &lt;nKeyCode&gt; specifies index of menu item to be activated</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">The <i>:onMenuKey()</i> callback method in the XbpMenubar class 
+enumerates all owner-drawn menu items defined for the XbpMenubar 
+object. If an item is found whose shortcut character is the 
+character passed in <i>&lt;nKeyCode&gt;</i>, the handler returns the 
+value 2. Furthermore, the handler assigns the item's 
+index to parameter <i>&lt;nKeyCode&gt;</i>. If the menu does not contain
+a matching item, the callback method <i>:onMenuKey()</i>
+returns 1.
+
+</p><p class="Para">To customize processing of the xbeMENB_OnMenuKey event,
+the callback method <i>:onMenuKey()</i> can be redefined
+in user defined subclasses. To alter the default processing
+performed by the XbpMenubar class itself (not a derived class),
+a code block must be assigned to the <i>:onMenuKey</i> 
+callback slot.
+
+</p><p class="Para"><b>Note:</b> The xbeMENB_OnMenuKey notification is sent synchronously
+via the XbpMenubar object's <i>:handleEvent()</i> method. The
+event code xbeMENB_OnMenuKey will not be returned by the
+function <i>AppEvent()</i>. In addition, Xbase Parts are created and maintained 
+by a special system thread called the UI thread. Both the 
+<i>:onMenuKey()</i> callback method and the <i>:onMenuKey</i> callback code 
+block are executed on that thread. The application must therefore assume 
+all thread-local settings to contain default values. For instance, a work 
+area opened in an application thread may not be available.
+</p>
+<a name="Bottom">&nbsp;</a>
+</body>
+</html>

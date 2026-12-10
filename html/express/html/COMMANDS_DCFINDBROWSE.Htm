@@ -1,0 +1,195 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCFINDBROWSE</h2>
+<h3>A browse-window find utility that uses AutoSeek</h3>
+@ DCFINDBROWSE is a utility command that paints a browse
+with user-defined columns and a entry GET for the user to 
+enter keyboard characters.  The keys entered will automatically
+seek the selected index and refresh the browse.  The user can
+click the right mouse button on a column heading to select a
+different index.  The Up, Down, Page Up, Page Down, Ctrl Page Up,
+Ctrl Page Down and Enter keys are all enabled while the user
+is in the entry GET to allow the user to navigate the browse 
+with keys or the mouse or enter keys for seeking.
+
+<h3>Syntax:</h3><pre> @ [ &#060nRow&#062,&#060nCol&#062 ] DCFINDBROWSE ;
+         FIELDS &#060aFields&#062 ;
+         [<a href=#DCFINDBROWSE:PARENT>PARENT</a> &#060oParent&#062] ;
+         [<a href=#DCFINDBROWSE:SIZE>SIZE</a> &#060nWidth&#062, &#060nHeight&#062] ;
+         [<a href=#DCFINDBROWSE:TITLE>TITLE</a> &#060cTitle&#062] ;
+         [<a href=#DCFINDBROWSE:AUTOSEEK>AUTOSEEK</a>] ;
+         [<a href=#DCFINDBROWSE:PIXEL>PIXEL</a>] ;
+         [<a href=#DCFINDBROWSE:DATA>DATA</a> &#060acbData&#062] ;
+         [<a href=#DCFINDBROWSE:POINTER>POINTER</a> &#060nPointer&#062] ;
+         [<a href=#DCFINDBROWSE:EVAL>EVAL</a> &#060bEval&#062] ;
+         [<a href=#DCFINDBROWSE:PRESENTATION>PRESENTATION</a> &#060aPres&#062] ;
+         [<a href=#DCFINDBROWSE:NOHEADERS>NOHEADERS</a>] ;
+         [<a href=#DCFINDBROWSE:NOHSCROLL>NOHSCROLL</a>] ;
+         [<a href=#DCFINDBROWSE:NOVSCROLL>NOVSCROLL</a>] ;
+         [<a href=#DCFINDBROWSE:EXIT>EXIT</a>] ;
+         [<a href=#DCFINDBROWSE:SEEKDELAY>SEEKDELAY</a> &#060nDelay&#062] ;
+         [<a href=#DCFINDBROWSE:TO>TO</a> &#060lStatus&#062] ;
+         [<a href=#DCFINDBROWSE:FONT>FONT</a> &#060cFont&#062] ;
+         [<a href=#DCFINDBROWSE:LEFTBUTTONSORT>LEFTBUTTONSORT</a>] ;
+         [<a href=#DCFINDBROWSE:POPUP>POPUP</a> &#060bPopUp&#062] ;
+         [<a href=#DCFINDBROWSE:SAYINDEXFONT>SAYINDEXFONT</a> &#060cSayIndexFont&#062]
+
+
+
+</pre>
+<h3>Arguments:</h3><pre>FIELDS &#060aFields&#062 is a multidimensional array that defines the 
+columns of data to browse.
+
+Element   Type   Description
+-------   ----- ---------------------------------------------
+  [1]       B    Code Block (ex: {||CUSTOMER-&#062name})
+
+  [2]       C    Header (ex: "Customer Name")
+
+  [3]       N    Column Width (ex: 10)
+
+  [4]       C    Index Name or Tag (ex: "CUSTNAME")
+
+  [5]       C    Index Prompt (ex: "Customer Name")
+
+  [6]      C/B   Prefix for AutoSeek 
+
+  [7]       B    Seek string code block. User input buffer
+                 is passed to this code block and return
+                 value of code block is used for the seek.
+                 ex: {|c|Right(Space(7)+Alltrim(cString),7)}
+
+  [8]       C    Picture clause.
+
+Note: Only elements 1 and 2 are required.
+
+<a name="DCFINDBROWSE:PARENT"></a>PARENT &#060oParent&#062 is the Parent window to paint the objects.  
+If no parameter is passed a  modal window will be created.
+
+&#060nRow&#062 and &#060nCol&#062 are the starting coordinates from the top
+left of the parent window to paint the objects. These are text
+based coordinates which may include decimals.  If no parent 
+parameter is passed, these arguments are not needed.
+
+<a name="DCFINDBROWSE:SIZE"></a>SIZE &#060nWidth&#062, &#060nHeight&#062 are the width and height of the window
+in text-based coordinates.  The defaults are 65 columns and
+15 rows.
+
+<a name="DCFINDBROWSE:TITLE"></a>TITLE &#060cTitle&#062 is the title to display in the titlebar area of the
+dialog window.
+
+<a name="DCFINDBROWSE:AUTOSEEK"></a>AUTOSEEK will include a GET for the user to enter keys to seek
+automatically.  If this argument is not used then only a browse
+will be displayed.  The prefix value of the selected column is 
+inserted before the seek string.  This may be a code block or
+a string.  If it is a code block it must return a string when
+evaluated.
+
+<a name="DCFINDBROWSE:NOHEADERS"></a>NOHEADERS will suppress the display of headers and the horizontal
+scroll bar in the browse. 
+
+<a name="DCFINDBROWSE:PIXEL"></a>PIXEL assumes coordinates are pixel-based, otherwise they are
+text-based.
+
+<a name="DCFINDBROWSE:DATA"></a>DATA &#060acbData&#062 is the data source.  If it is a code block it
+must return an Alias() or an array when evaluated.  If it is
+an alias the database must already be opened.  If it is an
+array, the array must be two-dimensional.
+
+<a name="DCFINDBROWSE:POINTER"></a>POINTER @&#060nPointer&#062 is a numeric variable (passed by reference)
+to store the array element selected when the user double-clicks
+on the browse or presses ENTER.  Used when browsing arrays only.
+
+<a name="DCFINDBROWSE:EVAL"></a>EVAL &#060bEval&#062 is a code block to evaluate after the Browse 
+object is created and just before invoking the event handler.
+The parent dialog object and the browse object are passed as
+parameters: {|oDlg,oBrowse|...}
+
+<a name="DCFINDBROWSE:PRESENTATION"></a>PRESENTATION &#060aPres&#062 is a two-element array of two subarrays.
+The first element is a Presentation Parameters array that
+follows the Xbase++ specification for Browse Presentation
+parameters.  The second element is a two-element array :
+
+{ aHeaderFG, aHeaderBG }
+
+ &#060aHeaderFG&#062 and &#060aHeaderBG&#062 are the foreground and background
+ colors of the selected column.  This is the column selected by
+ the user for sorting or selecting an index.
+
+<a name="DCFINDBROWSE:NOHSCROLL"></a>NOHSCROLL will suppress the horizontal scrollbar and not allow
+resizing of columns. 
+
+<a name="DCFINDBROWSE:NOVSCROLL"></a>NOVSCROLL will suppress the vertical scroll bar.
+
+<a name="DCFINDBROWSE:EXIT"></a>EXIT exit without destroying the dialog window.
+
+<a name="DCFINDBROWSE:SEEKDELAY"></a>SEEKDELAY &#060nSeekDelay&#062 is the number of seconds after a key is
+pressed to wait before performing the seek.  This allows a
+string to be typed without performing a seek everytime a key 
+is pressed. The default is .1 seconds.  If &#060nSeekDelay&#062 is 0
+then the seek is not performed until the ENTER key is pressed.
+
+<a name="DCFINDBROWSE:TO"></a>TO &#060lStatus&#062 is a variable to store a logical value that is 
+returned by the DC_FindBrowse() function.  If the user exits
+by selecting an item, &#060lStatus&#062 will contain a .TRUE. value
+otherwise it will be .FALSE.
+
+<a name="DCFINDBROWSE:FONT"></a>FONT &#060cFont&#062 is the Font Compound Name to use for the browse
+columns.
+
+<a name="DCFINDBROWSE:LEFTBUTTONSORT"></a>LEFTBUTTONSORT will allow the operator to use the left mouse 
+button on the column headers to select the sort order, otherwise 
+only the right button will be enabled for sorting and the left 
+button will allow for sizing the columns.
+
+<a name="DCFINDBROWSE:POPUP"></a>POPUP &#060bPopUp&#062 is a code block to evaluate.  If this variable is 
+a code block, a popup button will be placed to the right of the
+GET used for entering a seek value.  If the user clicks on this
+button or presses CTRL-ENTER while in the GET, the code block
+will be evaluated.  The value in the GET is passed to the code
+block and the value returned by the code block is stuffed back
+into the GET.
+
+<a name="DCFINDBROWSE:SAYINDEXFONT"></a>SAYINDEXFONT &#060cSayIndexFont&#062 is the font of the Index Name prompt
+to the right of the search window.
+
+</pre>
+<h3>Examples:</h3><pre>// Example 1 - Popup a Browse with multiple columns and AutoSeek
+
+FUNCTION XTest()
+
+LOCAL GetList := {}, oBrowse, aFields, aHeaders, aPres, nRecord
+
+SET DEFA TO ..\XDOC
+USE EXPRESS VIA FOXCDX EXCLUSIVE ALIAS 'XDOC'
+SET INDEX TO EXPRESS.CDX
+OrdSetFocus('COMMAND')
+SET DEFA TO
+
+aFields := {}
+
+DCFINDADDCOL DATA {||XDOC-&#062command} TAG 'COMMAND' PROMPT 'Command' ;
+   HEADER 'Command' TO aFields
+
+DCFINDADDCOL DATA {||XDOC-&#062short} HEADER 'Short' TO aFields
+
+DCFINDADDCOL DATA {||XDOC-&#062type} HEADER 'Type' TO aFields  ;
+   TAG 'TYPE' PROMPT 'Type'
+
+DCFINDADDCOL DATA {||XDOC-&#062module} HEADER 'Module' TO aFields  ;
+   TAG 'TYPE' PROMPT 'Type' TO aFields
+
+DCFINDADDCOL DATA {||XDOC-&#062see_also} HEADER 'See Also' TO aFields
+
+@ DCFINDBROWSE FIELDS aFields DATA 'XDOC' SIZE 50,10 AUTOSEEK
+
+
+RETURN nil
+
+</pre>
+<h3>Files:</h3><pre>DCDIALOG.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_findbrowse.HTM">dc_findbrowse()</A>
+   <A HREF="COMMANDS_DCFINDADDCOL.HTM">DCFINDADDCOL</A>
+</pre>
+</html>

@@ -1,0 +1,215 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>COPY STRUCTURE EXTENDED</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-08190-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-08200-0000" href="COPY_TO.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-08180-0000" href="COPY_STRUCTURE.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="COPY_STRUCTURE_EXTENDED.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="COPY_STRUCTURE_EXTENDED.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('COPY_STRUCTURE_EXTENDED.html#Example')">Example</a>
+</li>
+<li>
+<a href="COPY_STRUCTURE_EXTENDED.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">COPY STRUCTURE EXTENDED</h1>
+<a id="REF-08190-0010"></a><p class="descr">Copies a list of field definitions to a new file.
+
+</p>
+<a name="syntax" /><pre class="Syntax">COPY STRUCTURE EXTENDED TO &lt;cFilename&gt;
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cFilename&gt;
+</dt><dd><p class="Para"><i>&lt;cFilename&gt;</i> specifies the name of the file to create to store the
+list of field definitions from the current work area. The name must
+contain the drive and path if they are necessary. It can be specified
+either as a literal file name or as a character expression in
+parentheses. If the file name is specified without extension, the
+default extension predetermined by the current database engine (DBE) is
+used. The default file extension for the DBFDBE is ".DBF".
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The command COPY STRUCTURE EXTENDED generates a structure extended file
+with four fields containing the field definitions of the fields in the
+current work area. For each field in the current work area, a data
+record is added to <i>&lt;cFilename&gt;</i>. The structure of the file
+<i>&lt;cFilename&gt;</i> is shown in the following table:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="4">Structure of an extended file</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Field name</td>
+
+<td class="xpprefcoltitle">Field type</td>
+
+<td class="xpprefcoltitle">Field length</td>
+
+<td class="xpprefcoltitle">Decimal places</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>FIELD_NAME</td>
+<td>Character</td>
+<td>10</td>
+<td>0</td>
+</tr>
+
+<tr>
+<td>FIELD_TYPE</td>
+<td>Character</td>
+<td> 1</td>
+<td>0</td>
+</tr>
+
+<tr>
+<td>FIELD_LEN</td>
+<td>Numeric</td>
+<td> 5</td>
+<td>0</td>
+</tr>
+
+<tr>
+<td>FIELD_DEC</td>
+<td>Numeric</td>
+<td> 4</td>
+<td>0</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">The command COPY STRUCTURE EXTENDED is similar to the function
+DbStruct(), which returns the list of field specifications in a
+two-dimensional array. The command COPY STRUCTURE EXTENDED instead
+writes this information to a file. It is also used to define or change
+the field structure of database files at runtime of an Xbase++
+application. The corresponding file can be created using the command
+CREATE FROM.
+</p><p class="Para"><b>Note:</b> Contrary to dBase or Clipper, the length of the field
+FIELD_LEN is not 3 but 5. The length of a character field with more than
+999 characters can be entered directly and no longer needs to be encoded
+using the decimal places FIELD_DEC.
+</p><p class="Para">The functional equivalent of COPY STRUCTURE EXTENDED is the function
+DbCopyExtStruct().
+</p>
+<h3 class="Heading" id="REF-08190-0110"><a name="Example">COPY STRUCTURE EXTENDED </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, the file structure of a customer file
+// is modified using a structure extended file. A new
+// field is added for the fax number of a customer.
+
+   PROCEDURE Main
+
+      USE Customer VIA "DBFNTX" NEW    // carry over structure
+      COPY STRUCTURE EXTENDED TO Struct
+
+      USE Struct                       // enter new
+      APPEND BLANK                     // field definition
+
+      REPLACE Field_Name WITH "FAXNO", ;
+              Field_Type WITH "C"    , ;
+              Field_Len  WITH 15     , ;
+              Field_Dec  WITH  0
+      USE
+                                       // save copy of
+      RENAME Customer.dbf TO Temp.dbf  //  - DBF file
+      RENAME Customer.dbt TO Temp.dbt  //  - Memo file
+
+      CREATE Customer FROM Struct      // create new file
+      USE Customer
+
+      APPEND FROM Temp                 // copy records
+                                       // from saved copy
+      CLOSE                            // rename saved files
+      RENAME Temp.dbf TO Customer.bak  //  - DBF file
+      RENAME Temp.dbt TO Customer.tbk  //  - Memo file
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="COPY_STRUCTURE.html">COPY STRUCTURE</a>
+<br>
+<a href="CREATE.html">CREATE</a>
+<br>
+<a href="CREATE_FROM.html">CREATE FROM</a>
+<br>
+<a href="DbCopyExtStruct().html">DbCopyExtStruct()</a>
+<br>
+<a href="DbCreate().html">DbCreate()</a>
+<br>
+<a href="DbStruct().html">DbStruct()</a>
+<br>
+<a href="FieldName().html">FieldName()</a>
+<br>
+<a href="Type().html">Type()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+STD.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

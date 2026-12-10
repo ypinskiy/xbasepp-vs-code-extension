@@ -1,0 +1,96 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_vartolistbox()</h2>
+<h3>Store memory variable array into ListBox</h3>
+ DC_VARTOLISTBOX() is used to transfer an array of character 
+ strings into the ListBox object of a DCCOMBOBOX, DCLISTBOX or 
+ DCPICKLIST object.
+
+<h3>Syntax:</h3><pre> DC_VarToListBox( <a href=#dc_vartolistbox:oObject>&#060oObject&#062</a>, ;
+                  [<a href=#dc_vartolistbox:aItems>&#060aItems&#062</a>], ;
+                  [<a href=#dc_vartolistbox:aMarked>&#060aMarked&#062</a>] ) -&#062 nil
+</pre>
+<h3>Returns:</h3><pre> Nil.</pre>
+<h3>Arguments:</h3><pre><a name="dc_vartolistbox:oObject"></a>&#060oObject&#062 is a ListBox object created with the @ DCLISTBOX
+command, a ComboBox object createdwith the @ DCCOMBOBOX command,
+or a PickList object created with the @ DCPICKLIST command.
+
+<a name="dc_vartolistbox:aItems"></a>&#060aItems&#062 is an optional array of character strings to store into
+the ListBox object.  If no array is passed, then the array 
+anchored to the @ DCLISTBOX, @ DCCOMBOBOX, or @ DCPICKLIST 
+command will be stored to the ListBox object.
+
+<a name="dc_vartolistbox:aMarked"></a>&#060aMarked&#062 is an optional array of numeric values which is used
+to pre-select a set of items.  
+
+</pre>
+<h3>Examples:</h3><pre>PROCEDURE XTest()
+
+#include "dcdialog.ch"
+#include "dcpick.ch"
+
+LOCAL GetList := {}
+LOCAL GetOptions
+
+LOCAL aMen := {}
+LOCAL aWomen := {}
+LOCAL aListField := {}
+LOCAL aPickField := {}
+LOCAL oPickList
+LOCAL cOption
+
+
+AADD(aMen, 'Bob')
+AADD(aMen, 'Dick')
+AADD(aMen, 'Harry')
+AADD(aMen, 'Ted')
+AADD(aMen, 'Tom')
+
+AADD(aWomen, 'Alice')
+AADD(aWomen, 'Carol')
+
+AADD(aListField, 'One')
+AADD(aListField, 'Two')
+AADD(aListField, 'Three')
+
+
+@1,3 DCRADIO cOption PROMPT 'Women' VALUE 'W' ;
+     ACTION {|| aListField := aWomen, DC_VarToListBox(oPickList) }
+
+@2,3 DCRADIO cOption PROMPT 'Men' VALUE 'M' ;
+     ACTION {|| aListField := aMen, DC_VarToListBox(oPickList) }
+
+@4,3 DCPICKLIST aPickField LIST aListField ;
+   CAPTION "Available People", "Selected People" ;
+   SIZE 35,12 ;
+   OBJECT oPickList
+
+DCREAD GUI ;
+   TITLE "Pick a Person" ;
+   ADDBUTTONS ;
+   FIT
+
+DC_MsgBox(aPickField)
+
+RETURN
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+<h3>Files:</h3><pre>_DCGETBX.PRG, DCLIPX.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCLISTBOX.HTM">DCLISTBOX</A>
+   <A HREF="COMMANDS_DCCOMBOBOX.HTM">DCCOMBOBOX</A>
+   <A HREF="COMMANDS_DCPICKLIST.HTM">DCPICKLIST</A>
+   <A HREF="FUNCTION_dc_varfromlistbox.HTM">dc_varfromlistbox()</A>
+</pre>
+</html>

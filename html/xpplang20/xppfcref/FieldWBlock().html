@@ -1,0 +1,145 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>FieldWBlock()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-05170-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BPW";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-09410-0000" href="File().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-05160-0000" href="FieldPut().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="FieldWBlock().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="FieldWBlock().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('FieldWBlock().html#Example')">Example</a>
+</li>
+<li>
+<a href="FieldWBlock().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1"><a id="REF-05170-0000" name="REF-05170-0000"></a><span class="updated">FieldWBlock()</span></h1>
+<a id="REF-05170-0010"></a><p class="descr">Creates a set/get code block for a field in a specific work area.
+
+</p>
+<a name="syntax" /><pre class="Syntax">FieldWBlock( &lt;cFieldName&gt;, &lt;nWorkArea&gt;|&lt;cAlias&gt; ) --&gt; bFieldBlock|NIL
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cFieldName&gt;
+</dt><dd><p class="Para"><i>&lt;cFieldName&gt;</i> is a character string containing the name of the field
+whose data the code block will read or modify.
+</p></dd><dt>&lt;nWorkArea&gt;
+</dt><dd><p class="Para"><i>&lt;nWorkArea&gt;</i> is a positive integer specifying the work area
+containing the field the code block will access.
+</p></dd><dt>&lt;cAlias&gt;
+</dt><dd><p class="Para">Alternatively, <i>&lt;cAlias&gt;</i> can be specified for <i>&lt;nWorkArea&gt;</i>.
+<i>&lt;cAlias&gt;</i> is a character string containing the alias name for the
+work area holding the field which the code block will access.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of FieldWBlock() is a code block providing access to
+the data of a field in a specific work area when it is evaluated. If the
+parameter are not of the expected types then NIL is returned.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The code block function FieldWBlock() creates a code block providing
+(when it is evaluated) read and write access to a field in the specified
+work area. If no value is passed to the code block when it is evaluated,
+the current value from the field <i>&lt;cFieldName&gt;</i> is read and returned.
+Otherwise, the code block writes the passed value into the field and
+returns this new value.
+</p><p class="Para">When FieldWBlock() is called, no file needs to be opened in the
+specified work area. However, when the code block is evaluated, the file
+containing the field the code block is accessing must be open. If the
+field <i>&lt;cFieldName&gt;</i> does not exist when the code block is evaluated,
+a runtime error occurs.
+</p><p class="Para">FieldWBlock() differs from the function FieldBlock() in that the
+returned code block is tied to a specific work area. If the work area is
+specified by a numeric value <i>&lt;nWorkArea&gt;</i>, the code block is tied
+to this specific work area.
+</p><p class="Para"><a id="REF-05170-0150" name="REF-05170-0150"></a><span class="updated">If an alias name <i>&lt;cAlias&gt;</i> is passed to the function, the code block
+is tied to the workarea with the name <i>&lt;cAlias&gt;</i>. The resulting codeblock
+can access the field if the database file is closed and then reopened in
+another work area with the same name.
+</span></p>
+<h3 class="Heading" id="REF-05170-0160"><a name="Example">FieldWBlock() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example illustrates the use of the code block created
+// by FieldWBlock(). A file is opened after the creation
+// of two code blocks and then an empty work area is
+// selected.
+
+   PROCEDURE Main
+      LOCAL bBlock1 := FieldWBlock( "LastName", 1 )
+      LOCAL bBlock2 := FieldBlock( "LastName" )
+
+      USE Customer ALIAS Cust NEW
+
+      ? Eval( bBlock1 )           // result: King
+      ? Eval( bBlock2 )           // result: King
+
+      ? Select()                  // result: 1
+      SELECT (100)
+      ? Alias()                   // result:  (null string (""))
+
+      CLOSE Cust
+      USE Customer ALIAS Cust
+      ? Select()                  // result: 100
+
+      ? Eval( bBlock2 )           // result: King
+                                  // code block uses
+                                  // current area
+
+      ? Eval( bBlock1 )           // runtime error: code block is
+                                  // tied to work area No. 1
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="FieldBlock().html">FieldBlock()</a>
+<br>
+<a href="MemvarBlock().html">MemvarBlock()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,442 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>FOXDBE (DATA component)</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-09980-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BNK";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-09990-0000" href="Configuration_of_the_FOXDBE_with_DbeInfo().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-09970-0000" href="Retrieve_information_about_the_DBFDBE_with_DbInfo().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">FOXDBE (DATA component)</span>
+<a id="REF-09980-0010"></a><p class="Para">
+The DatabaseEngine FOXDBE manages DBF/FPT table files compatible with 
+Visual FoxPro, FoxPro 2.x, Comix and SIX Clipper RDDs. Their structure 
+complies with the DBF format but they may contain additional field 
+types other than <i>Character</i>, <i>Date</i>, <i>Logical</i> <i>Numeric</i> 
+or <i>Memo</i>. FoxPro specific field types are automatically converted 
+to Xbase++ compatible data types when an Xbase++ application accesses 
+tables created by FoxPro.
+</p><p class="Para">By default the FOX DatabaseEngine is configured to automatically recognize
+the correct mode of operation when opening an existing DBF/FPT file. However the FOX
+DatabaseEngine creates by default Visual-FoxPro compatible files, and 
+guarantees concurrent file usage between Visual FoxPro and Xbase++.
+
+</p><a id="REF-09980-0030"></a><p class="Para">
+One of the differences between the DBFDBE is the file format for memo files
+which are managed more efficiently. Memo files of the FOXDBE have FPT
+as their default file extension, not DBT. With the FPT file format, it
+is possible to store any binary data in memo fields, while only text
+can be stored in memo fields using the DBT file format. In addition, the
+block size which represents the minimum space used for data stored 
+in a memo field can be defined. With the DBT format the block size is 
+512 bytes while the FOXDBE supports block sizes in the 33 bytes
+to 64 kb range. 
+</p><p class="Para">The FOX DatabaseEngine accounts for FoxPro specific features of the 
+DBF format plus other factors associated with the concurrent operation 
+with FoxPro applications. The following table gives an overview:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Specifications for FoxPro compatible DBF files</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Element</td>
+
+<td class="xpprefcoltitle">Specification</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2"> *) Xbase++ versions ealier than 1.90 support only 255 fields per table</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>Table file size</td>
+<td>Limited to 2^31 bytes (2 gigabytes)</td>
+</tr>
+
+<tr>
+<td>Max. number of fields</td>
+<td>2038 *)</td>
+</tr>
+
+<tr>
+<td>Max. number of  records</td>
+<td>(2^31 - Header() - 1) / RecSize()</td>
+</tr>
+
+<tr>
+<td>Data types for FoxPro fields</td>
+<td>B, C, D, F, G, I, L, N, M, T, Y, Q, V</td>
+</tr>
+
+<tr>
+<td>Data types for Xbase++ fields</td>
+<td>F, C, D, N, O, I, L, N, M, T, Y, V, X</td>
+</tr>
+
+<tr>
+<td>Memo file size</td>
+<td>Theoretical limit is 16 Terabyte or 2^31 blocks. Default block size of 64 bytes leads to a maximum memo file size of 128GB</td>
+</tr>
+
+<tr>
+<td>Memo block size</td>
+<td>64 Bytes (adjustable between 33 bytes and 64 kb)</td>
+</tr>
+
+<tr>
+<td>SET CHARSET</td>
+<td>The character set selected with SET CHARSET upon file creation defines how text data is stored</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<a id="REF-09980-0060"></a><p class="Para"><b>Visual FoxPro field data types</b>
+
+</p><p class="Para">The FOX DatabaseEngine supports various data types for fields when creating 
+a table. A desccription and the FoxPro field type is shown in the table below.
+The Xbase++ DDL uses the same letters for some of the field types. However, in 
+some cases they are different to FoxPro - the Xbase++ field type is shown in
+the forth column. Because there are more data types for fields in a table than for 
+variables the corresponding Xbase++ ValType() is shown in the most right column.
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="5">Mapping of FoxPro field types in the Xbase++ DDL</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Description</td>
+
+<td class="xpprefcoltitle">Field type</td>
+
+<td class="xpprefcoltitle">Length</td>
+
+<td class="xpprefcoltitle">Field type</td>
+
+<td class="xpprefcoltitle">Valtype()</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="5"> *) Data is converted according to SET CHARSET</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>&nbsp;</td>
+<td>FoxPro</td>
+<td>&nbsp;</td>
+<td>Xbase++</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>Double</td>
+<td>B</td>
+<td>8</td>
+<td>F</td>
+<td>N</td>
+</tr>
+
+<tr>
+<td>Character (text)  *)</td>
+<td>C</td>
+<td>1-254</td>
+<td>C</td>
+<td>C</td>
+</tr>
+
+<tr>
+<td>Character (binary)</td>
+<td>C</td>
+<td>1-254</td>
+<td>X</td>
+<td>C</td>
+</tr>
+
+<tr>
+<td>Date</td>
+<td>D</td>
+<td>8</td>
+<td>D</td>
+<td>D</td>
+</tr>
+
+<tr>
+<td>Float</td>
+<td>F</td>
+<td>1-20</td>
+<td>N</td>
+<td>N</td>
+</tr>
+
+<tr>
+<td>Generic</td>
+<td>G</td>
+<td>4</td>
+<td>O</td>
+<td>M</td>
+</tr>
+
+<tr>
+<td>Long signed integer</td>
+<td>I</td>
+<td>4</td>
+<td>I</td>
+<td>N</td>
+</tr>
+
+<tr>
+<td>Logical</td>
+<td>L</td>
+<td>1</td>
+<td>L</td>
+<td>L</td>
+</tr>
+
+<tr>
+<td>Memo (text)       *)</td>
+<td>M</td>
+<td>4 or 10</td>
+<td>M</td>
+<td>M</td>
+</tr>
+
+<tr>
+<td>Memo (binary)</td>
+<td>M</td>
+<td>4 or 10</td>
+<td>V</td>
+<td>M</td>
+</tr>
+
+<tr>
+<td>Numeric</td>
+<td>N</td>
+<td>1-20</td>
+<td>N</td>
+<td>N</td>
+</tr>
+
+<tr>
+<td>Time stamp</td>
+<td>T</td>
+<td>8</td>
+<td>T</td>
+<td>C</td>
+</tr>
+
+<tr>
+<td>Currency</td>
+<td>Y</td>
+<td>8</td>
+<td>Y</td>
+<td>N</td>
+</tr>
+
+<tr>
+<td>VarChar *)</td>
+<td>V</td>
+<td>1-254</td>
+<td>R</td>
+<td>C</td>
+</tr>
+
+<tr>
+<td>VarBinary</td>
+<td>Q</td>
+<td>1-254</td>
+<td>Z</td>
+<td>C</td>
+</tr>
+
+<tr>
+<td>Integer (autoinc)</td>
+<td>I</td>
+<td>4</td>
+<td>S</td>
+<td>N</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">If a numeric field of the type <i>Double</i> is to be created in a new
+table file, whose field type is specified by the letter <i>B</i> in
+FoxPro, Xbase++ however uses the letter <i>F</i> for declaring a field as
+<i>Double</i>.
+
+
+</p><p class="Para">To create a table using the DbCreate() function a structure
+definition must be passed as an array. Each array
+element describes the name, type, length, decimals and an optional
+token as outlined below:
+
+</p><pre class="Code">   { "FieldName" , "Xbase++ FieldType" , Length, Decimals, "optional token" }
+</pre>
+<p class="Para"><b>Nullable fields</b>
+</p><p class="Para">Using the literal "nullable" as an optional token when specifying a field
+of a Visual FoxPro table activates NULL support for that field. Nullable fields 
+have always an initial value of NIL , indicating no data. Null value support 
+simplifies the task of representing unknown data and makes it easier to 
+work with other DBMS sources that may contain null values.
+
+</p><p class="Para"><b>Sequence field type</b>
+</p><p class="Para">With the sequence datatype 'S' an auto incrementing integer field is 
+added to the table. Sequenced fields contain values that increment 
+automatically. A table can contain multiple sequence fields that 
+contain automatically incrementing values.
+</p><p class="Para">For sequenced datatypes the decimal and length elements of the
+field structure array are used to determine the start and step 
+value for the auto increment type. 
+</p><pre class="Code">  { "FieldName" , "S" , Next-Value , Step-Value }
+</pre>
+<p class="Para">The field structure array below, defines a field "Cust_Id", which 
+is of field type integer (Valtype() is 'N') with a next value 
+of 1000 and a step value of 10. 
+</p><pre class="Code">  { "Cust_Id"   , "S"    , 1000       , 10         }
+</pre>
+<p class="Para">A field that contains automatically incrementing values becomes 
+read-only and cannot be changed with an REPLACE or field assignment 
+operation. Attempting to update such a field raises a runtime error.
+See the FieldInfo() constant FOXFLD_READONLY for a more detailed 
+discussion about the read-only attribute of sequenced fields.
+</p><p class="Para">When using a sequenced field type 'S' value for a field, the start and 
+incremental values Next Value and Step are stored in the table header 
+in a unused portion of the field subrecord for the specified field.
+Next Value is stored as a 4-byte integer. The Step value is 
+stored as a 1-byte integer with a maximum value of 255. 
+</p><p class="Para"><b>Note:</b> Versions prior to Visual FoxPro 8.0 cannot recognize tables 
+that use automatic incrementing field values. 
+
+</p><p class="Para"><b>Variable length data type</b>
+</p><p class="Para">To include data in fields without automatic space padding 
+or truncating trailing spaces, the VarChar or VarBinary field types 
+can be used. The VarChar type provides a convenient method for 
+mapping ODBC/SQL VarChar column types to Xbase++ field types.
+</p><p class="Para">The length value of the field structure array defines the maximum 
+length allowed for the field value. The actual length of the data 
+stored in the field can be between 0 and length value. The following
+code illustrates this:
+</p><pre class="Code">  // FirstName is a Character field with length 30
+  //
+  FIELD-&gt;FIRSTNAME := "Speedy"
+  ? Len(FIELD-&gt;FIRSTNAME)           // 30
+
+  // LastName is a VarChar field with length 30
+  //
+  FIELD-&gt;LASTNAME  := "Gonzales"
+  ? Len(FIELD-&gt;LASTNAME)            //  8
+</pre>
+<p class="Para"><b>Note:</b> If VarChar or VarBinary field types in index expressions are used,
+we recommend the application of the PADR() function to ensure a fixed length 
+of all index keys. Otherwise the index engine will raise a runtime error "Invalid
+key length".
+
+</p><p class="Para">The following code creates a table using extended Xbase++ field types 
+as supported by the FOX DatabaseEngine and outlined in the table above:
+
+</p><pre class="Code">  //
+  // creates a Visual FoxPro table
+  //
+
+  PROCEDURE Main()
+    LOCAL aStructure := {}
+
+    // VFP auto increment, start-value 1, increment by 1
+    //
+    AAdd( aStructure , { "CUSTID"  , "S" ,  1 , 1 } )
+
+    // VFP VarChar, maximum size is 30 characters
+    //
+    AAdd( aStructure , { "COMPANY" , "V" , 30 , 0 } )
+
+    // VFP Currency type, 5th element holds token "nullable" to
+    // mark table field as being able to store NULL/NIL value
+    //
+    AAdd( aStructure , { "REVENUE" , "Y" ,  8 , 0, "nullable" } )
+
+    // VFP Memo type
+    //
+    AAdd( aStructure , { "NOTE"    , "M" ,  4 , 0 } )
+
+    DbCreate("vfp_table" , aStructure )
+  RETURN
+</pre>
+<p class="Para"><b>FOXDBE and SET CHARSET</b>
+</p><p class="Para">The character set used for storing text data depends on
+the <a id="REF-08620-0000" href="../xppfcref/SET_CHARSET.html">SET CHARSET</a> setting when a DBF file is created by
+the FOXDBE. This information is stored in the file header and cannot be
+changed after file creation. If a different character set is selected
+via SET CHARSET, character data will be subject to an automatic ANSI-OEM 
+codepage conversion according to the changed setting. 
+Note that the FOXDBE distinguishes text from binary data for character
+fields and memo fields. Only text is automatically converted, while
+binary data is read from or written to a database without conversion.
+
+
+</p></div><!-- id="content" -->
+</body>
+</html>

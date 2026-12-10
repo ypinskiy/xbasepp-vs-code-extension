@@ -1,0 +1,212 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DbExport()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04110-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04120-0000" href="Dbf().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04100-0000" href="DbEval().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DbExport().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DbExport().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DbExport().html#Example')">Example</a>
+</li>
+<li>
+<a href="DbExport().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DbExport()</h1>
+<a id="REF-04110-0010"></a><p class="descr">Exports data from a work area into a new file.
+
+</p>
+<a name="syntax" /><pre class="Syntax">DbExport( &lt;cFilename&gt;, ;
+         [&lt;aFieldNames&gt;], ;
+         [&lt;bForCondition&gt;], ;
+         [&lt;bWhileCondition&gt;], ;
+         [&lt;nCount&gt;], ;
+         [&lt;xRecordID&gt;], ;
+         [&lt;lRest&gt;], ;
+         [&lt;cDbeName&gt;], ;
+         [&lt;aDbeInfo&gt;] ) --&gt; NIL
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cFilename&gt;
+</dt><dd><p class="Para"><i>&lt;cFilename&gt;</i> is a character string containing the name of the target
+file into which records are exported from a work area. A new file
+is created. If the target file already exists, it is overwritten without
+warning.
+</p></dd><dt>&lt;aFieldNames&gt; := { [&lt;cField,...&gt;] }
+</dt><dd><p class="Para"><i>&lt;aFieldNames&gt;</i> contains an array with the names of the fields to
+copy into the new file <i>&lt;cFilename&gt;</i>. Each array element must contain
+a character string indicating a field name. By default, all fields in
+the work area are copied into the new file.
+</p></dd><dt>&lt;bForCondition&gt;
+</dt><dd><p class="Para"><i>&lt;bForCondition&gt;</i> is an optional code block containing a condition as
+a logical expression. Only those records for which
+<i>&lt;bForCondition&gt;</i> returns the value .T. (true) are exported.
+</p></dd><dt>&lt;bWhileCondition&gt;
+</dt><dd><p class="Para"><i>&lt;bWhileCondition&gt;</i> is an optional code block containing a condition
+as a logical expression. As long as this code block returns the value
+.T. (true), records are exported. The export operation is terminated as
+soon as <i>&lt;bWhileCondition&gt;</i> returns the value .F.  (false).
+</p></dd><dt>&lt;nCount&gt;
+</dt><dd><p class="Para">The optional argument <i>&lt;nCount&gt;</i> specifies the number of records
+exported beginning with the current record.
+</p></dd><dt>&lt;xRecordID&gt;
+</dt><dd><p class="Para">The optional argument <i>&lt;xRecordID&gt;</i> specifies a record ID (for DBF
+files it is the record number). If <i>&lt;xRecordID&gt;</i> is specified, only
+the specified record is exported.
+</p></dd><dt>&lt;lRest&gt;
+</dt><dd><p class="Para">The logical value <i>&lt;lRest&gt;</i> optionally specifies whether all data
+records of a work area are exported (<i>&lt;lRest&gt;==.F.</i>), or only the
+records from the current to the last record
+(<i>&lt;lRest&gt;==.T.</i>). The default value is .F. (false), indicating that
+all records are exported.
+</p></dd><dt>&lt;cDbeName&gt;
+</dt><dd><p class="Para"><i>&lt;cDbeName&gt;</i> is an optional character string containing the name of a
+previously loaded database engine. If it is included, it specifies the
+database engine used to manage the new file. By default, the file
+<i>&lt;cFilename&gt;</i> is created using the database engine selected with
+DbeSetDefault().
+</p></dd><dt>&lt;aDbeInfo&gt; := { {&lt;nDefine&gt;,&lt;xValue&gt;}, ... }
+</dt><dd><p class="Para"><i>&lt;aDbeInfo&gt;</i> can be used to pass a two dimensional array. This array
+contains settings for the DATA components of the database engine which
+are set before the file <i>&lt;cFilename&gt;</i> is created. Each element
+contains a subarray of two elements. The first element of the subarray
+is <i>&lt;nDefine&gt;</i> and must be a #define constant from an #include file.
+The second element <i>&lt;xValue&gt;</i> contains the value for the setting
+(see DbeInfo()).
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of DbExport() is always NIL.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function DbExport() exports records from a work area into a
+file <i>&lt;cFilename&gt;</i>. A new file is created by the call to this
+function, and if a file exists with this name it is overwritten. The
+file format of the new file can be set by specifying the database engine
+(DBE) <i>&lt;cDbeName&gt;</i> which is to manage the new file. This allows file
+formats to be converted. If the new file has a different file format,
+the corresponding DBE must already be loaded under the name
+<i>&lt;cDbeName&gt;</i>. The function DbeLoad() is used to load database
+engines.
+</p><p class="Para">The number of fields (columns) to be exported can be limited by
+including only the desired field names in the array <i>&lt;aFieldnames&gt;</i>.
+Also the number of records exported can be limited. This can be done by
+specifying conditions or by explicitly defining the number of records
+to be exported. When SET DELETED is set to ON, records with a deletion
+flag are not exported. If this switch is set to OFF, records with a
+deletion flag are also exported. If the DBE for the export file
+supports deletion flag, the exported records maintain the deletion
+flag.
+</p><p class="Para">If the file into which data is exported should have a different format,
+a corresponding database engine (DBE) must be loaded and the name of the
+applicable DBE must be specified as <i>&lt;cDbeName&gt;</i>. When the DBE allows
+it, the export format can be modified in certain ways by the
+configuration of the DBE. This applies to the DBEs SDFDBE (System Data
+Format) and DELDBE (Delimited Format). In addition, the parameter
+<i>&lt;aDbeInfo&gt;</i> can be used to pass a two dimensional array containing
+information for the configuration. Only the DATA components of a DBE can
+be configured. The values from <i>&lt;aDbeInfo&gt;</i> are passed to the
+function DbeInfo(). After the data is exported, the configuration of the
+DBE is reset to what was current before the call to DbExport().
+</p>
+<h3 class="Heading" id="REF-04110-0270"><a name="Example">Exporting data </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-04110-0270"></a><pre class="Code">// In the example, address data is exported from a customer file
+// to a temporary file. Data is exported only for customers
+// whose residence is in "Chicago"
+
+   PROCEDURE Main
+
+      USE Customer
+
+      DbExport( "Temp.dbf", ;                 // export file
+                {"LastName","FirstName", ;
+                "Street","City","State","Zip"}, ;    // fields
+                {|| "CHICAGO" $ Upper(Customer-&gt;City) } )
+                                              // FOR condition
+      USE Temp
+      Browse()
+
+      CLOSE Temp
+      ERASE Temp
+   RETURN
+</pre><h3 class="Heading" id="REF-04110-0280"><a name="Example">Converts file format </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-04110-0280"></a><pre class="Code">// In this example, data in DBF file format is exported
+// into a file having the SDF format (System Data Format).
+// The SDF format is modified, in that the characters "1"
+// and "0" can be used for logical values instead of "T"
+// and "F" (true,false)
+
+   #include "SdfDbe.ch"
+
+   PROCEDURE Main
+
+      ? DbeSetDefault()                // result: DBFNTX
+
+      ? DbeLoad( "SDFDBE" )            // result: .T.
+      USE Customer
+
+      DbExport( "Cust1.txt",,,,,,, "SDFDBE", ;
+                { {SDFDBE_LOGICAL_TOKEN, "10"} } )
+
+      CLOSE Customer
+
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="COPY_TO.html">COPY TO</a>
+<br>
+<a href="DbAppend().html">DbAppend()</a>
+<br>
+<a href="DbCopyStruct().html">DbCopyStruct()</a>
+<br>
+<a href="DbeInfo().html">DbeInfo()</a>
+<br>
+<a href="DbImport().html">DbImport()</a>
+<br>
+<a href="DbInfo().html">DbInfo()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

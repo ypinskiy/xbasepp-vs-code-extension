@@ -1,0 +1,129 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCPRINT QUESTION</h2>
+<h3>Send text to printer using ?/?? style printing</h3>
+ DCPRINT ? prints text at the start column of the next row
+ after the current print row.<br><br> DCPRINT ?? prints text at the current row/column.
+
+<h3>Syntax:</h3><pre>DCPRINT ? | ?? &#060uText&#062 ;
+   [<a href=#DCPRINTQUESTION:PRINTER>PRINTER</a> &#060oPrinter&#062] ;
+   [<a href=#DCPRINTQUESTION:WHEN>WHEN</a> &#060bWhen&#062]
+
+</pre>
+<h3>Arguments:</h3><pre>&#060uText&#062 is any variable.
+
+<a name="DCPRINTQUESTION:PRINTER"></a>PRINTER &#060oPrinter&#062 is the printer object returned by the
+DCPRINT ON command or the DC_Printer() class.  If this clause
+is not used then the printer object referenced by 
+DC_PrinterObject() is the default. 
+
+<a name="DCPRINTQUESTION:WHEN"></a>WHEN &#060bWhen&#062 is a condition codeblock that is evaluated before 
+the command is executed during previewing and printing from
+preview.  The DC_Printer() object is passed to the code block.
+The code block must return a logical .TRUE. to enable the command.
+
+</pre>
+<h3>Notes:</h3> The DCPRINT ?/?? command uses the :Qout()/:QQout() methods of the printer object.  This method looks at the current  ::nPage instance variable and compares it to the ::nFrom  value and the ::nTo value.  If the current page is outside  the range selected by the user, then no output will be sent to the printer.
+<h3>Examples:</h3><pre>#include 'dcprint.ch'
+
+PROCEDURE XTest( lPreview )
+
+LOCAL nRow, cScrn, aFor_Sale, cFontName, oPrinter, i
+
+lPreview := IIF( Valtype(lPreview)='L',lPreview,.t.)
+
+USE collect NEW
+GO TOP
+
+aFor_Sale := { 'No','Yes','Not Sure' }
+
+BEGIN SEQUENCE
+
+IF lPreview
+  DCPRINT ON SIZE 50,90 FONT '9.Terminal' TO oPrinter PREVIEW
+ELSE
+  DCPRINT ON SIZE 50,90 FONT '9.Terminal' TO oPrinter
+ENDIF
+
+IF Valtype(oPrinter) # 'O' .OR. !oPrinter:lActive
+  BREAK
+ENDIF
+
+cFontName := oPrinter:GetFontCompoundName()
+
+IF !lPreview
+  cScrn := DC_WaitOn('Printing..')
+ENDIF
+
+FOR i := 1 TO oPrinter:nCopies
+
+  GO TOP
+  nRow := 1
+  oPrinter:nPage := 1
+  DO WHILE !Eof()
+
+    IF nRow = 1
+
+      DCPRINT FONT '14.Arial.Bold'
+
+      DCPRINT ? 'My Personal Collection Inventory       '
+      DCPRINT ?? 'Page ' + Alltrim(Str(oPrinter:nPage))
+      DCPRINT ?? '    '
+      DCPRINT ?? Date()
+      DCPRINT ?
+
+      nRow += 2
+
+      DCPRINT FONT '12.Arial.Bold'
+
+      DCPRINT ? Pad('Description',35)
+      DCPRINT ?? Pad('Type',15)
+      DCPRINT ?? Pad('Sub-Type',15)
+      DCPRINT ?? Pad('Cond',6)
+      DCPRINT ?? Pad('For Sale?',11)
+      DCPRINT ?? 'Value'
+      DCPRINT ?
+
+      nRow += 2
+
+      DCPRINT FONT cFontName
+
+    ELSE
+
+      DCPRINT ? Pad(COLLECT-&#062descrip,35)
+      DCPRINT ?? Pad(COLLECT-&#062type,15)
+      DCPRINT ?? Pad(COLLECT-&#062sub_type,15)
+      DCPRINT ?? Pad(COLLECT-&#062condition,6)
+      DCPRINT ?? Pad(aFor_Sale[COLLECT-&#062for_sale+1],11)
+      DCPRINT ?? Str(COLLECT-&#062appr_value,7,2)
+      nRow++
+
+      SKIP
+
+      IF nRow &#062 ( oPrinter:nRows - 5 )
+        DCPRINT EJECT
+        nRow := 1
+      ENDIF
+
+    ENDIF
+
+  ENDDO
+
+NEXT
+
+END SEQUENCE
+
+DCPRINT OFF
+
+IF !lPreview
+  DC_Impl(cScrn)
+ENDIF
+
+CLOSE
+RETURN
+
+</pre>
+<h3>Files:</h3><pre>DCPRINT.CH</pre>
+<h3>See Also:</h3><pre></pre>
+</html>

@@ -1,0 +1,148 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>The structure of a project file</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="TOOL-00500-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BBL";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="TOOL-00510-0000" href="The_definitions_in_a_project_file.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="TOOL-00490-0000" href="Using_a_project_file.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">The structure of a project file</span>
+<p class="Para">The structure of a project file is divided into sections. The first section
+[PROJECT] contains definitions which are valid for the whole project and refers
+to the second section. The second section [project.xpj] refers to further sections
+that maintain the definitions of the targets.
+
+</p><pre class="Code">   [PROJECT]
+       DEBUG = YES   // project-wide definition
+       project.xpj   // reference to the second section
+
+    [project.xpj]
+       app.exe
+       common.dll
+
+    [app.exe]
+       GUI = YES     // definition valid for the target app.exe
+       main.prg      // the first source code file of the target
+       main.arc      // the first resource file of the target
+       ...           // other source files
+
+    [common.dll]
+       DEBUG = NO    // overwrite the global definition for the target common.dll
+       ...           // the source files of the target common.dll
+</pre>
+<p class="Para">Sources for a target can be program source files (PRG) or resource
+files (ARC) for example. The source files are compiled with the compiler (xpp.exe) or resource
+compiler (arc.exe) and linked to the executable file.
+
+</p><p class="Para">When a target file is to be created as a dynamic library (DLL file), the
+corresponding file name must have the the DLL extension. The ProjectBuilder
+automatically creates all necessary files for creating a DLL. This includes
+the export definition file (DEF file) and the import library (LIB file). The
+latter must be linked to an EXE that uses functions contained in a DLL. 
+
+</p><p class="Para">When setting up the project file it is sufficient to list the source files (PRG
+files and resource files if necessary) in the Target sections. The project file
+can then be extended with standard definitions by calling pbuild.exe 
+with the command line parameter /g.
+
+</p><p class="Para">The ProjectBuilder supports definitions which are described in
+the <a id="TOOL-00510-000" href="The_definitions_in_a_project_file.html">next chapter</a>. A
+definition has the syntax "DEFINITION_NAME = DEFINITION_VALUE".
+On the right side of the name/value tuple, the macro operator can be used to insert
+the value of a definition. The macro operator has the syntax "$(DEFINITION_NAME)".
+Also supported is a set of macros which can be used instead of
+the definition name in the form "$(MACRO_NAME)". These macros are expanded
+as shown in the following table.
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Project Macros</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Macro</td>
+
+<td class="xpprefcoltitle">Expansion</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>ASSETS_PATH</td>
+<td>The full qualified path of the assets directory</td>
+</tr>
+
+<tr>
+<td>DEBUG_PATH</td>
+<td>The full qualified path of the directory for debug intermediates</td>
+</tr>
+
+<tr>
+<td>RELEASE_PATH</td>
+<td>The full qualified path of the directory for release intermediates</td>
+</tr>
+
+<tr>
+<td>TARGET_PATH</td>
+<td>The full qualified path of the directory where the binary is deployed</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para"><b>ASSETS_PATH:</b>
+</p><p class="Para">The <i>ASSETS_PATH</i> references the asset repository of your project. A project's
+asset repository is typically located in the sub-folder ".assets" in the folder
+containing your project file.
+
+</p><p class="Para"><b>DEBUG_PATH:</b>
+</p><p class="Para">The <i>DEBUG_PATH</i> is the full qualified directory where the intermediate files are
+created for a debug build. The <i>DEBUG_PATH</i> depends on the definition INTERMEDIATE_DEBUG.
+
+</p><p class="Para"><b>RELEASE_PATH:</b>
+</p><p class="Para">The <i>RELEASE_PATH</i> is the full qualified directory where the intermediate files are
+created for a non-debug build. The <i>RELEASE_PATH</i> depends on the definition INTERMEDIATE_RELEASE.
+
+</p><p class="Para"><b>TARGET_PATH:</b>
+</p><p class="Para">The <i>TARGET_PATH</i> is the full qualified directory where the binary is deployed and
+depends on the definition TARGET_DIR.
+</p></div><!-- id="content" -->
+</body>
+</html>

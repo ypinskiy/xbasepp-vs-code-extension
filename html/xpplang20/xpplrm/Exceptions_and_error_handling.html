@@ -1,0 +1,209 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Exceptions and error handling</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-00510-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BGR";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-00520-0000" href="Operations_and_Operators_for_Simple_Data_Types.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-00500-0000" href="Loops.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Exceptions and error handling</span>
+<a id="REF-00510-0010"></a><p class="Para">
+Xbase++ provides a control structure designed especially for exceptions
+and handling runtime errors. It uses the statements <i>BEGIN SEQUENCE</i>
+and <i>ENDSEQUENCE</i> and represents a powerful tool for improving the
+reliability and stability of a program. This section deals only with the
+fundamentals of the <i>BEGIN SEQUENCE</i> control structure. A detailed
+look at strategies for handling runtime errors is found in the
+chapter  "Error Handling Concepts" .
+</p><p class="Para"><i>BEGIN SEQUENCE</i> and <i>ENDSEQUENCE</i> delimit a section of program
+code which can be terminated at any time using the statement <i>BREAK</i>
+or the function <i>Break()</i>. Besides terminating the control
+structure, <i>ENDSEQUENCE</i> is also be a point where program flow
+continues after a <i>BREAK</i> is issued. In its simplest form, the
+control structure can be used as follows:
+
+</p><pre class="Code">      FUNCTION BackupData()
+         LOCAL lBackupDone := .T.
+
+         BEGIN SEQUENCE
+            IF Day(Date()) % 7 == 0    // weekly backup
+               WeeklyBackup()
+               BREAK                   // jump to ENDSEQUENCE
+            ENDIF
+
+            IF Day(Date()) % 30 == 0   // monthly backup
+               MonthlyBackup()
+               BREAK                   // jump to ENDSEQUENCE
+            ENDIF
+
+            lBackupDone := .F.         // no backup
+         ENDSEQUENCE
+
+      RETURN lBackup
+</pre>
+<p class="Para">In this example, the program continues after a <i>BREAK</i> at the
+<i>RETURN</i> statement because it follows immediately after <i>END
+SEQUENCE</i>.  The program code between <i>BREAK</i> and <i>ENDSEQUENCE</i>
+is skipped. This form of the control structure should generally be used
+only in exception situations. It is possible to exit deeply nested
+loops using a single <i>BREAK</i> if all loops are enclosed by <i>BEGIN
+SEQUENCE</i> and <i>ENDSEQUENCE</i>, but a branch is generally a better
+solution.
+
+</p><p class="Para">The most important use of this structure lies in error handling, which
+is performed using an additional <i>RECOVER</i> statement. <i>RECOVER</i>
+marks a second entry point. If it is available, it marks the point
+where the program resumes after a <i>BREAK</i> is reached. If a
+<i>BREAK</i> does not occur, the program code betwen <i>RECOVER</i> and
+<i>ENDSEQUENCE</i> is not executed, and program flow moves to the first
+line following the <i>RECOVER</i> statement. Since the program code
+between <i>RECOVER</i> and <i>ENDSEQUENCE</i> is executed only after a
+<i>BREAK</i>, it generally contains program code that responds to runtime
+errors:
+
+</p><pre class="Code">      FUNCTION Divide( nDividend, nDivisor )
+         LOCAL nResult
+
+         BEGIN SEQUENCE
+            nResult := nDividend / nDivisor
+         RECOVER
+            nResult := 0              // In case of an error
+         ENDSEQUENCE                  // division is always 0
+
+      RETURN nResult
+</pre>
+<p class="Para">In this example, there is no explicit <i>BREAK</i> statement because the
+default error handling system of Xbase++ automatically executes a
+<i>BREAK</i> as soon as a runtime error occurs. An error occurs in the
+example whenever division by zero is attempted or when the variables
+<i>nDividend</i> and <i>nDivisor</i> do not both have numeric values. These
+errors cause a <i>BREAK</i> and the program continues after <i>RECOVER</i>.
+The line appearing there defines a valid value for the return value of
+the function <i>Divide()</i> that will allow the program to continue. When
+no error occurs during the division, the program code between
+<i>RECOVER</i> and <i>ENDSEQUENCE</i> is not executed.
+</p><p class="Para">As versatile as the control structure BEGIN SEQUENCE...ENDSEQUENCE is,
+it has an important restriction: this control structure cannot be
+exited using RETURN, EXIT, or LOOP.  It can only be exited using BREAK
+or Break(). The following code shows invalid use of statements leading
+to compiler errors such that this program code cannot be compiled:
+
+</p><pre class="Code">      DO WHILE .T.                    // begins loop
+
+         BEGIN SEQUENCE               // begins SEQUENCE
+            nKey := Inkey(0)
+
+            IF nKey == K_ESC
+               EXIT                   // invalid EXIT
+            ELSEIF nKey == K_F10
+               LOOP                   // invalid LOOP
+            ENDIF
+
+            &lt;Code&gt;                    // program code
+
+            RETURN                    // invalid RETURN
+
+         ENDSEQUENCE                  // ends SEQUENCE
+
+      ENDDO                           // ends loop
+</pre>
+<p class="Para">The above example can be compiled if the BEGIN SEQUENCE...ENDSEQUENCE
+encloses the DO WHILE loop and the RETURN statement does not appear
+within the loop. In this case, the jump to the top of the DO WHILE loop
+caused by LOOP and the loop termination caused by EXIT are still within
+the control structure BEGIN SEQUENCE...ENDSEQUENCE:
+
+</p><pre class="Code">      BEGIN SEQUENCE                  // begins SEQUENCE
+
+         DO WHILE .T.                 // begins loop
+            nKey := Inkey(0)
+
+            IF nKey == K_ESC
+               EXIT                   // valid EXIT
+            ELSEIF nKey == K_F10
+               LOOP                   // valid LOOP
+            ENDIF
+
+            &lt;Code&gt;                    // program code
+         ENDDO                        // ends loop
+
+      ENDSEQUENCE                     // ends SEQUENCE
+</pre>
+<p class="Para">When a <i>RECOVER</i> statement appears within <i>BEGIN SEQUENCE</i>..<i>END
+SEQUENCE</i>, the statements <i>LOOP</i>, <i>EXIT</i> or <i>RETURN</i> can be
+used between <i>RECOVER</i> and <i>ENDSEQUENCE</i> to exit the <i>BEGIN
+SEQUENCE</i>..<i>ENDSEQUENCE</i> control structure. This is allowed
+because the entry point defined by <i>RECOVER</i> (which can only be
+reached after a <i>BREAK</i>) has already been reached. The following
+program code is valid and can be compiled:
+
+</p><pre class="Code">      DO WHILE .T.                    // begins loop
+
+         BEGIN SEQUENCE               // begins SEQUENCE
+
+            &lt;Code&gt;                    // program code
+
+         RECOVER                      // first entry point after BREAK
+            nKey := Inkey(0)
+
+            IF nKey == K_ESC
+               EXIT                   // valid EXIT
+            ELSEIF nKey == K_F10
+               LOOP                   // valid LOOP
+            ENDIF
+
+            RETURN                    // valid RETURN
+         ENDSEQUENCE                  // second entry point after BREAK
+
+      ENDDO                           // ends loop
+</pre>
+<p class="Para">The most important task of the <i>BEGIN SEQUENCE</i>...<i>ENDSEQUENCE</i>
+control structure is to define the entry point where the program
+resumes if an exception or an error occurs. An entry point is defined
+using either the statement <i>RECOVER</i> or <i>ENDSEQUENCE</i>. Both
+entry points are reached after a <i>BREAK</i> or <i>Break()</i>. When the
+program does not execute a <i>BREAK</i>, the program code between
+<i>RECOVER</i> and <i>ENDSEQUENCE</i> is skipped and is not executed.
+
+</p><p class="Para">Within <i>BEGIN SEQUENCE</i> and <i>ENDSEQUENCE</i>, two alternative
+program sections can be programmed. The first alternative is executed
+when the program runs normally and the second is delimited by
+<i>RECOVER</i> and only executes following a <i>BREAK</i>. Possible program
+errors may be anticipated during program development and handled as
+exception situations. During normal program execution, the program code
+for correcting runtime errors is not executed. It is only executed when
+an error occurs.
+</p><p class="Para">The control structure <i>BEGIN SEQUENCE</i>...<i>ENDSEQUENCE</i> is
+augmented by the function <i>ErrorBlock()</i>. This function can be used
+to replace the default error handling system of Xbase++ with a user
+defined error system. Further information is found in the
+chapter  "Error Handling Concepts" .
+</p></div><!-- id="content" -->
+</body>
+</html>

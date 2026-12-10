@@ -1,0 +1,136 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCFORM</h2>
+<h3>A command for creating FORM tags in HTML</h3>
+DCFORM is a command for creating HTML form elements.<br><br>The command DCFORM creates an HTML element definition and 
+adds the definition to the array named GETLIST which is later
+processed by the DC_READHTML() function or by the DCREAD HTML
+command.  The GETLIST array must be first declared and 
+initialized to the value of {}.  The command DCREAD HTML
+creates all the DC_Html*() objects from the GetList array
+and then invokes the :writeHtml() method of the topmost
+parent object to generate the HTML code.<br><br>A Getlist object remains stored as long as it is referenced 
+in an array or by a variable.  The commands CLEAR and 
+CLEAR GETS assign an empty array to the GetList variable. 
+This also occurs after the completion of the DCREAD command 
+if it is called without the SAVE option, causing all  
+objects referenced by the GetList array to be released.<br><br>
+<h3>Syntax:</h3><pre>@ [ &#060nRow&#062,&#060nCol&#062 ] DCFORM       ;
+          [<a href=#DCFORM:OBJECT>OBJECT</a> &#060oForm&#062]       ;
+          [<a href=#DCFORM:PARENT>PARENT</a> &#060oParent&#062]     ;
+          [<a href=#DCFORM:PARENTID>PARENTID</a> &#060cPID&#062]      ;
+          [<a href=#DCFORM:ACTION>ACTION</a> &#060cAction&#062]     ;
+          [<a href=#DCFORM:TARGET>TARGET</a> &#060cTarget&#062]     ;
+          [<a href=#DCFORM:ENCTYPE>ENCTYPE</a> &#060cEncType&#062]   ;
+          [<a href=#DCFORM:METHOD>METHOD</a> &#060cMethod&#062]     ;
+          [<a href=#DCFORM:CARGO>CARGO</a> &#060xCargo&#062]       ;
+          [<a href=#DCFORM:HIDE>HIDE</a> &#060bHide&#062]         ;
+          [<a href=#DCFORM:EVAL>EVAL</a> &#060bEval&#062]         ;
+          [<a href=#DCFORM:PRE>PRE</a>,<a href=#DCFORM:PRE>PRE</a>TEXT &#060bcPreHtml&#062] ;
+          [<a href=#DCFORM:POST>POST</a>,<a href=#DCFORM:POST>POST</a>TEXT &#060bcPostHtml&#062] ;
+          [<a href=#DCFORM:TITLE>TITLE</a> &#060cTitle&#062]       ;
+          [<a href=#DCFORM:ID>ID</a> &#060cId&#062]             ;
+          [<a href=#DCFORM:GROUP>GROUP</a> &#060cGroup&#062]       ;
+
+</pre>
+<h3>Arguments:</h3><pre>&#060nRow&#062 and &#060nCol&#062 are the row number and column number of 
+the table if the parent of this object is a DCTABLE. The
+text will be inserted in the cell of the table defined by
+the row/column.
+
+<a name="DCFORM:ENCTYPE"></a>ENCTYPE &#060cEncType&#062 is the encoding type of the data submitted. 
+The default is "application/x-www-form-urlencoded". An
+alternate type is "multipart/form-data".
+
+<a name="DCFORM:ACTION"></a>ACTION &#060cAction&#062 is the URL of the application that receives 
+and processes the form data.
+
+<a name="DCFORM:METHOD"></a>METHOD &#060cMethod&#062 is the method for sending the data to the
+application server.  The valid options are "GET" and "POST".
+For small forms with few variables use "GET".  For large
+forms with many variables use "POST".
+
+<a name="DCFORM:TARGET"></a>TARGET &#060cTarget&#062 is the name of the window or frame which will
+receive the posted data.
+
+<a name="DCFORM:OBJECT"></a>OBJECT &#060oForm&#062 is the name of the variable to assign as a 
+storage place for this object.
+
+<a name="DCFORM:PARENT"></a>PARENT &#060oParent&#062 is the name of the variable that was 
+assigned to the parent of this object. If this argument 
+is not passed then the parent will be the object set with 
+the DCSETPARENT command. 
+
+<a name="DCFORM:PARENTID"></a>PARENTID &#060cParentID&#062 may be used in lieu of the PARENT &#060oParent&#062
+<a name="DCFORM:ID"></a>clause.  This identifies the ID of the parent instead of the
+parent's object variable name.
+
+<a name="DCFORM:CARGO"></a>CARGO &#060xCargo&#062 is any kind of data you wish to to add to the
+:cargo container of object created by this definition.  
+
+<a name="DCFORM:PRE"></a>PRE,PRETEXT &#060bcPreHTML&#062 is a character string or a code block
+that returns a character string containing any HTML text
+that will precede the opening &#060table&#062 tag in the source
+that is written.
+
+<a name="DCFORM:POST"></a>POST,POSTTEXT &#060bcPostHTML&#062 is a character string or a code block
+that returns a character string containing any HTML text
+that will follow the closing &#060/table&#062 tag in the source
+that is written.
+
+<a name="DCFORM:HIDE"></a>HIDE &#060bHide&#062 is a code block that is evaluated at the
+time the :writeHtml() method is called for the class that
+supports this command.  If the code block returns a .TRUE.,
+then no HTML code will be written.
+
+<a name="DCFORM:EVAL"></a>EVAL &#060bEval&#062 is a code block that is evaluated after the
+object is created in DC_ReadHtml().  A pointer to the
+object associated with this command is passed as an
+argument to the code block.
+
+ID &#060cId&#062 is a unique identifier for this object.  This ID is used
+with functions like DC_GETOBJECT() to determine the status
+of a get object.  
+
+<a name="DCFORM:TITLE"></a>TITLE &#060cTitle&#062 is a title to assign to this object.  The title
+is not used in the HTML output but is simply a description of the
+get object which is saved in the GetList.
+
+<a name="DCFORM:GROUP"></a>GROUP &#060cGroup&#062 is a "group" name (case-sensitive) to assign to
+this GetList object.  Assignment to a group makes it possible to
+perform operations only on GetList items which are members of a
+specified group.
+</pre>
+<h3>Notes:</h3>DCFORM creates an object of the DC_HtmlForm() class.<br><br>
+<h3>Examples:</h3><pre>#include "dcdialog.ch"
+#include "dchtml.ch"
+
+FUNCTION Xtest()
+
+LOCAL i, GetList[0], oForm, cHtml, oTable, cComment1, cComment2
+
+DCFORM OBJECT oForm METHOD "POST" ;
+  ACTION "http://donnay-software.com:8083"
+
+DCTABLE OBJECT oTable PARENT oForm ROWS 2 COLUMNS 1 WIDTH '200'
+
+cComment1 := 'This is memo 1'
+cComment2 := 'This is memo 2'
+
+@ 1,1 DCMULTILINE cComment1 PARENT oTable SIZE 30,10 NAME 'Memo1'
+@ 2,1 DCMULTILINE cComment2 PARENT oTable SIZE 30,10 NAME 'Memo2'
+
+DCREAD HTML TO cHtml
+
+MemoWrit('TEST.HTM',cHtml)
+
+RETURN cHtml
+
+</pre>
+<h3>Files:</h3><pre>DCHTML.PRG</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCREAD HTML.HTM">DCREAD HTML</A>
+   <A HREF="CLASS_dc_htmlform.HTM">dc_htmlform()</A>
+   <A HREF="FUNCTION_dc_readhtml.HTM">dc_readhtml()</A>
+</pre>
+</html>

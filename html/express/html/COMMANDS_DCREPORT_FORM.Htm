@@ -1,0 +1,170 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCREPORT FORM</h2>
+<h3>A Windows compatible replacement for REPORT FORM</h3>
+DCREPORT FORM provides the same functionality as the Clipper
+REPORT FORM command, in that it uses .FRM files, except that it 
+allows for printing to any Windows print device like local and
+network printers or fax.  It also provides the option of 
+"previewing" the printed output.
+<h3>Syntax:</h3><pre>DCREPORT FORM &#060frm&#062 ;     
+         [<a href=#DCREPORTFORM:HEADING>HEADING</a> &#060heading&#062]  ;
+         [<a href=#DCREPORTFORM:PLAIN>PLAIN</a>] ;
+         [<a href=#DCREPORTFORM:NOEJECT>NOEJECT</a>] ;
+         [<a href=#DCREPORTFORM:SUMMARY>SUMMARY</a>] ;
+         [<a href=#DCREPORTFORM:NOCONSOLE>NOCONSOLE</a>] ;
+         [<a href=#DCREPORTFORM:TO>TO</a> PRINTER] ;
+         [<a href=#DCREPORTFORM:TO>TO</a> FILE &#060(toFile)&#062] ;
+         [<a href=#DCREPORTFORM:FOR>FOR</a> &#060for&#062] ;
+         [<a href=#DCREPORTFORM:WHILE>WHILE</a> &#060while&#062] ;
+         [<a href=#DCREPORTFORM:NEXT>NEXT</a> &#060next&#062] ;
+         [<a href=#DCREPORTFORM:RECORD>RECORD</a> &#060rec&#062] ;
+         [<a href=#DCREPORTFORM:REST>REST</a>] ;
+         [<a href=#DCREPORTFORM:ALL>ALL</a>] ;
+         [<a href=#DCREPORTFORM:XBP>XBP</a>] ;
+         [<a href=#DCREPORTFORM:TITLEFONT>TITLEFONT</a> &#060titlefont&#062] ;
+         [<a href=#DCREPORTFORM:HEADFONT>HEADFONT</a> &#060headfont&#062] ;
+         [<a href=#DCREPORTFORM:SIZE>SIZE</a> &#060nRows&#062,&#060nCols&#062] ;
+         [<a href=#DCREPORTFORM:FONT>FONT</a> &#060font&#062] ; 
+         [<a href=#DCREPORTFORM:PREVIEW>PREVIEW</a>] ;
+         [<a href=#DCREPORTFORM:PRINTER>PRINTER</a> @&#060oPrinter&#062] ;
+         [<a href=#DCREPORTFORM:TEXTONLY>TEXTONLY</a>] ;
+         [<a href=#DCREPORTFORM:ACROBAT>ACROBAT</a>] ;
+
+         [<a href=#DCREPORTFORM:OPTIONS>OPTIONS</a> &#060aDefaultOptions&#062]                           
+                                                                          ;
+
+</pre>
+<h3>Arguments:</h3><pre>&#060xcReport&#062 is the name of the report form (.frm) file that contains
+the definition of the REPORT.  If an extension is not specified, (.frm)
+is assumed.  &#060xcReport&#062 can be specified as a literal string or as a
+character expression enclosed in parentheses.
+
+<a name="DCREPORTFORM:PRINTER"></a><a name="DCREPORTFORM:TO"></a><a name="DCREPORTFORM:TO"></a>TO PRINTER echoes output to the printer.
+
+TO FILE &#060xcFile&#062 echoes output, without formfeed characters (ASCII
+12), to a file.  If a file extension is not specified, a (.txt) is
+added.  You can specify &#060xcFile&#062 as a literal string or as a 
+character expression enclosed in parentheses.
+
+<a name="DCREPORTFORM:NOCONSOLE"></a>NOCONSOLE suppresses all REPORT FORM output to the console.  If not
+specified, output automatically displays to the console unless SET
+CONSOLE is OFF.
+
+&#060scope&#062 is the portion of the current database file to report.  The
+default scope is ALL.
+
+<a name="DCREPORTFORM:WHILE"></a>WHILE &#060while&#062 specifies the set of records meeting the
+condition from the current record until the condition fails.
+
+<a name="DCREPORTFORM:FOR"></a>FOR &#060for&#062 specifies the conditional set of records to report
+within the given scope.
+
+<a name="DCREPORTFORM:NEXT"></a>NEXT &#060next&#062 is the number of records to print.
+
+<a name="DCREPORTFORM:REST"></a>REST will print the remaining records to the end of file.
+
+<a name="DCREPORTFORM:ALL"></a>ALL will print all records.
+
+<a name="DCREPORTFORM:RECORD"></a>RECORD &#060rec&#062 will print only record number &#060rec&#062.
+
+<a name="DCREPORTFORM:PLAIN"></a>PLAIN suppresses the display of the date and page number, and 
+causes the report to print without page breaks.  In addition, the 
+report title and column headings display only at the top of the 
+report.
+
+<a name="DCREPORTFORM:HEADING"></a>HEADING places the result of &#060cHeading&#062 on the first line of each
+page.  &#060cHeading&#062 is evaluated only once at the beginning of the 
+report, before the record pointer is moved.  If both PLAIN and 
+HEADING are specified, PLAIN takes precedence.
+
+<a name="DCREPORTFORM:NOEJECT"></a>NOEJECT suppresses the initial page eject when the TO PRINTER 
+clause is used.
+
+<a name="DCREPORTFORM:SUMMARY"></a>SUMMARY causes the REPORT FORM to display only group, subgroup, 
+and grand total lines.  Detail lines are suppressed.
+
+<a name="DCREPORTFORM:XBP"></a>XBP causes the form to be printed using the XbpPrinter() class 
+rather than the standard LPTx device.  If option is not specified
+then the remaining arguments are ignored and the printed output
+follows path established by standard text-based commands like 
+SET PRINTER TO &#060cPath&#062.  If XBP is specified, then a printer dialog
+will be displayed which gives the user the option of directing the
+printed output to a Windows device.
+
+<a name="DCREPORTFORM:FONT"></a>FONT &#060cFont&#062 is the font to use for the body of the report.
+
+<a name="DCREPORTFORM:TITLEFONT"></a>TITLEFONT &#060cTitleFont&#062 is the font to use for the title of the
+report.
+
+<a name="DCREPORTFORM:HEADFONT"></a>HEADFONT &#060cHeadFont&#062 is the font to use for the column headings.
+
+<a name="DCREPORTFORM:SIZE"></a>SIZE &#060nRows, nCols&#062 is the number of rows and columns on the 
+printed page.  This does not override the settings in the .FRM
+file but instead is used to determine establish a pixel resolution
+for the page.  For example, if the report uses 132-character 
+columns, it is recommended that you also use 132 columns as the
+size.  If a large number is used, the report will be more 
+compressed.
+
+<a name="DCREPORTFORM:PREVIEW"></a>PREVIEW will display the report within a window and allow the 
+user to preview the output on the screen rather than sending it
+to the printer.
+
+PRINTER @&#060oPrinter&#062 is a printer object created with the DCPRINT ON
+command.  If this clause is not used or &#060oPrinter&#062 is initalized
+to a NIL then a new printer object will be created an stored in
+&#060oPrinter&#062.
+
+<a name="DCREPORTFORM:TEXTONLY"></a>TEXTONLY will output the report in text-only mode.  The user will
+be prompted for the name of a text file to create unless the 
+TO FILE &#060xcFile&#062 clause is used.  Only text commands will be
+processed in TEXTONLY mode.  
+
+<a name="DCREPORTFORM:ACROBAT"></a>ACROBAT is used to invoke Acrobat Reader as the the print 
+previewer for a much more WYSIWIG preview of the print job. 
+To use this clause both the Acrobat Reader 5.0 
+(http://www.adobe.com) and the Win2PDF driver 
+(http://daneprarie.com) must be installed. The Acrobat 
+Reader is free and the Win2PDF driver is $39.00.  The demo 
+version is included.  The Win2PDF driver works only on
+Windows NT, 2000 and XP.  
+
+<a name="DCREPORTFORM:OPTIONS"></a>OPTIONS &#060aDefaultOptions&#062 is used to establish the default
+options for print jobs.  &#060aDefaultOptions&#062 is an array that was
+previously created by the DCPRINT OPTIONS command.
+
+</pre>
+<h3>Examples:</h3><pre>#include "dcprint.ch"
+
+PROCEDURE XTest( lPreview )
+
+lPreview := IIF( Valtype(lPreview)='L',lPreview,.t.)
+
+USE collect NEW
+GO TOP
+
+DCPRINT OPTIONS ;
+   FONT '8.Courier New' ;
+   SIZE 60,132 ;
+   NAME 'Win2PDF' ;
+   TO aAltOptions
+
+IF lPreview
+  DCREPORT FORM collect XBP FONT '10.Courier' ;
+       TITLEFONT '10.Helv.Bold' HEADFONT '10.Courier.Bold' PREVIEW ;
+       OPTIONS aAltOptions
+ELSE
+  DCREPORT FORM collect XBP FONT '10.Courier' ;
+       TITLEFONT '10.Helv.Bold' HEADFONT '10.Courier.Bold' ;
+       OPTIONS aAltOptions
+ENDIF
+
+RETURN
+
+</pre>
+<h3>Files:</h3><pre>DCPRINT.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCPRINT ON.HTM">DCPRINT ON</A>
+</pre>
+</html>

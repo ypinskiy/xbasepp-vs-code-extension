@@ -1,0 +1,185 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Extending the language scope of Xbase++</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-00740-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BBN";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-00300-0000" href="Data_Types_and_Literals.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-00730-0000" href="Conditional_compiling.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Extending the language scope of Xbase++</span>
+<p class="Para">The directives <i>#command / #xcommand</i> and <i>#translate /
+#xtranslate</i> define translation rules for the preprocessor which
+determine how it should modify the source code. These directives allow
+user-defined commands to be created as well as user specific adaptation
+of the Xbase++ language scope. Each of these four directives consists of
+two parts: a search rule and a replacement rule. The search rule appears
+on the left of the symbol =&gt; and the replacement rule appears on the
+right side of it. The search rule specifies the characters or character
+pattern that the preprocessor is to search for in the source code. The
+replacement rule defines the characters used to replace the search
+characters in the resulting source code.
+
+</p><pre class="Code">#command     &lt;Search rule&gt;     =&gt;     &lt;Replacement rule&gt;
+#xcommand    &lt;Search rule&gt;     =&gt;     &lt;Replacement rule&gt;
+
+#translate   &lt;Search rule&gt;     =&gt;     &lt;Replacement rule&gt;
+#xtranslate  &lt;Search rule&gt;     =&gt;     &lt;Replacement rule&gt;
+</pre>
+<p class="Para">The characters =&gt; are a component of the syntax for these preprocessor
+directives and must always be specified between the <i>&lt;Search rule&gt;</i>
+and the <i>&lt;Replacement rule&gt;</i>. These characters are the separators
+between the two rules and have nothing in common with the &gt;=, &lt;= or -&gt;
+operators.
+</p><p class="Para"><b>Search rules</b>
+</p><p class="Para">The first part of a translation rule is the search rule. These are
+characters or character patterns that the preprocessor searches for in
+the source code. A search rule is made up of three components: keywords,
+literals and what are called match markers. The meaning of each of the
+components can be illustrated in the following example of a
+<i>#translate</i> directive. It defines a pseudofunction MinMax(), which
+is translated by the preprocessor to an .AND. expression:
+
+</p><pre class="Code">               |-------------------- Keyword 
+               |    |--------------- Match marker 
+               |    |    |     | 
+#translate  MinMax(&lt;x&gt;,&lt;min&gt;,&lt;max&gt;) =&gt; (&lt;x&gt; &gt;= &lt;min&gt;.AND.&lt;max&gt; &gt;= &lt;x&gt;) 
+                  |   |     |     | 
+                  |----------------- Literal 
+</pre>
+<p class="Para">A keyword is an identifier which is governed by dBase conventions.
+Because of this, only the first four characters are significant and
+case is not significant. However, when the directives <i>#xcommand</i>
+and <i>#xtranslate</i> are used, all characters of all keywords are
+significant. This is the only difference between <i>#command /
+#xcommand</i> and <i>#translate / #xtranslate.</i>
+
+</p><p class="Para">Literals are characters which must appear within the source code
+exactly as they appear in the search rule. The preprocessor uses
+keywords to recognize and translate code fragments in the source code.
+
+</p><p class="Para">Match markers can be thought of as symbolic names for parts of a code
+fragment that are copied into the translated code. They must always
+appear within angle brackets and are governed by the same rules as
+variable names. A match marker must begin with a letter or an
+underscore (_) and otherwise consist of alphanumeric characters.
+
+</p><p class="Para">The effect of the <i>#translate</i> directive MinMax() is demonstrated in
+the following code:
+
+</p><pre class="Code">   // Code in the source file (PRG file)
+      IF MinMax( 5, 1, 10 )
+
+   // Code for the compiler
+      IF (5 &gt;= 1.AND.10 &gt;= 5)
+</pre>
+<p class="Para">The search rule of a directive specifies the pattern for a code fragment
+within the source code which the preprocessor replaces with other
+characters. Keywords and literals determine the constant characters in
+the source code that are used when the preprocessor analyzes the source
+code. Match markers define the parts of a code fragment that are
+variable in the source code. These are analogous to symbolic names for
+memory variables that can be assigned a value. The preprocessor assigns
+parts of a code fragment to a match marker, which it can then identify
+by the symbolic name and, if appropriate, insert into the translated
+code.
+</p><p class="Para"><b>Replacement rules</b>
+</p><p class="Para">The second part of a translation rule is the replacement rule. These are
+characters or character patterns used to replace matched code fragments
+in the source code. This means that they determine the code into which
+the preprocessor translates a program's source code. No characters are
+changed in the actual source code file (the PRG file), instead the
+changes are performed in memory. A PPO file (preprocessed output file)
+can also be created where the results of the preprocessor are written.
+The PPO file is created when the PRG file is compiled using the compiler
+switch /P.
+</p><p class="Para">A replacement rule, like a search rule, is made up of three components:
+keywords, literals, and what are called result markers. Keywords (for
+example, statements and function names) and literals (for example,
+operators and constants) are written directly into the code as they
+appear in the replacement rule. Result markers (like match markers)
+consist of a symbolic name enclosed in angle brackets. The only names
+that can be used are the names of the match markers used within the
+corresponding search rule. In other words, result markers correspond to
+the code identified by the match marker. The preprocessor inserts into
+the resulting code the code fragment corresponding to the match marker
+with the same symbol name.
+</p><p class="Para">A detailed discussion of search and replacement rules is given in the
+reference documentation of
+the <a id="REF-00760-0000" href="Pp_command_translate.html">#command</a> directive.
+
+</p><p class="Para"><b>Note:</b> The <i>#command</i> directive is used to define translation rules for
+source code that represents a complete statement or a complete command.
+This means that the search rule the preprocessor uses in searching the
+source code must contain a complete statement. However, the
+<i>#translate</i> statement can be used to translate incomplete commands
+or statements. This includes pseudofunctions and individual clauses of
+commands.
+
+</p><p class="Para">Only the first four letters of keywords within the search rule are
+significant when <i>#command</i> and <i>#translate</i> are used. In other
+words, the preprocessor tests only the first four letters for a match
+between the characters in the search rule and the names of commands and
+functions in the source code. It also does not distinguish between upper
+and lower case letters. The preprocessor tests all letters of keywords
+when the directives <i>#xcommand</i> and <i>#xtranslate</i> are used.
+</p><p class="Para">The directives <i>#command</i> and <i>#translate</i> or <i>#xcommand</i> and
+<i>#xtranslate</i> are used to translate source code for the compiler.
+They are more powerful than the directive <i>#define</i>. <i>#define</i>
+defines only those symbolic names that are translated to constant values
+or that lead to conditional compilation. <i>#define</i> distinguishes
+between upper and lower case. <i>#command</i> and <i>#translate</i>
+directives within a program file cannot be undefined. In this way they
+differ from the <i>#define</i> directive, whose effects can be "undefined"
+by using <i>#undef</i>.
+</p><p class="Para">For the preprocessor, <i>#define</i> is the directive with the highest
+precedence and is translated first. The <i>#translate</i> directive is
+next in precedence and <i>#command</i> has the lowest precedence.
+</p><p class="Para">The preprocessor first reads the entire source code from a file and then
+processes each line according to the precedence of the directives.
+Directives of equal precedence are evaluated with the last directive
+defined being evaluated first. This means that the order of directives
+within #include files is significant. The directives at the end of an
+#include file are used before the directives at the beginning of the
+#include file. The source code is processed until there are no more
+characters in the translated code that correspond to the search rule of
+a directive.
+</p><p class="Para">The order of directives within an #include file is especially
+significant when commands are defined that require more than one
+translation rule. This is always the case when keywords that mutually
+exclude each other occur within a command or when a command can be coded
+in a universal form as well as in various specialized forms. In this
+case, multiple directives must be specified for the same command. In
+general, the universal form of the command must appear at the beginning
+of an #include file and the specialized forms of the command must appear
+later in the #include file. Examples for this rule are found in the
+STD.CH #include file, where all of the Xbase++ commands are implemented
+as <i>#command</i> directives.
+</p></div><!-- id="content" -->
+</body>
+</html>

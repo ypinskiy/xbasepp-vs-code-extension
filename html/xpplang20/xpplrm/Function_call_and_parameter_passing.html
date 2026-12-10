@@ -1,0 +1,97 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Function call and parameter passing</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-00600-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-00610-0000" href="Grouping_expressions.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-00590-0000" href="Procedures_Functions_and_Special_Operators.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Function call and parameter passing</span>
+<a id="REF-00600-0010"></a><p class="Para">
+When a procedure or UDF is declared using the keywords <i>PROCEDURE</i>
+or <i>FUNCTION</i>, the corresponding section of program code is executed
+whenever the declared identifier appears in the program followed by
+parentheses. The parentheses cause the function or procedure to be
+called and are the "execution operator". Within the parentheses,
+arguments can be passed to the procedure or function. The arguments are
+accepted into variables specified in the formal parameter list of the
+declaration. The parameter list can be specified in the declaration
+either as a list of identifiers in parentheses or using the keyword
+<i>PARAMETERS</i> (see the chapter <a id="REF-00420-0000" href="Arguments_and_parameters.html">"Arguments and parameters"</a>).
+
+</p><p class="Para">When a procedure or UDF is called, the number of arguments may differ
+from the number of parameters declared. Each function and procedure can
+be called with no arguments or with a varying number of arguments. When
+an argument is not specified in the call to a UDF or procedure, the
+corresponding parameter contains the value <i>NIL</i>. The following
+program example illustrates this:
+
+</p><pre class="Code">   PROCEDURE Main
+      LOCAL varA := "AA", varB := "BB"
+
+      Show()                           // call 1
+      Show(varA)                       // call 2
+      Show("One", varA)                // call 3
+      Show(varA , varB)                // call 4
+      Show( , varA)                    // call 5
+      Show( , )                        // call 6
+
+   RETURN
+
+   ************************
+   PROCEDURE Show( c1, c2 )
+      IF PCount() &gt; 0                  // tests number of parameters
+         ? c1, c2                      // displays parameters received
+      ELSE
+         ? "No parameters received"
+      ENDIF
+   RETURN
+</pre>
+<p class="Para">The program example results in the following:
+
+</p><pre class="Code">   Call 1:  No parameters received
+   Call 2:  AA NIL
+   Call 3:  One AA
+   Call 4:  AA BB
+   Call 5:  NIL AA
+   Call 6:  NIL NIL
+</pre>
+<p class="Para">Arguments are specified as a comma separated list enclosed in
+parentheses in calls to functions or procedures. When no argument is
+specified after a comma, the value <i>NIL</i> is passed instead of an
+argument and the matching parameter receives this value. A procedure or
+function is specified without an argument by including nothing inside
+the parentheses (for example, <i>Show()</i>). As soon as a single comma
+appears inside the parentheses, two arguments are passed. For example,
+<i>Show(,)</i> passes two arguments both containing the value <i>NIL</i>
+(see the function <a id="REF-06840-0000" href="../xppfcref/PCount().html">PCount()</a> in the reference documentation).
+
+</p></div><!-- id="content" -->
+</body>
+</html>

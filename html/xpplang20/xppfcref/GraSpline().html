@@ -1,0 +1,177 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>GraSpline()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-05860-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-05870-0000" href="GraStringAt().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-05850-0000" href="GraSetFont().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="GraSpline().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="GraSpline().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('GraSpline().html#Example')">Example</a>
+</li>
+<li>
+<a href="GraSpline().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">GraSpline()</h1>
+<a id="REF-05860-0010"></a><p class="descr">Draws spline (curve).
+
+</p>
+<a name="syntax" /><pre class="Syntax">GraSpline( [&lt;oPS&gt;], &lt;aPoints&gt;, [&lt;lPenPos&gt;] ) --&gt; lSuccess
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;oPS&gt;
+</dt><dd><p class="Para">The argument <i>&lt;oPS&gt;</i> specifies the presentation space in
+which the spline is drawn. If the current window is an XbpCrt window, <i>&lt;oPS&gt;</i>
+is optional. If it is NIL, the return value of SetAppWindow():presSpace()
+is used. In all other cases <i>&lt;oPS&gt;</i> is not optional. It must be
+created either using XbpPresSpace():new() or a "Micro PS" must be
+requested from an Xbase Part using the method <i>:lockPS()</i>.
+After graphic output the Micro PS must be released with <i>:unlockPS()</i>.
+</p></dd><dt>&lt;aPoints&gt; := { {&lt;nX1&gt;,&lt;nY1&gt;} ,..., {&lt;nXN&gt;,&lt;nYN&gt;} }
+</dt><dd><p class="Para"><i>&lt;aPoints&gt;</i> is an array whose elements each contain a two element
+array. Each two element array specifies the coordinates for a point
+through which the spline is drawn. For each element of <i>&lt;aPoints&gt;</i>,
+the first element <i>&lt;nX&gt;</i> of its subarray specifies the x coordinate
+and the second element <i>&lt;nY&gt;</i> specifies the y coordinate. The unit
+for the coordinates depends on the coordinate system defined for the
+presentation space. If no presentation space is specified, the values
+for the coordinates are given in pixels, which is the unit for a window.
+The origin for the coordinates (the point {0,0}) is at the lower left.
+</p></dd><dt>&lt;lPenPos&gt;
+</dt><dd><p class="Para">If the parameter <i>&lt;lPenPos&gt;</i> has the value .T. (true), the spline
+begins at the current pen position. This causes the spline to be defined
+with one more point (the starting point) than specified in
+<i>&lt;aPoints&gt;</i>. The default value for <i>&lt;lPenPos&gt;</i> is .T. (true).
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of GraSpline() is .T. (true) if the spline was drawn,
+otherwise it is .F. (false). If the return value equals .F., the cause
+of error can be determined by GraError().
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function GraSpline() draws a curve using a specific algorithm, which
+is a Bezier spline. This algorithm requires that the number
+of specified points minus 1 must be divisible by 3 or the spline cannot
+be drawn. The following code determines whether the array meets this
+condition for GraSpline():
+
+</p><pre class="Code">   IF lPenPos
+      lCanDrawSpline := ( Len(aPoints) % 3  == 0 )
+   ELSE
+      lCanDrawSpline := ( ( Len(aPoints)-1 ) % 3  == 0 )
+   ENDIF
+</pre>
+<p class="Para">The parameter <i>&lt;lPenPos&gt;</i> specifies whether the current pen position
+should be used as the origin for the spline. By default a spline begins
+with the current pen position. If <i>&lt;lPenPos&gt;</i> is not specified or has
+the value .T. (true), the expression <i>Len(aPoints)</i> must be a
+multiple of 3. If <i>&lt;lPenPos&gt;</i> is .F. (false) the expression
+<i>Len(aPoints)-1</i> must be a multiple of 3.
+</p>
+<h3 class="Heading" id="REF-05860-0150"><a name="Example">Drawing a curve </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-05860-0150"></a><pre class="Code">// In the example a spline is drawn with 13 support points.
+// For comparison these points are identified with markers
+// and connected by lines
+
+   #include "Gra.ch"
+
+   PROCEDURE Main
+      LOCAL aPoints, i
+
+      SetColor("N/W")                     // fill window with pale gray
+      CLS
+
+      aPoints := { {  30, 314 }, ;        // support points for spline
+                   {  80, 106 }, ;
+                   { 130, 110 }, ;
+                   { 180, 164 }, ;
+                   { 230, 172 }, ;
+                   { 280, 257 }, ;
+                   { 330, 203 }, ;
+                   { 380, 274 }, ;
+                   { 430,  58 }, ;
+                   { 480, 109 }, ;
+                   { 530, 144 }, ;
+                   { 580, 250 }, ;
+                   { 630, 138 }  ;
+                 }
+
+      graSpline( NIL, aPoints, .F. )      // draw spline
+
+      GraMarker( NIL, aPoints[1] )        // mark first point
+
+      FOR i:=2 TO 13                      // mark other points
+         GraLine( , , aPoints[i] )        // and connect with lines
+         GraMarker( , aPoints[i] )
+      NEXT
+
+      Inkey(0)                            // wait for key press
+
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="GraError().html">GraError()</a>
+<br>
+<a href="GraLine().html">GraLine()</a>
+<br>
+<a href="GraPos().html">GraPos()</a>
+<br>
+<a href="GraSetAttrLine().html">GraSetAttrLine()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+Gra.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPUI1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

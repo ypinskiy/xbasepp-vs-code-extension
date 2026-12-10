@@ -1,0 +1,61 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_completeevents()</h2>
+<h3>Process all events in the event queue</h3>
+DC_CompleteEvents() is used to process all events in the event
+queue.  Use this function in processing loops when it is 
+necessary to react to window events to move the window or to
+affect the processing.
+
+<h3>Syntax:</h3><pre>DC_CompleteEvents() -&#062 nil
+
+</pre>
+<h3>Returns:</h3><pre>Nil
+</pre>
+<h3>Arguments:</h3><pre>None.
+</pre>
+<h3>Examples:</h3><pre>FUNCTION XTest()
+
+LOCAL lContinue := .t.
+
+oBusyDlg := DC_BusyOn( SetAppWindow(), ;
+                       {||WaitDialog(@lContinue,@oStatus)} )
+
+DO WHILE !Eof() .AND. lContinue
+
+  oStatus:setCaption('Processing Record ' + Alltrim(Str(n)))
+  SKIP
+  DC_CompleteEvents()
+
+ENDDO
+
+DC_BusyOff(oBusyDlg)
+
+RETURN nil
+
+* -------------------
+
+STATIC FUNCTION WaitDialog( lContinue, oStatus )
+
+LOCAL GetList[0], oBusyDlg, GetOptions 
+
+@ 0,0 DCSAY "Processing" FONT '20.Arial Bold' SAYSIZE 0
+
+@ 2,0 DCSAY '' OBJECT oStatus COLOR GRA_CLR_BLUE FONT '12.Arial Bold' SIZE 30
+
+@ 4,8 DCPUSHBUTTON CAPTION 'Cancel' ACTION {||lContinue := .F. } SIZE 9, 1.2
+
+DCGETOPTIONS NOTITLEBAR HIDE
+
+DCREAD GUI FIT EXIT PARENT @oBusyDlg OPTIONS GetOptions
+
+RETURN oBusyDlg
+
+</pre>
+<h3>Files:</h3><pre>_DCFUNCT.PRG, DCLIPX.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_clearevents.HTM">dc_clearevents()</A>
+   <A HREF="FUNCTION_dc_saveevents.HTM">dc_saveevents()</A>
+   <A HREF="FUNCTION_dc_restoreevents.HTM">dc_restoreevents()</A>
+</pre>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>(De)Initialization routines for Threads</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-01740-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-01750-0000" href="User_defined_Thread_classes.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-01730-0000" href="Thread_objects_know_the_time.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">(De)Initialization routines for Threads</span>
+<p class="Para">The program code invoked in a thread by calling the <i>:start()</i>
+method can be differentiated in greater detail by additional
+(de)initialization routines which are executed once at the beginning
+of a thread and once before it terminates. The instance variables <i>:atStart</i> 
+and <i>:atEnd</i> of a Thread object serve this particular purpose.
+Both can be assigned names of functions or code blocks:
+
+</p><pre class="Code">    oThread:atStart := {|| DbUseArea( .T., , "CUSTOMER" ) }
+    oThread:atEnd   := {|| DbCloseArea() }
+    oThread:setInterval( 0 )
+    oThread:start( "CustomerList", {|| FIELD-&gt;CITY = "New York" } )
+
+    &lt;other program code which runs parallel&gt;
+
+
+    PROCEDURE CustomerList( bForCondition )
+       IF Eval( bForCondition )
+          QOut( FIELD-&gt;LASTNAME )
+       ENDIF
+
+       SKIP
+
+       IF Eof()
+          ThreadObject():setInterval( NIL )
+       ENDIF
+    RETURN
+</pre>
+<p class="Para">In this example, a database query which lists data of all customers
+living in New York is programmed. The file is opened when the thread starts,
+i.e. before the query begins, and it is closed before the thread
+terminates. This occurs in the <i>:atStart</i> and <i>:atEnd</i> code blocks.
+The program code for the evaluation of the database is implemented
+without the typical DO WHILE .NOT. Eof() loop. This becomes possible
+because the time interval for repeated execution of this code is set
+to zero. As a result, the code is immediately started again whenever
+the RETURN statement is reached. When the record pointer is moved
+to the end of file (Eof() == .T.), the interval is set to NIL which
+causes the thread not to repeat the code but to terminate.
+
+</p></div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,55 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_compile()</h2>
+<h3>Compile a source .PRG or all changed .PRGs</h3>
+ DC_COMPILE() compiles a specified .PRG file into an .OBJ file
+ or recompiles all .PRG files which have been modified and 
+ have a later date/time stamp than their associated .OBJ file.<br><br> Use DC_COMPILE() after editing your source files.  DC_COMPILE()
+ checks the date and time stamp on .PRG files and compares them
+ to the date and time on any corresponding .OBJ files.  If the
+ date and/or time on a .PRG is later than the corresponding
+ .OBJ, the .PRG will be compiled with the /m option.<br><br>
+<h3>Syntax:</h3><pre> DC_Compile ( [<a href=#dc_compile:cFileName>&#060cFileName&#062</a>], ;
+              [<a href=#dc_compile:cCompOpt>&#060cCompOpt&#062</a>], ;
+              [<a href=#dc_compile:lQuiet>&#060lQuiet&#062</a>], ;
+              [<a href=#dc_compile:lWindow>&#060lWindow&#062</a>], ;
+              [<a href=#dc_compile:lReCompile>&#060lReCompile&#062</a>] ) -&#062 lStatus
+
+
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_compile:cFileName"></a>&#060cFileName&#062 is the name of the file to compile.  If this
+argument is left blank, then all .PRG files which have a later
+date stamp than the associated .OBJ file will be compiled.
+
+<a name="dc_compile:cCompOpt"></a>&#060cCompOpt&#062 is a string of compiler options.  If no argument is
+given, then the options established by DC_SETT('XPPOPT',&#060cOptions&#062),
+SET XPPOPT TO &#060cOptions&#062 or XPPOPT=&#060cOptions&#062 (DCLIP.SYS) are
+used as the default.
+
+<a name="dc_compile:lQuiet"></a>&#060lQuiet&#062 if .TRUE. will prevent displaying the status after
+compiling. If .FALSE. (default), then all errors will be
+displayed.
+
+<a name="dc_compile:lWindow"></a>&#060lWindow&#062 if .TRUE. (default) will display a window showing the
+compiled results.
+
+<a name="dc_compile:lReCompile"></a>&#060lReCompile&#062 if .TRUE. will force a recompile of &#060cFileName&#062 
+regardless of the date/time of &#060cFileName&#062.  If FALSE. (default),
+then &#060cFileName&#062 will be compiled only if it's date/time stamp
+is later than the date/time stamp of it's associated. .OBJ file.
+
+
+
+</pre>
+<h3>Notes:</h3> If &#060cFileName&#062 contains a full-path specification of a .PRG file, then the compiled .OBJ will be created in the same  directory as the .PRG file unless the /o compiler switch is used to direct the output.  <br><br> If &#060cFileName&#062 does not contain a full path then the .PRG file must exist in the current directory or the directory  established by DC_SETT('PDIR',&#060cPath&#062),  SET PDIR TO &#060cPath&#062  or PDIR=&#060cPath&#062 (DCLIP.SYS).<br><br> If &#060cFileName&#062 does not contain a full path or the /o compiler  switch is not used, then the compiled .OBJ will be created in  the directory established by DC_SETT('ODIR',&#060cPath&#062),  SET ODIR  TO &#060cPath&#062 or ODIR=&#060cPath&#062 (DCLIP.SYS).<br><br>
+<h3>Examples:</h3><pre> accept 'Enter a file to edit and compile' TO cFile
+ dc_editprg(cFile)
+ DC_COMPILE(cFile,'/n/m/w/l')
+
+</pre>
+<h3>Files:</h3><pre>_DCMAKE.PRG</pre>
+<h3>See Also:</h3><pre>   <A HREF="INTERP_COMPILE.HTM">COMPILE</A>
+   <A HREF="FUNCTION_dc_objload.HTM">dc_objload()</A>
+</pre>
+</html>

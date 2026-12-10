@@ -1,0 +1,147 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>FRename()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-05250-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-05260-0000" href="FSeek().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-05240-0000" href="FReadStr().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="FRename().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="FRename().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('FRename().html#Example')">Example</a>
+</li>
+<li>
+<a href="FRename().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">FRename()</h1>
+<a id="REF-05250-0010"></a><p class="descr">Changes the name of a file.
+
+</p>
+<a name="syntax" /><pre class="Syntax">FRename( &lt;cOldName&gt;, &lt;cNewName&gt; ) --&gt; nSuccess
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cOldName&gt;
+</dt><dd><p class="Para"><i>&lt;cOldName&gt;</i> is a character string containing the name of a file to
+rename, including the drive and path if necessary.
+</p></dd><dt>&lt;cNewName&gt;
+</dt><dd><p class="Para"><i>&lt;cNewName&gt;</i> is a character string containing the new name for the
+file, including the drive and path if necessary.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">When the file was successfully renamed by FRename(), the function
+returns the value 0. If the operation fails, the return value is -1 and
+FError() can be used to retrieve the error code.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The low level file function FRename() renames a file. The file is
+renamed only if <i>&lt;cOldFile&gt;</i> and <i>&lt;cNewFile&gt;</i> have valid file
+names. A successful operation is identified by the return value 0. If
+the operation fails, the return value is -1 and FError() can be used to
+determine the file error that occurred.
+</p><p class="Para">Low level file functions do not use either the path set with SET PATH or
+specified with SET DEFAULT. Therefore <i>&lt;cOldName&gt;</i> and
+<i>&lt;cNewName&gt;</i> must be complete file names with drive and path
+specified. When the file names contain no drive or path, the current
+directory is searched for <i>&lt;cOldName&gt;</i>.
+</p><p class="Para">If the target path is different from the initial path, the file is moved
+to the target path. If a file already exists with the name
+<i>&lt;cNewName&gt;</i>, the operation is terminated and FRename() returns the
+value -1.
+</p><p class="Para"><b>Important:</b> Before a file is renamed with FRename(), it must be
+closed with FClose() if it is open. When a DBF file which has memo
+fields is renamed, the DBT file must also be renamed since otherwise the
+renamed DBF file cannot be opened with USE again.
+</p>
+<h3 class="Heading" id="REF-05250-0140"><a name="Example">Rename a DBF file with FRename() </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-05250-0140"></a><pre class="Code">// The example shows a function that renames a DBF file
+// along with its memo file if it exists.
+
+   PROCEDURE Test
+
+      ? DbfRename( "Address.dbf", "Customer.dbf" )
+
+   RETURN
+
+   FUNCTION DbfRename( cOldName, cNewName )
+
+      cOldName := Upper( cOldName )
+      cOldName := StrTran( cOldName, ".DBF", "" )
+
+      cNewName := Upper( cNewName )
+      cNewName := StrTran( cNewName, ".DBF", "" )
+
+      IF FRename( cOldName+".DBF", cNewName+".DBF" ) == -1
+         ? "File error with DBF file:", FError()
+
+      ELSEIF File( cOldName+".DBT" ) .AND. ;
+             FRename( cOldName+".DBT", cNewName+".DBT" ) == -1
+
+         ? "File error with memo file:", FError()
+      ENDIF
+
+   RETURN FError()
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="CLOSE.html">CLOSE</a>
+<br>
+<a href="ERASE.html">ERASE</a>
+<br>
+<a href="FErase().html">FErase()</a>
+<br>
+<a href="FError().html">FError()</a>
+<br>
+<a href="File().html">File()</a>
+<br>
+<a href="RENAME.html">RENAME</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

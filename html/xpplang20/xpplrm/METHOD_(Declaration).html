@@ -1,0 +1,191 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>METHOD (Declaration)</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-01550-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-01560-0000" href="METHOD_(Implementation).html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-01540-0000" href="INLINE.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="METHOD_(Declaration).html#fileinfo">File info</a>
+</li>
+<li>
+<a href="METHOD_(Declaration).html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('METHOD_(Declaration).html#Example')">Example</a>
+</li>
+<li>
+<a href="METHOD_(Declaration).html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">METHOD (Declaration)</h1>
+<a id="REF-01550-0010"></a><p class="descr">Declares instance methods of a class (methods of the instance objects)
+
+</p>
+<a name="syntax" /><pre class="Syntax">METHOD &lt;MethodName,...&gt;
+
+or
+
+METHOD &lt;MessageName&gt; [IS &lt;MethodName&gt;] [IN &lt;SuperClass&gt;]
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;MethodName,...&gt;
+</dt><dd><p class="Para"><i>&lt;MethodName,...&gt;</i> is a comma separated list with the names of the
+instance methods being declared. The name for a method follows the same
+convention as function and variable names. It must begin with a
+underscore or a letter and must contain alpha numeric characters. The
+first 255 characters are significant.
+</p></dd><dt>&lt;MessageName&gt;
+</dt><dd><p class="Para"><i>&lt;MessageName&gt;</i> designates the message which must be sent to an
+object so that it executes the method with the name <i>&lt;MethodName&gt;</i>.
+Including <i>&lt;MessageName&gt;</i> is generally required only when several
+superclasses are available in the class hierarchy which have methods
+with the same name.
+</p></dd><dt>&lt;MethodName&gt;
+</dt><dd><p class="Para">When the option IS is used, a list of method names cannot be declared.
+In this case only a single method name is permitted in the declaration
+METHOD. The method with the name <i>&lt;MethodName&gt;</i> is executed when the
+object receives the message <i>&lt;MessageName&gt;</i>.
+</p></dd><dt>&lt;SuperClass&gt;
+</dt><dd><p class="Para">When multiple superclasses have the same method <i>&lt;MethodName&gt;</i>
+it can be specified explicitly from which superclass a method is
+to be called when an object receives the message <i>&lt;MessageName&gt;</i>.
+Only class methods of a superclass which are visible (which are not
+declared with the attribute HIDDEN: within the superclass declaration)
+can be referenced.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The declaration METHOD within the class declaration (between the
+CLASS...ENDCLASS statements) declares a method as an instance method of
+the class. Instance methods can be executed from all instances
+(objects) of a class, but not from the class object.
+</p><p class="Para">The method must be declared in the class declaration (between the
+CLASS...ENDCLASS statements) by the declaration METHOD
+<i>&lt;MethodName&gt;</i>.
+The code for the method must be programmed separately after the
+statement ENDCLASS. If the method is already implemented in a
+superclass or is associated with a specific superclass by the option IN,
+the method does not need to be programmed within this class. An object
+of this new class executes the source code from the superclass for the
+corresponding method. When the method <i>&lt;MethodName&gt;</i> is implemented
+both in a superclass and in this declared class, an object of the class
+executes this class method and not the method of the same name in a
+superclass.
+</p><p class="Para">Within the source code of a method, the object executing the method can
+always be referenced through the variable <i>self</i>. In sending a
+message to the object from within the code of a method (to access a
+member variable or execute another method) the operator <i>::</i> can be
+used as an abbreviation for <i>self:</i>.
+</p><p class="Para">The name of the instance method is always <i>&lt;MethodName&gt;</i> where it
+prefaces the method's code. When the method is declared as
+<i>&lt;MessageName&gt; IS &lt;MethodName&gt;</i>, <i>&lt;MessageName&gt;</i> determines the
+message which must be sent to an object so that the method
+<i>&lt;MethodName&gt;</i> is executed.
+</p><p class="Para"><i>&lt;MessageName&gt;</i> can be used to define an alternative name for a
+method. It can also be used when the instance method is not implemented
+in the declared class but in one of its superclasses. When two or more
+superclasses exist which have the same names for methods, it is
+recommended that unique alternative names be declared to call the
+methods in each superclass. In this case the declaration is used in the
+form  METHOD..IS..IN.
+</p><p class="Para">The visibility of a method is determined by the visibility attribute set
+with one of the statements  EXPORTED:, PROTECTED: or  HIDDEN:  (see the
+section on each visibility attribute for more information).
+</p><p class="Para"><b>Note:</b> Within a class, the name for each method must be unique.
+When several classes are programmed in a single file, the same method
+name can be declared in different classes and thus be declared several
+times within the same file. Methods differ in this way from functions.
+The name of a method can be identical to the name of a member variable,
+since the call to a method must always include parentheses. When no
+parentheses are used with a message send, it indicates that a member
+variable is being accessed.
+</p><p class="Para"><b>Reserved names:</b> The identifier <i>new</i> is reserved and cannot be
+used for a method name. Also the identifier <i>init</i> is reserved for
+the initialization of an instance (object).
+</p>
+<h3 class="Heading" id="REF-01550-0200"><a name="Example">METHOD declaration </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">//
+// Class declaration
+//
+   CLASS Label
+     EXPORTED:                         // Globally visible
+        VAR     nRow, nCol, cLabel, cColor
+
+        METHOD  init, Show
+   ENDCLASS
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="../xppcref/Abstract()$init().html">Abstract():init()</a>
+<br>
+<a href="ACCESS_ASSIGN.html">ACCESS | ASSIGN</a>
+<br>
+<a href="CLASS.html">CLASS</a>
+<br>
+<a href="CLASS_METHOD_(Declaration).html">CLASS METHOD (Declaration)</a>
+<br>
+<a href="CLASS_VAR.html">CLASS VAR</a>
+<br>
+<a href="DEFERRED.html">DEFERRED</a>
+<br>
+<a href="EXPORTED$.html">EXPORTED:</a>
+<br>
+<a href="FINAL_INTRODUCE_OVERRIDE.html">FINAL | INTRODUCE | OVERRIDE</a>
+<br>
+<a href="HIDDEN$.html">HIDDEN:</a>
+<br>
+<a href="INLINE.html">INLINE</a>
+<br>
+<a href="METHOD_(Implementation).html">METHOD (Implementation)</a>
+<br>
+<a href="PROTECTED$.html">PROTECTED:</a>
+<br>
+<a href="SYNC.html">SYNC</a>
+<br>
+<a href="VAR.html">VAR</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

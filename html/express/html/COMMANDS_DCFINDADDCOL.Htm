@@ -1,0 +1,126 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCFINDADDCOL</h2>
+<h3>Add column to an array to be used by DCFINDBROWSE</h3>
+DCFINDADDCOL is used to add a column to an array to be later
+used with DCFINDBROWSE or DC_FindBrowse().
+<h3>Syntax:</h3><pre>DCFINDADDCOL                                            ;
+     [<a href=#DCFINDADDCOL:DATA>DATA</a> &#060nbData&#062] [ELEMENT &#060nElement&#062]               ;
+     [<a href=#DCFINDADDCOL:FIELD>FIELD</a> &#060cField&#062]                                   ;
+     [<a href=#DCFINDADDCOL:HEADER>HEADER</a> &#060cHeader&#062 ]                                ;
+     [<a href=#DCFINDADDCOL:WIDTH>WIDTH</a> &#060nWidth&#062 ]                                  ;
+     [<a href=#DCFINDADDCOL:TAG>TAG</a>,ORDER,INDEX &#060cIndexOrder&#062]                    ;
+     [<a href=#DCFINDADDCOL:TAGPROMPT>TAGPROMPT</a>,ORDERPROMPT,INDEXPROMPT &#060cIndexPrompt&#062] ;
+     [<a href=#DCFINDADDCOL:PREFIX>PREFIX</a> &#060bcPrefix&#062]                                ;
+     [<a href=#DCFINDADDCOL:SEEK>SEEK</a> &#060bSeek]                                      ;
+     [<a href=#DCFINDADDCOL:TO>TO</a> &#060aArray&#062]                          
+               
+
+</pre>
+<h3>Arguments:</h3><pre><a name="DCFINDADDCOL:DATA"></a>DATA &#060nbData&#062 is a code block for the data to be displayed or
+the element number if browsing an array. ex: {||CUSTOMER-&#062name}
+Alternatively, if browsing an array, the clause ELEMENT &#060nElement&#062
+may be used.
+
+ or
+
+<a name="DCFINDADDCOL:FIELD"></a>FIELD &#060cField&#062 is the name of a database field.
+
+<a name="DCFINDADDCOL:HEADER"></a>HEADER &#060cHeader&#062 is the heading of the column.
+
+<a name="DCFINDADDCOL:WIDTH"></a>WIDTH &#060nWidth&#062 is the width of the column
+
+<a name="DCFINDADDCOL:TAG"></a>TAG | ORDER | INDEX &#060cIndexOrder&#062 is the Index Name or Tag 
+(ex: "CUSTNAME") is the index tag to select when right clicking
+the column header.  If browsing an array, this is the element
+number to SORT.
+
+<a name="DCFINDADDCOL:TAGPROMPT"></a>TAGPROMPT | ORDERPROMPT | INDEXPROMPT &#060cIndexPrompt&#062 is the  
+Index Prompt (ex: "Customer Name") that is displayed next to
+the user input area when this column is selected as the 
+controlling index for the seek by right-clicking the column
+header.
+
+<a name="DCFINDADDCOL:PREFIX"></a>PREFIX &#060bcPrefix&#062 is the Prefix for AutoSeek.  This must be a
+character string or a code block.  If it is a code block, the
+code block must return a character string.  The character string
+is inserted before the user input buffer when performing the
+seek. 
+
+<a name="DCFINDADDCOL:SEEK"></a>SEEK &#060bSeek&#062 is the Seek string code block. User input buffer
+is passed to this code block and the return value of the code
+block is used for the seek. If this argument is not used then
+the contents of the user input buffer are used for the seek.
+
+ex: {|c|Right(Space(7)+Alltrim(cString),7)}
+
+<a name="DCFINDADDCOL:TO"></a>TO &#060aArray&#062 is the name of the array to add the column information.
+
+
+
+</pre>
+<h3>Examples:</h3><pre>// Example 1 - Popup a Browse with multiple columns and AutoSeek
+
+FUNCTION XTest()
+
+LOCAL GetList := {}, oBrowse, aFields, aHeaders, aPres, nRecord
+
+SET DEFA TO ..\XDOC
+USE EXPRESS VIA FOXCDX EXCLUSIVE ALIAS 'XDOC'
+SET INDEX TO EXPRESS.CDX
+OrdSetFocus('COMMAND')
+SET DEFA TO
+
+aFields := {}
+
+DCFINDADDCOL DATA {||XDOC-&#062command} TAG 'COMMAND' PROMPT 'Command' ;
+   HEADER 'Command' TO aFields
+
+DCFINDADDCOL DATA {||XDOC-&#062short} HEADER 'Short' TO aFields
+
+DCFINDADDCOL DATA {||XDOC-&#062type} HEADER 'Type' TO aFields  ;
+   TAG 'TYPE' PROMPT 'Type'
+
+DCFINDADDCOL DATA {||XDOC-&#062module} HEADER 'Module' TO aFields  ;
+   TAG 'TYPE' PROMPT 'Type' TO aFields
+
+DCFINDADDCOL DATA {||XDOC-&#062see_also} HEADER 'See Also' TO aFields
+
+@ DCFINDBROWSE FIELDS aFields DATA 'XDOC' SIZE 50,10 AUTOSEEK
+
+
+RETURN nil
+
+
+// Example 2 - Browsing an array
+
+FUNCTION FindDir()
+
+LOCAL aFields := {}, lStatus, aDir := Directory()
+
+DCFINDADDCOL DATA 1 PROMPT "File Name" ;
+   HEADER 'File Name' WIDTH 10 TO aFields ORDER 1
+
+DCFINDADDCOL DATA 2 PROMPT "File Size" ;
+   HEADER 'File Size' WIDTH 10 TO aFields ORDER 2
+
+@ 0,0 DCFINDBROWSE                         ;
+       FIELDS aFields                      ;
+       SIZE 50, 15                         ;
+       TITLE 'Select a File'               ;
+       AUTOSEEK                            ;
+       DATA aDir                           ;
+       NOHSCROLL ;
+       TO lStatus
+
+RETURN lStatus
+
+
+
+</pre>
+<h3>Files:</h3><pre>DCDIALOG.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCFINDBROWSE.HTM">DCFINDBROWSE</A>
+   <A HREF="FUNCTION_dc_findbrowse.HTM">DC_FindBrowse()</A>
+</pre>
+</html>

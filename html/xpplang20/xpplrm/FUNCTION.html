@@ -1,0 +1,221 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>FUNCTION</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-01310-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-01320-0000" href="IF.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-01300-0000" href="FOR.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="FUNCTION.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="FUNCTION.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('FUNCTION.html#Example')">Example</a>
+</li>
+<li>
+<a href="FUNCTION.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">FUNCTION</h1>
+<a id="REF-01310-0010"></a><p class="descr">Declares functions with name, formal parameter list and variables.
+
+</p>
+<a name="syntax" /><pre class="Syntax">[STATIC] FUNCTION &lt;FunctionName&gt; [( &lt;Parameters,...&gt;  )]
+           [LOCAL &lt;VarName_L&gt; [ [:= &lt;Expression&gt;],...]]
+          [STATIC &lt;VarName_S&gt; [ [:= &lt;Expression&gt;],...]]
+          [MEMVAR &lt;VarName_M,...&gt;]
+           [FIELD &lt;FieldName,...&gt; [IN &lt;AliasName&gt;]]
+
+             &lt;SourceCode&gt;
+
+           RETURN &lt;returnValue&gt;
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>STATIC
+</dt><dd><p class="Para">The STATIC clause limits the visibility of a user-defined
+function to the PRG file in which the function was declared. Calling the
+function from another PRG causes a link error.
+</p></dd><dt>&lt;FunctionName&gt;
+</dt><dd><p class="Para"><i>&lt;FunctionName&gt;</i> designates the name of a user-defined function. A
+function name must consist of alphanumeric characters. The underscore
+(_) is permitted as a special character, and the first character may not
+be a numeric character. The first 255 characters of the function,
+procedure and variable names are significant.
+</p></dd><dt>&lt;Parameters,...&gt;
+</dt><dd><p class="Para"><i>&lt;Parameters,...&gt;</i> is a comma separated list which contains the names
+of the formal function parameters, which have LOCAL scope. The values
+passed to the function are assigned to the parameters.
+</p></dd><dt>&lt;VarName_L,...&gt;
+</dt><dd><p class="Para">A list of variables can be optionally declared and initialized with the
+LOCAL statement. Their visibility and lifetime are limited to the actual
+function (see the LOCAL statement).
+</p></dd><dt>&lt;Expression&gt;
+</dt><dd><p class="Para"><i>&lt;Expression&gt;</i> can be any legal expression, and it is assigned to the
+corresponding variable (Initialization) using the inline assignment
+operator (:=).
+</p></dd><dt>&lt;VarName_S,...&gt;
+</dt><dd><p class="Para">A list of variables can be optionally declared and initialized with the
+STATIC statement. Their visibility is limited to the actual function,
+but they remain and retain their values after the termination of the
+function (see STATIC statement).
+</p></dd><dt>&lt;VarName_M,...&gt;
+</dt><dd><p class="Para">An optional list of PRIVATE or PUBLIC variables may be declared with the
+MEMVAR statement. They must be subsequently created with the PRIVATE or
+PUBLIC statement (see the statements PRIVATE and PUBLIC).
+</p></dd><dt>&lt;FieldName,...&gt;
+</dt><dd><p class="Para">With the FIELD statement, an optional list of variables may be declared
+which belong to the storage class FIELD. The values of field variables
+are stored in files and their contents remain after the program ends.
+(see FIELD statement). If the IN option is used, only the fields in the
+work area designated with <i>&lt;AliasName&gt;</i> are affected.
+</p></dd><dt>&lt;returnValue&gt;
+</dt><dd><p class="Para">The RETURN statement causes the function to end and to pass control back
+to the calling function or procedure. The value of the expression
+<i>&lt;returnValue&gt;</i> is returned as the function value. A user-defined
+function should contain at least one RETURN statement, but can be ended
+at any point with RETURN. If no RETURN statement is used, a function
+ends when a new FUNCTION, PROCEDURE, CLASS or METHOD declaration is
+encountered or when the end of file is reached.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The FUNCTION statement declares a block of program statements as a
+User-Defined Function (UDF). A UDF is executed when the function name
+<i>&lt;FunctionName&gt;</i>, followed by parentheses, is specified in the code.
+Within the parentheses, optional expressions may be supplied. The values
+of these expressions are passed to the function and assigned to the
+variables which were declared in the list of formal parameters
+<i>&lt;Parameters,...&gt;</i>. "Parameter" designates a variable to which a
+value is assigned by the calling of the function. The passed value is
+called a function argument. The value of a function parameter is visible
+within the function as a LOCAL variable.
+</p><p class="Para">Functions are used to structure a program and to organize the tasks of a
+program in components. The basic difference between functions and
+procedures is that functions have a defined return value, whereas
+procedures always return the value NIL, which means they have no return
+value. Functions are introduced by the FUNCTION statement, procedures by
+the PROCEDURE statement. Both delimit a block of program statements
+which is executed by using the symbolic name, followed by parentheses.
+The end of the block of program statements for a function is identified
+by a new FUNCTION, PROCEDURE, CLASS or METHOD statement or by the end of
+the source code file. It is considered good programming practice,
+however, to indicate the end of a function with the RETURN statement.
+</p><p class="Para">RETURN passes control back to the calling function or procedure.
+Multiple RETURN statements can be used within a function or procedure,
+but it is good programming practice to have only one - at the end of the
+function or procedure.
+</p><p class="Para">The visibility of UDFs can be restricted by the addition of the STATIC
+keyword. A STATIC FUNCTION is visible only within the PRG file in which
+it is declared.
+</p><p class="Para">User-defined functions follow the same syntactical rules as the Xbase++
+functions. They can be called with no argument, multiple arguments or
+with all declared arguments. When arguments are not passed, the value of
+the corresponding function parameters within the function call equal
+NIL. Any validation of the function parameters must be done inside the
+UDF. A UDF can also be called with an alias operator in front, causing a
+specific work area to be selected before execution of the function.
+Arguments are passed to a function by value. When an argument is to be
+passed by reference, the reference operator @ should be placed in front
+of the name of the applicable variable. Only character, numeric, logical
+and date variables can be passed by reference with the reference
+operator. Arrays and objects are automatically passed by reference.
+</p>
+<h3 class="Heading" id="REF-01310-0270"><a name="Example">FUNCTION declaration and usage </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, the UDF formats a character string so that the first
+// letter is uppercase and the rest are lowercase.
+
+   PROCEDURE Main
+      LOCAL cString
+
+      USE Customer ALIAS Cust NEW
+      ? UpperLower( "Xbase++" )         // Result: Xbase++
+
+                                        // call with alias operator
+      ? Cust-&gt;(UpperLower( Name ))      // Result: Kruger
+
+      cString := "TEST"
+      UpperLower( @cString )            // passing by reference
+      ? cString                         // Result: Test
+
+   RETURN
+
+
+   FUNCTION UpperLower( cString )
+
+      IF Valtype(cString) == "C"        // test of the passed argument
+         cString := ;
+            Upper( Left(cString,1) ) + ;
+            Lower( SubStr(cString,2) )
+      ENDIF
+
+   RETURN cString                       // return value
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="FIELD.html">FIELD</a>
+<br>
+<a href="LOCAL.html">LOCAL</a>
+<br>
+<a href="MEMVAR.html">MEMVAR</a>
+<br>
+<a href="METHOD_(Declaration).html">METHOD (Declaration)</a>
+<br>
+<a href="PARAMETERS.html">PARAMETERS</a>
+<br>
+<a href="../xppfcref/PCount().html">PCount()</a>
+<br>
+<a href="PRIVATE.html">PRIVATE</a>
+<br>
+<a href="PROCEDURE.html">PROCEDURE</a>
+<br>
+<a href="PUBLIC.html">PUBLIC</a>
+<br>
+<a href="RETURN.html">RETURN</a>
+<br>
+<a href="STATIC.html">STATIC</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

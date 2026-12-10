@@ -1,0 +1,134 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DispBegin()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04760-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04770-0000" href="DispBox().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04750-0000" href="DiskSpace().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DispBegin().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DispBegin().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DispBegin().html#Example')">Example</a>
+</li>
+<li>
+<a href="DispBegin().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DispBegin()</h1>
+<a id="REF-04760-0010"></a><p class="descr">Initiates the buffering of screen output.
+
+</p>
+<a name="syntax" /><pre class="Syntax">DispBegin() --&gt; NIL
+</pre>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of DispBegin() is always NIL.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">DispBegin() starts the buffering of screen output. Display is suppressed
+and temporarily stored until the function DispEnd() is called. After
+DispEnd() the buffers are displayed on the screen. When an Xbase++
+application runs in a window, the buffering extends only to the active
+window and not the entire screen.
+</p><p class="Para">DispBegin() is always used with DispEnd(). A display on the screen is
+held in a buffer until the buffer is released with DispEnd(). This
+allows accelerated screen updating, especially with complex screen
+output.
+</p><p class="Para">For normal display operations the functions DispBegin() / DispEnd() are
+not needed. Their use is optional.
+</p><p class="Para">Calls to the function DispBegin() can be nested. If DispBegin() is
+called before the function DispEnd(), the internal counter of the
+function DispCount() is incremented. Buffered screen output occurs until
+a corresponding number of DispEnd() calls are made. Only then is the
+output visible on the screen.
+</p>
+<h3 class="Heading" id="REF-04760-0100"><a name="Example">Buffered display of a box </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-04760-0100"></a><pre class="Code">// In this example a box is displayed on the screen.
+// Then a second box is output several times on the
+// screen with a buffered display. This creates the
+// impression that the second box is moving "behind"
+// the first across the screen.
+
+   PROCEDURE Main
+      LOCAL cScreen, nTop:= 0, nLeft:= 0, nBottom:= 10, nRight:= 50
+
+      CLS
+      DispBox(7,10,17,60,1,"W+/BG")     // display first box
+
+      DO WHILE nTop &lt; MaxRow()
+         DispBegin()                    // start screen buffering
+
+         cScreen := SaveScreen(7,10,17,60)  // save first box
+                                        // display second box
+         DispBox(nTop,nLeft,nBottom,nRight,2,"W+/B")
+         RestScreen(7,10,17,60,cScreen) // restore first box
+
+         DispEnd()                      // display screen buffer
+
+         Sleep(10)                      // wait a moment
+
+         DispBegin()                    // start screen buffering
+                                        // delete second box
+         Scroll(nTop, nLeft, nBottom, nRight)
+         RestScreen(7,10,17,60,cScreen) // restore first box
+
+         DispEnd()                      // display screen buffer
+                                        // specify new coordinates
+         nTop++ ; nLeft++ ; nBottom++ ; nRight++
+      ENDDO
+
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DispCount().html">DispCount()</a>
+<br>
+<a href="DispEnd().html">DispEnd()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

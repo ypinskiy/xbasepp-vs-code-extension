@@ -1,0 +1,163 @@
+<html>
+<head>
+<title>XbpWindow():invalidateRect()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link rel=stylesheet type="text/css" href="../css/xppref.css">
+</head>
+<body id="REF-02680-2560">
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<a name="top"></a>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-02680-4870" href="XbpWindow()$isEnabled().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-02680-1520" href="XbpWindow()$inputMode.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="Hd1">XbpWindow:invalidateRect()</h1>
+<a id="REF-02680-2570"></a><p class="Descr">Mark a window area as invalid (for redraw).
+
+</p>
+<a name="syntax" /><pre class="syntax">:invalidateRect( [&lt;aRectangle&gt;], [&lt;lChilds&gt;], [&lt;nRgnOp&gt;] ) --&gt; lSuccess</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;aRectangle&gt; := { nX1, nY1, nX2, nY2 }
+</dt><dd><p class="Para"><i>&lt;aRectangle&gt;</i> is an array containing four coordinates. These
+coordinates indicate the position of the lower left and the upper right
+corners of the area in the window defined as invalid. The coordinates
+are relative to the lower left corner of the window. The default
+coordinates indicate the entire area of a window.
+</p></dd><dt>&lt;lChilds&gt;
+</dt><dd><p class="Para"><i>&lt;lChilds&gt;</i> is a logical value that defines whether child objects
+of the window are invalidated as well. This parameter is optional
+and defaults to the value .T. (true). If .F. (false) is assigned to
+this parameter, childs of the XbpWindow object are excluded from
+invalidation and are not redrawn.
+</p></dd><dt>&lt;nRgnOp&gt;
+</dt><dd><p class="Para">The optional <i>&lt;nRgnOp&gt;</i> parameter may be used to specify a region 
+operator to be applied to the area specified in <i>&lt;aRectangle&gt;</i>. 
+If a value other than the constant XBP_INVREGION_DISCARD is passed 
+in <i>&lt;nRgnOp&gt;</i>, no immediate redraw occurs. Instead, the rectangle 
+specified in <i>&lt;aRectangle&gt;</i> is combined with the existing invalid 
+region.
+This allows to use several calls to <i>:invalidateRect()</i> to 
+define a complex area for redraw, such as a frame or hilight mark drawn 
+around an Xbase Part. 
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Region operators for manipulating the invalid area</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2"> *) Default value</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>XBP_INVREGION_LOCK</td>
+<td>Region is locked for manipulation, redraw is issued upon release. &lt;aRectangle&gt; specifies the initial invalid region.</td>
+</tr>
+
+<tr>
+<td>XBP_INVREGION_DISCARD *)</td>
+<td>Current invalid region is discarded. If no region is locked using XBP_INVREGION_LOCK, the complete area in &lt;aRectangle&gt; is redrawn.</td>
+</tr>
+
+<tr>
+<td>XBP_INVREGION_RELEASE</td>
+<td>The invalid region is released and redrawn. May be combined with one of the logical region operators.</td>
+</tr>
+
+<tr>
+<td>XBP_INVREGION_AND</td>
+<td>New invalid region is the intersection of the current region with the area specified in &lt;aRectangle&gt;.</td>
+</tr>
+
+<tr>
+<td>XBP_INVREGION_OR</td>
+<td>New invalid region is the union of the current region and the area specified in &lt;aRectangle&gt;.</td>
+</tr>
+
+<tr>
+<td>XBP_INVREGION_XOR</td>
+<td>Same as XBP_INVREGION_OR, but overlapping areas are excluded.</td>
+</tr>
+
+<tr>
+<td>XBP_INVREGION_DIFF</td>
+<td>New invalid region is the current region with the area specified in &lt;aRectangle&gt; excluded.</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">The default value for the <i>&lt;nRgnOp&gt;</i> parameter is the constant 
+XBP_INVREGION_DISCARD, which causes
+an immediate redraw of the area specified in the <i>&lt;aRectangle&gt;</i> parameter.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">This method returns the value .T. (true) if the specified area could be
+marked as invalid, otherwise it returns .F. (false).
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The method <i>:invalidateRect()</i> specifies a rectangular area of the
+Xbase Part as invalid. This causes the area to be redrawn and the event
+xbeP_Paint to be generated. The following example code would completely
+invalidate an Xbase Part causing it to be entirely redrawn:
+</p><pre class="Code">    oXbp:invalidateRect()
+</pre>
+<p class="Para">To redraw only parts of an Xbase Part, several calls to method <i>:invalidateRect()</i> 
+may be combined to define the invalid area. The following code snippet invalidates
+the rectangle {50,50,150,150}. However, the inside of the rectangle is not redrawn.
+Instead, a logical XOR operator is applied to exclude parts of the rectangle from 
+the invalid region. 
+</p><pre class="Code">   // Specify initial rectangle to redraw and
+   // lock the invalid region
+   oxbp:invalidaterect( {50,50,150,150},, XBP_INVREGION_LOCK )
+
+   // Exclude the inside of the rectangle from
+   // the invalid region and redraw
+   oxbp:invalidaterect( {60,60,140,140},, XBP_INVREGION_XOR + XBP_INVREGION_RELEASE )
+</pre>
+
+<a name="Bottom">&nbsp;</a>
+</body>
+</html>

@@ -1,0 +1,219 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DbStruct()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04610-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04620-0000" href="DbSuspendNotifications().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04600-0000" href="DbSort().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DbStruct().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DbStruct().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DbStruct().html#Example')">Example</a>
+</li>
+<li>
+<a href="DbStruct().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DbStruct()</h1>
+<a id="REF-04610-0010"></a><p class="descr">Generates an array containing the structure data for a database file.
+
+</p>
+<a name="syntax" /><pre class="Syntax">DbStruct() --&gt; aStructure
+</pre>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of DbStruct() is a two dimensional array containing
+the data for a database file structure. Each subarray contains the
+specification for a single field. The subarrays have four elements with
+the following contents:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="3">Structure of the subarray for a field specification</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Element No.</td>
+
+<td class="xpprefcoltitle">Meaning</td>
+
+<td class="xpprefcoltitle">Constant in Dbstruct.ch</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="3"></td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>1</td>
+<td>Field name</td>
+<td>DBS_NAME</td>
+</tr>
+
+<tr>
+<td>2</td>
+<td>Field type</td>
+<td>DBS_TYPE</td>
+</tr>
+
+<tr>
+<td>3</td>
+<td>Field length</td>
+<td>DBS_LEN</td>
+</tr>
+
+<tr>
+<td>4</td>
+<td>Decimal places</td>
+<td>DBS_DEC</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">When no database file is open in the work area, an empty array ({}) is
+returned.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The database function DbStruct() returns the structure of a database
+file open in a work area. When the function is used without the alias
+operator, it returns the structure of the database file in the current
+work area. DbStruct() generates a two dimensional array with four
+columns containing the same information about the database file as what
+would be created by the command COPY STRUCTURE EXTENDED.
+</p><p class="Para">Passing the array returned by DbStruct() to the function DbCreate(), a
+new database file can be created based on the structure of an existing
+database file.
+</p>
+<h3 class="Heading" id="REF-04610-0100"><a name="Example">DbStruct() </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-04610-0100"></a><pre class="Code">// In the example, the structure of a database file is read
+// and the field names are displayed.
+
+   #include "Dbstruct.ch"
+
+   PROCEDURE Main
+      LOCAL aStructure
+
+      USE Customer NEW
+      aStructure := DbStruct()         // read file structure
+                                       // list field names
+      AEval( aStructure, {|a| QOut( a[DBS_NAME] )} )
+      CLOSE Customer
+   RETURN
+
+</pre><h3 class="Heading" id="REF-04610-0110"><a name="Example">Changes the structure of a database file </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-04610-0110"></a><pre class="Code">// The example shows how the structure of a database file can be
+// modified. An element is appended to the DbStruct() array.
+// A temporary file is created containing all records
+// of the original file. The original file is then deleted
+// and the temporary file renamed.
+
+   PROCEDURE Main
+      LOCAL aStructure
+
+      USE Customer NEW
+
+      aStructure := DbStruct()         // read file structure
+
+      CLOSE Customer
+                                       // attach field for Fax number
+      AAdd( aStructure, {"FAX","C",15,0} )
+
+      DbCreate("TEMP", aStructure )    // create and open
+                                       // temporary file with
+      USE Temp                         // new structure
+      APPEND FROM Customer             // copy records
+                                       // from CUSTOMER.DBF
+      CLOSE Temp
+
+      ERASE Customer.dbf               // delete source file
+      RENAME Temp.dbf TO Customer.dbf  // rename temporary file
+
+      IF File( "TEMP.DBT" )            // when memo file exists
+         ERASE Customer.dbt            // delete old file
+         RENAME Temp.dbt TO customer.dbt // rename temporary file
+      ENDIF
+
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="AFields().html">AFields()</a>
+<br>
+<a href="COPY_STRUCTURE_EXTENDED.html">COPY STRUCTURE EXTENDED</a>
+<br>
+<a href="CREATE_FROM.html">CREATE FROM</a>
+<br>
+<a href="DbCreate().html">DbCreate()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+Dbstruct.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

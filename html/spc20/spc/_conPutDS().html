@@ -1,0 +1,131 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>_conPutDS()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="SPC-00700-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CPK";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="SPC-00760-0000" href="_conPutEmptyData().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="SPC-00690-0000" href="_conPutCL().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="_conPutDS().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="_conPutDS().html#seealso">See also</a>
+</li>
+<li>
+<a href="_conPutDS().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">_conPutDS()</h1>
+<p class="descr">Assigns a character string as a date value to a container or produces a
+new date container.
+</p>
+<a name="syntax" /><pre class="Syntax">ContainerHandle _conPutDS(ContainerHandle ch, CHAR pcBuffer[8]);
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>ContainerHandle ch
+</dt><dd><p class="Para">Handle of any container or NULLCONTAINER.
+</p></dd><dt>CHAR pcBuffer[8]
+</dt><dd><p class="Para">Pointer to the date character string which is to be assigned to the
+container. Only the first 8 characters are used.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">Returns either the passed container handle or a handle to a new
+container. The return value is NULLCONTAINER if an error occurrs.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">_conPutDS() is used to assign a date value to a container. The date
+value in the passed buffer must be a character string in the format
+"YYYYMMDD". This format is independent of the actual system date format
+setting. The year is formatted with 4 digits, month and day each with
+two digits with leading zeros (example: 7/22/94 -&gt; "19940722"). Any
+additional characters in the character string are ignored. If the passed
+character string is not a valid date, a NULL date is passed to the
+container.
+</p><p class="Para">When the passed container handle has the value NULLCONTAINER, a new date
+container is created. Otherwise, the date value is assigned to the
+passed container.
+</p><p class="Para"><b>Note:</b>
+</p><p class="Para">When a new container is created, it must be released with _conRelease()
+as soon as it is no longer needed.
+</p>
+<h3 class="Heading" id="SPC-00700-0140"><a name="Example"> </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">/*
+   Produces a new date container.
+*/
+#include &lt;xppcon.h&gt;
+#include &lt;stdio.h&gt;
+
+ContainerHandle  hDate;
+CHAR             buffer[9];
+int              year = 1994,
+                 month = 7,
+                 day = 29;
+XPPAPIRET        xr;
+
+
+sprintf(buffer,"%04%02%02", year, month, day);
+hDate = _conPutDS(hDate, buffer);
+
+if (hDate != NULLCONTAINER)
+{
+   /* ... operations with the date container */
+
+   _conRelease(hDate);
+}
+else
+{
+   xr = _conLastError();
+   /* ... error handling */
+}
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="_conGetDS().html">_conGetDS()</a>
+<br>
+<a href="_conLastError().html">_conLastError()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+xppcon.h
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XppRt1.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,229 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>The printer - XbpPrinter()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-01570-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-01580-0000" href="The_metafile_XbpMetaFile().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-01560-0000" href="Graphic_output_devices.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">The printer - XbpPrinter()</span>
+<p class="Para">Objects of the XbpPrinter class are used for printed output. This requires
+that a printer driver appropriate for the physical printer be installed.
+
+</p><p class="Para"><b>Basics for printing of graphics</b>
+</p><a id="GUD-01570-0030"></a><p class="Para">
+The XbpPrinter class creates a connection to printer drivers, or printer
+objects, respectively, installed on the system.
+If a printer object is not correctly
+configured, correct graphic output to the printer from Xbase++ is not
+guaranteed. Printer objects are identified in Xbase++ by their name which
+is displayed underneath a printer icon.
+An XbpPrinter object controls a printer
+object and represents the device context for a presentation space in
+which graphic information is displayed. To set up for printing an
+image, therefore, the printer device context (XbpPrinter object) is
+associated with a presentation space. The following user-defined
+function is suitable for this:
+
+</p><pre class="Code">    FUNCTION PrinterPS( cPrinterObjectName )
+       LOCAL oPS, oDC := XbpPrinter():new()
+
+       oDC:create( cPrinterObjectName )
+
+       oPS := XbpPresSpace():new()
+       oPS:create( oDC, oDC:paperSize(), GRA_PU_LOMETRIC )
+    RETURN oPS
+</pre>
+<p class="Para">The user-defined function PrinterPS() creates a presentation space
+associated with a printer device context. It receives as a parameter
+the name of one of the printer objects installed on the system
+as a character string and creates an XbpPrinter object that
+maintains the connection to the printer object. In the function, a
+new presentation space is created, and the XbpPrinter object is
+provided as the device context. The return value of the method
+<i>:paperSize()</i> is used for the page size of the presentation space.
+This assures that the presentation space and the device context have
+the same size coordinate systems. Since the paper size is always
+returned by the method <i>:paperSize()</i> in the units of 1/10
+millimeter, the constant GRA_PU_LOMETRIC is specified in the call to
+<i>oPS:create()</i> to set the same units in the presentation space.
+
+</p><p class="Para">The output of graphics on the printer can be performed using the
+function PrinterPS() as shown in the following example:
+
+</p><pre class="Code">   oPS := PrinterPS()                  // presentation space with
+                                       // default printer object
+   oPS:device():startDoc()             // start print output
+                                       // (open spooler)
+   GraBox( oPS, {0,0}, {1000,1000} )   // draw box
+
+   oPS:device():endDoc()               // end print output
+                                       // (close spooler)
+</pre>
+<a id="GUD-01570-0080"></a><p class="Para">
+These four lines of code show the basic procedure for printing graphics.
+A presentation space associated with an XbpPrinter object (printer
+device context) must be available. In the example, the method
+<i>:device()</i> returns the XbpPrinter object and begins the print output
+using the call to <i>:startDoc()</i>. Generally, print jobs are spooled
+and <i>:startDoc()</i> opens the spooler. All graphic output which occurs
+in the presentations space is sent to the spooler. The end of the print
+job is signalled by the method <i>:endDoc()</i> which closes the spooler.
+</p><p class="Para">The function PrinterPS() shows how a presentation space for output on
+the printer is created, and also shows the basic difficulty of graphic
+output: the coordinate systems of the output devices "screen" and
+"printer" differ in things like the units of the coordinate system of
+the two devices. The following program code illustrates this:
+</p><pre class="Code">   GraBox( oPS, {0,0}, {1000,1000} )
+</pre>
+<p class="Para">This call to GraBox() draws a square with an edge length of 1000 units.
+How and where the square is displayed depends on the device context
+associated with the presentation space <i>oPS</i> and on the units for
+the coordinate system. The device unit for the screen is "pixel" and
+the square would only partially be visible on screen except at
+extremely high screen resolution. If a printer is the device context,
+the unit is 1/10 millimeter and the square would be displayed with 10cm
+edge length which fits the most common paper formats.
+
+</p><p class="Para"><b>Print text as graphics</b>
+</p><p class="Para">The problem of different coordinate systems and units becomes especially
+obvious when outputting text or characters. The function GraStringAt()
+draws a character string in a presentation space. The font which is set
+in the presentation space is significant. There are fonts which can only
+be output on the screen, others that can only be output on a printer,
+and others which can be output on either device. When text is output on
+a printer, fonts which are only for display on screen obviously cannot
+be used. The following example program illustrates this problem:
+
+</p><pre class="Code">   #include "Gra.ch"
+   #include "Xbp.ch"
+
+   PROCEDURE Main
+      LOCAL oWindowPS, oPrinterPS, oFont, aFontList
+      LOCAL i, imax, nY, nPointSize, cText, aSize
+
+      // presentation space for window and printer
+      oWindowPS  := SetAppWindow():presSpace()
+      oPrinterPS := PrinterPS()
+
+      // create font object
+      oFont := XbpFont():new( oWindowPS )
+
+      // read list of available fonts
+      aFontList := oFont:list()
+
+      // output fonts on the printer
+      oPrinterPS:device():startDoc()
+
+      imax       := Len( aFontList )
+      nY         := oPrinterPS:device():paperSize()[2] - 100
+      nPointSize := 1
+
+      FOR i:=1 TO imax
+
+         // print only universally valid vector fonts
+         IF aFontList[i]:generic .AND. aFontList[i]:vector
+
+            oFont := aFontList[i]
+            oFont:nominalPointSize := ++nPointSize
+
+            // create text to print
+            cText := Str( nPointSize, 2 ) + "." + ;
+                          oFont:compoundName
+
+            // set font for printer
+            GraSetFont( oPrinterPS, oFont )
+
+            // calculate size and new y position of the string
+            aSize := GraQueryTextBox( oPrinterPS, cText )
+            nY    := nY - aSize[1,2]
+
+            // print string and release font
+            GraStringAt( oPrinterPS, {20,nY}, cText )
+            oFont:destroy()
+
+         ENDIF
+      NEXT
+
+      oPrinterPS:device():endDoc()
+   RETURN
+</pre>
+<p class="Para">This example program prints the size and name of all vector fonts that
+can be output on the printer. First, the presentation space of the
+application window is determined. The function PrinterPS() creates a
+presentation space which is linked with a printer device context. An
+XbpFont object is then generated to manage the fonts. The call
+<i>oFont:list()</i> returns an array containing the font objects for all
+fonts that can be displayed in a window. The print output then begins.
+The text to be printed is created in the FOR..NEXT loop. It is only
+printed when the instance variables <i>:generic</i> and <i>:vector</i> of a
+font object in the array <i>aFontList</i> both contain .T. (true). This is
+the prerequisite for fonts that can be displayed in a window and can
+also be output to scale on a printer. Within the FOR..NEXT loop, font
+objects which fulfill this prerequisite are passed using GraSetFont() to
+the presentation space <i>oPrinterPS</i> which is associated with the
+printer device context. At this point in the example program, the
+presentation space knows which font is to be printed and the metric data
+for the size of the letters. Since the point size for a font is
+increased by one after each pass through the loop, the y position of the
+character string must continually be adjusted to the height of the
+letters. The height of the character string <i>cText</i> is determined
+using the function GraQueryTextBox().
+</p><p class="Para">The example program touches on all the problems that must be considered
+in programming graphic output of text for a printer. Text is output in
+graphics mode using the function GraStringAt(). In order for the
+characters to be printed on paper, the output must occur in a
+presentation space linked with a printer device context (an XbpPrinter
+object). The font used for the print output is set using an XbpFont
+object. The available fonts are determined using the <i>:fontList()</i>
+method of a font object. In the example, all fonts which can be
+displayed in a presentation space for a window are tested, since the
+presentation space of the application window is provided to the XbpFont
+object (<i>XbpFont():new(oWindowPS)</i>). Only device independent vector
+fonts (<i>:generic</i> and <i>:vector</i> are .T.) can also be used for
+printing. When <i>:generic</i> and <i>:vector</i> are .T., this indicates
+that the font can be scaled correctly during printing. The exact
+position where a character string <i>cText</i> is printed in the example
+program must be calculated after each pass through the loop using the
+function GraQuerytextBox(), since the point size of the font is
+continually changed.
+</p><p class="Para">Using XbpPrinter objects to output text or graphics can be summarized as
+follows:
+</p><p class="Para">- The printer object must be installed and configured correctly.
+</p><p class="Para">- The output must occur in a presentation space which has an XbpPrinter
+object as its device context.
+</p><p class="Para">- The coordinate system of the XbpPrinter object is based on the unit of
+1/10 millimeter.
+</p><p class="Para">- The font for the output of text is set using an XbpFont object.
+</p><p class="Para">- The size of a character string is determined by GraQueryTextBox().
+</p><p class="Para">These five points must always be considered when using XbpPrinter
+objects or sending graphic output to a printer.
+</p></div><!-- id="content" -->
+</body>
+</html>

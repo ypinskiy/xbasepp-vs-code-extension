@@ -1,0 +1,176 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Designing a configuration file in XML</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="XML-00340-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CDT";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="XML-00350-0000" href="XML_and_Internet_Explorer_5_0.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="XML-00330-0000" href="XML_data_for_Xbase_applications.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Designing a configuration file in XML</span>
+<p class="Para">As always, the design stage is the most time consuming part of
+the software development process. This is also the case for our small
+configuration file project. So let's start with the design.
+
+</p><p class="Para">The first thing an XML file must contain is the &lt;?xml?&gt; tag identifying the
+XML version used in a file. The &lt;?xml?&gt; tag is required due to the
+XML file specification. An XML parser will fail to process an XML file
+correctly unless this specification is met. 
+
+</p><p class="Para">The next thing to do is to define the tags, or the words, describing
+our configuration data in a way that allows us to extend configuration
+files in the future, whenever this may be required. We start with defining
+the root tag and name it &lt;Configuration&gt; because that's what our XML
+file is all about. The root tag is going to have child tags which identify
+various configuration data. At the moment, however, we are
+dealing only with Database Engines, which one to load and build, and
+the first child tag is &lt;DatabaseEngines&gt;. This tag will embed all DBE 
+related data in the XML file. The design process leads us to a basic
+structure for the configuration file:
+
+</p><pre class="Code">01: &lt;?xml version="1.0"?&gt;
+02:
+03: &lt;Configuration&gt;
+04:
+05:   &lt;DatabaseEngines&gt;
+06:     &lt;!-- our DBE specific tags will be here --&gt;
+07:   &lt;/DatabaseEngines&gt;
+08:
+09: &lt;/Configuration&gt;
+</pre>
+<p class="Para">There is a dedicated section for Database Engines and we must fill it with
+additional child tags in order to support the load and build operations for
+DatabaseEngines. Therefore, we have to take a close look at the
+parameter interface of the specific functions we need to support.
+
+</p><pre class="Code">// load a DatabaseEngine
+   DbeLoad( &lt;cDbeFile&gt;,  [&lt;lHidden&gt;] ) --&gt; lSuccess 
+
+// build a DatabaseEngine
+   DbeBuild( &lt;cCompoundDBE&gt;  , ; 
+             &lt;cDataDBE&gt;      , ; 
+            [&lt;cOrderDBE&gt;]    , ; 
+            [&lt;cRelationDBE&gt;] , ; 
+            [&lt;cDictionaryDBE&gt;] ) --&gt; lSuccess 
+</pre>
+<p class="Para">Again, our first step is the naming of our child tags, which is a pretty
+easy task. We just call them &lt;load&gt; and &lt;build&gt; to give them the right
+semantic. Then we define the syntax of our child tags. Let's start with
+the DbeLoad() operation.
+
+</p><p class="Para">Due to the nature of the DbeLoad() function, the &lt;load&gt; tag is
+simple. The DbeLoad() function expects at least a single parameter: the
+name of the DBE. As a consequence, we decide to design the tag as
+&lt;load&gt;....&lt;/load&gt; where the DBE name to be loaded is embedded in the
+opening and closing tag. The following code shows the resulting syntax
+of the new child tag embedded in a parent tag:
+
+</p><pre class="Code">01:  &lt;DatabaseEngines&gt;
+02:    &lt;load&gt;DBFDBE&lt;/load&gt;
+03:    &lt;load&gt;NTXDBE&lt;/load&gt;
+04:  &lt;/DatabaseEngines&gt;
+</pre>
+<p class="Para">The build operation is more complex. The function prototype accepts many
+different parameters with a different semantic. However, to keep things
+simple in our example, we limit the supported parameters and call
+DbeBuild() as follows:
+
+</p><pre class="Code">   DbeBuild( cNewDbeName, cDataDbe, cOrderDbe )
+</pre>
+<p class="Para">By taking a close look at these parameters and their semantic, we can
+isolate the <i>cNewDbeName</i> parameter as the name of the DBE to be built.
+To reflect this in our &lt;build&gt; tag, we add an attribute to the tag. The
+syntax is then as follows:
+
+</p><pre class="Code">   &lt;build name="MYDBE"&gt;.
+</pre>
+<p class="Para">The interface of DbeBuild() function needs <i>cDataDbe</i> as the 
+Data provider and <i>cOrderDbe</i> as the Order provider specified. However,
+there could be more DBEs and we want to stay flexible and keep all options
+open. Therefore, we add those DBEs as child tags to the &lt;build&gt; tag and
+use the provider type &lt;order&gt; and &lt;data&gt; as the names for child tags. The
+following code illustrates our new build tag.
+
+</p><pre class="Code">01:  &lt;build name="DBFNTX"&gt;
+02:    &lt;data&gt;DBFDBE&lt;/data&gt;
+03:    &lt;order&gt;NTXDBE&lt;/order&gt;
+04:  &lt;/build&gt;
+</pre>
+<p class="Para">Now, let us put the pieces together and see how the entire configuration
+file looks like:
+
+</p><pre class="Code">01: &lt;?xml version="1.0"?&gt;
+02:
+03: &lt;Configuration&gt;
+04:
+05:   &lt;DatabaseEngines&gt;
+06:     &lt;load&gt;DBFDBE&lt;/load&gt;
+07:     &lt;load&gt;NTXDBE&lt;/load&gt;
+08:     &lt;load&gt;CDXDBE&lt;/load&gt;
+09:
+10:     &lt;build name="DBFNTX"&gt;
+11:       &lt;data&gt;DBFDBE&lt;/data&gt;
+12:       &lt;order&gt;NTXDBE&lt;/order&gt;
+13:     &lt;/build&gt;
+14:
+15:     &lt;build name="DBFCDX"&gt;
+16:       &lt;data&gt;DBFDBE&lt;/data&gt;
+17:       &lt;order&gt;CDXDBE&lt;/order&gt;
+18:     &lt;/build&gt;
+19:   &lt;/DatabaseEngines&gt;
+20:
+21: &lt;/Configuration&gt;
+</pre>
+<p class="Para">The section holding configuration data starts with &lt;Configuration&gt; as
+the root node. It embeds a &lt;DatabaseEngines&gt; tag which defines
+data related to DBE configuration. Child tags recognized for this tag are
+&lt;load&gt; and &lt;build&gt;. The &lt;load&gt; tags embeds the name of the
+DBE to be loaded. The &lt;build&gt; tag, in turn, requires additional child tags
+to specifiy the DBE components for the resulting DBE, while the name of
+the new DBE is reflected in the "NAME" attribute of the &lt;build&gt; tag.
+
+</p><p class="Para">By processing this XML configuration file, an Xbase++ application would
+load three component Database Engines and build two compound DBEs. If there
+is another DBE required, we would modify only the configuration file
+and add &lt;load&gt; and &lt;build&gt; tags embedding appropriate data. There is
+no need to recompile or relink an application.
+
+</p><p class="Para">An important aspect in the XML tag design is that DBE related data is
+embedded in the &lt;DatabaseEngine&gt; tag, which does not contribute to
+DbeLoad() or DbeBuild() related data. However, we gain the flexibility
+of re-using existing tags in the future in another context. For example,
+we could create a new child tag for &lt;Configuration&gt; and name it
+&lt;DynamicDLL&gt;. This section could support DllLoad() functionalities
+and could configure additional DLLs to be loaded at start-up. In this case,
+the &lt;load&gt; tag could be re-used since it has the same semantic for
+loading DLLs implemented in Xbase++ or other languages. 
+
+
+</p></div><!-- id="content" -->
+</body>
+</html>

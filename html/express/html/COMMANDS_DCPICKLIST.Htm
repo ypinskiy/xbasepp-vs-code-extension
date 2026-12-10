@@ -1,0 +1,313 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCPICKLIST</h2>
+<h3>Create a PICKLIST dialog object for displaying with GUI reader</h3>
+ The command @..DCPICKLIST creates a new PickList object
+ and adds the object to the array named GETLIST which is later
+ processed by the DC_READGUI() function or by the DCREAD GUI 
+ command.  The GETLIST array must be first declared and 
+ initialized to the value of {}.  The command DCREAD GUI activates 
+ the edit mode for all objects found in the GetList array. 
+ A Getlist object remains stored as long as it is referenced 
+ in an array or by a variable.  The commands CLEAR and 
+ CLEAR GETS assign an empty array to the GetList variable. 
+ This also occurs after the completion of the DCREAD command 
+ if it is called without the SAVE option, causing all Get 
+ objects referenced by the GetList array to be released. <br><br> DCPICKLIST is a dialog that consists of two parts, an
+ "Available Items" component and a "Selected Items" component.
+ The "Available Items"  area contains a list of items which
+ are transferred to the "Selected Items" area when the user 
+ selects an item an transfers the item with a click on the '&#062'
+ or '&#062&#062' button.  "Selected Items" can also be transferred back 
+ to the "Avaialable Items" area by clicking on the '&#060' button 
+ or the '&#060&#060' button.<br><br> @..DCPICKLIST objects can be combined with any objects that
+ that use the DCDIALOG system, such as @..DCSAY..GET, 
+ @..DCRADIO, @..DCPUSHBUTTON, @..DCCHECKBOX or @..DCTABPAGE.<br><br>
+
+<h3>Syntax:</h3><pre>@ &#060nRow&#062, &#060nCol&#062 DCPICKLIST &#060aPick&#062 LIST &#060aList&#062 ;
+    [<a href=#DCPICKLIST:DATALINK>DATALINK</a> &#060bLink&#062]  ;
+    [<a href=#DCPICKLIST:PARENT>PARENT</a> &#060oParent&#062] ;
+    [<a href=#DCPICKLIST:OBJECT>OBJECT</a> &#060oObject&#062] ;
+    [<a href=#DCPICKLIST:COLOR>COLOR</a> &#060fgC&#062 [, &#060bgC&#062 ]] ;
+    [<a href=#DCPICKLIST:FONT>FONT</a> &#060bocFont&#062] ;
+    [<a href=#DCPICKLIST:SIZE>SIZE</a> &#060nWidth&#062 [, &#060nHeight&#062]] ;
+    [<a href=#DCPICKLIST:CAPTION>CAPTION</a> &#060cLeftCap&#062 [,&#060cRightCap&#062]] ;
+    [<a href=#DCPICKLIST:WHEN>WHEN</a> &#060bWhen&#062] ;
+    [<a href=#DCPICKLIST:HIDE>HIDE</a> &#060bHide&#062] ;
+    [<a href=#DCPICKLIST:PREEVAL>PREEVAL</a> &#060bPreEval&#062] ;
+    [<a href=#DCPICKLIST:EVAL>EVAL</a> &#060bEval&#062] ;
+    [<a href=#DCPICKLIST:RELATIVE>RELATIVE</a> &#060oRel&#062] ;
+    [<a href=#DCPICKLIST:TOOLTIP>TOOLTIP</a> &#060cToolTip&#062] ;
+    [<a href=#DCPICKLIST:ID>ID</a> &#060cId&#062] ;
+    [<a href=#DCPICKLIST:TITLE>TITLE</a> &#060cTitle&#062] ;
+    [<a href=#DCPICKLIST:ACCELKEY>ACCELKEY</a> &#060anAccel&#062] ;
+    [<a href=#DCPICKLIST:GOTFOCUS>GOTFOCUS</a> &#060bGotFocus&#062] ;
+    [<a href=#DCPICKLIST:LOSTFOCUS>LOSTFOCUS</a> &#060bLostFocus&#062] ;
+    [<a href=#DCPICKLIST:VISIBLE>VISIBLE</a>] ;
+    [<a href=#DCPICKLIST:INVISIBLE>INVISIBLE</a>] ;
+    [<a href=#DCPICKLIST:GROUP>GROUP</a> &#060cGroup&#062] ;
+    [<a href=#DCPICKLIST:IMMEDIATE>IMMEDIATE</a>] ;
+    [<a href=#DCPICKLIST:SUBCLASS>SUBCLASS</a> &#060cSubClass&#062]
+
+
+
+
+</pre>
+<h3>Arguments:</h3><pre>&#060nRow&#062, &#060nCol&#062 are the coordinates on the screen.   
+Coordinates are always relative to position 0,0 ie. Top,Left
+<a name="DCPICKLIST:RELATIVE"></a>of the parent object, unless the RELATIVE &#060oRel&#062 argument is
+used.  If no parent is assigned, then the parent is the Dialog
+box.  IF the PIXEL option is set to .TRUE. in DCGETOPTIONS, 
+then the numbers are in pixels otherwise they are in standard 
+text-based coordinates.  You can also force the pixel mode by 
+including PIXEL as a command argument.
+
+&#060aPick&#062 is a memory variable containing the array which will be
+created from the picked items.
+
+LIST &#060aList&#062 is a memory variable containing a single-dimensional
+array of character strings.  This is the "Available Items"
+array.
+
+RELATIVE &#060oRel&#062 is an optional object in the Getlist which
+determines the start coordinates of this object.  If this
+option is used, then the &#060nSrow&#062, &#060nSCol&#062 coordinates are
+relative to the starting coordinates of &#060oRel&#062 rather than
+the parent object.  
+
+<a name="DCPICKLIST:OBJECT"></a>OBJECT &#060oObject&#062 is the name of the variable to assign as a 
+storage place for this object.
+
+<a name="DCPICKLIST:DATALINK"></a>DATALINK &#060bLink&#062 is a code block that is evaluated when the
+user clicks on OK after selecting the list.
+
+<a name="DCPICKLIST:PARENT"></a>PARENT &#060oParent&#062 is the name of the variable that was assigned to
+the parent object for this object.  Only use this clause if you 
+are placing this object onto another dialogue object. If this
+argument is not passed then the parent will be the object set
+with the DCSETPARENT command. 
+
+<a name="DCPICKLIST:COLOR"></a>COLOR &#060ncFGc&#062, &#060ncBGc&#062 are foreground and background colors.
+They may be character strings representing valid text-based
+colors supported by SetColor() or they may be numeric constants
+which begin with either the prefix GRA_CLR_ or the prefix 
+XBPSYSCLR_ as defined in GRA.CH or XBP.CH. If &#060bncFGc&#062 is a 
+code block is must return a 2-element array containing a 
+foreground and background color.
+
+<a name="DCPICKLIST:FONT"></a>FONT &#060font&#062 is the name of the font to use for both the
+directory and file dialog boxes. It may character string, a font 
+object or a code block that returns a character string or a font 
+object to later refresh with DC_GetRefresh(). 
+
+<a name="DCPICKLIST:SIZE"></a>SIZE &#060nWidth&#062,&#060nHeight&#062 is the width and height of the 
+listbox.  If the PIXEL option is set to .TRUE. in DCGET 
+OPTIONS, then the numbers are in pixels otherwise they are
+in standard text-based numbers.  The "Available Items" dialog 
+component occupies 40% of the total width, the "Selected Items"
+dialog component occupies 40% of the total width and the select
+buttons occupy 20% of the total width.
+
+<a name="DCPICKLIST:CAPTION"></a>CAPTION &#060cLeftCap&#062, &#060cRightCap&#062 are the captions in the left
+and right pick areas of the dialog respectively, ex "Available
+Fields" and "Selected Fields".
+
+<a name="DCPICKLIST:PREEVAL"></a>PREEVAL &#060bPreEval&#062 is a code block to be evaluated by the GUI 
+reader before the Xbase Parts object is created.  The object is
+passed to the code block.
+
+<a name="DCPICKLIST:EVAL"></a>EVAL &#060bEval&#062 is a code block to be evaluated by the GUI reader
+after the dialog object is created.  
+
+CARGO &#060xCargo&#062 is any kind of data you wish to to add to the
+:cargo container for this object.  The cargo may be accessed
+at any time via the :cargo exported variable, however it will not
+be stored in the same manner it is entered.  The :cargo container
+of DCDIALOG objects is an array of at least three elements:
+
+ [1] - A numeric value that is a pointer to the Getlist array
+       for this object.
+
+ [2] - A pointer to the GetList array.
+
+ [3] - The value of &#060xCargo&#062.
+
+ [4] and up - optional values added by the GUI reader.
+
+<a name="DCPICKLIST:ID"></a>ID &#060cId&#062 is a unique identifier for this object.  This ID is used
+with functions like DC_GETORIGUPDATED() to determine the status
+of a get object.
+
+<a name="DCPICKLIST:TOOLTIP"></a>TOOLTIP &#060cToolTip&#062 is a character string which will display
+as a "Tool Tip" next to the object when the cursor is passed 
+over the object.  If &#060bcToolTip&#062 is a code-block, it must return
+a character string.  NOTE: The Tooltip painting method is run in
+another thread, therefore the codeblock should not run code that
+points to the current work area.  It may however, contain 
+local, public or private variables.
+
+<a name="DCPICKLIST:TITLE"></a>TITLE &#060cTitle&#062 is a title to assign to this object.  The title
+is not displayed on the screen but is simply a description of the
+get object which is saved in the GetList.
+
+<a name="DCPICKLIST:WHEN"></a>WHEN &#060bWhen&#062 is a code block that is evaluated in the event loop.
+This code block must return a logical value.  If the value 
+returned is .FALSE. then the object will be disabled and grayed.
+If the value returned is .TRUE. then the object will be enabled.
+The object is passed as a parameter to the code block.
+
+<a name="DCPICKLIST:HIDE"></a>HIDE &#060bHide&#062 is a code block that is evaluated in the event loop.
+This code block must return a logical value.  If the value 
+returned is .TRUE. then the object will be hidden from view.  If
+the value returned is .FALSE. then the object will be displayed.
+The object is passed as a parameter to the code block.
+
+<a name="DCPICKLIST:ACCELKEY"></a>ACCELKEY &#060anAccel&#062 is a numeric "hot-key" assignment that will set
+focus to the checkbox object when the hot-key is pressed.  The key
+must be a valid key with the prefix xbeK_*.  These keys are 
+defined in APPEVENT.CH.  &#060anAccel&#062 may also be an array of numeric
+values to assign more than one key to the object.
+
+<a name="DCPICKLIST:GOTFOCUS"></a>GOTFOCUS &#060bGotFocus&#062 is a code block that is evaluated when this
+object receives input focus.  &#060bGotFocus&#062 := {|uNIL1,uNIL2,self|...}
+
+<a name="DCPICKLIST:LOSTFOCUS"></a>LOSTFOCUS &#060bLostFocus&#062 is a code block that is evaluated when this
+object loses input focus.  &#060bLostFocus&#062 := {|uNIL1,uNIL2,self|...}
+
+TABSTOP will cause the object (Xbase Part) to be set when using 
+the Tab key.  Note: When logical groups are defined in a dialog
+using TABGROUP &#060nTabGroup&#062, TABSTOP is usually set to .T. (true)
+for the first dialog element in the group.  This allows the first 
+dialog element of a group to be activated using the Tab key.
+
+NOTABSTOP will cause the object (Xbase Part) to be ignored when
+using the Tab key. This clause is needed only to override any
+default setting of TabStop by the DCGETOPTIONS [TABSTOP] command.
+
+TABGROUP &#060nTabGroup&#062 allows objects (Xbase Parts) that are created
+immediately after one another in the GetList to be combined into 
+logical groups. This allows the user to navigate within a dialog
+from group to group by pressing the Tab key.  Within a group of 
+dialog elements navigation is performed using the cursor keys. 
+
+Only constants defined in the XBP.CH file can be used as values
+for this instance variable.  The following table lists the 
+available constants: 
+
+#define constants for &#060nTabGroup&#062:
+
+ Constant             Description                                  
+
+ XBP_NO_GROUP     *)  Dialog element does not belong to a group    
+ XBP_BEGIN_GROUP      Dialog element is the first in a group       
+                      (this begins the definition of the group)    
+ XBP_WITHIN_GROUP     Dialog element is within a group             
+ XBP_END_GROUP        Dialog element is the last in a group        
+                      (this ends the definition of the group)      
+
+*) Default value
+
+<a name="DCPICKLIST:GROUP"></a>GROUP &#060cGroup&#062 is a "group" name (case-sensitive) to assign to
+this GetList object.  Assignment to a group makes it possible to
+perform operations only on GetList items which are members of a
+specified group, using functions such as DC_GetRefresh() or 
+DC_ReadGui(). 
+
+<a name="DCPICKLIST:VISIBLE"></a>VISIBLE determines whether the object is visible immediately after
+the call to the method :create() . By default the object follows
+the VISIBLE clause of the DCGETOPTIONS command.  Use the 
+<a name="DCPICKLIST:INVISIBLE"></a>INVISIBLE clause to override the VISIBLE clause of DCGETOPTIONS.
+
+<a name="DCPICKLIST:IMMEDIATE"></a>IMMEDIATE forces the update of the array &#060aPick&#062 every time an 
+item is added rather than requiring a click of the OK button.
+
+<a name="DCPICKLIST:SUBCLASS"></a>SUBCLASS &#060cSubClass&#062 is a string containing a class name that
+will be used to create the class, rather than DC_XbpPickList().
+This class should inherit from DC_XbpPickList().
+See the example in \exp19\samples\subclass.
+
+</pre>
+<h3>Examples:</h3><pre>/*
+This example will display a list of fields in the
+"Available Fields" selection, allow the operator to
+select a set of fields, then display a Browse of the
+database for the fields selected.
+*/
+
+
+#include "dcpick.ch"
+
+
+PROCEDURE XTest( )
+
+LOCAL GetList := {}, GetOptions, cAlias, aListField, ;
+      aPickField, oBrowse, oDialog
+
+USE COLLECT NEW SHARED
+
+cAlias := 'COLLECT'
+aListField := Array(FCount())
+AFields(aListField)
+
+@ 2,3 DCPICKLIST aPickField LIST aListField ;
+   CAPTION "Available Fields", "Selected Fields" ;
+   SIZE 35,12 ;
+   DATALINK {||BrowseCollect(cAlias,oDialog,@oBrowse,@aPickField)}
+
+DCGETOPTIONS ;
+   WINDOW HEIGHT 360 ;
+   WINDOW WIDTH 600
+
+DCREAD GUI ;
+   TITLE "Picklist Demo" ;
+   OPTIONS GetOptions ;
+   PARENT @oDialog ;
+   ADDBUTTONS
+
+RETURN
+
+/* --------------------- */
+
+STATIC FUNCTION BrowseCollect ( cAlias, oDialog, oBrowse, aPickField )
+
+LOCAL GetList := {}, i, aChildList
+
+IF Valtype(oBrowse) = 'O'
+  aChildList := oBrowse:ChildList()
+  FOR i := 1 TO Len(aChildList)
+    aChildList[i]:Destroy()
+  NEXT
+  oBrowse:Destroy()
+ENDIF
+
+oBrowse := nil
+
+IF Empty(aPickField)
+  RETURN nil
+ENDIF
+
+@ 2,40 DCBROWSE oBrowse DATA cAlias SIZE 39,12 PARENT oDialog:drawingArea
+
+SELECT collect
+FOR i := 1 TO Len(aPickField)
+  DCBROWSECOL DATA &('{||COLLECT-&#062'+aPickField[i]+'}') ;
+    HEADER aPickField[i] PARENT oBrowse
+NEXT
+
+DCREAD GUI ;
+   PARENT oDialog ;
+   EXIT
+
+oBrowse:hide()
+oBrowse:show()
+
+RETURN nil
+
+</pre>
+<h3>Files:</h3><pre>DCPICK.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCLISTBOX.HTM">DCLISTBOX</A>
+   <A HREF="FUNCTION_dc_vartolistbox.HTM">dc_vartolistbox()</A>
+   <A HREF="FUNCTION_dc_varfromlistbox.HTM">dc_varfromlistbox()</A>
+</pre>
+</html>

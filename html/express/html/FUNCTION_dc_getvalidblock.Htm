@@ -1,0 +1,65 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_getvalidblock()</h2>
+<h3>A Get-Set function for posting a default validation block</h3>
+DC_GetValidBlock() is a Get-Set function that is used to 
+post a "default" validation code block for @..DCSAY..GET
+and @..DCGET objects.  The default code block will be 
+evaluated first before evaluating any code block posted
+with the VALID clause.  This is handy for special date
+validations.
+
+<h3>Syntax:</h3><pre>DC_GetValidBlock( [<a href=#dc_getvalidblock:bValidate>&#060bValidate&#062</a>] ) -&#062 bOldValidate
+
+</pre>
+<h3>Returns:</h3><pre>The previously posted code block.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_getvalidblock:bValidate"></a>&#060bValidate&#062 is a code block that will be evaluated when
+any DC_XbpGet() object loses focus.  The object will be 
+passed to the code block.  The code block must return a
+logical value.  If it returns a .TRUE., then control will
+be passed to the validation routine that evaluates the
+specific validation block for the object.  If it returns
+a .FALSE., then the object cannot lose focus.
+
+</pre>
+<h3>Examples:</h3><pre>FUNCTION XTest()
+
+LOCAL GetList[0], cTime := '  :  :  '
+
+DC_GetValidBlock({|o|MySpecialValidator(o)})
+
+@ 1,1 DCSAY 'Enter Time' GET cTime PICT '99:99:99'
+
+DCREAD GUI FIT ADDBUTTONS ENTEREXIT
+
+RETURN nil
+
+* -----------
+
+FUNCTION MySpecialValidator( oGet )
+
+LOCAL xValue := oGet:get:varget()
+
+IF Valtype(xValue) == 'C' .AND. Len(xValue) = 8 .AND. ;
+   xValue[3] == ':' .AND. xValue[6] == ':'
+  // this is a "Time" Get
+  nHours := Min(Val(Substr(xValue,1,2)),23)
+  nMinutes := Min(Val(Substr(xValue,4,2)),59)
+  nSeconds := Min(Val(Substr(xValue,7,2)),59)
+  xValue := DC_PadZero(Str(nHours,2)) + ':' + ;
+            DC_PadZero(Str(nMinutes,2)) + ':' + ;
+            DC_PadZero(Str(nSeconds))
+  oGet:_assign(xValue)
+ENDIF
+
+RETURN .t.
+  
+</pre>
+<h3>Files:</h3><pre>_DCGETBX.PRG, DCLIPX.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCSAY GET.HTM">DCSAY</A>
+   <A HREF="FUNCTION_dc_getvalidate.HTM">dc_getvalidate()</A>
+   <A HREF="FUNCTION_dc_getvalidateonchange.HTM">dc_getvalidateonchange()</A>
+</pre>
+</html>

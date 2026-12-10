@@ -1,0 +1,433 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Declaring resources - The ARC file</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="TOOL-00620-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BD2";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="TOOL-00630-0000" href="Using_constants_with_ARC_EXE.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="TOOL-00610-0000" href="The_Alaska_Resource_Compiler_ARC_EXE.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Declaring resources - The ARC file</span>
+<a id="TOOL-00620-0010"></a><p class="Para">
+When an Xbase++ application requires resources such as Icons, Bitmaps,
+localized strings and so on,  they are declared in an ARC file. 
+This is a plain text file which is compiled to a binary resource file 
+(RES file) by the resource compiler ARC.EXE. 
+
+</p><p class="Para">A resource will be uniquely identified by the resource type, the resource
+identifier and the language identifier.
+
+</p><p class="Para">The resulting binary resource file (.RES) must be linked to the program,
+either to the .EXE file or to a .DLL which used by the .EXE file.
+The program can make use of the resources depending on the resource type.
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Resource Types</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Keyword</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>BITMAP</td>
+<td>Image resource as Bitmap, see XbpBitmap()</td>
+</tr>
+
+<tr>
+<td>CHARACTER</td>
+<td>String resource, loaded by LoadResource(). The length is limited to 65535 characters per string.</td>
+</tr>
+
+<tr>
+<td>FONT</td>
+<td>Font resource</td>
+</tr>
+
+<tr>
+<td>ICON</td>
+<td>Icon resource, used by XbpDialog() or XbpTreeViewItem()</td>
+</tr>
+
+<tr>
+<td>POINTER</td>
+<td>Mouse pointer resource, see XbpWindow():setPointer()</td>
+</tr>
+
+<tr>
+<td>USERDEF</td>
+<td>User-defined type, loaded by LoadResource()</td>
+</tr>
+
+<tr>
+<td>VERSION</td>
+<td>Version information, loaded by LoadResource()</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<a id="TOOL-00620-0050" name="TOOL-00620-0050"></a><span class="updated"><p CLASS="details" style="padding-left:10em">
+<span CLASS="label" style="white-space:nowrap; min-width:10em;margin-left:-10em">
+<a id="TOOL-00620-0050" name="TOOL-00620-0050"></a><span class="updated"></span>
+</span>
+<b>Important:</b> The BITMAP resource type references image resources of the Windows
+Bitmap file format only. The USERDEF resource type must be used for defining JPEG or PNG
+image resources. Also see  XbpBitmap:setBuffer() .
+
+
+
+
+</p>
+</span><p CLASS="details" style="padding-left:10em">
+<span CLASS="label" style="white-space:nowrap; min-width:10em;margin-left:-10em">
+<b>Statement</b>
+</span>
+A resource statement consists of the Resource-Type keyword as listed
+above, an identifier to find the resource when the program runs, the 
+equal sign and the value of the resource. The resource type can be omitted
+if the next resources are of the same type.
+
+</p>
+<pre class="Code"><p class="Code"><pre style="padding-left:10em;">   CHARACTER
+      100 = "Nice feature!"
+      101 = "Indeed."
+   ICON
+      1   = "stop.ico"
+      7   = "go.ico"
+</pre></p></pre>
+<a id="TOOL-00620-0080" name="TOOL-00620-0080"></a><span class="updated"><p CLASS="details" style="padding-left:10em">
+<span CLASS="label" style="white-space:nowrap; min-width:10em;margin-left:-10em">
+<a id="TOOL-00620-0080" name="TOOL-00620-0080"></a><span class="updated"><b>Identifiers</b></span>
+</span>
+A resource identifier can either be a numeric value in the range of 1 to
+16384 - typically provided by #define constants - or a name. Using named
+resources has two advantages: First, maintaining #define constants
+is not required any more and second, more resources can be stored in the same file
+for this resource type. Unless otherwise documented, the  LoadResource() 
+function must be used in conjunction with an XbpBitmap or XbpIcon object for loading
+named image resources. It is recommended to always use upper-case letters for named resources even so
+named resource identifiers are case-sensitive.
+
+
+</p>
+</span><pre class="Code"><p class="Code"><pre style="padding-left:10em;">   USERDEF JPEG
+      MYIMAGE = FILE "cool.jpeg"
+</pre></p></pre>
+</table>
+<p class="Para"><b>Note:</b> The resource type CHARACTER cannot be used in conjunction with
+named resource identfiers.
+
+</p><p CLASS="details" style="padding-left:10em">
+<span CLASS="label" style="white-space:nowrap; min-width:10em;margin-left:-10em">
+<b>Data</b>
+</span>
+The value part of the declaration can either be a string literal, or a <b>FILE</b>
+statement. ICON, BITMAP and POINTER values are treated as file names by
+default, there is no difference when using FILE on these resource types.
+Other resource types such as CHARACTER interprete the FILE statement as a
+file which data is to be loaded. The file will be read, if the resource type
+is CHARACTER converted to Unicode, and stored as the resource data.
+
+
+</p>
+<pre class="Code"><p class="Code"><pre style="padding-left:10em;">   CHARACTER 1 = FILE "hello.txt"
+</pre></p></pre>
+<p CLASS="details" style="padding-left:10em">
+<span CLASS="label" style="white-space:nowrap; min-width:10em;margin-left:-10em">
+<b>FONT</b>
+</span>
+A FONT resource can be used to temporarily use a font or to create
+a .FON file which can be installed permanently. Supported font file 
+types: .FNT.
+
+
+
+</p>
+<p CLASS="details" style="padding-left:10em">
+<span CLASS="label" style="white-space:nowrap; min-width:10em;margin-left:-10em">
+<b>LANGUAGE</b>
+</span>
+Use the <b>LANGUAGE</b> statement to set the language identifier for the following
+resources. The statement has the form:
+
+</p>
+<pre class="Code"><p class="Code"><pre style="padding-left:10em;">	LANGUAGE = &lt;string-id&gt;| &lt;primary&gt;, &lt;secondary&gt;
+</pre></p></pre>
+<p CLASS="details" style="padding-left:10em"><b>Language Identifiers:</b>
+The &lt;string-id&gt; is a string literal consisting of language codes according
+to ISO 639-1, where the primary language can be followed by a sub-language
+identifier, separated by a hyphen. If the &lt;primary&gt;, &lt;secondary&gt; notation
+is used, the numeric equivalents of the current operating system must be
+used.
+</p>
+<pre class="Code"><p class="Code"><pre style="padding-left:10em;">	LANGUAGE = "es-ar"       // sets language Spanish, sub-language Argentinian
+	LANGUAGE = 0x07, 0x04    // sets language to German, sub-language Luxembourg
+	LANGUAGE = "de"          // equivalent for standard German
+</pre></p></pre>
+<p CLASS="details" style="padding-left:10em">The numeric values for &lt;primary&gt; and &lt;secondary&gt; defined for the operating system
+are listed in the winnt.h header file. This file is included in the Windows SDK.
+</p>
+<pre class="Code"><p class="Code"><pre style="padding-left:10em;">// Extract from winnt.h
+#define LANG_GERMAN                 0x07
+#define SUBLANG_GERMAN_LUXEMBOURG   0x04  // German (Luxembourg)
+</pre></p></pre>
+<p CLASS="details" style="padding-left:10em">The default language identifier is "neutral", that means, the resources are
+valid for any language.
+
+</p>
+<p CLASS="details" style="padding-left:10em">
+<span CLASS="label" style="white-space:nowrap; min-width:10em;margin-left:-10em">
+<b>VERSION</b>
+</span>
+The VERSION resource syntax differs from other types because
+an identifier must be a string literal.
+There is only one VERSION resource allowed per file (EXE or DLL), and it must contain
+all names in the <i>Mandatory VERSION resource identifiers</i> table shown below.
+Specify an empty string for identifiers where the information either is not available
+or does not apply.
+
+
+</p>
+<p class="para"
+ style="padding-left:10em;"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Mandatory VERSION resource identifiers</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Name</td>
+
+<td class="xpprefcoltitle">Meaning</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>"CompanyName"</td>
+<td>Name of the company which produces/sells the file</td>
+</tr>
+
+<tr>
+<td>"FileDescription"</td>
+<td>Short description / purpose</td>
+</tr>
+
+<tr>
+<td>"ProductName"</td>
+<td>Name of the product the file belongs to</td>
+</tr>
+
+<tr>
+<td>"FileVersion"</td>
+<td>Version of the file</td>
+</tr>
+
+<tr>
+<td>"ProductVersion"</td>
+<td>Version of the product</td>
+</tr>
+
+<tr>
+<td>"LegalCopyright"</td>
+<td>A copyright note</td>
+</tr>
+
+<tr>
+<td>"InternalName"</td>
+<td>Internal name of the file</td>
+</tr>
+
+<tr>
+<td>"OriginalFilename"</td>
+<td>The physical name of the file</td>
+</tr>
+
+<tr>
+<td>"Comment"</td>
+<td>An arbitrary comment related to the file</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p CLASS="details" style="padding-left:10em">The identifiers of VERSION resources are recognized by the operating system based
+on their name. Other names can also be used in addition to the mandatory ones.
+
+</p>
+<p CLASS="details" style="padding-left:10em">The file and product version numbers will also be stored in a binary
+form. A dot can be used
+to separate the parts of the version numbers, the number of characters
+between the dots designate the highest possible number. It is important
+which version numbering system is choosen to cover all upcoming
+versions. Version numbers are important for the installation process.
+The following table shows how string version numbers transformed 
+into numerical values:
+
+</p>
+<p class="para"
+ style="padding-left:10em;"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="3">Version number conversion</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Version as string</td>
+
+<td class="xpprefcoltitle">Numerical value</td>
+
+<td class="xpprefcoltitle">Remark</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>" 7"</td>
+<td>7       (0x07)</td>
+<td>not recommended</td>
+</tr>
+
+<tr>
+<td>" 2.0"</td>
+<td>20      (0x14)</td>
+<td>works for versions 0.1 to 9.9</td>
+</tr>
+
+<tr>
+<td>" 1.80.0272"</td>
+<td>1800272 (0x1B7850)</td>
+<td>works for versions 0.0.0001 to 999.99.9999</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p CLASS="details" style="padding-left:10em">
+<span CLASS="label" style="white-space:nowrap; min-width:10em;margin-left:-10em">
+<b>USERDEF</b>
+</span>
+
+The USERDEF - statement must be followed by a name, which forms the
+user-defined type name. The resources listed for a user-defined resource
+type can be loaded only by  LoadResource() , and 
+the application must know how to interpret the attached data.
+
+<b>Note:</b>The type-name is case-sensitive, and it is recommended to always use upper-case
+letters.
+
+</p>
+<pre class="Code"><p class="Code"><pre style="padding-left:10em;">	USERDEF HTML
+             TITLE = "&lt;title&gt;This is the page title&lt;/title&gt;"
+</pre></p></pre>
+</table>
+<p class="Para">Samples for the declaration of resources:
+</p><pre class="Code">   *
+   * TEST.ARC
+   *
+
+   /* Declaration of different
+      resource types
+   */
+
+   BITMAP     110 = "Logo.bmp"        // Bitmap
+   ICON       120 = "Folder.ico"      // Icon
+   POINTER    130 = "Arrow.ptr"       // Pointer
+   CHARACTER  200 = "Question."       // String resource
+
+   /* a version resource */
+   VERSION
+      "CompanyName"      = "Alaska Software"
+      "FileDescription"  = "Xbase++ Development tool"
+      "ProductName"      = "Alaska Xbase++"
+      "FileVersion"      = " 2.00"
+      "ProductVersion"   = " 2.00.2209"
+      "LegalCopyright"   = "Copyright © Alaska Software 1997-2024"
+      "InternalName"     = ""
+      "OriginalFilename" = "Arc.exe"
+      "Comment"          = ""
+
+   /* localize some resources */
+   LANGUAGE = "de"
+
+   CHARACTER  200 = "Frage."    
+
+   * EOF 
+</pre>
+<p class="Para">Comments can be included in the ARC file (as in a PRG file) by using
+the characters /* and */ or a double slash for inline comments. In addition,
+the asterisk indicates a comment line when it is the first character in
+a line.
+
+</p><p class="Para">The OS/2 resource compiler RC.EXE requires resources to be declared in a
+different way
+. However, if ARC.EXE is invoked with the command line switch <i>/rc</i>, it
+translates an ARC file into a RC file that can be compiled by other
+resource compilers, like RC.EXE on the OS/2 platform, for example. This
+way, resource declarations can be made independently of the resource
+compiler.
+</p></div><!-- id="content" -->
+</body>
+</html>

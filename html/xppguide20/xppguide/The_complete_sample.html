@@ -1,0 +1,167 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>The complete sample</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-02360-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BFG";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-02370-0000" href="The_two_sides_of_a_Thread_object.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-02350-0000" href="Stopping_the_animation.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">The complete sample</span>
+<p class="Para">Here you find the complete sample discussed in this chapter. You can
+copy the source from this place to paste it into your own prg file.
+
+</p><pre class="Code">// User enters data in Main
+  PROCEDURE Main
+     LOCAL cFirst := "Henry  ", cLast := "Miller "
+     LOCAL oXbp, oThread
+
+     Setcolor( "N/W,W+/B" )
+     CLS
+
+     oXbp := XbpStatic():new(,, {10,300},{44,44} )
+     oXbp:create()
+
+     oThread := Animation():new( { CompleteFileName("Phase1.bmp" ), ;
+                                   CompleteFileName("Phase2.bmp" ), ;
+                                   CompleteFileName("Phase3.bmp" ) } )
+     oThread:start( , oXbp )
+
+     SET CURSOR ON
+     @ 10, 10 SAY "Firstname:" GET cFirst
+     @ 12, 10 SAY " Lastname:" GET cLast
+     READ
+
+     oThread:stop()
+
+     WAIT "Thread has stopped"
+  RETURN
+
+
+  CLASS Animation FROM Thread
+  PROTECTED:
+
+     // data required for displaying animated bitmaps
+     VAR cDllName, aSource
+     VAR aBitmaps, nCurrent, nTotal
+     VAR aRect
+
+     // overloaded methods
+     METHOD atStart, execute, atEnd
+
+  EXPORTED:
+     // overloaded method
+     METHOD init
+
+     // new method in Animation class
+     METHOD stop
+  ENDCLASS
+
+
+  METHOD Animation:init( aSource, cDllName )
+     SUPER:init()
+     ::aSource  := AClone( aSource )
+     ::cDllName := cDllName
+  RETURN self
+
+
+  METHOD Animation:atStart( oXbp, nInterval, aRect )
+     LOCAL i
+
+     IF nInterval == NIL
+        nInterval := 10
+     ENDIF
+
+     IF aRect == NIL
+        aRect := oXbp:currentSize()
+        aRect := { 0, 0, aRect[1], aRect[2] }
+     ENDIF
+
+     ::aRect    := aRect
+     ::nCurrent := 0
+     ::nTotal   := Len( ::aSource )
+     ::aBitmaps := Array( ::nTotal )
+
+     FOR i:=1 TO ::nTotal
+        ::aBitmaps[i] := XbpBitmap():new():create()
+        IF Valtype( ::aSource[i] ) == "N"
+           ::aBitmaps[i]:load( ::cDllName, ::aSource[i] )
+        ELSE
+           ::aBitmaps[i]:loadFile( ::aSource[i] )
+        ENDIF
+     NEXT
+
+     ::setInterval( nInterval )
+  RETURN self
+
+
+  METHOD Animation:execute( oXbp )
+     LOCAL oPS := oXbp:lockPS()
+
+     ::nCurrent ++
+     IF ::nCurrent &gt; ::nTotal
+        ::nCurrent := 1
+     ENDIF
+
+     ::aBitmaps[ ::nCurrent ]:draw( oPS, ::aRect )
+     oXbp:unlockPS()
+  RETURN self
+
+
+  METHOD Animation:atEnd( oXbp )
+     AEval( ::aBitmaps, {|o| o:destroy() } )
+     oXbp:invalidateRect( ::aRect )
+     ::aBitmaps := NIL
+     ::aRect    := NIL
+  RETURN self
+
+
+  METHOD Animation:stop()
+     ::setInterval( NIL )
+     ::synchronize( 0 )
+  RETURN self
+
+
+  // Iterate the XPPRESOURCE environment variable for the file
+  FUNCTION CompleteFileName( cFileName )
+     LOCAL nAt, cPath, cEnvPath
+
+     cEnvPath := GetEnv( "XPPRESOURCE" )
+     DO WHILE .NOT. Empty( cEnvPath )
+       nAt := At( ";", cEnvPath )
+       cPath    := AllTrim( Left( cEnvPath, nAt-1 ) )
+       IF File( cPath + [\] + cFileName )
+         RETURN( cPath + [\] + cFileName )
+       ENDIF
+       cEnvPath := AllTrim( SubStr( cEnvPath, nAt+1 ) )
+     ENDDO
+  RETURN ""
+</pre>
+</div><!-- id="content" -->
+</body>
+</html>

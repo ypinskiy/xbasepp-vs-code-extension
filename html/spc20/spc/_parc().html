@@ -1,0 +1,144 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>_parc()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="SPC-01280-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CQT";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="SPC-01290-0000" href="_parclen().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="SPC-01270-0000" href="_paratype().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="_parc().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="_parc().html#seealso">See also</a>
+</li>
+<li>
+<a href="_parc().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">_parc()</h1>
+<p class="descr">Copies a character string parameter into the passed buffer.
+</p>
+<a name="syntax" /><pre class="Syntax">ULONG _parc(CHAR* cBuffer, ULONG ulSize,
+            XppParamList pList, ULONG ulIndex, ...);
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>CHAR *pcBuffer
+</dt><dd><p class="Para">Pointer to the buffer into which the character string is to be copied. A
+NULL character always terminates the character string.
+<b>Note:</b>
+Character strings in Xbase++ can also contain NULL characters.
+</p></dd><dt>ULONG ulSize
+</dt><dd><p class="Para">Size of the passed buffer. The copied character string contains a
+maximum of &lt;ulSize&gt;-1 characters.
+</p></dd><dt>XppParamList pList
+</dt><dd><p class="Para">Pointer to the Xbase++ parameter list, which is used to provide
+access to the parameter.
+</p></dd><dt>ULONG ulIndex
+</dt><dd><p class="Para">Position of the parameter from which the character string is to
+be copied (first position is 1).
+</p></dd><dt>...
+</dt><dd><p class="Para">The remaining arguments must be of ULONG type and are considered only
+when the parameter &lt;ulIndex&gt; is an array. In this case, an index is
+specified for each array dimension in order to specify the element from
+which the character string is to be copied.
+<b>note:</b>
+The end of an array index list must be indicated by incorporating a NULL
+as the last value in the list.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">Returns the number of characters actually copied (maximum is the value
+of &lt;ulSize&gt;). When the parameter or the indexed array element is not a
+character string, NULL is returned and the buffer is not changed.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">_parc() makes it possible to access a character string which was passed
+as a parameter from Xbase++. The caller must make a buffer available
+into which the character string is copied. The character string is
+truncated if the buffer is not large enough. In any case, a NULL
+character is written into the buffer after the character string. The
+return value indicates the number of characters actually copied (maximum
+of &lt;ulSize&gt; - 1 characters).
+</p><p class="Para">To modify the data in a parameter, storc() is used. To avoid copying or
+if the character strings are very long, an Xbase++ character string can
+also be accessed directly through the container API.
+</p><p class="Para"><b>Note:</b>
+</p><p class="Para">A 'static' array should not be used for the buffer. Since Xbase++ can
+use several threads internally, each function can be active in multiple
+threads simultaneously. Because the length of character strings is
+variable, it is also recommended that the buffer will be dynamically
+allocated. The C functions malloc() and free() may be used, but it is
+better to request the memory through the memory API since this better
+prevents memory fragmentation.
+</p>
+<h3 class="Heading" id="SPC-01280-0200"><a name="Example"> </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">/*
+   Copies the first 10 characters of a character string.
+*/
+#include &lt;xpppar.h&gt;
+
+ULONG   len;
+CHAR    buffer[10];
+                                /* Is the second parameter a string? */
+if ( XPP_IS_CHAR( _partype(&lt;pList&gt;, 2) ) )
+{                               /* copy the string */
+   len = _parc(buffer, sizeof(buffer), &lt;pList&gt;, 2);
+}
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="_parclen().html">_parclen()</a>
+<br>
+<a href="_partype().html">_partype()</a>
+<br>
+<a href="_retc().html">_retc()</a>
+<br>
+<a href="_retclen().html">_retclen()</a>
+<br>
+<a href="_storc().html">_storc()</a>
+<br>
+<a href="_storclen().html">_storclen()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+xpppar.h
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XppRt1.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

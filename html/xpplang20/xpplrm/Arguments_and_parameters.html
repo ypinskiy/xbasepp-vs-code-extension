@@ -1,0 +1,93 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Arguments and parameters</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-00420-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BGR";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-00430-0000" href="Declaration_of_variables.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-00410-0000" href="Visibility.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Arguments and parameters</span>
+<a id="REF-00420-0010"></a><p class="Para">
+Functions and procedures can receive values that are processed within
+the program code of the function or procedure. After the call to the UDF
+or procedure, these values are assigned to variables which must be
+specified within the declaration. The variables receiving these values
+are referred to as formal parameters. The passed values are called
+arguments. The following example illustrates the difference between
+parameters and arguments:
+
+</p><pre class="Code">   PROCEDURE Main                     // declare procedure
+
+      nVal1  = 100
+      nVal2  =   2
+      nResult= Divide( nVal1, nVal2 ) // pass arguments
+                                      // to function
+
+      ? nResult                       // result: 50
+
+   RETURN
+
+   FUNCTION Divide( x, y )            // function with parameters
+
+   RETURN IIf( y==0, 0, x/y )         // code and return value
+                                      // on one line
+
+</pre>
+<p class="Para">The function <i>Divide</i><i>()</i> is called from the procedure <i>Main</i>.
+Within the <i>()</i> parentheses, the two arguments <i>nVal1</i> and
+<i>nVal2</i> are passed to the function. The function <i>Divide()</i> has
+two parameters <i>x</i> and <i>y</i> which receive the values of the
+arguments. The program code and assignment of the return value of the
+function appear on a single line. The function <i>Divide()</i> returns
+the value <i>0</i> (zero) if division by zero is attempted.
+
+</p><p class="Para">When a UDF or a procedure can receive parameters, the identifiers for
+the parameters are generally specified in parentheses within the
+declaration. When so specified, the parameters are treated as LOCAL
+variables. The declaration of parameters can also occur using the
+keyword <i>PARAMETERS</i>. In this case, the parameters are treated as
+variables of the PRIVATE storage class. The function <i>Divide()</i>
+could also be programmed as follows:
+
+</p><pre class="Code">   FUNCTION Divide                    // declare function
+   PARAMETERS x, y                    // declare parameters
+
+   RETURN IIf( y==0, 0, x/y )         // code and return value
+                                      // on one line
+</pre>
+<p class="Para">Parameters should be specified in parentheses within the <i>FUNCTION</i>
+or <i>PROCEDURE</i> declaration. This allows the reference to the
+parameters to be resolved at compile time since they are lexical
+variables. The parameters declared using the keyword <i>PARAMETERS</i> are
+dynamic variables first created when the UDF or procedure is called (see
+the following section about declaring variables).
+
+</p></div><!-- id="content" -->
+</body>
+</html>

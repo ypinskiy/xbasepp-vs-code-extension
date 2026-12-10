@@ -1,0 +1,80 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_guipopcalc()</h2>
+<h3>A popup, full-function calculator</h3>
+ DC_GUIPOPCALC() is a calculator that can be called from Xbase++
+ code or in a code-block via the POPUP clause in the DCSAY..GET
+ command.
+<h3>Syntax:</h3><pre>DC_GuiPopCalc( [<a href=#dc_guipopcalc:nValue>&#060nValue&#062</a>], ;
+               [<a href=#dc_guipopcalc:nStRow>&#060nStRow&#062</a>], ;
+               [<a href=#dc_guipopcalc:nStCol>&#060nStCol&#062</a>], ;
+               [<a href=#dc_guipopcalc:cTitle>&#060cTitle&#062</a>],;
+               [<a href=#dc_guipopcalc:@lOK>&#060@lOK&#062</a>], ;
+               [<a href=#dc_guipopcalc:lModal>&#060lModal&#062</a>], ;
+               [<a href=#dc_guipopcalc:bHelp>&#060bHelp&#062</a>], ;
+               [<a href=#dc_guipopcalc:lInteger>&#060lInteger&#062</a>]) -&#062 nValue
+</pre>
+<h3>Returns:</h3><pre> The value of the calculator accumulator (numeric).
+
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_guipopcalc:nValue"></a>&#060nValue&#062 is the starting value to place in the accumulator.
+If no value is passed then the STATIC value stored in memory
+will be the default.  
+
+<a name="dc_guipopcalc:nStCol"></a><a name="dc_guipopcalc:nStRow"></a>&#060nStRow&#062 and &#060nStCol&#062 are the start display coordinates.  If 
+no values are passed then the calendar will be displayed 
+relative to the current cursor position (in TEXT mode)
+or in the center of the screen (in GUI mode).  These coordinates
+are text-based coordinates based on a home position of 0,0.
+In GUI mode they are automatically converted to GUI-based
+coordinates.
+
+@&#060lOk&#062 is a logical variable, passed by reference.  If the user
+exits with an ABORT or ESCAPE, the variable will contain a 
+.FALSE., otherwise it will contain a .TRUE.
+
+<a name="dc_guipopcalc:cTitle"></a>&#060cTitle&#062 is the title in the titlebar area of the calculator.
+
+<a name="dc_guipopcalc:lModal"></a>&#060lModal&#062 if .TRUE. (default) will make the dialog window modal,
+otherwise it will be modeless.
+
+<a name="dc_guipopcalc:bHelp"></a>&#060bHelp&#062 is a code block that is evaluated when the user presses
+the F1 key or clicks on the HELP button.
+
+<a name="dc_guipopcalc:lInteger"></a>&#060lInteger&#062 if .TRUE. will display the calculator accumulator without
+decimals.
+
+
+
+
+</pre>
+<h3>Examples:</h3><pre> #include "dcdialog.ch"
+
+ FUNCTION XTest()
+
+ LOCAL GetList := {}, nNumber := 1234.56, oMsgBox
+
+ DC_GUI(.t.)
+
+ @ 1,1 DCSAY 'Enter Number' GET nNumber ;
+  POPUP {|n|DC_GuiPopCalc(n)} ;
+  MESSAGE 'Click on arrow for a calculator' ;
+  INTO oMsgBox
+
+ @ 3,1 DCMESSAGEBOX OBJECT oMsgBox SIZE 30
+
+ DCREAD GUI FIT ADDBUTTONS
+
+ RETURN nil
+
+
+
+
+ 
+
+</pre>
+<h3>Files:</h3><pre>_DCCALC.PRG/.OBJ, DCLIPX.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_popcalc.HTM">dc_popcalc()</A>
+</pre>
+</html>

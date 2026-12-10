@@ -1,0 +1,90 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_htmlvars()</h2>
+<h3>A class for managing HIDDEN variables in HTML</h3>
+DC_HtmlVars() is a class for managing hidden variables 
+in HTML applications.  <br><br>The :writeHtml() method returns the source code of the 
+element tags.<br><br>Variables are received from an HTML form in GET or POST
+HTTP requests.  The Alaska Software WAA and Boris Borzic's
+XB2.NET handle these variables in a similar manner and
+make them available as a 2-dimensional array which each
+sub-array containing the name and the value.  Many times
+it is desirable to replicate these variable names and
+their values in the HTML response.  These are referred to
+as "hidden" variables and are inserted into the HTML source
+as &#060INPUT type=hidden&#062 elements.  The is the way HTML
+applications manage the state of an application without
+requiring the use of cookies or other state management 
+techniques such as static variables.  By replicating 
+hidden variables, the application will always work and
+will not fail due to server connection timeouts or the
+user turning off "cookies".<br><br>
+<h3>Syntax:</h3><pre>DC_HtmlVars():new( [ &#060oParent&#062 ], ;
+                   &#060aGetListItem&#062 ) -&#062 self
+</pre>
+<h3>Arguments:</h3><pre>&#060oParent&#062 is the parent object.  It must be already initialized
+and must be of the DC_Html*() class.
+
+&#060aGetListItem&#062 is the item of the GetList associated with
+this class.</pre>
+<h3>Notes:</h3>Inherits from DC_Html().Parent object must be from DC_HtmlForm() class.
+<h3>Examples:</h3><pre>#include "dcdialog.ch"
+#include "dchtml.ch"
+
+FUNCTION Xtest()
+
+LOCAL i, GetList[0], oHtml, oParent, cHtml, oMainHtml, ;
+      aGetListItem, bBlock, aClass, aVars, oForm
+
+aVars := { { 'App.Text.1', 'some text' }, ;
+           { 'App.Text.2', 'more text' }, ;
+           { 'App.Text.3', 'still more text' }, ;
+           { 'App.Checkbox', 'on' }, ;
+           { 'App.RadioButton', 'Mint' }, ;
+           { 'App.Memo', 'lots of text' }, ;
+           { 'App.RecordNumber', '12' }, ;
+           { 'App.Database', 'CUSTOMER' }, ;
+           { 'App.Account', '40055' } }
+
+DCFORM OBJECT oForm
+
+DCVARS ;
+   PARENT oForm ;
+   REPLICATE aVars ;
+   EXCLUDE { 'App.Text.*','App.Memo' } ;
+   INCLUDE { { 'App.Date', Date() }, ;
+             { 'App.Time', Time() } }
+
+aClass := { { GETLIST_HTMLVARS, {|o,a|DC_HtmlVars():new(o,a)} }, ;
+            { GETLIST_HTMLFORM,  {|o,a|DC_HtmlForm():new(o,a)} } }
+
+FOR i := 1 TO Len(GetList)
+  oParent := nil
+  aGetListItem := GetList[i]
+  IF Valtype(bBlock := DC_GetBlock(aGetListItem[bGETLIST_PARENT])) == 'B'
+    oParent := Eval(bBlock) // get parent
+  ENDIF
+  IF (nIndex := AScan( aClass, {|a|a[1]==aGetListItem[nGETLIST_TYPE]} )) &#062 0
+    oHtml := Eval(aClass[nIndex,2],oParent,aGetListItem)
+  ENDIF
+  IF Empty(oMainHtml)
+    oMainHtml := oHtml
+  ENDIF
+  IF Valtype(bBlock := DC_GetBlock(aGetListItem[bGETLIST_GROUP])) == 'B'
+    Eval(bBlock,oHtml) // anchor object to variable
+  ENDIF
+NEXT
+cHtml := oMainHtml:writeHtml()
+MemoWrit('TEST.HTM',cHtml)
+
+RETURN cHtml
+
+</pre>
+<h3>Files:</h3><pre>_DCHTML.PRG</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCREAD HTML.HTM">DCREAD HTML</A>
+   <A HREF="CLASS_dc_html.HTM">dc_html()</A>
+   <A HREF="FUNCTION_dc_readhtml.HTM">dc_readhtml()</A>
+   <A HREF="COMMANDS_DCVARS.HTM">DCVARS</A>
+</pre>
+</html>

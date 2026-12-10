@@ -1,0 +1,150 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>ARemove()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-03320-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-03330-0000" href="Array().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-03310-0000" href="AppType().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="ARemove().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="ARemove().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('ARemove().html#Example')">Example</a>
+</li>
+<li>
+<a href="ARemove().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">ARemove()</h1>
+<a id="REF-03320-0010"></a><p class="descr">
+Removes one or more elements from an array.
+</p>
+<a name="syntax" /><pre class="Syntax">ARemove( &lt;aArray&gt;    , ;
+        [&lt;nStartPos&gt;], ;
+        [&lt;nCount&gt;]     ) --&gt; aRemoved
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;aArray&gt;
+</dt><dd><p class="Para"><i>&lt;aArray&gt;</i> is the array from which an element is removed.
+If <i>&lt;aArray&gt;</i> is empty, ARemove() returns an empty array.
+</p></dd><dt>&lt;nStartPos&gt;
+</dt><dd><p class="Para"><i>&lt;nStartPos&gt;</i> is a numeric value specifying the starting position of
+elements to remove. The default value is the position of the last
+element which is equivalent to the expression <i>Len(aArray)</i>.
+If <i>&lt;aArray&gt;</i> is not empty and <i>&lt;nStartPos&gt;</i> is greater than
+Len(<i>&lt;aArray&gt;</i>) a runtime error is raised.
+</p></dd><dt>&lt;nCount&gt;
+</dt><dd><p class="Para"><i>&lt;nCount&gt;</i> is a numeric value specifying the number of elements to
+remove. It defaults to 1. If <i>&lt;nCount&gt;</i> is greater than the number
+of elements that can be removed starting at <i>&lt;nStartPos&gt;</i>, only
+the number of available elements is removed.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function returns the removed elements of <i>&lt;aArray&gt;</i>
+as an array.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The array function ARemove() removes one or more elements from an array.
+Subsequent elements are shifted up the respective number of elements.
+The array is finally truncated at the end by the number of removed elements.
+The function returns the removed array elements of <i>&lt;aArray&gt;</i> as a new
+array for further processing.
+
+</p><p class="Para">ARemove() is a combination of ADel() and ASize() so that array elements
+are removed physically from an array within one function call. This
+is the recommended technique of removing elements in
+multi-threaded programs since ARemove() is an atomic operation and
+implicitly thread-safe.
+</p>
+<h3 class="Heading" id="REF-03320-0140"><a name="Example">Stack implementation using arrays </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example shows how to use arrays to emulate a stack
+// using ARemove() and AAdd()
+
+   #xtrans SInit(&lt;s&gt;)      =&gt; &lt;s&gt;:={}
+   #xtrans SPush(&lt;s&gt;, &lt;x&gt;) =&gt; AAdd(&lt;s&gt;, &lt;x&gt;)
+   #xtrans SPop(&lt;s&gt;)       =&gt; ARemove(&lt;s&gt;)
+
+   PROCEDURE Main
+   LOCAL myStack
+
+      SInit(myStack)
+      SPush(myStack, "Slice 1")
+      SPush(myStack, "Slice 2")
+      ? SPop(myStack)            // {"Slice 2"}
+      ? SPop(myStack)            // {"Slice 1"}
+      ? SPop(myStack)            // {}
+      WAIT
+   RETURN
+
+</pre><h3 class="Heading" id="REF-03320-0150"><a name="Example">Removing versus deleting array elements </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example demonstrates the difference between
+// ADel() and ARemove().
+
+   PROCEDURE Main
+      LOCAL a1 := { "A", "B", "C" }
+      LOCAL a2 := { "A", "B", "C" }
+
+      ADel( a1, 2 )
+      ? a1                      // Result: { "A", "C", NIL }
+
+      ARemove( a2, 2 )
+      ? a2                      // Result: { "A", "C" }
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="AAdd().html">AAdd()</a>
+<br>
+<a href="ADel().html">ADel()</a>
+<br>
+<a href="AIns().html">AIns()</a>
+<br>
+<a href="ASize().html">ASize()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XppRt1.lib
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XppRt1.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

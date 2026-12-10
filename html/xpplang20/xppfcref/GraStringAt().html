@@ -1,0 +1,194 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>GraStringAt()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-05870-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-05880-0000" href="GraTranslate().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-05860-0000" href="GraSpline().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="GraStringAt().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="GraStringAt().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('GraStringAt().html#Example')">Example</a>
+</li>
+<li>
+<a href="GraStringAt().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">GraStringAt()</h1>
+<a id="REF-05870-0010"></a><p class="descr">Displays character string using a graphic function.
+
+</p>
+<a name="syntax" /><pre class="Syntax">GraStringAt( [&lt;oPS&gt;], [&lt;aPoint&gt;], &lt;cString&gt; ) --&gt; lSuccess
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;oPS&gt;
+</dt><dd><p class="Para">The argument <i>&lt;oPS&gt;</i> specifies the presentation space in
+which a character string is output.
+If the current window is an XbpCrt window, <i>&lt;oPS&gt;</i>
+is optional. If it is NIL, the return value of SetAppWindow():presSpace()
+is used. In all other cases <i>&lt;oPS&gt;</i> is not optional. It must be
+created either using XbpPresSpace():new() or a "Micro PS" must be
+requested from an Xbase Part using the method <i>:lockPS()</i>.
+After graphic output the Micro PS must be released with <i>:unlockPS()</i>.
+</p></dd><dt>&lt;aPoint&gt;:= { &lt;nX&gt;, &lt;nY&gt; }
+</dt><dd><p class="Para"><i>&lt;aPoint&gt;</i> is an array of two elements which determines the
+coordinates for the point at which the character string is drawn. The
+first element <i>&lt;nX&gt;</i> specifies the x coordinate and the second
+element <i>&lt;nY&gt;</i> specifies the y coordinate. The unit for the
+coordinates depends on the coordinate system defined for the
+presentation space. If no presentation space is specified, the values
+for the coordinates are specified in pixels, which is the unit for a
+window. The origin for the coordinates (the point {0,0}) is at the lower
+left. If <i>&lt;aPoint&gt;</i> is not specified, the character string is drawn
+at the current pen position.
+</p></dd><dt>&lt;cString&gt;
+</dt><dd><p class="Para"><i>&lt;cString&gt;</i> is the character string which is drawn.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of GraStringAt() is .T. (true) if the character string
+was drawn, otherwise it is .F. (false). If the return value equals .F.,
+the cause of the error can be determined using GraError().
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function GraStringAt() draws characters or character strings using
+graphic functions. After output the pen position is at the end of the
+character string. GraStringAt() differs from QOut() and DispOut() in
+that GraStringAt() cannot be used in the VIO-mode (text mode). The
+graphic output of characters occurs using an XbpFont object which makes
+a font available. GraStringAt() always uses the font set by
+GraSetFont().
+</p><p class="Para">The space required for output of a characters string varies depending on
+which font is active. For exact positioning of characters, the
+coordinates for the area required to display a character string is
+determined with the function GraQueryTextBox().
+</p><p class="Para">Since the display of characters occurs using graphic primitives, the
+function GraStringAt() can also be called within a graphic segment. The
+character string <i>&lt;cString&gt;</i> is then displayed each time the function
+GraSegDraw() is executed. If a segment is scaled or rotated, a vector
+font must be active since these types of graphic transformations cannot
+be executed with bitmap fonts.
+</p><p class="Para">Using the function GraSetAttrString(), the display of characters of a
+vector font can be modified in several ways.
+</p>
+<h3 class="Heading" id="REF-05870-0160"><a name="Example">Drawing a character string </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example attributes for the display of character strings
+// are varied and the applicable attribute is shown on screen with
+// GraStringAt(). The attributes in the example can only be
+// displayed using a vector font.
+
+   #include "Gra.ch"
+   #include "Xbp.ch"
+
+   PROCEDURE Main
+      LOCAL aAttr, oFont
+
+      SetColor( "N/W" )                // fill window with pale gray
+      CLS
+
+      #ifdef __OS2__                   // create vector font object
+         oFont := XbpFont():new():create( "12.Helv.normal" )
+      #else
+         oFont := XbpFont():new():create( "12.Arial.normal" )
+      #endif
+      GraSetFont( NIL, oFont )         // install font
+
+      GraStringAt( NIL, {50, 350}, "Default string attributes" )
+
+      aAttr := ARRAY( GRA_AS_COUNT )   // set various attributes
+      aAttr [ GRA_AS_BOX       ] := { 15, 30 }
+      aAttr [ GRA_AS_COLOR     ] := GRA_CLR_RED
+      GraSetAttrString( NIL, aAttr )
+
+                                       // enlarged display
+      GraStringAt( NIL, {100, 200}, "GRA_AS_BOX = { 15, 30 }" )
+
+      aAttr [ GRA_AS_BOX        ] := { 8, 16 }
+      aAttr [ GRA_AS_HORIZALIGN ] := GRA_HALIGN_CENTER
+      aAttr [ GRA_AS_COLOR      ] := GRA_CLR_GREEN
+      GraSetAttrString( NIL, aAttr )
+
+      GraStringAt( NIL, {100, 100}, "GRA_HALIGN_CENTER" )
+      GraMarker  ( NIL, {100, 100} )   // centered at given point
+
+      aAttr [ GRA_AS_ANGLE ] := { 4, 2 }
+      aAttr [ GRA_AS_COLOR ] := GRA_CLR_CYAN
+      GraSetAttrString( NIL, aAttr )
+                                       // output slanted upward
+      GraStringAt( NIL, {100,  50}, "GRA_AS_ANGLE = { 4, 2 }" )
+      GraMarker  ( NIL, {100,  50} )
+
+      Inkey(0)                         // wait for key press
+
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="GraError().html">GraError()</a>
+<br>
+<a href="GraPos().html">GraPos()</a>
+<br>
+<a href="GraQueryTextBox().html">GraQueryTextBox()</a>
+<br>
+<a href="GraSetAttrString().html">GraSetAttrString()</a>
+<br>
+<a href="GraSetFont().html">GraSetFont()</a>
+<br>
+<a href="QOut()_QQOut().html">QOut() | QQOut()</a>
+<br>
+<a href="../xppcref/XbpFont().html">XbpFont()</a>
+<br>
+<a href="../xppcref/XbpFontDialog().html">XbpFontDialog()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+Gra.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPUI1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

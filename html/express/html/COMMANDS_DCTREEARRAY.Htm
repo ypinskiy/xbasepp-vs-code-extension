@@ -1,0 +1,271 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCTREEARRAY</h2>
+<h3>Browse a multi-dimensional array using Tree-View</h3>
+ The command @..DCTREEARRAY creates a new Tree Array object and 
+ adds the object to the array named GETLIST which is later
+ processed by the DC_READGUI() function or by the DCREAD GUI 
+ command.  The GETLIST array must be first declared and 
+ initialized to the value of {}.  The command DCREAD GUI activates 
+ the edit mode for all objects found in the GetList array. 
+ A Getlist object remains stored as long as it is referenced 
+ in an array or by a variable.  The commands CLEAR and 
+ CLEAR GETS assign an empty array to the GetList variable. 
+ This also occurs after the completion of the DCREAD command 
+ if it is called without the SAVE option, causing all Get 
+ objects referenced by the GetList array to be released. <br><br> @..DCTREEARRAY is used to browse a multi-dimensional array using
+ a Tree-View style dialog.<br><br>
+<h3>Syntax:</h3><pre>@ &#060nRow&#062, &#060nCol&#062 DCTREEARRAY &#060aArray&#062 ;
+       [ VAR &#060xVar&#062 ] ;
+       [ PARENT &#060oParent&#062 ]       ;
+       [ COLOR &#060fgC&#062 [, &#060bgC&#062 ] ] ;
+       [ FONT &#060bocFont&#062 ]          ;
+       [ DATALINK &#060bLink&#062 ]       ;
+       [ SIZE &#060nWidth&#062 [, &#060nHeight&#062] ] ;
+       [ TITLE &#060title&#062 ]          ;
+       [ HIDE &#060bHide&#062 ]           ;
+       [ WHEN &#060bWhen&#062 ]           ;
+       [ PREEVAL &#060bPreEval&#062 ]     ;
+       [ EVAL &#060bEval&#062 ]           ;
+       [ RELATIVE &#060oRel&#062 ]        ;
+       [ OPTIONS &#060aOptions&#062 ]     ;
+       [ OBJECT &#060oObject&#062 ]       ;
+       [ ID &#060cId&#062 ]               ;
+       [ HASBUTTONS ]             ;
+       [ HASLINES ]               ;
+       [ GOTFOCUS &#060bGotFocus&#062 ]   ;
+       [ LOSTFOCUS &#060bLostFocus&#062 ] ;
+       [ TABSTOP ]                ;
+       [ NOTABSTOP ]              ;
+       [ VISIBLE ]                ;
+       [ INVISIBLE ]              ;
+       [ TABGROUP &#060nTabGroup&#062 ]   ;
+       [ GROUP &#060cGroup&#062 ]                                            ;
+
+</pre>
+<h3>Arguments:</h3><pre>&#060nRow&#062 and &#060nCol&#062 are the row and column of the screen.
+Coordinates are always relative to position 0,0 ie. Top,Left 
+of the parent object, unless the RELATIVE &#060oRel&#062 argument is
+used.  If no parent is assigned, then the parent is the Dialog
+box. IF the PIXEL option is set to .TRUE. in DCGETOPTIONS, 
+then the numbers are in pixels otherwise they are in standard 
+text-based coordinates.  You can also force the pixel
+mode by including PIXEL as a command argument.
+
+&#060aArray&#062 is the multi-dimensional array to browse.
+
+VAR &#060xVar&#062 is the name of a local variable to store the value
+of the array item that is selected by the user.
+
+DATALINK &#060bLink&#062 is a code block that is evaluated each time 
+a new item is selected in the tree browse.
+
+OBJECT &#060oObject&#062 is the variable to use as a container for the
+object after it is created by the GUI reader.
+
+RELATIVE &#060oRel&#062 is an optional object in the Getlist which
+determines the start coordinates of this object.  If this
+option is used, then the &#060nSrow&#062, &#060nSCol&#062 coordinates are
+relative to the starting coordinates of &#060oRel&#062 rather than
+the parent object.  
+
+FONT &#060cFont&#062 is a character string defining an optional font.
+The font string must conform to the Xbase++ standard, ie.
+"10.Courier Bold". It may also be a font object or a code block 
+that returns a character string or a font object to later 
+refresh with DC_GetRefresh().
+
+SIZE &#060nWidth&#062 [,&#060nHeight&#062]] is the size to allocate to the 
+Tree View window.  If the PIXEL option is set to .TRUE. in 
+DCGETOPTIONS, then the size must be entered in pixels otherwise 
+it must be entered in standard text length.  
+
+PARENT &#060oParent&#062 is the name of the variable that was assigned to
+the parent object for this object.  Only use this clause if you 
+are placing this object onto another dialogue object. If this
+argument is not passed then the parent will be the object set
+with the DCSETPARENT command. 
+
+WHEN &#060bWhen&#062 is a code block that is evaluated in the event loop.
+This code block must return a logical value.  If the value 
+returned is .FALSE. then the object will be disabled and grayed.
+If the value returned is .TRUE. then the object will be enabled.
+The object is passed as a parameter to the code block.
+
+HIDE &#060bHide&#062 is a code block that is evaluated in the event loop.
+This code block must return a logical value.  If the value 
+returned is .TRUE. then the object will be hidden from view.  If
+the value returned is .FALSE. then the object will be displayed. 
+The object is passed as a parameter to the code block.
+
+COLOR &#060ncFGc&#062, &#060ncBGc&#062 are foreground and background colors.
+They may be character strings representing valid text-based
+colors supported by SetColor() or they may be numeric constants
+which begin with either the prefix GRA_CLR_ or the prefix 
+XBPSYSCLR_ as defined in GRA.CH or XBP.CH. If &#060bncFGc&#062 is a 
+code block is must return a 2-element array containing a 
+foreground and background color.
+
+ID &#060cId&#062 is a unique identifier for this object.  This ID is used
+with functions like DC_GETOBJECT() to determine the status
+of a get object.
+
+PREEVAL &#060bPreEval&#062 is a code block to be evaluated by the GUI 
+reader before the Xbase Parts object is created.  The object is
+passed to the code block.
+
+EVAL &#060bEval&#062 is a code block to be evaluated by the GUI reader
+after the Xbase Parts object is created.  The object is passed
+to the code block.
+
+GOTFOCUS &#060bGotFocus&#062 is a code block that is evaluated when this
+object receives input focus.
+
+LOSTFOCUS &#060bLostFocus&#062 is a code block that is evaluated when this
+object loses input focus.
+
+TABSTOP will cause the object (Xbase Part) to be set when using 
+the Tab key.  Note: When logical groups are defined in a dialog
+using TABGROUP &#060nTabGroup&#062, TABSTOP is usually set to .T. (true)
+for the first dialog element in the group.  This allows the first 
+dialog element of a group to be activated using the Tab key.
+
+NOTABSTOP will cause the object (Xbase Part) to be ignored when
+using the Tab key. This clause is needed only to override any
+default setting of TabStop by the DCGETOPTIONS [TABSTOP] command.
+
+TABGROUP &#060nTabGroup&#062 allows objects (Xbase Parts) that are created
+immediately after one another in the GetList to be combined into 
+logical groups. This allows the user to navigate within a dialog
+from group to group by pressing the Tab key.  Within a group of 
+dialog elements navigation is performed using the cursor keys. 
+
+Only constants defined in the XBP.CH file can be used as values
+for this instance variable.  The following table lists the 
+available constants: 
+
+#define constants for &#060nTabGroup&#062:
+
+ Constant             Description                                  
+
+ XBP_NO_GROUP     *)  Dialog element does not belong to a group    
+ XBP_BEGIN_GROUP      Dialog element is the first in a group       
+                      (this begins the definition of the group)    
+ XBP_WITHIN_GROUP     Dialog element is within a group             
+ XBP_END_GROUP        Dialog element is the last in a group        
+                      (this ends the definition of the group)      
+
+*) Default value
+
+GROUP &#060cGroup&#062 is a "group" name (case-sensitive) to assign to
+this GetList object.  Assignment to a group makes it possible to
+perform operations only on GetList items which are members of a
+specified group, using functions such as DC_GetRefresh() or 
+DC_ReadGui(). 
+
+VISIBLE determines whether the object is visible immediately after
+the call to the method :create() . By default the object follows
+the VISIBLE clause of the DCGETOPTIONS command.  Use the 
+INVISIBLE clause to override 
+
+OPTIONS &#060aRef&#062 is an optional reference array that is used to 
+format the data in the browse.  If &#060aRef&#062 is a NIL then the tree 
+view will display the exact contents of the array.  &#060aRef&#062 is an
+array of 5-element sub-arrays, 1 for each level of the array 
+being browsed. The sub-arrays are defined as follows:
+
+Element Type Description
+------- ---- ----------------------------------------------------
+
+  [1]     B  Optional code block used to format the displayed
+             data.  The array item and it's ordinal position
+             within the array are passed as parameters.
+             examples: {|a,n|a[1]}
+                       {|a,n|filedata(a,n)}
+
+  [2]     N  The resource ID of a bitmap or icon image to 
+             visualize the normal state of the array item 
+             (not marked and not expanded). 
+
+  [3]     N  The resource ID of a bitmap or icon image to 
+             visualize the marked state of the array item. 
+
+  [4]     N  The resource ID of a bitmap or icon image to 
+             visualize the expanded state of the array item.
+
+  [5]     A  An optional array of numeric values containing
+             the array elements to include in the expanded 
+             view.  
+
+HASBUTTONS displays a Plus or Minus sign at each node of the
+tree. This indicates whether the next level of the tree can be 
+expanded or suppressed. 
+
+HASLINES displays lines between the nodes of the tree and their 
+leaves. This results in a more readable display. 
+
+
+</pre>
+<h3>Notes:</h3> The object created by @ DCTREEARRAY is an object of the XbpTreeView() class, therefore it can be manipulated with any iVar or method supported by XbpTreeView().
+<h3>Examples:</h3><pre>#INCLUDE "dcicon.ch"
+#INCLUDE "dctree.ch"
+
+FUNCTION Xtest()
+
+LOCAL aDirectory, aDirOptions, Getlist := {}, oDirtree1, oDirtree2
+
+aDirectory := Directory( '*.*' )
+IF Len(aDirectory) &#062 50
+  ASize(aDirectory,50)
+ENDIF
+
+aDirOptions := { { {|a,n|a[1]},         ;
+                   ICON_CLOSEDFOLDER, ;
+                   ICON_CLOSEDFOLDER, ;
+                   ICON_OPENFOLDER }, ;
+                 { {|a,n|FileData(a,n)}, ;
+                   ICON_CLOSEDFOLDER, ;
+                   ICON_CLOSEDFOLDER, ;
+                   ICON_OPENFOLDER, ;
+                   { 2,3,4,7,8 } } }
+
+@ 2, 5 DCTREEARRAY aDirectory SIZE 40,13 ;
+       OBJECT oDirTree1 OPTIONS aDirOptions
+
+@ 2,45 DCTREEARRAY aDirectory SIZE 40,13 ;
+       OBJECT oDirTree2
+
+DCREAD GUI FIT BUTTONS DCGUI_BUTTON_EXIT ;
+   TITLE 'Directory Browsers'
+
+RETURN nil
+
+/* ------------------- */
+
+STATIC FUNCTION FileData ( xData, nElement )
+
+LOCAL cData := DC_XtoC( xData ), cPrefix
+
+DO CASE
+  CASE nElement = 2
+    cPrefix := 'File Size: '
+  CASE nElement = 3
+    cPrefix := 'File Date: '
+  CASE nElement = 4
+    cPrefix := 'File Time: '
+  CASE nElement = 7
+    cPrefix := 'Creation Date: '
+  CASE nElement = 8
+    cPrefix := 'Creation Time: '
+  OTHERWISE
+    cPrefix := ''
+ENDCASE
+
+RETURN cPrefix + cData
+
+</pre>
+<h3>Files:</h3><pre>DCTREE.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_guiabrowse.HTM">dc_guiabrowse()</A>
+</pre>
+</html>

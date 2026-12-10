@@ -1,0 +1,132 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>_conPutML()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="SPC-00720-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CPN";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="SPC-00730-0000" href="_conPutND().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="SPC-00710-0000" href="_conPutL().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="_conPutML().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="_conPutML().html#seealso">See also</a>
+</li>
+<li>
+<a href="_conPutML().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">_conPutML()</h1>
+<p class="descr">Assigns a memo character string with explicit length to a container or
+produces a new memo container.
+</p>
+<a name="syntax" /><pre class="Syntax">ContainerHandle _conPutML(ContainerHandle ch,
+                          CHAR *pBuffer, ULONG ulSize);
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>ContainerHandle ch
+</dt><dd><p class="Para">Handle of a container or NULLCONTAINER.
+</p></dd><dt>CHAR *pBuffer
+</dt><dd><p class="Para">Pointer to any character string which is to be copied into the
+container.
+</p></dd><dt>ULONG ulSize
+</dt><dd><p class="Para">Length of the character string.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">Returns either the passed container handle or the handle to a new
+container. The return value is NULLCONTAINER if an error occurs.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function _conPutML() is used like _conPutCL() to assign a character
+string with explicit length to a container. The container is of memo
+type. This function is normally needed only for databases which support
+memo fields. Note that no corollary function _conGetML() exists. Since
+internally no difference exists between the memo type and character
+string type, _conGetCL() can be used as the corollary function to
+_conPutCL().
+</p><p class="Para">The character string is copied up to the indicated length including any
+NULL characters. When the container handle passed to _conPutML() has the
+value NULLCONTAINER, a new container is created. Otherwise, the value of
+the passed container is changed.
+</p><p class="Para"><b>Note:</b>
+</p><p class="Para">When a new container is created, it must be released with _conRelease()
+as soon as it is no longer needed.
+</p>
+<h3 class="Heading" id="SPC-00720-0160"><a name="Example"> </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">/*
+   Creates a container of memo type.
+*/
+#include &lt;xppcon.h&gt;
+
+ContainerHandle  hString;
+CHAR             cBuffer[100];
+XPPAPIRET        xr;
+
+/* ... initialization of the buffer with any data */
+
+hString = _conPutML(NULLCONTAINER, cBuffer, sizeof(cBuffer));
+if (hString != NULLCONTAINER)
+{
+   /* ... operations with the container */
+
+   _conRelease(hString);
+}
+else
+{
+   xr = _conLastError();
+   /* ... error handling */
+}
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="_conGetCL().html">_conGetCL()</a>
+<br>
+<a href="_conLastError().html">_conLastError()</a>
+<br>
+<a href="_conPutC().html">_conPutC()</a>
+<br>
+<a href="_conRelease().html">_conRelease()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+xppcon.h
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XppRt1.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

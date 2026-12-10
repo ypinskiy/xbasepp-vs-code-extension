@@ -1,0 +1,100 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Source code</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="XML-00410-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CDT";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="XML-00420-0000" href="Sample_XML_document.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="XML-00400-0000" href="Appendix.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Source code</span>
+<p class="Para"></p><pre class="Code">#include "asxml.ch"
+#pragma library("ASXML10.LIB")
+
+/* sample main procedure
+ */
+PROCEDURE MAIN()
+  ? DbeList()
+  processConfig("test.xml")
+  ? DbeList()
+RETURN
+
+FUNCTION processConfig(cFileName)
+  LOCAL nXMLDoc,nActions
+
+  nXMLDoc := XMLDocOpenFile(cFileName)
+
+  nActions := XMLDocSetAction(nXMLDoc, "//DatabaseEngines/load",;
+                              {|n,c,a,ch|handleLoad(n,c,a,ch)})
+
+  nActions := XMLDocSetAction(nXMLDoc, "//DatabaseEngines/build",;
+                              {|n,c,a,ch|handleBuild(n,c,a,ch)})
+
+  IF nActions != 0
+    XMLDocProcess(nXMLDoc)
+    XMLDocResetAction(nXMLDoc)
+  ENDIF
+  XMLDocClose(nXMLDoc)
+RETURN
+
+/* Callback function to handle the DbeLoad action
+ */
+FUNCTION handleLoad(cTag,cContent,aMember,nH)
+  LOCAL aCH
+  XMLGetTag(nH,@aCH)
+  DbeLoad(aCH[XMLTAG_CONTENT],.F.)
+RETURN (XML_PROCESS_CONTINUE)
+
+/* Callback function to handle DbeBuild action
+ */
+FUNCTION handleBuild(cTag,cContent,aMember,nH)
+  LOCAL aCH :={}
+  LOCAL nHChild,cName,cOrder,cData
+
+  cName := XMLGetAttribute(nH,"name")
+
+  nHChild := XMLGetChild(nH,"data")
+  XMLGetTag(nHChild,@aCH)
+  cData := aCH[XMLTAG_CONTENT]
+
+  nHChild := XMLGetChild(nH,"order")
+  XMLGetTag(nHChild,@aCH)
+  cOrder:= aCH[XMLTAG_CONTENT]
+
+  DbeBuild(cName,cData,cOrder)
+RETURN (XML_PROCESS_CONTINUE)
+
+/* since we load the DBEs using external data,
+ * we overload DBESYS and load nothing
+ */  
+PROCEDURE DBESYS()
+RETURN
+</pre>
+</div><!-- id="content" -->
+</body>
+</html>

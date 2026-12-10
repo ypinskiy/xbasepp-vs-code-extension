@@ -1,0 +1,187 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>PROCEDURE</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-01380-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-01390-0000" href="PUBLIC.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-01370-0000" href="PRIVATE.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="PROCEDURE.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="PROCEDURE.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('PROCEDURE.html#Example')">Example</a>
+</li>
+<li>
+<a href="PROCEDURE.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">PROCEDURE</h1>
+<a id="REF-01380-0010"></a><p class="descr">Declares procedures with a name, formal parameter list and variables.
+
+</p>
+<a name="syntax" /><pre class="Syntax">[STATIC] PROCEDURE &lt;ProcedureName&gt; [( &lt;Parameters,...&gt;  )]
+            [LOCAL &lt;VarName_L&gt; [ [:= &lt;Expression&gt;],...]]
+           [STATIC &lt;VarName_S&gt; [ [:= &lt;Expression&gt;],...]]
+           [MEMVAR &lt;VarName_M,...&gt;]
+            [FIELD &lt;FieldName,...&gt; [IN &lt;AliasName&gt;]]
+
+              &lt;SourceCode&gt;
+
+            RETURN
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>STATIC
+</dt><dd><p class="Para">The STATIC clause limits the visibility of a procedure to
+the PRG file in which the procedure was declared. When the procedure is
+called from another PRG file, a link error occurs.
+</p></dd><dt>&lt;ProcedureName&gt;
+</dt><dd><p class="Para"><i>&lt;ProcedureName&gt;</i> designates the name of a procedure. A procedure
+name must consist of alphanumeric characters. The underscore (_) is
+permitted as a special character, and the first character may not be
+numeric. The first 255 characters of procedure names, function names and
+variables are significant.
+</p></dd><dt>&lt;Parameters,...&gt;
+</dt><dd><p class="Para"><i>&lt;Parameters,...&gt;</i> is a comma separated list which contains the names
+of the formal parameters that belong to the LOCAL storage class. They
+are assigned values from the calling function or procedure.
+</p></dd><dt>&lt;VarName_L,...&gt;
+</dt><dd><p class="Para">With the LOCAL declaration, a list of variables can be declared and
+initialized. Their visibility and lifetime is limited to the actual
+procedure (see LOCAL declaration).
+</p></dd><dt>&lt;Expression&gt;
+</dt><dd><p class="Para"><i>&lt;Expression&gt;</i> is any legal expression whose value is assigned to the
+corresponding variable (Initialization) using the inline assignment
+operator(:=).
+</p></dd><dt>&lt;VarName_S,...&gt;
+</dt><dd><p class="Para">With the STATIC declaration, a list of variables may be declared which
+belong to the storage class STATIC. Their visibility is limited to the
+actual procedure, but they remain and retain their value after the
+procedure ends (see STATIC declaration).
+</p></dd><dt>&lt;VarName_M,...&gt;
+</dt><dd><p class="Para">The MEMVAR declaration declares a list of variables which belong to the
+storage class PRIVATE or PUBLIC. They must be subsequently created
+and/or initialized with the statement PRIVATE or PUBLIC (see the
+statements PRIVATE and PUBLIC).
+</p></dd><dt>&lt;FieldName,...&gt;
+</dt><dd><p class="Para">The FIELD declaration optionally declares a list of variables which
+belong to the storage class FIELD (see the FIELD statement). If the IN
+option is specified, unaliased references to the fields in the
+<i>&lt;AliasName&gt;</i> work area are treated as though preceded by the
+<i>&lt;AliasName&gt;</i> alias and only fields that exist in the work area
+<i>&lt;AliasName&gt;</i> are affected.
+</p></dd><dt>RETURN
+</dt><dd><p class="Para">A procedure ends with the RETURN statement and control passes to the
+calling function or procedure. A procedure should contain at least one
+RETURN statement, but can be ended at any place with RETURN. If there is
+no RETURN statement, a procedure ends when a new PROCEDURE, FUNCTION,
+CLASS or METHOD declaration or the end of file is encountered.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The PROCEDURE declaration declares a section of the program as a
+procedure. A procedure contains a routine which is always executed
+when <i>&lt;ProcedureName&gt;</i> is followed by parentheses in the body of the
+code. Within the parentheses, any legal expression can be used. The
+values of these expressions are passed to the procedure and assigned to
+the variables which were declared in the list of formal parameters
+<i>&lt;Parameters,...&gt;</i>. "Parameter" identifies a variable to which a
+value is assigned by the calling of the procedure. The passed value is
+called an argument. The value of a parameter is visible within the
+procedure as a LOCAL variable.
+</p><p class="Para">Procedures are used to structure a program and to organize the tasks of
+a program in components. The difference between functions and procedures
+is that functions have a defined return value. Procedures, on the other
+hand, always return the value NIL, meaning they have no return value.
+Procedures are introduced by the declaration PROCEDURE, functions by the
+declaration FUNCTION. Both delimit a section of code which is executed
+by specifying the name followed by parentheses. The end of a procedure
+occurs when a new PROCEDURE, FUNCTION, CLASS or METHOD declaration is
+encountered, or when the end of the source code file is reached. It is
+good programming practice to indicate the end of a procedure with the
+RETURN statement. RETURN ends a procedure and gives the control back to
+the calling function or procedure. Multiple RETURN statements can be
+used in a procedure, but it is good programming practice to use only one
+-- at the end of the procedure.
+</p><p class="Para">The visibility of procedures can be restricted with the addition of
+STATIC. A STATIC PROCEDURE can only be called within the PRG file in
+which it was declared.
+</p><p class="Para">Procedures use the same syntactical rules as the Xbase++ functions. They
+can be called with no arguments, several arguments or with all declared
+arguments. When individual arguments are not passed, the value of the
+corresponding parameter at the call of the procedure is NIL. Any
+parameter validation must be done within the body of a procedure. A
+procedure can also be called with an alias operator placed in front,
+causing a specific work area to be selected before execution of the
+procedure. By default, arguments are passed to a procedure by value. To
+pass an argument by reference, use the reference operator @ in front of
+the name of the applicable variable. This applies only to character,
+numeric, logical or date variable types. Arrays and objects are passed
+automatically by reference.
+</p>
+<h3 class="Heading" id="REF-01380-0260"><a name="Example">PROCEDURE usage </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// Almost all of the examples of Xbase++ documentation contain
+// a compilable example program in which the PROCEDURE
+// declaration is used (see another example).
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="FUNCTION.html">FUNCTION</a>
+<br>
+<a href="LOCAL.html">LOCAL</a>
+<br>
+<a href="METHOD_(Declaration).html">METHOD (Declaration)</a>
+<br>
+<a href="../xppfcref/PCount().html">PCount()</a>
+<br>
+<a href="PRIVATE.html">PRIVATE</a>
+<br>
+<a href="PUBLIC.html">PUBLIC</a>
+<br>
+<a href="RETURN.html">RETURN</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

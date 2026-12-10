@@ -1,0 +1,159 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Eof()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04950-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-08320-0000" href="ERASE.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-09310-0000" href="END_TRANSACTION.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="Eof().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="Eof().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('Eof().html#Example')">Example</a>
+</li>
+<li>
+<a href="Eof().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">Eof()</h1>
+<a id="REF-04950-0010"></a><p class="descr">Determines whether the end of file was reached.
+
+</p>
+<a name="syntax" /><pre class="Syntax">Eof() --&gt; lEOF
+</pre>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of Eof() is .T. (true) when an attempt has been made to
+move the record pointer in a work area beyond the last logical data
+record. Otherwise .F. (false) is returned. When no file is open in the
+work area, the function returns .F. (false). When no records are
+available, Eof() returns the value .T. (true).
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<a id="REF-04950-0060"></a><p class="Para">
+The database function Eof() indicates whether the end of file in a work
+area has been reached. Each work area has its own End-Of-File (EOF)
+status which is set to the value .T. (true) when an attempt is made to
+move the record pointer beyond the last logical record. Eof()
+returns the value .T. until the record pointer is again moved. The EOF
+status is set to .T. after a failed search operation is performed (for
+example, with  DbSeek() or LOCATE). An attempt to move beyond the
+logical end of file can also occur using the command SKIP or the
+function DbSkip(). When the function Eof() is used without the alias
+operator, it returns the EOF status for the current work area.
+</p>
+<h3 class="Heading" id="REF-04950-0070"><a name="Example">Eof() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example shows the use of Eof() in the current and
+// in another work area.
+
+   PROCEDURE Main
+      USE Customer   ALIAS Cust NEW EXCLUSIVE
+      INDEX ON Upper(LastName+FirstName) TO CustA
+
+      USE Invoice ALIAS Inv NEW
+      GO BOTTOM
+      ? Alias()                       // result: INV
+      ? Eof()                         // result: .F.
+      DbSkip()
+      ? Eof()                         // result: .T.
+
+      ? Cust-&gt; ( Eof() )              // result: .F.
+
+      ? Cust-&gt; ( DbSeek("XYZ") )      // result: .F.
+      ? Cust-&gt; ( Eof() )              // result: .T.
+      ? Cust-&gt; ( Found() )            // result: .F.
+   RETURN
+</pre><h3 class="Heading" id="REF-04950-0080"><a name="Example">Eof() in a DO WHILE loop </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// This example shows a common use of Eof(): checking for
+// the end of the file in a DO WHILE loop. The example
+// lists all addresses of customers with the name "Bell".
+
+   PROCEDURE Main
+      LOCAL cLastName := "BELL"
+
+      USE Customer NEW EXCLUSIVE
+      INDEX ON Upper(LastName+FirstName) TO CustA
+      DbSeek( cLastName )
+
+      DO WHILE cLastName == Trim(Upper(LastName)) .AND. ! Eof()
+         ? LastName, FirstName
+         ? Street
+         ? City + ",", State, Zip,
+         ?
+         DbSkip()
+      ENDDO
+
+      CLOSE Customer
+
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Bof().html">Bof()</a>
+<br>
+<a href="DbSeek().html">DbSeek()</a>
+<br>
+<a href="DbSkip().html">DbSkip()</a>
+<br>
+<a href="../xpplrm/DO_WHILE.html">DO WHILE</a>
+<br>
+<a href="Found().html">Found()</a>
+<br>
+<a href="GO.html">GO</a>
+<br>
+<a href="LastRec().html">LastRec()</a>
+<br>
+<a href="LOCATE.html">LOCATE</a>
+<br>
+<a href="RecNo().html">RecNo()</a>
+<br>
+<a href="SEEK.html">SEEK</a>
+<br>
+<a href="SKIP.html">SKIP</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

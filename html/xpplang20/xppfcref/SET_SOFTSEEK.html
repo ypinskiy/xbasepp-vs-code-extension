@@ -1,0 +1,156 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>SET SOFTSEEK</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-09010-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-09020-0000" href="SET_TIME.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-09000-0000" href="SET_SMARTFILTER.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="SET_SOFTSEEK.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="SET_SOFTSEEK.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('SET_SOFTSEEK.html#Example')">Example</a>
+</li>
+<li>
+<a href="SET_SOFTSEEK.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">SET SOFTSEEK</h1>
+<a id="REF-09010-0010"></a><p class="descr">Sets whether searches with the command SEEK will be "relative".
+
+</p>
+<a name="syntax" /><pre class="Syntax">SET SOFTSEEK on | OFF | &lt;lToggle&gt;
+
+<b>Scope:</b> thread-local, current work space
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;lToggle&gt;
+</dt><dd><p class="Para"><i>&lt;lToggle&gt;</i> is a logical expression which must appear in
+parentheses.  Instead of a logical expression, the option ON can be
+specified for the value .T. (true) or OFF for the value .F. (false).
+When .T. or ON is specified, a relative search is performed.  That
+means that the record pointer is not positioned after the last record
+(Eof()) when a search fails, but on the record which has the next index
+expression value higher than the search expression.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The command SET SOFTSEEK determines where the record pointer is
+positioned after a failed SEEK operation.
+</p><p class="Para">When SET SOFTSEEK is set to ON, the record pointer is positioned after
+a failed search to the next record whose index value is greater than
+that of the search value. Filtered records are ignored. If a record
+exists with a value greater than the search value, the record pointer
+remains on this record. In this case, the function Eof() and Found()
+both return the value .F. (false). If no record with a greater value is
+found, the record pointer points to the "Phantom" record and Eof()
+returns .T. (true). Regardless of the setting of SET SOFTSEEK, the
+function Found() only returns .T. (true) when the search value is
+found.
+</p><p class="Para">With SET SOFTSEEK OFF, the record is always positioned at the end
+of the file after an unsuccessful search and Eof() returns the value .T.
+(true).
+</p>
+<h3 class="Heading" id="REF-09010-0090"><a name="Example">SET SOFTSEEK </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, the UDF SeekLast() finds the last
+// record corresponding to a specific search
+// expression. SEEK always positions the record pointer
+// on the first record found. Using a "relative"
+// search (SOFTSEEK ON), SeekLast() finds the last data
+// record matching the search value. The function assumes
+// that the search value is in the form of a character
+// string.
+
+   FUNCTION SeekLast( cString )
+      LOCAL cIndexKey, cIndexVal, nLen
+
+      cIndexKey  := IndexKey(0)
+      IF Empty( cIndexKey )         // no active index
+         RETURN .F.                 // *** RETURN  ***
+      ENDIF
+
+      nLen := Len( cString )
+      SET SOFTSEEK ON               // SOFTSEEK ON
+
+      ** Raise last Chr() by 1 for SOFTSEEK
+      SEEK Left(cString,nLen-1) + Chr(Asc(Right(cString,1)) + 1)
+
+      SET SOFTSEEK OFF              // SOFTSEEK OFF
+
+      SKIP -1                       // skip back 1
+                                    // determine value of the index key
+      IF ( cString == Left(&amp;(cIndexKey),nLen) )
+         RETURN .T.                 // it matches: Found!
+      ENDIF
+
+      SKIP                          // If Eof() was == .T.
+
+   RETURN .F.
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DbSeek().html">DbSeek()</a>
+<br>
+<a href="Eof().html">Eof()</a>
+<br>
+<a href="Found().html">Found()</a>
+<br>
+<a href="SEEK.html">SEEK</a>
+<br>
+<a href="SET_INDEX.html">SET INDEX</a>
+<br>
+<a href="SET_ORDER.html">SET ORDER</a>
+<br>
+<a href="SET_RELATION.html">SET RELATION</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+STD.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

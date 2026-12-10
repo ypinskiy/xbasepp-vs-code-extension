@@ -1,0 +1,58 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_scrldmou()</h2>
+<h3>Return a record pointer from database scroll-bar mouse-click</h3>
+ DC_SCRLDATA() is used to display a vertical scroll bar on
+ the screen to show the relative position of the current
+ record pointer within the database.<br><br> This function will worked with indexed or non-indexed
+ databases but not with "filtered" databases.  A 'þ' 
+ character is displayed in the scroll bar in the row
+ position representative of the relative position of the
+ current record within the database.  If the relative
+ position cannot be calculated then only the background
+ characters of the scroll bar will be displayed.
+
+<h3>Syntax:</h3><pre>DC_ScrlDMou( <a href=#dc_scrldmou:nStartRow>&#060nStartRow&#062</a>, ;
+             <a href=#dc_scrldmou:nEndRow>&#060nEndRow&#062</a>, ;
+             <a href=#dc_scrldmou:nMouseRow>&#060nMouseRow&#062</a>, ;
+             <a href=#dc_scrldmou:xScopeTop>&#060xScopeTop&#062</a>, ;
+             <a href=#dc_scrldmou:xScopeBottom>&#060xScopeBottom&#062</a>, ;
+             [<a href=#dc_scrldmou:lPageMode>&#060lPageMode&#062</a>] ) -&#062 nRecNo          
+
+
+</pre>
+<h3>Returns:</h3><pre> A record number to GO TO.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_scrldmou:nStartRow"></a>&#060nStartRow&#062 is the start display row.
+
+<a name="dc_scrldmou:nEndRow"></a>&#060nEndRow&#062 is the end display row.
+
+<a name="dc_scrldmou:nMouseRow"></a>&#060nMouseRow&#062 is clicked row of the mouse.
+
+<a name="dc_scrldmou:xScopeBottom"></a><a name="dc_scrldmou:xScopeTop"></a>&#060xScopeTop&#062 and &#060xScopeBottom&#062 are optional values to 
+determine the number of active records for calculating the 
+position of the scroll bar.  This will work only if an index 
+is selected and the scope values match the index key.
+
+<a name="dc_scrldmou:lPageMode"></a>&#060lPageMode&#062 if .TRUE. (default ) will return a value that 
+is one page higher than &#060nCurrVal&#062 if the mouse is clicked 
+below the current pointer or a value that is one page
+lower than the &#060nCurrVal&#062 if the mouse is clicked above
+the current pointer.  If &#060lPageMode&#062 is .FALSE. then the 
+value returned is a number proportional to the mouse-click 
+position within the scroll-bar region.
+
+</pre>
+<h3>Examples:</h3><pre> use customers index custname
+
+ // return record pointer based on scroll-bar mouse-click
+ // for all customers starting with "H" and ending with "R"
+ dc_mougetpos( @nMouseRow, @nMouseCol )
+ nRecNo := DC_SCRLDMOU( 0, 24, nMouseRow, "H", "R" )
+</pre>
+<h3>Files:</h3><pre>_DCSCRLD.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_scrldata.HTM">dc_scrldata()</A>
+   <A HREF="FUNCTION_dc_scrlvmou.HTM">dc_scrlvmou()</A>
+</pre>
+</html>

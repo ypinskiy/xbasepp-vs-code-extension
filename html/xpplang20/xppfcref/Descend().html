@@ -1,0 +1,167 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Descend()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04700-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04710-0000" href="DevOut().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04690-0000" href="Deleted().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="Descend().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="Descend().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('Descend().html#Example')">Example</a>
+</li>
+<li>
+<a href="Descend().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">Descend()</h1>
+<a id="REF-04700-0010"></a><p class="descr">Gives an inverted index key value for sorting in descending order.
+
+</p>
+<a name="syntax" /><pre class="Syntax">Descend( &lt;Expression&gt; [,&lt;lCompatible&gt;] ) --&gt; DescendValue
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;Expression&gt;
+</dt><dd><p class="Para"><i>&lt;Expression&gt;</i> is any expression having a value with data type
+character, date, logical or numeric.
+</p></dd><dt>&lt;lCompatible&gt;
+</dt><dd><p class="Para">By passing the value .T. (true) for <i>&lt;lCompatible&gt;</i> the function is
+instructed to ignore the SET COLLATION setting. This is compatible with
+the behavior of Clipper. The default value is .F. (false), i.e. Descend()
+uses the current collation table.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">Descend() returns a value of the same data type as <i>&lt;Expression&gt;</i>
+modified for a descending sort. The exception is that date values return
+a value of numeric type, not date type.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The conversion function Descend() transforms the passed value so that it
+is suitable for a descending sort. The function is generally used as
+part of an index expression when generating descending order indexes.
+When an index file contains Descend() in its index expression, search
+values must also be modified using Descend() prior to use in SEEK or
+DbSeek().
+</p><p class="Para">An index using Descend() can be replaced with the use of the option
+DESCENDING in the command INDEX if the database engine supports this option.
+In this case, DESCENDING becomes an
+attribute of the index file and the index is created in descending
+order. When this technique is used, the function Descend() does not need
+to be specified either in the index key or in later search values used
+with DbSeek() or SEEK. Additionally, this technique also offers speed
+advantages over the use of Descend().
+</p><p class="Para"><b>SET COLLATION</b>
+</p><p class="Para">The sorting order of character strings depends on the collation table, i.e.
+the Descend() function must recognize the current SET COLLATION setting to
+produce the same result as the DESCENDING option of the INDEX command.
+This behavior, however, is not Clipper compatible since SET COLLATION
+does not exist in Clipper. If index files are accessed concurrently by
+Xbase++ and Clipper applications that call Descend() in their index key,
+the function must be called with the second parameter set to .T. (true).
+
+</p><p class="Para"><b>Note:</b> Using Descend() with an index maintained by CDXDBE
+produces incorrect results. It is recommend to use a descending index
+or the function <a id="REF-04020-0000" href="DbDescend().html">DbDescend()</a> with FoxPro-compatible index files.
+</p>
+<h3 class="Heading" id="REF-04700-0150"><a name="Example">Descend() </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-04700-0150"></a><pre class="Code">// The example illustrates the effect of Descend().
+
+   PROCEDURE Main
+
+      ? "A", Asc("A"), Asc( Descend("A") )   // result: A 65 127
+
+      ? 123, Descend(123)             // result: 123   -123.00
+      ? 124, Descend(124)             // result: 124   -124.00
+
+      ? CtoD("12/06/94")              // result:12/06/94
+      ? Descend( CtoD("12/06/94") )   // result:    2782115
+
+      ? CtoD("12/07/94")              // result: 12/07/94
+      ? Descend( CtoD("12/07/94") )   // result:    2782114
+
+      ? .T., Descend(.T.)             // result: .T. .F.
+      ? .F., Descend(.F.)             // result: .F. .T.
+
+   RETURN
+
+</pre><h3 class="Heading" id="REF-04700-0160"><a name="Example">Create indexes using Descend() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, the use of Descend() is shown in the
+// creation of index files and their subsequent searches.
+
+   PROCEDURE Main
+
+      USE Customer NEW EXCLUSIVE  // sort on name descending
+      INDEX ON Descend(Name) TO CustA
+
+                                  // search with Descend() occurs
+      DbSeek( Descend("Anderson") )
+
+                                  // combined index for date and
+                                  // character value. The return value
+                                  // of Descend() for a date value is
+                                  // numeric and is converted with
+      USE Invoice  NEW EXCLUSIVE  // Str() to a character value.
+      INDEX ON Str( Descend(InvDate) ) + InvNo TO InvA
+
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DbSeek().html">DbSeek()</a>
+<br>
+<a href="INDEX.html">INDEX</a>
+<br>
+<a href="OrdCondSet().html">OrdCondSet()</a>
+<br>
+<a href="OrdCreate().html">OrdCreate()</a>
+<br>
+<a href="SEEK.html">SEEK</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

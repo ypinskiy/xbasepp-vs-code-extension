@@ -1,0 +1,125 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>_storc()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="SPC-01430-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CRD";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="SPC-01440-0000" href="_storclen().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="SPC-01420-0000" href="_stor().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="_storc().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="_storc().html#seealso">See also</a>
+</li>
+<li>
+<a href="_storc().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">_storc()</h1>
+<p class="descr">Assigns a character string as the new value of a parameter.
+</p>
+<a name="syntax" /><pre class="Syntax">BOOL _storc(CHAR *cString,
+            XppParamList pList, ULONG ulIndex, ...);
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>CHAR *cString
+</dt><dd><p class="Para">NULL terminated C string which is copied into the parameter container.
+</p></dd><dt>XppParamList pList
+</dt><dd><p class="Para">Pointer to the Xbase++ parameter list, which is used to provide
+access to the parameter.
+</p></dd><dt>ULONG ulIndex
+</dt><dd><p class="Para">Position of the parameter which is to be changed (first parameter
+is 1).
+</p></dd><dt>...
+</dt><dd><p class="Para">The remaining arguments are only considered when the specified parameter
+is an array. They must be of ULONG type. To select an element of the
+array, an index is specified each array dimension. If the array value
+itself should be replaced, NULL must be specified as the first value.
+<b>Note:</b>
+The end of the array index list must be indicated by incorporating a
+NULL as the last value in the list.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">If the string could be copied successfully into the parameter, the
+function returns TRUE. If the return value is FALSE, not enough memory
+is available for the string to be copied.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">_storc() is used to assign a string as an Xbase++ character string to a
+parameter. The string is copied up to the first NULL character. This is
+normally used along with parameters passed by reference to return
+multiple values to the calling function. However, the changed parameters
+can also be checked again within the C function.
+</p>
+<h3 class="Heading" id="SPC-01430-0150"><a name="Example"> </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">/*
+   Assigns a string to the second parameter
+*/
+#include &lt;xpppar.h&gt;
+
+if ( XPP_IS_ARRAY( _partype(&lt;pList&gt;, 1) ) )
+   /*
+      To overwrite an array value a NULL index must be indicated for the
+      array.
+   */
+   _storc("New Value", &lt;pList&gt;, 1, 0);
+else
+   /*
+      Parameter is not an array, so the indication of a NULL index is
+      unnecessary.
+   */
+   _storc("New Value", &lt;pList&gt;, 1);
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="_storclen().html">_storclen()</a>
+<br>
+<a href="_retc().html">_retc()</a>
+<br>
+<a href="_retclen().html">_retclen()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+xpppar.h
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XppRt1.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

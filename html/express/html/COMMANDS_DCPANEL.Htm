@@ -1,0 +1,124 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCPANEL</h2>
+<h3>Anchor a Dialog Window to the perimiter of a main Dialog</h3>
+DCPANEL is used to create Dialog windows around the perimiter of the
+a main dialog window that are automatically resized when the dialog
+is resized and are children of the main XbpDialog() object rather 
+than the drawingArea.  This allows for panels which can be used
+as parents for any other objects that are anchored to the main
+dialog window and cannot be hidden by other child windows.<br><br>A single dialog may have multiple panels.  Each panel can be 
+individually hidden from view which will shift all other panels to 
+the top, bottom, etc.  The panel is a window of the XbpDialog() 
+type class and can be the parent of any other type of DC* object.<br><br>
+
+<h3>Syntax:</h3><pre>DCPANEL &#060oDialog&#062                   ;
+      [<a href=#DCPANEL:DRAWINGAREA>DRAWINGAREA</a> &#060oDrawingArea&#062]  ;
+      [<a href=#DCPANEL:ALIGN>ALIGN</a> &#060nAlign&#062]              ;
+      [<a href=#DCPANEL:HEIGHT>HEIGHT</a> &#060nHeight&#062]            ;
+      [<a href=#DCPANEL:WIDTH>WIDTH</a> &#060nWidth&#062]              ;
+      [<a href=#DCPANEL:BITMAP>BITMAP</a> &#060ncoBitMap&#062]          ;
+      [<a href=#DCPANEL:BORDER>BORDER</a> &#060nBorder&#062]            ;
+      [<a href=#DCPANEL:COLOR>COLOR</a> nbColorFG [,nbColorBG] ;
+      [<a href=#DCPANEL:CARGO>CARGO</a> &#060xCargo&#062]              ;
+      [<a href=#DCPANEL:PRESENTATION>PRESENTATION</a> &#060aPres&#062]        ;
+      [<a href=#DCPANEL:PREEVAL>PREEVAL</a> &#060bPreEval&#062]          ;
+      [<a href=#DCPANEL:EVAL>EVAL</a> &#060bEval&#062]                ;
+      [<a href=#DCPANEL:TITLE>TITLE</a> &#060cTitle&#062]              ;
+      [<a href=#DCPANEL:HIDE>HIDE</a> &#060bHide&#062]                ;
+      [<a href=#DCPANEL:ID>ID</a> &#060cId&#062]                    ;
+      [<a href=#DCPANEL:GROUP>GROUP</a> &#060cGroup&#062]
+
+</pre>
+<h3>Arguments:</h3><pre>&#060oDialog&#062 is the name of the variable to assign as a storage
+place for this object or the drawingArea of this object.  If 
+<a name="DCPANEL:DRAWINGAREA"></a>the DRAWINGAREA &#060oDrawingArea&#062 clause is used, then &#060oDrawingArea&#062
+will contain a pointer to XbpDialog():drawingArea and 
+&#060oDialog&#062 will contain a point to XbpDialog().  If the 
+DRAWINGAREA clause is not used, then &#060oDialog&#062 will contain a
+pointer to XbpDialog():drawingArea and the only method for 
+obtaining a pointer to the XbpDialog() will be via 
+&#060oDialog&#062:setParent().
+
+<a name="DCPANEL:ALIGN"></a>ALIGN &#060nAlign&#062 is a numeric constant defined in DCDIALOG.CH.
+
+DCGUI_ALIGN_TOP    - Attach statusbar to top of window
+DCGUI_ALIGN_BOTTOM - Attach statusbar to bottom of window
+DCGUI_ALIGN_RIGHT  - Attach statusbar to right side of window
+DCGUI_ALIGN_LEFT   - Attach statusbar to left side of window
+
+<a name="DCPANEL:HEIGHT"></a>HEIGHT &#060nHeight&#062 is the height (in pixels) of the status bar if
+it has a top or bottom alignment.  This clause is ignored if the
+status bar has a left or right alignment.
+
+<a name="DCPANEL:WIDTH"></a>WIDTH &#060nWidth&#062 is the width (in pixels) of the status bar if
+it has a left or right alignment.  This clause is ignored if the
+status bar has a top or bottom alignment.
+
+<a name="DCPANEL:BITMAP"></a>BITMAP &#060ncoBitMap&#062 is a bitmap to use as wallpaper for the panel.
+
+<a name="DCPANEL:BORDER"></a>BORDER &#060nBorder&#062 is the border type of the panel.  Borders are
+defined in XBP.CH. The default is XBPDLG_SIZEBORDER.  This allows
+the panels to be resized by the user.  
+
+<a name="DCPANEL:PRESENTATION"></a>PRESENTATION &#060aPres&#062 is a two-dimensional array. If specified,
+this contains presentation parameters for the Statusbar object.
+The first column of the array must contain #define constants 
+from the XBP.CH file starting with the prefix XBP_PP_. These 
+constants define the presentation parameters that can be set 
+for the object and include colors and fonts. The second column 
+of the array in &#060aPres&#062 contains the value for each setting. 
+These are also generally set using #define constants from the
+GRA.CH file.
+
+<a name="DCPANEL:PREEVAL"></a>PREEVAL &#060bPreEval&#062 is a code block to be evaluated by the GUI 
+reader before the Xbase Parts object is created.  The object is
+passed to the code block.
+
+<a name="DCPANEL:EVAL"></a>EVAL &#060bEval&#062 is a code block to be evaluated by the GUI reader
+after the Status Bar object is created.  The object is passed
+to the code block.
+
+<a name="DCPANEL:HIDE"></a>HIDE &#060bHide&#062 is a code block that is evaluated in the event loop.
+This code block must return a logical value.  If the value 
+returned is .TRUE. then the status bar will be hidden from view.  If
+the value returned is .FALSE. then the status bar will be displayed.
+The object is passed as a parameter to the code block.
+
+<a name="DCPANEL:CARGO"></a>CARGO &#060xCargo&#062 is any kind of data you wish to to add to the
+:cargo container for this object.  The cargo may be accessed
+at any time via the :cargo exported variable, however it will not
+be stored in the same manner it is entered.  The :cargo container
+of DCDIALOG objects is an array of at least three elements:
+
+ [1] - A numeric value that is a pointer to the Getlist array
+       for this object.
+
+ [2] - A pointer to the GetList array.
+
+ [3] - The value of &#060xCargo&#062.
+
+ [4] and up - optional values added by the GUI reader.
+
+<a name="DCPANEL:ID"></a>ID &#060cId&#062 is a unique identifier for this object.  This ID is used
+with functions like DC_GETOBJECT() to determine the status
+of a get object.  
+
+<a name="DCPANEL:TITLE"></a>TITLE &#060cTitle&#062 is a title to assign to this object.  The title
+is not displayed on the screen but is simply a description of the
+get object which is saved in the GetList.
+
+<a name="DCPANEL:GROUP"></a>GROUP &#060cGroup&#062 is a "group" name (case-sensitive) to assign to
+this GetList object.  Assignment to a group makes it possible to
+perform operations only on GetList items which are members of a
+specified group, using functions such as DC_GetRefresh() or 
+DC_ReadGui().
+
+
+
+</pre>
+<h3>Files:</h3><pre>DCDIALOG.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCSTATUSBAR.HTM">DCSTATUSBAR</A>
+</pre>
+</html>

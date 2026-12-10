@@ -1,0 +1,208 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Empty()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04930-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04940-0000" href="EnableClipRect().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-08310-0000" href="EJECT.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="Empty().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="Empty().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('Empty().html#Example')">Example</a>
+</li>
+<li>
+<a href="Empty().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">Empty()</h1>
+<a id="REF-04930-0010"></a><p class="descr">Tests whether an expression returns an empty value.
+
+</p>
+<a name="syntax" /><pre class="Syntax">Empty( &lt;Expression&gt; ) --&gt; lEmpty
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;Expression&gt;
+</dt><dd><p class="Para"><i>&lt;Expression&gt;</i> is an expression of any data type.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of Empty() is .T. (true) when the value of
+<i>&lt;Expression&gt;</i> is empty, otherwise it is .F. (false).
+An empty value depends on the data type of the value. The following
+table lists the empty values for each data type:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="3">Empty values</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Valtype()</td>
+
+<td class="xpprefcoltitle">Data type</td>
+
+<td class="xpprefcoltitle">Value</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>A</td>
+<td>array</td>
+<td>{}  (array with length 0)</td>
+</tr>
+
+<tr>
+<td>B</td>
+<td>code block</td>
+<td>no empty value</td>
+</tr>
+
+<tr>
+<td>C</td>
+<td>character</td>
+<td>blank spaces, tabs, CRLF or null strings ("")</td>
+</tr>
+
+<tr>
+<td>D</td>
+<td>date</td>
+<td>CtoD("") or CtoD("  /  /  ") (empty date)</td>
+</tr>
+
+<tr>
+<td>L</td>
+<td>logical</td>
+<td>.F. (False)</td>
+</tr>
+
+<tr>
+<td>N</td>
+<td>numeric</td>
+<td>0</td>
+</tr>
+
+<tr>
+<td>O</td>
+<td>object</td>
+<td>no empty value</td>
+</tr>
+
+<tr>
+<td>U</td>
+<td>undefined</td>
+<td>NIL</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The logical function Empty() is frequently used for validation of data
+input. For example, it can be used to test whether a user has entered
+data in an input field. The function is also used for parameter testing
+within functions and procedures when a value for a passed parameter is
+required.
+</p>
+<h3 class="Heading" id="REF-04930-0100"><a name="Example">Empty() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example demonstrates "empty" values and the result
+// of Empty()
+
+   PROCEDURE Main
+
+      ? Empty( Space(20) )             // result: .T.
+      ? Empty( "" )                    // result: .T.
+      ? Empty( Chr(13)+Chr(10) )       // result: .T.
+      ? Empty( Chr(9) )                // result: .T.
+      ? Empty( 0 )                     // result: .T.
+      ? Empty( CtoD("") )              // result: .T.
+      ? Empty( CtoD("  /  /  ") )      // result: .T.
+      ? Empty( .F. )                   // result: .T.
+      ? Empty( NIL )                   // result: .T.
+
+      ? Empty( {||NIL} )               // result: .F.
+      ? Empty( GetNew() )              // result: .F.
+
+   RETURN
+
+</pre><h3 class="Heading" id="REF-04930-0110"><a name="Example">Data validation with Empty() </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-04930-0110"></a><pre class="Code">// In this example the name of a customer in a customer file
+// must have a value before it is stored in the DBF file:
+   PROCEDURE Main
+   LOCAL cName := Space(20)
+
+      USE Customer NEW
+      @  5, 10 GET cName VALID {|c| ! Empty( cName ) }
+      READ
+
+      IF Updated()
+         REPLACE Customer-&gt;Name WITH cName
+      ENDIF
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Len().html">Len()</a>
+<br>
+<a href="Valtype().html">Valtype()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

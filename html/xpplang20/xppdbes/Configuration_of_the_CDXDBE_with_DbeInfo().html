@@ -1,0 +1,248 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Configuration of the CDXDBE with DbeInfo()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-10050-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BNN";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-10060-0000" href="ASCII_file_(SDF_TXT).html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-10040-0000" href="CDXDBE_(ORDER_component).html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Configuration of the CDXDBE with DbeInfo()</span>
+<a id="REF-10050-0010"></a><p class="Para">
+The CDX DatabaseEngine is configurable in specific ways using the
+function DbeInfo(). The following table gives an overview of the special 
+#define constants that can be passed to the function DbeInfo() when 
+the DatabaseEngine is CDXDBE:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="5">Constants for DbeInfo() with the CDX-DBE</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">*)</td>
+
+<td class="xpprefcoltitle">Value</td>
+
+<td class="xpprefcoltitle">Data type</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="5"> *) ro=READONLY , a=ASSIGNABLE</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>DBE_LOCKMODE</td>
+<td>a</td>
+<td>LOCKING_STANDARD</td>
+<td>#define</td>
+<td>specifies implicit lock mode</td>
+</tr>
+
+<tr>
+<td>CDXDBE_LOCKRETRY</td>
+<td>a</td>
+<td>100000</td>
+<td>N</td>
+<td>amount of implicit lock retries</td>
+</tr>
+
+<tr>
+<td>CDXDBE_LOCKDELAY</td>
+<td>a</td>
+<td>15</td>
+<td>N</td>
+<td>delay between each lock retry</td>
+</tr>
+
+<tr>
+<td>CDXDBE_MODE</td>
+<td>a</td>
+<td>CDXDBE_VFOXPRO</td>
+<td>#define</td>
+<td>Operational mode</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">The default values are shown in the column "Value".
+
+</p><p class="Para"><b>DBE_LOCKMODE</b>
+</p><p class="Para">This constant determines the locking mode used to manage implicit locks. Whenever an
+index is accessed the CDX DatabaseEngine has to lock the CDX file to ensure data
+consistency. By default DBE_LOCKMODE is set to LOCKING_STANDARD - which ensures 
+Clipper and/or FoxPro compatible behaviour. However this standard locking concept
+is not efficient in modern network environments. Using LOCKING_EXTENDED increases
+performance in network environments. This is achieved by mutual exclusion of
+write operations, however simulataneous read operations are allowed.
+
+</p><p class="Para"><b>CDXDBE_LOCKRETRY</b>
+</p><p class="Para">This constant determines the amount of lock retry operations before the CDX 
+DatabaseEngine raises a runtime error when performing implicit locks. Implicit 
+locks are set by the CDX DatabaseEngine by each navigational and 
+update operation. The default value is 100.000. 
+
+</p><p class="Para"><b>CDXDBE_LOCKDELAY</b>
+</p><p class="Para">This constant defines the delay in 1/100 seconds between each lock retry
+operation. The default value is 15 milliseconds. The workstations with a 
+performance lower than the average workstation in the network, should use a 
+delay value lesser than that of the faster workstation in the network. This 
+will give the slower workstation a better chance to obtain a lock.
+
+</p><p class="Para"><b>CDXDBE_MODE</b>
+</p><p class="Para">The CDX DatabaseEngine is designed to be 100% Visual FoxPro compatible. Concurrent
+usage of CDX files created and maintained by Xbase++ and Visual FoxPro is guaranteed.
+However a derivation of the Visual FoxPro CDX index format is also used by 
+various Clipper RDDs such as Comix or Six. Using the CDXDBE_MODE constant the CDX
+DatabaseEngine can be configured to behave excatly as the Comix or DBFCDX RDD. This
+way concurrent usage of new Xbase++ applications and old Clipper applications
+in a network is guaranteed.
+
+</p><p class="Para">The following table lists all possible defines to control compatiblity
+of the CDX DatabaseEngine:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Constants for DbeInfo(COMPONENT_ORDER,CDXDBE_MODE,)</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2"> *) ro=READONLY , a=ASSIGNABLE</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>CDXDBE_VFOXPRO</td>
+<td>Visual FoxPro 5.x and higher</td>
+</tr>
+
+<tr>
+<td>CDXDBE_COMIX</td>
+<td>Comix for Clipper RDD</td>
+</tr>
+
+<tr>
+<td>CDXDBE_SIX</td>
+<td>Six for Clipper RDD</td>
+</tr>
+
+<tr>
+<td>CDXDBE_FOXPRO2X</td>
+<td>FoxPro 2.x compatiblity</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para"><b>CDXDBE_VFOXPRO</b>
+</p><p class="Para">Using the constant CDXDBE_VFOXPRO the CDX DatabaseEngine operates in a Visual FoxPro
+compatiblity mode. Concurrent usage of CDX files between Xbase++ and Visual FoxPro 
+in a network environment is guaranteed. A specific feature of the Visual FoxPro mode 
+of operation is the ability of the CDX DatabaseEngine to compress keys. Compression
+does reduce the size of the index file and hence increases performance. This mode 
+should be the preferred mode when creating new applications. 
+</p><p class="Para">Collation tables are case insensitive and follow the collating rules of 
+Visual FoxPro. The collation table itself is stored with each tag of the CDX file. This
+makes the collation table usage by the CDX DatabaseEngine completely independent of
+collation table specific runtime settings. Furthermore, by storing each collation
+table with its tag, the CDX DatabaseEngine enables different collations per table.
+
+</p><p class="Para"><b>CDXDBE_COMIX</b>
+</p><p class="Para">This constant used at DbeInfo(), the CDX DatabaseEngine operates in Comix mode.
+This mode is guaranteed to be Clipper 5.3 and Comix RDD compatible. Keys are not
+compressed in this CDX file format, leading to a typically larger file size compared
+to the Visual FoxPro mode. Additionally, original Clipper collation tables
+are used. However this CDX file format will not store collation tables within
+the CDX file. Collation table management depends entirely on the Xbase++ runtime 
+settings, such as it was the case with Clipper and Comix.
+
+</p><p class="Para"><b>CDXDBE_SIX</b>
+</p><p class="Para">Reserved for future use, currently identical to CDXDBE_COMIX.
+
+
+</p><p class="Para"><b>CDXDBE_FOXPRO2X</b>
+</p><p class="Para">Reserved for future use, currently identical to CDXDBE_COMIX.
+
+
+</p><p class="Para"><b>Note:</b> If CDX files are opened using OrdListAdd(), DbSetIndex() or SET INDEX TO 
+the specific mode of operation (Visual FoxPro, Comix or Six) is automatically
+detected. If the index file opened is a FoxPro 2.x compatible IDX index file the
+CDX DatabaseEngine automatically detects this and switches to IDX compatibility 
+mode. This automatic detection overwrittes possible CDXDBE_MODE settings. 
+However if CDX files are created by Xbase++, CDXDBE_MODE determines the physical
+file format on disk.
+
+</p></div><!-- id="content" -->
+</body>
+</html>

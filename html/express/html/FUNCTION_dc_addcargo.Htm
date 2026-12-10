@@ -1,0 +1,70 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_addcargo()</h2>
+<h3>Add cargo to the GetList</h3>
+ DC_ADDCARGO() is used to add cargo to the an array that
+ is contained in the CARGO instance variable of the last
+ GET in a GetList array.<br><br> DC_READMODAL() automatically looks at the information in
+ CARGO to give added functionality to the GET system.
+ CARGO is used to store array pointers, screen SAY 
+ information and other GET options.
+
+<h3>Syntax:</h3><pre>DC_AddCargo ( <a href=#dc_addcargo:GetList>&#060GetList&#062</a>, ;
+              <a href=#dc_addcargo:xCargo>&#060xCargo&#062</a> ) -&#062 GetList
+</pre>
+<h3>Returns:</h3><pre> A pointer to the &#060GetList&#062 passed to DC_ADDCARGO().
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_addcargo:GetList"></a>&#060GetList&#062 is the GetList array.
+
+<a name="dc_addcargo:xCargo"></a>&#060xCargo&#062 can be one of several numeric values or an array.
+
+  xCargo        Description
+  ------       ----------------------------------------
+   101          Force this GET to validate
+   102          Display Pick-list pointer icon (arrow)
+  {103,bBlock}  Pre-Evaluate Code-Block
+  {104,bBlock}  Post-Evaluate Code-Block
+  {105,aMsg}    Message to display on screen
+   106          Protect this GET from editing
+   107          Capitalize first character of each word
+  {108,aData}   SAY prompt and coordinates
+
+</pre>
+<h3>Examples:</h3><pre> #include "dcget.ch"
+
+ LOCAL GetList := {}, aData, i
+
+ use &#060cDataFile&#062
+ aData := Array(Fcount())
+ FOR i := 1 TO LEN( aData )
+   aData[i] := FieldGet(i)
+ NEXT
+ DC_ReadWindow( { 10, 10, 20, 60 } )
+ FOR i := 1 TO LEN(aData)
+
+   DC_GetDevOut( i, 12, PadL(Field(i),10), )
+   SetPos( Row(), Col()+1 )
+   AAdd( GetList,_GET_(aData[i],"aData[i]",,,) )
+   DC_GetDisplay( GetList )
+
+   /* -- Add array element pointer -- */
+   GetList := DC_ADDCARGO(GetList,-1*i)
+
+   /* -- Add SAY Prompt and location -- */
+   GetList := ;
+      DC_ADDCARGO(GetList,{ 108, { i, 12, PadL(Field(i),10) }})
+
+   /* -- Add CAPFIRST flag -- */
+   GetList := DC_ADDCARGO(GetList,107)  
+
+ NEXT
+ DC_ReadModal( GetList,,aReadArea )
+ RETURN nil
+
+</pre>
+<h3>Files:</h3><pre>_DCGETSY.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_readmodal.HTM">dc_readmodal()</A>
+   <A HREF="FUNCTION_dc_readbox.HTM">dc_readbox()</A>
+</pre>
+</html>

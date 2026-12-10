@@ -1,0 +1,200 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DbSetRelation()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04560-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04570-0000" href="DbSetScope().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04550-0000" href="DbSetOrder().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DbSetRelation().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DbSetRelation().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DbSetRelation().html#Example')">Example</a>
+</li>
+<li>
+<a href="DbSetRelation().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DbSetRelation()</h1>
+<p class="descr">Creates a relation (link) between two work areas.
+</p>
+<a name="syntax" /><pre class="Syntax">DbSetRelation( &lt;nWorkArea&gt; | &lt;cAlias&gt;, ;
+               &lt;bRelation&gt; , ;
+              [&lt;cRelation&gt;], ;
+              [&lt;cTagName&gt;] , ;
+              [&lt;cRelName&gt;] , ;
+              [&lt;lSelective&gt;] ) --&gt; NIL
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nWorkArea&gt;
+</dt><dd><p class="Para"><i>&lt;nWorkArea&gt;</i> is a positive integer specifying the ordinal number of
+the child work area to which a link is defined.
+</p></dd><dt>&lt;cAlias&gt;
+</dt><dd><p class="Para">Alternatively, <i>&lt;cAlias&gt;</i> can be specified for <i>&lt;nWorkArea&gt;</i>. If
+used, <i>&lt;cAlias&gt;</i> is a character string containing the alias name for
+the work area to which a link is defined.
+</p></dd><dt>&lt;bRelation&gt;
+</dt><dd><p class="Para"><i>&lt;bRelation&gt;</i> is a code block containing an expression used to
+position the record pointer in the child work area in order to
+synchronize it with the record pointer in the parent work area. The
+return value of <i>&lt;bRelation&gt;</i> is passed to DbSeek() to position the
+record pointer in the child work area.
+</p></dd><dt>&lt;cRelation&gt;
+</dt><dd><p class="Para"><i>&lt;cRelation&gt;</i> optionally specifies the link expression of
+<i>&lt;bRelation&gt;</i> as a character string. This argument is used for the
+return value of the function DbRelation() to determine the link
+expression. If <i>&lt;cRelation&gt;</i> is not specified, the function
+DbRelation() returns a null string ("").
+</p></dd><dt>&lt;cTagName&gt;
+</dt><dd><p class="Para"><i>&lt;cTagName&gt;</i> is a string indicating the tag name of the index in the
+child work area to be used for searching the return value of <i>&lt;bRelation&gt;</i>.
+If not specified, the tag name of the controlling index of the child
+work area is used for <i>&lt;cTagName&gt;</i>.
+</p></dd><dt>&lt;cRelName&gt;
+</dt><dd><p class="Para">This parameter is a string which optionally specifies the name of the
+new relation. It can later be used to obtain information about relations.
+The default value for <i>&lt;cRelName&gt;</i> is built from the alias names of
+parent and child work area separated with an underscore (PARENT_CHILD).
+</p></dd><dt>&lt;lSelective&gt;
+</dt><dd><p class="Para">The optional parameter <i>&lt;lSelective&gt;</i> defaults to .F. (false). If .T. (true)
+is specified, navigation of the record pointer in the child work area is
+restricted to those records where the code block <i>&lt;bRelation&gt;</i> returns
+the same value for both parent and child work area.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of DbSetRelation() is always NIL.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<a id="REF-04560-0200"></a><p class="Para">
+The database function DbSetRelation() defines a link between two work
+areas. The dependent or child work area is specified by the argument
+<i>&lt;nArea&gt;</i> or <i>&lt;cAlias&gt;</i>. The controlling or parent work area is
+determined by the alias operator. If the alias operator is not used, the
+current work area is the parent work area the child area is synchronized
+with. Existing links in the parent work area are not deleted by
+DbSetRelation().
+</p><p class="Para">The synchronization of the record pointer in the child work area occurs
+using the return value of <i>&lt;bRelation&gt;</i>. The child work area is
+automatically searched for this value using DbSeek() anytime the record
+pointer in the parent work area changes <b>and</b> a field in a child work
+area is accessed. A synchronization occurs when a database field of a
+child work area is accessed. This, in turn, implies, that a record pointer
+movement in a parent work area does not consume any CPU resources for the
+synchronization of related child work areas, as long as no database field
+of a child work area is accessed.
+</p><p class="Para">If no index is active in the
+child work area, synchronization is done using the function DbGoto().
+This means that an attempt is made to set the record pointer in the
+child work area using the value returned from <i>&lt;bRelation&gt;</i> as a
+record ID.
+</p><p class="Para">The range for navigating the record pointer in the child work area can
+be restricted to a subset of records by specifying .T. (true) for the
+optional parameter <i>&lt;lSelective&gt;</i>. In this case, only those records
+are accessible in the child work area where the link expression
+<i>&lt;bRelation&gt;</i> results in the same value for both work areas. When
+attempting to move the record pointer in the child work area outside
+this defined range, either Bof() or Eof() is set to .T. (true). In this
+way, a time consuming filter expression can be avoided.
+</p><p class="Para">The command SET RELATION can be used instead of DbSetRelation().
+SET RELATION is effective only in the current work area.
+</p>
+<h3 class="Heading" id="REF-04560-0250"><a name="Example">DbSetRelation() </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-04560-0250"></a><pre class="Code">// In the example, a link between an invoice file and a
+// customer file is created. The names of customers who
+// have not yet made a payment are then listed. Finally,
+// the relation is released.
+
+   PROCEDURE Main
+      USE Customer NEW EXCLUSIVE
+      INDEX ON CustNo TO CustNo
+      SET INDEX TO CustNo
+
+      USE Invoice NEW
+
+      DbSetRelation( "Customer" , ;
+                     {||Invoice-&gt;CustNo} , ;
+                       "Invoice-&gt;CustNo"   )
+
+      LIST Invoice-&gt;InvNo     , ;
+           Customer-&gt;CustNo   , ;
+           Customer-&gt;LastName , ;
+           Customer-&gt;FirstName  ;
+       FOR Invoice-&gt;Payment == 0
+
+      DbClearRelation()
+
+      CLOSE Customer
+      CLOSE Invoice
+
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Bof().html">Bof()</a>
+<br>
+<a href="DbClearRelation().html">DbClearRelation()</a>
+<br>
+<a href="DbGoto().html">DbGoto()</a>
+<br>
+<a href="DbRelation().html">DbRelation()</a>
+<br>
+<a href="DbRList().html">DbRList()</a>
+<br>
+<a href="DbRSelect().html">DbRSelect()</a>
+<br>
+<a href="DbSeek().html">DbSeek()</a>
+<br>
+<a href="Eof().html">Eof()</a>
+<br>
+<a href="Found().html">Found()</a>
+<br>
+<a href="SET_RELATION.html">SET RELATION</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

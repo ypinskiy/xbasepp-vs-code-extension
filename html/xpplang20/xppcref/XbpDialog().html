@@ -1,0 +1,731 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>XbpDialog()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-02150-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-02150-0460" href="XbpDialog()$alwaysOnTop.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-02130-1270" href="XbpDatePicker()xbeP_ItemSelected.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="XbpDialog().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="XbpDialog().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('XbpDialog().html#Example')">Example</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">XbpDialog()</h1>
+<a id="REF-02150-0010"></a><p class="descr">Class function of the XbpDialog class.
+
+</p>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function XbpDialog() returns the class object of the XbpDialog
+class.
+</p>
+<h3 class="Heading">Superclass</h3>
+<p class="Para">
+<a id="REF-02680-0000" href=XbpWindow().html class="OutLink">XbpWindow()</a>
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The XbpDialog class provides objects that manage dialog windows.
+XbpDialog windows are the windows used for dialogs in pure GUI
+applications. XbpDialog windows differ from XbpCrt windows, in that no
+text oriented output (such as that performed using QOut() or @...SAY)
+can be performed in an XbpDialog window. A dialog window allows only
+graphic output and contains other dialog elements (other Xbase Parts).
+An XbpDialog object is the central element in pure GUI applications
+programmed using Xbase++.
+</p><a id="REF-02150-0070"></a><p class="Para"><b>The drawing area of an XbpDialog window</b>
+
+</p><p class="Para">An XbpDialog object actually consists of only a frame that allows the
+dialog window to be enlarged or reduced. This frame contains an
+additional windows: the drawing area. This
+window is an instance of the XbpIWindow class that provides "implicit
+windows". An implicit window does not have a border or a title bar, but
+simply manages a rectangular area on the screen. The implicit window
+that manages the drawing area of a dialog window has special
+significance in programming dialogs. All Xbase Parts displayed in a
+dialog window must have the drawing area as the parent of the Xbase Part
+and not the dialog window itself. The dialog window is managed by the
+XbpDialog object and the drawing area is managed by an XbpIWindow
+object. The drawing area is contained in the instance variable
+<i>:drawingArea</i> of the XbpDialog object. If an Xbase Part is contained
+in a dialog window, <i>oXbpDialog:drawingArea</i> must always be specified
+as its parent.
+</p><a id="REF-02150-0090"></a><p class="Para"><b>Changing focus between XbpDialog windows</b>
+
+</p><p class="Para">If multiple dialog windows are displayed, focus changes automatically when
+windows are clicked with the mouse. During a focus change at least four
+events are created. Note that the exact order and number of events is 
+platform dependent. However, the last event received is always the
+<i>xbeP_SetInputFocus</i> event that denotes the change of input focus to the
+object. 
+
+</p><p class="Para"><b>Note:</b> XbpDialog windows implicitly set the input focus on the object 
+referenced in their <i>:drawingArea</i> property upon activation.
+
+</p><p class="Para">Events sent during a focus change
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr>
+
+<td class="xpprefcoltitle">Event</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>xbeP_KillInputFocus</td>
+<td>Previous focus object lost focus</td>
+</tr>
+
+<tr>
+<td>xbeP_KillDisplayFocus</td>
+<td>Previous focus object deactivated</td>
+</tr>
+
+<tr>
+<td>xbeP_SetDisplayFocus</td>
+<td>Dialog window activated</td>
+</tr>
+
+<tr>
+<td>xbeP_SetInputFocus</td>
+<td>Dialog's :drawingArea got focus</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">Events sent during a focus change
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr>
+
+<td class="xpprefcoltitle">Event</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2"> *) Events required to set input focus to the :drawingArea</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>xbeP_KillDisplayFocus</td>
+<td>Previous focus object deactivated</td>
+</tr>
+
+<tr>
+<td>xbeP_SetDisplayFocus</td>
+<td>Dialog window activated</td>
+</tr>
+
+<tr>
+<td>xbeP_KillInputFocus</td>
+<td>Previous focus object lost focus</td>
+</tr>
+
+<tr>
+<td>xbeP_SetInputFocus</td>
+<td>Dialog got focus</td>
+</tr>
+
+<tr>
+<td>xbeP_KillInputFocus</td>
+<td>Dialog lost focus *)</td>
+</tr>
+
+<tr>
+<td>xbeP_SetInputFocus</td>
+<td>Dialog's :drawingArea got focus *)</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">If a dialog window is to react to one of these events, callback code blocks 
+must be assigned to the corresponding instance variables <i>:killDisplayFocus</i>
+<i>:killInputFocus</i>, <i>:setInputFocus</i> or <i>:setDisplayFocus</i>. It is
+important that a focus change is complete before SetAppFocus() is called
+again. Interrupting a focus change by calling SetAppFocus() from a callback
+code block can lead to unpredictable situations. In case the focus must be
+reset within this sequence of events for any reason, it is recommended that
+SetAppFocus() only be called after the <i>xbeP_SetDisplayFocus</i> event is
+retrieved with AppEvent().
+
+</p><a id="REF-02150-0170"></a><p class="Para"><b>XbpDialog on the OS/2 platform</b>
+
+</p><p class="Para">Under OS/2, an XbpDialog window has a second implicit window: the title
+bar. It is referenced in the instance variable <i>:titleBarArea</i>.
+
+</p><a id="REF-02150-0190"></a><p class="Para"><b>XbpDialog on Windows platforms</b>
+
+</p><p class="Para">Windows does not provide a separate implicit window for managing the
+title bar of an XbpDialog window. Thus, the instance variable
+<i>:titleBarArea</i> always contains NIL. For the configuration of an
+XbpDialog window, the instance variable <i>:taskList</i> plays
+an important role when the window is displayed on the desktop. See the
+description of configuration instance variables for details.
+</p><p class="Para">When using MDI client windows in an application, there are some particular
+technical features where Windows differs from OS/2
+(Note: an MDI client window is created when an XbpDialog window receives
+as parent the <i>:drawingArea</i> of another XbpDialog window): 
+</p><p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+-
+</span>
+If an XbpDialog window is to receive MDI client windows, it must have a
+menubar installed (see the method <i>:menuBar()</i>).
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+-
+</span>
+MDI client windows cannot have their own menubar.
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+-
+</span>
+It is not possible to create nested MDI client windows.
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+-
+</span>
+It is not possible to create an MDI client window with fixed size. The
+size of an MDI client window can always be changed by the user.
+
+</p>
+
+<h3 class="heading"><a name="REF-02150-0260">Class methods</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02150-0270" href="XbpDialog()$new().html">:new()</a></td>
+ <td class="Para" valign="top"><a id="REF-02150-0280"></a>Creates an instance of the XbpDialog class.
+
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="heading"><a name="REF-02150-0440">Configuration</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">The instance variables in this group configure system resources. If
+changes are made to these values, they must either be made before the
+<i>:create()</i> method is executed or the <i>:configure()</i> method must
+be used to activate the changes.
+</p>
+<br>
+<p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02150-0460" href="XbpDialog()$alwaysOnTop.html">:alwaysOnTop</a></td>
+ <td class="Para" valign="top">Determines whether the dialog window can be covered by other dialogs.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02150-0530" href="XbpDialog()$clipChildren.html">:clipChildren</a></td>
+ <td class="Para" valign="top">Determines whether the Xbase Parts in the child list are clipped during
+graphic output.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02150-0590" href="XbpDialog()$border.html">:border</a></td>
+ <td class="Para" valign="top"><a id="REF-02150-0620"></a>Border type for the dialog window.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02150-0670" href="XbpDialog()$gridMove.html">:gridMove</a></td>
+ <td class="Para" valign="top">Restricts the movement of the window to increments of <i>:fontWidth</i>
+when the mouse is used to move the window.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02150-0740" href="XbpDialog()$hideButton.html">:hideButton</a></td>
+ <td class="Para" valign="top"><a id="REF-02150-0770"></a>Displays the pushbutton to "hide" a dialog window.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02150-0810" href="XbpDialog()$icon.html">:icon</a></td>
+ <td class="Para" valign="top"><a id="REF-02150-0840"></a>The resource ID of an icon.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02150-0900" href="XbpDialog()$maxButton.html">:maxButton</a></td>
+ <td class="Para" valign="top"><a id="REF-02150-0930"></a>Displays the pushbutton for maximizing the dialog window.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02150-0980" href="XbpDialog()$minButton.html">:minButton</a></td>
+ <td class="Para" valign="top"><a id="REF-02150-1010"></a>Displays the pushbutton for minimizing the dialog window.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02150-1070" href="XbpDialog()$moveWithOwner.html">:moveWithOwner</a></td>
+ <td class="Para" valign="top"><a id="REF-02150-1100"></a>Moves the dialog window when the owner is moved.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02150-1130" href="XbpDialog()$origin.html">:origin</a></td>
+ <td class="Para" valign="top"><a id="REF-02150-1160"></a>Sets the origin of the coordinate system for the dialog window.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02150-1200" href="XbpDialog()$sysMenu.html">:sysMenu</a></td>
+ <td class="Para" valign="top"><a id="REF-02150-1230"></a>Determines whether to include the system menu in the title bar of the
+
+dialog window.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02150-1280" href="XbpDialog()$taskList.html">:taskList</a></td>
+ <td class="Para" valign="top"><a id="REF-02150-1310"></a>Determines whether the XbpDialog window is included as an item in the
+
+task list.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02150-1360" href="XbpDialog()$title.html">:title</a></td>
+ <td class="Para" valign="top"><a id="REF-02150-1390"></a>Title of the XbpDialog window
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02150-1420" href="XbpDialog()$titleBar.html">:titleBar</a></td>
+ <td class="Para" valign="top"><a id="REF-02150-1450"></a>Determines whether the title bar of the XbpDialog window is displayed.
+
+</td>
+</tr>
+
+ </table>
+</p>
+<h3 class="heading"><a name="REF-02150-1480">Runtime data</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02150-1490" href="XbpDialog()$clientSize.html">:clientSize</a></td>
+ <td class="Para" valign="top"><a id="REF-02150-1520"></a>Specifies the dimensions of the dialog inner area (drawing area).
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02150-1550" href="XbpDialog()$hasDisplayFocus.html">:hasDisplayFocus</a></td>
+ <td class="Para" valign="top"><a id="REF-02150-1580"></a>Specifies whether the dialog currently is the active window.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02150-1610" href="XbpDialog()$modalResult.html">:modalResult</a></td>
+ <td class="Para" valign="top"><a id="REF-02150-1640"></a>Specifies the result of a modal dialog.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02150-1700" href="XbpDialog()$drawingArea.html">:drawingArea</a></td>
+ <td class="Para" valign="top"><a id="REF-02150-1730"></a>The window for the drawing area of the dialog window.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02150-1770" href="XbpDialog()$maxSize.html">:maxSize</a></td>
+ <td class="Para" valign="top"><a id="REF-02150-1800"></a>Sets the maximum size for the dialog window.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02150-1830" href="XbpDialog()$minSize.html">:minSize</a></td>
+ <td class="Para" valign="top"><a id="REF-02150-1860"></a>Sets the minimum size for the dialog window.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02150-1890" href="XbpDialog()$titleBarArea.html">:titleBarArea</a></td>
+ <td class="Para" valign="top"><a id="REF-02150-1920"></a>The window for the title bar of the XbpDialog window.
+
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="heading"><a name="REF-02150-1960">Life cycle</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02150-1970" href="XbpDialog()$create().html">:create()</a></td>
+ <td class="Para" valign="top"><a id="REF-02150-1980"></a>Requests system resources for the XbpDialog object.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02150-2060" href="XbpDialog()$configure().html">:configure()</a></td>
+ <td class="Para" valign="top">Reconfigures the XbpDialog object after <i>:create()</i> has been
+executed.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02150-2150" href="XbpDialog()$destroy().html">:destroy()</a></td>
+ <td class="Para" valign="top">Releases the system resources of the XbpDialog object.
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="heading"><a name="REF-02150-2220">Methods</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02150-2240" href="XbpDialog()$showModal().html">:showModal()</a></td>
+ <td class="Para" valign="top"><a id="REF-02150-2250"></a>Displays the XbpDialog object as a modal dialog.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02150-2410" href="XbpDialog()$calcClientRect().html">:calcClientRect()</a></td>
+ <td class="Para" valign="top"><a id="REF-02150-2420"></a>Returns the inside dimensions of a dialog window.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02150-2500" href="XbpDialog()$calcFrameRect().html">:calcFrameRect()</a></td>
+ <td class="Para" valign="top"><a id="REF-02150-2510"></a>Returns the outside dimensions of the dialog window.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02150-2590" href="XbpDialog()$getFrameState().html">:getFrameState()</a></td>
+ <td class="Para" valign="top"><a id="REF-02150-2600"></a>Determines the current display state of the dialog window.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02150-2650" href="XbpDialog()$getTitle().html">:getTitle()</a></td>
+ <td class="Para" valign="top"><a id="REF-02150-2660"></a>Returns the title of the XbpDialog window.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02150-2710" href="XbpDialog()$hasMenuBar().html">:hasMenuBar()</a></td>
+ <td class="Para" valign="top"><a id="REF-02150-2720"></a><a id="REF-02150-2720" name="REF-02150-2720"></a><span class="updated">Specifies whether the XbpDialog object has a menu bar.
+
+</span></td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02150-2770" href="XbpDialog()$menuBar().html">:menuBar()</a></td>
+ <td class="Para" valign="top"><a id="REF-02150-2780"></a>Installs an XbpMenubar object in the XbpDialog window.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02150-2850" href="XbpDialog()$setFrameState().html">:setFrameState()</a></td>
+ <td class="Para" valign="top"><a id="REF-02150-2860"></a>Sets the display state of the XbpDialog window.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02150-2990" href="XbpDialog()$setTitle().html">:setTitle()</a></td>
+ <td class="Para" valign="top"><a id="REF-02150-3000"></a>Defines a new title for the XbpDialog window.
+
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="heading"><a name="REF-02150-3070">Events</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02150-3080" href="XbpDialog()xbeP_Close.html">xbeP_Close</a></td>
+ <td class="Para" valign="top"><a id="REF-02150-3090"></a>Dialog window is being closed.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02150-3150" href="XbpDialog()xbeP_Keyboard.html">xbeP_Keyboard</a></td>
+ <td class="Para" valign="top"><a id="REF-02150-3160"></a>Keyboard input received.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02150-3260" href="XbpDialog()xbeP_KillDisplayFocus.html">xbeP_KillDisplayFocus</a></td>
+ <td class="Para" valign="top"><a id="REF-02150-3270"></a>XbpDialog window is losing display focus.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02150-3340" href="XbpDialog()xbeP_SetDisplayFocus.html">xbeP_SetDisplayFocus</a></td>
+ <td class="Para" valign="top"><a id="REF-02150-3350"></a>XbpDialog window receives the display focus.
+
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="Heading" id="REF-02150-3410"><a name="Example">Parent, owner and child relationships for dialog windows </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-02150-3410"></a><pre class="Code">// The example demonstrates parent, owner, and child
+// relationships. Two dialog windows are created.
+// The first dialog has the "application window"
+// as its parent. The second dialog window can be
+// positioned freely on the screen, because the parent
+// is the desktop window. The owner is the same for
+// both dialog windows and is the "application window".
+// When the "application window" is minimized or moved,
+// the same action is executed for both dialog windows.
+// Both dialog windows include pushbuttons that control
+// the dialog windows.
+
+   #include "Xbp.ch"
+   #include "Appevent.ch"
+
+   PROCEDURE  Main
+      LOCAL nEvent, mp1, mp2, oXbp
+      LOCAL oDlg1, oDlg2, oDraw1, oDraw2, oBtn, bSetFocus, bKillFocus
+
+      SetColor("N/W")
+      CLS
+
+      bSetFocus  := {|mp1,mp2,obj| ;
+                      QOut( obj:title, "received the focus") }
+
+      bKillFocus :=  {|mp1,mp2,obj| ;
+                      QOut( obj:title, "lost the focus") }
+
+      // Create dialog window which can only be
+      // positioned within the application window
+      oDlg1         := XbpDialog():new( ,, {50,30}, {300,200} )
+      oDlg1:title   := "Parent is Application Window"
+      oDlg1:create()
+      oDlg1:setDisplayFocus  := bSetFocus
+      oDlg1:killDisplayFocus := bKillFocus
+
+      oDraw1 := oDlg1:drawingArea
+
+      // Create two pushbuttons in the dialog window (children)
+      // The parent of the pushbuttons is :drawingArea !
+      oBtn         := XbpPushButton():new( oDraw1 ,, {10,10}, {100,30} )
+      oBtn:caption := "Dialog 2"
+      oBtn:create()
+      oBtn:activate := {|| ;
+         IIf( oDlg2:getFrameState()==XBPDLG_FRAMESTAT_MINIMIZED, ;
+              oDlg2:setFrameState(XBPDLG_FRAMESTAT_NORMALIZED),NIL),;
+              SetAppFocus( oDlg2 ), QOut("Dialog 2") }
+
+      oBtn         := XbpPushButton():new( oDraw1,, {160,10}, {100,30} )
+      oBtn:caption := "Maximize"
+      oBtn:create()
+      oBtn:activate := ;
+         {|| oDlg1:setFrameState( XBPDLG_FRAMESTAT_MAXIMIZED ) }
+
+      // Create dialog window that can be
+      // positioned outside the application window
+      oDlg2       := XbpDialog():new( ,, {400,300}, {500,300} )
+      oDlg2:title := "Parent is Desktop - Owner is Application"
+      oDlg2:create( AppDesktop(), SetAppWindow() )
+      oDlg2:setDisplayFocus  := bSetFocus   //  ^ this is the owner
+      oDlg2:killDisplayFocus := bKillFocus
+
+      oDraw2 := oDlg2:drawingArea
+
+      // Create pushbutton that shifts the focus
+      // to the first dialog window
+      oBtn         := XbpPushButton():new( oDraw2 ,, {10,10}, {100,30} )
+      oBtn:caption := "Dialog 1"
+      oBtn:create()
+      oBtn:activate := {|| ;
+         IIf( oDlg1:getFrameState()==XBPDLG_FRAMESTAT_MINIMIZED   , ;
+              oDlg1:setFrameState(XBPDLG_FRAMESTAT_NORMALIZED), NIL), ;
+              SetAppFocus( oDlg1 ), QOut("Dialog 1") }
+
+      // Event loop
+      nEvent := 0
+      DO WHILE nEvent &lt;&gt; xbeP_Close
+         nEvent := AppEvent( @mp1, @mp2, @oXbp )
+         oXbp:handleEvent( nEvent, mp1, mp2 )
+      ENDDO
+   RETURN
+</pre><h3 class="Heading" id="REF-02150-3420"><a name="Example">Dialog window with menu </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-02150-3420"></a><pre class="Code">// The example demonstrates how a menu can be
+// constructed within a dialog window. A menu bar
+// is created with only one menu item that calls
+// a submenu.
+
+   #include "Appevent.ch"
+
+   PROCEDURE  Main
+      LOCAL nEvent, mp1, mp2, oXbp
+      LOCAL oDlg, oMenuBar, oMenu
+
+      SetColor("N/W")
+      CLS
+
+      // Create dialog
+      oDlg         := XbpDialog():new( AppDesktop() ,, ;
+                                       {30,50}, {400,250} )
+      oDlg:title   := "Xbase++ Dialog with Menubar"
+      oDlg:create()
+
+      // Create XbpMenubar in the dialog
+      oMenuBar     := oDlg:menuBar()
+
+      // Create submenu and specify the menu bar as parent
+      oMenu        := XbpMenu():New( oMenuBar ):create()
+      oMenu:title  := "~SubMenu"
+      oMenu:addItem( { "~First ", {|| QOut("First") } } )
+      oMenu:addItem( { "~Second", {|| QOut("Second")} } )
+
+      // Attach submenu to menu bar
+      oMenubar:addItem( { oMenu, NIL } )
+
+      nEvent := 0
+      DO WHILE nEvent &lt;&gt; xbeP_Close
+         nEvent := AppEvent( @mp1, @mp2, @oXbp )
+         oXbp:handleEvent( nEvent, mp1, mp2 )
+      ENDDO
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="../xppfcref/AppEvent().html">AppEvent()</a>
+<br>
+<a href="XbpCrt().html">XbpCrt()</a>
+<br>
+<a href="XbpIWindow().html">XbpIWindow()</a>
+<br>
+<a href="XbpMenuBar().html">XbpMenuBar()</a>
+<br>
+<a href="XbpWindow().html">XbpWindow()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+xbp.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+xppdui.lib
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+xppdui.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

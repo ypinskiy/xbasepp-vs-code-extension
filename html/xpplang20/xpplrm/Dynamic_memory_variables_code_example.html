@@ -1,0 +1,168 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Dynamic memory variables - code example</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-00460-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BGR";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-00470-0000" href="Field_variables_code_example.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-00450-0000" href="Lexical_memory_variables_code_example.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Dynamic memory variables - code example</span>
+<a id="REF-00460-0010"></a><p class="Para">
+Xbase++ is one of the few program languages which allows dynamic memory
+variables as well as lexical memory variables. When variables are not
+declared within a program, they are created as dynamic memory variables
+of the storage class PRIVATE. The following example shows valid program
+code using two undeclared variables:
+
+</p><pre class="Code">   PROCEDURE Main
+
+      dDate := Date()               // undeclared memory
+      cDay  := CDow(dDate)          // variable
+
+      ? "Today is "+ cDay + ", " + dDate
+                                    // result:
+                                    // Today is Tuesday, 12/06/94
+   RETURN
+</pre>
+<p class="Para">The two variables <i>dDate</i> and <i>cDay</i> are created at runtime of the
+program. Since values are assigned to them, they are also initialized.
+Accessing undeclared memory variables which are not initialized leads to
+runtime errors. While undeclared variables are allowed, well written
+programs do not contain undeclared variables for reasons including
+program reliability. The Xbase++ compiler offers an option to output a
+warning message on the screen when it encounters an undeclared variable.
+</p><p class="Para">For the compiler to generate optimal code, the program example above
+must appear as follows:
+</p><pre class="Code">   PROCEDURE Main
+      MEMVAR dDate, cDay            // declare dynamic
+                                    // memory variable
+      PRIVATE dDate := Date()       // create and initialize
+      PRIVATE cDay  := CDow(dDate)  // PRIVATE variables
+
+      ? "Today is "+ cDay + ", " + dDate
+   RETURN
+</pre>
+<p class="Para">The two dynamic variables are now declared as memory variables by
+<i>MEMVAR</i> and are associated with the storage class PRIVATE by the
+keyword <i>PRIVATE</i>. The declaration using <i>MEMVAR</i> is limited to
+the procedure <i>Main</i> in the example . The declaration <i>MEMVAR</i>,
+just like <i>STATIC</i>, can appear before the first declaration of a
+procedure or function at the very beginning of a program file. When it
+appears here, the declaration has file-wide visibility. The following
+example shows this process and demonstrates characteristics of PRIVATE
+and PUBLIC variables:
+
+</p><pre class="Code">   MEMVAR varA, varB, varC, varD, varE // file-wide MEMVAR declaration
+
+   **************
+   PROCEDURE Main
+      PRIVATE varA := "A", varB := "B", varC := "C"
+
+      ? varA, varB, varC               // result: A B C
+      Proc1()
+      ? varA, varB, varC, varD, varE   // result: A 2 C 4 e
+
+   RETURN
+
+   ***************
+   PROCEDURE Proc1
+      PRIVATE varA := "a"            // new PRIVATE variable supersedes
+                                     // old PRIVATE variable varA
+      PUBLIC  varD := "d", varE := "e" // new PUBLIC variables
+
+      ? varA, varB, varC, varD, varE   // result: a B C d e
+      Proc2()
+      ? varA, varB, varC, varD, varE   // result: 1 2 C 4 e
+
+   RETURN
+
+   ***************
+   PROCEDURE Proc2
+      PRIVATE varE := "5"              // new PRIVATE variable covers
+                                       // existing PUBLIC variable varE
+
+      varA := "1"                      // PRIVATE varA created in Proc1
+      varB := "2"                      // PRIVATE varB created in Main
+      varD := "4"                      // PUBLIC varD created in Proc1
+
+      ? varA, varB, varC, varD, varE   // result: 1 2 C 4 5
+
+   RETURN
+</pre>
+<p class="Para">The example program shows the ease and danger of using dynamic memory
+variables. They are easier to use because they need not be declared but
+they can cause serious programming errors due to their visibility. The
+example should be read carefully in order to thoroughly understand the
+rules about lifetime and visibility of dynamically scoped memory
+variables.
+
+</p><p class="Para">All variables <i>varA</i> to <i>varE</i><i> </i> are declared at the start as
+<i>MEMVAR</i> and are displayed on the screen in each of the three
+procedures <i>Main</i>, <i>Proc1</i> and <i>Proc2</i>. In <i>Main</i> and
+<i>Proc1</i>, the display occurs before and after calling a subroutine.
+The variable <i>varC</i> is created in <i>Main</i> and is later shown to be
+unchanged. The PRIVATE variable <i>varA</i> gets a new value assigned to
+it in each procedure, but in <i>Proc1</i> a new variable with this
+identifier is created and it is this variable that gets the new value
+in <i>Proc2</i>. <i>varA</i> in the procedure <i>Main</i> remains unchanged.
+The variable <i>varB</i> is visible down the call stack. It is unchanged
+in <i>Proc1</i> and has a new value assigned in <i>Proc2</i>. It retains
+this value in the procedure <i>Main</i> after completion of the
+subroutines.
+
+</p><p class="Para">The PUBLIC variables are first created in <i>Proc1</i>, but remain after
+this procedure returns. The PRIVATE variable <i>varA</i> is also
+recreated in <i>Proc1</i>. But this variable does not remain and is
+released after termination of <i>Proc1</i>. This allows the variable
+<i>varA</i> created in <i>Main</i> to again be visible. In <i>Proc2</i> a
+PRIVATE variable <i>varE</i> is created which supersedes the PUBLIC
+variable of the same name. After termination of the procedure
+<i>Proc2</i>, the PUBLIC variable <i>varE</i> becomes visible again.
+
+</p><p class="Para">The example illustrates the ability of dynamic variables to obscure
+existing memory variables having the same identifier so that the
+existing variables are no longer visible. This process can cause very
+serious programming errors. Dynamic memory variables should only be used
+when they present a genuine advantage over lexical memory variables in a
+specific situation.
+</p><p class="Para">It is suggested that all values which must have global visibility be
+kept in PUBLIC variables (example: system state variables). Dynamic
+memory variables have an advantage over lexical variables in that they
+can be referenced in macro expressions (see the
+section <a id="REF-00640-0000" href="Macro_operator.html">"Macro operator"</a> in the chapter
+"Functions, Procedures and Special Operators"). The essential advantage
+of dynamic memory variables,
+however, is that they can be saved in a file at runtime using the
+command <i>SAVE</i> and be reloaded later into the program using
+<i>RESTORE</i>. This allows arrays and code blocks, which cannot
+generally be stored by a DatabaseEngine, to be saved to disk.
+
+</p></div><!-- id="content" -->
+</body>
+</html>

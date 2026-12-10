@@ -1,0 +1,211 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DbCopyExtStruct()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-03940-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-03950-0000" href="DbCopyStruct().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-03930-0000" href="DbContinue().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DbCopyExtStruct().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DbCopyExtStruct().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DbCopyExtStruct().html#Example')">Example</a>
+</li>
+<li>
+<a href="DbCopyExtStruct().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DbCopyExtStruct()</h1>
+<a id="REF-03940-0010"></a><p class="descr">Copies the field structure from a work area into a structure extended
+
+file.
+</p>
+<a name="syntax" /><pre class="Syntax">DbCopyExtStruct( &lt;cFilename&gt; ) --&gt; lSuccess
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cFilename&gt;
+</dt><dd><p class="Para"><i>&lt;cFilename&gt;</i> is a character string containing the name of the
+structure extended file where the file structure of the work area is
+copied.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function DbCopyExtStruct() returns the value .T. (true) when the
+structure extended file <i>&lt;cFilename&gt;</i> could be created, otherwise
+it returns .F. (false).
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<a id="REF-03940-0080"></a><p class="Para">
+The database function DbCopyExtStruct() copies the field definitions
+from a work area into a file. This file is called a "structure extended"
+file since it contains the structure description of a separate file. It
+uses the same file format (is managed by the same Data Base Engine) as
+the file whose field structure it describes.
+</p><a id="REF-03940-0090"></a><p class="Para">A structure extended file has at least four fields with each record
+containing information about a field of another file. The predefined
+fields of a structure extended file are listed in the following table:
+
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="4">Fields of a structure extended file</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Field name</td>
+
+<td class="xpprefcoltitle">Field type</td>
+
+<td class="xpprefcoltitle">Field length</td>
+
+<td class="xpprefcoltitle">Decimal places</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>FIELD_NAME</td>
+<td>Character</td>
+<td>10</td>
+<td>0</td>
+</tr>
+
+<tr>
+<td>FIELD_TYPE</td>
+<td>Character</td>
+<td> 1</td>
+<td>0</td>
+</tr>
+
+<tr>
+<td>FIELD_LEN</td>
+<td>Numeric</td>
+<td> 5</td>
+<td>0</td>
+</tr>
+
+<tr>
+<td>FIELD_DEC</td>
+<td>Numeric</td>
+<td> 4</td>
+<td>0</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">The function DbCreateExtStruct() resembles the function DbStruct()
+which returns the field specifications in a two dimensional array.
+DbCreateExtStruct() writes this information into a file instead of an
+array. The function is also used define or change the file or field
+structure of database files at runtime of an Xbase++ application. A new
+file can be created from this information using the function
+DbCreateFrom().
+</p><p class="Para"><b>Note:</b> Contrary to dBase or Clipper the length of the field
+FIELD_LEN is not 3 but 5. The length of a character field with more than
+999 characters can be entered directly and no longer needs to be encoded
+using the decimal places FIELD_DEC.
+</p>
+<h3 class="Heading" id="REF-03940-0130"><a name="Example">DbCopyExtStruct() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, the file structure of a customer file is
+// modified using a structure extended file. A new field
+// is added for the Fax number of a customer.
+
+   PROCEDURE Main
+
+      DbUseArea( , , "Customer" )            // open file
+      DbCopyExtStruct( "Struct" )            // copy structure
+
+      DbUseArea( , , "Struct" )              // open structure extended
+      DbAppend()                             // file and enter new
+      FIELD-&gt;Field_Name := "FAXNo"           // field definition
+      FIELD-&gt;Field_Type := "C"
+      FIELD-&gt;Field_Len  := 15
+      FIELD-&gt;Field_Dec  :=  0
+      DbCloseArea()
+                                             // backup copy of
+      FRename( "Customer.dbf", "Temp.dbf" )  //  - DBF file
+      Frename( "Customer.dbt", "Temp.dbt" )  //  - Memo file
+
+      DbCreateFrom( "Customer", "Struct" )   // create new file
+      DbUseArea( , , "Customer" )            // open file
+
+      DbImport( "Temp" )                     // import records
+                                             // from backup copy
+      DbCloseArea()
+                                             // rename files
+      FRename( "Temp.dbf", "Customer.bak" )  //  - DBF file
+      FRename( "Temp.dbt", "Customer.tbk" )  //  - Memo file
+      FErase( "Struct.dbf" )                 // delete structure
+                                             // extended file
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="COPY_STRUCTURE_EXTENDED.html">COPY STRUCTURE EXTENDED</a>
+<br>
+<a href="DbCopyStruct().html">DbCopyStruct()</a>
+<br>
+<a href="DbCreate().html">DbCreate()</a>
+<br>
+<a href="DbCreateFrom().html">DbCreateFrom()</a>
+<br>
+<a href="DbStruct().html">DbStruct()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

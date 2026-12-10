@@ -1,0 +1,128 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DbRUnlock()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04440-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04450-0000" href="DbScope().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04430-0000" href="DbRSuspendSelect().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DbRUnlock().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DbRUnlock().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DbRUnlock().html#Example')">Example</a>
+</li>
+<li>
+<a href="DbRUnlock().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DbRUnlock()</h1>
+<a id="REF-04440-0010"></a><p class="descr">Release record locks in a work area.
+
+</p>
+<a name="syntax" /><pre class="Syntax">DbRUnlock( [&lt;xRecordID&gt;] ) --&gt; NIL
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;xRecordID&gt;
+</dt><dd><p class="Para"><i>&lt;xRecordID&gt;</i> is an expression clearly identifying a record. It is
+predetermined by the file format of the data file. For DBF files
+<i>&lt;xRecordID&gt;</i> is a numeric value designating the record number
+(RecNo()) of the record whose record lock is to be released. If
+<i>&lt;xRecordID&gt;</i> is not specified, all existing record locks in the
+work area are released.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of DbRUnlock() is always NIL.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The database function DbRUnlock() releases existing record locks in
+a work area. If a record ID <i>&lt;xRecordID&gt;</i> is specified, the record
+lock is released only for this record. The function DbRUnlock()
+allows selective releasing of individual locks when multiple data
+records are locked in a work area. This is not possible with the
+function DbUnlock(). If no record ID is specified, DbRUnlock() behaves
+like DbUnlock(), meaning all existing record locks are released. If the
+function is called without the alias operator, it releases the locks in
+the current work area. This function is only meaningful when files are
+open in the SHARED mode.
+</p>
+<h3 class="Heading" id="REF-04440-0090"><a name="Example">DbRUnlock() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example shows a function which processes an array
+// containing record IDs. The record locks of the data
+// records specified in the array are released. The return
+// value is the return value of DbRLockList(), which is
+// an array containing the records which are still
+// locked.
+
+   FUNCTION UnLockRecords( aRecordID )
+      LOCAL n, nMax
+
+      nMax  := Len( aRecordID )
+      IF nMax == 0
+         DbRUnlock()                    // release all record locks
+      ELSE
+         FOR n := 1 TO nMax
+            DbRUnlock( aRecordID[ n ] ) // release individual
+         NEXT                           // record locks
+      ENDIF
+   RETURN DbRLockList()                 // records which are still
+                                        // locked are returned
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DbRLock().html">DbRLock()</a>
+<br>
+<a href="DbRLockList().html">DbRLockList()</a>
+<br>
+<a href="DbUnlock().html">DbUnlock()</a>
+<br>
+<a href="RLock().html">RLock()</a>
+<br>
+<a href="UNLOCK.html">UNLOCK</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

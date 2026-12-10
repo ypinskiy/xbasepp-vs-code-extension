@@ -1,0 +1,67 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>The complete presentation space - XbpPresSpace()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-01550-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-01560-0000" href="Graphic_output_devices.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-01540-0000" href="The_high_speed_presentation_space_Xbp$lockPS().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">The complete presentation space - XbpPresSpace()</span>
+<a id="GUD-01550-0010"></a><p class="Para">
+Instances of the XbpPresSpace class are complete presentation spaces (PS).
+They can be used by all functions of the GRA Engine. This includes complex
+graphic output that consists of graphic segments. If a complex graphic is 
+to be displayed in Xbase Parts subclassed from XbpWindow, an XbpPresSpace 
+object must be connected to the window device of this Xbase Part. If a 
+drawing is displayed in an XbpDialog window, for example, the output device 
+is <i>XbpDialog:drawingArea</i> and the PS must be connected to its window 
+device:
+
+</p><pre class="Code">    oDialog := XbpDialog():new()               // Create an XbpDialog
+    oDialog:create( ,, {0,0}, {600,400} )      // window
+
+    oPS     := XbpPresSpace():new()            // Create a PS
+    oDevice := oDialog:drawingArea:winDevice() // Get the device context
+
+    oPS:create( oDevice )                      // Link device context
+                                               // to PS
+    GraLine( oPS, {0,0}, {600,400} )           // Display drawing
+</pre>
+<p class="Para">The example demonstrates different steps necessary for using a
+complete PS. The device context (the output device) is returned by the
+<i>:winDevice()</i> method, and linked to the PS by passing it to the
+<i>:create()</i> method. Then a drawing can be created in the PS using
+Gra..() functions and the output appears in the XbpDialog window. Since
+the PS does not buffer screen output, the code that creates a drawing must
+repeatedly be executed after xbeP_Paint events.
+
+
+</p></div><!-- id="content" -->
+</body>
+</html>

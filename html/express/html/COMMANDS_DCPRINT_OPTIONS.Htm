@@ -1,0 +1,333 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCPRINT OPTIONS</h2>
+<h3>Create an option array for setting printing defaults</h3>
+ DCPRINT OPTIONS will create an option array to be used later
+ with the DCPRINT ON command or DC_PrintFile() function.
+
+<h3>Syntax:</h3><pre>DCPRINT OPTIONS ;    
+   [<a href=#DCPRINTOPTIONS:TO>TO</a> &#060aOptions&#062] ;   
+   [<a href=#DCPRINTOPTIONS:NAME>NAME</a> &#060cPrinterName&#062] ;    
+   [<a href=#DCPRINTOPTIONS:SIZE>SIZE</a> &#060nRows&#062,&#060nCols&#062] ;    
+   [<a href=#DCPRINTOPTIONS:PAGES>PAGES</a> &#060nFrom&#062,&#060nTo&#062] ;    
+   [<a href=#DCPRINTOPTIONS:VIEWPORT>VIEWPORT</a> &#060nX1&#062,&#060nY1&#062,&#060nX2&#062,&#060nY2&#062] ;  
+   [<a href=#DCPRINTOPTIONS:ALLPAGES>ALLPAGES</a>] ;
+   [<a href=#DCPRINTOPTIONS:COPIES>COPIES</a> &#060nCopies&#062] ;
+   [<a href=#DCPRINTOPTIONS:COPYLOOP>COPYLOOP</a>] ;
+   [<a href=#DCPRINTOPTIONS:COLLATE>COLLATE</a>] ;    
+   [<a href=#DCPRINTOPTIONS:TOFILE>TOFILE</a>] ;    
+   [<a href=#DCPRINTOPTIONS:TEXTONLY>TEXTONLY</a> [OUTFILE &#060cOutFile&#062 [OVERWRITE] [APPEND]] ;
+   [<a href=#DCPRINTOPTIONS:FONT>FONT</a> &#060ocFont&#062] ;
+   [<a href=#DCPRINTOPTIONS:FIXED>FIXED</a>] ;    
+   [<a href=#DCPRINTOPTIONS:NOSCALE>NOSCALE</a>] [PIXEL] ;    
+   [<a href=#DCPRINTOPTIONS:PAGESIZE>PAGESIZE</a> &#060aPageSize&#062] ;
+   [<a href=#DCPRINTOPTIONS:UNITS>UNITS</a> &#060nUnits&#062] ;
+   [<a href=#DCPRINTOPTIONS:USEDEFAULT>USEDEFAULT</a> ] ;
+   [<a href=#DCPRINTOPTIONS:FORCEPRINTDIALOG>FORCEPRINTDIALOG</a>] ;
+   [<a href=#DCPRINTOPTIONS:HANDLER>HANDLER</a> &#060bHandler&#062] ;
+   [<a href=#DCPRINTOPTIONS:FONTBUTTON>FONTBUTTON</a>] ;
+   [<a href=#DCPRINTOPTIONS:ORIENTATION>ORIENTATION</a> &#060nOrientation&#062] ;
+   [<a href=#DCPRINTOPTIONS:PAPERBIN>PAPERBIN</a> &#060nPaperBin&#062] ;
+   [<a href=#DCPRINTOPTIONS:FORMSIZE>FORMSIZE</a> &#060nFormSize&#062] ;
+   [<a href=#DCPRINTOPTIONS:DUPLEXMODE>DUPLEXMODE</a> &#060nDuplexMode&#062] ;
+   [<a href=#DCPRINTOPTIONS:COLORMODE>COLORMODE</a> &#060nColorMode&#062] ;
+   [<a href=#DCPRINTOPTIONS:RESOLUTION>RESOLUTION</a> &#060nResolution&#062] ;
+   [<a href=#DCPRINTOPTIONS:MARGIN>MARGIN</a> &#060anMargin&#062] ;
+   [<a href=#DCPRINTOPTIONS:TITLE>TITLE</a> &#060cTitle&#062] ;
+   [<a href=#DCPRINTOPTIONS:CANCELENABLE>CANCELENABLE</a>] ;
+   [<a href=#DCPRINTOPTIONS:AUTOEJECT>AUTOEJECT</a>] ;
+   [<a href=#DCPRINTOPTIONS:DIALOGSTYLE>DIALOGSTYLE</a> &#060nDialogStyle&#062] ;
+   [<a href=#DCPRINTOPTIONS:GRID>GRID</a>] ;
+   [<a href=#DCPRINTOPTIONS:PREVIEW>PREVIEW</a>] ;
+     [<a href=#DCPRINTOPTIONS:ZOOMFACTOR>ZOOMFACTOR</a> &#060nZoomFactor&#062 [,&#060nZoomIncr&#062]] ;
+     [<a href=#DCPRINTOPTIONS:SCROLLFACTOR>SCROLLFACTOR</a> &#060nScrollFactor&#062] ;
+     [<a href=#DCPRINTOPTIONS:PPOSITION>PPOSITION</a> &#060nStartCol&#062,&#060nStartRow&#062] ;
+     [<a href=#DCPRINTOPTIONS:PSIZE>PSIZE</a> &#060nWidth&#062,&#060nHeight&#062] ;
+     [<a href=#DCPRINTOPTIONS:NOSTOP>NOSTOP</a>] ;
+     [<a href=#DCPRINTOPTIONS:HIDE>HIDE</a>] ;
+     [<a href=#DCPRINTOPTIONS:NOPRINTBUTTON>NOPRINTBUTTON</a>] ;
+     [<a href=#DCPRINTOPTIONS:BUSYMESSAGE>BUSYMESSAGE</a> &#060cBusyMsg&#062]
+
+
+
+ 
+
+</pre>
+<h3>Arguments:</h3><pre><a name="DCPRINTOPTIONS:TO"></a>TO &#060aOptions&#062 is the array to store the print options.
+
+<a name="DCPRINTOPTIONS:NAME"></a>NAME &#060cPrinterName&#062 is the name of the printer.  If 
+this argument is not used, a printer dialog will appear
+for the operator to choose a printer and other options.
+
+<a name="DCPRINTOPTIONS:SIZE"></a>SIZE &#060nRows&#062, &#060nCols&#062 is the number of print rows and columns. 
+The default is 66 rows, 80 columns for compatibility with existing
+Xbase language reports.  This establishes a "grid" on the page 
+so the page may be addressed using text-based coordinates.  To 
+get tighter control of the pen location on the paper use very 
+high numbers, such as 660,800.  When using commands such as 
+@ &#060nRow&#062, &#060nCol&#062 DCPRINT SAY, the &#060nRow&#062 and &#060nCol&#062 coordinates
+are the grid coordinates.
+
+<a name="DCPRINTOPTIONS:PAGES"></a>PAGES &#060nFrom&#062, &#060nTo&#062 is the starting and ending page.
+The default is All pages.
+
+<a name="DCPRINTOPTIONS:VIEWPORT"></a>VIEWPORT &#060nX1&#062, &#060nY1&#062, &#060nX2&#062, &#060nY2&#062 contains the coordinates for
+the lower left and upper right corners of the viewport. Including
+this parameter is optional and sets the size of the viewport. 
+
+The viewport is important for graphic output in the device context
+linked to the printer or preview presentation space. The viewport
+coordinates are relative to the point {0,0} of the output device 
+or device context. In the viewport itself everything is displayed
+that is visible in the page of the presentation space. The 
+viewport contents are transferred to the output device (the device
+context). 
+
+Note: When dimensioning the viewport two automatic graphic 
+transformations are performed. One is the transformation of the 
+page to the viewport and the other is the transformation of the
+viewport to the output device (the device context). See the 
+Xbase++ documentation for more information about the ViewPort.
+
+<a name="DCPRINTOPTIONS:ALLPAGES"></a>ALLPAGES will disable the users selection of pages to print
+in the printer dialog window.
+
+<a name="DCPRINTOPTIONS:COPIES"></a>COPIES &#060nCopies&#062 is the number of copies to print.  The
+default is 1.  
+
+<a name="DCPRINTOPTIONS:COLLATE"></a>COLLATE will collate the pages.
+
+<a name="DCPRINTOPTIONS:COPYLOOP"></a>COPYLOOP is used to disable the sending of the request to the
+print driver to print multiple copies.  If the user selects
+copies from the print dialog screen the value selected will be
+placed in the oPrinter:nCopies variable and the programmer must
+used this value in a FOR..NEXT loop to print multiple copies.
+
+<a name="DCPRINTOPTIONS:TOFILE"></a>TOFILE is used to send the print job to a file rather than 
+directly to the print spooler. The user will be prompted for 
+the name of a print image file to create unless the OUTFILE 
+&#060cOutFile&#062 clause is used.  The file that is created may be 
+later sent to the print spooler via RunShell() as per the 
+following example:
+ 
+ DCPRINT ON TOFILE JUNK.PRN
+ ..... print commands
+ RunShell( '/C COPY JUNK.PRN \\gigadrive\sc254887_p1' )
+
+<a name="DCPRINTOPTIONS:FONT"></a>FONT &#060ocFont&#062 is the starting font.  May be a character string 
+with a Font name or a font object.  Default is 12.Courier.
+
+<a name="DCPRINTOPTIONS:FIXED"></a>FIXED will print each character in fixed columns (even when 
+using proportional fonts).  If argument is not used, 
+characters will be printed in the same proportion as the 
+chosen font.
+
+<a name="DCPRINTOPTIONS:NOSCALE"></a>NOSCALE or PIXEL will cause coordinates NOT to be text-based.  
+Normally, coordinates are text-based and are scaled to the 
+<a name="DCPRINTOPTIONS:UNITS"></a>coordinate system defined by the UNITS command.  The scaling is
+based on the SIZE clause.
+
+<a name="DCPRINTOPTIONS:PAGESIZE"></a>PAGESIZE &#060aPageSize) determines the page size of the presentation
+space. &#060aPageSize&#062 is an array of two elements that specifies the
+dimensions of the page in the x and y direction (X = width, 
+Y = height). The page size depends on the unit &#060nUnits&#062 of the 
+coordinate system. The origin of the coordinate system( the point
+{0,0}) is the lower left corner of the page. 
+
+UNITS &#060nUnits&#062 optionally sets the unit for the coordinate system
+of the presentation space. The default unit is pixel. To define a
+different unit, a #define constant must be passed for &#060nUnits&#062 . 
+The following table lists the valid constants for &#060nUnits&#062 . 
+
+ Constant          Description                                                   
+
+ GRA_PU_ARBITRARY  Any unit. The coordinate system is scaled to 
+                   the viewport.    
+ GRA_PU_PIXEL      Unit is a pixel                                               
+ GRA_PU_LOMETRIC * Unit is 0.1 millimeter                                        
+ GRA_PU_HIMETRIC   Unit is 0.01 millimeter                                       
+ GRA_PU_LOENGLISH  Unit is 0.1 inch                                              
+ GRA_PU_HIENGLISH  Unit is 0.01 inch                                             
+ GRA_PU_TWIPS      Unit is 1/1440 inch                                           
+
+*) Default value
+
+
+<a name="DCPRINTOPTIONS:TEXTONLY"></a>TEXTONLY will output the report in text-only mode.  The user will
+be prompted for the name of a text file to create unless the 
+OUTFILE &#060cOutFile&#062 clause is used.  Only text commands will be
+processed in TEXTONLY mode.  OVERWRITE will automatically 
+overwrite any existing file.  APPEND will automatically append
+the output to the existing file.
+
+<a name="DCPRINTOPTIONS:USEDEFAULT"></a>USEDEFAULT will send the print job to the currently selected
+Windows default printer driver without displaying a Printer 
+dialog window (unless FORCEPRINTDIALOG) is used.  
+
+<a name="DCPRINTOPTIONS:FORCEPRINTDIALOG"></a>FORCEPRINTDIALOG will force the Printer dialog window to be 
+displayed.
+
+<a name="DCPRINTOPTIONS:HANDLER"></a>HANDLER &#060bHandler&#062 is a codeblock to evaluate in the event loop
+of the preview window.  This gives the programmer control over
+previewing operations.  The DC_Printer() object is passed as a
+parameter when evaluating the code block.  A numeric value is
+returned from the code block:
+
+  VALUE             FUNCTION
+ ------------------ -----------------------------------------
+ DCGUI_NONE         Normal operation
+ DCGUI_IGNORE       Ignore this event (do not handle it)
+ DCGUI_EXIT_OK      Exit the event loop and return control
+                    to printing loop.
+ DCGUI_EXIT_ABORT   Exit the event loop and set the ::terminated
+                    flag of the DC_Printer() object to abort
+                    the print routine.
+
+<a name="DCPRINTOPTIONS:FONTBUTTON"></a>FONTBUTTON will enable the FONT button on the Printer dialog
+for the operator to select a font for the print operation.  
+Note: Any FONT clause in DCPRINT commands will override the
+selection by the operator.
+
+<a name="DCPRINTOPTIONS:ORIENTATION"></a>ORIENTATION &#060nOrientation&#062 is used to select the paper orientation
+the output is to the printer.
+
+  &#060nOrientation&#062    Mode
+  --------------    ----------------------------
+        1           Portrait (default)
+        2           Landscape
+
+<a name="DCPRINTOPTIONS:PAPERBIN"></a>PAPERBIN &#060nPaperBin&#062 is used to instruct the printer which paper
+bin to use for the print job.  A #define constant from XBPDEV.CH 
+must be used for &#060nPaperBin&#062 . Valid constants have the prefix 
+XBPPRN_PAPERBIN_. 
+
+<a name="DCPRINTOPTIONS:FORMSIZE"></a>FORMSIZE &#060nFormSize&#062 is used to instruct the printer what paper
+format is being used. Common formats are Letter, Legal or A4.
+They are selected by their numeric ID which is available as a
+#define constant from XBPDEV.CH.  Valid constants have the prefix
+XBPPRN_FORMSIZE_.
+
+<a name="DCPRINTOPTIONS:DUPLEXMODE"></a>DUPLEXMODE &#060nDuplexMode&#062 is used to set the duplex mode for 
+double-sided printing.  The mode is selected by a numeric ID 
+which is available as a #define constant from XBPDEV.CH.  Valid
+constants have the prefix XBPPRN_DUPLEXMODE_.
+
+<a name="DCPRINTOPTIONS:COLORMODE"></a>COLORMODE &#060nColorMode&#062 is used to set the color mode for printing.  
+The mode is selected by a numeric ID which is available as a 
+#define constant from XBPDEV.CH.  Valid constants have the prefix 
+XBPPRN_COLORMODE_.
+
+<a name="DCPRINTOPTIONS:RESOLUTION"></a>RESOLUTION &#060nResolution&#062 is used to set the resolution for printing.  
+The mode is selected by a numeric ID which is available as a 
+#define constant from XBPDEV.CH.  Valid constants have the prefix 
+XBPPRN_RESOLUTION_.
+
+<a name="DCPRINTOPTIONS:MARGIN"></a>MARGIN &#060anMargin&#062 may be a numeric value or an array of two 
+numeric values.  If it is a numeric value, then this will be the
+value of the left margin.  If it is an array, then the first
+element is the TOP margin and the second element is the LEFT
+margin.  The margins may be negative and/or decimal values.
+
+<a name="DCPRINTOPTIONS:TITLE"></a>TITLE &#060cTitle&#062 is the title to display in the title bar area of the
+Preview window and the Printer Dialog window.   This is also the
+name of the print job that is sent to the spooler.
+
+<a name="DCPRINTOPTIONS:CANCELENABLE"></a>CANCELENABLE will display a dialog window during printing that
+includes a CANCEL button to cancel the print job.
+
+<a name="DCPRINTOPTIONS:AUTOEJECT"></a>AUTOEJECT will cause an automatic page eject whenever an 
+attempt is made to print past the last print row defined by the
+SIZE &#060nRows&#062, &#060nCols&#062 command or whenever an attempt is made to
+print to a row that is higher on the page than the last printed
+row.  This feature is provided for compatability with existing
+Clipper reports.
+
+<a name="DCPRINTOPTIONS:DIALOGSTYLE"></a>DIALOGSTYLE &#060nDialogStyle&#062 allows users of eXPress++ 1.3 and earlier 
+versions to display the same style dialog in their 1.5 applications
+as was displayed in 1.3.  Xbase++ 1.5 introduced a new 
+XbpPrinterDialog() class which was incorporated in eXPress++ 1.5.  
+This new dialog is created by the print driver whereas the old 
+dialog was created by eXPress++ and also included a FONT button for
+selecting a print font.  DIALOGSTYLE DCPRINT_DIALOG_EXPRESS will
+display the 1.3 style printer dialog.
+
+<a name="DCPRINTOPTIONS:GRID"></a>GRID will print a cross-hatch grid on the paper or preview 
+window at each text-based row and column defined by the SIZE 
+clause.  The grid will also include row/column numbers at the 
+top and left border.  The GRID option will aid in the designing
+of reports.
+
+<a name="DCPRINTOPTIONS:PREVIEW"></a>PREVIEW will cause the printed output to be sent to the 
+display rather than the print device.  The PREVIEW arguments
+causes the methods of the DC_PRINTER() class to write to an
+XbpDialog() GUI dialog screen rather than to an XbpPrinter()
+object.  
+
+<a name="DCPRINTOPTIONS:ZOOMFACTOR"></a>ZOOMFACTOR &#060nZoomFactor&#062 is a numeric value to use as the 
+base for the initial zoom value of the Preview window.  This
+clause is used only in PREVIEW mode. The default is 1.0.  A
+higher number will cause the text and graphics in the screen
+to be larger.  The minimum value is .25.  Numeric values from 
+0.25 to 4.00 are recommended.  &#060nZoomIncr&#062 is a numeric value 
+specifying the zoom resolution.  A smaller number will cause 
+each click of the ZOOM+/ZOOM- key to have a smaller change.  
+The default value is .25.
+
+<a name="DCPRINTOPTIONS:SCROLLFACTOR"></a>SCROLLFACTOR &#060nScrollFactor&#062 is used to set the sensitivity of
+the scroll bars in the PREVIEW window.  The default is 40.
+
+<a name="DCPRINTOPTIONS:PPOSITION"></a>PPOSITION &#060nStartCol&#062, &#060nStartRow&#062 are the starting coordinates
+of the PREVIEW window (in pixels) relative to the left, bottom
+of the screen.  The default is 0,0.
+
+<a name="DCPRINTOPTIONS:PSIZE"></a>PSIZE &#060nWidth&#062, &#060nHeight&#062 is the width and height of the 
+PREVIEW window (in pixels).  If no size is given then the
+window will be automatically sized to fit the screen.
+
+<a name="DCPRINTOPTIONS:NOSTOP"></a>NOSTOP will supress the automatic stop of program execution each 
+time a DCPRINT EJECT command or oPrinter:eject() method is 
+encountered in the program.  The control will then be given to 
+the event loop of the PREVIEW window.  If the NOSTOP clause is 
+used then the control will only be given to the PREVIEW window 
+when the command DCPRINT OFF or the function DC_PrinterOff() are 
+encountered in the program.
+
+<a name="DCPRINTOPTIONS:HIDE"></a>HIDE will hide the previewer window until the command DCPRINT OFF
+or the function DC_PrinterOff() are encountered in the program.
+If the HIDE clause is not used, each page will be visible in
+the preview window as they are being created.
+
+<a name="DCPRINTOPTIONS:NOPRINTBUTTON"></a>NOPRINTBUTTON will remove the 'Print' button from the preview
+window, thereby disabling the ability to print while previewing.
+
+<a name="DCPRINTOPTIONS:BUSYMESSAGE"></a>BUSYMESSAGE &#060cBusyMsg&#062 is a message to display while each 
+screen is being created.  Use this clause if your application
+takes a long time to create a screen.
+
+
+</pre>
+<h3>Examples:</h3><pre>#include "dcprint.ch"
+
+FUNCTION XTest()
+
+LOCAL aOptions
+
+DCPRINT OPTIONS ;
+   TO aOptions ;
+   NOPRINTBUTTON ;
+   PSIZE AppDeskTop():currentSize()[1], ;
+         AppDeskTop():currentSize()[2] ;
+   HIDE ;
+   NOSTOP
+
+DC_PrintFile('README.TXT',.t.,nil,aOptions)
+
+RETURN nil
+
+</pre>
+<h3>Files:</h3><pre>DCPRINT.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCPRINT ON.HTM">DCPRINT ON</A>
+   <A HREF="FUNCTION_dc_printfile.HTM">DC_PrintFile()</A>
+</pre>
+</html>

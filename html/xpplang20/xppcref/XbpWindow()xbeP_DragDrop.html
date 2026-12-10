@@ -1,0 +1,148 @@
+<html>
+<head>
+<title>XbpWindow()xbeP_DragDrop</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link rel=stylesheet type="text/css" href="../css/xppref.css">
+</head>
+<body id="REF-02680-8230">
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<a name="top"></a>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-02680-7830" href="XbpWindow()xbeP_DragEnter.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-02680-6510" href="XbpWindow()xbeM_Wheel.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="XbpWindow()xbeP_DragDrop.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="Hd1">xbeP_DragDrop (XbpWindow)</h1>
+<a id="REF-02680-8240"></a><p class="Descr">Item has been dropped over a drop zone.
+
+</p>
+<a name="syntax" /><pre class="Syntax">:dragDrop := {| aState, oDragData, self | ... } --&gt; nAction
+:dragDrop( aState, oDragData ) --&gt; nAction
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;aState&gt; := { nKeyState, aPos }
+</dt><dd><p class="Para"><i>&lt;aState&gt;</i> contains information about keys pressed while the 
+item is dropped, as well as about the mouse pointer position. 
+nKeyState is a numeric value with the keys being held. It is a 
+combination of the XBP_MK_xxx defines from XBP.CH. aPos is a
+two-dimensional array with the current x and y position of the
+mouse pointer.
+</p></dd><dt>&lt;oDragData&gt;
+</dt><dd><p class="Para"><i>&lt;oDragData&gt;</i> is an object encapsulating the actual data of the
+item that was dropped. It is an instance of the <a id="REF-01910-0000" href="DragDataObject().html">DragDataObject()</a> 
+class. The application can use the object's methods and member 
+variables to examine the item's data format.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">Both the code block and the method must return a numeric value
+represented by one of the XBP_DROPMODE_xxx constants defined in XBP.CH.
+The return value indicates whether the application supports dropping
+the item or items being dropped. If both a method and a code block 
+have been defined, the value returned by the code block takes
+precedence.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The xbeP_DragDrop event is generated if an item which is dragged by the
+user is dropped over an XbpWindow object. If xbeP_DragDrop is received 
+by an Xbase++ application, it must indicate which actions were taken on 
+the item or items dropped. This is done by returning one of the following 
+constants defined in XBP.CH.
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Return values defined for xbeP_DragDrop</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2"> *) Default value</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>XBP_DROPMODE_NONE</td>
+<td>Error manipulating the data represented by the item(s)</td>
+</tr>
+
+<tr>
+<td>XBP_DROPMODE_COPY *)</td>
+<td>Drop results in a copy of the item(s) dropped</td>
+</tr>
+
+<tr>
+<td>XBP_DROPMODE_MOVE</td>
+<td>Data provider should remove its copy of the item(s)</td>
+</tr>
+
+<tr>
+<td>XBP_DROPMODE_LINK</td>
+<td>Data provider should create a link to the original item(s)</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">After the xbeP_DragDrop notification is processed by the application,
+the system removes all visual feedback on the drag-and-drop operation
+and the mouse pointer is changed back to the pointer assigned to the 
+XbpWindow object. Please note that no visual indication is given
+to the user whether the drag-and-drop operation was successful.
+
+</p><p class="Para">The xbeP_DragDrop event is sent synchronously via the <i>:handleEvent()</i> 
+method of an XbpWindow object. This means that xbeP_DragDrop will not 
+be retrieved by the <i>AppEvent()</i> function. As it is generated
+while the user manipulates an item, we strongly discourage to perform 
+lengthy operations while processing the event.
+
+</p><p class="Para">An example that illustrates how to accept items being dragged can be found
+under <a id="REF-02680-1370" href="XbpWindow()$dropZone.html">:dropZone</a>.
+
+</p><p class="Para"><b>Note:</b> The xbeP_DragDrop event is generated only if the value
+.T. (true) is assigned to the object's <i>:dropZone</i> instance
+variable.
+</p>
+<a name="Bottom">&nbsp;</a>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_helpoptions()</h2>
+<h3>Set Options for Help Window</h3>
+ DC_HelpOptions() is used to setup the Help System options.
+ <br><br>
+<h3>Syntax:</h3><pre> DC_HelpOptions( [<a href=#dc_helpoptions:aOptions>&#060aOptions&#062</a>] ) -&#062 aOldOptions
+
+</pre>
+<h3>Returns:</h3><pre> An array containing the previously set options.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_helpoptions:aOptions"></a> &#060aOptions&#062 is an array of 13 elements.
+ 
+ Array 
+ Element Type  Description
+ ------- ----- ------------------------------------------------
+    1      N   Hot key to View Focus Item info in window.
+    2      N   Hot key to send Help Request for focus item
+    3      B   Code block to enable hot keys
+    4      B   Code block to enable help editing
+    5     C/O  Font of Help Window
+    6      C   Title of Help Window
+    7      C   Help Root Name
+    8      N   Help Type
+    9      C   Help Database File Name
+   10      O   Parent of Help Window
+   11      N   Window Height (pixels)
+   12      N   Window Width (pixels)
+   13      C   Help Find Database File Name
+   14      N   Help Exit Mode
+               HELP_EXITMODE_HIDE - Hide window on exit
+               HELP_EXITMODE_DESTROY - Destroy window on exit
+               HELP_EXITMODE_QUIT - Quit application on exit
+   15      C   Script files path
+   16      C   HTML files path
+   17      C   Temporary files path
+   18      C   Help code of Glossary
+
+</pre>
+<h3>Examples:</h3><pre>FUNCTION LoadHelpOptions( oDialog )
+
+  LOCAL aHelpOptions[13]
+
+  // Install global handler.
+  DC_ReadGuiHandler({|a,b,c,d,e,f|DC_HelpHandler(a,b,c,d,e,f)})
+
+  aHelpOptions[1]  := xbeK_ALT_F11    // Hot key to View Focus Item info in window
+  aHelpOptions[2]  := xbeK_ALT_F1     // Hot key to send Help Request for focus item
+  aHelpOptions[3]  := {||.t.}         // Code block to enable hot keys
+  aHelpOptions[4]  := {||.t.}         // Code block to enable help editing
+  aHelpOptions[5]  := '10.Courier'    // Font of Help Window
+  aHelpOptions[6]  := 'XDEMO Help'    // Title of Help Window
+  aHelpOptions[7]  := 'DESKTOP'       // Help Root Name
+  aHelpOptions[8]  := 1               // Help Type
+  aHelpOptions[9]  := 'HELP.DBF'      // Help Database Alias Name
+  aHelpOptions[10] := oDialog:drawingArea // Parent of Help Window
+  aHelpOptions[11] := 400             // Help Window Height
+  aHelpOptions[12] := 620             // Help Window Width
+  aHelpOptions[13] := 'HELPFIND.DBF'  // Help Find Database Alias Name
+  DC_HelpOptions( aHelpOptions )
+
+RETURN nil
+
+</pre>
+<h3>Files:</h3><pre>_DCXHELP.PRG, DCHELP.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_helphandler.HTM">dc_helphandler()</A>
+</pre>
+</html>

@@ -1,0 +1,426 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCSTATIC</h2>
+<h3>Create a STATIC object for displaying with GUI reader</h3>
+ The command @..DCSTATIC creates a new Static object and 
+ adds the object to the array named GETLIST which is later
+ processed by the DC_READGUI() function or by the DCREAD GUI
+ command.  The GETLIST array must be first declared and 
+ initialized to the value of {}.  The command DCREAD GUI activates 
+ the edit mode for all objects found in the GetList array. 
+ A Getlist object remains stored as long as it is referenced 
+ in an array or by a variable.  The commands CLEAR and 
+ CLEAR GETS assign an empty array to the GetList variable. 
+ This also occurs after the completion of the DCREAD command 
+ if it is called without the SAVE option, causing all Get 
+ objects referenced by the GetList array to be released. <br><br> @..DCSTATIC objects can be combined with any objects that
+ that use the DCDIALOG system, such as @..DCSAY..GET, 
+ @..DCRADIO, @..DCPUSHBUTTON or @..DCMULTILINE.<br><br>
+
+<h3>Syntax:</h3><pre>@ &#060nRow&#062,&#060nCol&#062 DCSTATIC ;
+    TYPE &#060nType&#062 ;
+    [<a href=#DCSTATIC:SIZE>SIZE</a> &#060nWidth&#062, &#060nHeight&#062] ;
+    [<a href=#DCSTATIC:OBJECT>OBJECT</a> &#060oObject&#062] ;
+    [<a href=#DCSTATIC:PARENT>PARENT</a> &#060oParent&#062] ;
+    [<a href=#DCSTATIC:PARENTID>PARENTID</a> &#060cParentId&#062] ;
+    [<a href=#DCSTATIC:COLOR>COLOR</a> &#060bncFgC&#062 [,&#060ncBgC&#062] ] ;
+    [<a href=#DCSTATIC:OPTIONS>OPTIONS</a> &#060nOptions&#062] ;
+    [<a href=#DCSTATIC:CARGO>CARGO</a> &#060xCargo&#062] ;
+    [<a href=#DCSTATIC:HIDE>HIDE</a> &#060bHide&#062] ;
+    [<a href=#DCSTATIC:CAPTION>CAPTION</a> &#060ncboCaption&#062] ;
+    [<a href=#DCSTATIC:PRESENTATION>PRESENTATION</a> &#060aPres&#062] ;
+    [<a href=#DCSTATIC:PIXEL>PIXEL</a>] ;
+    [<a href=#DCSTATIC:FONT>FONT</a> &#060bocFont&#062] ;
+    [<a href=#DCSTATIC:TOOLTIP>TOOLTIP</a> &#060bcToolTip&#062] ;
+    [<a href=#DCSTATIC:CURSOR>CURSOR</a> &#060naCursor&#062] ;
+    [<a href=#DCSTATIC:PREEVAL>PREEVAL</a> &#060bPreEval&#062] ;
+    [<a href=#DCSTATIC:EVAL>EVAL</a> &#060bEval&#062] ;
+    [<a href=#DCSTATIC:RELATIVE>RELATIVE</a> &#060oRel&#062] ;
+    [<a href=#DCSTATIC:ID>ID</a> &#060cId&#062] ;
+    [<a href=#DCSTATIC:TITLE>TITLE</a> &#060cTitle&#062] ;
+    [<a href=#DCSTATIC:TABSTOP>TABSTOP</a>]  ;
+    [<a href=#DCSTATIC:NOTABSTOP>NOTABSTOP</a>];
+    [<a href=#DCSTATIC:TABGROUP>TABGROUP</a> &#060nTabGroup&#062] ;
+    [<a href=#DCSTATIC:VISIBLE>VISIBLE</a>] ; 
+    [<a href=#DCSTATIC:INVISIBLE>INVISIBLE</a>] ; 
+    [<a href=#DCSTATIC:GROUP>GROUP</a> &#060cGroup&#062] ;
+    [<a href=#DCSTATIC:VSCROLL>VSCROLL</a> &#060oParentV&#062 RANGE &#060nVStart&#062, &#060nVEnd&#062 ;
+        [<a href=#DCSTATIC:OBJECT>OBJECT</a> &#060oObjectV&#062 ] ] ;
+    [<a href=#DCSTATIC:HSCROLL>HSCROLL</a> &#060oParentH&#062 RANGE &#060nHStart&#062, &#060nHEnd&#062 ;
+        [<a href=#DCSTATIC:OBJECT>OBJECT</a> &#060oObjectH&#062 ] ] ;
+    [<a href=#DCSTATIC:RESIZE>RESIZE</a> &#060aResize&#062 [SCALEFONT] ] ;
+    [<a href=#DCSTATIC:RESTYPE>RESTYPE</a> &#060cResType&#062] ;
+    [<a href=#DCSTATIC:RESFILE>RESFILE</a> &#060cResFile&#062] ;
+    [<a href=#DCSTATIC:DRAG>DRAG</a> &#060bDrag&#062 [DIALOG &#060bDD&#062] ;
+    [<a href=#DCSTATIC:DROP>DROP</a> &#060bDrop&#062 [CURSOR &#060nDropCursor&#062] ;
+    [<a href=#DCSTATIC:SUBCLASS>SUBCLASS</a> &#060cSubClass&#062] ;
+    [<a href=#DCSTATIC:FORMATTED>FORMATTED</a>]
+
+       
+
+                              
+
+
+</pre>
+<h3>Arguments:</h3><pre>&#060nRow&#062, &#060nCol&#062 are the coordinates on the screen.  
+Coordinates are always relative to position 0,0 ie. Top,Left 
+<a name="DCSTATIC:RELATIVE"></a>of the parent object, unless the RELATIVE &#060oRel&#062 argument is
+used.  If no parent is assigned, then the parent is the Dialog
+<a name="DCSTATIC:PIXEL"></a>box.  IF the PIXEL option is set to .TRUE. in DCGETOPTIONS, 
+then the numbers are in pixels otherwise they are in standard 
+text-based coordinates.  You can also force the pixel
+mode by including PIXEL as a command argument.
+
+&#060nType&#062 defines the "type" of the static object.  Static
+objects can be anything supported by the XbpStatic()
+class - Text, Icons, BitMaps, Boxes, etc.  &#060nType&#062 must be
+a constant starting with XBPSTATIC_TYPE_.  These constants
+are defined in XBP.CH.
+
+RELATIVE &#060oRel&#062 is an optional object in the Getlist which
+determines the start coordinates of this object.  If this
+option is used, then the &#060nSrow&#062, &#060nSCol&#062 coordinates are
+relative to the starting coordinates of &#060oRel&#062 rather than
+the parent object.  
+
+<a name="DCSTATIC:SIZE"></a>SIZE &#060nWidth&#062, &#060nHeight&#062 defines the size of the object.
+If no size is given, then the object will be automatically
+sized to fit the caption.  IF the PIXEL option is set to .TRUE.
+in DCGETOPTIONS, then the numbers are in pixels otherwise they 
+are in standard text-based coordinates.  You can also force the 
+pixel mode by including PIXEL in the command.
+
+<a name="DCSTATIC:CAPTION"></a>CAPTION &#060ncbCaption&#062 is the caption to place on the object.
+The caption is the part of a DCSTATIC object that is displayed 
+within the area of the object.  The caption can be a character 
+string, a bitmap/icon resource (raster image), a bitmap object,
+or a code-block which returns a character string, numeric 
+resource or bitmap object. If it is a character string, the 
+string is assigned. If the caption is a bitmap or icon, the 
+<a name="DCSTATIC:ID"></a>numeric resource ID of the bitmap or icon is assigned. If a 
+resource ID is used, it must be defined in a resource file that
+is linked to the EXE file using the resource compiler.  If an
+object is used, it must be an object of the XbpBitMap() class.
+An object may be used only with Xbase++ 1.7 or later.  If 
+&#060ncboCaption&#062 is a code-block, the caption is refreshed with the 
+DC_GetRefresh() function.
+
+When the DCSTATIC object is used to display lines, borders or 
+boxes, the caption is not generally displayed. The single 
+exception is when a DCSTATIC object of the 
+XBPSTATIC_TYPE_GROUPBOX type is used to display a box with a 
+title (caption) at the upper left. 
+
+Predefined system icons: 
+
+If the type of the XbpStatic object is XBPSTATIC_TYPE_SYSICON, 
+the constant assigned to the caption identifies a predefined 
+system icon. These do not need to be defined in a resource 
+file and can not be linked to the EXE file using the resource 
+compiler.  The constants are defined in the XBP.CH file. 
+
+<a name="DCSTATIC:OBJECT"></a><a name="DCSTATIC:OBJECT"></a><a name="DCSTATIC:OBJECT"></a>OBJECT &#060oObject&#062 is the name of the variable to assign as a 
+storage place for this object.
+
+<a name="DCSTATIC:PARENT"></a>PARENT &#060oParent&#062 is the name of the variable that was assigned to
+the parent object for this object.  Only use this clause if you 
+are placing this object onto another dialogue object. If this
+argument is not passed then the parent will be the object set
+with the DCSETPARENT command. 
+
+<a name="DCSTATIC:PARENTID"></a>PARENTID &#060cParentID&#062 may be used in lieu of the PARENT &#060oParent&#062
+clause.  This identifies the ID of the parent instead of the
+parent's object variable name.
+
+<a name="DCSTATIC:FONT"></a>FONT &#060cFont&#062 is a character string defining an optional font.
+The font string must conform to the Xbase++ standard, ie.
+"10.Courier Bold". It may also be a font object or a code block 
+that returns a character string or a font object to later 
+refresh with DC_GetRefresh().
+
+<a name="DCSTATIC:PRESENTATION"></a>PRESENTATION &#060aPres&#062 is a two-dimensional array. If specified,
+this contains presentation parameters for the Static object.
+The first column of the array must contain #define constants 
+from the XBP.CH file starting with the prefix XBP_PP_. These 
+constants define the presentation parameters that can be set 
+for the object and include colors and fonts. The second column 
+of the array in &#060aPres&#062 contains the value for each setting. 
+These are also generally set using #define constants from the
+GRA.CH file.
+
+<a name="DCSTATIC:OPTIONS"></a>OPTIONS &#060nOptions&#062 is a set of options that can be used to
+align the text within the rectangular area of the Static object.
+Constants defined in the XBP.CH file are used for these options.
+If combinations of alignment options are required, the sum of 
+the appropriate constants must be included in &#060nOptions&#062.
+
+ XBPSTATIC_TEXT_LEFT       Text is left aligned             
+ XBPSTATIC_TEXT_CENTER     Text is horizontally centered    
+ XBPSTATIC_TEXT_RIGHT      Text is right aligned            
+ XBPSTATIC_TEXT_TOP        Text is displayed at top         
+ XBPSTATIC_TEXT_VCENTER    Text is vertically centered      
+ XBPSTATIC_TEXT_BOTTOM     Text is displayed at bottom      
+ XBPSTATIC_TEXT_WORDBREAK  Text is wrapped (multi-line)  
+
+
+<a name="DCSTATIC:TOOLTIP"></a>TOOLTIP &#060bcToolTip&#062 is a character string which will display
+as a "Tool Tip" next to the object when the cursor is passed 
+over the object. A semi-colon within the text indicates a new
+line.  If &#060bcToolTip&#062 is a code-block, it must return a character
+string.  NOTE: The Tooltip painting method is run in another 
+thread, therefore the codeblock should not run code that points
+to the current work area.  It may however, contain local, public
+or private variables.
+
+<a name="DCSTATIC:CURSOR"></a>CURSOR &#060naCursor&#062 may be either a numeric value or an array of 
+3 elements which defines an optional mouse pointer to use for 
+this object.  System mouse pointers start with 
+XBPWINDOW_POINTERTYPE_ and are defined in XPB.CH.  The default
+pointer is XBPWINDOW_POINTERTYPE_POINTER.  &#060naCursor&#062 may be a 
+numeric resource ID that points to a Bit-Map that has been 
+compiled with the resource compiler and linked to the .EXE. 
+&#060naCursor&#062 may be a 3-element array described as follows:
+
+  Element  Type  Description
+  -------  ---- ---------------------------------------------
+    [1]      C   Optional name of .DLL containing the pointer
+                 resource.
+
+    [2]      N   The numeric resource ID of the pointer.  If 
+                 element 1 is a NIL, then this resource must be
+                 linked into the .EXE.
+
+    [3]      N   The type of resource as defined in XBP.CH. 
+
+<a name="DCSTATIC:PREEVAL"></a>PREEVAL &#060bPreEval&#062 is a code block to be evaluated by the GUI 
+reader before the Xbase Parts object is created.  The object is
+passed to the code block.
+
+<a name="DCSTATIC:EVAL"></a>EVAL &#060bEval&#062 is a code block to be evaluated by the GUI reader
+after the Xbase Parts object is created.  The object is passed
+to the code block.
+
+<a name="DCSTATIC:CARGO"></a>CARGO &#060xCargo&#062 is any kind of data you wish to to add to the
+:cargo container for this object.  The cargo may be accessed
+at any time via the :cargo exported variable, however it will not
+be stored in the same manner it is entered.  The :cargo container
+of DCDIALOG objects is an array of at least three elements:
+
+ [1] - A numeric value that is a pointer to the Getlist array
+       for this object.
+
+ [2] - A pointer to the GetList array.
+
+ [3] - The value of &#060xCargo&#062.
+
+ [4] and up - optional values added by the GUI reader.
+
+<a name="DCSTATIC:COLOR"></a>COLOR &#060ncFGc&#062, &#060ncBGc&#062 are foreground and background colors.
+They may be character strings representing valid text-based
+colors supported by SetColor() or they may be numeric constants
+which begin with either the prefix GRA_CLR_ or the prefix 
+XBPSYSCLR_ as defined in GRA.CH or XBP.CH. If &#060bncFGc&#062 is a 
+code block is must return a 2-element array containing a 
+foreground and background color.
+
+ID &#060cId&#062 is a unique identifier for this object.  This ID is used
+with functions like DC_GETORIGUPDATED() to determine the status
+of a get object.
+
+<a name="DCSTATIC:TITLE"></a>TITLE &#060cTitle&#062 is a title to assign to this object.  The title
+is not displayed on the screen but is simply a description of the
+get object which is saved in the GetList.
+
+<a name="DCSTATIC:HIDE"></a>HIDE &#060bHide&#062 is a code block that is evaluated in the event loop.
+This code block must return a logical value.  If the value 
+returned is .TRUE. then the object will be hidden from view.  If
+the value returned is .FALSE. then the object will be displayed.
+The object is passed as a parameter to the code block.
+
+GOTFOCUS &#060bGotFocus&#062 is a code block that is evaluated when this
+object receives input focus.  &#060bGotFocus&#062 := {|uNIL1,uNIL2,self|...}
+
+LOSTFOCUS &#060bLostFocus&#062 is a code block that is evaluated when this
+object loses input focus.  &#060bLostFocus&#062 := {|uNIL1,uNIL2,self|...}
+
+<a name="DCSTATIC:TABSTOP"></a>TABSTOP will cause the object (Xbase Part) to be set when using 
+the Tab key.  Note: When logical groups are defined in a dialog
+<a name="DCSTATIC:TABGROUP"></a>using TABGROUP &#060nTabGroup&#062, TABSTOP is usually set to .T. (true)
+for the first dialog element in the group.  This allows the first 
+dialog element of a group to be activated using the Tab key.
+
+<a name="DCSTATIC:NOTABSTOP"></a>NOTABSTOP will cause the object (Xbase Part) to be ignored when
+using the Tab key. This clause is needed only to override any
+default setting of TabStop by the DCGETOPTIONS [TABSTOP] command.
+
+TABGROUP &#060nTabGroup&#062 allows objects (Xbase Parts) that are created
+immediately after one another in the GetList to be combined into 
+logical groups. This allows the user to navigate within a dialog
+from group to group by pressing the Tab key.  Within a group of 
+dialog elements navigation is performed using the cursor keys. 
+
+Only constants defined in the XBP.CH file can be used as values
+for this instance variable.  The following table lists the 
+available constants: 
+
+#define constants for &#060nTabGroup&#062:
+
+ Constant             Description                                  
+
+ XBP_NO_GROUP     *)  Dialog element does not belong to a group    
+ XBP_BEGIN_GROUP      Dialog element is the first in a group       
+                      (this begins the definition of the group)    
+ XBP_WITHIN_GROUP     Dialog element is within a group             
+ XBP_END_GROUP        Dialog element is the last in a group        
+                      (this ends the definition of the group)      
+
+*) Default value
+
+<a name="DCSTATIC:GROUP"></a>GROUP &#060cGroup&#062 is a "group" name (case-sensitive) to assign to
+this GetList object.  Assignment to a group makes it possible to
+perform operations only on GetList items which are members of a
+specified group, using functions such as DC_GetRefresh() or 
+DC_ReadGui().
+
+<a name="DCSTATIC:VISIBLE"></a>VISIBLE determines whether the object is visible immediately after
+the call to the method :create() . By default the object follows
+the VISIBLE clause of the DCGETOPTIONS command.  Use the 
+<a name="DCSTATIC:INVISIBLE"></a>INVISIBLE clause to override the VISIBLE clause of DCGETOPTIONS
+
+<a name="DCSTATIC:VSCROLL"></a>VSCROLL is used to attach a vertical scroll bar to the right side
+of parent object &#060oParentV&#062 and scroll the static window within
+the range of &#060nVStart&#062 and, &#060nVEnd&#062.  For best results the static
+window created by this DCSTATIC command should be a child of 
+&#060oParentV&#062.  The optional clause OBJECT &#060oObjectV&#062 is used to 
+store a pointer to the scrollbar object.  See the example.
+
+<a name="DCSTATIC:HSCROLL"></a>HSCROLL is used to attach a horizontal scroll bar to the bottom
+of parent object &#060oParentH&#062 and scroll the static window within
+the range of &#060nHStart&#062 and, &#060nHEnd&#062.  For best results the static
+window created by this DCSTATIC command should be a child of 
+&#060oParentH&#062.  The optional clause OBJECT &#060oObjectH&#062 is used to 
+store a pointer to the scrollbar object.  See the example.
+
+<a name="DCSTATIC:RESIZE"></a>RESIZE &#060aResize&#062 is an optional array of two (2) elements
+used for resizing and repositioning the object when the parent
+is resized.
+
+NOTE: RESIZE is to be used in conjunction with the RESIZE clause
+      of DCGETOPTIONS. See the RESIZE clause of DCGETOPTIONS for 
+      examples. 
+
+      The optional SCALEFONT clause will automatically scale the 
+      font size up or down when the object is resized.
+
+<a name="DCSTATIC:RESTYPE"></a>RESTYPE &#060cResType&#062 provides support for bitmap resources of type 
+BMP, PNG, GIF and JPEG that have been linked into a .RES file to 
+be used as the caption.
+
+Example:
+
+@ .. DCPUSHBUTTON CAPTION 2000 RESTYPE GIF
+
+// myres.arc
+USERDEF GIF
+2000 = FILE ".\GIFChart.GIF"
+
+<a name="DCSTATIC:RESFILE"></a>RESFILE &#060cResFile&#062 is the name of the .DLL that contains the 
+resource stated in the RESTYPE &#060cResType&#062 clause.  If this parameter
+is not used, then the resource must be in the .EXE.
+
+<a name="DCSTATIC:DRAG"></a>DRAG &#060bDrag&#062 is a codeblock to evaluate when the left mouse button
+is clicked in the object and the drag is started.  The return 
+value of the code block will be stored in memory to be later
+retrieved by the Drop operation. A pointer to the clicked on
+object is passed to the code block.
+
+DIALOG &#060bDD&#062 is a codeblock that will evaluate when the drag is
+started.  This is used to call a function that will create a 
+dialog window which will move with the mouse during the drag.
+The dialog window will be destroyed upon the drop operation
+or the release of the mouse.
+
+Ex: DRAG {|o|o:getData()} DIALOG {|mp1,mp2,oXbp|DragDialog(mp1,mp2,oXbp)} ;
+
+<a name="DCSTATIC:DROP"></a>DROP &#060bDrop&#062 is a codeblock to evaluate when the left mouse button
+is released in the object and the drag is ended.  A pointer to
+the object and the value stored in memory at the start of the
+Drag are passed to the code block.
+
+CURSOR &#060nDropCursor&#062 is the mouse cursor that will show when it
+is moved over this object during a drag operation.
+
+Ex: DROP {|o,x|o:setData(x),o:invalidateRect()} ;
+       CURSOR CURSOR POINTER_DATADROP_ASSIGN 
+
+<a name="DCSTATIC:SUBCLASS"></a>SUBCLASS &#060cSubClass&#062 is a string containing a class name that
+will be used to create the class, rather than DC_XbpStatic().
+This class should inherit from DC_XbpStatic().
+See the example in \exp19\samples\subclass.
+
+<a name="DCSTATIC:FORMATTED"></a>FORMATTED is used to allow for displaying of formatted text with
+bold, italic, underline, tabbed or indented characters.  See the
+sample program in .\samples\static\formatted.prg
+
+</pre>
+<h3>Notes:</h3> The object created by @ DCSTATIC is an object of the XbpStatic() class, therefore it can be manipulated with any iVar or method supported by XbpStatic().
+<h3>Examples:</h3><pre>#include "dcdialog.ch"
+
+* -- Example 1 -- *
+
+PROCEDURE Xtest()
+
+LOCAL GetList := {}, oStatic1
+
+@ 0,0 DCSTATIC XBPSTATIC_TYPE_RECESSEDBOX SIZE 20,4 ;
+   OBJECT oStatic1
+
+@ 6,0 DCSTATIC XBPSTATIC_TYPE_RAISEDBOX SIZE 20,4
+
+@ 2,1 DCSTATIC XBPSTATIC_TYPE_TEXT SIZE 15,1 ;
+   CAPTION 'This is text' PARENT oStatic1
+
+DCREAD GUI ;
+   TITLE 'Static Demo' ;
+   FIT ;
+   ADDBUTTONS
+
+RETURN
+
+
+*-- Example 2 --*
+
+FUNCTION ScrollTest()
+
+LOCAL GetList := {}, oStatic1, oStatic2, oStatic3, i, aGets[20]
+
+@ 0,0 DCSTATIC TYPE XBPSTATIC_TYPE_RECESSEDBOX SIZE 40,10 ;
+      OBJECT oStatic1
+
+@ .5,1 DCSTATIC TYPE XBPSTATIC_TYPE_TEXT SIZE 38,9 ;
+      OBJECT oStatic2
+
+@ 1,1 DCSTATIC TYPE XBPSTATIC_TYPE_TEXT SIZE 70,25 ;
+      OBJECT oStatic3 ;
+      PARENT oStatic2 ;
+      FONT '12.Alaska Crt' ;
+      VSCROLL oStatic1 RANGE 0,500 ;
+      HSCROLL oStatic1 RANGE 0,500
+
+FOR i := 1 TO 20
+  aGets[i] := i
+  @ i-1,1 DCSAY Str(i,2) + ;
+    ' This................is.................Get ' + ;
+    Str(i,2) GET aGets[i] PICT '99999' ;
+    SAYSIZE 0 PARENT oStatic3
+NEXT
+
+DCREAD GUI FIT ADDBUTTONS TITLE 'Scrolling a Static Window'
+
+RETURN nil
+
+
+</pre>
+<h3>Files:</h3><pre>DCDIALOG.CH</pre>
+</html>

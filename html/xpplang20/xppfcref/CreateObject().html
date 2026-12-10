@@ -1,0 +1,179 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>CreateObject()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-03750-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-03770-0000" href="CtoD().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-03740-0000" href="CreateDir().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="CreateObject().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="CreateObject().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('CreateObject().html#Example')">Example</a>
+</li>
+<li>
+<a href="CreateObject().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">CreateObject()</h1>
+<a id="REF-03750-0010"></a><p class="descr">Creates and returns a reference to a COM/ActiveX component.
+
+</p>
+<a name="syntax" /><pre class="Syntax">CreateObject( &lt;cProgID&gt;, [&lt;cServer&gt;] ) --&gt; oAutomationObject | NIL
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cProgID&gt;
+</dt><dd><p class="Para">The argument <i>&lt;cProgID&gt;</i> contains the ProgID (Programmatic Identifier) of
+the ActiveX component to be created.
+</p><p class="Para">A ProgID has the syntax:
+</p><pre class="Code">  ApplicationName.ObjectName.Version
+</pre>
+<p class="Para">where the last part (.Version) is optional. The version defaults to the
+highest version installed. Use regedit.exe and inspect the entries
+under HKEY_CLASSES_ROOT for valid ProgIDs.
+</p></dd><dt>&lt;cServer&gt;
+</dt><dd><p class="Para">The argument <i>&lt;cServer&gt;</i> specifies the server on which the instance
+is to be created. The syntax for <i>&lt;cServer&gt;</i> is:
+</p><pre class="Code">  \\servername
+</pre>
+</dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function returns an object from class AutomationObject. If the object
+cannot be created, return is NIL. In case <i>CCreateObject()</i> returns NIL,
+the functions <i>ComLastError()</i> and <i>ComLastMessage()</i> can be used to
+query the error number and the error message.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The AutomationObject returned can be used to access the methods and
+properties of the COM/ActiveX component, in the same way as with an
+ordinary Xbase++ object. Method calls as well as read or write
+access to a property (instance variable) is routed automatically to
+the COM/ActiveX component. It makes no difference whether the object
+is created on the local machine, or whether it is hosted by a
+server specified in parameter <i>&lt;cServer&gt;</i>.
+
+</p><p class="Para"><b>Note:</b> For performance reasons, <i>CreateObject()</i> returns an instance
+of class AutomationObject. However, if an Xbase++ application needs to react
+to COM/ActiveX events, an instance of class ActiveXObject is required instead.
+Please see the example below that illustrates how to create an ActiveXObject
+from an AutomationObject. Also see method
+<a id="REF-01830-0570" href="../xppcref/AutomationObject()$dynamicCast().html">AutomationObject:dynamicCast()</a>
+for further information.
+</p>
+<h3 class="Heading" id="REF-03750-0160"><a name="Example">Create a new Word application using CreateObject() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">   #pragma library( "ascom10.lib" )
+
+   PROCEDURE Main
+      LOCAL oApp
+
+      oApp := CreateObject( "Word.Application" )
+
+      IF NIL == oApp
+        // Word.Application could not be created.
+        ? "Error: ", ComLastError()
+        ? "Description:"
+        ? ComLastMessage()
+        RETURN
+      ENDIF
+
+      // Access a property of the Word application
+      ? oApp:visible
+      // Assign a value to a property
+      oApp:visible := ! oApp:visible
+      // Call a method
+      oApp:quit()
+      // destroy the reference
+      oApp:destroy()
+   RETURN
+</pre><h3 class="Heading" id="REF-03750-0170"><a name="Example">Reacting to COM/ActiveX events of an object returned by CreateObject() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">   #pragma library( "ascom10.lib" )
+
+   PROCEDURE Main
+      LOCAL oApp
+
+      oApp := CreateObject( "Word.Application" )
+
+      IF NIL == oApp
+        // Word.Application could not be created.
+        ? "Error: ", ComLastError()
+        ? "Description:"
+        ? ComLastMessage()
+        RETURN
+      ENDIF
+
+      // Create an ActiveXObject from the AutomationObject
+      // returned by the CreateObject() function
+      oApp := oApp:dynamicCast( ActiveXObject() )
+
+      // Set callback code block for "Quit" event
+      oApp:quit := {|| QOUT("Finished!") }
+
+      WAIT "Close Word to execute :quit code block"
+
+      // Clean up
+      oApp:quit()
+      oApp:destroy()
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="../xppcref/AutomationObject().html">AutomationObject()</a>
+<br>
+<a href="ComLastError().html">ComLastError()</a>
+<br>
+<a href="ComLastMessage().html">ComLastMessage()</a>
+<br>
+<a href="GetObject().html">GetObject()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+activex.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+ASCOM10.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+ASCOM10.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

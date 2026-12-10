@@ -1,0 +1,150 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>SET FILTER</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-08790-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BJT";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-08800-0000" href="SET_FIXED.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-08780-0000" href="SET_EXCLUSIVE.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="SET_FILTER.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="SET_FILTER.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('SET_FILTER.html#Example')">Example</a>
+</li>
+<li>
+<a href="SET_FILTER.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1"><a id="REF-08790-0000" name="REF-08790-0000"></a><span class="updated">SET FILTER</span></h1>
+<a id="REF-08790-0010"></a><p class="descr"><a id="REF-08790-0010" name="REF-08790-0010"></a><span class="updated">Specifies or removes a filter condition for a work area.
+
+</span></p>
+<a name="syntax" /><pre class="Syntax">SET FILTER TO [&lt;lFilter&gt;] [IN &lt;nWorkArea&gt; | &lt;cAlias&gt; ]
+
+<b>Scope:</b>  thread-local, current workarea
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;lFilter&gt;
+</dt><dd><p class="Para"><i>&lt;Filter&gt;</i> is a logical expression which sets a filter condition for
+the current work area. If no argument is specified, the filter condition
+is removed for the current work area.
+</p></dd><dt><a id="REF-08790-0050" name="REF-08790-0050"></a><span class="updated">IN &lt;nWorkArea&gt;</span>
+</dt><dd><p class="Para"><a id="REF-08790-0060" name="REF-08790-0060"></a><span class="updated"><i>&lt;nWorkArea&gt;</i> is a positive integer specifying the ordinal number of
+the work area being selected.
+</span></p></dd><dt><a id="REF-08790-0070" name="REF-08790-0070"></a><span class="updated">IN &lt;cAlias&gt;</span>
+</dt><dd><p class="Para"><a id="REF-08790-0080" name="REF-08790-0080"></a><span class="updated">This argument is either a literal alias name or a character expression
+containing the alias name in parentheses. The alias name indicates
+the work area whose files are to be closed.
+</span></p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The file command SET FILTER defines a filter condition which determines
+the logical visibility of records in the current work area. When
+the expression in <i>&lt;lFilter&gt;</i> provides the value .T. (true), the data
+record is visible. Those records which do not match the filter
+condition (<i>&lt;lFilter&gt;</i> returns the value .F. (false)) are not
+logically visible, and are skipped during all file operations that move
+the record pointer. Exceptions are the command GOTO and all commands
+that allow a RECORD option when the RECORD is specified. Using GOTO or
+the RECORD option, records can be accessed which do not match the
+filter condition.
+</p><p class="Para">After a filter condition has been defined using SET FILTER, the data
+record pointer must be moved at least once to guarantee that the
+current record matches the filter condition. This is generally done by
+a call to GO TOP, which positions the record pointer to the first data
+record matching the filter condition. When no matching record is
+available, the record pointer is set to the "Phantom" record and the
+function Eof() returns the value .T. (true) (for DBF files, this
+corresponds to the record pointer position LastRec()+1).
+</p><p class="Para">The functions DbSetFilter() and DbClearFilter() are the functional
+equivalents of the command SET FILTER.
+</p><p class="Para"><b>Warning:</b> When a filter contains a character expression and the
+exact equals operator (==) is not used in the filter expression, the
+filter condition can filter different records depending on the
+setting of SET LEXICAL ON | OFF and SET EXACT ON | OFF.
+</p>
+<h3 class="Heading" id="REF-08790-0140"><a name="Example">SET FILTER </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, a filter condition is defined for a customer file
+// based on the telephone area code. The names of the customers
+// in two states are then listed.
+
+   PROCEDURE Main
+      USE Customer INDEX CustA NEW
+
+      SET FILTER TO Trim( AreaCode ) $ "303,970,719,307"
+
+      GO TOP
+      ? "Customers in Colorado and Wyoming"
+
+      LIST LName,FName TO FILE Customer.lst
+
+      CLOSE Customer
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DbClearFilter().html">DbClearFilter()</a>
+<br>
+<a href="DbFilter().html">DbFilter()</a>
+<br>
+<a href="DbSetFilter().html">DbSetFilter()</a>
+<br>
+<a href="SET_DELETED.html">SET DELETED</a>
+<br>
+<a href="SET_OPTIMIZE.html">SET OPTIMIZE</a>
+<br>
+<a href="SET_RUSHMORE.html">SET RUSHMORE</a>
+<br>
+<a href="SET_SMARTFILTER.html">SET SMARTFILTER</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+STD.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

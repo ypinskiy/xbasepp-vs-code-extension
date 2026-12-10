@@ -1,0 +1,152 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>COPY TO</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="ADS-00360-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CST";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="ADS-00370-0000" href="SET_AXS_LOCKING.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="ADS-00350-0000" href="APPEND_FROM.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="COPY_TO.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="COPY_TO.html#seealso">See also</a>
+</li>
+<li>
+<a href="COPY_TO.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">COPY TO</h1>
+<a id="ADS-00360-0010"></a><p class="descr">Copies a table to another target table on ADS server.
+
+</p>
+<a name="syntax" /><pre class="Syntax">COPY TO &lt;cFilename&gt; [FOR &lt;cForCondition&gt;] [VIA &lt;cDBE&gt;]
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cFilename&gt;
+</dt><dd><p class="Para"><i>&lt;cFilename&gt;</i> specifies the name of the new file where the exported records are
+written to. The name must contain the drive and path if they are necessary. It
+can be specified either as a literal file name or a character expression in
+parentheses. If the file name is specified without a file extension, the default
+extension predetermined by the ADSDBE is used.
+
+</p><p class="Para"><b>Note:</b> the specified path has to be visible from the ADS servers point of
+view. The complete operation will be handled by the ADS server.
+</p></dd><dt>&lt;cForCondition&gt;
+</dt><dd><p class="Para"><i>&lt;cForCondition&gt;</i> is an optional logical expression. Only records for which
+<i>&lt;cForCondition&gt;</i> returns the value .T. (true) are exported/copied from the
+source file.
+</p></dd><dt>&lt;cDBE&gt;
+</dt><dd><p class="Para"><i>&lt;cDBE&gt;</i> optionally specifies the database engine (DBE) used to manage the files in
+the desired workarea. It is a character string containing the name of the DBE.
+If <i>&lt;cDBE&gt;</i> is not specified, the DBE defined as the default with DbeSetDefault()is
+used.  If the option SDF or DELIMITED is specified, or <i>&lt;cDBE&gt;</i> does not refer to ADSDBE
+the Xbase++ native COPY TO implementation is used.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">COPY TO allows to copy a table on the ADS server. This will be completely
+handled and processed remotely which in turn reduces network traffic and
+is less timeconsuming.
+
+
+</p><p class="Para">The command COPY TO will be entirely processed on the ADS server.
+This makes it necessary that both, source and target table, must be
+ADS driven tables and the FOR condition can be executable on the ADS
+server. If one of those preconditions can not be fulfilled the COPY TO
+command will be executed on the client (see \SOURCE\SYS\DBBULK.PRG). The
+same applies if options like REST, WHILE or ALL as supported by Xbase++
+are used. This is because the ADS server does not provide such a 
+functionality. For more details about COPY TO see the Xbase++ Online
+Documentation.
+
+</p><p class="Para"><b>Note:</b> The COPY TO command does not respect any SCOPE setting
+on the source table.
+</p>
+<h3 class="Heading" id="ADS-00360-0140"><a name="Example"> </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">   #include "ads.ch"
+   #include "adsdbe.ch"
+
+
+   // Load ADSDBE as default database engine.
+   PROCEDURE DbeSys
+      IF !DbeLoad( "ADSDBE" )
+         Alert( "ADSDBE could not be loaded!" )
+      ENDIF
+      DbeSetDefault( "ADSDBE" )
+   RETURN
+
+
+
+   PROCEDURE Main
+      // Connect to database server.
+      LOCAL cConnect := "DBE=ADSDBE;SERVER=\\ALASKA\VOL1"
+      LOCAL oSession := DacSession():new( cConnect )
+
+      IF !oSession:isConnected()
+         Alert( "Connection to server could not be established!" )
+         QUIT
+      ENDIF
+
+      // open table on ADS server
+      USE Test NEW SHARED
+
+      // copies source table "Test" to "MyBackup"
+      COPY TO MyBackup FOR Age &gt; 34
+
+      // Close databases and disconnect from server.
+      DbCloseAll()
+      oSession:disconnect()
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="APPEND_FROM.html">APPEND FROM</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+ADSDBE.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+ADSUTIL.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+ADSUTIL.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,92 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_fileedit()</h2>
+<h3>A Database File / Work area Definition editor</h3>
+ DC_FILEDEDIT() is an editor that maintains the definition of
+ each database and it's indexes and relations.<br><br> Each file group is stored in the DCFILES.DBF dictionary file.
+ 
+ A file group contains all the information necessary to
+ restore work areas for editing and browsing.  The data
+ dictionary contains information for opening databases and
+ indexes (or creating indexes that do not exist).
+
+<h3>Syntax:</h3><pre> DC_FileEdit( [<a href=#dc_fileedit:acFileGroup>&#060acFileGroup&#062</a>] ) -&#062 aFileGroup
+
+</pre>
+<h3>Returns:</h3><pre> An array consisting of 2 sub-arrays:
+
+ See DCFILES.CH for the definitions of the array elements.
+
+ Sub-array #1 contains general information about this file
+ group.
+
+ * - Maximum Length allowed, Minimum Length is 0
+
+ Element           Type   Len   Description
+ -------------     ----   ---   ------------------------------
+ DCFILE_GROUPNAME    C      8*  File Group Name
+ DCFILE_GROUPDESC    C     50*  File Group Description
+ DCFILE_GROUPDEFA    C    100*  Default Directory for files
+
+
+
+ Sub-array #2 contains one sub-array for each file, index
+ or relation definition.
+
+ Element         Type   Len   Description
+ -------------   ----   ---   --------------------------------
+ DCFILE_TYPE      C       1   Item Type
+                              E - Open Database exclusive
+                              S - Open Database shared
+                              I - Open Index
+                              R - Set a relation
+                              F - Open a File Group
+ DCFILE_NAME      C     150*  File Name
+ DCFILE_DESC      C      50*  Description of File
+ DCFILE_ALIAS     C      10*  Alias Name
+ DCFILE_RELALIAS  C      10*  Relational Alias Name
+ DCFILE_FIELD1    C      10*  Relational Field
+ DCFILE_KEY       C     300*  Index Key Expression
+ DCFILE_RECNO     N           Database record to select
+ DCFILE_FILTER    C     500*  Database filter expression
+ DCFILE_RDD       C      10*  Name of RDD (Data-Driver to use)
+ DCFILE_SUPERRDD  C      10*  Name of SUPER RDD (Data-Driver)
+ DCFILE_INDEXNO   N           Index Order to select
+ DCFILE_TAGNAME   C      10*  Index Tag Name to select
+ DCFILE_INDEXFOR  C     500*  Index Condition expression
+ DCFILE_DESCEND   L           Descending Index - .T.       
+ DCFILE_UNIQUE    L           Unique Index - .T.  
+ DCFILE_ISCDX     L           Combined Index - .T.
+ DCFILE_BROWSE    C      10*  Browse Configuration Name
+ DCFILE_EDIT      C      10*  Edit (Data-Entry) Configuration 
+ DCFILE_IMPORT    C      10*  Import Configuration             
+ DCFILE_DICT      C           Unused (reserved)                      
+
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_fileedit:acFileGroup"></a>&#060acFileGroup&#062 is the name of the file group in DCFILES.DBF
+to load and edit (up to 8 characters) or &#060acFileGroup&#062 is a
+File Group array.  See RETURNS for a specification of this
+array.  If no parameter is passed, a pick-list of all File
+Groups in DCFILES.DBF will be displayed.
+
+
+
+</pre>
+<h3>Examples:</h3><pre> -- Example 1 --
+ // Load a file group from the dictionary and edit it //
+ DC_FILEEDIT()
+
+ -- Example 2 --
+ // Edit file group "CUSTOMER"
+ DC_FILEEDIT("CUSTOMER")
+
+ -- Example 3 --
+ // Edit a file group array //
+ aFileGroup := DC_FilePik()
+ aFileGroup := DC_FILEEDIT( aFileGroup )
+</pre>
+<h3>Files:</h3><pre>_DCFILES.PRG</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_filerest.HTM">dc_filerest()</A>
+</pre>
+</html>

@@ -1,0 +1,176 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DispBox()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04770-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04780-0000" href="DispCount().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04760-0000" href="DispBegin().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DispBox().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DispBox().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DispBox().html#Example')">Example</a>
+</li>
+<li>
+<a href="DispBox().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DispBox()</h1>
+<a id="REF-04770-0010"></a><p class="descr">Displays a box on the screen.
+
+</p>
+<a name="syntax" /><pre class="Syntax">DispBox( &lt;nTop&gt;, &lt;nLeft&gt;, &lt;nBottom&gt;, &lt;nRight&gt;, ;
+        [&lt;cnBoxString&gt;] , [&lt;cColor&gt;] )  --&gt; NIL
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nTop&gt;
+</dt><dd><p class="Para"><i>&lt;nTop&gt;</i> is an integer numeric value specifying the upper screen row
+for the box display. The four arguments <i>&lt;nTop&gt;</i>, <i>&lt;nLeft&gt;</i>,
+<i>&lt;nBottom&gt;</i> and <i>&lt;nRight&gt;</i> indicate the screen coordinates of the
+box.
+</p></dd><dt>&lt;nLeft&gt;
+</dt><dd><p class="Para"><i>&lt;nLeft&gt;</i> is an integer numeric value which specifies the left screen
+column for the box display.
+</p></dd><dt>&lt;nBottom&gt;
+</dt><dd><p class="Para"><i>&lt;nBottom&gt;</i> is an integer numeric value which specifies the lower
+screen row for the box display. When <i>&lt;nBottom&gt;</i> is greater than
+MaxRow(), the lower row is not visible because output is outside of the
+screen area.
+</p></dd><dt>&lt;nRight&gt;
+</dt><dd><p class="Para"><i>&lt;nRight&gt;</i> is an integer numeric value which specifies the right
+screen column for the box display. When <i>&lt;nRight&gt;</i> is greater than
+MaxCol(), the right column is not visible because output is outside the
+screen area.
+</p></dd><dt>&lt;cnBoxString&gt;
+</dt><dd><p class="Para"><i>&lt;cnBoxString&gt;</i> determines the characters used to display the border
+of the box. The expression can be numeric or character data type. With a
+numeric expression, the value 1 outputs a single line box and the value
+2 a double line box. All other numeric values also result in a single
+line.
+If <i>&lt;cnBoxString&gt;</i> is a character expression, it defines the
+characters with which the box is displayed. It is generally a character
+string of nine characters. The first eight characters define the border
+of the box and with the ninth character is used to fill the box.
+Specifying <i>&lt;cnBoxString&gt;</i> is optional. If this argument is omitted,
+the default is a box drawn with a single line.
+</p></dd><dt>&lt;cColor&gt;
+</dt><dd><p class="Para">The optional argument <i>&lt;cColor&gt;</i> defines the color used to display
+the box. If this argument is missing, the box is drawn in the default
+color of the current system colors defined with SetColor().
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of DispBox() is always NIL.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The screen function DispBox() displays a box with the specified
+coordinates, color and border characters. The border is defined by
+<i>&lt;cnBoxString&gt;</i>. When the argument contains a character string, the
+first eight characters are used to display the border. The first
+character defines the upper left corner of the box, the following
+characters define the border sides and corners in a clockwise direction.
+The box is filled with the ninth character. When the ninth character is
+not specified, only the border of the box is output and the screen area
+within the box remains unchanged.
+</p><p class="Para">The function DispBox() sets the cursor to the position <i>&lt;nTop&gt;+ 1</i>
+and <i>&lt;nLeft&gt;+ 1</i>. Row() and Col() return this new values for the
+cursor position.
+</p><p class="Para">In the file Box.ch (in the directory \XPP\INCLUDE) various constants
+for the border of a box are defined. Note that an appropriate system font
+must be installed for the graphic characters of a box border to be
+displayed correctly.
+</p>
+<h3 class="Heading" id="REF-04770-0210"><a name="Example">DispBox() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example displays four boxes showing
+// various possibilities for DispBox()
+
+   #include "Box.ch"
+
+   PROCEDURE Main
+      LOCAL cBox
+      CLS
+
+      DispBox(7,10,17,60,1)                // single line box in
+      Inkey(0)                             // default system color
+
+      DispBox(7,10,17,60,2,"W+/B")         // double line in bright
+      Inkey(0)                             // white on blue background
+
+      cBox := B_SINGLE
+      @ 9,11 SAY "Output before DispBox()" // single line with
+      DispBox(7,10,17,60,cBox)             // no fill character
+
+      @ Row(),Col() SAY "Output after DispBox(). Box string: " + cBox
+      Inkey(0)
+
+      cBox := B_DOUBLE + Chr(176)
+      @ 9,11 SAY "Output before DispBox()" // double line with
+      DispBox(7,10,17,60,cBox,"N/BG")      // fill character
+
+      @ Row(),Col() SAY "Output after DispBox(). Box string: " + cBox
+      Inkey(0)
+
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Cmd_BOX.html">@...BOX</a>
+<br>
+<a href="Cmd_CLEAR.html">@...CLEAR</a>
+<br>
+<a href="Cmd_TO.html">@...TO</a>
+<br>
+<a href="Scroll().html">Scroll()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+BOX.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

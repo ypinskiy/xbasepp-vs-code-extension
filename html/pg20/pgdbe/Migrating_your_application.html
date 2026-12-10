@@ -1,0 +1,186 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Migrating your application</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="PGDB-00550-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14B3D";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="PGDB-00560-0000" href="Adding_full_text_search.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="PGDB-00540-0000" href="Upsizing_your_data.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3"><a id="PGDB-00550-0000" name="PGDB-00550-0000"></a><span class="updated">Migrating your application</span></span>
+<p class="Para">
+</p><span class="subhead">The sample using DBF tables</span>
+<p class="Para">Migration of the MDIDEMO sample application is a straightforward task. First, 
+the MDIDEMO project must be loaded into the Xbase++ Workbench. Just  
+repeat the steps under "Loading the project" in the section 
+"The MDIDEMO sample project" if needed. 
+</p><p class="Para">Now simply execute the sample by hitting <b>Shift-F9</b> or by clicking 
+on <i>Run-&gt;Execute</i>. In the sample application, open a parts and a customer dialog
+by clicking on <i>Documents-&gt;Parts</i> and <i>Documents-&gt;customers</i>. In the customer 
+dialog, enter some text into the Notes multi-line edit control, then click  
+<i>Edit-&gt;Save</i>. By doing this, we have changed data in the DBF tables used
+by the MDIDEMO example. By default, the MDIDEMO uses the DBF tables and index files 
+in the <i>data\\misc</i> folder installed with the examples.
+
+</p><center class="single_bitmap"><img class="single_bitmap" src="../img/mdidemo-usecase-migrate-first-start-edit-dbf-data.png"></center>
+<span class="subhead">Required code changes</span>
+<p class="Para"><a id="PGDB-00550-0070" name="PGDB-00550-0070"></a><span class="updated">The midemo sample is already prepared for using either the PostgreSQL server 
+or DBF tables. The decision for which of the two storage and data access technologies 
+is to be used is implemented via the USE_POSTGRESQL define. In the following, we 
+will walk through all the required changes step by step.
+
+</span></p><p class="Para">To create a work list of all the code changes, simply <span class="marker">1</span> double-click 
+on the <i>mdidemo.prg</i> file in the Project Manager, then <span class="marker">2</span> double-click on 
+the USE_POSTGRES define in line #23. Now hit <span class="marker">3</span> Ctrl-F and switch to the 
+<span class="marker">4</span> "Find in Files" tab. <span class="marker">5</span> Select "Search all files in project" and click 
+OK to start the search. 
+
+
+</p><center class="single_bitmap"><img class="single_bitmap" src="../img/mdidemo-usecase-migrate-find-in-files.png"></center>
+<center class="single_bitmap"><img class="single_bitmap" src="../img/next-step-down.png"></center>
+<center class="single_bitmap"><img class="single_bitmap" src="../img/mdidemo-usecase-migrate-find-in-files-result.png"></center>
+<p class="Para"><a id="PGDB-00550-0120" name="PGDB-00550-0120"></a><span class="updated">The result of the search is shown in the "Find Results" list of the 
+Xbase++ Workbench. In the following chapters, a detailed explanation of all the code 
+changes required to migrate the sample application to the PostgreSQL server 
+is given.
+
+</span></p><blockquote><p class="Para"><a id="PGDB-00550-0130" name="PGDB-00550-0130"></a><span class="updated">Use a double-click on the corresponding search result to navigate
+to the related source code in the source editor of the Xbase++ Workbench. This 
+way you can read the explanation and review the related source code at the
+way you can read the explanation and review the related source code at the
+same time. If you prefer using the keyboard for navigation, press the ENTER key
+in the  "Search Results" list, which will navigate to the source code in the 
+edit window and position the cursor beneath the search result. Using <b>ALT-0</b> 
+switches back to the search results so you can use the cursor keys to navigate 
+to the next search result. Pressing ENTER again loads the corresponding 
+source code.
+
+</span></p></blockquote><div class='block'><span class='block'>&nbsp;</span><p class="Para"><b>mdidemo.prg(23)</b> To use the PostgreSQL server, we need include the PGDBE.CH 
+header file. This will implicitly add library requests for ADAC20B.LIB and 
+PGUTIL.LIB.
+
+
+</p></div><div class='block'><span class='block'>&nbsp;</span><p class="Para"><b>mdidemo.prg(39)</b> The lines #39-#54 contain additional code required
+for loading the dbe and connecting to the PostgreSQL server. In line #43-#44, the 
+PostgreSQL Database Engine is loaded and made the default dbe. In line #46-#47, 
+the connection string is assembled which is then used in line #49 to 
+establish a connection with the PostgreSQL server. 
+
+</p></div><div class='block'><span class='block'>&nbsp;</span><p class="Para"><a id="PGDB-00550-0180" name="PGDB-00550-0180"></a><span class="updated"><b>mdidemo.prg(60)</b> These code changes deal with a typical case with 
+file-based data: the  File()  function is used in the helper 
+function AllFilesExist() for verifying that the required index files 
+exist. If the indexes do not exist they are created. This 
+coding pattern no longer works in a client/server setup, because 
+there are no files anymore. The tables and indexes are now stored in 
+a database managed by the PostgreSQL server. Of course, in the original 
+code the existence of the table files (<i>parts.dbf</i> or <i>customer.dbf</i>) was not 
+explicitly verified which generally should be done. Therefore, 
+the code for verifying that a table exists was added in lines #62-#67. For this
+the new  Table()  function is used which works for 
+local/remote DBF tables but also for remote SQL tables.
+
+</span></p></div><div class='block'><span class='block'>&nbsp;</span><p class="Para"><a id="PGDB-00550-0200" name="PGDB-00550-0200"></a><span class="updated"><b>mdidemo.prg(123)</b> As already mentioned, when using client/server databases we need
+to connect and disconnect from the server. Normally, the disconnect operation
+takes place before the application quits. Because no global variable is defined in our
+application which references the active session(s) and because we only have one 
+connection, we can use the function  DbSession()  to retrieve the session 
+from which to disconnect. DbSession() returns the active session of the current thread.
+
+</span></p></div><div class='block'><span class='block'>&nbsp;</span><p class="Para"><a id="PGDB-00550-0210" name="PGDB-00550-0210"></a><span class="updated"><b>mdipart.prg(192)</b> Sometimes the VIA clause is used in USE statements for
+opening a table with a specific Database Engine. After the migration however,
+we want to use the PostgreSQL Database Engine instead, which was defined as 
+the default dbe above. This is why we simply remove the VIA clause. 
+This way, the USE command uses the active connection to determine the Database
+Engine which is to be used. 
+
+</span></p></div><div class='block'><span class='block'>&nbsp;</span><p class="Para"><a id="PGDB-00550-0220" name="PGDB-00550-0220"></a><span class="updated"><b>seekdlg.prg(195+203)</b> The code changes in these sections are related to 
+full-text-search support and can be ignored for now.
+
+</span></p></div><span class="subhead">Adapting the sample to make it work with the PostgreSQL server</span>
+<p class="Para"><a id="PGDB-00550-0240" name="PGDB-00550-0240"></a><span class="updated">The major code change required for making the MDIDEMO sample work with the PostgreSQL
+server was to add code for establishing a connection to the server, and for
+disconnecting when the application closes. Typically, this is done at application 
+startup and shutdown. Connecting/disconnecting repeatedly to/from 
+the server is not a good idea however, because establishing a connection 
+is an expensive operation.
+
+</span></p><p class="Para">In order to allow the the MDIDEMO sample to connect, you need to change the 
+connection string according to the setup of your PostgreSQL server. To do so,
+navigate to <span class="marker">1</span> <i>mdidemo.prg</i> line #64 and <span class="marker">2</span>
+edit the server attribute by changing <i>localhost</i> to match your server name. 
+Also <span class="marker">3</span> change the <i>uid</i> and <span class="marker">4</span> <i>pwd</i> attributes. Because you 
+have already entered that data into your <i>mdidemo.upsize</i> definition, you can
+simply look there for the required details. Save your
+changes using <b>Ctrl-S</b>. Notice that the token "modified" in the lower-left 
+of the edit window will go away then.
+
+</p><center class="single_bitmap"><img class="single_bitmap" src="../img/mdidemo-usecase-migrate-change-connection-string.png"></center>
+<span class="subhead">Rebuilding and running the sample</span>
+<p class="Para">After changing the connection string, we also need to set the define USE_POSTGRES
+and to recompile the entire project. This will compile the code sections surrounded
+by #ifdef USE_POSTGRES into the application.
+</p><p class="Para">To set the define for the MDIDEMO project, <span class="marker">1</span> first navigate to line #39 in 
+<i>mdidemo.prg</i>, <span class="marker">2</span> double click-on the USE_POSTGRES define, then <span class="marker">3</span> hit 
+<b>Ctrl-C</b> to copy that string. Now open the project settings by <span class="marker">4</span> 
+pressing <b>Shift-Ctrl-F11</b> or by clicking on <i>Project-&gt;Settings</i> in the 
+menu bar. <span class="marker">5</span> Now navigate to the <i>Compile</i> tab and <span class="marker">6</span> paste (<i>Ctrl-V</i>) the 
+define into the <i>Defines</i> entry field. 
+
+</p><center class="single_bitmap"><img class="single_bitmap" src="../img/mdidemo-usecase-migrate-project-settings.png"></center>
+<p class="Para">Finally, <span class="marker">7</span> click <i>OK</i> followed by <i>Build-&gt;Rebuild Project</i> to start a 
+complete rebuild of the project. This is required because we added a define. 
+After a short time the build should be finished, and you can now start the MDIDEMO 
+using <b>Shift-F9</b> or the <i>Run-&gt;Execute</i> item in the menu bar. The MDIDEMO 
+should now start and connect to your PostgreSQL server. If this was successful, the 
+following message box will appear:
+
+</p><center class="single_bitmap"><img class="single_bitmap" src="../img/mdidemo-usecase-migrate-connected.png"></center>
+<p class="Para"><a id="PGDB-00550-0330" name="PGDB-00550-0330"></a><span class="updated">Click <i>OK</i> and <span class="marker">1</span> open <i>Documents-&gt;Parts</i> and <i>Document-&gt;Customers</i> to 
+access the data on the PostgreSQL server which you already have migrated as 
+outlined in the "Upsizing your data" chapter. You should be able to navigate, 
+and perform a seek which means all of your existing navigational code now works with 
+an SQL DBMS. Of course, your latest changes (adding some text to the 
+memo) are not visible. This is because we changed the data in the DBF table 
+after the upsizing took place. But that is no problem! Just close the MDIDEMO and run 
+the upsizing process again. 
+
+</span></p><p class="Para">To do so, simply <span class="marker">1</span> right-click on the <i>mdidemo.upsize</i> file in the Project 
+Manager and <span class="marker">2</span> click on <i>Upsizing Tool</i> in the popup menu. After the 
+Upsizing Tool has finished, simply start MDIDEMO using <span class="marker">3</span> <b>Shift-F9</b>
+or <i>Run-&gt;Execute</i>. Open <span class="marker">4</span> <i>Documents-&gt;Customers</i> and check whether your 
+changes are now visible.
+
+</p><blockquote><p class="Para"><a id="PGDB-00550-0350" name="PGDB-00550-0350"></a><span class="updated"><b>Congratulations</b> You have successfully upsized DBF tables and indexes to
+the PostgreSQL server. You also have developed a basic understanding of the steps
+required to migrate an existing DBF/NTX/CDX-based application to SQL client/server
+using the PostgreSQL Database Engine and the ISAM emulation. Now let's move on 
+and add some new features to the application!
+
+</span></p></blockquote></div><!-- id="content" -->
+</body>
+</html>

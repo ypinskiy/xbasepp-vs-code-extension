@@ -1,0 +1,320 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Configuration of the DBFDBE with DbeInfo()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-09960-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BNJ";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-09970-0000" href="Retrieve_information_about_the_DBFDBE_with_DbInfo().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-09950-0000" href="DBFDBE_(DATA_component).html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Configuration of the DBFDBE with DbeInfo()</span>
+<a id="REF-09960-0010"></a><p class="Para">
+The DBF DatabaseEngine can be configured in specific ways using the
+function DbeInfo(). For example, the file extension for database files
+can be specified, or the operating mode for record locks can
+be set. The following table gives an overview of the #define constants
+that can be passed to the function DbeInfo() for the DBFDBE:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="5">Constants for DbeInfo() with the DBFDBE</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">*)</td>
+
+<td class="xpprefcoltitle">Value</td>
+
+<td class="xpprefcoltitle">Data type</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="5"> *) ro=READONLY , a=ASSIGNABLE</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>DBE_EXTENSION</td>
+<td>a</td>
+<td>DBF</td>
+<td>C</td>
+<td>Extension for DBF file</td>
+</tr>
+
+<tr>
+<td>DBFDBE_MEMOFILE_EXT</td>
+<td>a</td>
+<td>DBT</td>
+<td>C</td>
+<td>Extension for memo file</td>
+</tr>
+
+<tr>
+<td>DBFDBE_MEMOBLOCKSIZE</td>
+<td>ro</td>
+<td>512</td>
+<td>N</td>
+<td>Block size for memo fields</td>
+</tr>
+
+<tr>
+<td>DBFDBE_LOCKOFFSET</td>
+<td>a</td>
+<td>10^9</td>
+<td>N</td>
+<td>Offset for record locks</td>
+</tr>
+
+<tr>
+<td>DBFDBE_LIFETIME</td>
+<td>a</td>
+<td>50</td>
+<td>N</td>
+<td>Lifetime of records in local cache</td>
+</tr>
+
+<tr>
+<td>DBFDBE_ANSI</td>
+<td>a</td>
+<td>.F.</td>
+<td>L</td>
+<td>If .T., DBF/DBT charset is ansi</td>
+</tr>
+
+<tr>
+<td>DBFDBE_LOCKMODE</td>
+<td>a</td>
+<td>DBF_NOLOCK</td>
+<td>N</td>
+<td>Mode for record locks</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">The default values are shown in the column "Value".
+</p><p class="Para"><b>DBE_EXTENSION</b>
+</p><p class="Para">This constant is valid for all DBEs and defines the default file
+extension for files which are managed by the DBE. The default file
+extension DBF for the DBFDBE can be changed. This is especially useful
+in protecting data. For example, some users use the DIR command to
+search for all files with a DBF extension. Simply changing the extension
+is enough to keep these users from attempting to manipulate the file
+outside the application which uses it.
+
+</p><pre class="Code">      DbeInfo( COMPONENT_DATA, DBE_EXTENSION, "FBD" )
+</pre>
+<p class="Para">This call to DbeInfo() sets the default file extension for DBF files to
+"FBD".
+</p><p class="Para"><b>DBFDBE_MEMOFILE_EXT</b>
+</p><p class="Para">This constant is used to determine or change the default file extension
+for memo files (DBT files). 
+</p><p class="Para"><b>DBFDBE_MEMOBLOCKSIZE</b>
+</p><p class="Para">This constant returns the minimum block size used to store text in a
+memo file. The default block size for the DBFDBE is 512 byte. It cannot
+be changed. Within a memo file, texts or character strings are stored in
+multiple blocks each of which is 512 bytes. When text that is only 100
+bytes long is stored, it still occupies 512 bytes in the memo file.
+
+</p><p class="Para"><b>DBFDBE_LOCKOFFSET</b>
+</p><a id="REF-09960-0130"></a><p class="Para">
+This constant returns or changes the offset for record locks. The offset 
+for record locks determines the maximum size of the DBF table. The 
+default offset for record locks is 1.000.000.000 or approx. 1GB. This
+corresponds to the maximum size of a Clipper-compatible DBF table.
+
+</p><p class="Para">To increase the storage capacity of DBF files to the current maximum of 
+~2.4GB, a locking offset of 0x80000000 must be configured. Changing the 
+DBFDBE_LOCKOFFSET allows to extend the maximum file capacity of DBF tables 
+beyond Clipper's capacity. However these DBF tables cannot be shared safely 
+with Clipper due to the different locking offsets used to syncronize 
+concurrent operations. The maximum value for DBFDBE_LOCKOFFSET is 0xFFFFFFFF. 
+
+</p><p class="Para"><b>DBFDBE_LIFETIME</b>
+</p><p class="Para">This constant returns or changes the cache lifetime in 1/100 seconds.
+The default value is 50 milliseconds. The cache lifetime is an internal 
+threshold of the DBFDBE DatabaseEngine. A cache lifetime of 0 forces the database
+engine to read each record directly from the disk. A cache lifetime of 50 milliseconds
+allows the DatabaseEngine to read a record via the cache provided that the data
+held by the cache is not older than 50 milliseconds. The internal record cache
+of the DatabaseEngine is used to avoid re-reading of records from disk if the
+cache lifetime is not exceeded.
+</p><p class="Para"><b>Note:</b> The cache lifetime should be set to 0 if the DBFDBE is used in a 
+multithreaded application with one of the following characteristics. 
+If multiple threads open the same DBF table and update the data in the table 
+in a timeframe which is smaller than the cache lifetime. If you develop
+applications using the Web Application Adaptor (WAA) or application server 
+solutions, then the cache lifetime ought to be set to 0 to guarantee data 
+correctness. This is necessary, as the update frequency is not predictable and 
+depends on the workload of the Web solution.
+
+</p><p class="Para"><b>DBFDBE_ANSI</b>
+</p><p class="Para">This constant returns or changes the storage format of the DBF and DBT
+files. By default, DBF and DBT files are handled as OEM storage. If
+DBFDBE_ANSI is .T. (true), DBF/DBT files are treated in ANSI format.
+
+
+</p><p class="Para"><b>DBFDBE_LOCKMODE </b>
+</p><p class="Para">The DBFDBE supports record locks to allow concurrent operation of
+database applications. The DBFDBE has two operating modes for locking
+records. One operating mode is compatible with Clipper and requires
+explicit record locking and unlocking to be performed when any records
+are updated. The other mode uses the extended locking mechanisms of
+Xbase++ which support automatic record locking.
+</p><p class="Para"><b>Mode: DBF_NOLOCK</b>
+</p><p class="Para">The mode DBF_NOLOCK is the default operating mode. The DBFDBE is in
+this operating mode after it is loaded using DbeLoad(). This is also the
+mode of the compound DBE DBFNTX available each time an Xbase++ program
+starts. In concurrent operation in this operating mode, a record lock
+must be explicitly set using RLock() or DbRLock() before a value in a
+field can be changed. If new values are assigned to fields or field
+variables during concurrent operation without a record lock being set, a
+runtime error occurs. This behavior is compatible with Clipper.
+</p><p class="Para"><b>Mode: DBF_AUTOLOCK</b>
+</p><a id="REF-09960-0250"></a><p class="Para">
+In the DBF_AUTOLOCK mode, the DBFDBE automatically executes a record
+lock when a record or a field is changed during concurrent operation.
+The lock is automatically removed after the change has been written to
+the file. This mode is not compatible with the lock mechanism
+implemented in Clipper. This means that this operating mode cannot
+be used in concurrent operation between Xbase++ and Clipper programs.
+The problem arises because the DBF_AUTOLOCK mode uses the lock
+mechanisms from the operating system instead of logical record locks set using a virtual
+offset. The operating system permits locking a record directly.
+
+</p><p class="Para">The automatic record lock smoothly handles a potential conflict that
+can occur during concurrent operation: the problem of the "lost
+update".  This problem can occur when a record is processed at the same
+time by two programs A and B. Program A reads a record into memory,
+edits the values of the fields and writes the changes back to the
+database.  Program B reads the record at the same time as program A,
+changes the values and writes its own set of changes back into the
+database after program A has just written its data. This situation
+causes a "lost update" scenario, because the data written into the
+database by program A is overwritten by the data of program B and is
+therefore lost.
+
+</p><p class="Para">The problem of the "lost update" is solved in the DBF_AUTOLOCK mode
+because only the first set of data is automatically written to the file
+when two programs process the same record at the same time. When
+program B reads a record at the same time as program A, only the data
+from the program that first writes its changes back to the database is
+generally valid.
+
+</p><p class="Para">In order for the DBFDBE to recognize and avoid the scenario of the
+"lost update", a database must have a field _LOCK of type "C" with the
+field length 4. It is used to store a counter in binary format.
+The DBF_AUTOLOCK operating
+mode does not function without the field _LOCK. The DBFDBE uses the
+value of the field _LOCK to recognize this potential problem
+situation and avoid the "lost update" scenario.  Example:
+
+</p><p class="Para">When program A reads a record, the value of _LOCK might be 100. At the
+same time program B reads the same record. The value of _LOCK for
+program B is also 100. Program A changes the data and writes the changes
+back into the record. In performing this update, the DBFDBE locks the
+record, writes the values into the fields and increments the value in
+the field _LOCK. The DBFDBE then unlocks the record. The value of
+_LOCK is now 101. When program B attempts to update the record with
+its own changes, the operation fails because the value of _LOCK is
+still 100 for program B. It does not match the value of _LOCK in the
+database. Program B wants to change data that has already been changed
+by program A. The data from program A is retained and the attempt by
+program B to gain write access causes a recoverable runtime error.
+
+</p><p class="Para">Such a runtime error should always be handled using the control
+structure BEGIN SEQUENCE...ENDSEQUENCE and an error code block. In this
+case, it is the responsibility of the programmer to decide whether the
+first or last change should be valid in the "lost update" scenario.  An
+example of how the problem of the "lost update" can be handled is shown
+in the following program lines:
+
+</p><pre class="Code">      USE Customer
+
+      cLName   := Customer-&gt;LName           // read fields into
+      cFName   := Customer-&gt;Fname           // memory variables
+
+      @ 10,10 SAY " Last Name" GET cLName   // edit memory
+      @ 11,10 SAY "First Name" GET cFName   // variables
+      READ
+
+      DO WHILE .T.
+
+         bError  := ErrorBlock( {|e| Break(e)} )
+         BEGIN SEQUENCE
+            REPLACE Customer-&gt;LName   WITH cLName , ;
+                    Customer-&gt;FName   WITH cFName
+            COMMIT
+         RECOVER
+            ErrorBlock( bError )
+            i := Alert( "Data has been changed by another station", ;
+                       {"Do not save", "Save anyway"} )
+            IF i==2
+               LOOP
+            ENDIF
+         ENDSEQUENCE
+         ErrorBlock( bError )
+
+         EXIT
+
+      ENDDO
+</pre>
+<p class="Para">In this example, the runtime error that occurs in the case of the "lost
+update" scenario is captured using RECOVER and the decision whether the
+changed data should still be stored is the responsibility of the user.
+If the "lost update" runtime error occurs, the field _LOCK is reread
+and the value in the data buffer (memory) matches the value in the
+database field. It is then sufficient to rewrite the modified values
+into the database. In the example, this is accomplished using the LOOP
+statement which is only reached if there is an error.
+
+
+</p></div><!-- id="content" -->
+</body>
+</html>

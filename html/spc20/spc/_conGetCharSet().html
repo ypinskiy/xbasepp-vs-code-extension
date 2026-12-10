@@ -1,0 +1,117 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>_conGetCharSet()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="SPC-00490-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CN1";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="SPC-00510-0000" href="_conGetCL().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="SPC-00480-0000" href="_conCharSetIsOem().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="_conGetCharSet().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="_conGetCharSet().html#seealso">See also</a>
+</li>
+<li>
+<a href="_conGetCharSet().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">_conGetCharSet()</h1>
+<p class="descr">Checks if the character set of the current thread is of type OEM or ANSI.
+</p>
+<a name="syntax" /><pre class="Syntax">ULONG XPPAPIENTRY _conGetCharSet()
+</pre>
+<h3 class="Heading">Return</h3>
+<p class="Para">This function returns one of the values defined in <i>COLLAT.CH</i>.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function <i>_conGetCharSet()</i> is used to query the type of the current
+thread's character set. It returns a value as defined in <i>COLLAT.CH</i>. If
+the thread's character set is of type OEM, <i>CHARSET_OEM</i> is returned. In
+case the character set is of type ANSI, <i>CHARSET_ANSI</i> is returned.
+</p><p class="Para"></p>
+<h3 class="Heading" id="SPC-00490-0080"><a name="Example"> </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">#include &lt;windows.h&gt;
+
+#include "xppdef.h"
+#include "xpppar.h"
+#include "xppcon.h"
+
+#include "collat.ch"
+
+XPPRET XPPENTRY MyCAPIFunction(XppParamList paramList)
+{
+   ContainerHandle chCollation;
+
+   ULONG ulCollationType = _conGetCharSet();
+
+   switch( ulCollationType )
+   { case CHARSET_ANSI:
+          chCollation = _conPutC( NULLCONTAINER, "ANSI collation type" );
+          break;
+     case CHARSET_OEM:
+          chCollation = _conPutC( NULLCONTAINER, "OEM collation type" );
+          break;
+     default:
+          chCollation = _conPutC( NULLCONTAINER, "Unknown collation type" );
+   }
+
+   _conReturn( paramList, chCollation );
+
+   _conRelease( chCollation );
+}
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="_conCharSetIsOem().html">_conCharSetIsOem()</a>
+<br>
+<a href="_conCharSetIsAnsi().html">_conCharSetIsAnsi()</a>
+<br>
+<a href="_conToAnsiCp().html">_conToAnsiCp()</a>
+<br>
+<a href="_conToOemCp().html">_conToOemCp()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+xppcon.h
+collat.ch
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XppRt1.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

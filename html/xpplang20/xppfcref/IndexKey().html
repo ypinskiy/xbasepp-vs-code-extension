@@ -1,0 +1,205 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>IndexKey()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-05950-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-05960-0000" href="IndexOrd().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-05940-0000" href="IndexExt().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="IndexKey().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="IndexKey().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('IndexKey().html#Example')">Example</a>
+</li>
+<li>
+<a href="IndexKey().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">IndexKey()</h1>
+<a id="REF-05950-0010"></a><p class="descr">Returns the index expression of an index file.
+
+</p>
+<a name="syntax" /><pre class="Syntax">IndexKey( &lt;nIndex&gt; ) --&gt; cIndexKey
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nIndex&gt;
+</dt><dd><p class="Para"><i>&lt;nIndex&gt;</i> is a positive integer specifying the ordinal position of
+the index file in a work area whose index expression is returned. The
+index files are numbered in the order that they were opened with
+DbSetIndex() or SET INDEX TO.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of IndexKey() is a character string containing the
+index expression of the index file specified by <i>&lt;nIndex&gt;</i> in a work
+area. If no index file exists corresponding to <i>&lt;nIndex&gt;</i>, a null
+string ("") is returned. If the value zero is specified for
+<i>&lt;nIndex&gt;</i>, the index expression for the current controlling index is
+returned.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function IndexKey() exists for compatibility reasons. The function
+OrdKey() should be used instead of IndexKey().
+</p><p class="Para">The index function IndexKey() determines the key expression of an index
+in a work area. When the function is used without the alias operator, it
+returns an index expression from the current work area.
+</p><p class="Para">Knowing the index expression of the controlling index is very important
+during data input routines. If data input changes the logical record
+order of a database file, the screen must be refreshed after the input.
+This is often required when data is displayed in the BROWSE mode either
+by the function DbEdit() or using a TBrowse object. The function
+IndexKey() allows the index expression and the current index value to
+be determined before and after the data input. If the index value after
+input differs from the index value before input, the screen display
+must be refreshed.
+</p>
+<h3 class="Heading" id="REF-05950-0110"><a name="Example">IndexKey() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example shows the return values of IndexKey().
+
+   PROCEDURE Main
+      USE Customer NEW EXCLUSIVE
+
+      INDEX ON CUSTNO                    TO CustA
+      INDEX ON Upper(LASTNAME+FIRSTNAME) TO CustB
+
+      SET INDEX TO CustA, CustB
+
+      ? IndexOrd()               // result: 1
+                                 ** Controlling index is CUSTA
+
+      ? IndexKey(0)              // result: CUSTNO
+      ? IndexKey(1)              // result: CUSTNO
+      ? IndexKey(2)              // result: Upper(LASTNAME+FIRSTNAME)
+   RETURN
+
+</pre><h3 class="Heading" id="REF-05950-0120"><a name="Example">IndexKey() with data input </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-05950-0120"></a><pre class="Code">// In the example, a simple TBrowse object is shown which
+// displays the fields of a DBF file in BROWSE mode.
+// When the enter key is pressed, the current field can be
+// edited. Before data input, the current value of the index
+// expression is stored for comparison with the value after
+// data input. If the index values before and after data input
+// do not match, the RefreshAll() message is sent to the TBrowse
+// object in order to redisplay all data on the screen.
+
+   #include "Inkey.ch"
+
+   PROCEDURE Main
+      LOCAL cIndexKey, xIndexVal, cField, oTBrowse
+      LOCAL nKey, n, nMax
+
+      USE Customer NEW EXCLUSIVE      // open file
+                                      // generate indexes
+      INDEX ON CUSTNO                    TO CustA
+      INDEX ON Upper(LASTNAME+FIRSTNAME) TO CustB
+
+      SET INDEX TO CustA, CustB
+      SET ORDER TO 2
+
+      nMax     := FCount()
+      oTBrowse := TBrowseDB()         // generate Tbrowse object
+      FOR n:=1 TO nMax
+         oTBrowse:AddColumn(;
+             TBColumnNew( FieldName(n), FieldBlock( FieldName(n)) ) ;
+         )
+      NEXT
+
+      nKey := 0
+      DO WHILE nKey &lt;&gt; K_ESC          // display fields with TBrowse
+
+         oTBrowse:forceStable()
+
+         nKey := Inkey(0)
+
+         DO CASE
+         CASE nKey == K_UP    ;   oTbrowse : Up()
+         CASE nKey == K_DOWN  ;   oTbrowse : Down()
+         CASE nKey == K_LEFT  ;   oTbrowse : Left()
+         CASE nKey == K_RIGHT ;   oTbrowse : Right()
+
+         CASE nKey == K_RETURN           // begin data input
+                                         // determine current field
+            cField    := FieldName( oTbrowse:ColPos )
+
+            cIndexKey := IndexKey(0)     // determine index expression
+            xIndexVal := &amp;( cIndexKey )  // determine index value
+
+            @ Row(),Col() GET &amp;cField    // data input in the field
+            READ
+
+            IF xIndexVal &lt;&gt; &amp;(cIndexKey) // compare index value
+               oTbrowse:refreshAll()     // redisplay everything
+            ENDIF
+         ENDCASE
+      ENDDO
+
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="INDEX.html">INDEX</a>
+<br>
+<a href="IndexExt().html">IndexExt()</a>
+<br>
+<a href="IndexOrd().html">IndexOrd()</a>
+<br>
+<a href="OrdCreate().html">OrdCreate()</a>
+<br>
+<a href="OrdKey().html">OrdKey()</a>
+<br>
+<a href="OrdListAdd().html">OrdListAdd()</a>
+<br>
+<a href="OrdNumber().html">OrdNumber()</a>
+<br>
+<a href="SET_INDEX.html">SET INDEX</a>
+<br>
+<a href="SET_ORDER.html">SET ORDER</a>
+<br>
+<a href="USE.html">USE</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

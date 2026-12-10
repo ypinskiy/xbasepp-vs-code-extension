@@ -1,0 +1,191 @@
+<html>
+<head>
+<title>XbpPrinter():endPage()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link rel=stylesheet type="text/css" href="../css/xppref.css">
+</head>
+<body id="REF-02380-3390">
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<a name="top"></a>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-02380-1160" href="XbpPrinter()$forms().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-02380-3180" href="XbpPrinter()$endDoc().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="Hd1">XbpPrinter:endPage()</h1>
+<a id="REF-02380-3400"></a><p class="Descr">Indicates that the current page has ended.
+
+</p>
+<a name="syntax" /><pre class="syntax">:endPage() --&gt; lSuccess</pre>
+<h3 class="Heading">Return</h3>
+<p class="Para">This method returns a logical value. If the operation succeeds,
+<i>:endPage()</i> returns the value .T. (true). Otherwise, .F.
+(false) is returned.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The method <i>:endPage()</i> ends the current page within the 
+print job. It can only be executed between the calls to 
+<i>:startDoc()</i> and <i>:endDoc()</i>.
+
+</p><p class="Para">Calling <i>:endPage()</i> ends the current page but unlike method 
+<i>:newPage()</i>, no new page is begun. After <i>:endPage()</i> 
+returns, the print job is temporarily halted between pages. 
+This can be used by the application to change the following
+print attributes before the next page is begun via a call to 
+method <i>:startPage()</i>:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Print attributes that may be changed after :endPage()</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Attribute</td>
+
+<td class="xpprefcoltitle">Related method</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>Page Orientation</td>
+<td>:setOrientation()</td>
+</tr>
+
+<tr>
+<td>Paper Bin</td>
+<td>:setPaperBin()</td>
+</tr>
+
+<tr>
+<td>Form Size</td>
+<td>:setFormSize()</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para"><b>Note:</b> If the form size or orientation is changed after
+<i>:endPage()</i> is called, the Presentation Space associated
+to the XbpPrinter object must be synchronized using method
+<i>:configure()</i>!
+
+</p><a id="REF-02380-3480"></a><p class="Para">
+</p><pre class="Code">   //
+   // Example for changing print job attributes between
+   // page breaks
+   //
+   #include "Gra.ch"
+   #include "Xbp.ch"
+
+   PROCEDURE Main
+      LOCAL oPS
+      LOCAL oDC
+
+      // Create presentation space for default printer
+      oPS := PrinterPS()
+      oDC := oPS:device()
+
+      // Activate spooling and output first page
+      oDC:startDoc()
+
+      GraStringAt( oPS, {20,50}, "Text printed on first page")
+
+      // End first page and change page orientation
+      oDC:endPage()
+      SetPageOrientation( oPS, XBPPRN_ORIENT_LANDSCAPE )
+
+      // Begin and output next page 
+      oDC:startPage()
+
+      GraStringAt( oPS, {20,50}, "Text printed on second page")
+
+      // End spooling
+      oPS:device():endDoc()
+
+      DestroyDevice( oPS )
+   RETURN
+
+   // Create presentation space and link it to
+   // device context for printer. The coordinate
+   // system unit is 1/10 millimeter.
+   //
+   FUNCTION PrinterPS( cPrinterObjectName )
+      LOCAL oPS, oDC := XbpPrinter():New()
+      LOCAL aSize
+
+      oDC:Create( cPrinterObjectName )
+
+      oPS := XbpPresSpace():New()
+      aSize := oDC:paperSize()
+
+      // Size of printable region on paper
+      aSize := { aSize[5] - aSize[3], ;
+                 aSize[6] - aSize[4]  }
+      oPS:Create( oDC, aSize, GRA_PU_LOMETRIC )
+   RETURN oPS
+
+   PROCEDURE DestroyDevice( oPS )
+      LOCAL oDC := oPS:device()
+
+      IF oDC &lt;&gt; NIL
+         oPS:configure()
+         oDC:destroy()
+      ENDIF
+   RETURN
+
+   // Change page orientation. The previous page
+   // must have been ended using :endPage()!
+   //
+   PROCEDURE SetPageOrientation( oPS, nOrientation )
+      LOCAL oDC := oPS:device()
+      LOCAL aSize
+
+      IF oDC == NIL
+         RETURN
+      ENDIF
+
+      // Change page orientation and reset
+      // page size of the associated 
+      // Presentation Space used for
+      // printing
+      oDC:setOrientation( nOrientation )
+
+      aSize := oDC:paperSize()
+      aSize := { aSize[5] - aSize[3], ;
+                 aSize[6] - aSize[4]  }
+      oPS:Configure( oDC, aSize, GRA_PU_LOMETRIC )
+   RETURN 
+</pre>
+
+<a name="Bottom">&nbsp;</a>
+</body>
+</html>

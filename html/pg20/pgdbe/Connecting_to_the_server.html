@@ -1,0 +1,85 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Connecting to the server</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="PGDB-00360-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14B2K";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="PGDB-00370-0000" href="User_accounts_best_practice.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="PGDB-00350-0000" href="Connection_Management.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Connecting to the server</span>
+<p class="Para">In order to use the PostgreSQL server, it is required to first establish a connection 
+to the server, which later needs to be disconnected when the application closes. 
+Connections are established using the  DacSession()  class. An example for
+connecting to the mdidemo database which was upsized in the "Upsizing MDIDEMO" 
+chapter is shown below:
+
+</p><pre class="Code">   cConnStr := "DBE=pgdbe;SERVER=localhost;"
+   cConnStr += "DB=mdidemo;UID=postgres;PWD=postgres"
+
+   oSession := DacSession():New(cConnStr)
+   IF(!oSession:IsConnected())
+     MsgBox("Connection failed ("+Var2Char(oSession:GetLastMessage())+")")
+     QUIT
+   ENDIF
+</pre>
+<p class="Para">Note that the PGDBE DatabaseEngine must already be loaded for this code to work
+correctly.
+</p><p class="Para">To assemble a connection string, we need to know the server name as well as the
+name of the database that we want to use. Finally, a proper username (<i>UID</i>) and 
+password (<i>PWD</i>) is required in order to get access to the server. See the 
+ DacSession()  class documentation for more details.
+
+</p><span class="subhead">PostgreSQL-specific connection attributes</span>
+<p class="Para"><b>SQL-only connections</b>
+</p><p class="Para">By default, the PostgreSQL Database Engine connects to the DBMS with full 
+ISAM-emulation-support. This way providing maximum compatiblity with your existing 
+code. Since this type of connection creates additional overhead and enforces the 
+availability of required ISAM meta tables, the DBE also supports SQL-only
+connections by disabling the ISAM emulation. Add the <i>NO-ISAM</i> token
+to the connection string to enable this mode. When using <i>NO-ISAM</i> in your 
+connection string as shown below, the connection is limited to SQL-only operations.
+In this case, even though result sets are available via a dedicated workarea, these 
+workareas are read-only. Also, operations such as DbUseArea() or DbCreate() will raise a
+runtime error when used with SQL-only connections.
+</p><p class="Para">Note that it is legal to have multiple connections open to the same server, some with
+the ISAM-emulation-support and others in SQL-only mode.
+
+</p><pre class="Code">   oSession := DacSession():New("DBE=pgdbe;SERVER=localhost;DB=mdidemo;UID=postgres;PWD=postgres;NO-ISAM")
+</pre>
+<p class="Para"><b>PostgreSQL-proprietary connection attributes</b>
+</p><p class="Para">The PostgreSQL server provides various proprietary connection attributes like <i>PORT</i> or <i>SSLMODE</i>. 
+See the PostgreSQL documentation for more details. The PostgreSQL Database Engine transparently 
+forwards all "unknown" connection attributes to the server. Consequently, the connection string 
+to connect to a PostgreSQL server installed at port 4005 does look like this:
+
+</p><pre class="Code">   oSession := DacSession():New("DBE=pgdbe;SERVER=localhost;DB=mdidemo;UID=postgres;PWD=postgres;PORT=4005")
+</pre>
+</div><!-- id="content" -->
+</body>
+</html>

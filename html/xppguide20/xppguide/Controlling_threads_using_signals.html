@@ -1,0 +1,64 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Controlling threads using signals</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-01770-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-01780-0000" href="Mutual_exclusion_of_threads.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-01760-0000" href="Controlling_threads_using_wait_states.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Controlling threads using signals</span>
+<a id="GUD-01770-0010"></a><p class="Para">
+There is a possibility for coordinating threads which does not require a thread
+to terminate before another thread resumes. However, this requires the
+usage of an object of the Signal class. The Signal object must be visible
+in two threads at the same time. With the aid of a Signal object, one thread
+can tell one or more other threads to leave their wait state and to
+resume program execution:
+
+</p><pre class="Code">   Thread A             Thread B
+
+   running              running        // simultaneous execution
+      |                    |           // of program code
+      |                 oSignal:wait() // thread B stops 
+      |
+      |                 wait state     // thread A executes code
+   oSignal:signal()     
+      |                 running        // thread B resumes
+      |                    |
+</pre>
+<p class="Para">Whenever a thread executes the <i>:wait()</i> method of a Signal object,
+it enters a wait state and stops program execution. The thread leaves
+its wait state only after another thread calls the <i>:signal()</i> method
+of the same Signal object. In this way a communication between threads
+is realized. One thread tells other threads to leave their wait state
+and to resume program execution.
+
+</p></div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Initialization of objects - the method init()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-01030-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BF7";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-01040-0000" href="Inheritance_and_override.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-01020-0000" href="The_concept_of_SELF.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Initialization of objects - the method init()</span>
+<a id="GUD-01030-0010"></a><p class="Para">
+Immediately after an object is created, all its instance variables
+contain the value NIL. In most cases these instance variables should be
+assigned default values. The optional method <i>:init()</i> can be
+specified in the declaration of a class. If it is included, this method
+is automatically executed right after an object is created. The example
+of the cursor class is expanded in the code below to include an
+<i>:init()</i> method:
+
+</p><pre class="Code">     CLASS Cursor                  // declare class
+        EXPORTED:                  // set visibility attribute
+        VAR    nRow, nCol, nShape  // declare instance variables
+        METHOD init, Show, Hide    // and methods
+     ENDCLASS
+
+     METHOD init()                 // initialize object
+        ::nRow   := Row()          // assign initial
+        ::nCol   := Col()          // values to instance
+        ::nShape := SetCursor()    // variables
+     RETURN self
+
+     METHOD Show()                 // code for the methods
+        SetPos( ::nRow, ::nCol)
+        SetCursor(::nShape)
+     RETURN self
+
+     METHOD Hide()
+        SetCursor(0)
+     RETURN self
+</pre>
+<p class="Para">Within the method <i>:init()</i>, the instance variables of the previously
+generated object are initialized with default values. The characters
+<i>::</i> are used as an abbreviation for <i>self:</i>. This means the code
+for the <i>:init()</i> method could also be written as:
+
+</p><pre class="Code">     METHOD init()                 // initialize object
+        self:nRow   := Row()       // assign initial
+        self:nCol   := Col()       // values to instance
+        self:nShape := SetCursor() // variables
+     RETURN self
+</pre>
+<p class="Para">A LOCAL variable with the name <i>self</i> implicitly exists in the
+program code of all methods. This variable contains a reference to the
+object executing the method. Any attempt to redeclare the variable
+<i>self</i> or assign a value to this variable leads to a syntax error
+during compiling.
+
+
+</p></div><!-- id="content" -->
+</body>
+</html>

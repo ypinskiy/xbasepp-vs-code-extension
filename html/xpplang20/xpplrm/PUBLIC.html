@@ -1,0 +1,178 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>PUBLIC</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-01390-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-01400-0000" href="REQUEST.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-01380-0000" href="PROCEDURE.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="PUBLIC.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="PUBLIC.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('PUBLIC.html#Example')">Example</a>
+</li>
+<li>
+<a href="PUBLIC.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">PUBLIC</h1>
+<a id="REF-01390-0010"></a><p class="descr">PUBLIC-Creates and initializes memory variables.
+
+</p>
+<a name="syntax" /><pre class="Syntax">PUBLIC &lt;VarName&gt; [[:= &lt;Expression&gt;], ... ]
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;VarName&gt;
+</dt><dd><p class="Para"><i>&lt;VarName&gt;</i> designates the name of a PUBLIC variable which is to be
+created. If the array element operator immediately follows
+<i>&lt;VarName&gt;</i>, an array is assigned to the variable. The array can be
+dimensioned by specifying a number of elements, as in:
+</p><pre class="Code">   PUBLIC &lt;aArray&gt;[&lt;nDimension1&gt;, &lt;nDimension2&gt;,...] // or
+   PUBLIC &lt;aArray&gt;[&lt;nDimension1&gt;][&lt;nDimension2&gt;]...
+</pre>
+<p class="Para">If an array is declared in this form, all array elements have the value
+NIL.
+</p></dd><dt>&lt;Expression&gt;
+</dt><dd><p class="Para"><i>&lt;Expression&gt;</i> is any expression whose value can be assigned to the
+variable using the inline assignment operator (:=). If no assignment is
+made, the variable is initialized with the value .F. (false). If the
+variable was initialized as an array, no assignment can be made.
+</p><p class="Para">More than one variable may be declared as long as the variable names,
+including assignment, are separated by commas.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The PUBLIC statement generates variables which belong to the storage
+class PUBLIC. Storage classes define the lifetime and visibility of
+variables. With the PUBLIC statement, so called "dynamic" variables are
+created at runtime. The PUBLIC statement belongs to the executable
+statements and must follow declarations of MEMVAR, FIELD, LOCAL or
+STATIC.
+</p><p class="Para">The declaration of a PUBLIC variable takes place with the declaration
+MEMVAR. The creation of such a variable takes place with the statement
+PUBLIC. Since the symbolic names of PUBLIC variables exist at runtime,
+they can be saved in files with the SAVE command and can be restored at
+runtime. PUBLIC variables can also be dynamically created from
+character string expressions using the macro operator (&amp;) at runtime.
+This cannot be done with LOCAL or STATIC variables.
+</p><p class="Para">The variable name <i>&lt;VarName&gt;</i> may occur only once within a function.
+This includes variables which are declared as STATIC or as LOCAL. If a
+PRIVATE or a PUBLIC variable which has the variable name <i>&lt;VarName&gt;</i>
+already exists in a higher ordered function, the new PUBLIC variable is
+not created, but the PRIVATE or PUBLIC variable in the higher ordered
+function or procedure is referenced. That means that PUBLIC variables
+can be "hidden" by PRIVATE variables, although the reverse is not
+possible.
+</p><p class="Para">The length of a variable name is unlimited, but only the first 255
+characters are significant. A variable name consists of alphanumeric
+characters, and the first character may not be numeric. The underscore
+(_) is permitted as a special character.
+</p><p class="Para">The lifetime of a PUBLIC variable extends implicitly to the entire
+lifetime of a program. It is released upon program termination, but can
+also explicitly be deleted with one of the commands CLEAR ALL, CLEAR
+MEMORY or RELEASE. A PUBLIC variable remains globally visible. It can,
+if necessary, be "hidden" by a new variable with the same variable name
+which belongs to the storage class PRIVATE, LOCAL or STATIC. As soon as
+the "new" variable is no longer visible or no longer exists, the PUBLIC
+variable becomes visible again.
+</p><p class="Para">A PUBLIC variable can be initialized when it is created, meaning the
+value of any expression may be assigned to it by using the inline
+assignment operator (:=), or it can be initialized by using the array
+element operator [] as an array with any dimension or size. If no
+assignment is done, PUBLIC variables have the value .F. (false) after
+generation. That is an exception to the rule of the default value being
+NIL for non-initialized variables. When a PUBLIC variable is initialized
+as an array, no further assignment is possible and all array elements
+have the value NIL.
+</p>
+<h3 class="Heading" id="REF-01390-0170"><a name="Example">PUBLIC usage </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, PUBLIC variables are generated at the beginning
+// with the statement PUBLIC. In the FOR...NEXT loop, PUBLIC
+// variables are generated by using the macro operator
+// and are initialized with the inline assignment operator.
+// (10 PUBLIC variables with the name xValue1 to xValue10)
+
+   PROCEDURE Main
+      PUBLIC cVar, nNumber                 // Variables with value .F.
+      PUBLIC aArray[10]                    // Array with NIL elements
+      PUBLIC dDate := Date(), cString := "xValue"
+
+      FOR nNumber := 1 TO 10
+          aArray[nNumber] := 10 * nNumber  // Initializes
+                                           // array elements
+
+          cVar := cString + ;              // Generates variable
+                  LTrim( Str(nNumber) )    // name ("xValue1..10")
+
+          PUBLIC &amp;cVar:= nNumber           // Generates variable
+      NEXT                                 // with macro operator
+
+      SAVE TO Test ALL LIKE xValue*        // Saves dynamically
+                                           // generated variables
+      CLEAR MEMORY                         // Deletes all PUBLICs
+
+      RESTORE FROM Test                    // Rereads dynamically
+                                           // generated variables
+
+
+      ? xValue1                            // Result: 1
+      ? xValue10                           // Result: 10
+
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="LOCAL.html">LOCAL</a>
+<br>
+<a href="MEMVAR.html">MEMVAR</a>
+<br>
+<a href="PRIVATE.html">PRIVATE</a>
+<br>
+<a href="STATIC.html">STATIC</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

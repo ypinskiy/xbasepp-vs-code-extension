@@ -1,0 +1,176 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>FINAL | INTRODUCE | OVERRIDE</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-01520-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-01530-0000" href="HIDDEN$.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-01510-0000" href="EXPORTED$.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="FINAL_INTRODUCE_OVERRIDE.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="FINAL_INTRODUCE_OVERRIDE.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('FINAL_INTRODUCE_OVERRIDE.html#Example')">Example</a>
+</li>
+<li>
+<a href="FINAL_INTRODUCE_OVERRIDE.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">FINAL | INTRODUCE | OVERRIDE</h1>
+<a id="REF-01520-0010"></a><p class="descr">Control overriding and hiding of method in subclasses or superclasses
+
+</p>
+<a name="syntax" /><pre class="Syntax">[FINAL | INTRODUCE | OVERRIDE] [CLASS] METHOD &lt;MethodName&gt;
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>FINAL
+</dt><dd><p class="Para">The attribute FINAL declares a method to be non overridable. A FINAL method is 
+not overriden by  subclasses. Methods added to subclasses with the same name as the
+FINAL method hide the final method but do not change behaviour of superclasses.
+</p></dd><dt>INTRODUCE
+</dt><dd><p class="Para">The attribute INTRODUCE declares a method to hide methods of superclasses. Hiding 
+superclass implementations does not change behaviour of superclasses. Methods of 
+superclass calling &lt;MethodName&gt; still execute the superclass implementation.
+</p></dd><dt>OVERRIDE
+</dt><dd><p class="Para">The OVERRIDE attribute declares a method to override methods of superclasses. With 
+overriding, behaviour of superclasses can be changed. Methods in superclasses 
+calling &lt;Methodname&gt; will execute the subclass implementation.
+</p></dd><dt>&lt;MethodName&gt;
+</dt><dd><p class="Para"><i>&lt;MethodName&gt;</i> is the identifier for the method to be declared.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">By default all methods in Xbase++ are virtual override. This leads to the effect 
+that a method implemented by derived classes overrides the implementation of its 
+superclass. To control overriding and hiding of methods in your class design
+the attributes FINAL, INTRODUCE and OVERRIDE can be used. The following code illustrates 
+the default behavior of Xbase++, executing the method <i>:Bark()</i> on a object of class 
+<i>A()</i> prints "(A) says:...", while executing the method <i>:Bark()</i> on a object of 
+class <i>B()</i> prints "(B) says:...".
+</p><pre class="Code">CLASS A
+  EXPORTED:
+  INLINE METHOD Print(cText)
+    ? "(A) says:",cText
+  RETURN
+  INLINE METHOD Bark()
+    ::Print( "(A) is barking" )
+  RETURN
+ENDCLASS
+
+CLASS B FROM A
+  EXPORTED:
+  INLINE METHOD Print(cText)
+    ? "(B) says:",cText
+  RETURN
+ENDCLASS
+</pre>
+<p class="Para">Using FINAL ensures that subclasses do not override method implementations of 
+superclasses by simply adding a method with the same name to a subclass. By adding 
+the FINAL modifier to the <i>Print()</i> method declaration at class <i>A()</i>, the 
+execution of the method <i>:Bark()</i> on a object of class <i>B()</i> still 
+prints "(A) says:...". This shows the FINAL declared method <i>Print()</i> from 
+class <i>A()</i> has been executed and not the <i>Print()</i> method from class <i>B()</i>
+</p><p class="Para">With INTRODUCE a new method implementation does not override method implementations 
+of its superclasses. By adding INTRODUCE as an attribute to the <i>Print()</i> method 
+at class <i>B()</i>, the execution of Method Bark() on objects of class <i>B()</i> 
+executes method <i>Print()</i> at class <i>A()</i>.
+</p><p class="Para"><b>Note:</b> Using INTRODUCE at a subclass has the same effect as using FINAL at a superclass. 
+</p><p class="Para">Adding OVERRIDE to a method declaration, override behaviour is enforced, even
+if methods at superclasses are explicitly attributed as FINAL. Assuming the method 
+<i>Print()</i> at class <i>A()</i> is attribute as FINAL, executing method Bark() on 
+objects of class <i>B()</i> leads to the execution of the <i>Print()</i> method at 
+class <i>A()</i>. Adding OVERRIDE as an explicit attribute to the method declaration 
+of <i>Print()</i> at B() leads to the execution of this new method <i>Print()</i> at 
+class <i>B()</i> when executing the method Bark() on objects of class <i>B()</i>.
+</p><p class="Para"><b>Note:</b> The FINAL modifier cannot be used in conjunction with DEFERRED.
+</p>
+<h3 class="Heading" id="REF-01520-0190"><a name="Example">FINAL attribute for methods </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// A class for managing part lists is programmed in this example.
+// The FINAL methods make sure that the calculation of total cost
+// and average cost is always done in the same way.
+
+   CLASS PartList
+   PROTECTED:
+      VAR aParts, aPrice
+   EXPORTED:
+      METHOD init, add
+
+      FINAL METHOD totalCost, averageCost
+   ENDCLASS
+
+   METHOD PartList:init
+      ::aParts := {}
+      ::aPrice := {}
+   RETURN self
+
+   METHOD PartList:add( cPart, nPrice )
+      AAdd( ::aParts, cPart )
+      AAdd( ::aPrice, nPrice )
+   RETURN self
+
+   // Calculation of total costs
+   METHOD PartList:totalCost
+      LOCAL nCost := 0
+      AEval( ::aPrice, {|n| nCost += n } )
+   RETURN nCost
+
+   // Calculation of average costs
+   METHOD PartList:averageCost
+      LOCAL nCost := ::totalCost()
+      IF ! Empty( ::aParts )
+         nCost /= Len( ::aParts )
+      ENDIF
+   RETURN nCost
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="CLASS_METHOD_(Declaration).html">CLASS METHOD (Declaration)</a>
+<br>
+<a href="METHOD_(Declaration).html">METHOD (Declaration)</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+Xpprt1.lib
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+Xpprt1.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

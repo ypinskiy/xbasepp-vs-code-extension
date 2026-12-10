@@ -1,0 +1,163 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>SetKey()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-07300-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BQW";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-07310-0000" href="SetLexRule().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-07290-0000" href="Setenv().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="SetKey().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="SetKey().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('SetKey().html#Example')">Example</a>
+</li>
+<li>
+<a href="SetKey().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">SetKey()</h1>
+<a id="REF-07300-0010"></a><p class="descr">Associates a code block with a specific key.
+
+</p>
+<a name="syntax" /><pre class="Syntax">SetKey( &lt;nInkey&gt;, [&lt;bNewBlock&gt;] ) --&gt; bOldBlock
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nInkey&gt;
+</dt><dd><p class="Para"><i>&lt;nInkey&gt;</i> is the numeric key code returned from the function
+Inkey() when the key or key combination is pressed.
+</p></dd><dt>&lt;bNewBlock&gt;
+</dt><dd><p class="Para"><i>&lt;bNewBlock&gt;</i> is a code block attached to the key with the Inkey()
+code <i>&lt;nInkey&gt;</i>. The code block is automatically executed during a
+wait state situation like READ or MemoEdit(), when the applicable key is
+pressed. The key ceases to activate a code block when NIL is explicitly
+specified for <i>&lt;bNewBlock&gt;</i>.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">SetKey() works like the function Set(). When SetKey() is called without
+the argument <i>&lt;bNewBlock&gt;</i>, the function returns the code block
+currently associated with the key. When no code block is set for the
+key, NIL is returned. If <i>&lt;bNewBlock&gt;</i> is specified, the new block is
+attached to the key and the old code block or NIL is returned.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function SetKey() is a compatibility function which attaches a code
+block to keys registered by the function Inkey(). In the Xbase++ system,
+the function SetAppEvent() should be used instead of SetKey().
+SetAppEvent() allows a code block to be attached to a specific event.
+Code blocks can also be associated with mouse events. Also,
+SetAppEvent() supports keyboard events not recognized by Inkey().
+</p><p class="Para">The environment function SetKey() attaches a code block to a specific
+key or retrieves the currently attached code block. Specific commands
+and functions, which do not read the keyboard with Inkey(),
+automatically execute the code block. These include the commands ACCEPT,
+INPUT, READ and WAIT as well as the functions AChoice(), DbEdit() and
+MemoEdit(). When the code block is automatically evaluated by these
+commands or functions, three arguments are passed to it. These arguments
+are the return values of the functions ProcName(), ProcLine() and
+ReadVar().
+</p><p class="Para"><b>Note:</b> the function ReadVar() returns a character string only
+if READ, ReadModal() or MENU TO is being executed. In all other situations
+a null string ("") is returned.
+</p><p class="Para">Instead of SetKey(), the command SET KEY can be used. When SET KEY is
+used to attach a code block to the key, it does not allow the code block
+previously attached to the key to be saved.
+
+</p><p class="Para"><a id="REF-07300-0140" name="REF-07300-0140"></a><span class="updated"><b>Important:</b> SetKey() is a compatibility function used with the
+Get system and functions such as AChoice(). Such functions
+require a console window and hence can only be used in text and
+hybrid mode applications.
+</span></p>
+<h3 class="Heading" id="REF-07300-0150"><a name="Example">SetKey() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, three input fields are shown and a code
+// block is attached to the insert key which changes the
+// cursor shape when the key is pressed during the execution
+// of READ.
+
+   #include "Set.ch"
+   #include "Inkey.ch"
+   #include "Setcurs.ch"
+
+   PROCEDURE Main
+      LOCAL cVar1 := Space(10)
+      LOCAL cVar2 := Space(20)
+      LOCAL cVar3 := Space(30)
+      LOCAL bBlock
+                                   // save and set
+                                   // code block for insert key
+      bBlock := SetKey( K_INS, {|| ChangeCursor() } )
+
+      CLS
+      @ 10,10 SAY "Value 1:" GET cVar1
+      @ 11,10 SAY "Value 2:" GET cVar2
+      @ 12,10 SAY "Value 3:" GET cVar3
+      READ
+
+      SetKey( K_INS, bBlock )      // reset old value
+
+   RETURN
+
+   PROCEDURE ChangeCursor()
+      Set( _SET_INSERT, ! Set(_SET_INSERT) )
+      SetCursor( IIf(Set(_SET_INSERT), SC_SPECIAL1, SC_NORMAL ) )
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="AppEvent().html">AppEvent()</a>
+<br>
+<a href="Eval().html">Eval()</a>
+<br>
+<a href="Inkey().html">Inkey()</a>
+<br>
+<a href="SET_KEY.html">SET KEY</a>
+<br>
+<a href="SetAppEvent().html">SetAppEvent()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

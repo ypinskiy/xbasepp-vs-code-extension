@@ -1,0 +1,279 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Configuration of the FOXDBE with DbeInfo()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-09990-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BNK";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-10000-0000" href="Retrieve_information_about_the_FOXDBE_with_DbInfo().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-09980-0000" href="FOXDBE_(DATA_component).html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Configuration of the FOXDBE with DbeInfo()</span>
+<a id="REF-09990-0010"></a><p class="Para">
+The DatabaseEngine can be configured in specific ways using the
+function DbeInfo(). For example, the file extension for database files
+can be specified, or the block size for memo fields can
+be set. The following table gives an overview of the #define constants
+which can be passed to the function DbeInfo() for the FOXDBE:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="5">Constants for DbeInfo() with the FOXDBE</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">*)</td>
+
+<td class="xpprefcoltitle">Value</td>
+
+<td class="xpprefcoltitle">Data type</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="5"> *) ro=READONLY , a=ASSIGNABLE</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>DBE_EXTENSION</td>
+<td>a</td>
+<td>DBF</td>
+<td>C</td>
+<td>Extension for DBF file</td>
+</tr>
+
+<tr>
+<td>FOXDBE_MEMOFILE_EXT</td>
+<td>a</td>
+<td>FPT</td>
+<td>C</td>
+<td>Extension for memo file</td>
+</tr>
+
+<tr>
+<td>FOXDBE_MEMOBLOCKSIZE</td>
+<td>a</td>
+<td>64</td>
+<td>N</td>
+<td>Block size for memo fields</td>
+</tr>
+
+<tr>
+<td>FOXDBE_LOCKMODE</td>
+<td>a</td>
+<td>#define</td>
+<td>N</td>
+<td>Locking mode for concurrent file access</td>
+</tr>
+
+<tr>
+<td>FOXDBE_CREATE_2X</td>
+<td>a</td>
+<td>.F.</td>
+<td>L</td>
+<td>Create FoxPro 2.x file</td>
+</tr>
+
+<tr>
+<td>FOXDBE_LIFETIME</td>
+<td>a</td>
+<td>50</td>
+<td>N</td>
+<td>Lifetime of records in local cache</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">The default values are shown in the column "Value".
+</p><p class="Para"><b>DBE_EXTENSION</b>
+</p><p class="Para">This constant is valid for all DBEs and defines the default file
+extension for files which are managed by the DBE. The default file
+extension DBF for the FOXDBE can be changed.
+
+</p><pre class="Code">      DbeInfo( COMPONENT_DATA, DBE_EXTENSION, "FOX" )
+</pre>
+<p class="Para">This call to DbeInfo() sets the default file extension for DBF files to
+"FOX".
+
+</p><p class="Para"><b>FOXDBE_MEMOFILE_EXT</b>
+</p><p class="Para">This constant is used to determine or change the default file extension
+for memo files (FPT files). 
+
+</p><p class="Para"><b>FOXDBE_MEMOBLOCKSIZE</b>
+</p><a id="REF-09990-0110"></a><p class="Para">
+This constant returns or changes the minimum block size used to store
+data in a
+memo file. The default block size for the FOXDBE is 64 bytes. 
+Within a memo file, texts or character strings are stored in
+multiple blocks each of which is 64 bytes. When text which is only 100
+bytes long is stored, it still occupies 128 bytes in the memo file.
+
+</p><p class="Para"><b>FOXDBE_LOCKMODE</b>
+</p><p class="Para">This setting allows for selecting a compatible locking scheme for
+concurrent file access when Xbase++ applications share databases with
+FoxPro or Clipper applications. Constants from the next table can be used to
+alter the default setting:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Constants for locking schemes</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2"> *) default</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>FOXDBE_LOCKMODE_AUTO  *)</td>
+<td>Xbase++ detects the appropriate locking scheme</td>
+</tr>
+
+<tr>
+<td>FOXDBE_LOCKMODE_2X</td>
+<td>Enforce locking scheme of FoxPro 2.x</td>
+</tr>
+
+<tr>
+<td>FOXDBE_LOCKMODE_VISUAL</td>
+<td>Enforce locking scheme of Visual FoxPro</td>
+</tr>
+
+<tr>
+<td>FOXDBE_LOCKMODE_CLIPPER</td>
+<td>Enforce locking scheme of Clipper Comix or Six</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">By default the FOXDBE_LOCKMODE_AUTO is active, this allows Xbase++ to detect
+which locking scheme must be used according to the signature of the table header.
+
+</p><p class="Para"><b>Note:</b> If the Comix RDD for Clipper is used the FOXDBE_LOCKMODE must be 
+set according to the Comix setup within your DOS Clipper application. As a 
+general rule, FOXDBE_LOCKMODE_CLIPPER must be set if Comix is used right 
+out of the box, if Comix plus the cmxFox52.obj is used within your Clipper 
+application then FOXDBE_LOCKMODE_2X has to be used.
+
+</p><p class="Para"><b>FOXDBE_CREATE_2X</b>
+</p><p class="Para">The FOXDBE can manage database files in FoxPro 2.x/Comix or Visual FoxPro
+format. The following lines show how to select the DBF format:
+</p><pre class="Code">  // The following two lines configure the FOXDBE to create
+  // FoxPro 2.x compatible files and use a FoxPro 2.x compatible
+  // locking scheme.
+  //
+  DbeInfo( COMPONENT_DATA, FOXDBE_CREATE_2X, .T. )
+  DbeInfo( COMPONENT_DATA, FOXDBE_LOCKMODE , FOXDBE_LOCKMODE_2X )
+
+
+  // The following two lines configure the FOXDBE to create
+  // FoxPro 2.x compatible files and use a Comix/Clipper compatible
+  // locking scheme.
+  //
+  DbeInfo( COMPONENT_DATA, FOXDBE_CREATE_2X, .T. )
+  DbeInfo( COMPONENT_DATA, FOXDBE_LOCKMODE , FOXDBE_LOCKMODE_CLIPPER )
+
+  // The following two lines configure the FOXDBE to create
+  // Visual FoxPro compatible files and use a Visual FoxPro compatible
+  // locking scheme. (default configuration)
+  //
+  DbeInfo( COMPONENT_DATA, FOXDBE_CREATE_2X, .F. )
+  DbeInfo( COMPONENT_DATA, FOXDBE_LOCKMODE , FOXDBE_LOCKMODE_VISUAL )
+</pre>
+<p class="Para"><b>Note:</b> It is recommend to setup new tables using the Visual FoxPro 
+compatible file format and locking scheme. This will ensure the best 
+performance when working with DBF tables.
+
+
+</p><p class="Para"><b>FOXDBE_LIFETIME</b>
+</p><p class="Para">This constant returns or changes the cache lifetime in 1/100 seconds.
+The default value is 50 milliseconds. The cache lifetime is an internal 
+threshold of the FOXDBE DatabaseEngine. A cache lifetime of 0 forces the database
+engine to read each record directly from the disk. A cache lifetime of 50 milliseconds
+allows the DatabaseEngine to read a record via the cache provided that the data
+held by the cache is not older than 50 milliseconds. The internal record cache
+of the DatabaseEngine is used to avoid re-reading of records from disk if the
+cache lifetime is not exceeded.
+</p><p class="Para"><b>Note:</b> The cache lifetime should be set to 0 if the FOXDBE is used in a 
+multithreaded application with one of the following characteristics. 
+If multiple threads open the same DBF table and update the data in the table 
+in a timeframe which is smaller than the cache lifetime. If you develop
+applications using the Web Application Adaptor (WAA) or application server 
+solutions, then the cache lifetime ought to be set to 0 to guarantee data 
+correctness. This is necessary, as the update frequency is not predictable and 
+depends on the workload of the Web solution.
+
+
+</p></div><!-- id="content" -->
+</body>
+</html>

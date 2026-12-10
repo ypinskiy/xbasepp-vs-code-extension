@@ -1,0 +1,148 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DosError()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04880-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04890-0000" href="DosErrorMessage().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04870-0000" href="DllUnLoad().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DosError().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DosError().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DosError().html#Example')">Example</a>
+</li>
+<li>
+<a href="DosError().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DosError()</h1>
+<a id="REF-04880-0010"></a><p class="descr">Retrieves the last operating system error code.
+
+</p>
+<a name="syntax" /><pre class="Syntax">DosError( [&lt;nNewOsErrorID&gt;] ) --&gt; nErrorID
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nNewOsErrorID&gt;
+</dt><dd><p class="Para">When the optional argument <i>&lt;nNewOsErrorID&gt;</i> is specified, its value
+is set for return by subsequent DosError() calls until a new operating
+system error
+occurs. The value of <i>&lt;nNewOsErrorID&gt;</i> must be numeric and contain a
+valid error code.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">DosError() returns an integer numeric value which represents an
+error code of the operating system.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function name <i>DosError</i> does not designate the operating system
+DOS but is translated as Disk-Operating-System-Error. The function
+returns a numeric code. In 32bit operating systems there are many more
+error codes than in the operating system DOS. However, the first 88 error
+codes of the operating systems DOS, OS/2, Windows 9x and Windows NT are
+the same.
+</p><p class="Para">DosError() is an error function which returns the last error code of the
+operating system.
+An error code is set whenever a runtime error occurs. DosError() is
+often used in runtime error code blocks activated by the function
+ErrorBlock(). Ordinarily DosError() is checked after a RECOVER
+statement. The value of the function remains until a new runtime error
+occurs or it is redefined using <i>&lt;nNewOsErrorID&gt;</i>. When there is not
+an operating system error code for a failed operation, the function DosError()
+returns the value zero. When an error occurs with the low level file
+functions, the function FError() returns the same value as DosError().
+
+</p><p class="Para">The textual description of the error code can be retrieved by the function
+<a id="REF-04890-0000" href="DosErrorMessage().html">DosErrorMessage()</a>.
+</p><p class="Para"><b>Note:</b> Under OS/2 a description of an error code can be retrieved by
+entering <i>HELP &lt;nErrorCode&gt;</i> on the command line.
+</p>
+<h3 class="Heading" id="REF-04880-0120"><a name="Example">Use DosError() for error handling </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example shows the basic construction of an error
+// handler for runtime errors using BEGIN SEQUENCE..END
+// The function DosError() is used in the RECOVER section
+// to determine an error code. After the occurrence of the
+// runtime error, DosError() returns the error code for
+// the error which most recently occurred.
+
+   PROCEDURE Main
+      LOCAL oError
+      LOCAL bErrorBlock
+      
+      bErrorBlock := ErrorBlock( {|e| Break(e) } )
+      BEGIN SEQUENCE
+         DosError(55)          // determine current error code
+         ? DosError()          // result: 55
+
+         USE abcdefgh NEW      // create runtime error (OS error)
+
+      RECOVER USING oError
+         ErrorBlock(bErrorBlock)
+
+         ? DosError()          // result: 2
+                               // means: file not found
+         IF DosError() == 2
+            ? "The file", oError:Filename, "does not exist!"
+         ENDIF
+      END
+      ErrorBlock(bErrorBlock)
+
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="../xpplrm/BEGIN_SEQUENCE.html">BEGIN SEQUENCE</a>
+<br>
+<a href="DosErrorMessage().html">DosErrorMessage()</a>
+<br>
+<a href="ErrorBlock().html">ErrorBlock()</a>
+<br>
+<a href="FError().html">FError()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>_conPutEmptyData()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="SPC-00760-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="SPC-00710-0000" href="_conPutL().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="SPC-00700-0000" href="_conPutDS().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="_conPutEmptyData().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="_conPutEmptyData().html#seealso">See also</a>
+</li>
+<li>
+<a href="_conPutEmptyData().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">_conPutEmptyData()</h1>
+<p class="descr">Store the default null value of the passed datatype to its container.
+</p>
+<a name="syntax" /><pre class="Syntax">ContainerHandle _conPutEmptyData(ContainerHandle chDest,
+                              ULONG xppType,
+                              LONG length,
+                              LONG decs);
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>ContainerHandle chDest
+</dt><dd><p class="Para">Handle of a container that will contain the null value. If
+NULLCONTAINER is passed, a new container will be created.
+</p></dd><dt>ULONG xppType
+</dt><dd><p class="Para">Xbase++ datatype of the null value. Datatypes are defined in types.ch.
+</p></dd><dt>LONG length
+</dt><dd><p class="Para">In case the Xbase++ datatype is a memo field or a character string,
+this parameter is used to determine the length of the empty string
+that shall be created.
+</p></dd><dt>LONG decs
+</dt><dd><p class="Para">If the specified Xbase++ datatype is a numeric type, this parameter
+is used to determine the amount of decimals of the empty value.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">This function returns a container containing the new value.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function <i>_conPutEmptyData()</i> is used to assign a default null value
+of a certain Xbase++ datatype to a container. If a null value for the
+Xbase++ datatypes "C" or "M" is to be created, the resulting container
+will contain an empty string of a specified length. Logical values will
+default to .F. (FALSE). The date datatype will be emptied, and numeric
+values will default to zero.
+</p><p class="Para"></p>
+<h3 class="Heading" id="SPC-00760-0160"><a name="Example"> </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">#include &lt;windows.h&gt;
+
+#include "xppdef.h"
+#include "xpppar.h"
+#include "xppcon.h"
+
+XPPRET XPPENTRY MyCAPIFunction(XppParamList paramList)
+{  /* Declare and initialize variables */
+   ContainerHandle chTemp;
+   ContainerHandle chResult = _conNewArray( 1, 4 );
+
+   /* Create NULL values.*/
+   chTemp = _conPutEmptyData( NULLCONTAINER, XPP_CHARACTER, 10, 0 );
+   if(_conArrayPut( chResult, chTemp, 1, 0 ))
+   { /* Error handling... */
+   }
+
+   chTemp = _conPutEmptyData( chTemp, XPP_LOGICAL, 0, 0 );
+   if(_conArrayPut( chResult, chTemp, 2, 0 ))
+   { /* Error handling... */
+   }
+
+   chTemp = _conPutEmptyData( chTemp, XPP_DATE, 0, 0 );
+   if(_conArrayPut( chResult, chTemp, 3, 0 ))
+   { /* Error handling... */
+   }
+
+   chTemp = _conPutEmptyData( chTemp, XPP_NUMERIC, 10, 0 );
+   if(_conArrayPut( chResult, chTemp, 4, 0 ))
+   { /* Error handling... */
+   }
+
+   /* Return created array. */
+   _conReturn( paramList, chResult );
+
+   /* Release containers. */
+   _conRelease( chTemp );
+   _conRelease( chResult );
+}
+
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="_conPut().html">_conPut()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+xppcon.h
+types.ch
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XppRt1.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

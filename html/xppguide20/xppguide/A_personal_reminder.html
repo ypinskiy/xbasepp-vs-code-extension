@@ -1,0 +1,575 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>A personal reminder</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-02460-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BFR";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-01830-0000" href="Service_Applications.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-02450-0000" href="High_speed_browsing_of_record_subsets.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">A personal reminder</span>
+<p class="Para">We are going to discuss in this section a new area of problems that have
+little or nothing to do with database programming but can easily be solved
+with a user-defined thread class. We will talk about time-controlled
+execution of code and persistency of Thread objects. Assume the following
+scenario: shortly after you have entered your office in the morning, your
+boss pops in and announces a general meeting at 4:00pm in the conference
+room. Bad luck for you, because your time table is full with programming
+tasks to meet a dead-line for a next software release. You are going to
+work on the computer the whole day and -we all know it- there is a good
+chance to forget the time while hunting down the last bugs in your source
+code. You could set up an alarm clock in order not to forget the time, but
+there is a better way: have your computer remind you just-in-time before
+the meeting. For example, it could pop up a message box at 3:55pm that
+tells you about the meeting.
+
+</p><p class="Para">This scenario describes a situation where program code is to be executed
+at a particular point in time. The Xbase++ Thread class allows for defining
+the exact time when a Thread object is to start its thread. This can be
+defined in the unit "seconds passed since midnight" using
+the <i>:setStartTime()</i> method. Assume this code:
+
+</p><pre class="Code">   nHour   := 15 // = 3pm
+   nMinute := 55
+
+   oThread := Thread():new()
+   oThread:setStartTime( nHour * 3600 + nMinute * 60 )
+
+   oThread:start( "MsgBox", "You have a meeting at 4pm" )
+</pre>
+<p class="Para">What happens here? The Thread object has executed its <i>:start()</i> method,
+but no code is executed in the thread until 3:55pm. Instead, a timer is
+set by the Thread object so that the thread is active but does not use
+any CPU resources until the specified time is reached. The MsgBox()
+function is executed at 3:55pm and the message is displayed just-in-time.
+
+</p><p class="Para">This is the basic functionality we are going to take advantage of in a
+user-defined Reminder class.
+A Reminder object is to display a message box
+at a particular point in time. However, we make the class a little bit
+more useful and allow for storing and retrieving Reminder objects to/from
+a file (persistent Thread objects). This way, a program can define multiple
+reminders for one day, it can be terminated and restarted so that reminders
+become active again which have not yet displayed their message text. This
+gives us also the opportunity to learn about a powerful mechanism of
+Xbase++ in conjunction with object persistency: the <i>:notifyLoaded()</i> method.
+
+</p><p class="Para">But first things first! What we start with is a class designed around the
+<i>:setStartTime()</i> method. Each instance of the class knows a message
+text and the point in time when to display the message. A basic usage
+scenario of that class can be defined as follows:
+
+</p><pre class="Code">01: PROCEDURE RemindMe( cText, nHour, nMinute )
+02:    LOCAL oThread
+03:
+04:    oThread := Reminder():new( cText, nHour, nMinute )
+05:    oThread:start()
+06: RETURN
+07:
+08:
+09: EXIT PROCEDURE SaveReminders
+10:    Reminder():save( "Remind.me" )
+11: RETURN
+12:
+13:
+14: INIT PROCEDURE RestoreReminders
+15:    IF File( "Remind.me" )
+16:       Reminder():restore( "Remind.me" )
+17:       FErase( "Remind.me" )
+18:    ENDIF
+19: RETURN
+</pre>
+<p class="Para">All that is missing in this code is the user-interface so that a user
+can enter the start time (hour and minute) and a text for the reminder.
+Procedure RemindMe() would be called from the user-interface code, and it
+simply creates a Reminder object which starts its thread (lines #4 and #5).
+Pending reminders are automatically saved in the file REMIND.ME when the
+program terminates (line #10; Note: It is an EXIT PROCEDURE) and automatically
+loaded from this file when the program is started again (line #16; Note: This
+is an INIT PROCEDURE). This is a simple and straightforward code and there
+is nothing more to care about when using Reminder objects. Now, let's go
+into class details:
+
+</p><p class="Para">It is possible that the RemindMe() procedure above is called multiple times
+so that multiple Reminder objects exist for displaying messages at
+different points in time. Therefore, it is necessary to keep track of them
+until they have displayed their message. For this, we are using an array, or
+stack, to collect them in, and remove each Reminder object from the stack
+when it has displayed its message.
+
+</p><p class="Para">The best place for keeping track of instances of a class is a member variable
+of the class object since this exists only once for all instances of a class.
+Using an array assigned to a class variable is sufficient, and here we
+go with the class declaration:
+
+</p><pre class="Code">01: CLASS Reminder FROM Thread
+02:    PROTECTED:
+03:    CLASS VAR aThreads
+04:
+05:    CLASS METHOD push
+06:    SYNC CLASS METHOD pop
+07:
+08:    METHOD execute, atEnd
+09:
+10:    EXPORTED:
+11:    CLASS METHOD initClass, save, restore
+12:
+13:    VAR    nHour, nMinute, cText
+14:    METHOD init , start  , notifyLoaded
+15: ENDCLASS
+16:
+17:
+18: CLASS METHOD Reminder:initClass
+19:    ::aThreads := {}
+20: RETURN self
+</pre>
+<p class="Para">The class variable <i>:aThreads</i> is used as stack for collecting Reminder
+objects and initialized with an empty array within <i>:initClass()</i>
+(line #19). The class methods <i>:push()</i> and <i>:pop()</i> collect the
+instances in this array or remove them from the stack:
+
+</p><pre class="Code">21: CLASS METHOD Reminder:push( oReminder )
+22:    AAdd( ::aThreads, oReminder )
+23: RETURN self
+24:
+25:
+26: CLASS METHOD Reminder:pop( oReminder )
+27:   LOCAL nPos := AScan( ::aThreads, oReminder )
+28:   ARemove( ::aThreads, nPos )
+29: RETURN self
+</pre>
+<p class="Para">Note that the <i>:pop()</i> method is declared with the SYNC attribute (line #6).
+This is required because the method performs two operations on the array:
+it queries the position of the element in the array (line #27) and removes
+the element (line #28).
+Both operations must be guaranteed to run to completion in a multi-threading
+scenario. For example, if two Reminder objects remove themselves from the
+stack at the same time, they may do so only one after the other. If
+the <i>:pop()</i> method is called from two threads, or Reminder objects,
+simultaneously, the two method calls are automatically serialized due to
+the SYNC attribute.
+
+</p><p class="Para">These two class methods are sufficient to keep track of all instances of
+the Reminder class. Now we can look into what happens when a Reminder
+object is created at runtime:
+
+</p><pre class="Code">30: METHOD Reminder:init( cText, nHour, nMinute )
+31:    ::cText   := cText
+32:    ::nHour   := nHour
+33:    ::nMinute := nMinute
+34:    SUPER
+35: RETURN self
+36:
+37:
+38: METHOD Reminder:start
+39:    ::push( self )
+40:    ::setStartTime( 3600 * ::nHour + 60 * ::nMinute )
+41:    ::thread:start()
+42: RETURN self
+43:
+44:
+45: METHOD Reminder:execute
+46:    MsgBox( ::cText )
+47: RETURN self
+48:
+49:
+50: METHOD Reminder:atEnd
+51:    ::pop( self )
+52: RETURN self
+</pre>
+<p class="Para">A Reminder object stores data for the time and message text in the
+corresponding instance variables and initializes its super class. When
+the <i>:start()</i> method is called, it pushes itself onto the stack (line #39),
+sets the start-timer and starts its thread (line #41). Note that an
+instance object can call a class method because the instance "knows" its
+class object (the expression in line #39 is equivalent to <i>Reminder():push(self)</i>).
+
+</p><p class="Para">When the <i>:start()</i> method returns, nothing happens until either the
+specified time is reached or the program is terminated. In the former case,
+the thread effectively executes the code programmed in <i>:execute()</i> and
+<i>:atEnd()</i>. That is: it displays a message box. The thread ends when the
+user clicks the Ok button in the box, and the Reminder object removes itself
+from the stack (line #51).
+
+</p><p class="Para">Let us assume now that the stack is not empty when the program terminates
+(remember, there must be an EXIT PROCEDURE that calls the <i>:save()</i> method),
+and the program is re-started at a later point in time. These situations
+are covered by the follwing code:
+
+</p><pre class="Code">53: CLASS METHOD Reminder:save( cFileName )
+54:    IF .NOT. Empty( ::aThreads )
+55:       WriteStream( cFileName, Var2Bin( ::aThreads ) )
+56:    ENDIF
+57: RETURN
+58:
+59:
+60: CLASS METHOD Reminder:restore( cFileName )
+61:    LOCAL cStream
+62:    IF ReadStream( cFileName, @cStream )
+63:       Bin2Var( cStream )
+64:    ENDIF
+65: RETURN
+66:
+67:
+68: METHOD Reminder:notifyLoaded
+69:    SUPER
+70:    ::start()
+71: RETURN self
+</pre>
+<p class="Para">The <i>:save()</i> method accepts as parameter a file name where to store
+the pending Reminder objects (those which have not yet displayed their
+message box). Instead of traversing the array <i>:aThreads</i> and storing
+each Reminder object individually, the entire stack is converted with
+Var2Bin() to a binary stream of data (string) that is written to a
+file (line #55). When this is done, we know the objects are in a safe
+place and the program can terminate.
+
+</p><p class="Para">When the program is started again, the <i>:restore()</i> method is called via
+an INIT PROCEDURE executed automatically at program start:
+
+</p><pre class="Code">    Reminder():restore( "Remind.me" )
+</pre>
+<p class="Para">This line of code is worth a careful look. What happens? The call
+to the class function Reminder() initializes the class object via <i>:initClass()</i>
+so that an empty array is assigned to <i>:aThreads</i> and the stack is ready
+to collect Reminder objects (line #19). The class object is returned from
+Reminder() and executes its <i>:restore()</i> method. The stream of binary
+data is read from the file (line #62) and all that is required for restoring
+the previous state is line #63 where binary data (string) is converted back
+to its original data type. The Bin2Var() function creates an array holding
+binary data of Reminder objects and implicitly iterates the array to restore
+the objects. When an object is converted to its original data type, the
+method <i>:notifyLoaded()</i> is called implicitly, if it exists. This is the
+case for the Reminder class. In turn, the super class is initialized
+(line #69) so that volatile system resources for managing a thread become
+available again ("volatile" means: data that cannot be stored because it
+can exist only during runtime). Line #70 simply calls the <i>:start()</i>
+method. That means, the object pushes itself to the stack, sets the
+start-timer, starts its thread, and we end up with having the same state
+as we had when the program was terminated.
+
+</p><p class="Para">The Reminder class is quite simple since it knows only the time and doesn't
+know the date. This could be a good extension useful in a generic
+calendar class for monitoring a time table. However, it demonstrates two
+important programming techniques that open up a new field of easy solutions
+to non-trivial programming problems. Optimizing the work load in a computer
+network between day and night, for example, can be done using
+the <i>:setStartTime()</i> method. By making thread objects persistent, they
+can be sent across a network so that a user-defined Thread object is created
+in one computer and "wakes up" in another computer (Warning: be extremely
+careful in doing so! You might open Pandora's box).
+</p><p class="Para">The Bin2Var() function is extremely helpful in conjunction with <i>:notifyLoaded()</i>
+since the implicit method call allows for automatic allocation of system resources
+that cannot be made persistent.
+
+</p><p class="Para">The following sample aggregates the different pieces of code discussed
+in this chapter:
+
+</p><pre class="Code">//////////////////////////////////////////////////////////////////////
+//
+//    Test routine for the Reminder class.
+//
+//////////////////////////////////////////////////////////////////////
+#include "Gra.ch"
+#include "Xbp.ch"
+#include "Appevent.ch"
+#include "Font.ch"
+#include "FileIO.ch"
+
+
+PROCEDURE Main
+   LOCAL nEvent, mp1, mp2, oXbp
+   SetAppWindow():useShortCuts := .T.
+
+   ?
+   ? "Enter a reminder and wait until the reminder pops up."
+
+   oXbp := XbpPushButton():new(,, {10,10}, {96,24} )
+   oXbp:caption  := "Remind Me"
+   oXbp:activate := {|mp1,mp2,obj| RemindMe( obj ) }
+   oXbp:create()
+
+   DO WHILE nEvent &lt;&gt; xbeP_Close
+      nEvent := AppEvent( @mp1, @mp2, @oXbp )
+      oXbp:handleEvent( nEvent, mp1, mp2 )
+   ENDDO
+RETURN
+
+
+PROCEDURE RemindMe( oPushBtn )
+   LOCAL oThread := Thread():new()
+
+   IF oPushBtn &lt;&gt; NIL
+      oThread:atStart := {|| oPushBtn:disable() }
+      oThread:atEnd   := {|| oPushBtn:enable()  }
+   ENDIF
+
+   oThread:start( {|| _RemindMe() } )
+RETURN
+
+
+//////////////////////////////////////////////////////////////////////
+//
+//    FrontEnd for the Personal Reminder
+//
+//////////////////////////////////////////////////////////////////////
+#define ID_HOUR     1
+#define ID_MINUTE   2
+#define ID_TEXT     3
+
+STATIC PROCEDURE _RemindMe
+   LOCAL nEvent, mp1, mp2, oXbp
+   LOCAL oDlg, drawingArea, oXbp1, aPos, aSize
+   LOCAL oHrs, oMin, oMLE
+
+   aSize    := {332,253}
+   aPos     := AppDesktop():currentSize()
+   aPos     := { (aPos[1]-aSize[1])/2, (aPos[2]-aSize[2])/2 }
+
+   oDlg := XbpDialog():new( AppDesktop(), , aPos, aSize, , .F.)
+   oDlg:taskList  := .F.
+   oDlg:maxButton := .F.
+   oDlg:border    := XBPDLG_DLGBORDER
+   oDlg:title     := "Your Personal Reminder"
+   oDlg:create()
+
+   drawingArea := oDlg:drawingArea
+   drawingArea:setFontCompoundName( FONT_HELV_SMALL )
+
+   oXbp1 := XbpStatic():new( drawingArea, , {4,184}, {316,40} )
+   oXbp1:caption := "Set time for reminder (Hour / Minute)"
+   oXbp1:clipSiblings := .T.
+   oXbp1:type := XBPSTATIC_TYPE_GROUPBOX
+   oXbp1:create()
+
+   oHrs := XbpSpinbutton():new( oXbp1, , {92,4}, {48,20} )
+   oHrs:setNumLimits( 0, 23 )
+   oHrs:tabStop      := .T.
+   oHrs:clipSiblings := .T.
+   oHrs:create()
+   oHrs:setName( ID_HOUR )
+   oHrs:setData( Val( SubStr( Time(), 1, 2 ) ) )
+
+   oMin := XbpSpinbutton():new( oXbp1, , {148,4}, {48,20} )
+   oMin:setNumLimits( 0, 59 )
+   oMin:tabStop      := .T.
+   oMin:clipSiblings := .T.
+   oMin:create()
+   oMin:setName( ID_MINUTE )
+   oMin:setData( Val( SubStr( Time(), 4, 2 ) ) + 1 )
+
+   oMle := XbpMle():new( drawingArea, , {4,36}, {316,144} )
+   oMle:clipSiblings := .T.
+   oMle:ignoreTab    := .T.
+   oMle:tabStop      := .T.
+   oMle:create()
+   oMle:setName( ID_TEXT )
+
+   oXbp := XbpPushButton():new( drawingArea, , {4,4}, {72,24} )
+   oXbp:caption      := "Save"
+   oXbp:clipSiblings := .T.
+   oXbp:tabStop      := .T.
+   oXbp:activate     := {|| StartThread( oDlg ),                 ;
+                            PostAppEvent( xbeP_Close,,, oDlg ) }
+   oXbp:create()
+
+   oXbp := XbpPushButton():new( drawingArea, , {248,4}, {72,24} )
+   oXbp:caption      := "Close"
+   oXbp:clipSiblings := .T.
+   oXbp:tabStop      := .T.
+   oXbp:activate     := {|| PostAppEvent( xbeP_Close,,, oDlg ) }
+   oXbp:create()
+
+   oDlg:show()
+   SetAppFocus( oDlg )
+
+   DO WHILE nEvent &lt;&gt; xbeP_Close
+      nEvent := AppEvent( @mp1, @mp2, @oXbp )
+      oXbp:handleEvent( nEvent, mp1, mp2 )
+   ENDDO
+
+   oDlg:destroy()
+RETURN
+
+
+/*
+ * create a Reminder thread
+ */
+STATIC PROCEDURE StartThread( oDlg )
+   LOCAL oThread, cText, nHour, nMinute
+
+   cText   := oDlg:childFromName( ID_TEXT   ):getData()
+   nHour   := oDlg:childFromName( ID_HOUR   ):getData()
+   nMinute := oDlg:childFromName( ID_MINUTE ):getData()
+
+   oThread := Reminder():new( cText, nHour, nMinute )
+
+   oThread:start()
+RETURN
+
+
+/*
+ * Save pending reminders
+ */
+EXIT PROCEDURE SaveReminders
+   Reminder():save( "Remind.me" )
+RETURN
+
+
+/*
+ * Load saved reminders
+ */
+INIT PROCEDURE RestoreReminders
+   IF File( "Remind.me" )
+      Reminder():restore( "Remind.me" )
+      FErase( "Remind.me" )
+   ENDIF
+RETURN
+
+
+//////////////////////////////////////////////////////////////////////
+//
+//    The Reminder class displays a message at a given point
+//    in time on the screen.
+//
+//////////////////////////////////////////////////////////////////////
+CLASS Reminder FROM Thread
+   PROTECTED:
+   CLASS VAR aThreads
+
+   CLASS METHOD push
+   SYNC CLASS METHOD pop
+
+   METHOD execute, atEnd
+
+   EXPORTED:
+   CLASS METHOD initClass, save, restore
+
+   VAR    nHour, nMinute, cText
+   METHOD init , start  , notifyLoaded
+ENDCLASS
+
+
+CLASS METHOD Reminder:initClass
+   ::aThreads := {}
+RETURN self
+
+
+CLASS METHOD Reminder:push( oReminder )
+   AAdd( ::aThreads, oReminder )
+RETURN self
+
+
+CLASS METHOD Reminder:pop( oReminder )
+   LOCAL nPos := AScan( ::aThreads, oReminder )
+   ARemove( ::aThreads, nPos )
+RETURN self
+
+
+CLASS METHOD Reminder:save( cFileName )
+   IF .NOT. Empty( ::aThreads )
+      WriteStream( cFileName, Var2Bin( ::aThreads ) )
+   ENDIF
+RETURN self
+
+
+CLASS METHOD Reminder:restore( cFileName )
+   LOCAL cStream
+   IF ReadStream( cFileName, @cStream )
+      Bin2Var( cStream )
+   ENDIF
+RETURN self
+
+
+METHOD Reminder:init( cText, nHour, nMinute )
+   ::cText   := cText
+   ::nHour   := nHour
+   ::nMinute := nMinute
+   ::thread:init()
+RETURN self
+
+
+METHOD Reminder:start
+   ::push( self )
+   ::setStartTime( 3600 * ::nHour + 60 * ::nMinute )
+   ::thread:start()
+RETURN self
+
+
+METHOD Reminder:execute
+   MsgBox( ::cText )
+RETURN self
+
+
+METHOD Reminder:atEnd
+   ::pop( self )
+RETURN self
+
+
+METHOD Reminder:notifyLoaded
+   ::thread:init()
+   ::start()
+RETURN self
+
+
+**********************************************************************
+* Read/write streams of data from/to file
+*
+* NOTE: cStream must be passed by reference
+**********************************************************************
+STATIC FUNCTION ReadStream( cFile, cStream )
+   LOCAL nHandle := FOpen( cFile )
+   LOCAL nFSize
+
+   IF FError() &lt;&gt; 0
+      RETURN .F.
+   ENDIF
+
+   nFSize  := FSeek( nHandle, 0, FS_END )
+   cStream := Space( nFSize )
+   FSeek( nHandle, 0, FS_SET )
+   FRead( nHandle, @cStream, nFSize )
+   FClose( nHandle )
+RETURN ( FError() == 0 .AND. .NOT. Empty( cStream ) )
+
+
+
+STATIC FUNCTION WriteStream( cFile, cStream )
+   LOCAL nHandle := FCreate( cFile )
+
+   IF FError() &lt;&gt; 0
+      RETURN .F.
+   ENDIF
+
+   FWrite( nHandle, cStream, Len(cStream) )
+   FClose( nHandle )
+RETURN ( FError() == 0 )
+</pre>
+</div><!-- id="content" -->
+</body>
+</html>

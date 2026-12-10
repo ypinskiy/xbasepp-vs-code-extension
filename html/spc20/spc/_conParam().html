@@ -1,0 +1,217 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>_conParam()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="SPC-00650-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CPF";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="SPC-00660-0000" href="_conPut().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="SPC-00640-0000" href="_conNewArray().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="_conParam().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="_conParam().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('_conParam().html#Example')">Example</a>
+</li>
+<li>
+<a href="_conParam().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">_conParam()</h1>
+<p class="descr">Returns a container handle for an Xbase++ parameter.
+</p>
+<a name="syntax" /><pre class="Syntax">ContainerHandle _conParam(XppParamList pList, ULONG ulIndex,
+                          BOOL *pbRef);
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>XppParamList pList
+</dt><dd><p class="Para">Pointer to Xbase++ parameter list through which the parameters are
+accessed.
+</p></dd><dt>ULONG ulIndex
+</dt><dd><p class="Para">Position of the parameter for which a container handle is to
+be returned. Parameters are numbered beginning with 1.
+</p></dd><dt>BOOL *pbRef
+</dt><dd><p class="Para">Pointer to a BOOL buffer which is set to TRUE when the parameter was
+passed by reference. The pointer may also be NULL. In this case the
+function will create a copy of the parameter even if it is passed
+by reference.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function returns the container handle of a parameter. If the
+corresponding parameter is not passed to your function a NIL-container
+will be returned. The returned container handle is normally a copy
+which has to be freed with <i>_conRelease()</i>. The only exception are
+reference parameters. As long as <i>pbRef</i> is not NULL there is no
+new container created for parameters which are passed by reference.
+So for reference parameters it is not allowed to call <i>_conRelease()</i>!
+If the parameter can not be furnished due to any errors, a NULLCONTAINER
+is returned.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para"><i>_conParam()</i> allows access to the parameters which were passed to the C
+function from within the Xbase++ program. The container handle furnished
+by this function can be used to read and write the value of the
+parameter using the _conGet...() and _conPut...() functions.
+</p><p class="Para">Since it can not be determined later (from the container alone) whether
+the Xbase++ parameter was passed by reference, this information can be
+determined by using the additional argument <i>pbRef</i>. When no error
+occurs, after the call this buffer contains TRUE if the parameter was
+passed by reference and otherwise contains FALSE. If <i>pbRef</i> is not
+used (i.e. NULL) <i>_conParam</i> will always return a copy which has to
+be freed with <i>_conRelease()</i> even if the parameter was passed by
+reference. If <i>pbRef</i> is used you have always to check that the
+parameter is not passed by reference before you call <i>_conRelease()</i>.
+</p>
+<h3 class="Heading" id="SPC-00650-0140"><a name="Example">Splitting of an event code </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">#include &lt;ctype.h&gt;        /* isupper(), iscntrl(), tolower() */
+#include "xpppar.h"
+#include "xppcon.h"
+
+#define xbeK_KeyMask            0x0000FFFF // extract pure key code
+#define xbeK_Virtual            0x00010000 // flag for special keys
+#define xbeK_Shift              0x00020000
+#define xbeK_Alt                0x00040000
+#define xbeK_Ctrl               0x00080000
+
+#define xbeB_Event              0x00100000
+#define xbeB_PartEvent          0x00200000
+#define xbeP_User               0x08000000
+
+/*
+   splitEvent( nEvent, [@isShift], [@isCntrl], [@isAlt],
+               [@isVirtual], [@isSpecialEvent] ) -&gt; nKeyCode
+
+    Note: to use isupper(), iscntrl() and tolower() the
+    C-Library has to be initialised first!
+*/
+XPPRET XPPENTRY splitEvent( XppParamList paramList )
+{
+   ULONG           event;
+   ULONG           key;
+   ContainerHandle chFlag;
+   BOOL            isRef;
+
+   /*
+      read parameter with event code
+   */
+   event = _parnl( paramList, 1 );
+   /*
+      get shift and control state of alphabetic characters
+   */
+   key = event &amp; xbeK_KeyMask;
+   if (! (event &amp; (xbeK_Virtual|xbeB_Event|xbeB_PartEvent|xbeP_User)))
+   {
+      if (isupper(key))
+      {
+         key = tolower(key);
+         event |= xbeK_Shift;
+      }
+      if (iscntrl(key))
+      {
+         key = 'a'-1 + key;
+         event |= xbeK_Ctrl;
+      }
+   }
+   /* SHIFT-Key ? */
+   chFlag = _conParam( paramList, 2, &amp;isRef );
+   if (! isRef)
+   {
+      _conRelease( chFlag );
+   }
+   else
+   {
+      _conPutL( chFlag, event &amp; xbeK_Shift );
+   }
+   /* CONTROL-Key ? */
+   chFlag = _conParam( paramList, 3, &amp;isRef );
+   if (! isRef)
+   {
+      _conRelease( chFlag );
+   }
+   else
+   {
+      _conPutL( chFlag, event &amp; xbeK_Ctrl );
+   }
+   /* ALTERNATE-Key ? */
+   chFlag = _conParam( paramList, 4, &amp;isRef );
+   if (! isRef)
+   {
+      _conRelease( chFlag );
+   }
+   else
+   {
+      _conPutL( chFlag, event &amp; xbeK_Alt );
+   }
+   /* Special-Key ? (Function-Keys, Cursor-Keys, ...) */
+   chFlag = _conParam( paramList, 5, &amp;isRef );
+   if (! isRef)
+   {
+      _conRelease( chFlag );
+   }
+   else
+   {
+      _conPutL( chFlag, event &amp; xbeK_Virtual );
+   }
+   /* Special Event ? (Mouse events, Xbase-Part events, ... ) */
+   chFlag = _conParam( paramList, 6, &amp;isRef );
+   if (! isRef)
+   {
+      _conRelease( chFlag );
+   }
+   else
+   {
+      _conPutL( chFlag, event &amp; (xbeB_Event|xbeB_PartEvent|xbeP_User) );
+   }
+
+   _retnl( paramList, key);
+}
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="_conReturn().html">_conReturn()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+xppcon.h
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XppRt1.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

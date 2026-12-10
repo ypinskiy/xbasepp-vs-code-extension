@@ -1,0 +1,76 @@
+<html>
+<head>
+<title>Signal():wait()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link rel=stylesheet type="text/css" href="../css/xppref.css">
+</head>
+<body id="REF-01780-0290">
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<a name="top"></a>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-02800-0000" href="SqlStatement().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-01780-0230" href="Signal()$signal().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="Hd1">Signal:wait()</h1>
+<a id="REF-01780-0300"></a><p class="Descr">Waits until another thread triggers the signal
+
+</p>
+<a name="syntax" /><pre class="syntax">:wait( [&lt;nTimeOut&gt;], [&lt;lReset&gt;] ) --&gt; lSignalled</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nTimeOut&gt;
+</dt><dd><p class="Para"><i>&lt;nTimeOut&gt;</i> is a positive integer specifying a time interval in
+increments of 1/100ths of a second. The thread waits for a signal until
+this interval has elapsed. The
+default is 0 which causes a thread to wait indefinitely until another
+thread calls the <i>:signal()</i> method. If <i>&lt;nTimeOut&gt;</i> is greater
+than zero, then this is the maximum waiting time. When the time limit
+elapses without the thread being signalled, it resumes program execution.
+</p></dd><dt>&lt;lReset&gt;
+</dt><dd><p class="Para"><i>&lt;lReset&gt;</i> is a logical parameter specifying whether the object shall
+fall back to the non-signalled state after the thread, which is waiting for the
+signal is resumed. If <i>&lt;lReset&gt;</i> is .F. (false), then the signal object remains
+in the signalled state after the waiting thread is resumed. This can be useful
+when more than one thread is synchronized with one instance of the
+signal class. The parameter <i>&lt;lReset&gt;</i> defaults to .T. (true). So the
+object is in the non-signaled stated after the calling thread is resumed.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The method returns .T. (true) when the thread is signalled. If the
+timeout interval elapses without a signal being triggered, the return
+value is .F. (false).
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">A thread enters a wait state when it executes the <i>:wait()</i> method.
+The thread remains active while waiting but it does not consume
+CPU resources. This is analogous to the Sleep() function which causes
+a thread - literally spoken - to "go to sleep", to "wake up again" when
+a time interval has elapsed, and to resume program execution. However,
+the length of the waiting period is not determined with the <i>:wait()</i>
+method. A thread leaves its wait state ("wakes up") as soon as another
+thread executes the <i>:signal()</i> method with the same Signal object,
+or when the timeout is reached. All threads using the same Signal
+object will leave their wait state once the signal is triggered by
+another thread (1:N relationship, N threads may wait while one thread
+signals).
+</p>
+<a name="Bottom">&nbsp;</a>
+</body>
+</html>

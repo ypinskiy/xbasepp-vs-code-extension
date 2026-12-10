@@ -1,0 +1,60 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_lastfocus()</h2>
+<h3>Store oXbp pointer for returning focus</h3>
+DC_LastFocus() is used to store a pointer to oXbp object for returning 
+focus after calling another window.  DC_ReadGuiEventLoop() automatically 
+returns focus to the last object that had focus when the objects main 
+window receives focus.  This can be overridden with DC_LastFocus().
+
+<h3>Syntax:</h3><pre>DC_LastFocus( <a href=#dc_lastfocus:aGetList>&#060aGetList&#062</a>, ;
+              [<a href=#dc_lastfocus:oXbp>&#060oXbp&#062</a>] ) -&#062 oOldLastFocus
+</pre>
+<h3>Returns:</h3><pre>Nil.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_lastfocus:aGetList"></a>&#060aGetList&#062 is a pointer to the GetList array.
+
+<a name="dc_lastfocus:oXbp"></a>&#060oXbp&#062 is a pointer to the object.
+</pre>
+<h3>Examples:</h3><pre>#include "dcdialog.ch"
+
+function main()
+
+local GetList[0], oMenuBar, oSubMenu, oDlg
+
+dcmenubar oMenuBar
+
+dcsubmenu oSubMenu prompt 'Test' ;
+      action {|o|o:=Thread():new(),o:start({||Test(oDlg)})} ;
+      parent oMenuBar
+
+dc_readguidebug(2)
+dcread gui parent @oDlg
+
+return nil
+
+* ------------
+
+static function test( oDlg )
+
+local getlist[0], d1 := date(), d2 := Date(), d3 := Date(), o1, o2, o3
+
+@ 1,1 dcget d1 popup {|d|dc_popdate(d)} object o1
+@ 2,1 dcget d2 popup {|d|dc_popdate(d)} object o2
+@ 3,1 dcget d3 popup {|d|dc_popdate(d)} object o3
+
+@ 5,1 dcpushbutton caption 'More Test' size 15,1.2 ;
+      action {||msgbox('test'),DC_LASTFOCUS(GetList, o1)}
+
+dcread gui fit addbuttons title 'Testing' appwindow oDlg:drawingArea
+
+return nil
+
+
+
+</pre>
+<h3>Files:</h3><pre>_DCGETBX.PRG, DCLIPX.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_readguieventloop.HTM">dc_readguieventloop()</A>
+</pre>
+</html>

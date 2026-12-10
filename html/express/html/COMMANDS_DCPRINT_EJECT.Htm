@@ -1,0 +1,134 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCPRINT EJECT</h2>
+<h3>Eject the printer page</h3>
+ DCPRINT EJECT has a dual purpose depending on whether the print
+ output is going to a print device or to the PREVIEW window.<br><br> If the PREVIEW clause was used in the DCPRINT ON command, then
+ DCPRINT EJECT will start a new page and display a preview window.  
+ The preview window includes "zoom", scrollbars, next and previous 
+ buttons. Each time DCPRINT EJECT is encountered in the code the 
+ next page is displayed and stored in a buffer.  The NEXT button on 
+ the Preview window will exit the preview and return control to the 
+ print loop.  The PREVIOUS button on the Preview window will 
+ display the previously buffered page.<br><br> If the NONSTOP sub-clause of the PREVIEW clause is used, then
+ DCPRINT EJECT will only start a new page but will not stop and
+ give control to the preview window until the DCPRINT OFF or
+ DCPRINT GROUPEJECT command is encountered in the code.<br><br> If the PREVIEW clause was NOT USED in the DCPRINT ON command, 
+ the DCPRINT EJECT is used to eject the printer paper, start
+ a new page and set the printer row/column to 0,0.
+
+<h3>Syntax:</h3><pre>DCPRINT EJECT ;
+  [<a href=#DCPRINTEJECT:PRINTER>PRINTER</a> &#060oPrinter&#062]
+</pre>
+<h3>Arguments:</h3><pre><a name="DCPRINTEJECT:PRINTER"></a>PRINTER &#060oPrinter&#062 is the printer object returned by the
+DCPRINT ON command or the DC_Printer() class.  If this clause
+is not used then the printer object referenced by 
+DC_PrinterObject() is the default. .
+
+</pre>
+<h3>Notes:</h3> The :Eject() method looks at the current ::nPage instance variable and compares it to ::nFrom and ::nTo.  If the current page is outside the range selected by the user then the page will not be ejected and only the ::nPage instance variable will be incremented.
+<h3>Examples:</h3><pre>#include "dcprint.ch"
+
+PROCEDURE XTest( lPreview )
+
+LOCAL aFor_Sale, oPrinter, i, nLineCount, cMemo, cMemoLine, cScrn
+
+lPreview := IIF( Valtype(lPreview)='L',lPreview,.t.)
+
+USE collect NEW
+
+aFor_Sale := { 'No','Yes','Not Sure' }
+
+BEGIN SEQUENCE
+
+IF lPreview
+  DCPRINT ON SIZE 60,100 TO oPrinter FONT '12.Courier' PREVIEW
+ELSE
+  DCPRINT ON SIZE 60,100 TO oPrinter FONT '12.Courier'
+ENDIF
+
+IF Valtype(oPrinter) # 'O' .OR. !oPrinter:lActive
+  BREAK
+ENDIF
+
+DC_Gui(.t.)
+
+IF !lPreview
+  cScrn := DC_WaitOn()
+ENDIF
+
+DO WHILE !Eof()
+
+  @ 2,0,20,45 DCPRINT BITMAP COLLECT-&#062bitmap1
+  @ 2,50,20,95 DCPRINT BITMAP COLLECT-&#062bitmap2
+
+  DCPRINT FONT '12.Courier'
+
+  @ 23, 5, 37, 90 DCPRINT BOX
+
+  @ 24,10 DCPRINT SAY '    Description:'
+  @ 25,10 DCPRINT SAY '           Type:'
+  @ 26,10 DCPRINT SAY '       Sub-Type:'
+  @ 27,10 DCPRINT SAY '      Condition:'
+  @ 28,10 DCPRINT SAY '       Location:'
+  @ 29,10 DCPRINT SAY '      For Sale?:'
+  @ 30,10 DCPRINT SAY '  Original Date:'
+  @ 31,10 DCPRINT SAY '  Acquired Date:'
+  @ 32,10 DCPRINT SAY ' Original Price:'
+  @ 33,10 DCPRINT SAY 'Appraised Value:'
+  @ 34,10 DCPRINT SAY '       Comments:'
+  @ 35,10 DCPRINT SAY '      Bit Map 1:'
+  @ 36,10 DCPRINT SAY '      Bit Map 2:'
+
+  DCPRINT FONT '14.Terminal'
+
+  @ 24,32 DCPRINT SAY COLLECT-&#062descrip
+  @ 25,32 DCPRINT SAY COLLECT-&#062type
+  @ 26,32 DCPRINT SAY COLLECT-&#062sub_type
+  @ 27,32 DCPRINT SAY COLLECT-&#062condition
+  @ 28,32 DCPRINT SAY COLLECT-&#062location
+  @ 29,32 DCPRINT SAY aFor_Sale[COLLECT-&#062for_sale+1]
+  @ 30,32 DCPRINT SAY COLLECT-&#062date_orig
+  @ 31,32 DCPRINT SAY COLLECT-&#062date_acqu
+  @ 32,32 DCPRINT SAY COLLECT-&#062orig_price
+  @ 33,32 DCPRINT SAY COLLECT-&#062appr_value
+  @ 34,32 DCPRINT SAY COLLECT-&#062comments
+  @ 35,32 DCPRINT SAY COLLECT-&#062bitmap1
+  @ 36,32 DCPRINT SAY COLLECT-&#062bitmap2
+
+  DCPRINT FONT '12.Arial'
+
+  cMemo := Alltrim(COLLECT-&#062memo)
+  nLineCount := MLCount(cMemo)
+  FOR i := 1 TO nLineCount - 1
+    cMemoLine := MemoLine( cMemo, nil, i )
+    IF Empty(cMemoLine)
+      EXIT
+    ENDIF
+    @ 40+i,10 DCPRINT SAY cMemoLine
+  NEXT
+
+  DCPRINT EJECT
+
+  SKIP
+
+ENDDO
+
+IF !lPreview
+  DC_Impl(cScrn)
+ENDIF
+
+END SEQUENCE
+
+DCPRINT OFF
+
+RETURN
+
+
+</pre>
+<h3>Files:</h3><pre>DCPRINT.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCPRINT ON.HTM">DCPRINT ON</A>
+   <A HREF="COMMANDS_DCPRINT GROUPEJECT.HTM">DCPRINT GROUPEJECT</A>
+</pre>
+</html>

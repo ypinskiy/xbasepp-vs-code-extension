@@ -1,0 +1,135 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Novell TTS group</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="XBT-00390-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="XBT-00400-0000" href="Miscellaneous_Network_Functions_group.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="XBT-00380-0000" href="Semaphores_group.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Novell TTS group</span>
+<p class="Para">There are seven functions available in XbToolsIII that let you take
+advantage of NetWare's Transaction Tracking System (TTS). With its TTS,
+NetWare guarantees a set of data writes to be entirely written to a
+database or to be voided once a transaction fails to complete,
+thus leaving a database in its pre-transactional state. All files that
+are to be monitored by the TTS must be marked as transactional. Use
+the FILER.EXE utility or function NnetExtAtt() to set the EXA_TTS
+extended file attribute for all files participating in TTS. This
+includes database (DBF), memo (DBT) and index (NTX) files. 
+</p><p class="Para"><b>Note</b>
+</p><p class="Para">When you intend to use the TTS we strongly recommend you to disable
+NetWare's implicit transactions, otherwise your application might
+loose control over the start and the end of transactions. Type
+SETTTS 255 255 on the command line of a logged in client workstation
+to disable implicit transactions.
+Also, you must design your application to fit into NetWare's TTS. This
+means, your application must be aware of the fact that a physical
+lock is set by NetWare on a changed database record. 
+</p><p class="Para">As a general rule, NetWare's TTS locks a record physically and Xbase++
+locks a record logically. Do not confuse logical and physical locks when
+using TTS functions. For shared access to a database you must lock
+a record logically (function Rlock() or DbRlock()) before Xbase++ allows
+you to change a record. When the database participates in NetWare's TTS
+(function NnetTTSBeg()) a changed record becomes
+unreadable to other workstations until the transaction is complete
+(function NnetTTSEnd()). The reason for this is that NetWare sets a
+physical lock on a changed record. Any access to a
+record that is part of a transaction and is physically locked results in
+a runtime error in your Xbase++ application on all workstations other than
+the one that initiates the transaction. As a consequence, even when you
+read a database field you must protect your application against runtime
+errors using a BEGIN SEQUENCE... RECOVER... END structure or you should
+use semaphores before you start a transaction (refer to the TRANSACT.PRG
+sample program found in ..\SAMPLES\NETWARE)
+
+</p><p class="Para"></p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Novell TTS Functions</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Function</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>NnetDisTTS()</td>
+<td>Disables the Transaction Tracking System (TTS)</td>
+</tr>
+
+<tr>
+<td>NnetEnTTS()</td>
+<td>Enables the Transaction Tracking System (TTS)</td>
+</tr>
+
+<tr>
+<td>NnetIsTTS()</td>
+<td>Checks whether the Transaction Tracking System is available and/or active.</td>
+</tr>
+
+<tr>
+<td>NnetTTSAb()</td>
+<td>Aborts the current transaction.</td>
+</tr>
+
+<tr>
+<td>NnetTTSBeg()</td>
+<td>Begins a transaction.</td>
+</tr>
+
+<tr>
+<td>NnetTTSEnd()</td>
+<td>Ends a transaction.</td>
+</tr>
+
+<tr>
+<td>NnetTTSSta()</td>
+<td>Determines the status of a transaction when it is finished.</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</div><!-- id="content" -->
+</body>
+</html>

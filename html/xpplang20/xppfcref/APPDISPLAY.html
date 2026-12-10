@@ -1,0 +1,157 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>APPDISPLAY</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-09190-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-09200-0000" href="APPEDIT.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-03280-0000" href="AppDesktop().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="APPDISPLAY.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="APPDISPLAY.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('APPDISPLAY.html#Example')">Example</a>
+</li>
+<li>
+<a href="APPDISPLAY.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">APPDISPLAY</h1>
+<a id="REF-09190-0010"></a><p class="descr">Displays an Application Part and activates it.
+
+</p>
+<a name="syntax" /><pre class="Syntax">APPDISPLAY [ &lt;oApp&gt; ] [ MODELESS ] [ SAVE ]
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;oApp&gt;
+</dt><dd><p class="Para"><i>&lt;oApp&gt;</i> is the name of a variable that references an Application Part
+(refer to the INTO option of APPBROWSE or APPEDIT). If <i>&lt;oApp&gt;</i> is
+not specified the variable <i>appObject</i> is used.
+</p></dd><dt>MODELESS
+</dt><dd><p class="Para">The option MODELESS activates an Application Part in modeless state.
+</p></dd><dt>SAVE
+</dt><dd><p class="Para">The result of the SAVE option is that an Application Part is only
+hidden, not destroyed, when the window is closed by a user. The
+Application Part remains to exist and can be redisplayed using
+APPDISPLAY (it is analogous to READ SAVE). This improves performance
+if an Application Part is displayed/hidden multiple times.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The command APPDISPLAY displays an Application Part (APP) that is
+created by commands like APPEDIT or APPBROWSE. Those APPs which have an
+own dialog window are displayed in modal state by default.
+
+</p><p class="Para"><b>Note:</b> APPs have an own dialog window when the PARENT option
+is <b>not</b> used when the APP is created.
+
+</p><p class="Para">Modal display means that the execution of a program
+is halted in the program line that issues the APPDISPLAY command.
+A program resumes when the APP is closed by a user.
+
+</p><p class="Para">The option MODELESS must be used to display an APP in modeless state.
+In this case the program is not halted but immediately continues in
+the line following the APPDISPLAY command. A program must include an
+event loop when APPs are displayed modeless (see function AppEvent()).
+Also, displaying multiple APPs at a time requires the MODELESS option.
+</p>
+<h3 class="Heading" id="REF-09190-0140"><a name="Example">APPBROWSE and APPEDIT accessing the same work area </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-09190-0140"></a><pre class="Code">// The example demonstrates how to create and display modeless
+// Application Parts. A browser and an edit dialog is created.
+// Both access the same database. If one APP navigates the
+// record pointer, the other one is automatically synchronized
+// and updated.
+
+   #include "Appbrow.ch"
+   #include "Appedit.ch"
+   #include "Appevent.ch"
+
+   PROCEDURE AppSys
+   // Desktop remains application window
+   RETURN
+
+   PROCEDURE Main
+      LOCAL nEvent, mp1, mp2, obj
+      LOCAL oEdit, oBrowse
+
+      USE Customer                     // Open database
+
+      APPBROWSE INTO oBrowse ;         // Define browser
+         FIELDS Firstname, Lastname, Phone, Street, Zip, City ;
+          TITLE "Address List" ;
+       POSITION LEFT, CENTER ;
+           SIZE 40 PERCENT
+
+        APPEDIT INTO oEdit ;           // Define edit dialog
+          TITLE "Customer Addresses" ; // It contains all fields
+       POSITION RIGHT, CENTER ;        // of the work area
+           SIZE 40 PERCENT
+
+      APPDISPLAY oBrowse MODELESS      // Display Application Parts
+      APPDISPLAY oEdit   MODELESS      // modeless
+
+      DO WHILE nEvent &lt;&gt; xbeP_Close    // Process events
+         nEvent := AppEvent( @mp1, @mp2, @obj )
+         obj:handleEvent( nEvent, mp1, mp2 )
+      ENDDO
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="APPBROWSE.html">APPBROWSE</a>
+<br>
+<a href="APPEDIT.html">APPEDIT</a>
+<br>
+<a href="AppEvent().html">AppEvent()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+APP.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPUI2.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPUI2.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

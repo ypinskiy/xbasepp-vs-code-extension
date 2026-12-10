@@ -1,0 +1,88 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Code locality in CXP pages</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="CXP-00160-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CH1";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="CXP-00170-0000" href="Layout_management.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="CXP-00150-0000" href="CXP_page_execution.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Code locality in CXP pages</span>
+<p class="Para">The cxc-builder transpiles the CXP page into PRG code. For this, the cxc-builder creates Xbase++
+code for the HTML markup and merges the generated code with the code in the &lt;%...%&gt; code sections
+defined in the CXP page. By default, the resulting code is injected into the <i>:render()</i> method of the 
+page class.
+</p><p class="Para">However, sometimes more complex code needs to be added to a CXP page. For this, code locality 
+directives can be used to tell the cxc-builder where to place the Xbase++ code in your code sections. The 
+following code is injected into the header of the resulting PRG file, allowing the developer to add 
+functions/procedures/classes or statics to a CXP page.
+</p><pre class="Code">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;%#code locality="page-global"%&gt;
+&lt;%
+// This section is injected into the module header
+STATIC aData := { 3, 5, 7, 11 }
+
+FUNCTION MyHelper(cInput)
+   LOCAL cDate
+   cDate := SubStr( CMonth(Date()), 1, 3) + ". "
+   cDate += Str( Day(Date()) ,2)          + ", "
+   cDate += Str( Year(Date()) ,4)
+RETURN(cDate)
+%&gt;
+&lt;body&gt;
+  &lt;p&gt;Today is @(MyHelper())!&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre>
+<p class="Para">To sum it up, using &lt;%#code locality&gt; directives the location of your Xbase++ code in the 
+generated code can be controlled. This way, your CXP pages and related code can be organized 
+in such a way that there is no chaotic mixup between code and markup. To learn more about 
+the separation between view and logic, see the
+<a id="dummy" href="mk:@MSITStore:cxp20.chm::/cxp/Organizing_your_code_with_helpers.html">CXP helpers</a>
+chapter.
+
+</p><p class="Para">CXP comes with the following localities for your code: page-init, page-load, page-unload, 
+page-global and finally, the default
+locality which is page-render. For a detailed explanation of the different code localities, see 
+the
+<a id="dummy" href="mk:@MSITStore:cxp20.chm::/cxp/Pp_code_directive.html">#code directive</a>
+in the Language Reference chapter.
+</p><p class="Para">The following are some best-practice rules related to code locality.
+</p><div class='block'><span class='block'>&nbsp;</span><p class="Para">Use page-load for database connects, table USE and other operations related to acquiring 
+external resources. In case you return .F. from code defined with page-load locality, the CXP 
+page returns a server error 500 to the client.
+</p></div><div class='block'><span class='block'>&nbsp;</span><p class="Para">Use page-global for helper functions, classes or static data. Always try to avoid writing logic 
+code mixed with markup code in code sections. Instead, add a helper function
+to the page-global section or even define a class to encapsulate your logic. This way, your 
+page markup is better readable.
+
+
+</p></div></div><!-- id="content" -->
+</body>
+</html>

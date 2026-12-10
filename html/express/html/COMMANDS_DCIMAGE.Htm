@@ -1,0 +1,190 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCIMAGE</h2>
+<h3>A command for creating IMAGE tags in HTML</h3>
+DCIMAGE is a command for creating HTML image elements. 
+ 
+The command DCIMAGE creates an HTML element definition and 
+adds the definition to the array named GETLIST which is later
+processed by the DC_READHTML() function or by the DCREAD HTML
+command.  The GETLIST array must be first declared and 
+initialized to the value of {}.  The command DCREAD HTML
+creates all the DC_Html*() objects from the GetList array
+and then invokes the :writeHtml() method of the topmost
+parent object to generate the HTML code.<br><br>A Getlist object remains stored as long as it is referenced 
+in an array or by a variable.  The commands CLEAR and 
+CLEAR GETS assign an empty array to the GetList variable. 
+This also occurs after the completion of the DCREAD command 
+if it is called without the SAVE option, causing all  
+objects referenced by the GetList array to be released.
+<h3>Syntax:</h3><pre>@ [ &#060nRow&#062, &#060nCol&#062 ] DCIMAGE            ;
+      [<a href=#DCIMAGE:BORDER>BORDER</a> &#060border&#062]                 ;
+      [<a href=#DCIMAGE:SRC>SRC</a> &#060src&#062]                       ;
+      [<a href=#DCIMAGE:DYNSRC>DYNSRC</a> &#060dynsrc&#062]                 ;
+      [<a href=#DCIMAGE:LOWSRC>LOWSRC</a> &#060lowsrc&#062]                 ;
+      [<a href=#DCIMAGE:START>START</a> &#060start&#062]                   ;
+      [<a href=#DCIMAGE:USEMAP>USEMAP</a> &#060usemap&#062]                 ;
+      [<a href=#DCIMAGE:WIDTH>WIDTH</a> &#060width&#062]                   ;
+      [<a href=#DCIMAGE:HEIGHT>HEIGHT</a> &#060height&#062]                 ;
+      [<a href=#DCIMAGE:LOOP>LOOP</a> &#060loop&#062]                     ;
+      [<a href=#DCIMAGE:ISMAP>ISMAP</a>]                           ;
+      [<a href=#DCIMAGE:ALT>ALT</a> &#060alt&#062]                       ;
+      [<a href=#DCIMAGE:CONTROLS>CONTROLS</a> &#060controls&#062]             ;      
+      [<a href=#DCIMAGE:ALIGN>ALIGN</a> &#060align&#062]                   ;
+      [<a href=#DCIMAGE:OBJECT>OBJECT</a> &#060oImage&#062]                 ;
+      [<a href=#DCIMAGE:PARENT>PARENT</a> &#060oParent&#062]                ;
+      [<a href=#DCIMAGE:PARENTID>PARENTID</a> &#060cPID&#062]                 ;
+      [<a href=#DCIMAGE:HSPACE>HSPACE</a> &#060vspace&#062]                 ;
+      [<a href=#DCIMAGE:VSPACE>VSPACE</a> &#060hspace&#062]                 ;
+      [<a href=#DCIMAGE:CARGO>CARGO</a> &#060xCargo&#062]                  ;
+      [<a href=#DCIMAGE:HIDE>HIDE</a> &#060bHide&#062]                    ;
+      [<a href=#DCIMAGE:WHEN>WHEN</a> &#060bWhen&#062]                    ;
+      [<a href=#DCIMAGE:EVAL>EVAL</a> &#060bEval&#062]                    ;
+      [<a href=#DCIMAGE:TITLE>TITLE</a> &#060cTitle&#062]                  ;
+      [<a href=#DCIMAGE:PRE>PRE</a>,<a href=#DCIMAGE:PRE>PRE</a>TEXT &#060bcPreText&#062]         ;
+      [<a href=#DCIMAGE:POST>POST</a>,<a href=#DCIMAGE:POST>POST</a>TEXT &#060bcPostText&#062]      ;
+      [<a href=#DCIMAGE:ID>ID</a> &#060cId&#062]                        ;
+      [<a href=#DCIMAGE:GROUP>GROUP</a> &#060cGroup&#062]                  ;
+
+</pre>
+<h3>Arguments:</h3><pre>&#060nRow&#062 and &#060nCol&#062 are the row number and column number of 
+the table if the parent of this object is a DCTABLE. The
+text will be inserted in the cell of the table defined by
+the row/column.
+
+<a name="DCIMAGE:OBJECT"></a>OBJECT &#060oImage&#062 is the name of the variable to assign as a 
+storage place for this object.
+
+<a name="DCIMAGE:PARENT"></a>PARENT &#060oParent&#062 is the name of the variable that was 
+assigned to the parent of this object. If this argument 
+is not passed then the parent will be the object set with 
+the DCSETPARENT command. 
+
+<a name="DCIMAGE:PARENTID"></a>PARENTID &#060cParentID&#062 may be used in lieu of the PARENT &#060oParent&#062
+<a name="DCIMAGE:ID"></a>clause.  This identifies the ID of the parent instead of the
+parent's object variable name.
+
+<a name="DCIMAGE:SRC"></a>SRC &#060src&#062 is the URL source of the image to display. This may
+may be a character string or an array of 2-character 
+strings.  If it is an array, the URL in the first element
+<a name="DCIMAGE:WHEN"></a>of the array will be used if the WHEN &#060bWhen&#062 clause 
+evaluates to .TRUE. otherwise the second element of the
+array will be used.
+
+<a name="DCIMAGE:DYNSRC"></a>DYNSRC &#060dynsrc&#062 (Internet Explorer) is the URL source of an AVI
+clip to play.
+
+<a name="DCIMAGE:LOWSRC"></a>LOWSRC &#060lowsrc&#062 is the URL source of the low resolution image 
+to display while the browser is loading the high resolution
+image (for speed in loading).
+
+<a name="DCIMAGE:ALT"></a>ALT &#060alt&#062 is the text to display in the event that the URL for
+the image is broken.
+
+<a name="DCIMAGE:USEMAP"></a>USEMAP &#060usemap&#062 is the name of a map that is created with the 
+&#060MAP&#062 tag of HTML.
+
+<a name="DCIMAGE:LOOP"></a>LOOP (Internet Explorer) will force continuous playing of the 
+AVI clip.
+
+<a name="DCIMAGE:ALIGN"></a>ALIGN &#060align&#062 is used to align the image within the body content.
+Acceptable values are "top", "middle", "bottom", "texttop",
+"absmiddle","baseline" and "absbottom".
+
+<a name="DCIMAGE:START"></a>START &#060start&#062 (Internet Explorer) contains options for how to 
+start the AVI clip.
+
+<a name="DCIMAGE:CONTROLS"></a>CONTROLS &#060controls&#062 (Internet Explorer) is a URL pointing to an 
+image used as the controls for the AVI player.
+
+<a name="DCIMAGE:BORDER"></a>BORDER &#060border&#062 should be set to 0 to eliminate the hyperlink
+attribute around the image.
+
+<a name="DCIMAGE:ISMAP"></a>ISMAP will send the coordinates of the mouse when clicked on 
+the image.
+
+<a name="DCIMAGE:WIDTH"></a>WIDTH &#060nWidth&#062 is the width in pixels to display the image.
+If this argument is not used, then the width will default
+to the native width of the image.
+
+<a name="DCIMAGE:HEIGHT"></a>HEIGHT &#060nHeight&#062 is the height in pixels to dislay the
+image. If this argument is not used, then the height will 
+default to the native height of the image.
+
+<a name="DCIMAGE:HSPACE"></a>HSPACE &#060nHSpace&#062 is the number of pixels of space on the 
+outside of the image on both the left and right side.
+
+<a name="DCIMAGE:VSPACE"></a>VSPACE &#060nVSpace&#062 is the number of pixels of space on the 
+outside of the image on both the top and bottom.
+
+<a name="DCIMAGE:CARGO"></a>CARGO &#060xCargo&#062 is any kind of data you wish to to add to the
+:cargo container of object created by this definition.  
+
+<a name="DCIMAGE:PRE"></a>PRE,PRETEXT &#060bcPreHTML&#062 is a character string or a code block
+that returns a character string containing any HTML text
+that will precede the opening &#060table&#062 tag in the source
+that is written.
+
+<a name="DCIMAGE:POST"></a>POST,POSTTEXT &#060bcPostHTML&#062 is a character string or a code block
+that returns a character string containing any HTML text
+that will follow the closing &#060/table&#062 tag in the source
+that is written.
+
+<a name="DCIMAGE:HIDE"></a>HIDE &#060bHide&#062 is a code block that is evaluated at the
+time the :writeHtml() method is called for the class that
+supports this command.  If the code block returns a .TRUE.,
+then no HTML code will be written.
+
+<a name="DCIMAGE:EVAL"></a>EVAL &#060bEval&#062 is a code block that is evaluated after the
+object is created in DC_ReadHtml().  A pointer to the
+object associated with this command is passed as an
+argument to the code block.
+
+ID &#060cId&#062 is a unique identifier for this object.  This ID is used
+with functions like DC_GETOBJECT() to determine the status
+of a get object.  
+
+<a name="DCIMAGE:TITLE"></a>TITLE &#060cTitle&#062 is a title to assign to this object.  The title
+is not used in the HTML output but is simply a description of the
+get object which is saved in the GetList.
+
+<a name="DCIMAGE:GROUP"></a>GROUP &#060cGroup&#062 is a "group" name (case-sensitive) to assign to
+this GetList object.  Assignment to a group makes it possible to
+perform operations only on GetList items which are members of a
+specified group.
+</pre>
+<h3>Notes:</h3>DCIMAGE creates an object of the DC_HtmlImage() class.
+<h3>Examples:</h3><pre>#include "dcdialog.ch"
+#include "dchtml.ch"
+
+FUNCTION Xtest()
+
+LOCAL i, GetList[0], cHtml, oTable
+
+DCTABLE OBJECT oTable ;
+       ROWS 1 COLUMNS 2 BORDER 1
+
+@ 1,1 DCIMAGE SRC "http://donnay-software.com\graphics\donnay-logo.jpg" ;
+        ALT 'Donnay Logo' PARENT oTable ;
+        HEIGHT 100
+
+@ 1,2 DCIMAGE SRC "http://donnay-software.com\graphics\xb2net.gif" ;
+        ALT 'XB2.NET Logo' PARENT oTable ;
+      VSPACE 20 ;
+      HSPACE 20
+
+DCREAD HTML TO cHtml
+
+MemoWrit('TEST.HTM',cHtml)
+
+RETURN cHtml
+
+</pre>
+<h3>Files:</h3><pre>DCHTML.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCREAD HTML.HTM">DCREAD HTML</A>
+   <A HREF="CLASS_dc_html.HTM">dc_html()</A>
+   <A HREF="FUNCTION_dc_readhtml.HTM">dc_readhtml()</A>
+   <A HREF="CLASS_dc_htmlimage.HTM">dc_htmlimage()</A>
+</pre>
+</html>

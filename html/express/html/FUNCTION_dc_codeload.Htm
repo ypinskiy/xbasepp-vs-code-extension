@@ -1,0 +1,72 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_codeload()</h2>
+<h3>Load a code table into an array</h3>
+ DC_CODELOAD() is used to load a code table array from the
+ DCCODES.DBF dictionary file.
+
+<h3>Syntax:</h3><pre>dc_codeload ( [<a href=#dc_codeload:cCodeTable>&#060cCodeTable&#062</a>], ;
+              [<a href=#dc_codeload:lCache>&#060lCache&#062</a>], ;
+              [<a href=#dc_codeload:lExport>&#060lExport&#062</a>] ) -&#062 aCodeTable
+</pre>
+<h3>Returns:</h3><pre> A 2-dimensional array of two sub-arrays.
+
+ The first array contains general information about the
+ screen group.
+
+  Element  Type   Description
+  -------  ----  --------------------------------------
+    [1]     C    Code Table Name (up to 8 characters)
+    [2]     C    Code Table Description
+
+ The second array contains one sub-array for each code
+ table item.
+
+  Element  Type   Description
+  -------  ----  ---------------------------------------
+    [1]     C    Code Table Name (up to 8 chars)
+    [2]     C    Code Name (up to 10 chars)
+    [3]     C    Code Description (up to 50 chars)
+    [4]     C    Code Sequence (used for indexing file)
+    [5]     C    Code UR (reserved)
+
+
+
+
+
+
+
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_codeload:cCodeTable"></a>&#060cCodeTable&#062 is the name of the code table in DCCODES.DBF
+to load (up to 8 characters).  If no parameter is passed, a
+pick-list of all Code Tables in the DCCODES.DBF dictionary
+will be displayed.
+
+<a name="dc_codeload:lCache"></a>&#060lCache&#062 if .TRUE. (default) will save the table to a static 
+cache array so the next time it is requested it will be 
+ reloaded from the static array for faster speed.  If .FALSE. 
+then it will not be saved to the cache.
+
+<a name="dc_codeload:lExport"></a>&#060lExport&#062 if .TRUE. will open the DXCODES.DBF (import/export)
+file rather than the DCCODES.DBF file.
+
+
+</pre>
+<h3>Notes:</h3> The DCCODES.DBF file and its indexes will be created by the DC_CodeOpen() function if it they do not already exist.
+<h3>Examples:</h3><pre> . aCodeTable := DC_CODELOAD( 'POSITION' )
+ . aCodeTable := DC_CodeEdit( aCodeTable )
+ . DC_CodeSave( aCodeTable )
+
+
+
+
+
+
+
+</pre>
+<h3>Files:</h3><pre>_DCCODES.PRG, DCLIP1.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_codeedit.HTM">dc_codeedit()</A>
+   <A HREF="FUNCTION_dc_codeget.HTM">dc_codeget()</A>
+</pre>
+</html>

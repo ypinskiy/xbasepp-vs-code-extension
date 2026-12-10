@@ -1,0 +1,77 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>CONVERTING GETS</h2>
+<h3>Converting @SAY..GETS from text to GUI</h3>
+ Let's look at the following Clipper @SAY..GET scenario:<br><br> We have a table of GETS which we want to display on the screen
+ by first saving a screen area,  painting a box on the screen,
+ writing all the GETS in the boxed area, editing the gets,
+ then restoring the original screen.  The code might look
+ something like this:<br><br> 
+  FUNCTION Xtest1()<br><br>  LOCAL GetList, cLastName := Space(15), cFirstName := Space(15), ;
+        cCompany := Space(30), cStreet := Space(30), cCity := Space(25), ;
+        cState := Space(10), cCountry := Space(20), cPhone := Space(12), ;
+        cScreen<br><br>  cScreen := SaveScreen( 3,5,14,75 )
+  @ 4,6 CLEAR TO 13,74
+  GetList := {}
+  @ 5,10 SAY ' Last Name' GET cLastName VALID !Empty(cLastName)
+  @ 5,40 SAY 'First Name' GET cFirstName VALID !Empty(cFirstName)
+  @ 7,10 SAY '   Company' GET cCompany
+  @ 8,10 SAY '    Street' GET cStreet VALID !Empty(cStreet)
+  @ 9,10 SAY '      City' GET cCity VALID !Empty(cCity)
+  @10,10 SAY '     State' GET cState PICT '@!' ;
+                          VALID StateValid(cState)
+  @10,40 SAY '   Country' GET cCountry PICT '@!' ;
+                          VALID CountryValid(cCountry)
+  @12,40 SAY '     Phone' GET cPhone PICT '(999)-999-9999'
+  READ
+  RestScreen( 3,5,14,75,cScreen)<br><br>  RETURN nil<br><br>  /* ------------------------- */<br><br>  STATIC FUNCTION StateValid(cState)<br><br>  IF !( ' ' + Alltrim(cState) $ ' AL AK AZ CA MI MN NY NSW ' )
+     DC_MsgBox('State must be AK, AK, AZ, CA, MI, MN, NY or NSW')
+     RETURN .f.
+  ENDIF
+  RETURN .t.<br><br>  /* ------------------------- */<br><br>  STATIC FUNCTION CountryValid(cCountry)<br><br>  IF !( ' ' + Alltrim(cCountry) $ ' USA CANADA GERMANY ' )
+     DC_MsgBox('Country must be USA, CANADA or GERMANY')
+     RETURN .f.
+  ENDIF
+  RETURN .t.<br><br>  /* -------------------------- */<br><br>  Now we want to change the code to display the same GETS in a
+  Windows GUI dialogue box:
+  
+  FUNCTION Xtest2()<br><br>  #include "express.ch"<br><br>  LOCAL GetList, cLastName := Space(15), cFirstName := Space(15), ;
+        cCompany := Space(30), cStreet := Space(30), cCity := Space(25), ;
+        cState := Space(10), cCountry := Space(20), cPhone := Space(12)<br><br>  * cScreen := SaveScreen( 3,5,14,75 ) // this isn't needed
+  * @ 4,6 CLEAR TO 13,74               // this isn't needed
+  GUI ON  // turn on GUI mode
+  GetList := {}
+  @ 5,10 SAY ' Last Name' GET cLastName VALID !Empty(cLastName)
+  @ 5,40 SAY 'First Name' GET cFirstName VALID !Empty(cFirstName)
+  @ 7,10 SAY '   Company' GET cCompany
+  @ 8,10 SAY '    Street' GET cStreet VALID !Empty(cStreet)
+  @ 9,10 SAY '      City' GET cCity VALID !Empty(cCity)
+  @10,10 SAY '     State' GET cState PICT '@!' ;
+                          VALID StateValid(cState)
+  @10,40 SAY '   Country' GET cCountry PICT '@!' ;
+                          VALID CountryValid(cCountry)
+  @12,40 SAY '     Phone' GET cPhone PICT '(999)-999-9999'
+  READ
+  * RestScreen( 3,5,14,75,cScreen)     // this isn't needed<br><br>  RETURN nil<br><br>  That's all there is to it.  "express.ch" translates the
+  @SAY..GETS so that they add a new kind of object to the Getlist
+  array and it translates the READ command so it passes the
+  Getlist array to DC_ReadGui() instead of ReadModal().<br><br>  NOTE: These examples are here for general guidelines on how
+  to approach the conversion of existing code to GUI, not 
+  because it is a recommended method of application conversion.
+  After studying the examples in \express\sample by running
+  XDEMO.EXE, it will become more clear on how to approach the
+  conversion of your application to GUI.  EXPRESS.CH is a very
+  simplistic approach to understanding how the preprocessor can
+  be used in a variety of ways to create a command interface to
+  Xbase++ parts which resembles or closely emulates Clipper text-
+  based syntax.  The recommended approach to converting Clipper
+  applications is to study DCDIALOG.CH and the DC* commands. 
+  This is a much more robust command set specifically designed to
+  produce a full GUI application that is easy to write and 
+  maintain.<br><br><br><br><br><br>
+<h3>Files:</h3><pre>DCDIALOG.CH, EXPRESS.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCREAD GUI.HTM">DCREAD GUI</A>
+   <A HREF="FUNCTION_dc_readgui.HTM">dc_readgui()</A>
+</pre>
+</html>

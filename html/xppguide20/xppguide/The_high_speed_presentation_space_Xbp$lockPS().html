@@ -1,0 +1,81 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>The high speed presentation space - Xbp:lockPS()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-01540-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-01550-0000" href="The_complete_presentation_space_XbpPresSpace().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-01530-0000" href="The_intelligent_presentation_space_XbpCrt$presSpace().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">The high speed presentation space - Xbp:lockPS()</span>
+<a id="GUD-01540-0010"></a><p class="Para">
+For common graphic output with Gra..() functions, a so called Micro
+presentation space is used (Micro PS). The operating system itself has
+a buffer of Micro PSs and supplies them on request to an application
+program. A Micro PS is optimized for high speed graphic output and is
+reused by the operating system. When a window uses a Micro PS and graphic
+output is done, the Micro PS is returned to the operating system where it
+is collected in a buffer for further requests. Therefore, time-consuming
+allocation and release of memory does not occur with a Micro PS.
+</p><p class="Para">A Micro PS can be used by all Xbase Parts subclassed from the XbpWindow
+class. It is requested and returned by the <i>:lockPS()</i> method. An
+Xbase Part has exclusive access to this Micro PS until it releases it
+with <i>:unlockPS()</i> and returns it to the operating system. On the
+Xbase++ language level, a Micro PS is represented by an object. It has
+the same methods as the XbpPresSpace class, except of the <i>:create()</i>,
+<i>:configure()</i> and <i>:destroy()</i> methods. Due to technical details of
+the operating system, a Micro PS can only be created by <i>:lockPS()</i>
+and must be released with <i>:unlockPS()</i>.
+
+</p><p class="Para"><b>Note:</b> The XbpCrt class is
+not subclassed from XbpWindow. Therefore, a Micro PS cannot be used by
+an XbpCrt window.
+
+</p><p class="Para">The general usage of a Micro PS follows this pattern:
+
+</p><pre class="Code">     oPS := oXbp:lockPS()              // request Micro PS
+     Gra???( oPS, ... )                // graphic output
+     oXbp:unlockPS()                   // release Micro PS
+</pre>
+<p class="Para">A drawing is displayed in a Micro PS in the same way as in the
+presentation space of an XbpCrt window. However, due to its performance
+optimization, a Micro PS does not recognize graphic segments.
+The function GraSegOpen() plus corresponding functions for managing graphic 
+segments cannot be used with a Micro PS. Furthermore, a Micro PS performs no 
+screen buffering. This requires an Xbase Part to react to the xbeP_Paint 
+event. When using a Micro PS, code must be implemended for graphic output 
+to be displayed after each repaint event. This code can be programmed either 
+in a function that is called by the <i>:paint</i> callback code block, or it 
+must be programmed in the <i>:paint()</i> callback method of a derived class.
+An example of using a Micro PS can be found in the PRG file 
+...\SAMPLES\BASICS\PRESPACE\MICROPS.PRG.
+
+
+</p></div><!-- id="content" -->
+</body>
+</html>

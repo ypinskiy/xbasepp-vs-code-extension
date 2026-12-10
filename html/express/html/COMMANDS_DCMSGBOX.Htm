@@ -1,0 +1,153 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCMSGBOX</h2>
+<h3>Display an array of messages in a window</h3>
+ DCMSGBOX is used to display a set of message lines in a
+ window.  This command is an easy-to-use front end to the 
+ function DC_MsgBox().
+
+<h3>Syntax:</h3><pre>DCMSGBOX &#060list,...&#062              ;
+         [<a href=#DCMSGBOX:TITLE>TITLE</a> &#060cTitle&#062]        ;
+         [<a href=#DCMSGBOX:TIMEOUT>TIMEOUT</a> &#060nSeconds&#062]    ;
+         [<a href=#DCMSGBOX:YESNO>YESNO</a>]                 ;
+         [<a href=#DCMSGBOX:TO>TO</a> &#060lOutput&#062]          ;
+         [<a href=#DCMSGBOX:FONT>FONT</a> &#060cFont&#062]          ;
+         [<a href=#DCMSGBOX:BUTTONS>BUTTONS</a> &#060aButtons&#062]    ;
+         [<a href=#DCMSGBOX:CHOICE>CHOICE</a> @&#060nChoice&#062]     ;
+         [<a href=#DCMSGBOX:EVAL>EVAL</a> &#060bEval&#062]          ;
+         [<a href=#DCMSGBOX:ICON>ICON</a> &#060nIcon&#062]          ;
+         [<a href=#DCMSGBOX:NORESTORE>NORESTORE</a>]             ;
+         [<a href=#DCMSGBOX:ALWAYSONTOP>ALWAYSONTOP</a>]           ;
+         [<a href=#DCMSGBOX:COLOR>COLOR</a> &#060nFG&#062, [&#060nBG&#062]]
+  ;
+         [<a href=#DCMSGBOX:BUTTSIZE>BUTTSIZE</a> &#060aButtSize&#062]  ;
+         [<a href=#DCMSGBOX:HORIZONTAL>HORIZONTAL</a>]            ;
+         [<a href=#DCMSGBOX:OWNER>OWNER</a> &#060oOwner&#062]
+
+
+
+
+
+</pre>
+<h3>Arguments:</h3><pre>&#060list,...&#062 is a comma-delimited list of message lines.
+
+<a name="DCMSGBOX:TITLE"></a>TITLE &#060cTitle&#062 is the title to place at the top of the message
+box.
+
+<a name="DCMSGBOX:TIMEOUT"></a>TIMEOUT &#060nSeconds&#062 will display the box for a specified number
+of seconds or until a key is hit.
+
+<a name="DCMSGBOX:YESNO"></a>YESNO will display YES / NO menu items below the message text.
+
+<a name="DCMSGBOX:CHOICE"></a>CHOICE @&#060nChoice&#062 : 1 will default to YES (default),  2 will 
+default to NO.  If passed by reference and an array of &#060aButtons&#062
+is also passed, then the value returned will be equivalent to
+the menu item selected.
+
+<a name="DCMSGBOX:BUTTONS"></a>BUTTONS &#060aButtons&#062 - An array of menu buttons to choose from.  The
+number of the selected item will be returned in the &#060@nChoice&#062
+variable.  This is a single-dimensional array of captions for the
+buttons.
+
+<a name="DCMSGBOX:TO"></a>TO &#060lOutput&#062 is a logical variable to store the result of the
+message box when using the YESNO clause.  If the operator selects
+YES then &#060lOutput&#062 will be .TRUE., otherwise it will be .FALSE.
+
+HOTKEY @&#060cHotKey&#062 - An optional parameter to return the value of
+the high-lighted letter in the selected menu item when using
+DCMSGBOX with an array of menu buttons.  This must be a variable,
+passed by reference, in which to store a character value.
+
+<a name="DCMSGBOX:FONT"></a>FONT &#060cFont&#062 is the font to use for the message text.  This must
+conform to standard font declarations used with the 
+:setFontCompoundName() method of XbpStatic().
+
+<a name="DCMSGBOX:EVAL"></a>EVAL &#060bEval&#062 is a code block to evaluate after the Message box 
+is created.  The Messsage box dialog object is passed to the 
+code block.
+
+<a name="DCMSGBOX:ICON"></a>ICON &#060nIcon&#062 is the icon to use in the message box text area.
+The default is XBPSTATIC_SYSICON_ICONQUESTION when the YESNO clause
+is used otherwise it is XBPSTATIC_SYSICON_ICONINFORMATION.
+ 
+<a name="DCMSGBOX:NORESTORE"></a>NORESTORE overrides the setting of DC_AutoRestoreWindow().
+
+<a name="DCMSGBOX:ALWAYSONTOP"></a>ALWAYSONTOP forces the window to stay on top of all other 
+application windows.
+
+<a name="DCMSGBOX:COLOR"></a>COLOR &#060nFG&#062, &#060nBG&#062 is the foreground and background color of 
+the text. The default color is set by the DC_MsgBoxColor() get-set
+function.
+
+<a name="DCMSGBOX:BUTTSIZE"></a>BUTTSIZE &#060nButtonWidth&#062, &#060nButtonHeight&#062 is the width and height,
+in pixels, of the buttons created with the BUTTONS clause, 
+otherwise the buttons will be sized to the longest caption.
+
+<a name="DCMSGBOX:HORIZONTAL"></a>HORIZONTAL will create the buttons horizontally instead of
+vertically.
+
+<a name="DCMSGBOX:OWNER"></a>OWNER &#060oOwner&#062 is the owner of the message box. If the owner 
+parameter is not used, the message box will center in the 
+object returned by the SetAppWindow() function, otherwise it 
+will center on the owner.
+
+
+
+</pre>
+<h3>Notes:</h3>Use DC_MsgBoxExpress() to override the default behavior of DCMSGBOX.<br><br>
+<h3>Examples:</h3><pre>// Example 1
+
+ PROCEDURE Xtest( )
+
+ DCMSGBOX ;
+  'This selection will permanently remove all', ;
+  'deleted records.  Continue?' ;
+  YESNO ;
+  FONT '12.Arial Bold' ;
+  TO lOk
+
+ IF lOk
+   PACK
+ ENDIF
+
+ RETURN
+
+
+// Example 2
+
+FUNCTION Xtest2()
+
+LOCAL nChoice := 2
+
+DCMSGBOX 'There was an error when trying to',    ;
+         'save the file to disk',                ;
+         'Please choose a corrective action.'    ;
+         TITLE "Save Error!"                     ;
+         FONT "10.Arial Bold"                    ;
+         BUTTONS {'~Quit the Program',           ;
+                  '~Format the Hard Drive',      ;
+                  '~Get a beer'}                 ;
+         CHOICE @nChoice
+
+IF nChoice = 1
+  QUIT
+ELSEIF nChoice = 2
+  // pray
+ELSEIF nChoice = 3
+  DCMSGBOX "I will meet you a O'Learys"
+ENDIF
+
+RETURN nil
+
+
+</pre>
+<h3>Files:</h3><pre>DCDIALOG.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_alert.HTM">dc_alert()</A>
+   <A HREF="FUNCTION_dc_menupull.HTM">dc_menupull()</A>
+   <A HREF="FUNCTION_dc_msgbox.HTM">dc_msgbox()</A>
+   <A HREF="FUNCTION_dc_msgboxescape.HTM">dc_msgboxescape()</A>
+   <A HREF="FUNCTION_DC_MsgBoxColor.HTM">dc_msgboxcolor()</A>
+   <A HREF="FUNCTION_dc_msgboxexpress.HTM">dc_msgboxexpress()</A>
+</pre>
+</html>

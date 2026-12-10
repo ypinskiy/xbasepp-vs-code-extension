@@ -1,0 +1,69 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCSETSAYOPTION</h2>
+<h3>Set the text alignment options for successive DCSAY commands</h3>
+ The command DCSETSAYOPTION creates a new text alignment
+ definition and adds the definition to the array named GETLIST 
+ which is later processed by the DC_READGUI() function or by
+ the DCREAD GUI command.  DCSETSAYOPTION is used to set the 
+ default text alignment option to be used for all successive 
+ DCSAY and DCSAY..GET commands when the OPTION clause is not used.
+
+<h3>Syntax:</h3><pre>DCSETSAYOPTION [<a href=#DCSETSAYOPTION:TO>TO</a>] [&#060nSayOpt&#062]
+
+</pre>
+<h3>Arguments:</h3><pre>&#060nSayOpt&#062 is a set of options that can be used to
+align the text within the rectangular area of the SAY object.
+Constants defined in the XBP.CH file are used for these options.
+If combinations of alignment options are required, the sum of 
+the appropriate constants must be included in &#060nSayOpt&#062.  
+The below constants are defined in XBP.CH.
+
+ XBPSTATIC_TEXT_LEFT       Text is left aligned             
+ XBPSTATIC_TEXT_CENTER     Text is horizontally centered    
+ XBPSTATIC_TEXT_RIGHT      Text is right aligned            
+ XBPSTATIC_TEXT_TOP        Text is displayed at top         
+ XBPSTATIC_TEXT_VCENTER    Text is vertically centered      
+ XBPSTATIC_TEXT_BOTTOM     Text is displayed at bottom      
+ XBPSTATIC_TEXT_WORDBREAK  Text is wrapped (multi-line)   
+
+ 
+If the &#060nSayOpt&#062 clause is not used, then the default option
+setting for successive commands will be reset.
+
+</pre>
+<h3>Examples:</h3><pre>#include "dcdialog.ch"
+
+PROCEDURE Xtest()
+
+LOCAL GetList[0], GetOptions
+
+DCSETSAYOPTION TO XBPSTATIC_TEXT_RIGHT
+
+@ 1,1 DCSAY 'This is aligned right'
+@ 2,1 DCSAY 'This is also aligned right'
+
+DCSETSAYOPTION TO XBPSTATIC_TEXT_LEFT
+
+@ 3,1 DCSAY 'This is aligned left'
+
+DCSETSAYOPTION TO
+
+@ 4,1 DCSAY 'This is normal alignment (left bottom)'
+
+DCGETOPTIONS SAYWIDTH 400 SAYLEFTBOTTOM
+
+DCREAD GUI FIT ADDBUTTONS ;
+  TITLE 'Example of DCSETSAYOPTION command' ;
+  OPTIONS GetOptions
+
+RETURN nil
+
+</pre>
+<h3>Files:</h3><pre>DCDIALOG.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCSETCOLOR.HTM">DCSETCOLOR</A>
+   <A HREF="COMMANDS_DCSETGROUP.HTM">DCSETGROUP</A>
+   <A HREF="COMMANDS_DCSETFONT.HTM">DCSETFONT</A>
+</pre>
+</html>

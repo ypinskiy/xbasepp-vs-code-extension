@@ -1,0 +1,102 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_messageon()</h2>
+<h3>Display a blinking message in a GUI message box</h3>
+DC_MessageOn() is used to display a message in an XbpStatic() 
+object at a specified blinking rate.  DC_MessageOn() starts a new
+thread to cause the message to blink until it is removed with
+DC_MessageOff().
+
+<h3>Syntax:</h3><pre>DC_MessageOn ( <a href=#dc_messageon:bcMessage>&#060bcMessage&#062</a>, ;
+               [<a href=#dc_messageon:oParent>&#060oParent&#062</a>], ;
+               [<a href=#dc_messageon:nBlink>&#060nBlink&#062</a>], ;
+               [<a href=#dc_messageon:nColor>&#060nColor&#062</a>], ;
+               [<a href=#dc_messageon:cFont>&#060cFont&#062</a>], ;
+               [<a href=#dc_messageon:nMode>&#060nMode&#062</a>], ;
+               [<a href=#dc_messageon:nTimeOut>&#060nTimeOut&#062</a>] ) -&#062 aMessage
+</pre>
+<h3>Returns:</h3><pre>An array containing information needed to destroy the thread and
+terminate the message blinking.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_messageon:bcMessage"></a>&#060bcMessage&#062 is the message to display.  This may be a character
+string or a code block that returns a character string.  If it is
+a code block, then the code block is evaluated at the blink rate.
+<a name="dc_messageon:nBlink"></a>&#060nBlink&#062.  If &#060nBlink&#062 is 0, then the code block is evaluated each
+1/10 second.
+
+<a name="dc_messageon:oParent"></a>&#060oParent&#062 is a pointer to the XbpStatic() object that will display
+the message.  If this parameter is not passed, then the function
+DC_MessageParent() must be called first to establish a receiving
+object.  The object may be any class of object that supports the
+:setCaption(), :setFontCompoundName() and :setColorFG() methods.
+
+&#060nBlink&#062 is the blink rate, in 1/100 seconds.  The default is 0 
+(meaning no blinking).  If this parameter is not passed then the
+blink rate is established by the DC_MessageOptions() default 
+value.
+
+<a name="dc_messageon:nColor"></a>&#060nColor&#062 is the foreground color of the message.  This must be
+a numeric value starting with GRA_CLR_* as defined in GRA.CH or 
+the numeric equivalent of an RGB color.  The color of the message
+object will be temporarily changed for this message only.
+
+<a name="dc_messageon:cFont"></a>&#060cFont&#062 is the font of the message.  This must be a valid font
+string (eg. "10.Arial Bold").  The font of the message object 
+will be temporarily changed for this message only.
+
+<a name="dc_messageon:nMode"></a>&#060nMode&#062 is reserved.
+
+<a name="dc_messageon:nTimeOut"></a>&#060nTimeOut&#062 is the timeout (in seconds) of the message blinking
+thread.  The default is 0 (meaning no timeout).  Normally a 
+timeout is not needed provided that DC_MessageOff() is called to
+terminate the thread.  A timeout may be desirable in the event
+that an error may occur which prevents DC_MessageOff() from 
+being called.
+
+</pre>
+<h3>Examples:</h3><pre>#include "dcdialog.ch"
+
+FUNCTION XTest()
+
+LOCAL n, GetList[0], oMsgBox, oDialog, aMessage
+
+@0,0 DCSTATIC TYPE XBPSTATIC_TYPE_TEXT SIZE 100,2 ;
+     FONT '8.Arial Bold' COLOR GRA_CLR_BLUE, GRA_CLR_WHITE ;
+     OBJECT oMsgBox OPTIONS XBPSTATIC_TEXT_CENTER + XBPSTATIC_TEXT_BOTTOM
+
+DCREAD GUI FIT EXIT PARENT @oDialog TITLE 'Message Test' OPTIONS GetOptions
+
+DC_MessageParent(oMsgBox)
+DC_MessageOptions( { 0, 10, 2 } )
+
+aMessage := DC_MessageOn( 'Indexing File B')
+MyReindex('B')
+DC_MessageOff(aMessage)
+
+aMessage := DC_MessageOn( 'Indexing File C', oMsgBox, 5, ;
+            GRA_CLR_RED, '30.Courier Bold' )
+MyReindex('C')
+DC_MessageOff(aMessage)
+
+aMessage := DC_MessageOn( 'Indexing File D', oMsgBox )
+MyReindex('D')
+DC_MessageOff(aMessage)
+
+aMessage := DC_MessageOn( 'Indexing File E', oMsgBox, 5,,,, 2 )
+MyReindex('E')
+DC_MessageOff(aMessage)
+
+oDialog:destroy()
+
+DC_MsgBox('done')
+
+RETURN nil
+
+</pre>
+<h3>Files:</h3><pre>_DCEXPL.PRG, DCLIPX.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_messageoff.HTM">dc_messageoff()</A>
+   <A HREF="FUNCTION_dc_messageoptions.HTM">dc_messageoptions()</A>
+   <A HREF="FUNCTION_dc_messageparent.HTM">dc_messageparent()</A>
+</pre>
+</html>

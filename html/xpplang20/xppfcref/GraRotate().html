@@ -1,0 +1,217 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>GraRotate()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-05680-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-05690-0000" href="GraScale().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-05670-0000" href="GraQueryTextBox().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="GraRotate().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="GraRotate().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('GraRotate().html#Example')">Example</a>
+</li>
+<li>
+<a href="GraRotate().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">GraRotate()</h1>
+<a id="REF-05680-0010"></a><p class="descr">Calculates a rotational transformation for a matrix.
+
+</p>
+<a name="syntax" /><pre class="Syntax">GraRotate( [&lt;oPS&gt;], &lt;aMatrix&gt;, &lt;nAngle&gt;, ;
+                    &lt;aPoint&gt; , [&lt;nMode&gt;] ) --&gt; lSuccess
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;oPS&gt;
+</dt><dd><p class="Para">The argument <i>&lt;oPS&gt;</i> specifies the presentation space for
+whose coordinate system the rotational transformation is calculated.
+If the current window is an XbpCrt window, <i>&lt;oPS&gt;</i>
+is optional. If it is NIL, the return value of SetAppWindow():presSpace()
+is used. In all other cases <i>&lt;oPS&gt;</i> is not optional. It must be
+created either using XbpPresSpace():new() or a "Micro PS" must be
+requested from an Xbase Part using the method <i>:lockPS()</i>.
+After graphic output the Micro PS must be released with <i>:unlockPS()</i>.
+</p></dd><dt>&lt;aMatrix&gt; := GraInitMatrix()
+</dt><dd><p class="Para">The parameter <i>&lt;aMatrix&gt;</i> is a three dimensional array which contains
+the transformation matrix. It must be created by GraInitMatrix() before
+it is used.
+</p></dd><dt>&lt;nAngle&gt;
+</dt><dd><p class="Para"><i>&lt;nAngle&gt;</i> specifies the angle of rotation (in number of degrees).
+<i>&lt;nAngle&gt;</i> must be an integer numeric value. Positive values lead to
+counter clockwise rotation, negative values to clockwise rotation.
+</p></dd><dt>&lt;aPoint&gt; := { &lt;nX&gt;, &lt;nY&gt; }
+</dt><dd><p class="Para"><i>&lt;aPoint&gt;</i> is an array of two elements which determines the
+coordinates for the turning point of the rotation. The first element
+<i>&lt;nX&gt;</i> specifies the x coordinate and the second element <i>&lt;nY&gt;</i>
+specifies the y coordinate. The unit for the coordinates depends on the
+coordinate system defined for the presentation space. If no presentation
+space is specified, the values for the coordinates are indicated in
+pixels, which is the unit for a window. The origin for the coordinates
+(the point {0,0}) is at the lower left.
+</p></dd><dt>&lt;nMode&gt;
+</dt><dd><p class="Para">The following table lists #define constants used for the optional
+parameter <i>&lt;nMode&gt;</i>:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Constants for graphic transformations</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2"> The default value is GRA_TRANSFORM_REPLACE.</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>GRA_TRANSFORM_REPLACE</td>
+<td>Replaces the existing &lt;aMatrix&gt; transformation after the transformation</td>
+</tr>
+
+<tr>
+<td>GRA_TRANSFORM_ADD</td>
+<td>Keeps the existing &lt;aMatrix&gt; transformation and calculates an additional transformation</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of GraRotate() is .T. (true) when the rotational
+transformation was calculated, otherwise it is .F. (false).
+If the return value equals .F., the cause of error can be determined by
+GraError().
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function GraRotate() performs the matrix calculations required for
+rotating graphic segments. A matrix must be passed to the function to
+hold the values resulting from the calculation. This matrix is a three
+dimensional array which must be generated by GraInitMatrix() before it
+is used for matrix calculations.
+</p><p class="Para">Graphic segments which are rotated (turned) at a specific angle must be
+previously generated from graphic primitives. The functions GraSegOpen()
+and GraSegClose() are used to define a graphic segment. GraRotate()
+calculates the rotation and the function GraSegDraw() makes the rotation
+visible.
+</p><p class="Para"><b>Note:</b> Matrix operations cannot be calculated for raster images
+(bitmaps) and raster images cannot be rotated.
+</p>
+<h3 class="Heading" id="REF-05680-0200"><a name="Example">Rotating a segment </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-05680-0200"></a><pre class="Code">// In the example a graphic segment is defined which draws
+// a box. The segment is then rotated to the left 11 times at
+// 30 degrees and displayed each time. The turning point is the
+// lower left corner of the box.
+
+   #include "Gra.ch"
+
+   PROCEDURE Main
+      LOCAL aMatrix, nSegment, i
+
+      SetColor("N/W")                  // fill window with pale gray
+      CLS
+
+      aMatrix  := GraInitMatrix()      // create matrix
+      nSegment := graSegOpen()         // create segment
+
+                                       // define box
+      GraBox( NIL, {200,150}, {300,230}, GRA_OUTLINE )
+      GraSegClose()                    // closed segment
+
+      GraSegDraw(NIL,nSegment,aMatrix) // draw segment
+
+      FOR i:=1 TO 11                   // rotate segment
+         GraRotate( NIL, aMatrix, 30, {200,150}, GRA_TRANSFORM_ADD )
+         GraSegDraw(NIL, nSegment, aMatrix)
+      NEXT                             // draw segment
+
+      Inkey(0)
+
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="GraError().html">GraError()</a>
+<br>
+<a href="GraScale().html">GraScale()</a>
+<br>
+<a href="GraSegOpen().html">GraSegOpen()</a>
+<br>
+<a href="GraTranslate().html">GraTranslate()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+Gra.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPUI1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

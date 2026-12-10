@@ -1,0 +1,146 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>_conSizeA()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="SPC-00890-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CPX";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="SPC-00900-0000" href="_conSizeC().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="SPC-00880-0000" href="_conSetMemvar().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="_conSizeA().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="_conSizeA().html#seealso">See also</a>
+</li>
+<li>
+<a href="_conSizeA().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">_conSizeA()</h1>
+<p class="descr">Determines the number of elements in an array container.
+</p>
+<a name="syntax" /><pre class="Syntax">XPPAPIRET _conSizeA(ContainerHandle cha, ULONG *ulSize, ...);
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>ContainerHandle cha
+</dt><dd><p class="Para">Handle of a container of the array type.
+</p></dd><dt>ULONG *ulSize
+</dt><dd><p class="Para">Pointer to a ULONG buffer into which the array size is written.
+</p></dd><dt>. . .
+</dt><dd><p class="Para">The remaining arguments must be of ULONG type and define the subarray
+within a multidimensional array whose length should be returned. An
+index is specified per array dimension to select the subarray.
+<b>Note:</b>
+The end of the array index list must be indicated by incorporating a
+NULL as the last value in the list.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">Returns NULL when the length of the array could be determined. The
+function returns an error code (XPP_ERR_...) when the container <i>cha</i>
+is not an array, the indices are not valid, or the selected element is
+not an array.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">Using this function the length of an array, or the length of a subarray
+in a multidimensional array, can be determined. If the first index is
+NULL, the length of the passed array container is given. Otherwise the
+length of the specified subarray is furnished.
+</p><p class="Para"><b>Note:</b>
+</p><p class="Para">Xbase++ has several internal threads which can execute code blocks.
+Since arrays are always passed by reference, it is possible that two
+threads could be working with the same array at the same time. Unless an
+array was created locally in a function, the size or the content of the
+array may be changed by another thread. Therefore, return values should
+always be checked, even when the array structure was determined with
+_conSizeA() and _conTypeA().
+</p>
+<h3 class="Heading" id="SPC-00890-0150"><a name="Example"> </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">/*
+   Determines the number of elements in a parameter which is an array
+   and the type of the first element.
+*/
+#include &lt;xppcon.h&gt;
+
+ContainerHandle  hArray,
+BOOL             isRef;
+ULONG            aSize;
+ULONG            aeType;
+XPPAPIRET        xr;
+
+
+hArray = _conParam(&lt;pList&gt;, 1, &amp;isRef);
+if (hArray != NULLCONTAINER)
+{
+   /* Number of elements ? */
+   xr = _conSizeA(hArray, &amp;aSize, 0);
+   if (xr == 0)
+   {
+      /* Type of the first element ? */
+      xr = _conTypeA(hArray, &amp;aeType, 1, 0);
+      if (xr != 0)
+      {
+         /* ... error handling */
+      }
+
+      /* ... test of the type of element 1 */
+   }
+   /*
+      release the parameter container
+      (if not passed by reference)
+   */
+   if (!isRef)
+      _conRelease(hArray);
+}
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="_conArrayGet().html">_conArrayGet()</a>
+<br>
+<a href="_conNewArray().html">_conNewArray()</a>
+<br>
+<a href="_conTypeA().html">_conTypeA()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+xppcon.h
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XppRt1.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

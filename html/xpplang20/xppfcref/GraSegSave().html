@@ -1,0 +1,141 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>GraSegSave()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-05790-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-05800-0000" href="GraSetAttrArea().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-05780-0000" href="GraSegPriority().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="GraSegSave().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="GraSegSave().html#seealso">See also</a>
+</li>
+<li>
+<a href="GraSegSave().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">GraSegSave()</h1>
+<a id="REF-05790-0010"></a><p class="descr">Save a graphic segment to disk
+
+</p>
+<a name="syntax" /><pre class="Syntax">GraSegSave( [oPS],  &lt;cFileName&gt;, &lt;nSegId&gt;   ) --&gt; &lt;lSuccess&gt;
+GraSegSave( [oPS], @&lt;aSegBuf&gt;,  [&lt;aSegIds&gt;] ) --&gt; &lt;lSuccess&gt;
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;oPS&gt;
+</dt><dd><p class="Para">The argument <i>&lt;oPS&gt;</i> specifies the presentation space the
+graphic segment is defined in. If the current window is an
+XbpCrt window, <i>&lt;oPS&gt;</i> is optional. If it is NIL, the return
+value of SetAppWindow():presSpace() is used. In all other cases
+<i>&lt;oPS&gt;</i> is not optional. It must be created using
+XbpPresSpace():create(). A "Micro PS" cannot be used for this
+function.
+</p></dd><dt>&lt;cFileName&gt;
+</dt><dd><p class="Para"><i>&lt;cFileName&gt;</i> is a character string with the name of the file
+to save the segment into. Parameter <i>&lt;nSegId&gt;</i> must be used
+when a graphic segment is to be saved to a file.
+</p></dd><dt>&lt;nSegId&gt;
+</dt><dd><p class="Para">The parameter <i>&lt;nSegId&gt;</i> is a numeric value which
+identifies the segment to be saved to a file. Each graphic segment
+receives a numeric code as the return value of the function
+GraSegOpen(). This value is used for <i>&lt;nSegId&gt;</i>.
+</p></dd><dt>@aSegBuf @&lt;aSegBuf&gt;
+</dt><dd><p class="Para">If an array is passed in parameter <i>&lt;aSegBuf&gt;</i>, GraSegSave()
+assigns the segment buffer of each segment to an element
+of the array. Each segment buffer is returned as a character
+string and can later be used to reload the graphic segment using
+the function <a id="REF-05750-0000" href="GraSegLoad().html">GraSegLoad()</a>. If parameter <i>&lt;aSegBuf&gt;</i>
+is used, segments are saved to memory instead of to a file.
+Parameter <i>&lt;aSegBuf&gt;</i> must be passed by reference and cannot
+be used along with <i>&lt;nSegId&gt;</i>.
+</p></dd><dt>@aSegIds @[&lt;aSegIds&gt;]
+</dt><dd><p class="Para">If parameter <i>&lt;aSegBuf&gt;</i> is used, an array can be passed in
+<i>&lt;aSegIds&gt;</i>. Each array element contains the numeric identifier of
+a segment to save. If several graphic segments are defined in a
+presentation space using function <a id="REF-05760-0000" href="GraSegOpen().html">GraSegOpen()</a>, parameter
+<i>&lt;aSegIds&gt;</i> may be used to save only a subset of the segments.
+Parameter <i>&lt;aSegIds&gt;</i> is optional. If it is NIL, all
+graphic segments defined in the presentation space are saved.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function returns the logical value .T. (true) if the segment
+is saved. Otherwise, .F. (false) is returned.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">Function GraSegSave() saves graphic segments, so they can later be
+reloaded using <a id="REF-05750-0000" href="GraSegLoad().html">GraSegLoad()</a> function. GraSegSave() can be operated
+in two modes; in single segment-mode, the graphic segment specified
+in <i>&lt;nSegId&gt;</i> is saved to a file. In this mode, only one segment
+can be saved at a time. If used in array mode, any
+number of segments can be saved to memory with GraSegSave(). In
+this mode, a buffer with segment data is returned in parameter
+<i>&lt;aSegBuf&gt;</i> for each segment saved. In the array mode, the application
+has full control over the way in which graphic segments are stored.
+Segments may be kept in memory or saved to disk using the file API.
+See the function <a id="REF-05210-0000" href="FOpen().html">FOpen()</a> for further information.
+
+</p><p class="Para">Saving and loading allows the reuse of existing segments without having to
+reexecute the graphical primitives which define the image. In a print
+preview application, for example, this mechanism can be used to save
+the segments which contain the pages already prepared, and to reload
+them later as need be.
+</p>
+<a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="GraSegDraw().html">GraSegDraw()</a>
+<br>
+<a href="GraSegLoad().html">GraSegLoad()</a>
+<br>
+<a href="GraSegSave().html">GraSegSave()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+Gra.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPUI1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

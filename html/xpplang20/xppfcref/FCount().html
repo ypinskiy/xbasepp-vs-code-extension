@@ -1,0 +1,161 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>FCount()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-05060-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BPS";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-05070-0000" href="FCreate().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-05050-0000" href="FClose().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="FCount().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="FCount().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('FCount().html#Example')">Example</a>
+</li>
+<li>
+<a href="FCount().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">FCount()</h1>
+<a id="REF-05060-0010"></a><p class="descr">Determines the number of fields in the DBF file open in a work area.
+
+</p>
+<a name="syntax" /><pre class="Syntax">FCount() --&gt; nFieldCount
+</pre>
+<h3 class="Heading">Return</h3>
+<p class="Para">FCount() returns an integer numeric value. This is the number of fields
+in a DBF file open in a work area. When no DBF file is open, zero is
+returned.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The file function FCount() determines the number of fields in a DBF file
+in a work area. When the function is called without the alias operator,
+it returns the number of fields in the current work area. FCount()
+frequently is used to program generic functions or procedures
+independent of specific database files or fields.
+</p>
+<h3 class="Heading" id="REF-05060-0070"><a name="Example">Fill an array with the values from a data record </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-05060-0070"></a><pre class="Code">// The example shows a user-defined function which
+// copies the values from all fields of the current
+// data record into an array.
+
+   FUNCTION RecordData()
+      LOCAL n, aData := Array( FCount() )
+
+      FOR n:=1 TO FCount()
+         aData[ n ] := FieldGet(n)
+      NEXT
+   RETURN aData
+</pre><h3 class="Heading" id="REF-05060-0080"><a name="Example">Fill an array with empty values from a data record </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example shows a user-defined function which fills
+// an array with the empty values for a data record.
+
+   FUNCTION EmptyRecordData()
+      LOCAL n, aData := Array( FCount() )
+      LOCAL nRecno   := RecNo()
+
+      DbGoBottom()            // copy values from the
+      DbSkip()                // "ghost-record" into an
+      FOR n:=1 TO FCount()    // array
+         aData[ n ] := FieldGet(n)
+      NEXT
+      DbGoto( nRecno )        // go back to previous data record
+
+   RETURN aData
+</pre><h3 class="Heading" id="REF-05060-0090"><a name="Example">Generic input screen for data records </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example shows a generic input function based on
+// FCount(). Get fields are displayed on the screen for
+// each field in the DBF file. The number of fields is
+// limited by the size of the screen.
+
+   PROCEDURE Main
+      USE Address NEW
+      EditRecord()
+      USE
+   RETURN
+
+   PROCEDURE EditRecord()
+      LOCAL n,  cField, cScreen
+      LOCAL nRow:=0, nCol:=0, nMaxCol:=0
+
+      cScreen := SaveScreen()            // save screen
+      CLS
+
+      FOR n := 1 TO FCount()             // create GETs for each
+          IF Type( FieldName(n) ) &lt;&gt; "M" // field except Memo field
+
+             cField := FieldName(n)      // get field name
+                                         // display field name
+                                         // macro expanding
+             @ nRow, nCol SAY PadR(cField,10)+":" GET &amp;cField
+
+             nMaxCol := Max( nMaxCol, Col() )
+             nRow ++                     // determine whether
+                                         // screen is full
+             IF nRow &gt;= MaxRow()
+                IF nMaxCol &gt;= MaxCol()
+                   EXIT
+                ENDIF
+                nRow := 0
+                nCol += nMaxCol
+             ENDIF
+          ENDIF
+      NEXT
+      READ                               // edit fields
+      RestScreen(,,,,cScreen)            // restore screen
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="FieldGet().html">FieldGet()</a>
+<br>
+<a href="FieldName().html">FieldName()</a>
+<br>
+<a href="Type().html">Type()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

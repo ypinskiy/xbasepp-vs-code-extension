@@ -1,0 +1,122 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>_momFree()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="SPC-01180-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CQJ";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="SPC-01190-0000" href="_momLock().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="SPC-01230-0000" href="_momDebug().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="_momFree().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="_momFree().html#seealso">See also</a>
+</li>
+<li>
+<a href="_momFree().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">_momFree()</h1>
+<p class="descr">Releases a memory object.
+</p>
+<a name="syntax" /><pre class="Syntax">XPPAPIRET _momFree(MomHandle hOld);
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>MomHandle hOld
+</dt><dd><p class="Para">Handle of a memory object that is no longer needed. This object must
+have been created with <i>_momAlloc()</i>.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value is always 0.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para"><i>_momFree()</i> should always be called when a memory object is no
+longer needed. If this does not happen the memory object remains
+allocated until the end of the Xbase++ program, since no garbage
+collection is performed for memory objects created with
+<i>_momAlloc()</i>.
+</p><p class="Para"><i>Important:</i>
+</p><p class="Para">The handle which is passed to <i>_momFree()</i> must belong to an object
+created with <i>_momAlloc()</i> and not yet released. If this is not the
+case, a fatal error is generated and the application terminates. When
+calling <i>_momFree()</i>, the memory object must not be locked by the
+thread making the call, since <i>_momFree()</i> would wait endlessly for
+the unlock. If the memory object is locked by a different thread,
+<i>_momFree()</i> waits until <i>_momUnlock()</i> is called by that thread
+and then releases the object.
+</p>
+<h3 class="Heading" id="SPC-01180-0110"><a name="Example"> </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">/*
+   Creation and release of a temporary buffer
+*/
+#include "xppcon.h"
+
+MomHandle  hNew;
+BYTE      *pNew;
+LONG       size = 50;
+
+
+hNew = _momAlloc(size);
+if (hNew != MOM_NULLHANDLE)
+{
+   pNew = _momLock(hNew);
+
+   /*
+      ... operations on the memory object
+   */
+
+   _momUnlock(hNew);
+   _momFree(hNew);
+}
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="_momAlloc().html">_momAlloc()</a>
+<br>
+<a href="_momLock().html">_momLock()</a>
+<br>
+<a href="_momUnlock().html">_momUnlock()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+xppcon.h
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XppRt1.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

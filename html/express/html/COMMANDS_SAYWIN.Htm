@@ -1,0 +1,86 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>SAYWIN</h2>
+<h3>Write a SAY text string in a Text or GUI dialog</h3>
+ The command @..SAYWIN is a Dual-Mode command which allows for
+ writing text to a Text Window, a GUI window or the standard
+ CRT window.  This command is included in EXPRESS.CH to
+ replace the standard @..SAY command with @..SAYWIN commands
+ and make it easier to migrate existing Clipper applications with 
+ @..SAYs by changing them to @..SAYWIN commands.<br><br> The command functions identical to the standard @..SAY command
+ unless the DCEXPLODE command is used first.  DCEXPLODE creates
+ a window on the screen which defines either a Text-area or
+ a GUI dialogue for all successive @..SAYWINs.  @..SAYWIN
+ commands will cause the text to be routed either to the text 
+ window area or the GUI dialogue window until a DCIMPLODE command 
+ is used to destroy the window.<br><br>
+ CAUTION:<br><br> @..SAY commands are translated by EXPRESS.CH to use the Getlist
+ system and the DC_ReadGets() Dual-Mode reader.  Including
+ EXPRESS.CH in your application code will treat @..SAY commands
+ as though they are part of a Dialog Getlist. 
+
+<h3>Syntax:</h3><pre>@ &#060nRow&#062,&#060nCol&#062 SAYWIN &#060cText&#062 ;
+    [<a href=#SAYWIN:COLOR>COLOR</a> &#060cColor&#062] ;
+    [<a href=#SAYWIN:PARENT>PARENT</a> &#060oParent&#062] ;
+    [<a href=#SAYWIN:FONT>FONT</a> &#060cFont&#062] ;
+    [<a href=#SAYWIN:OK>OK</a>]
+</pre>
+<h3>Arguments:</h3><pre><a name="SAYWIN:PARENT"></a>PARENT &#060aParent&#062 is an array of screen information that was
+originally returned by DCEXPLODE.  If no parameter is 
+passed, then the static array posted by the last usage of 
+DCEXPLODE will be used for the screen information.  If no 
+call to DCEXPLODE is made since the last call to DCIMPLODE,
+then the text is written to the CRT window and treated as
+a normal @..SAY.
+
+&#060nRow&#062 is the row position within the window. If the 
+FIXED option was used with DCEXPLODE when the window
+was created, then this must be a coordinate which is 
+relative to 0,0 of the screen, otherwise it must be relative
+to 0,0 of the window.
+
+&#060nCol&#062 is the column position within the window. If the 
+FIXED option was used with DCEXPLODE when the window
+was created, then this must be a coordinate which is 
+relative to 0,0 of the screen, otherwise it must be relative
+to 0,0 of the window.
+
+&#060cText&#062 is the text to display.
+
+<a name="SAYWIN:OK"></a>The OK clause will display an "OK" button on the bottom
+of the Window and pause program execution until the user
+hits ENTER or clicks the mouse on the OK button.
+
+<a name="SAYWIN:FONT"></a>FONT &#060cFont&#062 will override the optional font that was used
+with DCEXPLODE for this Say object only, otherwise the
+default font will be used.  This parameter is used in GUI
+mode only.
+
+<a name="SAYWIN:COLOR"></a>COLOR &#060cColor&#062 is a valid Clipper color string.  If this option 
+is not used, then the background color of the window will
+be used.
+
+EVAL &#060bEval&#062 is a code block to be evaluated by the GUI reader
+after the Xbase Parts object is created.  The object is passed
+to the code block.
+
+CARGO &#060xCargo&#062 is any kind of data you wish to to add to the
+:cargo container for this object.  The cargo may be accessed
+at any time via the &#060oMsgBox&#062:cargo exported variable, however
+it will not be stored in the same manner it is entered.  The
+:cargo container of DCDIALOG objects is an array of at least
+two elements:
+
+ [1] - A numeric value that is a pointer to the Getlist array
+       for this object.
+
+ [2] - The value of &#060xCargo&#062.
+
+ [3] and up - optional values added by the GUI reader.
+
+
+</pre>
+<h3>Examples:</h3><pre></pre>
+<h3>Files:</h3><pre>EXPRESS.CH</pre>
+</html>

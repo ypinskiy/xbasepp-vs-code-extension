@@ -1,0 +1,95 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Alaska XML parser technology</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="XML-00370-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CDT";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="XML-00380-0000" href="XML_function_overview.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="XML-00360-0000" href="Processing_XML_configuration_files.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Alaska XML parser technology</span>
+<p class="Para">The Alaska Software XML (ASXML) implementation provides an extremly fast 
+lightweight XML processor. To give you an idea of its performance: it
+can process approximately 250.000 XML tags per second on a Dell Inspiron
+Laptop with a 433 MHz CPU.
+
+</p><p class="Para">The major design goals for the XML processor have been: simple usage, speed
+and a callback processing architecture. Callback processing simplifies the
+development of XML readers tremendously. Unlike Microsoft's XML
+implementation, where the parser creates a complete tree structure
+representing an entire XML document, a callback parser allows you to
+register own functions to process specific tags in a specific hierarchy.
+
+</p><p class="Para">For example, with a hierarchical parser you have to "walk through" the tree 
+structure until you reach the node/tag of interest. The following pseudo
+code shows you the steps necessary if you would want to extract the
+contents of the &lt;load&gt; tag from an XML file using a hierarchical parser:
+
+</p><pre class="Code">01: oRoot   := getRootTag()
+02: oParent := oRoot:getChild( "DatabaseEngines" )
+03; aChild  := oParent:getChildren( "load" )
+04: FOR i:=1 TO Len( aChild )
+05:   oChild := aChilds[i]
+06:   // do whatever you want to to with the &lt;load&gt; tag
+07: NEXT i
+</pre>
+<p class="Para">With a hierarchical parser you would extract the start, or root, tag and
+iterate through the tree until the desired tag is reached. In contrast,
+a callback processing parser uses a different approach. It assumes the
+user to register a function for a specific group of tags, or nodes, and
+passes the tags of interest along with associated data to that function.
+This means, the user associates an action with a tag and the parser
+starts traversing the tree and would execute all callback functions
+registered for specific tags. The following example demonstrates this
+technique and shows how easy it is to process the &lt;load&gt; tag using a
+callback processing approach.
+
+</p><pre class="Code">01: registerFunction( "//DatabaseEngines/load", "myFunction" )
+02: processDocument()
+03:
+04: FUNCTION myFunction(oTag)
+05:   // do whatever you want to do with the &lt;load&gt; tag
+06: RETURN(.T.)
+</pre>
+<p class="Para">The program code for the callback processing approach is not only
+much easier to read, it is also easier to maintain if the XML tag
+definition changes. We just have to register a function to be called for
+a specific node in the XML document structure ("//DatabaseEngines/load")
+and then we implement this the callback function to process the
+tag we are interested in. If the structure of a XML configuration file
+changes, there is no need to adapt PRG source code to reflect the changes,
+because the code is executed on a "per tag" basis and is independent of
+the physical structure of the XML document.
+
+</p><p class="Para">Now that we had a little look into the architecture of the ASXML library 
+let us use it to process our XML configuration file.
+
+
+</p></div><!-- id="content" -->
+</body>
+</html>

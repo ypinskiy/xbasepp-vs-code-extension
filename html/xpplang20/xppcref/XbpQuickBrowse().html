@@ -1,0 +1,712 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>XbpQuickBrowse()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-02420-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-02420-1330" href="XbpQuickBrowse()$beginStabilize.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-02410-1480" href="XbpPushButton()xbeP_Draw.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="XbpQuickBrowse().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="XbpQuickBrowse().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('XbpQuickBrowse().html#Example')">Example</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">XbpQuickBrowse()</h1>
+<a id="REF-02420-0010"></a><p class="descr">Class function of the XbpQuickBrowse class
+
+</p>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function XbpQuickBrowse() returns the class object of the XbpQuickBrowse class.
+</p>
+<h3 class="Heading">Superclass</h3>
+<p class="Para">
+<a id="REF-01750-0000" href=DataRef().html class="OutLink">DataRef()</a>, 
+<a id="REF-02520-0000" href=XbpStatic().html class="OutLink">XbpStatic()</a>
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The XbpQuickBrowse() class is used for fast browsing of tabular data. The
+major difference to the <a id="REF-02050-0000" href="XbpBrowse().html">XbpBrowse()</a> class is that an
+XbpQuickBrowse object has a higher level of autonomy than an XbpBrowse object
+and, therefore, less possibilities to configure the appearance of the
+browser. Instead of embedding <a id="REF-02090-0000" href="XbpColumn().html">XbpColumn()</a> objects for displaying
+the columns in the browser, an XbpQuickBrowse object uses a single
+object of the <a id="REF-02350-0000" href="XbpMultiCellGroup().html">XbpMultiCellGroup()</a> class to visualize <b>all</b>
+data columns of the browser. This reduces the GUI resources required by the
+browser drastically and allows for a fast creation of the browse object.
+</p><p class="Para">The next major difference to the XbpBrowse() class is the lack of most of
+the navigation code blocks which operate directly on the data source of
+the browser, be it an array or a database opened in a work area. The
+data source for an XbpQuickBrowse object must be an object of
+the <a id="REF-01980-0000" href="DacPagedDataStore().html">DacPagedDataStore()</a> class that needs to be assigned to the
+instance variable <i>:dataLink</i> before the <i>:create()</i> method is called
+for the XbpQuickBrowse object.
+</p><p class="Para">When the XbpQuickBrowse object is created and visible, it communicates with
+its data source object stored in <i>:dataLink</i> and calls the appropriate
+methods for navigating the record pointer of the data source when a keyboard
+or mouse event occurs within the browser. The following events are 
+recognized by an XbpQuickBrowse object:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Events recognized by an XbpQuickBrowse object</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Event constant</td>
+
+<td class="xpprefcoltitle">Reaction</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>xbeK_LEFT</td>
+<td>One column to the left</td>
+</tr>
+
+<tr>
+<td>xbeK_RIGHT</td>
+<td>One column to the right</td>
+</tr>
+
+<tr>
+<td>xbeK_UP</td>
+<td>Moves browse cursor to previous record</td>
+</tr>
+
+<tr>
+<td>xbeK_DOWN</td>
+<td>Moves browse cursor to next record</td>
+</tr>
+
+<tr>
+<td>xbeK_PGUP</td>
+<td>Displays previous page</td>
+</tr>
+
+<tr>
+<td>xbeK_DOWN</td>
+<td>Displays next page</td>
+</tr>
+
+<tr>
+<td>xbeK_CTRL_UP</td>
+<td>Scrolls the browse display one record up without moving the browse cursor</td>
+</tr>
+
+<tr>
+<td>xbeK_CTRL_DOWN</td>
+<td>Scrolls the browse display one record down without moving the browse cursor</td>
+</tr>
+
+<tr>
+<td>xbeK_CTRL_PGUP</td>
+<td>Displays first page</td>
+</tr>
+
+<tr>
+<td>xbeK_CTRL_PGDN</td>
+<td>Displays last page</td>
+</tr>
+
+<tr>
+<td>xbeK_HOME</td>
+<td>Displays first column</td>
+</tr>
+
+<tr>
+<td>xbeK_END</td>
+<td>Displays last column</td>
+</tr>
+
+<tr>
+<td>xbeK_RETURN</td>
+<td>Evaluates the :itemSelected code block</td>
+</tr>
+
+<tr>
+<td>xbeM_LbDown</td>
+<td>Moves browse cursor to mouse pointer and evaluates the :itemMarked code block</td>
+</tr>
+
+<tr>
+<td>xbeM_LbDblClick</td>
+<td>Evaluates the :itemSelected code block</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para"><b>Note:</b> Since the data source of an XbpQuickBrowse object is a
+PagedDataSource object, it is possible to scroll the browse display
+without moving the browse cursor. This is achieved with the key combinations
+Ctrl+Up arrow and Ctrl+Down arrow or when navigation is done via the vertical
+scrollbar. As a consequence, the browse cursor <b>does not</b> reflect the
+actual position of the record pointer of the physical data source maintained
+by the PagedDataSource object. The browse cursor can even be scrolled off
+the browse display. The method <i>:getData()</i> must be called to obtain the
+position of the data source's record pointer that matches with the position
+of the browse cursor.
+</p>
+<h3 class="heading"><a name="REF-02420-0110">Class methods</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-0120" href="XbpQuickBrowse()$new().html">:new()</a></td>
+ <td class="Para" valign="top">Creates an instance of the XbpQuickBrowse class.
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="heading"><a name="REF-02420-0300">Configuration</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">The instance variables in this group configure system resources. If
+changes are made to the default values, they must be made before the
+<i>:create()</i> method is executed or <i>:configure()</i> must be called to
+activate the changes.
+</p>
+<br>
+<p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-0320" href="XbpQuickBrowse()$cursorMode.html">:cursorMode</a></td>
+ <td class="Para" valign="top">Selects the cursor mode of the browser.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-0390" href="XbpQuickBrowse()$dataLink.html">:dataLink</a></td>
+ <td class="Para" valign="top">The object providing the data source of the browser.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-0450" href="XbpQuickBrowse()$drawMode.html">:drawMode</a></td>
+ <td class="Para" valign="top"><a id="REF-02420-0480"></a>Specifies the drawing mode of the XbpQuickBrowse object.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-0550" href="XbpQuickBrowse()$hScroll.html">:hScroll</a></td>
+ <td class="Para" valign="top">Display a horizontal scroll bar.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-0610" href="XbpQuickBrowse()$style.html">:style</a></td>
+ <td class="Para" valign="top">Selects a pre-defined style for the browser display.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-0680" href="XbpQuickBrowse()$useVisualStyle.html">:useVisualStyle</a></td>
+ <td class="Para" valign="top"><a id="REF-02420-0710"></a>Determines whether the object uses Visual Styles for display.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-0750" href="XbpQuickBrowse()$vScroll.html">:vScroll</a></td>
+ <td class="Para" valign="top">Display a vertical scroll bar
+</td>
+</tr>
+
+ </table>
+</p>
+<h3 class="heading"><a name="REF-02420-0810">Runtime</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-0820" href="XbpQuickBrowse()$colCount.html">:colCount</a></td>
+ <td class="Para" valign="top">Contains the number of columns in the XbpQuickBrowse object.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-0880" href="XbpQuickBrowse()$colPos.html">:colPos</a></td>
+ <td class="Para" valign="top">Contains the current column position of the browse cursor.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-0940" href="XbpQuickBrowse()$dataArea.html">:dataArea</a></td>
+ <td class="Para" valign="top">The object displaying the data columns in the browser.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-1000" href="XbpQuickBrowse()$heading.html">:heading</a></td>
+ <td class="Para" valign="top">The object displaying the column headings in the browser.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-1060" href="XbpQuickBrowse()$hScrollObject.html">:hScrollObject</a></td>
+ <td class="Para" valign="top">The object displaying the horizontal scroll bar.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-1120" href="XbpQuickBrowse()$rowCount.html">:rowCount</a></td>
+ <td class="Para" valign="top">Contains the number of visible rows in the data area of the browser.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-1190" href="XbpQuickBrowse()$rowPos.html">:rowPos</a></td>
+ <td class="Para" valign="top">Contains the current row position of the browse cursor.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-1260" href="XbpQuickBrowse()$vScrollObject.html">:vScrollObject</a></td>
+ <td class="Para" valign="top">The object displaying the vertical scroll bar.
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="heading"><a name="REF-02420-1320">Navigation code blocks</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-1330" href="XbpQuickBrowse()$beginStabilize.html">:beginStabilize</a></td>
+ <td class="Para" valign="top">Browser begins with stabilization.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-1390" href="XbpQuickBrowse()$endStabilize.html">:endStabilize</a></td>
+ <td class="Para" valign="top">Browser stabilization is finished.
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="heading"><a name="REF-02420-1450">Life cycle</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-1460" href="XbpQuickBrowse()$create().html">:create()</a></td>
+ <td class="Para" valign="top">Requests system resources for the XbpQuickBrowse object.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-1540" href="XbpQuickBrowse()$configure().html">:configure()</a></td>
+ <td class="Para" valign="top">Reconfigures the XbpQuickBrowse object after <i>:create()</i> has been executed.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-1600" href="XbpQuickBrowse()$destroy().html">:destroy()</a></td>
+ <td class="Para" valign="top">Releases the system resources of the XbpQuickBrowse object.
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="heading"><a name="REF-02420-1670">Methods for columns</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-1680" href="XbpQuickBrowse()$getColRepresentation().html">:getColRepresentation()</a></td>
+ <td class="Para" valign="top">Determines the images defined for the visual representation of a value.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-1760" href="XbpQuickBrowse()$getColType().html">:getColType()</a></td>
+ <td class="Para" valign="top">Retrieves the type attributes of a column.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-1830" href="XbpQuickBrowse()$getColWidth().html">:getColWidth()</a></td>
+ <td class="Para" valign="top">Determines the width of a column in pixel.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-1890" href="XbpQuickBrowse()$getRowHeight().html">:getRowHeight()</a></td>
+ <td class="Para" valign="top">Determines the height of the rows in pixel.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-1930" href="XbpQuickBrowse()$setColRepresentation().html">:setColRepresentation()</a></td>
+ <td class="Para" valign="top">Defines the visual representation of data displayed in a column.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-2080" href="XbpQuickBrowse()$setColType().html">:setColType()</a></td>
+ <td class="Para" valign="top">Defines the display type of a column.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-2220" href="XbpQuickBrowse()$setColWidth().html">:setColWidth()</a></td>
+ <td class="Para" valign="top">Sets the column width in pixel.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-2300" href="XbpQuickBrowse()$setHeader().html">:setHeader()</a></td>
+ <td class="Para" valign="top">Sets the column headers.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-2360" href="XbpQuickBrowse()$setRowHeight().html">:setRowHeight()</a></td>
+ <td class="Para" valign="top">Sets the row height in pixel.
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="heading"><a name="REF-02420-2420">Cursor navigation</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-2430" href="XbpQuickBrowse()$down().html">:down()</a></td>
+ <td class="Para" valign="top">Displays the next record.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-2490" href="XbpQuickBrowse()$goBottom().html">:goBottom()</a></td>
+ <td class="Para" valign="top">Displays the last page.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-2550" href="XbpQuickBrowse()$goTop().html">:goTop()</a></td>
+ <td class="Para" valign="top">Displays the first page.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-2610" href="XbpQuickBrowse()$goToRecord().html">:goToRecord()</a></td>
+ <td class="Para" valign="top">Moves the browse cursor to a particular record.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-2690" href="XbpQuickBrowse()$left().html">:left()</a></td>
+ <td class="Para" valign="top">Displays the next column to the left.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-2730" href="XbpQuickBrowse()$pageDown().html">:pageDown()</a></td>
+ <td class="Para" valign="top">Displays the next page.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-2790" href="XbpQuickBrowse()$pageUp().html">:pageUp()</a></td>
+ <td class="Para" valign="top">Displays the previous page.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-2850" href="XbpQuickBrowse()$panFirstCol().html">:panFirstCol()</a></td>
+ <td class="Para" valign="top">Displays the first column.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-2890" href="XbpQuickBrowse()$panLastCol().html">:panLastCol()</a></td>
+ <td class="Para" valign="top">Displays the last column
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-2930" href="XbpQuickBrowse()$right().html">:right()</a></td>
+ <td class="Para" valign="top">Displays the next column to the right.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-2970" href="XbpQuickBrowse()$up().html">:up()</a></td>
+ <td class="Para" valign="top">Displays the previous record.
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="heading"><a name="REF-02420-3030">Display methods</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-3040" href="XbpQuickBrowse()$cellRect().html">:cellRect()</a></td>
+ <td class="Para" valign="top">Determines the graphical X/Y coordinates of a single cell.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-3120" href="XbpQuickBrowse()$deHilite().html">:deHilite()</a></td>
+ <td class="Para" valign="top">Displays the browse cursor in normal color.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-3180" href="XbpQuickBrowse()$drawRow().html">:drawRow()</a></td>
+ <td class="Para" valign="top">Displays values in one browser row.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-3370" href="XbpQuickBrowse()$forceStable().html">:forceStable()</a></td>
+ <td class="Para" valign="top">Forces complete stabilization of the display.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-3430" href="XbpQuickBrowse()$hilite().html">:hilite()</a></td>
+ <td class="Para" valign="top">Displays the browse cursor in highlight color.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-3490" href="XbpQuickBrowse()$refreshAll().html">:refreshAll()</a></td>
+ <td class="Para" valign="top">Refreshes all data rows in the browse window.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-3550" href="XbpQuickBrowse()$refreshRows().html">:refreshRows()</a></td>
+ <td class="Para" valign="top">Refreshes particular data rows in the browse window.
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="heading"><a name="REF-02420-3650">Data access</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-3660" href="XbpQuickBrowse()$getData().html">:getData()</a></td>
+ <td class="Para" valign="top">Determines the record ID of the record matching the browse cursor.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-3700" href="XbpQuickBrowse()$setDataLink().html">:setDataLink()</a></td>
+ <td class="Para" valign="top">Specify a new datalink for the object or return the old one.
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="heading"><a name="REF-02420-3790">Events</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-3810" href="XbpQuickBrowse()xbeP_CustomDrawCell.html">xbeP_CustomDrawCell</a></td>
+ <td class="Para" valign="top"><a id="REF-02420-3820"></a>A cell within an owner-drawn XbpQuickBrowse object needs to
+be redrawn.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-4020" href="XbpQuickBrowse()xbeBRW_ItemMarked.html">xbeBRW_ItemMarked</a></td>
+ <td class="Para" valign="top">Left mouse button is pressed on a data row of the browser.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02420-4110" href="XbpQuickBrowse()xbeBRW_ItemSelected.html">xbeBRW_ItemSelected</a></td>
+ <td class="Para" valign="top">Left double click or return key is pressed.
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="Heading" id="REF-02420-4200"><a name="Example">Browsing a database </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// This example shows the minimum code required for browsing a
+// database with an XbpQuickBrowse object. The example uses the
+// default application window created in AppSys (XbpCrt window)
+
+   // make sure to link the correct libraries 
+   #pragma Library( "Adac20b.lib" )
+
+   #include "Appevent.ch"
+
+   PROCEDURE Main
+      LOCAL nEvent, mp1, mp2, oXbp
+
+      // Open a database file before creating
+      // an XbpQuickBrowse object
+      USE Customer
+      INDEX ON Upper(LASTNAME+FIRSTNAME) TO Cust_A
+ 
+      // {640,400} is the default size of the display
+      // area inside an XbpCrt window
+      oXbp := XbpQuickBrowse():new(,,, {640,400} )
+
+      // Assign the data store object
+      oXbp:dataLink := DacPagedDataStore():new()
+
+      // Request system resources for the browser
+      // after the data source object is assigned
+      oXbp:create()
+
+      // Set focus to the browser
+      SetAppFocus( oXbp )
+
+      // Run the event loop
+      DO WHILE nEvent &lt;&gt; xbeP_Close
+         nEvent := AppEvent( @mp1, @mp2, @oXbp )
+         oXbp:handleEvent( nEvent, mp1, mp2 )
+      ENDDO
+   RETURN
+</pre><h3 class="Heading" id="REF-02420-4210"><a name="Example">Browsing an array </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// This example demonstrates how to use an XbpQuickBrowse object
+// for browsing a two-dimensional array.
+
+   #pragma Library( "Adac20b.lib" )
+
+   #include "Appevent.ch"
+   #include "Directry.ch"
+
+   PROCEDURE Main
+      LOCAL nEvent, mp1, mp2, oXbp
+
+      // The directory array is the data source
+      LOCAL aData    := Directory( "*.*" )
+
+      // Array columns to display
+      LOCAL aColumns :=    { ;
+            F_NAME         , ;
+            F_SIZE         , ;
+            F_WRITE_DATE   , ;
+            F_WRITE_TIME   , ;
+            F_CREATION_DATE, ;
+            F_CREATION_TIME  }
+
+      // Column headings
+      LOCAL aHeader  :=    { ;
+            "File name"    , ;
+            "File size"    , ;
+            "Access date"  , ;
+            "Access time"  , ;
+            "Creation date", ;
+            "Creation time"  }
+
+      oXbp          := XbpQuickBrowse():new(,,, {640,400} )
+
+      // Assign the data store object
+      oXbp:dataLink := DacPagedDataStore():new( aData   , ;
+                                                aColumns  )
+
+      // Request system resources and assign headers
+      oXbp:create()
+      oXbp:setHeader( aHeader )
+
+      SetAppFocus( oXbp )
+
+      DO WHILE nEvent &lt;&gt; xbeP_Close
+         nEvent := AppEvent( @mp1, @mp2, @oXbp )
+         oXbp:handleEvent( nEvent, mp1, mp2 )
+      ENDDO
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DacPagedDataStore().html">DacPagedDataStore()</a>
+<br>
+<a href="XbpBrowse().html">XbpBrowse()</a>
+<br>
+<a href="XbpMultiCellGroup().html">XbpMultiCellGroup()</a>
+<br>
+<a href="XbpScrollBar().html">XbpScrollBar()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+Xbp.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XppDUI.LIB
+Adac20b.lib
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XppDUI.DLL
+Adac20b.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Web server-based CXP</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="CXP-00270-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BBS";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="CXP-00280-0000" href="Configuration_of_web_server_based_CXP.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="CXP-00260-0000" href="Organizing_your_code_with_helpers.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Web server-based CXP</span>
+<p class="Para">Web server-based CXP can be compared to PHP or ASP.NET, where your scripts or binaries are executed 
+on the web server. The benefit of this scenario is that your web application scales 
+automatically and does not need to take care about delivering static HTML pages since this is 
+done automatically by the web server. Only the requests to resources ending
+with .cxp are processed by the cxp-worker process. Of course, the drawback of this scenario is 
+a setup and configuration management which is more complex; the web server, the 
+FastCGI configuration and the web server-specific CXP configuration, all these areas must be
+managed by you for your application to work correctly.
+</p><p class="Para">The following illustration shows the flow of a web request with web server-based CXP:
+
+</p><center class="single_bitmap"><img class="single_bitmap" src="../img/remote-cxp.png"></center>
+<p class="Para"><span class="marker">1</span> Your browser or any other HTTP client, for example, an Xbase++ HttpClient object tries to 
+access a resource via an URI. The client finds the host, in our case a web server and sends the HTTP 
+request to this server. 
+</p><p class="Para"><span class="marker">2</span> The web server, usually a Microsoft IIS or Apache instance, receives the request and checks 
+the URL to see if the requested resource is handled by CXP. This is done by simply checking the 
+extension of the resource addressed in the URI. If the extension is .cxp, the web server routes the 
+request to the FastCGI inter-process communication gateway.
+</p><p class="Para"><span class="marker">3</span> The FastCGI gateway now forwards the request to either an existing cxp-worker process, or to a 
+dedicated cxp-worker process which is spawned for handling the request. This behavior can be configured 
+via the FastCGI configuration. CXP is able to operate both ways. It
+should be noted that a re-use of cxp-worker processes leads to an increased performance since repeated CXP 
+page load operations do not occur anymore. You can also configure via the FastCGI configuration how many 
+cxp-worker processes are allowed to run, and the timeout the web server waits for content from the 
+cxp-worker until it returns with an HTTP error 500.
+</p><p class="Para"><span class="marker">4</span> Finally, the cxp-worker process receives the request, checks if all resources and 
+binaries are available and executes the <i>:render()</i> method of the CXP page. 
+</p><p class="Para"><span class="marker">5</span> If the resources are not available, the cxp-worker spawns the cxc-builder to transpile/compile 
+and link the binaries of the CXP page. Note that in such cases, the
+loading of the CXP page binaries also leads to a <i>:load()</i> method invocation. If the .cxp file is 
+not found and no binary is available, a HTTP status 404 is returned. If the .cxp file is missing but 
+the binaries are available, the request is processed simply by executing the existing binary in the
+application's cxp-application folder. It is therefore legal to delete .cxp sources files after the 
+binaries have been created.
+</p><p class="Para"><span class="marker">6</span> After the cxp-worker has processed the request, it returns the generated content, the 
+HTTP protocol status code as well as a status text to the FastCGI gateway, which in turn makes the 
+data available to the web server.
+</p><p class="Para">The web server then as a last step delivers the HTTP response to the client which displays the 
+view using the data received.
+
+</p></div><!-- id="content" -->
+</body>
+</html>

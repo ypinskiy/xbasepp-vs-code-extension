@@ -1,0 +1,135 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_printeron()</h2>
+<h3>Create a printer class object for @..SAY style printing</h3>
+ DC_PRINTERON() creates a printer class which is used to 
+ create reports that use row/column addressing identical to 
+ the @..SAY addressing used by Clipper.  This class provides 
+ for an easy migration of existing reports so that they
+ may use the more powerful features of the Windows print
+ manager like font selection and selection of a network
+ printer.<br><br> DC_PRINTERON() also posts the printer object to a static
+ variable which can be accessed at any time via
+ DC_PRINTEROBJECT().
+
+<h3>Syntax:</h3><pre>DC_PrinterOn( { <a href=#dc_printeron:cPrinterName>&#060cPrinterName&#062</a>, ;
+                <a href=#dc_printeron:nFrom>&#060nFrom&#062</a>, ;
+                <a href=#dc_printeron:nTo>&#060nTo&#062</a>, ;
+                <a href=#dc_printeron:nRows>&#060nRows&#062</a>, ;
+                <a href=#dc_printeron:nCols>&#060nCols&#062</a>, ;
+                <a href=#dc_printeron:nCopies>&#060nCopies&#062</a>, ;
+                <a href=#dc_printeron:lSelection>&#060lSelection&#062</a>, ;
+                <a href=#dc_printeron:lCollate>&#060lCollate&#062</a>, ;
+                <a href=#dc_printeron:lToFile>&#060lToFile&#062</a>, ;
+                <a href=#dc_printeron:aPaperSize>&#060aPaperSize&#062</a>, ;
+                <a href=#dc_printeron:ocFont>&#060ocFont&#062</a>, ;
+                <a href=#dc_printeron:oFontDlg>&#060oFontDlg&#062</a>, ;
+                <a href=#dc_printeron:lFixed>&#060lFixed&#062</a>, ;
+                <a href=#dc_printeron:lPixel>&#060lPixel&#062</a>, ;
+                <a href=#dc_printeron:lPreview>&#060lPreview&#062</a>, ;
+                <a href=#dc_printeron:aViewPort>&#060aViewPort&#062</a> } ) -&#062 oPrinter  
+
+
+</pre>
+<h3>Arguments:</h3><pre>&#060aOptions&#062 is an single-dimensional array of printing options.
+
+  Element   Type   Description
+ --------- ------ -------------------------------------------
+<a name="dc_printeron:cPrinterName"></a>     1       C     &#060cPrinterName&#062 is the Printer Name.  If 
+                   empty, then a printer dialog will appear for
+                   the user to select printing options.
+
+<a name="dc_printeron:nFrom"></a>     2       N     &#060nFrom&#062 is the first page #. If not empty, then 
+                   the user will not be allowed to choose
+                   the first and last page to print.
+
+<a name="dc_printeron:nTo"></a>     3       N     &#060nTo&#062 is the last page #
+
+<a name="dc_printeron:nRows"></a>     4       N     &#060nRows&#062 (number of print rows) default is 66.
+                   If not empty, then the user will not be
+                   allowed to choose the number of print rows.
+
+<a name="dc_printeron:nCols"></a>     5       N     &#060nCols&#062 (number of print cols) default is 80.
+                   If not empty, then the user will not be
+                   allowed to choose the number of print 
+                   columns.
+
+<a name="dc_printeron:nCopies"></a>     6       N     &#060nCopies&#062 (number of copies to print) default 
+                   is 1.  If not empty, then the user will not
+                   be allowed to choose the number of copies.
+
+<a name="dc_printeron:lSelection"></a>     7       X     &#060lSelection&#062 Spare
+
+<a name="dc_printeron:lCollate"></a>     8       L     &#060lCollate&#062 is for Collate. (default is .F.)
+
+<a name="dc_printeron:lToFile"></a>     9       L     &#060lToFile&#062 is Print to file (default is .F.)
+
+<a name="dc_printeron:aPaperSize"></a>    10       A     &#060aPaperSize&#062 is the Paper Size (an array of 
+                   6 elements) default is ::self:PaperSize().
+
+<a name="dc_printeron:ocFont"></a>    11      C/O    &#060ocFont&#062 is the Font.  May be a character 
+                   string with a Font name or a font object.  
+                   Default is 12.Courier.  If not empty, then 
+                   the user will not be allowed to choose the 
+                   font.
+
+<a name="dc_printeron:oFontDlg"></a>    12      X      &#060oFontDlg&#062 Spare
+
+<a name="dc_printeron:lFixed"></a>    13      L      &#060lFixed&#062  If .TRUE. (default), will print each
+                   character in fixed columns (even when using
+                   proportional fonts).  IF .FALSE. will print
+                   characters in the same proportion as the
+                   chosen font.  If this parameter is passed,
+                   then the user will not be allowed to select
+                   the fixed option.
+
+<a name="dc_printeron:lPixel"></a>    14      L      &#060lPixel&#062  If. .TRUE., then coordinates will be
+                   pixel-based, otherwise they will be text-
+
+<a name="dc_printeron:lPreview"></a>    15      L      &#060lPreview&#062  If .TRUE. will cause the printed 
+                   output to be sent to the display rather than the 
+                   print device.  This causes the methods of the 
+                   DC_PRINTER() class to write to an XbpDialog() GUI 
+                   dialog screen rather than to an XbpPrinter()
+                   object.  
+
+<a name="dc_printeron:aViewPort"></a>    16      A      &#060aViewPort&#062  A 4 element array defined the 
+                   View Port window.
+
+</pre>
+<h3>Examples:</h3><pre>PROCEDURE Xtest()
+
+LOCAL oPrinter
+
+USE COLLECT NEW SHARED
+
+BEGIN SEQUENCE
+
+oPrinter := DC_PRINTERON()
+
+IF Valtype(oPrinter) # 'O' .OR. !oPrinter:lActive
+  BREAK
+ENDIF
+
+oPrinter:AtSay(24,10,'    Description:')
+oPrinter:AtSay(25,10,'           Type:')
+oPrinter:AtSay(26,10,'       Sub-Type:')
+oPrinter:SetFont('14.Terminal')
+oPrinter:AtSay(24,32,COLLECT-&#062descrip)
+oPrinter:AtSay(25,32,COLLECT-&#062type)
+oPrinter:AtSay(26,32,COLLECT-&#062sub_type)
+oPrinter:Eject()
+
+END SEQUENCE
+
+dc_printeroff()
+
+CLOSE
+
+RETURN
+</pre>
+<h3>Files:</h3><pre>_DCPRC.PRG, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCPRINT ON.HTM">DCPRINT ON</A>
+</pre>
+</html>

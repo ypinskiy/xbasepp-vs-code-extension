@@ -1,0 +1,295 @@
+{
+  "name": "xbasepp",
+  "displayName": "Xbase++ Language Support",
+  "description": "Syntax highlighting, completion, signature help, hover documentation, snippets, user-class indexing and more for Xbase++ (.prg/.ch) — driven by the converted Xbase++ help set.",
+  "version": "0.2.0",
+  "publisher": "local",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets"
+  ],
+  "keywords": [
+    "xbase++",
+    "xbase",
+    "clipper",
+    "alaska software"
+  ],
+  "main": "./src/extension.js",
+  "activationEvents": [
+    "onLanguage:xbasepp"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "xbasepp",
+        "aliases": [
+          "Xbase++",
+          "xbasepp",
+          "xbase"
+        ],
+        "extensions": [
+          ".prg",
+          ".ch"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "xbasepp",
+        "scopeName": "source.xbasepp",
+        "path": "./syntaxes/xbasepp.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "xbasepp",
+        "path": "./snippets/xbasepp.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "xbasepp.openDocumentation",
+        "title": "Xbase++: Open Documentation for a Symbol"
+      },
+      {
+        "command": "xbasepp.openDocForKey",
+        "title": "Xbase++: Open Documentation (internal)"
+      },
+      {
+        "command": "xbasepp.openDocHome",
+        "title": "Xbase++: Open Documentation Home"
+      },
+      {
+        "command": "xbasepp.stats",
+        "title": "Xbase++: Show Language Database Statistics"
+      },
+      {
+        "command": "xbasepp.reindexUserClasses",
+        "title": "Xbase++: Re-index User Classes in Workspace"
+      },
+      {
+        "command": "xbasepp.configureFormatter",
+        "title": "Xbase++: Configure Code Style (Formatter)"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "xbasepp.openDocumentation"
+        },
+        {
+          "command": "xbasepp.stats"
+        },
+        {
+          "command": "xbasepp.reindexUserClasses"
+        },
+        {
+          "command": "xbasepp.openDocHome"
+        },
+        {
+          "command": "xbasepp.openDocForKey",
+          "when": "false"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Xbase++",
+      "properties": {
+        "xbasepp.docsPath": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Absolute or workspace-relative path to the folder that contains the converted HTML help directories (`xpplang20/`, `asinet20/`, …). Defaults to `<workspace folder>/html` when that folder exists, otherwise to an `html/` folder bundled inside the extension itself.",
+          "scope": "resource"
+        },
+        "xbasepp.classIndex.enabled": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Index `CLASS … ENDCLASS` declarations in the workspace to enable completion and hover for user-defined classes.",
+          "scope": "window"
+        },
+        "xbasepp.classIndex.fileGlob": {
+          "type": "string",
+          "default": "**/*.prg",
+          "markdownDescription": "Glob pattern for files scanned by the user-class index.",
+          "scope": "window"
+        },
+        "xbasepp.classIndex.maxFiles": {
+          "type": "number",
+          "default": 3000,
+          "markdownDescription": "Maximum number of files scanned by the user-class index.",
+          "scope": "window"
+        },
+        "xbasepp.compilerPath": {
+          "type": "string",
+          "default": "XPP.EXE",
+          "markdownDescription": "Path to the Xbase++ compiler (XPP.EXE), used by the `xpp` build task type.",
+          "scope": "window"
+        },
+        "xbasepp.docsBrowser.column": {
+          "type": "string",
+          "enum": [
+            "beside",
+            "current"
+          ],
+          "default": "beside",
+          "markdownDescription": "Editor column for the internal documentation browser: `beside` opens it next to the code (the panel can still be dragged into the sidebar), `current` opens it in the active editor group.",
+          "scope": "window"
+        },
+        "xbasepp.compilerArgs": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "markdownDescription": "Additional command line arguments passed to the compiler by the `xpp` build task.",
+          "scope": "window"
+        },
+        "xbasepp.diagnostics.enabled": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Enable semantic diagnostics (error squiggles) for Xbase++ source: undefined variables, variables used outside their scope, use-before-declaration, and type mismatches.",
+          "scope": "window"
+        },
+        "xbasepp.diagnostics.variables": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Report undefined variables and variables that are not visible in the current scope (local to another function). Any assignment (x := value) counts as a declaration, and table-field references (alias->field) are never flagged.",
+          "scope": "window"
+        },
+        "xbasepp.diagnostics.typeMismatch": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Warn when a value whose type can be inferred (literal, Class():new(), common library function) does not match the variable name prefix convention (n/c/d/l/a/o/m/b).",
+          "scope": "window"
+        },
+        "xbasepp.diagnostics.unknownFunctions": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "Warn about calls to functions that are not in the Xbase++ catalog, the workspace index, or a user class. Off by default: dynamically dispatched code makes this noisy.",
+          "scope": "window"
+        },
+        "xbasepp.diagnostics.unusedSymbols": {
+          "type": "boolean",
+          "default": true,
+          "description": "Highlight variables, parameters and #define constants that are declared but never used (workspace-wide references are taken into account)."
+        },
+        "xbasepp.diagnostics.unusedFunctions": {
+          "type": "boolean",
+          "default": false,
+          "description": "Hint on user functions/procedures that are never called. Off by default: dynamic dispatch (macro calls, DO by name, program entry points) makes this noisy."
+        },
+        "xbasepp.semanticIndex.enabled": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Build a workspace-wide semantic index (functions, classes, variables, #define constants) to power go-to-definition, find-references, rename and completion across files.",
+          "scope": "window"
+        },
+        "xbasepp.semanticIndex.fileGlob": {
+          "type": "string",
+          "default": "**/*.{prg,ch}",
+          "markdownDescription": "Glob pattern for files scanned by the semantic workspace index.",
+          "scope": "window"
+        },
+        "xbasepp.semanticIndex.maxFiles": {
+          "type": "number",
+          "default": 3000,
+          "markdownDescription": "Maximum number of files scanned by the semantic workspace index.",
+          "scope": "window"
+        },
+        "xbasepp.decorator.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Color matched control-structure blocks (IF/ENDIF, FOR/NEXT, DO WHILE/ENDDO, SCAN/ENDSCAN, DO CASE/ENDCASE, BEGIN SEQUENCE/ENDSEQUENCE, CLASS/ENDCLASS, TEXT/ENDTEXT, #region/#endregion) and show their extent in the overview ruler."
+        },
+        "xbasepp.decorator.gutterLines": {
+          "type": "boolean",
+          "default": true,
+          "description": "Draw a thin colored line in the gutter down every line of a decorated block."
+        },
+        "xbasepp.formatter.indent.funcBody": {
+          "type": "boolean",
+          "default": true,
+          "description": "Formatter: indent FUNCTION/PROCEDURE/METHOD bodies and CLASS…ENDCLASS blocks."
+        },
+        "xbasepp.formatter.indent.logical": {
+          "type": "boolean",
+          "default": true,
+          "description": "Formatter: indent IF/ELSE/ENDIF, BEGIN SEQUENCE/RECOVER/ENDSEQUENCE and #region blocks."
+        },
+        "xbasepp.formatter.indent.cycle": {
+          "type": "boolean",
+          "default": true,
+          "description": "Formatter: indent FOR…NEXT, DO WHILE…ENDDO and SCAN…ENDSCAN loops."
+        },
+        "xbasepp.formatter.indent.switch": {
+          "type": "boolean",
+          "default": true,
+          "description": "Formatter: indent DO CASE / SWITCH structures."
+        },
+        "xbasepp.formatter.indent.case": {
+          "type": "boolean",
+          "default": true,
+          "description": "Formatter: indent the bodies inside each CASE/OTHERWISE one level deeper (requires DO CASE/SWITCH indentation)."
+        },
+        "xbasepp.formatter.indent.variables": {
+          "type": "boolean",
+          "default": true,
+          "description": "Formatter: indent member declarations (VAR/METHOD/ACCESS/ASSIGN/…) inside CLASS EXPORTED:/PROTECTED:/HIDDEN: sections."
+        },
+        "xbasepp.formatter.replaceNot": {
+          "type": "string",
+          "enum": [
+            "ignore",
+            "use .NOT.",
+            "use !"
+          ],
+          "default": "ignore",
+          "description": "Formatter: normalize the logical NOT operator. \"use .NOT.\" rewrites ! as .NOT.; \"use !\" rewrites .NOT. as !."
+        },
+        "xbasepp.formatter.commentStyle": {
+          "type": "string",
+          "enum": [
+            "ignore",
+            "use //",
+            "use &&",
+            "use *"
+          ],
+          "default": "ignore",
+          "description": "Formatter: normalize line-leading comment starts (*, //, &&, NOTE) to the selected style. Block comments /* … */ are never touched."
+        }
+      }
+    },
+    "taskDefinitions": [
+      {
+        "type": "xpp",
+        "required": [
+          "file"
+        ],
+        "properties": {
+          "file": {
+            "type": "string",
+            "description": "The Xbase++ source file to compile."
+          },
+          "args": {
+            "type": "array",
+            "description": "Extra compiler arguments.",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "scripts": {
+    "extract": "node tools/extract.js all",
+    "grammar": "node tools/buildGrammar.js",
+    "validate": "node tools/validate.js",
+    "test": "node tools/smokeTest.js && node tools/activateSim.js"
+  }
+}

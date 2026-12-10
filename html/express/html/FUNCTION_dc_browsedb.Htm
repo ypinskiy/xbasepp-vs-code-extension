@@ -1,0 +1,222 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_browsedb()</h2>
+<h3>A text-based Database browsing system</h3>
+ DC_BROWSEDB() is a Multi-Window database browsing system that
+ can be used as a complete menu-driven DBMS.  DC_BROWSEDB() is
+ the base system for all Text-Based browsing features.  This is an
+ array-driven system, ie, a multi-dimensional array ( DCBROWSE )
+ object is used to store all the parameters for all work areas.<br><br> DC_BROWSEDB() supports a complete set of menus and options:
+ Edit, View, File, Search, Print, Utilities, etc.  The text-based
+ browse system supports the following features:<br><br> 1. Cut and Paste
+ 2. Keyboard Macros
+ 3. User-configuration
+ 4. Multi-window browsing
+ 5. Relational browsing
+ 6. Sticky browsing
+ 7. Pick-list operation<br><br> See the section titled BROWSE for a complete description of how
+ to use the DC_BROWSEDB() function.<br><br>
+<h3>Syntax:</h3><pre>DC_BrowseDb ( [<a href=#dc_browsedb:aOptions>&#060aOptions&#062</a>], ;
+              [<a href=#dc_browsedb:aFields>&#060aFields&#062</a>], ;
+              [<a href=#dc_browsedb:cUdfName>&#060cUdfName&#062</a>], ;
+              [<a href=#dc_browsedb:lExit>&#060lExit&#062</a>], ;
+              [<a href=#dc_browsedb:lReSize>&#060lReSize&#062</a>], ;
+              [<a href=#dc_browsedb:lRestoreScreen>&#060lRestoreScreen&#062</a>], ;
+              [<a href=#dc_browsedb:cConfigFile>&#060cConfigFile&#062</a>], ;
+              [<a href=#dc_browsedb:lEditDb>&#060lEditDb&#062</a>], ;
+              [<a href=#dc_browsedb:lProtect>&#060lProtect&#062</a>], ;
+              [<a href=#dc_browsedb:aMenu>&#060aMenu&#062</a>], ;
+              [<a href=#dc_browsedb:aKeys>&#060aKeys&#062</a>], ;
+              [<a href=#dc_browsedb:aMouse>&#060aMouse&#062</a>], ;
+              [<a href=#dc_browsedb:lBackGround>&#060lBackGround&#062</a>] ) -&#062 Nil
+
+
+
+</pre>
+<h3>Returns:</h3><pre> Nil
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_browsedb:aOptions"></a>&#060aOptions&#062 is an array of parameters to define the size and
+style of the browse window.
+
+Element Type  Description
+------- ---- ---------------------------------------------
+
+ [ 1]    L   .t. - Pick-list operation.  Will only display
+                   menu options for window configuration and
+                   searching for a record.  Use this mode
+                   when you want the user to choose a field
+                   and/or record and exit with the RETURN key.
+             .f. - Normal operation. (default).
+
+ [ 2]    L   .t. - Protect data from being changed by user
+             .f. - Allow data modification ( Default )
+
+ [ 3]    N   Start Display Row  ( 0 is default )
+
+ [ 4]    N   Start Display Column  ( 0 is default )
+
+ [ 5]    N   End Display Row  ( 24 is default )
+
+ [ 6]    N   End Display Column  ( 79 is default )
+
+ [ 7]    L  .t. - Display File Data at bottom of window
+            .f. - Don't Display File Data ( Default )
+
+ [ 8]    L  .t. - Don't display a shadow around the window
+            .f. - Display a shadow around window ( Default )
+
+ [ 9]    L  .t. - Display a record number column ( Default )
+            .f. - Don't display record numbers
+
+ [10]    L  .t. - Set the TAB for this window ( Default )
+            .f. - Don't set the TAB
+
+ [11]    L  .t. - Automatic update of Relational Windows
+            .f. - Don't update Relational Windows ( Default )
+
+ [12]    L  .t. - One-To-Many Browse configuration
+            .f. - Standard configuration ( Default )
+
+ [13]    L  .t. - Sticky-Browse mode ON
+            .f. - Sticky-Browse mode OFF ( Default )
+
+ [14]    L  .t. - Display all child relational fields (Default)
+            .f. - Don't display child fields
+
+ [15]    L  .t. - Automatic update of Full-screen edit window
+            .f. - Don't update Edit window (Default)
+
+ [16]    L  .t. - Display a Record Tagging Column.
+
+ [17]    N  Inkey value of keyboard key to use for record
+            tagging with [16] is .TRUE.  Default is SPACE BAR
+            (32)
+
+ [18]    L  .t. - Fast Paint option.  Paints browse screens
+                  faster if they contain long memo fields.  This
+                  option will not display memo fields with the
+                  capitalized "MEMO" when they are not empty.
+            .f. - Display "MEMO" when memo fields are not empty
+                  otherwise display "memo".  (Default)
+
+ [19]    L  .t. - Display totals at the bottom of all numeric
+                  columns.  This option can take a long time to
+                  start-up the browse while totals are being
+                  calculated.
+            .f. - Don't display totals. (Default)
+
+ [20]    L  .t. - Display menu bar at the top of the physical
+                  screen (Row 0, Column 0)
+            .f. - Display menu bar at the top of the browse
+                  window (Default).
+
+ [21]    L  .t. - PICK-EDIT mode.  In this mode, pressing the
+                  ENTER key will exit the browse with the record
+                  pointer at the selected record.  This is
+                  different than PICK-LIST mode above, however,
+                  because this option still allows editing by
+                  selecting ADD or EDIT from the menus.
+            .f. - ENTER key will edit currently selected field.
+
+ [22]    L  .t. - AUTOSEEK mode. Overrides setting of Autoseek
+                  that was saved in Browse configuration.
+
+ [23]    C  Description of the Browse
+
+ [24]    C  A list of relational browse windows separated by
+            commas.
+
+<a name="dc_browsedb:aFields"></a>&#060aFields&#062 is a 2-dimensional array of field names and headings.
+If this argument is not passed, then all fields will appear in
+the display with the field name used as the heading. There
+should be one element in the second array for each element in
+the first array.
+
+ Example:
+
+ { { 'CUST_NAME','CUST_NMBR','STREET1','CITY','STATE','ZIP' }, ;
+   { 'Customer;Name','Number','Street','City','State','Zip' } }
+
+ Note: Use semicolon (;) character(s) in the heading to break the
+       heading display into multiple rows.
+
+
+<a name="dc_browsedb:cUdfName"></a>&#060cUdfName&#062 is the name of a User-Defined Function to call
+after each keystroke.
+
+<a name="dc_browsedb:lExit"></a>&#060lExit&#062 if .TRUE. will paint the display and items on the
+screen then return. .FALSE. is Default.
+
+<a name="dc_browsedb:lReSize"></a>&#060lReSize&#062 if .TRUE. will simply resize the browse window to
+the new coordinates passed in &#060aOptions&#062 and not affect the
+previous browse configuration.
+
+<a name="dc_browsedb:lRestoreScreen"></a>&#060lRestoreScreen&#062 if .TRUE. (default) will restore the screen
+upon exiting the browse, otherwise all the browse screens
+will remain on the display.
+
+<a name="dc_browsedb:cConfigFile"></a>&#060cConfigFile&#062 is the name of a *.DBR file to use as the
+browse configuration.  A *.DBR file is created by the
+"Save Configuration to a File" selection from the FILES
+menu after configuring the browse screen as desired.  If no
+path is included in the file name, then the file must exist
+in the same directory as the currently selected database.
+
+<a name="dc_browsedb:lEditDb"></a>&#060lEditDb&#062 if .TRUE. will automatically paint a full-screen
+EDIT window and update it every time the record pointer
+changes in the browse window.  Use this parameter when you
+want to see both a full-screen edit view and a browse view
+at the same time.  Using this parameter is the same as
+selecting "Automatic Update of Edit Window ON" from the
+VIEW menu.  The default is .FALSE. or OFF.
+
+<a name="dc_browsedb:lProtect"></a>&#060lProtect&#062 if .TRUE. will protect the database from being
+modified by the user.  The default is .FALSE.
+
+<a name="dc_browsedb:aMenu"></a>&#060aMenu&#062 is an optional array which is used to replace the
+default Browse pull-down menus.  The menu array must conform
+to the specification of the array returned by the
+function DC_MENUEDIT() or DC_MENULOAD().  If &#060aMenu&#062 is
+a character string, then the string must contain the
+NAME of the menu as contained in the menu dictionary file
+(DCMENU.DBF).
+
+<a name="dc_browsedb:aKeys"></a>&#060aKeys&#062 is an optional array which is used to replace, add
+or delete hot-keys from the Browse defaults.  The key array
+must conform to the specification of the array returned by
+the function DC_KEYEDIT() or DC_KEYLOAD().  If &#060aKeys&#062 is
+a character string, then the string must contain the
+NAME of the key-set as contained in the key dictionary file
+(DCKEY.DBF).
+
+<a name="dc_browsedb:aMouse"></a>&#060aMouse&#062 is an optional array which is used to add to the
+default mouse-actions.  The mouse array must conform
+to the specification of the array defined for use by the
+function DC_MOUSEKEYS() or returned by the function
+DC_MOUSEEDIT() or DC_MOUSELOAD().  If &#060aMouse&#062 is a
+character string, then the string must contain the
+NAME of the mouse-set as contained in the mouse dictionary
+file (DCMOUSE.DBF).
+
+<a name="dc_browsedb:lBackGround"></a>&#060lBackGround&#062 if .TRUE. (default) will paint a default
+background and all browse screens for all work areas.  If
+.FALSE., then only the browse screen for the current work
+area will be displayed over the existing screen.
+
+
+
+</pre>
+<h3>Examples:</h3><pre> use customer
+ DC_BROWSEDB()
+ use invoice new
+ DC_BROWSEDB( { , , 0, 0, 24, 39 } )
+ use invitems new
+ set relation to inv_nmbr into invoice
+ DC_BROWSEDB( { , , 0, 40, 24, 79, , , .t., .f., , .t., .t. } )
+
+</pre>
+<h3>Files:</h3><pre>_DCBROW.PRG</pre>
+<h3>See Also:</h3><pre>   <A HREF="INTERP_BROWSE.HTM">BROWSE</A>
+</pre>
+</html>

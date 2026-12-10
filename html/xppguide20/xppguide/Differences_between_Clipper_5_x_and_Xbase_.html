@@ -1,0 +1,1068 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Differences between Clipper 5.x and Xbase++</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-02160-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-02170-0000" href="New_functions_in_Xbase_(unknown_in_Clipper).html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-02150-0000" href="Differences_between_Clipper_'87_and_Xbase_.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Differences between Clipper 5.x and Xbase++</span>
+<p class="Para">The most important aspect when porting a Clipper program to Xbase++ is
+given by the fact that the first routine of an Xbase++ application must
+be called MAIN. Without a MAIN procedure, the linker cannot determine
+the entry point in the program and the executable file cannot be loaded.
+</p><p class="Para">Program code located outside a FUNCTION or PROCEDURE declaration is
+automatically associated with the MAIN procedure by the Xbase++
+compiler. Because of this, there can be only one PRG file with program
+code located outside FUNCTION or PROCEDURE declarations. Otherwise the
+MAIN procedure appears to be declared multiple times and an executable
+file is not created.
+</p><p class="Para">The second point to keep in mind is that Xbase++ programs always run in
+multiple threads. The thread executing implemented program code has
+the highest priority. It receives CPU access on preference by the
+operating system. This is why permanently polling DO WHILE loops should
+be avoided. For example:
+
+</p><pre class="Code">   DO WHILE Inkey() &lt;&gt; 0
+      &lt;program code&gt;
+   ENDDO
+</pre>
+<p class="Para">Querying the keyboard in this way leads to permanent polling since there
+is no wait state in the loop. This is allowed under DOS but contradicts
+the architecture of a pre-emptive operating system. The above loop
+must be coded with Xbase++ as follows:
+
+</p><pre class="Code">   DO WHILE Inkey(0.1) &lt;&gt; 0
+      &lt;program code&gt;
+   ENDDO
+</pre>
+<p class="Para">Now, the loop has a wait state of 1/10th of a second. This is sufficient
+to guarantee that all threads of a program will be executed. A Clipper program
+should be searched for DO WHILE loops which do a permanent polling and
+provide no wait state. Some functions accept a parameter to achieve a
+wait state. Another possibility for this is the <i>Sleep()</i> function.
+
+</p><p class="Para">The following table gives an overview of the commands that can lead to
+incompatibilities when a Clipper program is compiled using Xbase++.
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Differences in commands</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Clipper</td>
+
+<td class="xpprefcoltitle">Xbase++</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>CALL</td>
+<td>Not available</td>
+</tr>
+
+<tr>
+<td>COPY..TO..SDF</td>
+<td>Xbase++ uses SDF as file extension for a structure extended SDF file</td>
+</tr>
+
+<tr>
+<td>DIR</td>
+<td>Not available</td>
+</tr>
+
+<tr>
+<td>LABEL FORM</td>
+<td>Not available</td>
+</tr>
+
+<tr>
+<td>REPORT FORM</td>
+<td>Not available</td>
+</tr>
+
+<tr>
+<td>SET FORMAT</td>
+<td>Not available</td>
+</tr>
+
+<tr>
+<td>SET FUNCTION</td>
+<td>Not available</td>
+</tr>
+
+<tr>
+<td>SET TYPEAHEAD TO 0</td>
+<td>Not allowed (min 10, max unlimited)</td>
+</tr>
+
+<tr>
+<td>KEYBOARD Chr(0)</td>
+<td>Chr(0) is ignored</td>
+</tr>
+
+<tr>
+<td>RESTORE FROM</td>
+<td>Existing MEM files cannot be read</td>
+</tr>
+
+<tr>
+<td>RUN</td>
+<td>Starts a new command shell</td>
+</tr>
+
+<tr>
+<td>FRM file</td>
+<td>The FRM file format is not supported</td>
+</tr>
+
+<tr>
+<td>LBL file</td>
+<td>The LBL file format is not supported</td>
+</tr>
+
+<tr>
+<td>MEM file</td>
+<td>The MEM file format is not supported</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">When using commands to import or export data the features of a
+corresponding Xbase++ DatabaseEngine (DBE) must be taken into
+consideration. DBEs are loaded implicitly when commands are used.
+This applies to commands like COPY TO ... SDF or APPEND FROM ... SDF. The import
+or export file, respectively, is maintained by a DatabaseEngine which is
+loaded into memory if it is not found. In the case of the SDF format this is
+the SDF Datebase Engine. It creates a structure-extended file with the
+extension 'SDF'. For this reason, the following code is not allowed:
+</p><pre class="Code">    USE Customer
+    COPY TO Customer.sdf SDF
+</pre>
+<p class="Para">In this case, the Xbase++ SDFDBE implicitly creates the structure-extended
+file 'Customer.sdf'. It has the same name as the target file.
+As a result, a runtime error is raised. At this point, it is recommended to
+all Clipper programmers to read the specifications of
+the <a id="GUD-00860-0000" href="Basics_of_DatabaseEngines.html">"Xbase++ DatabaseEngines"</a>
+in the Xbase++ documentation. The
+Xbase++ DBEs differ in many aspects from Clipper's RDDs.
+
+</p><p class="Para">Xbase++ differs from Clipper in that keyboard entries are registered in
+the event queue. The command SET TYPEAHEAD TO 0 in Xbase++ causes all
+events in the event queue to be deleted. The number of events in the
+event queue cannot be set to 0, since this would lead to a
+system halt. The minimum number of events that can be stored in the
+event queue is ten.
+
+</p><p class="Para">The KEYBOARD command is translated to a keyboard event that is added to
+the event queue. The character Chr(0) is an invalid event and is ignored.
+This can lead to problems in Clipper programs which use Chr(0) for
+setting the return code of the Lastkey() function to a defined value.
+If this is the case, another character must be used for this purpose,
+e.g. Chr(255). An alternative is also given by the preprocessor:
+
+</p><pre class="Code">    #xtranslate KEYBOARD( Chr(0) )   =&gt;  KEYBOARD Chr(255)
+    #xtranslate KEYBOARD Chr(0)      =&gt;  KEYBOARD Chr(255)
+    #xtranslate Lastkey() == 0       =&gt;  Lastkey() == 255
+    #xtranslate Lastkey() = 0        =&gt;  Lastkey() == 255
+</pre>
+<p class="Para">The MEM file format is not supported by Xbase++. This means existing MEM
+files cannot be read. In Xbase++, XPF files replace MEM files. Objects, arrays
+and code blocks can be stored using this file format as well as
+character, date, numeric and logical data types. This opens a
+completely new dimension for communicating between workstations on a
+network. Using the XPF file format, code blocks can be exchanged between
+two workstations.
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Differences in functions</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Clipper</td>
+
+<td class="xpprefcoltitle">Xbase++</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>AEval()</td>
+<td>Fifth parameter determines whether array elements are passed by reference to the code block</td>
+</tr>
+
+<tr>
+<td>CurDir()</td>
+<td>Returns or changes the current directory</td>
+</tr>
+
+<tr>
+<td>Not available</td>
+<td>CurDrive() returns or changes the current drive</td>
+</tr>
+
+<tr>
+<td>File()</td>
+<td>Includes second parameter "D", "H", "S"</td>
+</tr>
+
+<tr>
+<td>FkLabel()</td>
+<td>Not available</td>
+</tr>
+
+<tr>
+<td>FkMax()</td>
+<td>Not available</td>
+</tr>
+
+<tr>
+<td>NoSnow()</td>
+<td>Not available</td>
+</tr>
+
+<tr>
+<td>ReadKey()</td>
+<td>Not available</td>
+</tr>
+
+<tr>
+<td>SetBlink()</td>
+<td>Only available in full screen mode (VIO mode)</td>
+</tr>
+
+<tr>
+<td>SetColor()</td>
+<td>Intensity attribute is supported for background color</td>
+</tr>
+
+<tr>
+<td>Word()</td>
+<td>Not available</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">In Xbase++, the function AEval() accepts a fifth parameter that is a
+logical value. This specifies whether array elements are passed by
+reference or by value to the code block. The following line creates an
+array and fills the 10 elements with their corresponding indexes:
+
+</p><pre class="Code">   aArray := AEval( Array(10), {|x,i| x:=i },,, .T.)
+</pre>
+<p class="Para">The functions CurDir() and File() have expanded functionality in Xbase++
+(compared to Clipper). The additional function CurDrive() is also
+included in Xbase++. The current directory and drive can be changed
+using CurDir() and CurDrive() without using the command RUN. Since RUN
+operates differently under Xbase++ by starting another command shell,
+the Clipper technique will not change the directory in the
+application under Xbase++. The function File() accepts a file
+type as a second parameter. An example of the enhanced file function is
+shown in the following code that checks for the existence of a
+directory:
+
+</p><pre class="Code">   cDir := Space(64)
+   @ 10, 10 GET cDir
+   READ
+
+   IF ! File( Trim(cDir), "D")
+      Alert( "Invalid directory")
+   ELSE
+      CurDir( cDir )
+   ENDIF
+</pre>
+<p class="Para">The GetDoSetKey() function programmed in GETSYS.PRG calls
+GetPostValidate() prior to evaluating a SetKey() code block.
+By this, Xbase++ guarantees that no invalid data is written to
+database fields. 
+
+</p><p class="Para"><b>Reserved keywords</b>
+
+</p><p class="Para">Xbase++ has more reserved keywords than Clipper. Using an Xbase++
+reserved keyword as an identifier for variables, functions etc.,
+causes the Xbase++ compiler to assert an error. 
+A list of all  reserved keywords  is found in
+the online help in the section "Language elements of Xbase++".
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Differences in instance variables and methods of the class Get()</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Clipper</td>
+
+<td class="xpprefcoltitle">Xbase++</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>oGet:assign</td>
+<td>oGet:_assign()</td>
+</tr>
+
+<tr>
+<td>oGet:end</td>
+<td>oGet:_end()</td>
+</tr>
+
+<tr>
+<td>oGet:badDate</td>
+<td>oGet:badDate()</td>
+</tr>
+
+<tr>
+<td>oGet:minus</td>
+<td>oGet:minus()</td>
+</tr>
+
+<tr>
+<td>oGet:picture</td>
+<td>When not indicated, default picture</td>
+</tr>
+
+<tr>
+<td>oGet:subScript</td>
+<td>Always NIL</td>
+</tr>
+
+<tr>
+<td>Not available</td>
+<td>oGet:posInBuffer()</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Differences in instance variables and methods of the class TBrowse()</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Clipper</td>
+
+<td class="xpprefcoltitle">Xbase++</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>oTbrowse:end()</td>
+<td>oTBrowse:_end()</td>
+</tr>
+
+<tr>
+<td>oTBrowse:rowPos:=&lt;n&gt;</td>
+<td>Does not synchronize with the data source but only moves the TBrowse cursor</td>
+</tr>
+
+<tr>
+<td>oTBrowse:nTop:=&lt;n&gt;</td>
+<td>:configure() must be subsequently executed</td>
+</tr>
+
+<tr>
+<td>oTBrowse:nLeft:=&lt;n&gt;</td>
+<td>:configure() must be subsequently executed</td>
+</tr>
+
+<tr>
+<td>oTBrowse:nBottom:=&lt;n&gt;</td>
+<td>:configure() must be subsequently executed</td>
+</tr>
+
+<tr>
+<td>oTBrowse:nRight:=&lt;n&gt;</td>
+<td>:configure() must be subsequently executed</td>
+</tr>
+
+<tr>
+<td>Not available</td>
+<td>oTBrowse:firstScrCol()</td>
+</tr>
+
+<tr>
+<td>Not available</td>
+<td>oTBrowse:viewArea()</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Parameters for navigation code blocks of the class TBrowse()</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Clipper</td>
+
+<td class="xpprefcoltitle">Xbase++</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>&nbsp;</td>
+<td>EVAL( oTBrowse:skipBlock, nSkip, oTBrowse )</td>
+</tr>
+
+<tr>
+<td>&nbsp;</td>
+<td>EVAL( oTBrowse:goTopBlock, oTBrowse )</td>
+</tr>
+
+<tr>
+<td>&nbsp;</td>
+<td>EVAL( oTBrowse:goBottomBlock, oTBrowse )</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">A leading underscore is added to the names of the <i>:assign()</i> and
+<i>:end()</i> methods of the Get and TBrowse classes in Xbase++. This is
+done because the previous identifiers are reserved keywords. No changes
+need to be made in Clipper programs, since the Xbase++ preprocessor
+makes this change.
+</p><p class="Para">Clipper requires the instance variable <i>oGet:subScript</i> to obtain
+correct references to array elements used as variables in the @...GET
+command. Xbase++ uses the reference operator @ instead, since single 
+array elements can be passed by reference. For this reason,
+<i>oGet:subScript</i> is obsolete and always contains NIL. To achieve
+in Xbase++ the same behavior as in Clipper, an appropriate value
+must be assigned to <i>oGet:subScript</i>. For example:
+
+</p><pre class="Code">   LOCAL aArray := {.t., .f.}
+   CLS
+   SET CURSOR ON
+   @ 10, 10 GET aArray[1] PICTURE "Y" SEND subScript := {1}
+   @ 11, 10 GET aArray[2] PICTURE "Y" SEND subScript := {2}
+   READ
+</pre>
+<p class="Para">There is an essential difference between the TBrowse class in Xbase++
+and Clipper. Assignments to the instance variable <i>:rowPos</i> do not
+automatically synchronize the record pointer in the data source. If the
+TBrowse cursor is repositioned by changing <i>:rowPos</i>, the record
+pointer of the data source must be explicitly moved. Also, the TBrowse
+object is passed as a parameter to the code blocks <i>:skipBlock</i>,
+<i>:goTopBlock</i> and <i>:goBottomBlock</i>.
+
+</p><p class="Para">In addition, methods have been added to the Get class and the TBrowse
+class which are required for supporting mouse control.
+
+</p><p class="Para"><b>Functions and commands</b>
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Xbase++ Replacement functions</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Clipper</td>
+
+<td class="xpprefcoltitle">Xbase++</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>DbSetDriver()</td>
+<td>DbeSetDefault()</td>
+</tr>
+
+<tr>
+<td>RddList()</td>
+<td>DbeList()</td>
+</tr>
+
+<tr>
+<td>RddSetDefault()</td>
+<td>DbeSetDefault()</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="3">Different behavior of commands</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Command</td>
+
+<td class="xpprefcoltitle">Clipper</td>
+
+<td class="xpprefcoltitle">Xbase++</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>SET EXCLUSIVE</td>
+<td>Default value is ON</td>
+<td>Default value is OFF</td>
+</tr>
+
+<tr>
+<td>SET EXACT</td>
+<td>Is not considered with SEEK / DbSeek()</td>
+<td>Is considered with SEEK / DbSeek()</td>
+</tr>
+
+<tr>
+<td>CREATE INDEX</td>
+<td>Sorting order of characters depends on NTX???.OBJ modules that must be linked</td>
+<td>Sorting order of characters depends on SET COLLATION and SET LEXICAL</td>
+</tr>
+
+<tr>
+<td>COMMIT at end of program</td>
+<td>Is implicitly executed</td>
+<td>Is not implicitly executed</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="3">Different behavior of the function DbCreateExtStruct()</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Column</td>
+
+<td class="xpprefcoltitle">Clipper</td>
+
+<td class="xpprefcoltitle">Xbase++</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="3"> See also the function DbCreateExtStruct()</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>FIELD_LEN</td>
+<td>The field length is 3</td>
+<td>The field length is 5</td>
+</tr>
+
+<tr>
+<td>FIELD_DEC</td>
+<td>Used when field length &gt; 999</td>
+<td>Not Used</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para"><b>RDD versus DBE</b>
+</p><p class="Para">The database function DbSetDriver() and all the Rdd...() functions of
+Clipper are not available in Xbase++. This is because Xbase++ does not
+support the proprietary concept of a monolithic RDD (Replaceable
+Database Driver). Instead of the RDD approach, the concept of database
+engines is used in Xbase++ and offers much more flexibility in data and
+file management. Because of this difference, Xbase++ offers the Dbe...()
+functions instead of the Rdd...() functions in Clipper.
+</p><p class="Para"><b>SET EXCLUSIVE</b>
+</p><p class="Para">SET EXCLUSIVE is set OFF by default in Xbase++. This means that by
+default, databases are opened in SHARED mode for multi-user (network)
+operation in Xbase++. If a Clipper application not designed for
+multi-user access is recompiled under Xbase++, the command SET EXCLUSIVE
+ON needs to be inserted in the startup routine before any databases are
+opened.
+</p><p class="Para"><b>SET EXACT</b>
+</p><p class="Para">When SEEK and DbSeek() are used to search for character values in a
+database, Xbase++ uses the toggle SET EXACT to determine whether blank
+spaces at the end of character strings should be ignored in comparing
+character values.
+
+</p><p class="Para"><b>CREATE INDEX</b>
+</p><p class="Para">Xbase++ supports collation tables. A collation table assigns weighing
+factors to single characters. This allows the sorting order of characters
+to be user-defined. A collation table is used for string comparison
+as well as for index creation. The collation table is extremely important
+when creating index files to be accessed from both Xbase++ and
+Clipper. In this case, Xbase++ must use the same collation table as
+Clipper. In Clipper, the sorting order of characters is defined at link
+time by a nation module, and cannot be changed at runtime. 
+</p><p class="Para">Clipper includes various NTX???.OBJ files that must be linked to the EXE
+in order to define the country-specific sorting of characters. To
+achieve the same sorting order with Xbase++, the corresponding collation
+table must be activated using the SET COLLATION TO command. The following
+table lists all language specific differences between Clipper and
+Xbase++.
+
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="3">Language-specific sorting of characters</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Language</td>
+
+<td class="xpprefcoltitle">Clipper module</td>
+
+<td class="xpprefcoltitle">Xbase++ command</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>American</td>
+<td>not available</td>
+<td>SET COLLATION TO AMERICAN</td>
+</tr>
+
+<tr>
+<td>British</td>
+<td>not available</td>
+<td>SET COLLATION TO BRITISH</td>
+</tr>
+
+<tr>
+<td>Danish</td>
+<td>NTXDAN.OBJ</td>
+<td>SET COLLATION TO DANISH</td>
+</tr>
+
+<tr>
+<td>Dutch</td>
+<td>NTXDUT.OBJ</td>
+<td>SET COLLATION TO DUTCH</td>
+</tr>
+
+<tr>
+<td>Finnish</td>
+<td>NTXFIN.OBJ</td>
+<td>SET COLLATION TO FINNISH</td>
+</tr>
+
+<tr>
+<td>French</td>
+<td>NTXFRE.OBJ</td>
+<td>SET COLLATION TO FRENCH</td>
+</tr>
+
+<tr>
+<td>German</td>
+<td>NTXGER.OBJ</td>
+<td>SET COLLATION TO GERMAN</td>
+</tr>
+
+<tr>
+<td>Greek 437</td>
+<td>NTXGR437.OBJ</td>
+<td>SET COLLATION TO GREEK437</td>
+</tr>
+
+<tr>
+<td>Greek 851</td>
+<td>NTXGR851.OBJ</td>
+<td>SET COLLATION TO GREEK851</td>
+</tr>
+
+<tr>
+<td>Icelandic 850</td>
+<td>NTXIC850.OBJ</td>
+<td>SET COLLATION TO ICELANDIC850</td>
+</tr>
+
+<tr>
+<td>Icelandic 861</td>
+<td>NTXIC861.OBJ</td>
+<td>SET COLLATION TO ICELANDIC861</td>
+</tr>
+
+<tr>
+<td>Italian</td>
+<td>NTXITA.OBJ</td>
+<td>SET COLLATION TO ITALIAN</td>
+</tr>
+
+<tr>
+<td>Norwegian</td>
+<td>NTXNOR.OBJ</td>
+<td>SET COLLATION TO NORWEGIAN</td>
+</tr>
+
+<tr>
+<td>Portuguese</td>
+<td>NTXPOR.OBJ</td>
+<td>SET COLLATION TO PORTUGUESE</td>
+</tr>
+
+<tr>
+<td>Spanish</td>
+<td>NTXSPA.OBJ</td>
+<td>SET COLLATION TO SPANISH</td>
+</tr>
+
+<tr>
+<td>Swedish</td>
+<td>NTXSWE.OBJ</td>
+<td>SET COLLATION TO SWEDISH</td>
+</tr>
+
+<tr>
+<td>System</td>
+<td>not available</td>
+<td>SET COLLATION TO SYSTEM</td>
+</tr>
+
+<tr>
+<td>ASCII</td>
+<td>&nbsp;</td>
+<td>SET COLLATION TO ASCII</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">The default for SET COLLATION TO is defined in DBESYS.PRG. It depends on
+the country specific version of Xbase++. If index files are to be accessed
+from Xbase++ as well as from Clipper, you must include the following
+lines in your code:
+</p><pre class="Code">    #ifdef __XPP__
+       SET COLLATION TO &lt;your country&gt;
+    #endif
+</pre>
+<p class="Para">Accessing index files from Xbase++ and Clipper at the same time requires
+both using the same sorting order for characters. When a Clipper
+program uses a different sorting order than an Xbase++ program, index
+files will get corrupted sooner or later.
+
+</p><p class="Para"><b>CREATE FROM</b>
+</p><p class="Para">The format of a structure-extended DBF file is different in Xbase++. The
+length of the field FIELD_LEN is 5, not 3 as in Clipper. This allows the
+maximum possible field length to be entered directly. It is no longer
+necessary to use the decimal place field to enter field lengths longer
+than 999 characters.
+
+</p><p class="Para"><b>Memo Files</b>
+</p><p class="Para">The maximum number of characters that can be stored in a memo field is
+not limited to 64 KB under Xbase++. If memo fields are accessed in a
+multi-user environment from Clipper and Xbase++, the 64 KB limitation must
+be implemented in Xbase++.
+
+</p><p class="Para"><b>COMMIT at program's end</b>
+</p><p class="Para">When a Clipper program ends, it commits all pending record updates to 
+databases still open (the COMMIT command is implicitly executed). This is
+not the case with Xbase++. Instead, Clipper's behaviour is programmed
+in the file APPEXIT.PRG which contains the implicit EXIT PROCEDURE AppExit(). 
+This procedure is called when a program terminates and can be changed
+to meet a programmer's needs.
+
+</p><p class="Para"><b>RETURN and QUIT</b>
+</p><p class="Para">An optional numeric parameter can be specified for QUIT. It is passed
+to the ErrorLevel() function before an application terminates. The same
+can be achieved if the function Main() returns a numeric value with the
+RETURN statement.
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="3">Constants for Set() function</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Clipper</td>
+
+<td class="xpprefcoltitle">Xbase++</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>_SET_DEBUG</td>
+<td>Supported</td>
+<td>Not supported</td>
+</tr>
+
+<tr>
+<td>_SET_SCROLLBREAK</td>
+<td>Supported</td>
+<td>Not supported</td>
+</tr>
+
+<tr>
+<td>_SET_CHARSET</td>
+<td>Not available</td>
+<td>Available</td>
+</tr>
+
+<tr>
+<td>_SET_COLLATION</td>
+<td>Not available</td>
+<td>Available</td>
+</tr>
+
+<tr>
+<td>_SET_LEXICAL</td>
+<td>Not available</td>
+<td>Available</td>
+</tr>
+
+<tr>
+<td>_SET_TIME</td>
+<td>Not available</td>
+<td>Available</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="3">Other differences</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Topic</td>
+
+<td class="xpprefcoltitle">Clipper</td>
+
+<td class="xpprefcoltitle">Xbase++</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>PROCDDURE Main</td>
+<td>&nbsp;</td>
+<td>Must be the first procedure of the application</td>
+</tr>
+
+<tr>
+<td>APPSYS.PRG</td>
+<td>Not available</td>
+<td>Has implicit INIT procedure</td>
+</tr>
+
+<tr>
+<td>DBESYS.PRG</td>
+<td>Not available</td>
+<td>Has implicit INIT procedure</td>
+</tr>
+
+<tr>
+<td>ERRORSYS.PRG</td>
+<td>Has implicit INIT procedure</td>
+<td>Has implicit INIT procedure</td>
+</tr>
+
+<tr>
+<td>RDDSYS.PRG</td>
+<td>Has implicit INIT procedure</td>
+<td>Not available</td>
+</tr>
+
+<tr>
+<td>APPEXIT.PRG</td>
+<td>Has implicit EXIT procedure</td>
+<td>Not available</td>
+</tr>
+
+<tr>
+<td>PICTURE function @E</td>
+<td>&nbsp;</td>
+<td>Numbers are displayed in the country specific format of the operating system</td>
+</tr>
+
+<tr>
+<td>Transform(1.23,"@N")</td>
+<td>&nbsp;</td>
+<td>Decimal point and thousands separator are configurable</td>
+</tr>
+
+<tr>
+<td>Time()</td>
+<td>&nbsp;</td>
+<td>Separators between HH:MM:SS are configurable</td>
+</tr>
+
+<tr>
+<td>SetLocale()</td>
+<td>Not available</td>
+<td>Configures country specific settings</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">The configuration settings of the operating system are used to determine
+the default separators
+used in formatting numeric and date values as well as the return value
+of the function Time(). Thus, the PICTURE formatting with @E is
+obsolete and is ignored by Xbase++. However, numerous country specific
+settings can be configured with the function SetLocale().
+
+
+</p></div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,39 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_getpopupprotecthide()</h2>
+<h3>A Get-Set function for hiding protected POPUP buttons</h3>
+DC_GetPopupProtectHide() is a Get-Set function used to hide 
+@..DCSAY..GET..POPUP buttons when the EDITPROTECT codeblock 
+evaluates .TRUE.<br><br>
+
+<h3>Syntax:</h3><pre>DC_GetPopupProtectHide( [<a href=#dc_getpopupprotecthide:lSetting>&#060lSetting&#062</a>] ) -&#062 lOldSetting
+
+</pre>
+<h3>Returns:</h3><pre> The previous setting.
+
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_getpopupprotecthide:lSetting"></a>&#060lSetting&#062 if .TRUE. will cause POPUP buttons that are attached
+to @..DCSAY..GET objects via the POPUP clause, to be hidden
+whenever any associated EDITPROTECT codeblock evaluates .TRUE.
+The default is .FALSE.  The default behavior is to disable the
+button from activation.
+
+</pre>
+<h3>Examples:</h3><pre>FUNCTION XTest()
+
+LOCAL GetList := {}, dDate := Date(), lEditMode := .f.
+
+DC_GETPOPUPPROTECTHIDE( .t. )
+
+@ 1,1 DCSAY 'Enter Date ' GET dDate POPUP {|d|DC_PopDate(d)} ;
+  EDITPROTECT {||!lEditMode}
+
+DCREAD GUI FIT ADDBUTTONS
+
+RETURN dDate
+</pre>
+<h3>Files:</h3><pre>_DCGETBX.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCSAY GET.HTM">DCSAY GET</A>
+</pre>
+</html>

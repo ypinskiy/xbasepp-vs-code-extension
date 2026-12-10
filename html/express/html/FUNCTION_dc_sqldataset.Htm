@@ -1,0 +1,40 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_sqldataset()</h2>
+<h3>Create a data subset from an existing SQL cursor</h3>
+DC_SQLDataSet() is used to create a SQLexpress DataSet cursor as
+a subset of another cursor.<br><br>
+<h3>Syntax:</h3><pre>DC_SQLDataSet( <a href=#dc_sqldataset:oCursor>&#060oCursor&#062</a>, ;
+               <a href=#dc_sqldataset:bFilter>&#060bFilter&#062</a> ) -&#062 oDataSet
+
+</pre>
+<h3>Returns:</h3><pre>A SQLexpress SQLDataSet() object.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_sqldataset:oCursor"></a>&#060oCursor&#062 is an SQLexpress SQLSelect or SQLDataSet cursor.
+
+<a name="dc_sqldataset:bFilter"></a>&#060bFilter&#062 is a code block that is evaluated to determined which
+rows from the primary cursor are added to the new dataset.  The
+code block must return a .TRUE. value.  A data array equal to
+oDataSet:recordGet() (see SQLexpress documentation) is passed
+to the code block for each row (record).
+
+
+</pre>
+<h3>Examples:</h3><pre>DC_SQLConnection()
+cStatement := 'SELECT * FROM INVOICES'
+
+oCursor := DC_SQLCursor(,,,cStatement)
+
+bFilter := {|a|a[4]==dTraderDate}
+
+oDataSet := DC_SQLDataSet( oCursor, bFilter )
+
+@ 0,0 DCBROWSE oBrowse DATA oDataSet
+
+
+</pre>
+<h3>Files:</h3><pre>_DCSQL, DCLIPX.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_sqlcursor.HTM">dc_sqlcursor()</A>
+</pre>
+</html>

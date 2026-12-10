@@ -1,0 +1,61 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_setrelation()</h2>
+<h3>Set a relation with a child scope</h3>
+DC_SETRELATION() is a front-end to the Xbase++ function
+dbSetRelation() whic defines a link between two work areas. The 
+dependent or child work area is specified by the argument &#060cAlias&#062
+The controlling or parent work area is determined by the alias 
+operator. If the alias operator is not used, the current work area
+is the parent work area the child area is synchronized with. 
+Existing links in the parent work area are not deleted by 
+DC_SetRelation(). <br><br>The synchronization of the record pointer in the child work area 
+occurs using the return value of &#060bRelation&#062 . The child work area
+is automatically searched for this value using DbSeek() anytime the 
+record pointer in the parent work area changes. If no index is 
+active in the child work area, synchronization is done using the 
+function DbGoto(). This means that an attempt is made to set the 
+record pointer in the child work area using the value returned 
+from &#060bRelation&#062 as a record ID. <br><br>The range for navigating the record pointer in the child work area
+can be restricted to a subset of records by specifying .T. (true) 
+for the optional parameter &#060lSetScope&#062 . In this case, only those 
+records are accessible in the child work area where the link 
+expression &#060bRelation&#062 results in the same value for both work 
+areas. When attempting to move the record pointer in the child 
+work area outside this defined range, either Bof() or Eof() is set
+to .T. (true). In this way, a time consuming filter expression can
+be avoided. <br><br>
+<h3>Syntax:</h3><pre>dc_setscope ( <a href=#dc_setrelation:cAlias>&#060cAlias&#062</a>, ;
+              <a href=#dc_setrelation:bRelation>&#060bRelation&#062</a>, ;
+              [<a href=#dc_setrelation:cRelation>&#060cRelation&#062</a>], ;
+              [<a href=#dc_setrelation:lSetScope>&#060lSetScope&#062</a>] ) -&#062 xValue
+</pre>
+<h3>Returns:</h3><pre> The current SCOPE value.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_setrelation:cAlias"></a>&#060cAlias&#062 is a character string containing the alias name for the
+work area to which a link is defined. 
+
+<a name="dc_setrelation:bRelation"></a>&#060bRelation&#062 is a code block containing an expression used to
+position the record pointer in the child work area in order to
+synchronize it with the record pointer in the parent work area. 
+The return value of &#060bRelation&#062 is passed to DbSeek() to position
+the record pointer in the child work area. 
+
+<a name="dc_setrelation:cRelation"></a>&#060cRelation&#062 optionally specifies the link expression of &#060bRelation&#062
+as a character string. This argument is used for the return value
+of the function DbRelation() to determine the link expression. If
+&#060cRelation&#062 is not specified, the function DbRelation() returns a
+null string (""). 
+
+<a name="dc_setrelation:lSetScope"></a>&#060lSetScope&#062 if .TRUE. (default) will automatically set the scope 
+in the child work area to the value of the data in the parent work
+area whenever the parent record pointer is changed.
+
+
+</pre>
+<h3>Notes:</h3> With the exception of COMIX and Advantage Server, DC_SETSCOPE() does not establish the scoping range at the DBE-layer level, but instead stores the scoping information in dbCargo() as an array.<br><br> The scoping information is retrieved by record navigation  functions such as DC_DBGOTOP(), DC_DBGOBOTTOM() and DC_DBSKIP().<br><br>  
+<h3>Files:</h3><pre>_DCSCOPE.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_setscope.HTM">dc_setscope()</A>
+</pre>
+</html>

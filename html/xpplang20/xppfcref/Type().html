@@ -1,0 +1,231 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Type()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-07690-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-07700-0000" href="U2bin().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-09120-0000" href="TYPE.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="Type().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="Type().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('Type().html#Example')">Example</a>
+</li>
+<li>
+<a href="Type().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">Type()</h1>
+<a id="REF-07690-0010"></a><p class="descr">Determines the data type of an expression.
+
+</p>
+<a name="syntax" /><pre class="Syntax">Type( &lt;cExpression&gt; ) --&gt; cType
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cExpression&gt;
+</dt><dd><p class="Para"><i>&lt;cExpression&gt;</i> is a character string which describes an expression.
+This can contain the name of PRIVATE or PUBLIC variables, a field name
+or the call to a globally visible function in character form.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of Type() is one or two characters which specify the
+data type of the value of <i>&lt;cExpression&gt;</i>. The following table lists
+the possible data types and return values of Type():
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Data types and return values of Type()</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Return value</td>
+
+<td class="xpprefcoltitle">Data type</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>A</td>
+<td>array</td>
+</tr>
+
+<tr>
+<td>B</td>
+<td>code block</td>
+</tr>
+
+<tr>
+<td>C</td>
+<td>character string</td>
+</tr>
+
+<tr>
+<td>D</td>
+<td>date value</td>
+</tr>
+
+<tr>
+<td>L</td>
+<td>logical value</td>
+</tr>
+
+<tr>
+<td>M</td>
+<td>memo field</td>
+</tr>
+
+<tr>
+<td>N</td>
+<td>numeric value</td>
+</tr>
+
+<tr>
+<td>O</td>
+<td>object</td>
+</tr>
+
+<tr>
+<td>U</td>
+<td>NIL or unknown</td>
+</tr>
+
+<tr>
+<td>UE</td>
+<td>Syntactically faulty expression</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">Type() is a debugging function which determines the data type of an
+expression passed in the form of a character string. Type() returns a
+character string identifying the data type. The function determines the
+data type using the macro operator (&amp;), which means the character
+expression is executed and the data type of the result determined.
+Type() differs from the function Valtype(). Valtype() determines the
+data type directly so can also determine the data type of variables
+declared as LOCAL or STATIC.
+</p>
+<h3 class="Heading" id="REF-07690-0100"><a name="Example">Type() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example shows possible return values of Type()
+
+   PROCEDURE Main
+      MEMVAR  oGet
+      PRIVATE oGet := GetNew()
+
+      ? Type( "{1,2,3}" )           // result: A
+      ? Type( "{|| 1 }" )           // result: B
+      ? Type( "'Xbase++'" )         // result: C
+      ? Type( "Date()" )            // result: D
+      ? Type( ".T." )               // result: L
+      ? Type( "1" )                 // result: N
+      ? Type( "Customer-&gt;notice" )  // result: M
+      ? Type( "oGet" )              // result: O
+      ? Type( "Val(" )              // result: UE
+      ? Type( "NIL" )               // result: U
+
+   RETURN
+
+</pre><h3 class="Heading" id="REF-07690-0110"><a name="Example">Difference between Type() and Valtype() </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-07690-0110"></a><pre class="Code">// The example demonstrates the difference between Type() and
+// Valtype() with variables and functions of different
+// visibility or storage class. Type() uses the macro
+// operator to determine the data type of an expression
+// in form of a character string. Valtype() determines the
+// data type of the expression directly.
+
+   PROCEDURE Main
+      LOCAL cArray := "{1,2,3}"
+
+      MEMVAR  pnNumeric
+      PRIVATE pnNumeric := 10
+
+      ? Valtype( cArray )         // result: C
+      ?    Type( cArray )         // result: A   (contents of LOCAL)
+
+      ? Valtype( "cArray" )       // result: C
+      ?    Type( "cArray" )       // result: U   (LOCAL variable)
+
+      ? Valtype( "pnNumeric" )    // result: C
+      ?    Type( "pnNumeric" )    // result: N   (contents of PRIVATE)
+
+      ? Valtype( GlobalFunc() )   // result: L   (function value)
+      ?    Type("GlobalFunc()")   // result: L   (function value)
+
+      ? Valtype( StaticFunc() )   // result: N   (function value)
+      ?    Type("StaticFunc()")   // result: U   (STATIC FUNCTION)
+
+   RETURN
+
+   FUNCTION GlobalFunc()
+   RETURN .T.
+
+   STATIC FUNCTION StaticFunc()
+   RETURN 100
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Valtype().html">Valtype()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,174 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_fieldedit()</h2>
+<h3>Field Dictionary Editor</h3>
+DC_FieldEdit() is a field definition editor that maintains
+the definition of each database field and their browsing,
+editing and validation properties.  The field definitions
+are stored to an array and/or the DCFIELDS.DBF data-
+dictionary file.<br><br>DC_FieldEdit() will also update the structure of a database
+if a field definition has been changed and retain all
+existing data even if a field type or name has been changed.<br><br>
+<h3>Syntax:</h3><pre>DC_FieldEdit ( [ <a href=#dc_fieldedit:cFieldGroup>&#060cFieldGroup&#062</a> | &#060aFieldGroup&#062 ] ) 
+                -&#062 aFieldGroup
+
+
+</pre>
+<h3>Returns:</h3><pre> An array consisting of 2 sub-arrays:
+
+ Sub-array #1 contains general information about this field
+ group.
+
+ * - Maximum Length allowed, Minimum Length is 0
+
+ Element         Type   Len   Description
+ -------------   ----   --- -------------------------------
+    1             C       8*  Field Group Name
+    2             C      10*  File Alias
+    3             C      50*  Field Group Description
+
+
+ Sub-array #2 contains one sub-array for each field
+ definition.
+
+
+ See DCFIELDS.CH for the definitions of the array elements.
+
+ Element         Type   Len   Description
+ -------------   ----   ---   --------------------------------
+ DCFLD_ALIAS      C      10*  Alias of database
+
+ DCFLD_NAME       C      10*  Field Name
+
+ DCFLD_TYPE       C       2*  Field Type ( C,D,L,N,M,CA,A,V )
+
+ DCFLD_LEN        N           Field Length
+
+ DCFLD_DEC        N           Field Decimals
+
+ DCFLD_DESC       C      50*  Field Descriptor (used in browse
+                              column headings and edit screens)
+                              Use semi-colons (;) for multiple
+                              lines.
+ DCFLD_PROMPT     C     200*  Field Prompt (used in message box)
+
+ DCFLD_PICT       C     100*  Field Picture Clause
+                              See Xbase++ TRANSFORM() function
+
+ DCFLD_VALTYPE    C       1   Field Validation Type
+                              See DC_FieldValidate() for more info
+                              N - None
+                              F - Calculated Field
+                              X - Logical Expression
+                              R - Range
+                              D - Database Look-Up
+                              T - Table Look-Up
+                              V - View (Browse) Look-Up
+                              A - Auto-Fill
+                              C - Choice
+                              E - Case
+                              M - Memo Window
+
+ DCFLD_DEFAULT    C     150*  Field Default value code block.
+                              Code block must return a value that
+                              is the same type as the field.
+
+ DCFLD_WHEN       C     100*  Field When code block.  Code block
+                              must return a logical value.  Used
+                              to enable/disable field editing based
+                              on condition.  Will gray out disabled
+                              items.
+
+ DCFLD_PROTECT    C     100*  Field Protect code block.  Code block
+                              must return a logical value.  Used
+                              to enable/disable field editing based
+                              on condition.  Will not gray out
+                              disabled items.
+
+ DCFLD_VALID      M      10*  Field Valid Clause or Formula.  This
+                              must be a code block that returns a
+                              logical value or a set of parameters
+                              separated by the | delimeter.  The
+                              parameters must conform to the type
+                              of validation.  See DCFLD_VALTYPE
+                              above.
+
+ DCFLD_EMPTY      L           Empty Value Allowed
+
+ DCFLD_EDIT       L           Editing Allowed
+
+ DCFLD_ACCESS     C       5*  Access Key
+
+ DCFLD_SORT       N           Sorting element (reserved)
+
+ DCFLD_HELPCODE   C      22*  Help Code
+
+ DCFLD_EDOPT      C      50*  Edit Option String
+
+ DCFLD_VALUE      X           Place to store Old Field Value
+
+ DCFLD_OLDNAME    C      10*  Old field name
+
+ DCFLD_OLDTYPE    C       2*  Old field type
+
+ DCFLD_ENCRYPT    C       8*  Encryption password
+
+ DCFLD_PROGRAM    C           Program Validation (memo)
+
+ DCFLD_FLAG       L       1   Logical flag (reserved)
+
+ DCFLD_COMPILE    C     100*  Compile Code Block.  Must return
+                              a logical value.  Used to enable
+                              or disable inclusion of this
+                              field in data-entry screen based
+                              on a condition.
+
+ DCFLD_FONT       C      50*  Default Font Compound Name
+
+ DCFLD_TOOLTIP    C     100*  ToolTip.  Use semicolons for
+                              multiple lines.  May also be a
+                              code block.
+
+ DCFLD_CARGO      A           Cargo Array
+
+ DCFLD_ORDER      N           Field Order in Database
+
+ DCFLD_POPUP      C     100*  PopUp Code Block.  Must return a
+                              value that is the same type as
+                              the field.  This code block
+                              receives the value of the GET as
+                              a parameter.  The code block is
+                              evaluated when the user clicks on
+                              the PopUp button next to the GET.
+
+
+
+
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_fieldedit:cFieldGroup"></a>&#060cFieldGroup&#062 | &#060aFieldGroup&#062 is the name of the field group 
+in DCFIELDS.DBF to load and edit (up to 8 characters) or 
+&#060aFieldGroup&#062 is a Field Group array.  See RETURNS for a 
+specification of this array.  If no parameter is passed, a 
+pick-list of all Field Groups in DCFIELDS.DBF will be displayed.
+
+
+</pre>
+<h3>Notes:</h3> The DCFIELDS.DBF database and its associated indexes will be created by DC_FieldOpen() if they do not already exist.
+<h3>Examples:</h3><pre> -- Example 1 --
+ // Load a field group from the dictionary and edit it //
+ DC_FIELDEDIT()
+
+ -- Example 2 --
+ // Edit field group "CUSTOMER"
+ DC_FIELDEDIT("CUSTOMER")
+
+ -- Example 3 --
+ // Edit a field group array //
+ aFieldGroup := DC_FieldPick()
+ aFieldGroup := DC_FIELDEDIT( aFieldGroup )</pre>
+<h3>Files:</h3><pre>_DCFLDS.PRG, DCLIP1.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_fieldload.HTM">dc_fieldload()</A>
+   <A HREF="FUNCTION_dc_fieldvalidate.HTM">dc_fieldvalidate()</A>
+</pre>
+</html>

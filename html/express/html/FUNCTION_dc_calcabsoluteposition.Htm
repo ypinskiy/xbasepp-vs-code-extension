@@ -1,0 +1,54 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_calcabsoluteposition()</h2>
+<h3>Calculate desktop position from an objects coordinates</h3>
+DC_CalcAbsolutePosition() returns the coordinates of an object
+with respect to coordinate 0,0 of the desktop.  This is needed
+to get coordinates for tooltips and modal popup windows that
+must be displayed adjecent to another object.
+
+<h3>Syntax:</h3><pre>DC_CalcAbsolutePosition( [<a href=#dc_calcabsoluteposition:aPos>&#060aPos&#062</a>], &#060oXbp&#062 ) -&#062 aCoords
+
+</pre>
+<h3>Returns:</h3><pre>A two element array containing two numeric values:
+
+1. The absolute COLUMN position.
+2. The absolute ROW position.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_calcabsoluteposition:aPos"></a>&#060aPos&#062 is a two-element array containing the offset from the
+object for the resultant output.  The default is {0,0}.
+
+&#060oXbp&#062 is the object whose absolute coordinates are being 
+calcualated.
+
+
+</pre>
+<h3>Examples:</h3><pre>// This function will center an object on the screen over any
+// relative object.
+
+FUNCTION DC_CenterObject( oXbp, oRel )
+
+LOCAL nRelWidth, nRelHeight, nWidth, nHeight, nCol, nRow, aPos
+
+DEFAULT oRel := oXbp:setParent()
+
+nWidth := oXbp:currentSize()[1]
+nHeight := oXbp:currentSize()[2]
+nRelWidth := oRel:currentSize()[1]
+nRelHeight := oRel:currentSize()[2]
+nCol := (nRelWidth-nWidth)/2
+nRow := (nRelHeight-nHeight)/2
+
+IF oRel == oXbp:setParent()
+  oXbp:setPos( {nCol,nRow} )
+ELSE
+  aPos := DC_CALCABSOLUTEPOSITION({0,0},oRel)
+  oXbp:setPos( {aPos[1]+nCol,aPos[2]+nRow} )
+ENDIF
+
+RETURN nil
+
+</pre>
+<h3>Files:</h3><pre>_DCFUNCT.PRG, DCLIPX.DLL</pre>
+</html>

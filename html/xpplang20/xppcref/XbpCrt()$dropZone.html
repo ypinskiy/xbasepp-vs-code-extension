@@ -1,0 +1,198 @@
+<html>
+<head>
+<title>XbpCrt():dropZone</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link rel=stylesheet type="text/css" href="../css/xppref.css">
+</head>
+<body id="REF-02140-1990">
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<a name="top"></a>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-02140-0630" href="XbpCrt()$fontHeight.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-02140-1920" href="XbpCrt()$dropFont.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="Hd1">XbpCrt:dropZone</h1>
+<p class="Para"><a id="REF-02140-2020"></a>Determines whether the object is a drop zone.
+
+
+<br>&nbsp;
+<table border="0" cellspacing="0" cellpadding="0">
+<tr><td align="right" class="iVarAttr">   Attribute: &nbsp;</td><td align="left"  class="iVarAttr">EXPORTED</td></tr>
+<tr><td align="right" class="iVarAttr">   Data type: &nbsp;</td><td align="left"  class="iVarAttr">Logical (.F.)</td></tr>
+</table>
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The instance variable <i>:dropZone</i> determines whether the XbpCrt
+object accepts items dropped during drag'n drop operations. If an
+Xbase++ application assigns the value .T. (true), The object serves
+as a target for drag operations. If an item is being dragged over 
+a drop zone, a different type of cursor is displayed
+as a visual reference for the user. If .F. (false) is assigned to
+<i>:dropZone</i>, items dropped on the XbpCrt object are ignored.
+
+</p><p class="Para">If an item is dragged over a drop zone, the XbpCrt object notifies 
+the application by sending messages as soon as the item is being 
+dragged inside the object's bounding rectangle. The messages sent 
+allow the application to take action depending on both the type of 
+item being dragged as well as on the operations performed with it.
+See the callbacks <a id="REF-02140-7870" href="XbpCrt()xbeP_DragEnter.html">:dragEnter()</a>,
+<a id="REF-02140-8050" href="XbpCrt()xbeP_DragMotion.html">:dragMotion()</a>,
+<a id="REF-02140-8210" href="XbpCrt()xbeP_DragLeave.html">:dragLeave()</a>,
+<a id="REF-02140-8310" href="XbpCrt()xbeP_DragDrop.html">:dragDrop()</a> for further information.
+
+</p><p class="Para"><b>Note:</b> To enable an XbpCrt object for receiving drop 
+zone-specific events, mouse events must be enabled by a call to 
+SetMouse(.T.)! Otherwise, items dragged via the mouse over the 
+object are ignored.
+
+</p><pre class="Code">  //
+  // Example for implementing event processing for a drop zone
+  // in Hybrid Mode. The example accepts only files dragged over 
+  // from the Windows Shell. Other items, such as text or images, 
+  // are ignored.
+  //
+  #include "XBP.CH"
+  #include "AppEvent.CH"
+
+  PROCEDURE Main()
+   LOCAL oCrt       := SetAppWindow()
+   LOCAL cBuffer    := Space(35)
+   LOCAL GetList    := {}
+   LOCAL bDataValid := .F.
+
+    SetMouse( .T. )
+
+    oCrt:UseShortCuts := .T.
+    oCrt:DropZone     := .T.
+
+    //
+    // Assign code blocks for processing the drop
+    // zone-specific notifications
+    //
+    oCrt:dragEnter    := {|aState,oData| HandleDragEnter(aState,oData,@bDataValid)}
+    oCrt:dragMotion   := {|aState,uNIL | HandleDragMotion(aState,bDataValid)}
+    oCrt:dragDrop     := {|aState,oData| HandleDragDrop(aState,oData,bDataValid)}
+
+    SET SCOREBOARD OFF
+    SetColor( "N/W, W+/B, B/W, R/W, W+/N" )
+    CLS
+
+    @  20, 0 TO 24,79 DOUBLE
+
+    ColorSelect(3)
+    @ 21, 9 SAY "Simple Hybrid Mode drop zone example. The @..GET field"
+    @ 23, 9 SAY "only accepts dropped files. It rejects other formats."
+    ColorSelect(0)
+
+    //
+    // Create a @..GET object. The XbpCrt object
+    // only accepts files dropped over the @..GET.
+    //
+    @ 5,1 SAY "Drop File here:  " GET cBuffer PICTURE "@!" 
+
+    DO WHILE .T.
+      READ SAVE
+      IF LastAppEvent() == xbeP_Close
+         QUIT
+      ENDIF
+      GetRefresh(GetList)
+    ENDDO    
+  RETURN
+
+
+  // Handle xbeP_DragEnter event. The function ensures
+  // that items other than files are rejected. 
+  FUNCTION HandleDragEnter( aState, oData, bDataValid )
+    LOCAL oGet := GetActive()
+    LOCAL aPos := aState[2]
+
+     IF oData:QueryGetFormat(XBPCLPBRD_FILELIST) == .F.
+        bDataValid := .F.
+        RETURN XBP_DROPMODE_NONE
+     ENDIF
+
+     bDataValid := .T.
+
+     IF oGet == NIL .OR. ;
+        aPos[1] &lt; oGet:Row .OR. aPos[1] &gt; oGet:Row .OR.;
+        aPos[2] &lt; oGet:Col .OR. aPos[2] &gt; oGet:Col + oGet:Width -1
+        RETURN XBP_DROPMODE_NONE
+     ENDIF  
+  RETURN XBP_DROPMODE_COPY
+
+
+  // Handle xbeP_DragMotion event. The function rejects
+  // items at positions other than over the @..GET
+  // object.
+  FUNCTION HandleDragMotion( aState, bDataValid )
+    LOCAL oGet := GetActive()
+    LOCAL aPos := aState[2]
+
+     IF oGet == NIL .OR. ;
+        aPos[1] &lt; oGet:Row .OR. aPos[1] &gt; oGet:Row .OR.;
+        aPos[2] &lt; oGet:Col .OR. aPos[2] &gt; oGet:Col + oGet:Width -1
+        RETURN XBP_DROPMODE_NONE
+     ENDIF
+
+     IF bDataValid == .F.
+        oGet:VarPut( "(No File!)" )
+        oGet:SetFocus()
+        RETURN XBP_DROPMODE_NONE
+     ENDIF
+  RETURN XBP_DROPMODE_COPY
+
+
+  // Handle xbeP_DragDrop event. The function enters
+  // the name of the first file being dropped to the
+  // @..GET object's buffer for demonstrational purposes
+  FUNCTION HandleDragDrop( aState,oData )
+   LOCAL aFiles := oData:GetData( XBPCLPBRD_FILELIST )
+   LOCAL oGet   := GetActive()
+
+     IF oGet == NIL
+        RETURN XBP_DROPMODE_NONE
+     ENDIF
+
+     oGet:VarPut( aFiles[1] )
+     oGet:SetFocus()
+  RETURN XBP_DROPMODE_COPY
+
+
+  // Refresh/update the objects in the 
+  // GetList
+  PROCEDURE GetRefresh( GetList )
+   LOCAL i, imax := Len(GetList)
+   LOCAL oGet, nRow := Row(), nCol := Col()
+
+    SET CURSOR OFF
+
+    FOR i:=1 TO imax
+       oGet := GetList[i]
+       oGet:updateBuffer()
+    NEXT
+    SET CURSOR ON
+    SetPos( nRow, nCol )
+  RETURN
+</pre>
+
+<a name="Bottom">&nbsp;</a>
+</body>
+</html>

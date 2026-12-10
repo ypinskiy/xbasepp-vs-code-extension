@@ -1,0 +1,219 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DbImport()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04180-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04190-0000" href="DbInfo().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04170-0000" href="DbGoTop().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DbImport().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DbImport().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DbImport().html#Example')">Example</a>
+</li>
+<li>
+<a href="DbImport().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DbImport()</h1>
+<a id="REF-04180-0010"></a><p class="descr">Imports data from a file into a work area.
+
+</p>
+<a name="syntax" /><pre class="Syntax">DbImport( &lt;cFilename&gt;, ;
+         [&lt;aFieldnames&gt;], ;
+         [&lt;bForCondition&gt;], ;
+         [&lt;bWhileCondition&gt;], ;
+         [&lt;nCount&gt;], ;
+         [&lt;xRecordID&gt;], ;
+         [&lt;lRest&gt;], ;
+         [&lt;cDbeName&gt;], ;
+         [&lt;aDbeInfo&gt;] ) --&gt; NIL
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cFilename&gt;
+</dt><dd><p class="Para"><i>&lt;cFilename&gt;</i> is a character string containing the name of the source
+file from which records are imported into a work area.
+</p></dd><dt>&lt;aFieldNames&gt; := { [&lt;cField,...&gt;] }
+</dt><dd><p class="Para"><i>&lt;aFieldNames&gt;</i> is an optional array specifying the name of fields
+copied from the file <i>&lt;cFilename&gt;</i>. Each array element must contain a
+character string containing a field name. By default all fields are
+imported from the file into the work area.
+</p></dd><dt>&lt;bForCondition&gt;
+</dt><dd><p class="Para"><i>&lt;bForCondition&gt;</i> is an optional code block containing a condition as
+a logical expression. Only those records for which
+<i>&lt;bForCondition&gt;</i> provides the value .T. (true) are imported.
+</p></dd><dt>&lt;bWhileCondition&gt;
+</dt><dd><p class="Para"><i>&lt;bWhileCondition&gt;</i> is an optional code block containing a condition
+as a logical expression. As long as this code block returns the value
+.T. (true), records are imported. The import operation is
+terminated as soon as <i>&lt;bWhileCondition&gt;</i> returns the value .F.
+(false).
+</p></dd><dt>&lt;nCount&gt;
+</dt><dd><p class="Para"><i>&lt;nCount&gt;</i> optionally determines the number of records imported
+beginning with the current record in <i>&lt;cFilename&gt;</i>. By default
+the current record initially is the first record. It can be changed
+by specifying <i>&lt;xRecordID&gt;</i>.
+</p></dd><dt>&lt;xRecordID&gt;
+</dt><dd><p class="Para"><i>&lt;xRecordID&gt;</i> is a record ID (for DBF files it is the record number)
+which can be optionally specified. If it is included, the data import
+begins with the specified record of <i>&lt;cFileName&gt;</i>. If the
+value .T. (true) was specified for <i>&lt;lRest&gt;</i>, all subsequent data
+records are imported. Otherwise, only the record <i>&lt;xRecordID&gt;</i>
+is imported.
+</p></dd><dt>&lt;lRest&gt;
+</dt><dd><p class="Para">The optional logical value <i>&lt;lRest&gt;</i> specifies whether all data
+records from the file <i>&lt;cFilename&gt;</i> are imported (<i>&lt;lRest&gt;==.F.</i>),
+or only the records from the current to the last record
+(<i>&lt;lRest&gt;==.T.</i>). The default value is .F. (false), meaning all data
+records are imported. Specifying <i>&lt;xRecordID&gt;</i> controls which record
+in <i>&lt;cFilename&gt;</i> is the first record imported. If
+<i>&lt;xRecordID&gt;</i> is specified and <i>&lt;lRest&gt;</i> has the value .T. (true),
+all subsequent records are also imported. If <i>&lt;xRecordID&gt;</i> is
+specified but <i>&lt;lRest&gt;</i> has the value .F. (false), only the data
+record <i>&lt;xRecordID&gt;</i> is imported.
+</p></dd><dt>&lt;cDbeName&gt;
+</dt><dd><p class="Para"><i>&lt;cDbeName&gt;</i> is a character string containing the name of a
+previously loaded database engine. This optional argument specifies the
+database engine used to manage the file <i>&lt;cFilename&gt;</i>. By default the
+file <i>&lt;cFilename&gt;</i> is opened using the database engine selected by
+DbeSetDefault().
+</p></dd><dt>&lt;aDbeInfo&gt; := { {&lt;nDefine&gt;,&lt;xValue&gt;}, ... }
+</dt><dd><p class="Para"><i>&lt;aDbeInfo&gt;</i> is an optional two dimensional array. It contains
+database engine settings set before the opening of the file
+<i>&lt;cFilename&gt;</i>. Each element contains a subarray of two elements. The
+first element of the subarray is <i>&lt;nDefine&gt;</i> and must be a #define
+constant. The second element <i>&lt;xValue&gt;</i> contains the value for the
+setting (see DbeInfo()).
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of DbImport() is always NIL.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function DbImport() imports records from a file
+<i>&lt;cFilename&gt;</i> into a work area. If the function is called without the
+alias operator, data is imported into the current work area. The file
+format of the source file and the database engine (DBE) used to manage
+it can be specified by the argument <i>&lt;cDbeName&gt;</i>. This allows file
+formats to be converted. If the source file <i>&lt;cFilename&gt;</i> has a file
+format different than the file open in the work area, the corresponding
+DBE must already be loaded under the name <i>&lt;cDbeName&gt;</i>. Loading
+database engines is done using the function DbeLoad().
+</p><p class="Para">The number of fields (columns) to be imported can be limited by
+specifying field names in the array <i>&lt;aFieldnames&gt;</i>. The number of
+records to be imported can also be limited. This is done by specifying
+conditions or by explicitly specifying the number of data records to
+import. When SET DELETED is set to ON, records with a deletion flag are
+not imported. If this switch is set to OFF, data records are imported
+from the source file even if they have a deletion flag.
+</p><p class="Para">If the file containing the data to import has a different format, the
+corresponding database engine (DBE) must be loaded and the name
+<i>&lt;cDbeName&gt;</i> of the this DBE must be specified. When the DBE allows
+it, the import format can be modified in certain ways by the
+configuration of the DBE. That applies to the DBEs SDFDBE (System Data
+Format) and DELDBE (Delimited Format). A two dimensional array
+containing information for the configuration can be passed as the
+parameter <i>&lt;aDbeInfo&gt;</i>. Only the DATA components of a DBE can be
+configured. The values from <i>&lt;aDbeInfo&gt;</i> are passed to the function
+DbeInfo(). After the data imported, the configuration of the DBE is
+reset to what it was prior to the call to DbImport().
+</p><p class="Para"><b>Caution:</b> If data is imported from a file in SDF format which was
+not created by an Xbase++ application, a structure file must be created
+if necessary (see the specification of the SDF database engine in the
+chapter <a id="REF-10070-0000" href="../xppdbes/SDFDBE_(DATA_component).html">"The Xbase++ Database Engine"</a>
+in the Xbase++ documentation)
+</p>
+<h3 class="Heading" id="REF-04180-0280"><a name="Example">Import data into a work area </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-04180-0280"></a><pre class="Code">// In the example, data from an ASCII file in the SDF
+// format is appended to data for an item file in the
+// DBF format. Numeric values in the ASCII file have a
+// decimal comma instead of a decimal point. In conjunction
+// with the program example the structure file for the
+// import file is specified.
+
+   PROCEDURE Test
+
+      ? DbeSetDefault()                           // result: DBFNTX
+
+      ? DbeLoad( "SDFDBE" )                       // result: .T.
+
+      USE Item
+
+      DbImport( "NewItem.txt", ;                  // import file
+               {"ItemNo","Item","Price"},,,,,,;   // fields
+               "SDFDBE", ;                        // DBE
+               { {SDFDBE_DECIMAL_TOKEN, ","} } )  // decimal comma not
+                                                  // decimal point
+      CLOSE Item
+   RETURN
+
+// Example for a structure file for the definition of fields in
+// SDF format (the file name is NEWITEM.SDF)
+
+/*
+   [INFO]
+   file=NEWITEM.TXT
+   fieldcount=3
+   recsize=34
+   reccount=10
+   [FIELDS]
+   ITEMNO=C,6,0
+   ITEM=C,20,0
+   PRICE=N,8,2
+   [END]
+*/
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="APPEND_FROM.html">APPEND FROM</a>
+<br>
+<a href="DbAppend().html">DbAppend()</a>
+<br>
+<a href="DbeInfo().html">DbeInfo()</a>
+<br>
+<a href="DbExport().html">DbExport()</a>
+<br>
+<a href="DbInfo().html">DbInfo()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

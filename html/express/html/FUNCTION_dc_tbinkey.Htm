@@ -1,0 +1,116 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_tbinkey()</h2>
+<h3>A special version of INKEY() for adding mouse to Tbrowse system</h3>
+ DC_TBINKEY() is used to easily convert existing Tbrowse
+ systems to work with a mouse.   In most case, simply replacing
+ the call to INKEY() in the Tbrowse key input handler to a call
+ DC_TBINKEY() is all that's required.
+
+<h3>Syntax:</h3><pre>DC_TBInkey ( <a href=#dc_tbinkey:oObject>&#060oObject&#062</a>, ;
+             <a href=#dc_tbinkey:nDelay>&#060nDelay&#062</a>, ;
+             [<a href=#dc_tbinkey:aButtons>&#060aButtons&#062</a>], ;
+             [<a href=#dc_tbinkey:aNavigate>&#060aNavigate&#062</a>], ;
+             [<a href=#dc_tbinkey:nStartRow>&#060nStartRow&#062</a>], ;
+             [<a href=#dc_tbinkey:nEndRow>&#060nEndRow&#062</a>] ) -&#062 nInkeyVal      
+
+
+</pre>
+<h3>Returns:</h3><pre> A numeric value equivalent to one of the following:
+
+  a.  -101 if the mouse is clicked within the navigation region.
+
+  b.  The INKEY value of any key pressed.
+ 
+  c.  The value in &#060aButtons&#062, element #5 if the mouse is
+      clicked in an &#060aButtons&#062 region.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_tbinkey:oObject"></a>&#060oObject&#062 is the name of the Tbrowse object to mouse.
+
+<a name="dc_tbinkey:nDelay"></a>&#060nDelay&#062 is the amount of seconds to wait for a key click or
+mouse click.  If zero, then wait forever.
+
+<a name="dc_tbinkey:aButtons"></a>&#060aButtons&#062 is an optional multi-dimensional array of mouse-
+buttons that must meet the criteria specified for the
+DC_MOUSEKEY() function.  If the mouse is clicked within a
+specified region the value returned by will be the key value
+passed in the array.
+
+<a name="dc_tbinkey:aNavigate"></a>&#060aNavigate&#062 is an optional multi-dimensional array of mouse-
+button coordinates to be used for navigation.  There are a
+total of 10 sub-arrays required, each with 4 numeric elements
+designating the coordinates on the screen.  If the mouse is
+clicked within the specified coordinates, then the activity
+will be performed.
+
+Subarray  Description                         Default
+--------  -----------                         ------------
+   1      Pan Left  (same as K_CTRL_LEFT)     o:nLeft-1
+   2      Pan Right (same as K_CTRL_RIGHT)    o:nRight+1
+   3      Move up one Row (same as K_UP)      o:nTop+1
+   4      Move down one Row (same as K_DOWN)  o:nBottom-1
+   5      Page Up (same as K_PGUP)            o:nTop
+   6      Page Down (same as K_PGDN)          o:nBottom
+   7      Pan Home (same as K_CTRL_HOME)      Col 0
+   8      Pan End (same as K_CTRL_END)        Col 79
+   9      Top (same as K_CTRL_PGUP)           Row 0
+  10      Bottom (same as K_CTRL_PGDN)        MaxRow()
+
+If no array is passed, then the coordinates for the above
+functions will be equivalent to the default values.
+
+Note:  Due to Tbrowse limitations, DC_TBINKEY() calculates
+the active area of the screen by scanning the columns in
+the object to determine the number of heading and footing
+rows.  This can slow down operation, therefore, to regain
+speed it is recommended that you pass two parameters:
+
+<a name="dc_tbinkey:nStartRow"></a>&#060nStartRow&#062 - Starting data row (screen row)
+<a name="dc_tbinkey:nEndRow"></a>&#060nEndRow&#062 - Ending data row (screen row)
+
+
+</pre>
+<h3>Examples:</h3><pre> // Start of Tbrowse Key Check routine
+ do while lastkey()#27 
+   do while !b:stabilize()
+   enddo
+   k := DC_TBINKEY(b,0,,,5,22)
+   do case
+     case k=K_DOWN
+       b:down()
+     case k=K_UP
+       b:up()
+     case k=K_PGDN
+       b:pagedown()
+     case k=K_PGUP
+       b:pageup()
+     case k=K_CTRL_PGUP
+       b:gotop()
+     case k=K_CTRL_PGDN
+       b:gobottom()
+     case k=K_RIGHT
+       b:right()
+     case k=K_LEFT
+       b:left()
+     case k=K_HOME
+       b:home()
+     case k=K_END
+       b:end()
+     case k=K_CTRL_LEFT
+       b:panleft()
+     case k=K_CTRL_RIGHT
+       b:panright()
+     case k=K_CTRL_HOME
+       b:panhome()
+     case k=K_CTRL_END
+       b:panend()
+   endcase
+ enddo
+ 
+</pre>
+<h3>Files:</h3><pre>_DCTBINK.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_inkey.HTM">dc_inkey()</A>
+   <A HREF="FUNCTION_dc_mousekey.HTM">dc_mousekey()</A>
+</pre>
+</html>

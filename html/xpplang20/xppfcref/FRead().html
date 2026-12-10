@@ -1,0 +1,234 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>FRead()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-05230-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-05240-0000" href="FReadStr().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-05220-0000" href="Found().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="FRead().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="FRead().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('FRead().html#Example')">Example</a>
+</li>
+<li>
+<a href="FRead().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">FRead()</h1>
+<a id="REF-05230-0010"></a><p class="descr">Reads a character string from a file into a memory variable.
+
+</p>
+<a name="syntax" /><pre class="Syntax">FRead( &lt;nHandle&gt;, @&lt;cBuffer&gt;, &lt;nBytes&gt; ) --&gt; nBytes
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nHandle&gt;
+</dt><dd><p class="Para"><i>&lt;nHandle&gt;</i> is an integer numeric value returned from either
+FCreate() or FOpen(). It is the file handle for the file provided by
+the operating system.
+</p><p class="Para">Alternatively, constants defined in FILEIO.CH can be specified for
+<i>&lt;nHandle&gt;</i>. They indicate a standard device.
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Predefined file handles for standard devices</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2"> *) Not supported by Windows 95</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>FH_STDIN</td>
+<td>Standard input</td>
+</tr>
+
+<tr>
+<td>FH_STDOUT</td>
+<td>Standard output</td>
+</tr>
+
+<tr>
+<td>FH_STDERR *)</td>
+<td>Standard error</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</dd><dt>&lt;cBuffer&gt;
+</dt><dd><p class="Para"><i>&lt;cBuffer&gt;</i> is the name of a memory variable. Before the call to
+FRead() it must already contain a character string (character buffer)
+long enough to hold the specified number of characters <i>&lt;nBytes&gt;</i>
+from the file. <i>&lt;cBuffer&gt;</i> must be passed by reference to the
+function FRead() so that the characters read from the file can be placed
+in this memory variable. The reference operator (@) must be placed in
+front of the argument <i>&lt;cBuffer&gt;</i> to do this.
+</p></dd><dt>&lt;nBytes&gt;
+</dt><dd><p class="Para"><i>&lt;nBytes&gt;</i> specifies the number of characters to read from the file.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">FRead() returns an integer numeric value. It corresponds to the number
+of bytes which could actually be read from the file. The return value
+should be the same as the value of <i>&lt;nBytes&gt;</i>. A return value less
+than <i>&lt;nBytes&gt;</i> indicates that the end of the file was reached or a
+read error occurred.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The low level file function FRead() reads characters from a file into a
+memory variable previously initialized to be long enough to hold the
+data. <i>&lt;nBytes&gt;</i> characters are read starting at the current file
+pointer position.
+</p><p class="Para">The file pointer is moved forward <i>&lt;nBytes&gt;</i> by the read process,
+unless the end of the file is reached. FRead() reads all characters,
+including Chr(0), into the memory variable. This differs from the
+function FReadStr(), which stops reading characters from the file when
+the character Chr(0) is found. To move the file pointer without reading
+characters, the function FSeek() is used.
+</p><p class="Para">When FRead() reaches the end of the file, the function returns a value
+less than <i>&lt;nBytes&gt;</i> and the return value of the function FError() is
+zero. If an error occurs during the read, FRead() also returns a value
+less than <i>&lt;nBytes&gt;</i>, but FError() provides an error code not equal
+to zero.
+</p>
+<h3 class="Heading" id="REF-05230-0170"><a name="Example">FRead() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example a file is created and a character string
+// is written into it. Then the character string is read
+// illustrating several possible possibilities for FRead().
+
+   #include "Fileio.ch"
+
+   PROCEDURE Main
+      LOCAL cBuffer, nHandle, nBytes, nPointer
+
+      nHandle := FCreate( "NEWFILE.TXT", FC_NORMAL )
+      FWrite( nHandle , "Xbase++" )
+      FClose( nHandle )
+
+      nHandle  := FOpen( "NEWFILE.TXT" , FO_READ )
+      cBuffer  := Space(4)
+      nPointer := 0
+
+      ? nBytes   := FRead(nHandle, @cBuffer, 4) // result: 4
+      ? nPointer += nBytes                      // result: 4
+      ? cBuffer                                 // result: Xbas
+
+      ? nBytes   := FRead(nHandle, @cBuffer, 4) // result: 3
+      ? nPointer += nBytes                      // result: 7
+      ? cBuffer                                 // result: e++s
+
+      ? nBytes   := FRead(nHandle, @cBuffer, 4) // result: 0
+      ? nPointer += nBytes                      // result: 7
+      ? cBuffer                                 // result: e++s
+
+      ? FSeek(nHandle, -nPointer, FS_RELATIVE)  // result: 0
+
+      cBuffer  := "XXXXXXXXXX"
+      ? nBytes := FRead(nHandle, @cBuffer, 10)  // result: 7
+      ? cBuffer                                 // result: Xbase++XXX
+
+      FClose( nHandle )
+      FErase( "NEWFILE.TXT" )
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Bin2i().html">Bin2i()</a>
+<br>
+<a href="Bin2l().html">Bin2l()</a>
+<br>
+<a href="Bin2u().html">Bin2u()</a>
+<br>
+<a href="Bin2w().html">Bin2w()</a>
+<br>
+<a href="FClose().html">FClose()</a>
+<br>
+<a href="FCreate().html">FCreate()</a>
+<br>
+<a href="FError().html">FError()</a>
+<br>
+<a href="FOpen().html">FOpen()</a>
+<br>
+<a href="FReadStr().html">FReadStr()</a>
+<br>
+<a href="FSeek().html">FSeek()</a>
+<br>
+<a href="FWrite().html">FWrite()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+Fileio.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

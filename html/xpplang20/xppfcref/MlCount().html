@@ -1,0 +1,142 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>MlCount()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-06390-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-06400-0000" href="MlCtoPos().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-06380-0000" href="Min().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="MlCount().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="MlCount().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('MlCount().html#Example')">Example</a>
+</li>
+<li>
+<a href="MlCount().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">MlCount()</h1>
+<a id="REF-06390-0010"></a><p class="descr">Determines the number of lines in a character string or memo field.
+
+</p>
+<a name="syntax" /><pre class="Syntax">MlCount( &lt;cString&gt;  , ;
+        [&lt;nLineLen&gt;], ;
+        [&lt;nTabSize&gt;], ;
+        [&lt;lWrap&gt;]     ) --&gt; nLineCount
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cString&gt;
+</dt><dd><p class="Para"><i>&lt;cString&gt;</i> is a character string expression or memo field whose line
+count is returned.
+</p></dd><dt>&lt;nLineLen&gt;
+</dt><dd><p class="Para"><i>&lt;nLineLen&gt;</i> is an integer numeric value specifying the maximum
+length of a line in <i>&lt;cString&gt;</i>. The default is 79 characters per
+line.
+</p></dd><dt>&lt;nTabSize&gt;
+</dt><dd><p class="Para"><i>&lt;nTabSize&gt;</i> indicates the tab size. The default value is 4
+characters per tab. The tab size can be a maximum value of
+<i>&lt;nLineLen&gt; - 1</i>.
+</p></dd><dt>&lt;lWrap&gt;
+</dt><dd><p class="Para">The logical value <i>&lt;lWrap&gt;</i> specifies whether automatic word wrap is
+taken into consideration. The default value is .T. (true) which
+indicates that automatic word wrap should be taken into consideration.
+When the value .F. (false) is specified, word wrap is not taken into
+consideration.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">MlCount() returns the total number of lines in <i>&lt;cString&gt;</i> as an
+integer. The number of lines depends on the formatting specified by the
+line length <i>&lt;nLineLen&gt;</i>, tab size <i>&lt;nTabSize&gt;</i>, and word wrap
+<i>&lt;lWrap&gt;</i> arguments.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The memo function MlCount() determines the number of lines in a
+formatted character string based on the number of characters per line.
+It is often used with the function MemoLine() to extract text line by
+line.
+</p><p class="Para">If automatic word wrap is taken into consideration (.T. is passed for
+<i>&lt;lWrap&gt;</i>), the last word in a line is wrapped to the next line if it
+does not fit completely on the current line. When <i>&lt;lWrap&gt;</i> contains
+the value .F., lines are defined by the presence of a hard return
+(Chr(13)+Chr(10)).
+</p>
+<h3 class="Heading" id="REF-06390-0160"><a name="Example">MlCount() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, the number of printed pages required
+// to print all entries for the memo field "Memo" is
+// determined.
+
+   PROCEDURE Main
+      LOCAL nLineLen := 60
+      LOCAL nEntries := 0 , nTotal := 0
+
+      USE Address NEW
+
+      DO WHILE .NOT. Eof()
+         IF ! Empty( Address-&gt;Memo )
+            nEntries ++
+            nTotal   += MlCount( Address-&gt;Memo, nLineLen )
+         ENDIF
+         SKIP
+      ENDDO
+
+      ? "Total memos:", nEntries
+      ? "Print pages:", Int( nTotal / 63 )
+
+      USE
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="MemoLine().html">MemoLine()</a>
+<br>
+<a href="MemoTran().html">MemoTran()</a>
+<br>
+<a href="MlPos().html">MlPos()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,483 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Operations with character values</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-00530-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BGS";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-00540-0000" href="Operations_with_memos.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-00520-0000" href="Operations_and_Operators_for_Simple_Data_Types.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Operations with character values</span>
+<a id="REF-00530-0010"></a><p class="Para">
+Character strings are a series of ASCII characters enclosed in a set
+delimiting characters (see table). The operators that work with values
+of "character" data type include the concatenation, comparison and
+assignment operators. Concatenation means "addition of characters" and
+describes combining two character values in order to form a new
+character string. The following table lists all of the operators which
+can be used with values of "character" data type:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Operators for character values:</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Operator</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td> "" '' []</td>
+<td>Delimiters for literal character values</td>
+</tr>
+
+<tr>
+<td> +</td>
+<td>Concatenation of character strings</td>
+</tr>
+
+<tr>
+<td> -</td>
+<td>Concatenation of two character strings without blank spaces</td>
+</tr>
+
+<tr>
+<td> ==</td>
+<td>Tests whether two character strings are identical</td>
+</tr>
+
+<tr>
+<td> $ .IN.</td>
+<td>Tests whether substring is contained in a character string</td>
+</tr>
+
+<tr>
+<td> != &lt;&gt; #</td>
+<td>Tests whether two character values are not equal</td>
+</tr>
+
+<tr>
+<td> &gt;</td>
+<td>Comparison: greater than</td>
+</tr>
+
+<tr>
+<td> &gt;=</td>
+<td>Comparison: greater than or equal</td>
+</tr>
+
+<tr>
+<td>  =</td>
+<td>Comparison: equal</td>
+</tr>
+
+<tr>
+<td> &lt;=</td>
+<td>Comparison: less than or equal</td>
+</tr>
+
+<tr>
+<td> &lt;</td>
+<td>Comparison: less than</td>
+</tr>
+
+<tr>
+<td> =</td>
+<td>Assignment</td>
+</tr>
+
+<tr>
+<td> :=</td>
+<td>Inline assignment</td>
+</tr>
+
+<tr>
+<td> +=</td>
+<td>Inline concatenation of characters</td>
+</tr>
+
+<tr>
+<td> -=</td>
+<td>Inline concatenation of two character strings without blank spaces</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">Four operators can be used for concatenating character values. Of these,
+two are inline operators:
+
+</p><pre class="Code">      cOne := "One   "
+      cTwo := "Two  "
+      ? "|"+ cOne + cTwo + "|"         // result: |One   Two  |
+      ? "|"+ cOne - cTwo + "|"         // result: |OneTwo     |
+
+      ? "|"+ cOne += cTwo + "|"        // result: |One   Two  |
+      ? "|"+ cOne -= cTwo + "|"        // result: |One   TwoTwo     |
+</pre>
+<p class="Para">Concatenating characters using the minus operator causes blank spaces at
+the end of the left operand to be removed and attached to the end of the
+resulting character string.
+</p><p class="Para">The operator <i>==</i> performs a binary comparison between two character
+strings and determines whether two character values <i>cLeft</i> and
+<i>cRight</i> are identical:
+
+</p><pre class="Code">      cLeft  := "Xbase++"
+      cRight := "Xbase++   "
+
+      ? cLeft == cRight                // result: .F.
+      ? cLeft == RTrim(cRight)         // result: .T.
+</pre>
+<p class="Para"><a id="REF-00530-0080" name="REF-00530-0080"></a><span class="updated">The settings <i>SET EXACT</i> and <i>SET LEXICAL</i> are considered by all
+other comparison operators when comparing characters or character
+strings. 
+When SET LEXICAL is set to OFF (default setting), characters are 
+compared with each other based on the collation table specified via the
+<a id="REF-08640-0000" href="../xppfcref/SET_COLLATION.html">SET COLLATION</a> command. 
+</span></p><p class="Para">With <i>SET EXACT OFF</i> characters are compared up to the length of the
+right character string <i>cRight</i>. When <i>SET EXACT ON</i> is set, the
+string are compared up to the length of the left character string
+<i>cLeft</i>. Blank spaces (<i>Chr(32)</i>) at the end of the two character
+strings are not considered. If <i>cRight</i> contains a null string
+(<i>""</i>), the simple equality operator = always returns the value
+<i>.T.</i> (true) when <i>SET EXACT OFF</i> is set. It always returns the
+value <i>.F.</i> (false) if <i>SET EXACT ON</i> is set,. The other
+comparison operators &lt;&gt;, &gt;, &gt;=, &lt;, &lt;= perform similar comparisons.
+
+</p><pre class="Code">      cLeft  := "Xbase++"
+      cRight := "Xbase++   "
+
+      SET EXACT OFF
+      ? cLeft = cRight                 // result: .F.
+      ? cLeft = ""                     // result: .T.
+
+      SET EXACT ON
+      ? cLeft = cRight                 // result: .T.
+      ? cLeft = ""                     // result: .F.
+</pre>
+<p class="Para"><i>SET LEXICAL ON</i> has precedence over <i>SET EXACT ON</i>. With <i>SET
+LEXICAL ON</i>, character comparisons are made on the basis of the
+lexical character value defined by the country specific settings of the
+operating system. The lexical value of one or more characters can be redefined using
+the function <i>SetLexrule()</i> (see the reference documentation for <a id="REF-07310-0000" href="../xppfcref/SetLexRule().html">SetLexrule()</a>).
+</p><p class="Para">When <i>SET LEXICAL ON</i> is set, character strings whose lexical
+meanings are identical but whose actual characters are different can be
+compared with each other. The definition of lexical comparison rules
+with <i>SetLexrule()</i> is appropriate for language specific special
+characters like the German umlauts or the German "&szlig;":
+
+</p><pre class="Code">      SetLexrule( "&uuml;" , "ue" )         // &uuml;  -&gt; ue
+      SetLexrule( "ay", "ei" )         // ay -&gt; ei
+      SetLexrule( "&szlig;" , "ss" )         // &szlig;  -&gt; ss
+
+      SET LEXICAL OFF
+
+      ? "Gr&uuml;&szlig;e"  = "Gruesse"           // result: .F.
+      ? "M&uuml;ller" = "Mueller"           // result: .F.
+      ? "Mayer"  = "Meier"             // result: .F.
+
+      SET LEXICAL ON
+      ? "Gr&uuml;&szlig;e"  = "Gruesse"           // result: .T.
+      ? "M&uuml;ller" = "Mueller"           // result: .T.
+      ? "Mayer"  = "Meier"             // result: .T.
+</pre>
+<a id="REF-00530-0140"></a><p class="Para">
+The following table lists all the functions of the Xbase++ runtime
+library that perform operations on character values or manipulate
+character strings. A short overview of the use of these functions
+follows the table.
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Functions for character values:</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Function</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>Alltrim()</td>
+<td>Removes blank spaces at the beginning and end of a character string</td>
+</tr>
+
+<tr>
+<td>Asc()</td>
+<td>Converts a character to its numeric ASCII code</td>
+</tr>
+
+<tr>
+<td>At()</td>
+<td>Determines start position of a substring in a character string</td>
+</tr>
+
+<tr>
+<td>CtoD()</td>
+<td>Converts character value to date value</td>
+</tr>
+
+<tr>
+<td>Descend()</td>
+<td>Converts character string for descending sorting</td>
+</tr>
+
+<tr>
+<td>Empty()</td>
+<td>Tests whether character value is a null string ("") or contains only white space</td>
+</tr>
+
+<tr>
+<td>FieldPut()</td>
+<td>Assigns character value to field variable</td>
+</tr>
+
+<tr>
+<td>FieldGet()</td>
+<td>Reads character value from field variable</td>
+</tr>
+
+<tr>
+<td>IsAlpha()</td>
+<td>Tests whether first character is a letter</td>
+</tr>
+
+<tr>
+<td>IsDigit()</td>
+<td>Tests whether first character is a digit</td>
+</tr>
+
+<tr>
+<td>IsLower()</td>
+<td>Tests whether first character is a lowercase letter</td>
+</tr>
+
+<tr>
+<td>IsUpper()</td>
+<td>Tests whether first character is an uppercase letter</td>
+</tr>
+
+<tr>
+<td>Left()</td>
+<td>Extracts characters starting at the left</td>
+</tr>
+
+<tr>
+<td>Len()</td>
+<td>Determines the length of a character string</td>
+</tr>
+
+<tr>
+<td>Lower()</td>
+<td>Converts character string to lowercase letters</td>
+</tr>
+
+<tr>
+<td>LTrim()</td>
+<td>Removes blank spaces at the beginning of a character string</td>
+</tr>
+
+<tr>
+<td>PadC()</td>
+<td>Attaches fill characters on the left and the right</td>
+</tr>
+
+<tr>
+<td>PadL()</td>
+<td>Attaches fill characters on the left</td>
+</tr>
+
+<tr>
+<td>PadR()</td>
+<td>Attaches fill characters on the right</td>
+</tr>
+
+<tr>
+<td>Rat()</td>
+<td>Returns start position of a string within a character string searching from the right</td>
+</tr>
+
+<tr>
+<td>Replicate()</td>
+<td>Repeats character string</td>
+</tr>
+
+<tr>
+<td>Right()</td>
+<td>Extracts characters starting at the right</td>
+</tr>
+
+<tr>
+<td>RTrim()</td>
+<td>Removes blank spaces at the end of a character string</td>
+</tr>
+
+<tr>
+<td>SetLexRule()</td>
+<td>Sets lexical comparison rule for character</td>
+</tr>
+
+<tr>
+<td>Space()</td>
+<td>Creates character string containing blank spaces</td>
+</tr>
+
+<tr>
+<td>StrTran()</td>
+<td>Replaces multiple strings within a character string</td>
+</tr>
+
+<tr>
+<td>Stuff()</td>
+<td>Replaces simple string in a character string</td>
+</tr>
+
+<tr>
+<td>SubStr()</td>
+<td>Extracts a substring from a character string</td>
+</tr>
+
+<tr>
+<td>Transform()</td>
+<td>Formats character string for display</td>
+</tr>
+
+<tr>
+<td>Trim()</td>
+<td>Removes blank spaces at the end of a character string (same as RTrim())</td>
+</tr>
+
+<tr>
+<td>Type()</td>
+<td>Determine data type via macro operator</td>
+</tr>
+
+<tr>
+<td>Upper()</td>
+<td>Converts character string to uppercase letters</td>
+</tr>
+
+<tr>
+<td>Val()</td>
+<td>Converts character string to numeric value</td>
+</tr>
+
+<tr>
+<td>Valtype()</td>
+<td>Determines the data type</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">The functions in the table are categorized into groups below and short
+code examples are shown for each group. A detailed description of each
+of these functions is found in the Xbase++ reference documentation.
+
+</p><p class="Para"><b>Extract characters</b>
+</p><pre class="Code">      ? Left("Xbase++", 2)             // result: Xb
+      ? Right("Xbase++", 2)            // result: ++
+      ? SubStr("Xbase++", 2, 4)        // result: base
+</pre>
+<p class="Para"><b>Replace characters</b>
+</p><pre class="Code">      ? StrTran("Xbase++", "++", "-3") // result: Xbase-3
+      ? Stuff("Xbase++", 2, 4 , "tra") // result: Xtra++
+</pre>
+<p class="Para"><b>Functions for blank spaces</b>
+
+</p><pre class="Code">      ? "|"+        "  Xbase++  " +"|" // result: |  Xbase++  |
+      ? "|"+Alltrim("  Xbase++  ")+"|" // result: |Xbase++|
+      ? "|"+  LTrim("  Xbase++  ")+"|" // result: |Xbase++  |
+      ? "|"+  RTrim("  Xbase++  ")+"|" // result: |  Xbase++|
+      ? "|"+   Trim("  Xbase++  ")+"|" // result: |  Xbase++|
+      ? "|"+  Space(11)           +"|" // result: |           |
+</pre>
+<p class="Para"><b>Search characters</b>
+
+</p><pre class="Code">      ? At("base","Xbase++")           // result: 2
+      ? Rat("e"  ,"Xbase++")           // result: 5
+</pre>
+<p class="Para"><b>Convert characters</b>
+
+</p><pre class="Code">      ? Asc("A")                       // result: 65
+      ? CtoD("12/06/94")               // result: 12/06/94
+      ? Lower("XBASE++")               // result: xbase++
+      ? PadC("Xbase++", Chr(176), 11)  // result: 같Xbase++같
+      ? PadL("Xbase++", Chr(176), 11)  // result: 같같Xbase++
+      ? PadR("Xbase++", Chr(176), 11)  // result: Xbase++같같
+      ? Transform("Xbase++", "@!")     // result: XBASE++
+      ? Upper("Xbase++")               // result: XBASE++
+      ? Val("123")                     // result:        123
+</pre>
+<p class="Para"><b>Test character strings</b>
+
+</p><pre class="Code">      ? Empty( Space(11) )             // result: .T.
+      ? IsAlpha("Xbase++")             // result: .T.
+      ? IsDigit("Xbase++")             // result: .F.
+      ? IsLower("Xbase++")             // result: .F.
+      ? IsUpper("Xbase++")             // result: .T.
+      ? Len("Xbase++")                 // result:          7
+</pre>
+<p class="Para"><b>Other functions for character values</b>
+
+</p><pre class="Code">      ? Replicate("Xb",5)              // result: XbXbXbXbXb
+      ? Type("1")                      // result: N
+      ? Valtype("1")                   // result: C
+</pre>
+</div><!-- id="content" -->
+</body>
+</html>

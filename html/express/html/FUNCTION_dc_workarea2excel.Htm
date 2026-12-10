@@ -1,0 +1,95 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_workarea2excel()</h2>
+<h3>Create an Excel Spreadsheet from data in a Work Area</h3>
+DC_WorkArea2Excel() is use to create an Excel spreadsheet (*.XLS)
+file from the data in a workarea.
+
+<h3>Syntax:</h3><pre>DC_WorkArea2Excel( [<a href=#dc_workarea2excel:cExcelFile>&#060cExcelFile&#062</a>], ;
+                   [<a href=#dc_workarea2excel:nOrientation>&#060nOrientation&#062</a>], ;
+                   [<a href=#dc_workarea2excel:lDisplayAlerts>&#060lDisplayAlerts&#062</a>], ;
+                   [<a href=#dc_workarea2excel:lVisible>&#060lVisible&#062</a>], ;
+                   [<a href=#dc_workarea2excel:aFields>&#060aFields&#062</a>], ;
+                   [<a href=#dc_workarea2excel:lAutoFit>&#060lAutoFit&#062</a>], ;
+                   [<a href=#dc_workarea2excel:cDateFormat>&#060cDateFormat&#062</a>], ;
+                   [<a href=#dc_workarea2excel:aFieldEvals>&#060aFieldEvals&#062</a>], ;
+                   [<a href=#dc_workarea2excel:cPassword>&#060cPassword&#062</a>], ;
+                   [<a href=#dc_workarea2excel:lFreezeRow1>&#060lFreezeRow1&#062</a>, ;
+                   [<a href=#dc_workarea2excel:lCsvFallBack>&#060lCsvFallBack&#062</a>], ;
+                   [<a href=#dc_workarea2excel:aColumnNames>&#060aColumnNames&#062</a>] ) -&#062 lStatus
+
+</pre>
+<h3>Returns:</h3><pre>A logical .true. if the spreadsheet could be created, .false. 
+otherwise.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_workarea2excel:cExcelFile"></a>&#060cExcelFile&#062 is the name of the excel file (*.XLS) to be created.
+If this parameter is not passed, the file will be created in the
+same directory as the application .exe and will be named WORKSHEET.XLS.
+
+<a name="dc_workarea2excel:nOrientation"></a>&#060nOrientation&#062 is the orientation of the spreadsheet.  A value of
+1 creates a "portrait" orientation.  A value of 2 creates a
+"landscape" orientation (default).
+
+<a name="dc_workarea2excel:lDisplayAlerts"></a>&#060lDisplayAlerts&#062 will prompt the user if the file being created
+will be overwritten.  The default is .f.
+
+<a name="dc_workarea2excel:lVisible"></a>&#060lVisible&#062 will display the spreadsheet while the cells are being
+filled.  Default is .f.
+
+<a name="dc_workarea2excel:aFields"></a>&#060aFields&#062 is a single-dimensional array of field names to include
+in the spreadsheet.  The columns will be created in the same 
+order as the fields in the array.  If &#060aFields&#062 is not passed
+or is empty, then all fields in the database will be exported.
+
+<a name="dc_workarea2excel:lAutoFit"></a>&#060lAutoFit&#062 will optimize the columns of the spreadsheet to fit
+the data to it's optimum width, otherwise the columns will be
+the width of the database field.  Default is .t.
+
+<a name="dc_workarea2excel:cDateFormat"></a>&#060cDateFormat&#062 is used to format date fields based on excel specs.
+
+This can be:
+'US' = 03/16/2011
+'USSHORT' = 3/16/2011
+'EURO' = 16/03/2011
+'EUROSHORT' = 16/3/2011
+an actual date mask ie.: 'dd-mmm-yyyy' = 16-Mar-2011
+
+<a name="dc_workarea2excel:aFieldEvals"></a>&#060aFieldEvals&#062 is an array of code blocks that is used to custom-format
+the data.
+
+Example:
+
+aFieldEvals := { {'INDEX_NO',{|x|DispIndxNo(x)}}, ;
+                 {'CUST_NO',{|x|LastFromCustNo(x)}} }
+
+Replaces all data from 'INDEX_NO' fields with DispIndxNo(field-&#062Index_no)
+Replaces all data from 'CUST_NO' fields with Customer last name 
+
+<a name="dc_workarea2excel:cPassword"></a>&#060cPassword&#062 is a password to apply to the file to allow viewing by
+Excel.
+
+<a name="dc_workarea2excel:lFreezeRow1"></a>&#060lFreezeRow1&#062 if .TRUE. causes the first row of the Excel sheet to be
+bold font and locked from scrolling.  The default is .FALSE.
+
+<a name="dc_workarea2excel:lCsvFallBack"></a>&#060lCsvFallBack&#062 if .TRUE. will cause the output to be a .CSV file in
+the event that the Excel ActiveX control is not installed.
+
+<a name="dc_workarea2excel:aColumnNames"></a>&#060aColumnNames&#062 is a 1-dimensional array with the names of the
+columns.  The default is the field name.
+
+
+</pre>
+<h3>Examples:</h3><pre>USE CUSTOMER
+
+aFields := { 'CUST_NMBR','CUST_NAME','BALANCE' }
+
+DC_WorkArea2Excel('CUSTOMER.XLS',,,,aFields)
+
+DC_SpawnUrl('CUSTOMER.XLS')
+</pre>
+<h3>Files:</h3><pre>_DCFUNCT.PRG, DCLIPX.DLL, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_excel2workarea.HTM">dc_excel2workarea()</A>
+   <A HREF="FUNCTION_dc_array2excel.HTM">dc_array2excel()</A>
+</pre>
+</html>

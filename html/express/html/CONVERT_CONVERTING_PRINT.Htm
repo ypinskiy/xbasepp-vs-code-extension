@@ -1,0 +1,87 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>CONVERTING PRINT</h2>
+<h3>Converting Printer @..SAYS</h3>
+ Let's look at the following Clipper Print @..SAY scenario:<br><br> We have a columnar report in which we want to give the user
+ the option of choosing a printer, such as a network printer
+ or a fax, a starting and ending page, a font, and the number
+ of rows and columns on the paper.<br><br> The original Clipper report looks like this:<br><br>
+  FUNCTION MyReport ( nCopies )<br><br>  LOCAL nRow, nSaveRec, cScrn, aFor_Sale, i, nPage<br><br>  SELE collect
+  nSaveRec := RecNo()
+  GO TOP<br><br>  aFor_Sale := { 'No','Yes','Not Sure' }<br><br>  SET DEVICE TO PRINT<br><br>  cScrn := DC_WaitOn('Printing..')<br><br>  FOR i := 1 TO nCopies<br><br>    GO TOP
+    nRow := 1
+    nPage := 1
+    DO WHILE !Eof()
+                         
+      IF nRow = 1<br><br>        @ nRow,10 SAY 'My Personal Collection Inventory'
+        @ nRow,50 SAY 'Page ' + Alltrim(Str(nPage))
+        @ nRow,70 SAY Date()<br><br>        nRow += 2<br><br>        @ nRow,0  SAY 'Description'
+        @ nRow,35 SAY 'Type'
+        @ nRow,50 SAY 'Sub-Type'
+        @ nRow,65 SAY 'Cond'
+        @ nRow,71 SAY 'For Sale?'
+        @ nRow,82 SAY 'Value'
+        nRow += 2<br><br>      ELSE
+      
+        @ nRow,0  SAY COLLECT-&#062descrip
+        @ nRow,35 SAY COLLECT-&#062type
+        @ nRow,50 SAY COLLECT-&#062sub_type
+        @ nRow,65 SAY COLLECT-&#062condition
+        @ nRow,71 SAY aFor_Sale[COLLECT-&#062for_sale+1]
+        @ nRow,82 SAY Str(COLLECT-&#062appr_value,7,2)
+        nRow++<br><br>        SKIP<br><br>        IF nRow &#062 60
+          EJECT
+          nRow := 1
+        ENDIF
+       
+      ENDIF
+                                     
+    ENDDO<br><br>  NEXT<br><br>  SET DEVICE TO SCREEN
+  DC_Impl(cScrn)<br><br>  GO nSaveRec
+  RETURN nil<br><br> -----------------------------------------------------------<br><br> The modified report looks like this:<br><br>  #include "DCPRINT.CH"<br><br>  FUNCTION MyReport ( )<br><br>  LOCAL nRow, nSaveRec, cScrn, aFor_Sale, oPrinter, i, nPage<br><br>  SELE collect
+  nSaveRec := RecNo()
+  GO TOP<br><br>  aFor_Sale := { 'No','Yes','Not Sure' }<br><br>  BEGIN SEQUENCE<br><br>  DCPRINT ON TO oPrinter // Pop-Up printer dialog<br><br>  cScrn := DC_WaitOn('Printing..')<br><br>  FOR i := 1 TO oPrinter:nCopies<br><br>    GO TOP
+    nRow := 1
+    oPrinter:nPage := 1<br><br>    DO WHILE !Eof()
+                         
+      IF nRow = 1<br><br>        @ nRow,10 DCPRINT SAY 'My Personal Collection Inventory'
+        @ nRow,50 DCPRINT SAY 'Page ' + Alltrim(Str(oPrinter:nPage))
+        @ nRow,70 DCPRINT SAY Date()<br><br>        nRow += 2<br><br>        @ nRow,0  DCPRINT SAY 'Description'
+        @ nRow,35 DCPRINT SAY 'Type'
+        @ nRow,50 DCPRINT SAY 'Sub-Type'
+        @ nRow,65 DCPRINT SAY 'Cond'
+        @ nRow,71 DCPRINT SAY 'For Sale?'
+        @ nRow,82 DCPRINT SAY 'Value'
+        nRow += 2<br><br>      ELSE
+      
+        @ nRow,0  DCPRINT SAY COLLECT-&#062descrip
+        @ nRow,35 DCPRINT SAY COLLECT-&#062type
+        @ nRow,50 DCPRINT SAY COLLECT-&#062sub_type
+        @ nRow,65 DCPRINT SAY COLLECT-&#062condition
+        @ nRow,71 DCPRINT SAY aFor_Sale[COLLECT-&#062for_sale+1]
+        @ nRow,82 DCPRINT SAY Str(COLLECT-&#062appr_value,7,2)
+        nRow++<br><br>        SKIP<br><br>        IF nRow &#062 ( oPrinter:nRows - 5 )
+          DCPRINT EJECT
+          nRow := 1
+        ENDIF
+       
+      ENDIF
+                                     
+    ENDDO<br><br>  NEXT<br><br>  END SEQUENCE<br><br>  DCPRINT OFF
+  DC_Impl(cScrn)<br><br>  GO nSaveRec
+  RETURN nil<br><br>
+  The structure of the report does not change.  Only the syntax
+  of a few commands are required to change like so:<br><br>   From                          To
+  ---------------------------  ------------------------------------
+  SET DEVICE TO PRINT           DCPRINT ON [ TO &#060oPrinter&#062 ]
+  SET PRINT ON                  DCPRINT ON [ TO &#060oPrinter&#062 ]
+  @ &#060nRow&#062,&#060nCol&#062 SAY &#060cText&#062   @ &#060nRow&#062,&#060nCol&#062 DCPRINT SAY &#060cText&#062
+  EJECT                         DCPRINT EJECT
+  SET DEVICE TO SCREEN          DCPRINT OFF
+  ?/?? &#060cText&#062                  DCPRINT ?/?? &#060cText&#062<br><br>  Additional commands can then be added to the report to
+  improve the output like so:<br><br>  DCPRINT FONT &#060cFontName&#062
+  @ &#060nSrow&#062,&#060nSCol&#062,&#060nERow&#062,&#060nECol&#062 DCPRINT BOX &#060OPTIONS&#062
+  @ &#060nSrow&#062,&#060nSCol&#062,&#060nERow&#062,&#060nECol&#062 DCPRINT BITMAP &#060cBitMap&#062<br><br>
+<h3>Files:</h3><pre>DCPRINT.CH</pre>
+</html>

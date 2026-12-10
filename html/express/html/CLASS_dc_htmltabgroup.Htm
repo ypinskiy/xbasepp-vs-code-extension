@@ -1,0 +1,94 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_htmltabgroup()</h2>
+<h3>A class for creating TABPAGES in HTML</h3>
+DC_HtmlTabGroup() is a class for creating HTML tables 
+that emulate GUI tab pages.  The :writeHtml() method 
+returns the source code of the table tag and all of its 
+child elements.
+
+<h3>Syntax:</h3><pre>DC_HtmlTabGroup():new( [ &#060oParent&#062 ], ;
+                       &#060aGetListItem&#062 ) -&#062 self
+</pre>
+<h3>Arguments:</h3><pre>&#060oParent&#062 is the parent object.  It must be already initialized
+and must be of the DC_Html*() class.
+
+&#060aGetListItem&#062 is the item of the GetList associated with
+this class.</pre>
+<h3>Notes:</h3>Inherits from DC_Html() and DC_HtmlTable().Parent object may be from any DC_Html*() class.Child objects may be from any DC_Html*() class.
+<h3>Examples:</h3><pre>#include "dcdialog.ch"
+#include "dchtml.ch"
+
+FUNCTION Xtest()
+
+LOCAL i, GetList[0], oForm, oHtml, oParent, cHtml, oMainHtml, ;
+      aGetListItem, bBlock, oTabGroup, oTabs, aTabCaptions, ;
+      aMemos[4], aClass
+
+DCFORM OBJECT oForm
+
+DCTABGROUP ;
+       WIDTH '400' ;
+       OBJECT oTabGroup ;
+       TABOBJECT oTabs ;
+       PARENT oForm ;
+       SELECT 2 ;
+       COLOR GRA_CLR_WHITE ;
+       SELECTEDCOLOR GRA_CLR_GREEN ;
+       UNSELECTEDCOLOR GRA_CLR_PALEGRAY ;
+       BORDER 0 ;
+       CELLPADDING 0 ;
+       CELLSPACING 0 ;
+       TABS 4
+
+aTabCaptions := {'Customer','Vendor','History','Misc'}
+
+FOR i := 1 TO Len(aTabCaptions)
+
+  DCSUBMIT ;
+    TYPE DCHTML_BUTTONTYPE_SUBMIT ;
+    CAPTION aTabCaptions[i] ;
+    PARENT oTabs ;
+    NAME 'App.Tab'  + Alltrim(Str(i))
+
+  aMemos[i] := 'This is the ' + aTabCaptions[i] + ' Memo'
+  @ 0,0 DCMULTILINE aMemos[i] SIZE 60,10 ;
+    PARENT oTabGroup
+
+NEXT
+
+aClass := { { GETLIST_HTMLFORM    , {|o,a|DC_HtmlForm():new(o,a)} }, ;
+            { GETLIST_HTMLTABGROUP, {|o,a|DC_HtmlTabGroup():new(o,a)} }, ;
+            { GETLIST_MLE         , {|o,a|DC_HtmlMle():new(o,a)} }, ;
+            { GETLIST_HTMLSUBMIT  , {|o,a|DC_HtmlSubmit():new(o,a)} } }
+
+FOR i := 1 TO Len(GetList)
+  oParent := nil
+  aGetListItem := GetList[i]
+  IF Valtype(bBlock := DC_GetBlock(aGetListItem[bGETLIST_PARENT])) == 'B'
+    oParent := Eval(bBlock) // get parent
+  ENDIF
+  IF (nIndex := AScan( aClass, {|a|a[1]==aGetListItem[nGETLIST_TYPE]} )) &#062 0
+    oHtml := Eval(aClass[nIndex,2],oParent,aGetListItem)
+  ENDIF
+  IF Empty(oMainHtml)
+    oMainHtml := oHtml
+  ENDIF
+  IF Valtype(bBlock := DC_GetBlock(aGetListItem[bGETLIST_GROUP])) == 'B'
+    Eval(bBlock,oHtml) // anchor object to variable
+  ENDIF
+NEXT
+cHtml := oMainHtml:writeHtml()
+MemoWrit('TEST.HTM',cHtml)
+
+RETURN cHtml
+
+</pre>
+<h3>Files:</h3><pre>_DCHTML.PRG</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCREAD HTML.HTM">DCREAD HTML</A>
+   <A HREF="CLASS_dc_html.HTM">dc_html()</A>
+   <A HREF="FUNCTION_dc_readhtml.HTM">dc_readhtml()</A>
+   <A HREF="COMMANDS_DCTABGROUP.HTM">DCTABGROUP</A>
+</pre>
+</html>

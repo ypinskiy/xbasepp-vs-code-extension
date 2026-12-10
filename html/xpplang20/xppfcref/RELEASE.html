@@ -1,0 +1,164 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>RELEASE</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-08490-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-07040-0000" href="RemoveDir().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-08480-0000" href="REINDEX.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="RELEASE.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="RELEASE.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('RELEASE.html#Example')">Example</a>
+</li>
+<li>
+<a href="RELEASE.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">RELEASE</h1>
+<a id="REF-08490-0010"></a><p class="descr">Releases PUBLIC and/or PRIVATE variables.
+
+</p>
+<a name="syntax" /><pre class="Syntax">RELEASE &lt;VarName,...&gt;
+RELEASE ALL [LIKE | EXCEPT &lt;Wildcard&gt;]
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;VarName,...&gt;
+</dt><dd><p class="Para"><i>&lt;VarName,...&gt;</i> is a comma-separated list of names (symbols) of
+PRIVATE or PUBLIC variables to release. 
+</p></dd><dt>RELEASE ALL
+</dt><dd><p class="Para">The option ALL assigns the value NIL to all memory variables declared
+PRIVATE within the function or procedure. The variables themselves (the
+symbols) are released only after termination of the corresponding
+function or procedure.
+</p></dd><dt>LIKE|EXCEPT &lt;Wildcard&gt;
+</dt><dd><p class="Para"><i>&lt;Wildcard&gt;</i> specifies a group of variables and can include the two
+characters ? and * as wildcard characters. ? stands for any single
+character in a variable name and * indicates any string. The LIKE option
+assigns the value NIL to all PRIVATE variables declared within a
+function or procedure whose names match <i>&lt;Wildcard&gt;</i>. The variables
+themselves (the symbols) are released only after termination of the
+corresponding function or procedure. If the option EXCEPT is
+specified, all PRIVATE and PUBLIC
+variables are released except those matching with <i>&lt;Wildcard&gt;</i>.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The command RELEASE can be used in two distinct ways with different
+effects. When a list of variable names is explicitly specified after the
+command, the PUBLIC and PRIVATE variables in the list <i>&lt;VarName,...&gt;</i>
+are deleted and their memory space is released. If PRIVATE variables
+with the same name are declared in a calling function or procedure at a
+higher level, they are then visible at the underlying level.
+</p><p class="Para">All versions of RELEASE ALL access only those PRIVATE variables declared
+in the current function or procedure. The value NIL is assigned to these
+PRIVATE variables, which releases the contents of the variables. The
+variables themselves (the symbols) are retained and are only deleted
+from memory when the function or procedure is terminated. PUBLIC
+variables are not affected by RELEASE ALL.
+</p><p class="Para">LOCAL and STATIC variables cannot be released using RELEASE.
+</p>
+<h3 class="Heading" id="REF-08490-0130"><a name="Example">RELEASE </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">   PROCEDURE Main
+      MEMVAR cPrivate1, cPrivate2
+      MEMVAR cPublic1 , cPublic2
+
+      PRIVATE cPrivate1 := 1  , cPrivate2 := 2
+      PUBLIC  cPublic1  := "A", cPublic2  := "B"
+
+      ? cPrivate1                  // result: 1
+      ? cPublic1                   // result: A
+
+      UserProc()
+
+      ? cPublic2                   // result: B
+      ? cPublic1                   // runtime error: variable
+                                   // no longer exists
+
+   RETURN
+
+   PROCEDURE UserProc()
+      MEMVAR cPrivate1, cPrivate2
+
+      PRIVATE cPrivate1 := 100, cPrivate2 := 200
+
+      ? cPrivate1                  // result: 100
+      ? cPrivate1                  // result: 200
+
+      RELEASE ALL
+      ? cPrivate1                  // result: NIL
+      ? cPrivate2                  // result: NIL
+
+      RELEASE cPrivate1
+
+      ? cPrivate1                  // result: 1
+      ? cPrivate2                  // result: NIL
+
+      ? cPublic1                   // result: A
+
+      RELEASE cPublic1
+
+      ? Type("cPublic")            // result: U
+   RETURN
+
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="CLEAR_MEMORY.html">CLEAR MEMORY</a>
+<br>
+<a href="../xpplrm/PRIVATE.html">PRIVATE</a>
+<br>
+<a href="../xpplrm/PUBLIC.html">PUBLIC</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+STD.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

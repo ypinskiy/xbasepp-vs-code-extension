@@ -1,0 +1,87 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_dbeval()</h2>
+<h3>Evaluate set of expression for a database with active Escape</h3>
+The database function DC_DbEval() evaluates a code block and 
+increments the record pointer of a work area after each execution
+of the code block. When the function is used without the alias 
+operator, it moves the record pointer in the current work area. 
+By default, DC_DbEval() begins with the first logical record 
+and evaluates the code block &#060bBlock&#062 for each record until the
+last logical record is reached. The number of records for which
+the code block is evaluated can be influenced by the optional 
+arguments and the setting of the TOP/BOTTOM scope by the 
+DC_SetScope() function. <br><br>By specifying code blocks for &#060bForCondition&#062 or &#060bWhileCondition&#062,
+a logical condition can be defined which must return the value
+.T. (true) for the code block &#060bBlock&#062 to be evaluated. The 
+&#060bForCondition&#062 code block is evaluated for all data records. 
+When it returns .T. (true), &#060bBlock&#062 is executed. When 
+&#060bWhileCondition&#062 is specified, &#060bBlock&#062 is only executed until 
+&#060bWhileCondition&#062 returns .F. (false), causing DbEval() to 
+terminate. <br><br>Alternatively the number of records can be explicitly determined 
+with &#060nCount&#062 or &#060lRest&#062 . Specifying &#060xRecordID&#062 positions the 
+record pointer on this record and the code block &#060bBlock&#062 is 
+evaluated for this and following records. <br><br>DC_DbEval() passes no arguments to the code blocks.
+<h3>Syntax:</h3><pre>DC_DbEval ( <a href=#dc_dbeval:bBlock>&#060bBlock&#062</a>, ;
+            [<a href=#dc_dbeval:bForCondition>&#060bForCondition&#062</a>], ;
+            [<a href=#dc_dbeval:bWhileCondition>&#060bWhileCondition&#062</a>], ;
+            [<a href=#dc_dbeval:nCount>&#060nCount&#062</a>], ;
+            [<a href=#dc_dbeval:xRecordID>&#060xRecordID&#062</a>], ;
+            [<a href=#dc_dbeval:lRest>&#060lRest&#062</a>], ;
+            [<a href=#dc_dbeval:lAutoLock>&#060lAutoLock&#062</a>], ;
+            [<a href=#dc_dbeval:lEscapeKey>&#060lEscapeKey&#062</a>] ) -&#062 NIL  
+
+
+</pre>
+<h3>Returns:</h3><pre>NIL.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_dbeval:bBlock"></a> &#060bBlock&#062 contains a code block which is executed for each data 
+ record. 
+
+<a name="dc_dbeval:bForCondition"></a> &#060bForCondition&#062 is an optional code block containing a condition
+ as a logical expression. &#060bBlock&#062 is only executed for the data 
+ records where &#060bForCondition&#062 returns the value .T. (true). 
+
+<a name="dc_dbeval:bWhileCondition"></a> &#060bWhileCondition&#062 is an optional code block containing a condition 
+ as a logical expression. DbEval() terminates as soon as 
+ &#060bWhileCondition&#062 returns the value .F. (false). 
+
+<a name="dc_dbeval:nCount"></a> The optional argument &#060nCount&#062 specifies the number of records 
+ for which &#060bBlock&#062 is evaluated beginning with the current data 
+ record. 
+
+<a name="dc_dbeval:xRecordID"></a> The optional argument &#060xRecordID&#062 specifies a record ID (for 
+ DBF files it is the record number). If &#060xRecordID&#062 is specified, 
+ the evaluation of &#060bBlock&#062 begins with the specified record. 
+
+<a name="dc_dbeval:lRest"></a> The logical value &#060lRest&#062 optionally specifies whether &#060bBlock&#062 
+ is evaluated for all records of a work area (&#060lRest&#062==.F. ), 
+ or only for the records from the current to the last record 
+ (&#060lRest&#062==.T. ). The default value is .F. (false), indicating 
+  that &#060bBlock&#062 is evaluated for all data records. 
+
+<a name="dc_dbeval:lAutoLock"></a> &#060lAutoLock&#062 if .TRUE. will lock the record before evaluating
+ &#060bBlock&#062.  The default is .FALSE.
+
+<a name="dc_dbeval:lEscapeKey"></a> &#060lEscapeKey&#062 if .TRUE. will terminate the operation if the 
+ user presses the ESCape key.
+
+
+</pre>
+<h3>Examples:</h3><pre>#command CLEAN ;
+         [FOR &#060for&#062] ;
+         [WHILE &#060while&#062] ;
+         [&#060autolock:AUTOLOCK&#062] ;
+         [&#060escapekey:ESCAPEKEY&#062]  
+  =&#062 ;
+         DC_DBEVAL( {||clean()}, &#060{for}&#062, &#060{while}&#062,,, ;
+                     &#060.autolock.&#062,&#060.escapekey.&#062 )
+
+DC_SetScope(0,'SMITH')
+DC_SetScope(1,'ROGERS')
+
+CLEAN FOR SHIP_DATE &#060 DATE() AUTOLOCK ESCAPEKEY
+</pre>
+<h3>Files:</h3><pre>_DCEVAL.PRG/.OBJ, DCLIPX.LIB</pre>
+</html>

@@ -1,0 +1,148 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Using constants with ARC.EXE</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="TOOL-00630-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BD3";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="TOOL-00640-0000" href="Options_for_ARC_EXE.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="TOOL-00620-0000" href="Declaring_resources_The_ARC_file.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Using constants with ARC.EXE</span>
+<a id="TOOL-00630-0010"></a><p class="Para">
+Instead of numeric IDs, #define constants can be used in an ARC file
+just as in a PRG file. This has the obvious advantage that resources can
+be identified in both ARC and PRG files using the same constants. To
+accomplish this, the constants are defined in a CH file. The resource
+compiler understands the directives
+<i>#inlude</i>, <i>#define</i>, <i>#ifdef</i>, <i>#ifndef</i>, <i>#else</i>
+and <i>#endif</i>, and treats them in the same way as the Xbase++ compiler.
+Therefore, it is possible to declare resources in the following way:
+
+</p><pre class="Code">   ** CH file: BITMAPID.CH               // Include file defines
+                                         // constants for
+   #define ID_BMP_LOGO          10       // XPP.EXE and ARC.EXE
+   #define ID_BMP_BACKGROUND    11
+   #define ID_BMP_NEXT          12
+   #define ID_BMP_PREVIOUS      13
+
+   ** EOF
+
+   -----------------------------------------------------------------
+
+   ** ARC file: TEST.ARC                 // Declaration of resources
+
+   #include "BitmapID.ch"                // Include CH file
+
+   BITMAP                                // Keyword introduces
+      ID_BMP_LOGO       = "Logo.bmp"     // a block of resources
+      ID_BMP_BACKGROUND = "Backgrd.bmp"  // of the same type
+      ID_BMP_NEXT       = "Next.bmp"
+      ID_BMP_PREVIOUS   = "Prev.bmp"
+
+      #ifdef __OS2__                     // Conditional 
+         100 = "\bitmaps\os2\test.bmp"   // compiling due to
+      #else                              // implicit constant
+         100 = "\bitmaps\w32\test.bmp"
+      #endif
+
+   ** EOF 
+</pre>
+<p class="Para">This example shows the code for a CH file which defines constants
+for the numeric resource IDs. The constants are used in the ARC file
+since ARC.EXE can resolve the #include directive.
+</p><p class="Para">Only bitmap resources are declared in the example. The keyword
+BITMAP is written in a separate line and is followed by a block of
+resource declarations of the same type. ARC supports this syntactical
+form for declaring resources which results in better readability of
+the ARC file. If a keyword is written on a line by itself, all following
+lines declare the same resource type without repeating the keyword.
+</p><p class="Para">The last lines in the example demonstrate how operating system-specific
+resources can be declared in one and the same ARC file. The directives
+<i>#ifdef</i>, <i>#else</i> and <i>#endif</i> are used, thus allowing for a
+conditional compilation. ARC.EXE uses the same implicit #define
+constants as the Xbase++ compiler: __OS2__ and __WIN32__.
+
+</p><a id="TOOL-00630-0060"></a><p class="Para"><a id="TOOL-00630-0060" name="TOOL-00630-0060"></a><span class="updated">
+Additionally, the resource compiler predefines a constant to identify
+the compiler. The <i>#define</i> is:
+
+</span></p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Predefined #define constant</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">#define</td>
+
+<td class="xpprefcoltitle">Meaning</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>__ARC__</td>
+<td>Xbase++ resource compiler in use</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para"><a id="TOOL-00630-0080" name="TOOL-00630-0080"></a><span class="updated">For example, if the same CH file is to be included from a PRG source file and
+from an ARC resource file then resource compiler specific directives can be
+hidden from the Xbase++ compiler as follows:
+
+</span></p><p class="Para">Header file "header.ch":
+
+</p><pre class="Code">   // ARC and XPP common code 
+   #define ICON_APPLICATION  100 
+   #define ICON_MAN          100
+   // ARC specific code 
+   #ifdef __ARC__ 
+      ICON 
+         ICON_APPLICATION  =  "GROUP1.ICO" 
+         ICON_MAN          =  "MAN.ICO"
+   #endif 
+</pre>
+<p class="Para"><a id="TOOL-00630-0110" name="TOOL-00630-0110"></a><span class="updated">In this way resource IDs and their associated source files can
+be maintained in the very same header file even so they are compiled by the
+Xbase++ compiler and the resource compiler.
+
+</span></p></div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,125 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_readdpick()</h2>
+<h3>Pops up database or array pick-list in a GET</h3>
+ DC_READDPICK() will pop-up a database pick-list or a multi-
+ dimensional array pick-list if the mouse is double-clicked 
+ on a GET and return data from the selected record or array 
+ element into the GET.  DC_READDPICK() should be used as a
+ VALID function in a GET statement.  
+
+<h3>Syntax:</h3><pre>DC_ReadDPick( <a href=#dc_readdpick:xValue>&#060xValue&#062</a>, ;
+              [<a href=#dc_readdpick:cAlias>&#060cAlias&#062</a>], ;
+              <a href=#dc_readdpick:aOptions>&#060aOptions&#062</a>, ;
+              <a href=#dc_readdpick:aColumns>&#060aColumns&#062</a>, ;
+              [<a href=#dc_readdpick:bFieldBlock>&#060bFieldBlock&#062</a>], ;
+              [<a href=#dc_readdpick:aData>&#060aData&#062</a>], ;
+              [<a href=#dc_readdpick:bPreBlock>&#060bPreBlock&#062</a>], ;
+              [<a href=#dc_readdpick:bPostBlock>&#060bPostBlock&#062</a>], ;
+              [<a href=#dc_readdpick:lSeek>&#060lSeek&#062</a>], ;
+              [<a href=#dc_readdpick:lEmptyOK>&#060lEmptyOK&#062</a>], ;
+              [<a href=#dc_readdpick:cFilter>&#060cFilter&#062</a>], ;
+              [<a href=#dc_readdpick:nSeekIndex>&#060nSeekIndex&#062</a>], ;
+              [<a href=#dc_readdpick:xSeekValue>&#060xSeekValue&#062</a>] ) -&#062 lStatus       
+
+
+</pre>
+<h3>Returns:</h3><pre> A logical .TRUE. if the operator clicks on a different GET
+ or if the operator chooses and item from the pick-list.  A
+ logical .FALSE. if the operator presses the ESCAPE key.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_readdpick:xValue"></a>&#060xValue&#062 is the name of the GET memory variable.
+
+<a name="dc_readdpick:cAlias"></a>&#060cAlias&#062 is the alias of the work area to select for the 
+<a name="dc_readdpick:aData"></a>pick list. This parameter is not needed if &#060aData&#062 is passed.
+
+<a name="dc_readdpick:aOptions"></a>&#060aOptions&#062 is an array of options about the picklist box.  
+This array must conform to the same requirements as the 
+&#060aOptions&#062 array for DC_DBCHCREATE().
+
+<a name="dc_readdpick:aColumns"></a>&#060aColumns&#062 is an array of columns to display in the picklist 
+box.  This array must conform to the same requirements as the
+&#060aColumns&#062 array for DC_DBCHCREATE().
+
+<a name="dc_readdpick:bFieldBlock"></a>&#060bFieldBlock&#062 is a code-block to evaluate after the user 
+chooses the record from the pick-list.  The evaluated output 
+will be stored in &#060xValue&#062.
+
+&#060aData&#062 is the name of a multi-dimensional array containing
+the pick-list data.  If this parameter is not passed, then the 
+pick-list data will come from the database selected by &#060cAlias&#062.
+
+<a name="dc_readdpick:bPreBlock"></a>&#060bPreBlock&#062 is a code block to evaluate before popping up the 
+<a name="dc_readdpick:bPostBlock"></a>pick-list.  &#060bPostBlock&#062 is a code block to evaluate after the 
+pick-list box is closed.  These are optional parameters and are 
+used for such functions as opening and closing the database, 
+setting filters and or indexes, etc. in the event that the 
+database is not already open or the database conditions are 
+unknown.
+
+<a name="dc_readdpick:lSeek"></a>&#060lSeek&#062 if .TRUE. (default) will seek to the value passed as 
+<a name="dc_readdpick:xSeekValue"></a>&#060xSeekValue&#062 if not empty, otherwise will seek to the value 
+passed as &#060xValue&#062.  A .TRUE. will be returned if found, 
+otherwise a database pick-list will be displayed.
+
+<a name="dc_readdpick:lEmptyOK"></a>&#060lEmptyOK&#062 if .TRUE. will return a .TRUE. if &#060xValue&#062 is empty
+and &#060lSeek&#062 is .FALSE.  The pick-list will not be displayed.
+
+<a name="dc_readdpick:cFilter"></a>&#060cFilter&#062 is a filter string to impose upon the database before
+seeking or displaying records.  Any old filter will be restored
+before returning.
+
+<a name="dc_readdpick:nSeekIndex"></a>&#060nSeekIndex&#062 is the number (numeric) or tag-name (character) of
+the index to select before seeking the record when &#060lSeek&#062 is
+.TRUE.  If this parameter is not passed, then the currently
+selected index will be used.   The currently selected index will
+be restored upon return.
+
+&#060xSeekValue&#062 if not empty, will be used to perform the seek when
+&#060lSeek&#062 is .TRUE., otherwise &#060xValue&#062 will be used.
+
+
+
+</pre>
+<h3>Notes:</h3> This function will work properly only when used with DC_READMODAL().
+<h3>Examples:</h3><pre> -- Example 1 --
+
+ // In this example a GET table asks the operator for a Customer 
+ // Number.  If the operator double-clicks on the GET, the 
+ // CUSTOMER database will be selected, a pick-list will pop-up
+ // displaying the CUSTOMER NUMBER and CUSTOMER NAME.  The
+ // CUSTOMER NUMBER of the selected record will be returned into 
+ // the GET variable.
+
+ local cCustomer := SPACE(10), GetList := {}
+ @ 10,10 say 'Enter Customer Number ' GET cCustNmbr ;
+ VALID DC_READDPICK( cCustNmbr, 'CUSTOMER',  { 5,20,20,75 },;
+                    { {{||cust_nmbr},'Number' },;
+                      {{||cust_name},'Customer Name' } },;
+                    {||PAD(cust_nmbr,10)} )
+ dc_readmodal(GetList)
+
+
+ -- Example 2 --
+
+ // In this example a GET table asks the operator for a File
+ // Name.  If the operator double-clicks on the GET, the
+ // Directory() function will be used to create an array of
+ // file names which will be displayed in the pick-list.  The
+ // selected file will be returned into the GET variable.
+
+ local cFileName := space(50), GetList := {}
+ @ 10,10 say 'Enter File Name' get cFileName ;
+  VALID DC_READDPICK( cFileName,,  { 5,20,20,75 },;
+  { { 1,'File Name',15 }, { 2,'Size',8 }, { 3, 'Date',8 }},;
+  {|a,n|a:=Directory(),n:=dc_arrayrec(),PAD(a[n,1],50)},;
+   Directory() )
+ dc_readmodal(GetList)
+
+</pre>
+<h3>Files:</h3><pre>_DCDBCHO.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_readapick.HTM">dc_readapick()</A>
+   <A HREF="FUNCTION_dc_dbchoice.HTM">dc_dbchoice()</A>
+</pre>
+</html>

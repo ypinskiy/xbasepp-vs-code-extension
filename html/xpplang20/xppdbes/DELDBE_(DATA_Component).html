@@ -1,0 +1,287 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DELDBE (DATA Component)</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-10090-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BNR";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-10100-0000" href="Configuration_of_the_DELDBE_with_DbeInfo().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-10080-0000" href="Configuration_of_the_SDFDBE_with_DbeInfo().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">DELDBE (DATA Component)</span>
+<a id="REF-10090-0010"></a><p class="Para">
+The DatabaseEngine DELDBE manages ASCII files in delimited format. The
+default file extension is TXT. The delimited format is unique in that
+it allows records and the fields within records to have variable
+length.  Fields are separated from each other by delimiters and the
+default field separator is the comma. Files in delimited format do not
+use a structure definition and there is no explicit typing or
+standardizing of fields.
+
+</p><p class="Para">An implicit typing is done when the fields are read based on the format
+in which various data is stored. Data of the character data type is
+enclosed in delimiting characters (double quotation marks by default).
+Numeric values are not enclosed in delimiting characters, and are
+recognized as numeric because they start with the digits 0 to 9, or a
+plus/minus prefix. Numerics can be interpreted as Date values. 
+Logical values are single alphabetical characters
+which are not enclosed in delimiting characters. The default values are
+T and F. The data type Memo is not supported by the DELDBE.
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Specifications for the delimited format (TXT file)</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Element</td>
+
+<td class="xpprefcoltitle">Specification</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2"> *) configurable</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>File extension</td>
+<td>TXT    *)</td>
+</tr>
+
+<tr>
+<td>File size</td>
+<td>Limited by system resources</td>
+</tr>
+
+<tr>
+<td>Max. record length</td>
+<td>Defaults to 128 Kilobyte    *)</td>
+</tr>
+
+<tr>
+<td>Record end</td>
+<td>Carriage return + line feed (Chr(13) + Chr(10)) records can have a variable number of characters</td>
+</tr>
+
+<tr>
+<td>Field separators</td>
+<td>Comma    *)</td>
+</tr>
+
+<tr>
+<td>Data types</td>
+<td>C, D, L, N</td>
+</tr>
+
+<tr>
+<td>Character values</td>
+<td>Enclosed in double quotation marks blank spaces at the end are removed    *)</td>
+</tr>
+
+<tr>
+<td>Logical values</td>
+<td>T or F, single alphabetical character    *)</td>
+</tr>
+
+<tr>
+<td>Numeric values</td>
+<td>Digits 0 to 9, not zero filled</td>
+</tr>
+
+<tr>
+<td>Date values</td>
+<td>If numeric values are to be interpreted as dates, they must appear in the form YYYYMMDD.</td>
+</tr>
+
+<tr>
+<td>Decimal character</td>
+<td>Period    *)</td>
+</tr>
+
+<tr>
+<td>SET CHARSET</td>
+<td>Is ignored</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">The DELDBE manages ASCII files whose rows or records have variable
+lengths. This DBE is used with the commands COPY TO...DELIMITED and
+APPEND FROM...DELIMITED. It also supports basic database operations,
+like DbCreate(), DbUseArea(), and DbSkip(). Filters and relations can
+also be set with the DELDBE. Creating an index file is not supported,
+even if the DELDBE is coupled with the NTXDBE. The command DELETE and
+the function DbDelete() delete records but have a slightly different
+meaning. The deletion does not occur via a deletion flag (as with the
+DBFDBE), but results in an immediate physical deletion. After calling
+DbDelete(), a record cannot be recalled when the file is managed by the
+DELDBE. The following table gives an overview of the database operations
+that are not supported by the DELDBE:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Unsupported database operations of the DELDBE</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Function/Command</td>
+
+<td class="xpprefcoltitle">Result of call</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>DbRecall()</td>
+<td>Runtime error</td>
+</tr>
+
+<tr>
+<td>DbPack()</td>
+<td>Runtime error</td>
+</tr>
+
+<tr>
+<td>DbRLock()</td>
+<td>Runtime error</td>
+</tr>
+
+<tr>
+<td>DbSort()</td>
+<td>Runtime error</td>
+</tr>
+
+<tr>
+<td>DbSeek()</td>
+<td>Runtime error</td>
+</tr>
+
+<tr>
+<td>RLock()</td>
+<td>Runtime error</td>
+</tr>
+
+<tr>
+<td>FLock()</td>
+<td>Runtime error</td>
+</tr>
+
+<tr>
+<td>INDEX ON</td>
+<td>Runtime error</td>
+</tr>
+
+<tr>
+<td>SET INDEX</td>
+<td>Runtime error</td>
+</tr>
+
+<tr>
+<td>DbRLockList()</td>
+<td>Returns an empty array</td>
+</tr>
+
+<tr>
+<td>Deleted()</td>
+<td>Always returns .F.</td>
+</tr>
+
+<tr>
+<td>Header()</td>
+<td>Returns 0</td>
+</tr>
+
+<tr>
+<td>USE...READONLY</td>
+<td>READONLY is ignored</td>
+</tr>
+
+<tr>
+<td>USE...SHARED</td>
+<td>SHARED is ignored</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">An ASCII file in the delimited format contains no structure data. Therefore,
+field names and file structure (more precisely, the DbStruct() array)
+also behave in a special way under the DELDBE. The DbStruct() array only
+determines the number of fields and field types. Since the length of fields
+is variable in the delimited format, the structure array cannot set field
+lengths or the number of decimal places for numeric fields. Fields of
+a delimited file can be accessed using an alias name. The field names
+begin with "FIELD" and are enumerated from 1 to FCount(). The following
+program code illustrates this:
+
+</p><pre class="Code">   USE Customer ALIAS Cust VIA DBFNTX            // open DBF file
+   COPY TO Address.txt DELIMITED                 // create TXT file
+
+   USE Address ALIAS Addr VIA DELDBE
+
+   Addr-&gt;( DbAppend() )                          // append record
+
+   REPLACE Addr-&gt;FIELD1 WITH "Miller"   , ;      // store data
+           Addr-&gt;FIELD2 WITH "John"     , ;      // to TXT file
+           Addr-&gt;FIELD3 WITH "0800-12345"
+</pre>
+<p class="Para">In this example a TXT file in delimited format is created using the
+COPY TO command. The structure description is taken from a DBF file.
+
+</p></div><!-- id="content" -->
+</body>
+</html>

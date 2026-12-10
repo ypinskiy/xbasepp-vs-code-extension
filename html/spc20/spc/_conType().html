@@ -1,0 +1,246 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>_conType()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="SPC-00910-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CP1";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="SPC-00940-0000" href="_conTypeA().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="SPC-00930-0000" href="_conToOemCp().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="_conType().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="_conType().html#seealso">See also</a>
+</li>
+<li>
+<a href="_conType().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">_conType()</h1>
+<p class="descr">Determines the type of a container.
+</p>
+<a name="syntax" /><pre class="Syntax">XPPAPIRET _conType(ContainerHandle, ULONG *ulType);
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>ContainerHandle ch;
+</dt><dd><p class="Para">Handle of any container.
+</p></dd><dt>ULONG *ulType
+</dt><dd><p class="Para">Pointer to a ULONG buffer into which the type of the container is
+written.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">If the type of the container could be determined, NULL is returned.
+Otherwise the error which occurred is indicated by the return value (see
+the XPP_ERR_... macros).
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para"><a id="SPC-00910-0100" name="SPC-00910-0100"></a><span class="updated">The function <i>_conType()</i> determines the type of a container.
+
+</span></p><p class="Para"><a id="SPC-00910-0110" name="SPC-00910-0110"></a><span class="updated">It should be noted that for some types more then one bit is masked in
+the return value. Furthermore, the numeric value representing a type
+may change in future Xbase++ versions. Because of these reasons the
+return value should be tested with one of the macros defined in the
+header file xpppar.h. The following table lists the macros and the
+types for which the macro evaluates to true:
+
+</span></p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="3">Type checking macros</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Macro</td>
+
+<td class="xpprefcoltitle">Type</td>
+
+<td class="xpprefcoltitle">Meaning</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="3"></td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>XPP_IS_UNDEF()</td>
+<td>XPP_UNDEF</td>
+<td>NIL</td>
+</tr>
+
+<tr>
+<td>XPP_IS_CHAR()</td>
+<td>XPP_CHARACTER or XPP_MEMO</td>
+<td>Character string</td>
+</tr>
+
+<tr>
+<td>XPP_IS_MEMO()</td>
+<td>XPP_MEMO</td>
+<td>Memo character string</td>
+</tr>
+
+<tr>
+<td>XPP_IS_NUM()</td>
+<td>XPP_NUMERIC or XPP_DOUBLE</td>
+<td>Numeric</td>
+</tr>
+
+<tr>
+<td>XPP_IS_FLOAT()</td>
+<td>XPP_DOUBLE</td>
+<td>Floating point</td>
+</tr>
+
+<tr>
+<td>XPP_IS_LOGIC()</td>
+<td>XPP_LOGICAL</td>
+<td>Logical</td>
+</tr>
+
+<tr>
+<td>XPP_IS_DATE()</td>
+<td>XPP_DATE</td>
+<td>Date</td>
+</tr>
+
+<tr>
+<td>XPP_IS_ARRAY()</td>
+<td>XPP_ARRAY</td>
+<td>Array</td>
+</tr>
+
+<tr>
+<td>XPP_IS_BLOCK()</td>
+<td>XPP_BLOCK</td>
+<td>Code block</td>
+</tr>
+
+<tr>
+<td>XPP_IS_OBJECT()</td>
+<td>XPP_OBJECT</td>
+<td>Object</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+
+<h3 class="Heading" id="SPC-00910-0130"><a name="Example"> </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">/*
+    Read a parameter which either contains a character string
+    or a number.
+*/
+#include &lt;xppcon.h&gt;
+
+ContainerHandle chs;
+BOOL            isRef;
+XPPAPIRET       xr;
+ULONG           type;
+
+
+chs = _conParam(&lt;pList&gt;, 1, &amp;isRef);
+xr = _conType(chs, &amp;type);
+if (xr != 0)
+{
+   /* ... error: no parameters were passed. */
+}
+else
+{
+   /* &lt;type&gt; has the type of Parameter 1 */
+   if ( XPP_IS_CHAR(type) )
+      if ( XPP_IS_MEMO(type) )
+         /*
+            parameter is a memo ...
+         */
+      else
+         /*
+            parameter is a character string (not a memo) ...
+         */
+   else if ( XPP_IS_NUM(type) )
+      if ( XPP_IS_FLOAT(type) )
+         /*
+            parameter is numeric and should
+            be read with _conGetND() ...
+         */
+      else
+         /*
+            parameter is numeric and can be
+            read with _conGetN() ...
+         */
+   else
+      /* a different type ... */
+}
+/*
+   release the parameter container
+   (if not passed by reference)
+*/
+if (!isRef)
+   _conRelease(chs);
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="_conParam().html">_conParam()</a>
+<br>
+<a href="_conTypeA().html">_conTypeA()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+xppcon.h
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XppRt1.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

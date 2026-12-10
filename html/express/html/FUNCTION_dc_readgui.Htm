@@ -1,0 +1,323 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_readgui()</h2>
+<h3>Process the Getlist array with the GUI reader</h3>
+ DC_READGUI() is used to process the Getlist array using the
+ GUI Dialog reader.<br><br> This is the GUI equivalent to DC_ReadModal().  It uses the
+ GetList array of dialogue objects created by the DC*
+ commands in DCDIALOG.CH.  <br><br>
+
+<h3>Syntax:</h3><pre>DC_ReadGUI ( <a href=#dc_readgui:aGetList>&#060aGetList&#062</a>, ;
+            [<a href=#dc_readgui:cTitle>&#060cTitle&#062</a>], ;
+            [<a href=#dc_readgui:aGetOptions>&#060aGetOptions&#062</a>], ;
+            [<a href=#dc_readgui:lnButtons>&#060lnButtons&#062</a>], ;
+            [<a href=#dc_readgui:bEventHandler>&#060bEventHandler&#062</a>], ;
+            [<a href=#dc_readgui:aRef>&#060aRef&#062</a>], ;
+            [@<a href=#dc_readgui:oDialog>&#060oDialog&#062</a>], ;
+            [<a href=#dc_readgui:lFit>&#060lFit&#062</a>], ;
+            [<a href=#dc_readgui:lDesignOn>&#060lDesignOn&#062</a>], ;
+            [<a href=#dc_readgui:lExit>&#060lExit&#062</a>], ;
+            [<a href=#dc_readgui:oAppWindow>&#060oAppWindow&#062</a>], ;
+            [<a href=#dc_readgui:lModal>&#060lModal&#062</a>], ;
+            [<a href=#dc_readgui:bEval>&#060bEval&#062</a>], ;
+            [<a href=#dc_readgui:lEnterExit>&#060lEnterExit&#062</a>],;
+            [<a href=#dc_readgui:oOwner>&#060oOwner&#062</a>], ;
+            [<a href=#dc_readgui:xSetFocus>&#060xSetFocus&#062</a>], ;
+            [<a href=#dc_readgui:ancGroup>&#060ancGroup&#062</a>], ;
+            [<a href=#dc_readgui:anTimeOut>&#060anTimeOut&#062</a>] ) -&#062 lUpdated      
+
+</pre>
+<h3>Returns:</h3><pre> .TRUE. if DC_ReadGui() was exited by one of the following
+ methods:
+
+ 1. DC_ReadGuiEvent(DCGUI_EXIT_OK,GetList)
+ 2. The user pressed ENTER when the ENTEREXIT clause of DCREAD GUI
+    command was used.
+ 3. The user closed the main dialog window and the CLOSEQUERY
+    clause of DCREAD GUI was used.
+
+ .FALSE. if DC_ReadGui() was exited by one of the following
+ methods:
+
+ 1. DC_ReadGuiEvent(DCGUI_EXIT_ABORT,GetList)
+ 2. The user pressed ESCAPE.
+ 3. The user closed the main dialog window and the CLOSEQUERY
+    clause of DCREAD GUI was not used.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_readgui:aGetList"></a>&#060aGetList&#062 is an array containing a list of Get objects to edit.
+
+<a name="dc_readgui:cTitle"></a>&#060cTitle&#062 is the title to display on the top of the GUI 
+dialogue box.  
+
+<a name="dc_readgui:aGetOptions"></a>&#060aGetOptions&#062 is an array of options for the GUI dialogue
+box.  This is ignored if painting text-based GETS.
+See DCDIALOG.CH for a description of this array.
+
+<a name="dc_readgui:lnButtons"></a>&#060lnButtons&#062 will add extra buttons to the bottom area of the main
+dialog window.  &#060lnButtons&#062 may be a numeric value designating the
+buttons to add based on the below table. DCDIALOG.CH contains
+DCGUI_BUTTON_* constant definitions for the available buttons. 
+These values are summed to enable multiple buttons.
+
+Numeric Value       Description
+------------------  ---------------------------------------------
+DCGUI_BUTTON_OK     Will add a button with the caption OK.  
+                    Selecting this button will exit the GUI reader
+                    and save all changes to their associated
+                    memory variables.
+
+DCGUI_BUTTON_CANCEL Will add a button with the caption CANCEL.
+                    Selecting this button will exit the GUI reader
+                    and restore all memory variables to their
+                    original value.
+
+DCGUI_BUTTON_EXIT   Same as DCGUI_BUTTON_OK except the caption is
+                    labeled as EXIT.
+
+Optionally, &#060lnButtons&#062 may be a logical .TRUE. This will paint
+both the OK and CANCEL buttons.
+
+
+<a name="dc_readgui:bEventHandler"></a>&#060bEventHandler&#062 is a code block which points to a custom
+event handler.  DC_ReadGui() uses it's own, default event 
+handler to manage the objects during the running of the 
+program.  The default event handler makes a call to the 
+custom event handler before processing it's default events.
+The custom event handler uses Appevent() to get information 
+on the current event and passes the following parameters:
+
+ 1. nEvent   - The event type.
+ 2. mp1      - The first event parameter.
+ 3. mp2      - The second event parameter.
+ 4. oXbp     - A pointer to the object creating the event.
+ 5. oDlg     - A pointer to the main dialogue object.
+ 6. aGetlist - A pointer to the GetList array.
+ 7. aRef     - A pointer to an optional Reference array that
+               was passed to DC_ReadGui().
+ 8. lOk      - A logical value that is .TRUE. if the OK button
+               was clicked and .FALSE. if CANCEL was clicked.
+
+ The code block should look like this:
+
+ bEventHandler := {|a,b,c,d,e,f,g,h|MyHandler(a,b,c,d,e,f,g,h)}
+
+
+ The Function should look like this:
+
+ STATIC FUNCTION MyHandler ( nEvent, mp1, mp2, oXbp, oDlg, 
+                             aGetlist, aRef, lOk )
+
+ /* custom code */
+
+ RETURN DCGUI_NONE
+
+The function must return a numeric value which controls the 
+behavior of the event loop as follows:
+
+ Return Value          Behavior
+ ------------          --------------------------------------------
+ DCGUI_NONE            Continue processing the event
+ DCGUI_IGNORE          Ignore event
+ DCGUI_CLEAR           Ignore event and clear all events from queue
+ DCGUI_EXIT_OK         Exit the DC_ReadGui() reader event loop
+                       and return a logical .TRUE.
+ DCGUI_EXIT_ABORT      Exit the DC_ReadGui() reader event loop,
+                       restore all referenced memvar to their 
+                       original value and return a logical .FALSE.                        
+ DCGUI_MOVE_UP         Set focus to previous object in Get List
+ DCGUI_MOVE_DOWN       Set focus to next object in Get List
+ DCGUI_MOVE_TOP        Set focus to first object in Get List
+ DCGUI_MOVE_BOTTOM     Set focus to last object in Get List
+ DCGUI_MOVE_UP_PAR     Set focus to previous object in Get List that
+                       has the same parent as the current object.
+ DCGUI_MOVE_DOWN_PAR   Set focus to next object in Get List that
+                       has the same parent as the current object.
+ DCGUI_MOVE_TOP_PAR    Set focus to first object in Get List that
+                       has the same parent as the current object.
+ DCGUI_MOVE_BOTTOM_PAR Set focus to last object in Get List that
+                       has the same parent as the current object.
+ DCGUI_NOHOTKEY        Don't activate hot key associated with
+                       the current object.
+
+<a name="dc_readgui:aRef"></a>&#060aRef&#062 is any array.  Programming dialogue systems that must 
+manipulate many variables is much simpler if all the variables
+are placed into a single array and then passed to the dialogue
+system and its event handler.  See example 2.
+
+<a name="dc_readgui:oDialog"></a>@&#060oDialog&#062 is a reference to a parent dialog or to a memory 
+variable to store a reference to the dialog that will be created.
+If &#060oDialog&#062 has already been created as an XbpDialog class 
+object, it will become the parent for all the objects in the 
+GetList.  If &#060oDialog&#062 is passed by reference as a NIL, the
+dialog object created by the reader will be stored in this
+memory variable.  
+
+The parent of the dialog that will be created is referenced by 
+<a name="dc_readgui:oAppWindow"></a>&#060oAppWindow&#062.  If no &#060oAppWindow&#062 is passed then the parent 
+of the created dialog will be AppDeskTop().
+
+<a name="dc_readgui:lFit"></a>&#060lFit&#062 if .TRUE. will automatically form the dialog screen to 
+fit comfortably around the objects within the dialog.  This
+option allows the programmer to use coordinates on dialog 
+objects for relative addressing only without worrying about how
+the objects relate to the borders of the main dialog.  After
+all the objects are created, the main dialog borders will be
+sized to fit the objects.  The default is .FALSE.
+
+<a name="dc_readgui:lDesignOn"></a>&#060lDesignOn&#062 will add a button to the bottom of the dialog to
+click on for enabling DESIGN mode.  In design mode, objects may
+be resized or moved with the mouse and the new sizes and 
+coordinates are written back to the GetList array.  This 
+feature is useful for writing data-driven dialog systems.
+
+<a name="dc_readgui:lExit"></a>&#060lExit&#062 if .TRUE. will exit the reader after the objects
+are created and not enter the reader's event loop.  It is the
+responsibility of the programmer to insure that events are
+managed and the dialog is destroyed.  This feature is used to
+add more objects to an existing dialog, or to create a dialog
+that will be managed by an external event loop.
+
+&#060oAppWindow&#062 is the parent object for the main dialog.  If this
+argument is not passed, then the AppDeskTop() will be used.
+
+<a name="dc_readgui:lModal"></a>&#060lModal&#062 if .TRUE. will set this dialog modal state to MODAL -
+APPLICATION WIDE. If .FALSE. the dialog will be NONMODAL.  The
+default is .FALSE.
+
+<a name="dc_readgui:bEval"></a>&#060bEval&#062 is an optional code block to evaluate after all the 
+objects are created and just before entering the event loop.
+The main dialog object is passed to this code block as an
+argument.
+
+<a name="dc_readgui:lEnterExit"></a>&#060lEnterExit&#062 if .TRUE. will exit the dialog if the ENTER key is
+pressed in the "last GET".  If .FALSE. (default), then pressing
+the ENTER key in the last GET will cause the first GET to receive
+focus.
+
+<a name="dc_readgui:oOwner"></a>&#060oOwner&#062 is the owner of the dialog window.
+
+&#060lArrayTranslate&#062 if .TRUE. will translate the HEIGHT, WIDTH,
+START COLUMN and START ROW elements in the GETLIST array to
+pixel coordinates and write these coordinates back to the
+original GETLIST array.  It will also write the translated
+Dialog window coordinates to the GETOPTIONS array and set the
+TRANSLATE flag in the GETOPTIONS array to .FALSE.
+
+<a name="dc_readgui:xSetFocus"></a>&#060xSetFocus&#062 is the object that receives focus when entering
+the event handler. &#060xSetFocus&#062 may be a type "O" (object), a type
+"N" (numeric) or a type "C" character.  If &#060xSetFocus&#062 is a type
+"N" then the numeric value must be a number from 1 to the length 
+of &#060aGetList&#062.  This is an ordinal pointer to the GetList item.
+If &#060xSetFocus&#062 is a type "C" then the character string value must
+be a value equivalent to the ID of the item in the GetList which
+is to receive focus.
+
+<a name="dc_readgui:ancGroup"></a>&#060ancGroup&#062 is the GetList group to create.  Each item in the 
+GetList may be assigned a group name or number via the 
+GROUP &#060ancGroup&#062 clause.  If a numeric or character value is 
+passed then only the items in the GetList which match &#060ancGroup&#062
+will be created.  &#060ancGroup&#062 may consist of an array of numeric 
+values or character values so that more than one group may be 
+created. If &#060ancGroup&#062 is a nil then all items in the GetList 
+will be refreshed.
+
+<a name="dc_readgui:anTimeOut"></a>&#060anTimeOut&#062 is used to exit the dialog after a specified
+number of seconds.  &#060anTimeOut&#062 may be a numeric value equivalent
+to the number of seconds or an array of two elements as defined
+below:
+
+ ELEMENT  TYPE  DESCRIPTION
+ -------  ----  ------------------------------------------------
+    1       N   The timeout in seconds
+    2       B   A code block to execute after the timeout.  The
+                code block must return a logical value.  If a .T.
+                is returned the exit will occur, otherwise the
+                timeout will be reset.
+
+
+
+
+</pre>
+<h3>Notes:</h3>
+<h3>Examples:</h3><pre>/*
+This example will display a list of fields in the
+"Available Fields" selection, allow the operator to
+select a set of fields, then display a Browse of the
+database for the fields selected.  The example shows
+how to use DC_READGUI() to create a master dialog and
+a sub dialog.
+*/
+
+
+#include "dcpick.ch"
+
+
+PROCEDURE XTest( )
+
+LOCAL GetList := {}, GetOptions, cAlias, aListField, ;
+      aPickField, oBrowse, oDialog
+
+USE COLLECT NEW SHARED
+
+cAlias := 'COLLECT'
+aListField := Array(FCount())
+AFields(aListField)
+
+@ 2,3 DCPICKLIST aPickField LIST aListField ;
+   CAPTION "Available Fields", "Selected Fields" ;
+   SIZE 35,12 ;
+   DATALINK {||BrowseCollect(cAlias,oDialog,@oBrowse,@aPickField)}
+
+DCGETOPTIONS ;
+   WINDOW HEIGHT 360 ;
+   WINDOW WIDTH 600
+
+DC_READGUI(GetList, "Picklist Demo", GetOptions, .t., nil, nil, @oDialog )
+
+RETURN
+
+/* --------------------- */
+
+STATIC FUNCTION BrowseCollect ( cAlias, oDialog, oBrowse, aPickField )
+
+LOCAL GetList := {}, i, aChildList
+
+IF Valtype(oBrowse) = 'O'
+  aChildList := oBrowse:ChildList()
+  FOR i := 1 TO Len(aChildList)
+    aChildList[i]:Destroy()
+  NEXT
+  oBrowse:Destroy()
+ENDIF
+
+oBrowse := nil
+
+IF Empty(aPickField)
+  RETURN nil
+ENDIF
+
+@ 2,40 DCBROWSE oBrowse DATA cAlias SIZE 39,12 PARENT oDialog:drawingArea
+
+SELECT collect
+FOR i := 1 TO Len(aPickField)
+  DCBROWSECOL DATA &('{||COLLECT-&#062'+aPickField[i]+'}') ;
+    HEADER aPickField[i] PARENT oBrowse
+NEXT
+
+DC_READGUI( GetList, nil, nil, .f., nil, nil, oDialog )
+
+oBrowse:hide()
+oBrowse:show()
+
+RETURN nil
+
+
+</pre>
+<h3>Files:</h3><pre>_DCGETBX.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCREAD GUI.HTM">DCREAD GUI</A>
+   <A HREF="FUNCTION_dc_readgets.HTM">dc_readgets()</A>
+   <A HREF="INCLUDE_DIALOG GETLIST.HTM">DIALOG GETLIST</A>
+   <A HREF="FUNCTION_dc_getrefresh.HTM">dc_getrefresh()</A>
+</pre>
+</html>

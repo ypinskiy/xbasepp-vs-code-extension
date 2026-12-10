@@ -1,0 +1,73 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>CONVERTING @..SAYS</h2>
+<h3>Converting @SAYS from text to GUI</h3>
+ Working with @..SAYS is not as straight forward as working 
+ with AChoice() or Dbedit() because @..SAYS usually used in 
+ Clipper applications for a variety of screen functions.  For
+ example, it is not possible to create a GUI conversion
+ system that can convert any text-based screen to a GUI-based
+ dialogue because the conversion program simply cannot 
+ decipher the "intent" of the programmer by looking at either
+ the code or the screen.<br><br> It is possible, however, to break down some @SAY scenarios
+ into pieces that can be managed with Dual-Mode functions.<br><br> Let's look at the following Clipper @SAY scenario:<br><br> We want to display a series of messages on the screen as
+ we are progressing through the updating of a database 
+ structure.  The original Clipper source code might look
+ something like this:<br><br>  cScreen := SaveScreen( 3,5,16,50 )
+  @ 3,5 TO 16,50
+  @ 4,6 CLEAR TO 15,49
+  @ 6,10 SAY 'Creating Backup..'
+  Backup()
+  @ 8,10 SAY 'Copying Structure ..'
+  CopyStru()
+  @ 10,10 SAY 'Modifying Structure..'
+  ModiStru()
+  @ 12,10 SAY 'Appending from Backup..'
+  AppendBack()
+  @ 14,10 SAY 'Done!  Press any key to continue'
+  Inkey(0)
+  RestScreen( 3,5,14,75,cScreen)
+   <br><br> The above code can be easily modified to Dual-Mode because
+ the @..SAYS are organized in a "window" area of the screen
+ and because they are simply status messages which are 
+ displayed during the progress of the program.  To accomplish
+ this task we use the Dual-Mode functions: DC_EXPL(), DC_IMPL()
+ DC_SAY(), and DC_CLS() or the Dual-Mode commands: DCEXPLODE,
+ DCIMPLODE, @..SAYWIN, and CLS (contained in EXPRESS.CH).<br><br> The command DCEXPLODE paints a box on the screen and returns an
+ array of information about this new "object" which includes saved 
+ screen contents (in TEXT mode) or a reference to a Dialog object
+ (in GUI mode).  @..SAYWIN is translated in EXPRESS.CH to paint the
+ says on the parent object.  If no parent object is included in
+ the @..SAYWIN command, then the last object created by DCEXPLODE 
+ is assumed to be the parent, otherwise the full screen is used as
+ the parent.  If the GUI flag is on, then the screen object will
+ be a GUI dialog box.   The command DCIMPLODE is used to restore
+ the screen area (in Text mode) or destroy the parent dialogue
+ object (in GUI mode).<br><br>  /* ----------------------- */<br><br>  #include "express.ch"<br><br>  FUNCTION XTest()<br><br>  LOCAL aScreen<br><br>  GUI ON  // turn on GUI mode<br><br>  @ 3, 5, 16, 50 DCEXPLODE aScreen FONT "10.courier"<br><br>  @ 2,5 SAYWIN 'Creating Backup..'
+  DC_Pause(1)
+  Backup()<br><br>  @ 4,5 SAYWIN 'Copying Structure ..'
+  DC_Pause(1)
+  CopyStru()<br><br>  @ 6,5 SAYWIN 'Modifying Structure..'
+  DC_Pause(1)
+  ModiStru()<br><br>  @ 8,5 SAYWIN 'Appending from Backup..'
+  DC_Pause(1)
+  AppendBack()<br><br>  DCIMPLODE aScreen<br><br>  RETURN nil<br><br>  /* ----------------------- */<br><br>  NOTE: These examples are here for general guidelines on how
+  to approach the conversion of existing code to GUI, not 
+  because it is a recommended method of application conversion.
+  After studying the examples in \express\sample by running
+  XDEMO.EXE, it will become more clear on how to approach the
+  conversion of your application to GUI.  EXPRESS.CH is a very
+  simplistic approach to understanding how the preprocessor can
+  be used in a variety of ways to create a command interface to
+  Xbase++ parts which resembles or closely emulates Clipper text-
+  based syntax.  The recommended approach to converting Clipper
+  applications is to study DCDIALOG.CH and the DC* commands. 
+  This is a much more robust command set specifically designed to
+  produce a full GUI application that is easy to write and 
+  maintain.<br><br>
+<h3>Files:</h3><pre>EXPRESS.CH, DCDIALOG.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_expl.HTM">dc_expl()</A>
+   <A HREF="FUNCTION_dc_say.HTM">dc_say()</A>
+</pre>
+</html>

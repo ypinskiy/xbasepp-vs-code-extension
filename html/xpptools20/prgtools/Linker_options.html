@@ -1,0 +1,254 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Linker options</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="TOOL-00560-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BDY";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="TOOL-00570-0000" href="Environment_variables_for_the_linker.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="TOOL-00550-0000" href="Calling_the_linker_from_the_command_line.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Linker options</span>
+<a id="TOOL-00560-0010"></a><p class="Para">
+The linker options pass information to ALINK specifying how an excutable
+file is created. It uses keywords which are always preceded by a slash.
+Linker options can be specified at any place on the command line, and
+some of the key words can be abbreviated.
+
+</p><p CLASS="details" style="padding-left:4em">
+<span CLASS="label" style="white-space:nowrap; min-width:4em;margin-left:-4em">
+<b>/BASE:&lt;n&gt;</b>
+</span>
+
+</p>
+<p CLASS="details" style="padding-left:10em">With the option /BASE:&lt;n&gt;, the linker sets the specified base
+address for loading the executable file. Default values are
+0x400000 for EXE files and 0x10000000 for DLL files. If the operating
+system is not able to load a file at the specified location, it
+calculates a new base address and relocates the program. Information
+about base addresses can be obtained by using the /MAP option. Base
+addresses are then listed in a MAP file. The linker rounds the value
+&lt;n&gt; to a multiple of 64kB.
+
+</p>
+<p CLASS="details" style="padding-left:4em">
+<span CLASS="label" style="white-space:nowrap; min-width:4em;margin-left:-4em">
+<b>/DE[BUG]</b>
+</span>
+
+</p>
+<a id="TOOL-00560-0050"></a><p CLASS="details" style="padding-left:10em">
+With option /DEBUG, the linker imports debug information, such
+as symbol names and line numbers, into the EXE file. The EXE file can
+still be executed outside of the debugger. Within the debugger, this
+information is available only when the application has been linked with
+the /DEBUG option.
+</p>
+<p CLASS="details" style="padding-left:10em">Important: To receive debug information from the compiler, PRG files
+must be compiled with the /b switch. A debug-enabled EXE file can be
+created only by using the compiler option /b along with the linker
+option /DEBUG.
+
+</p>
+<p CLASS="details" style="padding-left:4em">
+<span CLASS="label" style="white-space:nowrap; min-width:4em;margin-left:-4em">
+<b>/DEFAULTLIB:&lt;file&gt;</b>
+</span>
+
+</p>
+<p CLASS="details" style="padding-left:10em">This option specifies an additional LIB file in which the linker is to
+search for resolving external references. The linker first searches the
+libraries specified on the command line, then the /DEFAULTLIB
+libraries and finally those named in OBJ files.
+
+</p>
+<p CLASS="details" style="padding-left:4em">
+<span CLASS="label" style="white-space:nowrap; min-width:4em;margin-left:-4em">
+<b>/DLL</b>
+</span>
+
+</p>
+<a id="TOOL-00560-0100"></a><p CLASS="details" style="padding-left:10em">
+With this option, the linker creates a DLL file instead of an
+EXE file. All OBJ files to be linked to a DLL must be compiled using the
+/dll switch of the compiler.
+</p>
+<p CLASS="details" style="padding-left:10em"><b>Note:</b> When using the option /DLL, not only OBJ files but also the
+export definition file (EXP file) must be specified to the linker
+(see <a id="TOOL-00580-000" href="Creating_DLL_files.html">Creating DLL files</a>).
+
+</p>
+<p CLASS="details" style="padding-left:4em">
+<span CLASS="label" style="white-space:nowrap; min-width:4em;margin-left:-4em">
+<b>/FORCE:MULTIPLE | UNRESOLVED</b>
+</span>
+
+</p>
+<p CLASS="details" style="padding-left:10em">The option /FORCE forces the linker to produce an executable file even if
+it has detected unresolved external symbols and/or multple declarations of
+the same sysmbol. The executable file is then not correct and only those
+parts of the program that do not use the symbols in question may run
+error free.
+
+</p>
+<p CLASS="details" style="padding-left:10em">If the linker should tolerate both unresolved symbols and multiple
+declarations of one symbol, the /FORCE switch must be used twice (Alink &lt;file&gt; /FORCE:MULTIPLE /FORCE:UNRESOLVED).
+
+</p>
+<p CLASS="details" style="padding-left:10em"><b>Caution:</b> we strongly discourage you from using the /FORCE option.
+If you use it, you must be aware that the output file may be incorrect. To
+run an incorrect program can lead to a crash of the program and/or the
+operating system.
+
+</p>
+<p CLASS="details" style="padding-left:4em">
+<span CLASS="label" style="white-space:nowrap; min-width:4em;margin-left:-4em">
+<b>/MAP[:&lt;file&gt;]</b>
+</span>
+
+</p>
+<p CLASS="details" style="padding-left:10em">The /MAP option causes the linker to create a MAP file. This file contains
+information about the executable file. Optionally, the MAP file name can
+be specified with <i>&lt;file&gt;</i>. If it is omitted, the output file name
+is used for the MAP file.
+
+</p>
+<p CLASS="details" style="padding-left:4em">
+<span CLASS="label" style="white-space:nowrap; min-width:4em;margin-left:-4em">
+<b>/NOD[EFAULTLIB]</b>
+</span>
+
+</p>
+<p CLASS="details" style="padding-left:10em">This option prevents ALINK from searching default import libraries
+which resolve external references, such as the file XPPRT1.LIB, for example.
+When this option is used, the linker only
+uses the LIB files specified on the command line.
+
+</p>
+<p CLASS="details" style="padding-left:4em">
+<span CLASS="label" style="white-space:nowrap; min-width:4em;margin-left:-4em">
+<b>/NOL[OGO]</b>
+</span>
+
+</p>
+<p CLASS="details" style="padding-left:10em">This option suppresses the display of the program logo and version number.
+
+
+</p>
+<a id="TOOL-00560-0220" name="TOOL-00560-0220"></a><span class="updated"><p CLASS="details" style="padding-left:4em">
+<span CLASS="label" style="white-space:nowrap; min-width:4em;margin-left:-4em">
+<a id="TOOL-00560-0220" name="TOOL-00560-0220"></a><span class="updated"><b>/NOSWAP</b></span>
+</span>
+
+</p>
+</span><a id="TOOL-00560-0230" name="TOOL-00560-0230"></a><span class="updated"><p CLASS="details" style="padding-left:10em">
+<span CLASS="label" style="white-space:nowrap; min-width:10em;margin-left:-10em">
+<a id="TOOL-00560-0230" name="TOOL-00560-0230"></a><span class="updated"></span>
+</span>
+By default binaries are fully loaded and copied to the local swap file (Windows VMM).
+Using the option /NOSWAP binaries are not copied into the local swap file, instead 
+reloads of binary data occur from the originating storage device. If the device is 
+removeable and gets removed or the network is disconnect the application process 
+may die silently.
+
+
+
+</p>
+</span><p CLASS="details" style="padding-left:4em">
+<span CLASS="label" style="white-space:nowrap; min-width:4em;margin-left:-4em">
+<b>/OUT:&lt;file&gt;</b>
+</span>
+
+</p>
+<p CLASS="details" style="padding-left:10em">The name of the executable file can be defined with this option. By
+default, the file name is created from the first OBJ file specified to
+the linker.
+
+</p>
+<p CLASS="details" style="padding-left:4em">
+<span CLASS="label" style="white-space:nowrap; min-width:4em;margin-left:-4em">
+<b>/PM[TYPE]:VIO|PM [&lt;major&gt;[.&lt;minor&gt;]]</b>
+</span>
+
+</p>
+<p CLASS="details" style="padding-left:4em">
+<span CLASS="label" style="white-space:nowrap; min-width:4em;margin-left:-4em">
+<b>/SUBSYSTEM:CONSOLE|WINDOWS [&lt;major&gt;[.&lt;minor&gt;]]</b>
+</span>
+
+</p>
+<a id="TOOL-00560-0280"></a><p CLASS="details" style="padding-left:10em">
+The /SUBSYSTEM and /PMTYPE options have the same meaning for the linker.
+They define the application type. The default is VIO or CONSOLE,
+respectively, which indicates a text mode application. If PM or WINDOWS
+is specified, the linker creates a GUI application.
+</p>
+<p CLASS="details" style="padding-left:10em">Optionally, the minimum version number of the operating system required
+for an Xbase++ application to be executed can be specified.
+If <i>&lt;major&gt;</i> is set to 4 and <i>&lt;minor&gt;</i> to .1, for example,
+an Xbase++ program could not be started on an operating system version
+3.x but it would run on a 5.x version.
+
+</p>
+<p CLASS="details" style="padding-left:4em">
+<span CLASS="label" style="white-space:nowrap; min-width:4em;margin-left:-4em">
+<b>/ST[ACK]:&lt;max&gt;[,&lt;min&gt;]</b>
+</span>
+
+</p>
+<p CLASS="details" style="padding-left:10em">This option sets the stack size of an Xbase++ application. <i>&lt;max&gt;</i> is
+a numeric value indicating the maximum stack size in bytes 
+(default is 1 MB), while <i>&lt;min&gt;</i> optionally defines the stack size
+at program start. This means that the minimum stack size is <i>&lt;min&gt;</i> 
+bytes and it can grow dynamically at runtime to a maximum size
+of <i>&lt;max&gt;</i> bytes.
+
+</p>
+<p CLASS="details" style="padding-left:4em">
+<span CLASS="label" style="white-space:nowrap; min-width:4em;margin-left:-4em">
+<b>/VERBOSE</b>
+</span>
+
+</p>
+<p CLASS="details" style="padding-left:10em">The option /VERBOSE causes the linker to display additional information
+during the link process.
+
+</p>
+<p CLASS="details" style="padding-left:4em">
+<span CLASS="label" style="white-space:nowrap; min-width:4em;margin-left:-4em">
+<b>/VERSION &lt;major&gt;[.&lt;minor&gt;]</b>
+</span>
+
+</p>
+<p CLASS="details" style="padding-left:10em">The linker puts this version information into the header of the EXE or DLL
+file. <i>&lt;major&gt;</i> and <i>&lt;minor&gt;</i> may contain a value from 0 to 65535.
+
+
+</p>
+</div><!-- id="content" -->
+</body>
+</html>

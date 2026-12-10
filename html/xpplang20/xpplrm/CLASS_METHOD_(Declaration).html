@@ -1,0 +1,267 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>CLASS METHOD (Declaration)</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-01470-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-01480-0000" href="CLASS_METHOD_(Implementation).html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-01460-0000" href="CLASS.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="CLASS_METHOD_(Declaration).html#fileinfo">File info</a>
+</li>
+<li>
+<a href="CLASS_METHOD_(Declaration).html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('CLASS_METHOD_(Declaration).html#Example')">Example</a>
+</li>
+<li>
+<a href="CLASS_METHOD_(Declaration).html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">CLASS METHOD (Declaration)</h1>
+<a id="REF-01470-0010"></a><p class="descr">Declaring class methods (methods of the class object)
+
+</p>
+<a name="syntax" /><pre class="Syntax">CLASS METHOD &lt;MethodName,...&gt;
+
+or
+
+CLASS METHOD &lt;MessageName&gt; [IS &lt;MethodName&gt;] [IN &lt;SuperClass&gt;]
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;MethodName,...&gt;
+</dt><dd><p class="Para"><i>&lt;MethodName,...&gt;</i> is a comma separated list containing names of
+class methods of the class object being declared. The name for a method
+follows the same convention as function and variable names. It must
+begin with an underscore or a letter and must contain alpha numeric
+characters. The first 255 characters are significant.
+</p></dd><dt>&lt;MessageName&gt;
+</dt><dd><p class="Para"><i>&lt;MessageName&gt;</i> designates the message which must be sent to a class
+object so that it executes the class method with the name
+<i>&lt;MethodName&gt;</i>. <i>&lt;MessageName&gt;</i> is used when several superclasses
+are available in the class hierarchy which have methods with the same
+name.
+</p></dd><dt>&lt;MethodName&gt;
+</dt><dd><p class="Para">When the option IS is used, a list of method names cannot be used. In
+this case only a single method name is permitted in the CLASS METHOD
+declaration. The method with the name <i>&lt;MethodName&gt;</i> is executed by
+the class object when it receives the message <i>&lt;MessageName&gt;</i>.
+</p></dd><dt>&lt;SuperClass&gt;
+</dt><dd><p class="Para">When multiple superclasses have the same class method <i>&lt;MethodName&gt;</i>
+it can be specified explicitly from which superclass a class method is
+to be called when an object receives the message <i>&lt;MessageName&gt;</i>.
+Only class methods of a superclass which are visible (which are not
+declared with the attribute HIDDEN: within the superclass declaration)
+can be referenced.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">CLASS METHOD declares a method as a class method within the class
+declaration (CLASS...ENDCLASS). Class methods are executed only from the
+class object. When an instance object receives the message for a class
+method, it forwards the message on to the class object.
+</p><p class="Para">The source code for a class method is generally implemented after the
+statement ENDCLASS. The code for the class method is prefaced by the
+declaration CLASS METHOD <i>&lt;MethodName&gt;</i>. If the class method is
+already implemented in a superclass or is assigned to a specific
+superclass by the option IN, the class method does not need to be
+implemented within this class. Instead, an object of this class
+executes the corresponding method in the superclass. When the class
+method <i>&lt;MethodName&gt;</i> is implemented in a superclass, it is
+automatically available for use in a subclass. When a class method of
+the same name is also declared in the subclass, the object executes the
+class method within the subclass and not the class method of the same
+name which exists in a superclass.
+
+</p><p class="Para">Within the source code for the class method the class object is always
+available via the variable <i>self</i>. This occurs whether the message
+to call the class method was sent to an instance object or directly to
+the class object.
+</p><p class="Para">When using CLASS METHOD outside the class declaration to preface the
+method implementation, the name of the class method <i>&lt;MethodName&gt;</i> is
+always used. When the method is declared as <i>&lt;MessageName&gt; IS
+&lt;MethodName&gt;</i>, <i>&lt;MessageName&gt;</i> determines the message which must be
+sent to an object, for the method <i>&lt;MethodName&gt;</i> to be executed.
+</p><p class="Para"><i>&lt;MessageName&gt;</i> is a mechanism for providing an alternative name for
+a class method. It can be used to declare a different name in this
+class than that used in the superclass. This is especially useful when
+two or more superclasses contain class methods with the same name. When
+this occurs, declaring alternative message names (unique within this
+class) for calling the class method in each of the superclasses is
+recommended. This clearly indicates which superclass class method will
+be used. To accomplish this, the declaration is used in the form CLASS
+METHOD..IS..IN.
+</p><p class="Para">The visibility of a class method is determined by the visibility
+attribute, which is set with one of the keywords EXPORTED:,
+PROTECTED:, or HIDDEN: (see the sections covering each attribute for
+additional information).
+</p><p class="Para">In general, class methods are only needed for accessing class variables.
+Class variables are member variables of the class object, and exist only
+once within a class. The value or contents of a class variable is the
+same for all instances of a class.
+</p><p class="Para"><b>Reserved names:</b> The object model of Xbase++ uses the following identifiers
+for class methods which are reserved and cannot be used in naming class
+methods. These are:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Reserved identifiers for class methods</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Method</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2"></td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>:new()</td>
+<td>Creates instance</td>
+</tr>
+
+<tr>
+<td>:className()</td>
+<td>Returns name of class</td>
+</tr>
+
+<tr>
+<td>:classObject()</td>
+<td>Returns class object</td>
+</tr>
+
+<tr>
+<td>:isDerivedFrom()</td>
+<td>Determines whether or not an object is derived from a particular class :isDerivedFrom(&lt;cClassName&gt; | &lt;oClassObject&gt;) --&gt; .T.|.F.</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+
+<h3 class="Heading" id="REF-01470-0210"><a name="Example">Declaring a CLASS METHOD </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">//
+// Class declaration with class variables and methods
+//
+   CLASS Cursor
+      EXPORTED:                        // globally visible
+         CLASS VAR nMaxRow, nMaxCol
+
+         CLASS METHOD initClass        // class methods
+         CLASS METHOD SetMode, Hide    // declaration
+
+         VAR    nRow, nCol, nShape
+         METHOD init, Show, UpdatePos
+   ENDCLASS
+
+   CLASS METHOD Cursor:initClass()     // class method
+      ::nMaxRow := MaxRow()            // implementations
+      ::nMaxCol := MaxCol()
+   RETURN self
+
+   CLASS METHOD Cursor:SetMode( nMaxRow, nMaxCol )
+      IF SETMODE( nMaxRow, nMaxCol )
+         ::initClass()
+      ENDIF
+   RETURN self
+
+   CLASS METHOD Cursor:Hide
+      SetCursor( 0 )
+   RETURN self
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="ACCESS_ASSIGN.html">ACCESS | ASSIGN</a>
+<br>
+<a href="CLASS.html">CLASS</a>
+<br>
+<a href="CLASS_METHOD_(Implementation).html">CLASS METHOD (Implementation)</a>
+<br>
+<a href="../xppcref/Abstract()$initClass().html">Abstract():initClass()</a>
+<br>
+<a href="CLASS_VAR.html">CLASS VAR</a>
+<br>
+<a href="DEFERRED.html">DEFERRED</a>
+<br>
+<a href="EXPORTED$.html">EXPORTED:</a>
+<br>
+<a href="FINAL_INTRODUCE_OVERRIDE.html">FINAL | INTRODUCE | OVERRIDE</a>
+<br>
+<a href="FUNCTION.html">FUNCTION</a>
+<br>
+<a href="HIDDEN$.html">HIDDEN:</a>
+<br>
+<a href="INLINE.html">INLINE</a>
+<br>
+<a href="METHOD_(Declaration).html">METHOD (Declaration)</a>
+<br>
+<a href="PROTECTED$.html">PROTECTED:</a>
+<br>
+<a href="SYNC.html">SYNC</a>
+<br>
+<a href="VAR.html">VAR</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

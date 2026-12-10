@@ -1,0 +1,199 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Stopping a thread</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-02270-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BFD";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-02280-0000" href="Making_it_thread_safe.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-02260-0000" href="Starting_a_thread.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Stopping a thread</span>
+<p class="Para">Although the example program is now capable of performing two tasks
+simultaneously (user input and animation) it has a major disadvantage:
+the thread displaying the animation cannot be stopped when the READ command
+is finished. This does not matter in the example program because the READ
+command is followed by the RETURN statement which ends the entire
+program, including the second thread. But what if some other code would
+follow the READ command? The animation would continue to run and there
+is absolutely no way to stop the thread displaying bitmaps because
+of the DO WHILE .T. condition. This loop runs forever and
+we must find a way to stop the animation, or thread.
+
+</p><p class="Para">Stopping a thread is not as simple as starting it because a Thread object
+does not have a <i>:stop()</i> method, there is only a <i>:start()</i> method.
+A Thread object terminates its thread automatically if the code has run to
+completion in the thread. In other words, if a RETURN statement is
+executed in that part of a program which is invoked via the <i>:start()</i>
+method.
+
+</p><p class="Para">The RETURN statement is never reached in procedure ExecuteAnimation() of
+the example. The only possibility for this is to exit the DO WHILE .T.
+loop. This could be achieved by using a PUBLIC variable serving as logical
+condition for the loop. The variable would have to be PUBLIC because it
+must be visible in two threads. The first thread would set this variable
+to .T. before the second thread starts, and would set it to .F. in order
+to exit the loop. This in turn would cause the second thread to terminate.
+
+</p><p class="Para">At first thought, this is a feasible scenario but there is a more elegant
+solution which uses a special feature of the Thread object. Have a look
+at the modified example program below which uses special features of a
+Thread object:
+
+</p><pre class="Code">01: // User enters data in Main
+02: PROCEDURE Main
+03:    LOCAL oXbp, aBitmaps, oThread
+04:    LOCAL cFirst := "Henry  ", cLast := "Miller "
+05:
+06:    Setcolor( "N/W,W+/B" )
+07:    CLS
+08:
+09:    oXbp     := XbpStatic():new( ,, {10,300}, {44,44} )
+10:    oXbp:create()
+11:
+12:    aBitmaps := PrepareAnimation( { "Phase1.bmp", ;
+13:                                    "Phase2.bmp", ;
+14:                                    "Phase3.bmp"  } )
+15:
+16:    oThread := Thread():new()
+<b>17:    oThread:setInterval( 10 )</b>
+18:    oThread:start( "Animate", oXbp, aBitmaps )
+19:
+20:    SET CURSOR ON
+21:    @ 10, 10 SAY "Firstname:" GET cFirst
+22:    @ 12, 10 SAY " Lastname:" GET cLast
+23:    READ
+24:
+<b>25:    oThread:setInterval( NIL )</b>
+<b>26:    oThread:synchronize( 0 )</b>
+27:
+<b>28:    WAIT "Thread has stopped"</b>
+29: RETURN
+30:
+31:
+32: // Displays a collection of bitmaps
+33: PROCEDURE Animate( oXbp, aBitmaps )
+34:    STATIC nCurrent := 0
+35:    LOCAL oPS := oXbp:lockPS()
+36:
+37:    nCurrent ++
+38:    IF nCurrent &gt; Len( aBitmaps )
+39:       nCurrent := 1
+40:    ENDIF
+41:
+42:    aBitmaps[ nCurrent ]:draw( oPS, {1,1} )
+43:    oXbp:unlockPS()
+44: RETURN
+45:
+46:
+47: // Loads bitmap files
+48: FUNCTION PrepareAnimation( aFiles )
+49:    LOCAL i, imax := Len( aFiles )
+50:    LOCAL aBitmaps:= Array( imax )
+51:
+52:    FOR i:=1 TO imax
+53:       aBitmaps[i] := XbpBitmap():new():create()
+54:       aBitmaps[i]:loadFile( CompleteFileName( aFiles[i] ) )
+55:    NEXT
+56: RETURN aBitmaps
+57:
+58:
+59: // Iterate the XPPRESOURCE environment variable for the file
+60: FUNCTION CompleteFileName( cFileName )
+61:    LOCAL nAt, cPath, cEnvPath
+62:
+63:    cEnvPath := GetEnv( "XPPRESOURCE" )
+64:    DO WHILE .NOT. Empty( cEnvPath )
+65:      nAt := At( ";", cEnvPath )
+66:      cPath    := AllTrim( Left( cEnvPath, nAt-1 ) )
+67:      IF File( cPath + [\] + cFileName )
+68:        RETURN( cPath + [\] + cFileName )
+69:      ENDIF
+70:      cEnvPath := AllTrim( SubStr( cEnvPath, nAt+1 ) )
+71:    ENDDO
+72: RETURN ""
+</pre>
+<p class="Para">The solution is that a DO WHILE loop is not required at all when program
+code must be executed repeatedly in a thread. This is an important shift
+in program logic and becomes possible due to a Thread object's intelligence.
+The key to the program logic is line #17 where a time interval of 10
+hundredths of a second (0.1 seconds) is set for the Thread object to
+restart the Animate() procedure. This procedure is executed in the new
+thread and called for the first time in line #18. Once the procedure is
+finished, it is restarted automatically after 0.1 seconds by the Thread
+object. This means that program code is executed repeatedly which runs
+parallel to the READ command:
+
+
+</p><center class="single_bitmap"><img class="single_bitmap" src="../img/mt_e1.gif"></center>
+<p class="Para">From the <i>program logic</i> point of view it is important to understand
+that while the READ command is executed in thread A (line #23) the
+Animate() procedure is executed entirely in thread B from line #33 down
+to line #44. The RETURN statement is <b>really</b> executed in thread B but
+this does not end the thread. Instead, thread B is just halted for
+0.1 seconds due to the time interval set. It resumes with executing
+Animate() again when the interval has elapsed. The thread consumes no
+system resources while it pauses, it is -literally spoken- put to
+sleep for 0.1 seconds.
+
+</p><p class="Para">The <i>:setInterval()</i> method of the Thread object is the easiest way to
+achieve repeated execution of the same program code in a thread, once a
+thread is started. This again shows a major difference in program logic
+compared to single-threaded programs: Instead of using a DO WHILE loop
+for code repetition, a time interval is defined which causes the Thread
+object to execute program code again when the time interval has elapsed.
+Of course, we could use a DO WHILE loop as well, but there is one big
+advantage using the <i>:setInterval()</i> approach: the time interval can be
+voided and this is our chance to stop a thread easily:
+
+</p><pre class="Code">25:      oThread:setInterval( NIL )
+26:      oThread:synchronize( 0 )
+</pre>
+<p class="Para">These two lines allow you to effectively stop thread B from thread A because
+thread B does not execute the Animate() procedure again when the interval is
+set to NIL. The <i>:synchronize()</i>
+method accepts as a parameter a time-out value. Passing the value zero
+to this method means: there is no time-out condition. This causes thread A
+to wait forever until thread B has ended. This again is the only
+way to be sure that thread B is no longer running and only then may thread A
+resume with program execution.
+</p><p class="Para">Calling the <i>:synchronize()</i> method in line #26 makes sure that
+thread A waits until thread B has terminated. This is something you
+must be aware of when using multiple threads. If you want to stop
+a thread you have to assure in your program that the thread you want to
+stop has definitely ended. Otherwise you will have a good chance of
+getting inconsistent runtime errors in your multi-threaded programs.
+One time your application bombs, or ends unexpectedly, but when you restart
+it to find the error it just runs fine. Such an occasional runtime error
+is a worst case scenario in multi-threaded programs and you are well advised
+to avoid this kind of problem right from the beginning. You should keep in
+mind, therefore, that "stopping a thread" means <b>be sure that the thread
+has ended</b>.
+
+</p></div><!-- id="content" -->
+</body>
+</html>

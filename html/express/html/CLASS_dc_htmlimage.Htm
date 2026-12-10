@@ -1,0 +1,70 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_htmlimage()</h2>
+<h3>A class for creating IMAGE tags in HTML</h3>
+DC_HtmlImage() is a class for creating HTML image elements.  
+The :writeHtml() method returns the source code of the 
+IMG tag.
+
+<h3>Syntax:</h3><pre>DC_HtmlImage():new( [ &#060oParent&#062 ], ;
+                    &#060aGetListItem&#062 ) -&#062 self
+</pre>
+<h3>Arguments:</h3><pre>&#060oParent&#062 is the parent object.  It must be already initialized
+and must be of the DC_Html*() class.
+
+&#060aGetListItem&#062 is the item of the GetList associated with
+this class.</pre>
+<h3>Notes:</h3>Inherits from DC_Html().Parent object may be from any DC_Html*() class.
+<h3>Examples:</h3><pre>#include "dcdialog.ch"
+#include "dchtml.ch"
+
+FUNCTION Xtest()
+
+LOCAL i, GetList[0], oHtml, oParent, cHtml, oMainHtml, ;
+      aGetListItem, bBlock, aClass
+
+DCTABLE OBJECT oTable ;
+       ROWS 1 COLUMNS 2 BORDER 1
+
+@ 1,1 DCIMAGE SRC "http://donnay-software.com\graphics\donnay-logo.jpg" ;
+        ALT 'Donnay Logo' PARENT oTable ;
+        HEIGHT 100
+
+@ 1,2 DCIMAGE SRC "http://donnay-software.com\graphics\xb2net.gif" ;
+        ALT 'XB2.NET Logo' PARENT oTable ;
+      VSPACE 20 ;
+      HSPACE 20
+
+aClass := { { GETLIST_HTMLTABLE   , {|o,a|DC_HtmlTable():new(o,a)} }, ;
+            { GETLIST_HTMLIMAGE   , {|o,a|DC_HtmlImage():new(o,a)} } }
+
+FOR i := 1 TO Len(GetList)
+  oParent := nil
+  aGetListItem := GetList[i]
+  IF Valtype(bBlock := DC_GetBlock(aGetListItem[bGETLIST_PARENT])) == 'B'
+    oParent := Eval(bBlock) // get parent
+  ENDIF
+  IF (nIndex := AScan( aClass, {|a|a[1]==aGetListItem[nGETLIST_TYPE]} )) &#062 0
+    oHtml := Eval(aClass[nIndex,2],oParent,aGetListItem)
+  ENDIF
+  IF Empty(oMainHtml)
+    oMainHtml := oHtml
+  ENDIF
+  IF Valtype(bBlock := DC_GetBlock(aGetListItem[bGETLIST_GROUP])) == 'B'
+    Eval(bBlock,oHtml) // anchor object to variable
+  ENDIF
+NEXT
+cHtml := oMainHtml:writeHtml()
+MemoWrit('TEST.HTM',cHtml)
+
+RETURN cHtml
+
+</pre>
+<h3>Files:</h3><pre>_DCHTML.PRG</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCREAD HTML.HTM">DCREAD HTML</A>
+   <A HREF="CLASS_dc_html.HTM">dc_html()</A>
+   <A HREF="FUNCTION_dc_readhtml.HTM">dc_readhtml()</A>
+   <A HREF="COMMANDS_DCIMAGE.HTM">DCIMAGE</A>
+</pre>
+</html>

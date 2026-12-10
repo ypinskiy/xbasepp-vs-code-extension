@@ -1,0 +1,94 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_getdestroy()</h2>
+<h3>Destroy all objects in the Dialog Getlist</h3>
+ DC_GETDESTROY() is used to destroy all objects in the Get List.
+ 
+ This function is needed to destroy objects that were added to 
+ a parent dialog system by DC_READGUI() without destroying any 
+ current objects in the parent dialog.<br><br><br><br>
+
+<h3>Syntax:</h3><pre>DC_GetDestroy ( <a href=#dc_getdestroy:aGetList>&#060aGetList&#062</a>, ;
+                [<a href=#dc_getdestroy:acoGroup>&#060acoGroup&#062</a>], ;
+                [<a href=#dc_getdestroy:lRemove>&#060lRemove&#062</a>], ;
+                [<a href=#dc_getdestroy:lChildrenOnly>&#060lChildrenOnly&#062</a>] ) -&#062 nil
+</pre>
+<h3>Returns:</h3><pre> A logical value.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_getdestroy:aGetList"></a>&#060aGetList&#062 is an array containing a list of Get objects to
+destroy.  The GetList must a Gui-based Get List compatible 
+with DC_ReadGets() or DC_ReadGui().
+
+<a name="dc_getdestroy:acoGroup"></a>&#060acoGroup&#062 is the GetList group or parent object to destroy.  
+Each item in the GetList may be assigned a group name via the 
+GROUP &#060acGroup&#062 clause.  If a character value is passed, then 
+only the items in the GetList which match &#060acoGroup&#062 will be 
+destroyed.  &#060acoGroup&#062 may consist of an array of character 
+values so that more than one group may be destroyed. If 
+&#060acoGroup&#062 is a NIL then all items in the GetList will be 
+destroyed.  If &#060acoGroup&#062 is an object pointer, then all 
+children items of the object will be destroyed.
+
+<a name="dc_getdestroy:lRemove"></a>&#060lRemove&#062 if .TRUE. will not only destroy objects, but will also
+remove them from the GetList.
+
+<a name="dc_getdestroy:lChildrenOnly"></a>&#060lChildrenOnly&#062 if .TRUE. will remove only the Child objects 
+(and their children), of the parent object and not remove the
+parent object.  
+
+
+</pre>
+<h3>Examples:</h3><pre> -- Example 1 --
+
+ See XSample_144() in XSAMPLE5.PRG for an example using 
+ DC_GetDestroy() in conjunction with DC_MergeGetLists().
+
+
+ -- Example 2 --
+
+ #include 'dcdialog.ch'
+
+ PROCEDURE XTest()
+
+ LOCAL GetList := {}, GetOptions, cFirst := Space(10), ;
+       cLast := Space(10), cPhone := Space(15), oFirst, oDlg, ;
+       oPhoneButton
+
+ @ 0,0 DCSAY ' Last Name' GET cLast
+ @ 2,0 DCSAY 'First Name' GET cFirst SAYOBJECT oFirst
+
+ @ 7,0 DCPUSHBUTTON CAPTION 'Phone' ;
+   OBJECT oPhoneButton ;
+   SIZE 8,1.5 ;
+   ACTION {||_GetPhone(oDlg,@cPhone,oFirst,oPhoneButton)}
+
+ DCREAD GUI ;
+   FIT ;
+   PARENT @oDlg ;
+   ADDBUTTONS
+
+ RETURN
+
+ /* --------------------- */
+
+ STATIC FUNCTION _GetPhone( oDlg, cPhone, oFirst, oPhoneButton )
+
+ LOCAL GetList := {}
+
+ @ 2,0 DCSAY " Phone Num" GET cPhone RELATIVE oFirst ;
+   PARENT oDlg PICT '999-999-9999'
+
+ @ 0,10 DCPUSHBUTTON CAPTION 'Done' ;
+   RELATIVE oPhoneButton ;
+   SIZE 8,1.5 ;
+   ACTION {||DC_GETDESTROY(GetList)}
+
+ DCREAD GUI PARENT oDlg EXIT SAVE
+
+ RETURN nil
+</pre>
+<h3>Files:</h3><pre>_DCGETBX.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_readgui.HTM">dc_readgui()</A>
+</pre>
+</html>

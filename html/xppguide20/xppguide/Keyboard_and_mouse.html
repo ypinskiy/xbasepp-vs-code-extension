@@ -1,0 +1,435 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Keyboard and mouse</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-01210-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BGD";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-01220-0000" href="The_default_Get_system.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-01200-0000" href="Formatted_input_and_output.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Keyboard and mouse</span>
+<a id="GUD-01210-0010"></a><p class="Para">
+Under an operating system with graphic user interface, the mouse
+(not the keyboard) is the
+most important input device for controlling the application. Because of
+this, running programs or individual modules is not controlled by
+program logic but by "events". These events are usually caused by
+actions of the user. Events, which come from outside the application,
+are temporarily stored by the operating system in an event queue and then sequentially
+processed by the application. Some examples of events would be: the
+mouse was moved, the right mouse button was clicked, the left mouse
+button was double clicked, etc. A keypress is also an event, which shows
+that events can come from various devices.
+
+</p><p class="Para">Each event is identified within the program by a numeric code. Each key
+has an associated unique numeric value and different mouse events have
+different numeric codes. In Xbase++, events are all handled by a group
+of event functions, regardless of their origin. There is also a group of
+functions and commands which assure language compatibility with Clipper. These
+compatibility functions and commands can only respond to the keyboard and they only
+consider the keyboard codes defined in Clipper. It should be noted
+that the numeric values associated with the various keys in Clipper
+do not necessarily match the event codes of the operating system or
+Xbase++ and the
+old keycodes are offered only for compatibility. A correlation is found
+between key codes and ASCII characters only in the range of 0 to 255.
+These compatibility functions and commands only consider the key codes defined in
+Clipper. The distinction between "event functions" and "keyboard
+functions and commands" is also shown in the following tables:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Event functions supporting both keyboard and mouse input</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Function</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>AppEvent()</td>
+<td>Read event and remove it from the queue</td>
+</tr>
+
+<tr>
+<td>LastAppEvent()</td>
+<td>Return the last event</td>
+</tr>
+
+<tr>
+<td>NextAppEvent()</td>
+<td>Read next event without removing it from queue</td>
+</tr>
+
+<tr>
+<td>PostAppEvent()</td>
+<td>Put event into the queue</td>
+</tr>
+
+<tr>
+<td>SetAppEvent()</td>
+<td>Associate event with a code block</td>
+</tr>
+
+<tr>
+<td>SetMouse()</td>
+<td>Toggle availability of mouse events on or off</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Keyboard functions and commands supporting only keyboard input</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Function / Command</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>Inkey()</td>
+<td>Read key code</td>
+</tr>
+
+<tr>
+<td>KEYBOARD</td>
+<td>Write characters into keyboard buffer</td>
+</tr>
+
+<tr>
+<td>LastKey()</td>
+<td>Return last key code</td>
+</tr>
+
+<tr>
+<td>NextKey()</td>
+<td>Read next key code</td>
+</tr>
+
+<tr>
+<td>SetKey()</td>
+<td>Associate key code with a code block</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">A detailed description of the compatibility functions can be found in
+the reference documentation.
+</p><p class="Para">AppEvent() reads events from the queue and also removes them from the
+queue. The return value of AppEvent() is the numeric code that uniquely
+identifies the event. The function SetMouse(.T.) must have been
+previously called for the AppEvent() function to register mouse events
+in VIO mode. The following program example is terminated when the right
+mouse button is pressed:
+
+</p><pre class="Code">   #include "Appevent.ch"
+
+   PROCEDURE Main
+      LOCAL nEvent := 0
+
+      CLEAR
+      @ 0,0 SAY "Press right mouse button to terminate"
+      SetMouse(.T.)                       // register mouse events
+
+      DO WHILE nEvent &lt;&gt; xbeM_RbDown      // event: right mouse button
+         nEvent := AppEvent(,,,0)         // wait until event occurs
+
+         IF nEvent &lt; xbeB_Event           // event: keypress
+            ? "The event code for the key is:", nEvent
+         ELSE
+            ? "The event code for the mouse is:" , nEvent
+         ENDIF
+      ENDDO
+
+   RETURN
+</pre>
+<p class="Para">The large number of possible events makes it impractical to directly
+program events using the numeric codes. Instead, the constants defined
+in the #include file APPEVENT.CH should be used. These constants all
+begin with the prefix xbe (which stands for <b>xb</b>ase <b>e</b>vent)
+followed by an uppercase letter or an underscore. The uppercase letter
+identifies the category for the event and the underscore separates the
+prefix from the rest of the descriptive event name:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="3">Event categories</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Category</td>
+
+<td class="xpprefcoltitle">Prefix</td>
+
+<td class="xpprefcoltitle">Example</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>No event</td>
+<td>xbe_</td>
+<td>xbe_None</td>
+</tr>
+
+<tr>
+<td>Keyboard event</td>
+<td>xbeK_</td>
+<td>xbeK_RETURN</td>
+</tr>
+
+<tr>
+<td>Base event</td>
+<td>xbeB_</td>
+<td>xbeB_Event</td>
+</tr>
+
+<tr>
+<td>Mouse event</td>
+<td>xbeM_</td>
+<td>xbeM_LbDown</td>
+</tr>
+
+<tr>
+<td>Xbase Part event</td>
+<td>xbeP_</td>
+<td>xbeP_Activate</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">In addition to the return value identifying the event, the function
+AppEvent() modifies two parameters that are passed by reference. These
+are called "message parameters" and contain additional information about
+the event. In an event driven system such as Xbase++, it is often
+insufficient to receive only a single event code. For example, it is
+generally necessary to know the position of the mouse pointer if the
+event is "mouse click". When the function AppEvent() is called, two
+parameters must be passed by reference to contain additional information
+about the event after AppEvent() returns. If the event is a mouse click,
+the coordinates of the mouse pointer are contained in the first message
+parameter as an array of two elements. The following example illustrates
+this:
+
+</p><pre class="Code">   #include "Appevent.ch"
+
+   PROCEDURE Main
+      LOCAL nEvent := 0, mp1, nRow, nCol
+
+      CLEAR
+      @ 0,0 SAY "Press right mouse button to cancel"
+      SetMouse(.T.)                       // register mouse event
+
+      DO WHILE nEvent &lt;&gt; xbeM_RbDown      // event: right mouse button
+         nEvent := AppEvent(@mp1,,,0)     // wait until event
+                                          // occurs
+         IF nEvent &lt; xbeB_Event           // event: keypress
+            ? "Event code:", nEvent
+         ELSEIF nEvent &lt;&gt; xbeM_Motion     // mouse events exept
+                                          // 'mouse moved'
+            nRow := mp1[1]                // mouse coordinates
+            nCol := mp1[2]
+            @ nRow, nCol SAY "The event code is:" + Str(nEvent)
+         ENDIF
+      ENDDO
+
+   RETURN
+</pre>
+<p class="Para">The variable <i>mp1</i> is passed by reference to the function AppEvent().
+After each mouse event it contains the row and column coordinates of the
+mouse pointer in an array of two elements. In the example, the contents
+of the array are assigned to the two variables <i>nRow</i> and <i>nCol</i>.
+The event code is output at this position, unless it is a mouse movement.
+The xbeM_Motion event occurs very frequently during mouse movement and
+would clutter the screen if displayed.
+</p><a id="GUD-01210-0130"></a><p class="Para">
+In VIO mode, the mouse coordinates are the most important information
+contained in the message parameters. In many other cases the parameters
+contain the value NIL in this operating mode but contain additional
+information when Xbase Parts are used (of course, Xbase Parts are not
+available in VIO mode) or when user-defined events are created using the
+function PostAppEvent(). The following example illustrates the basic
+relationship between the functions AppEvent() and PostAppEvent() which
+(along with their message parameters) create the basis for event driven
+programming:
+
+</p><pre class="Code">   #include "Appevent.ch"
+
+   #define  xbeU_DrawBox  xbeP_User + 1   // xbeP_User is the base value
+   #define  xbeU_Quit     xbeP_User + 2   // for User events
+
+   PROCEDURE Main
+      LOCAL nEvent := 0, mp1, mp2
+
+      CLEAR
+      @ 0,0 SAY " Draw Box |  QUIT"       // mouse sensitive region
+      SetMouse(.T.)                       // register mouse
+
+      DO WHILE .T.                        // infinite event loop
+         nEvent := AppEvent( @mp1, @mp2 ,,0 )
+
+         DO CASE
+         CASE nEvent == xbeU_DrawBox      // user event
+            DrawBox( mp1, mp2 )           // mp1 = Date(), mp2 = Time()
+                                          // from PostAppEvent()
+         CASE nEvent == xbeU_Quit         // second user event
+            QUIT
+
+         CASE nEvent &lt; xbeB_Event         // key was pressed
+            @ MaxRow(), 0
+            ?? "Key code is:", nEvent
+
+         CASE nEvent == xbeM_LbClick      // left mouse button click
+            @ MaxRow(), 0
+            ?? "Coordinates are:", mp1[1], mp1[2]
+
+            IF mp1[1]== 0 .AND. mp1[2] &lt;= 21 // in mouse sensitive
+                                             // region
+               IF mp1[2] &lt;= 15
+                  PostAppEvent( xbeU_DrawBox, Date(), Time() )
+               ELSE
+                  PostAppEvent( xbeU_Quit )
+               ENDIF
+            ELSE
+               @ mp1[1], mp1[2] SAY "No selection made"
+            ENDIF
+
+         ENDCASE
+      ENDDO
+
+   RETURN
+
+   *********************************      // define position and display
+   PROCEDURE DrawBox( dDate, cTime )      // box using mouse clicks
+      LOCAL nEvent := 0, mp1, nTop, nLeft, nBottom, nRight
+
+      SAVE SCREEN
+      @ 0, 0 SAY "Click on upper left corner of box"
+
+      DO WHILE nEvent &lt;&gt; xbeM_LbClick     // wait for left mouse click
+         nEvent := AppEvent( @mp1,,, 0 )
+      ENDDO
+
+      nTop  := mp1[1]
+      nLeft := mp1[2]
+
+      nEvent := 0
+      @ nTop, nLeft SAY "Click on lower right corner of box"
+
+      DO WHILE nEvent &lt;&gt; xbeM_LbClick     // wait for left mouse click
+         nEvent := AppEvent( @mp1,,, 0 )
+
+         IF nEvent == xbeM_LbClick .AND. ;
+            ( mp1[1] &lt;= nTop .OR. mp1[2] &lt;= nLeft )
+            Tone(1000,1)                  // lower right corner
+            nEvent := 0                   // is invalid
+         ENDIF
+      ENDDO
+
+      nBottom  := mp1[1]
+      nRight   := mp1[2]
+
+      RESTORE SCREEN
+      @ nTop, nLeft TO nBottom, nRight    // output box
+
+      @ nTop+1,nLeft+1 SAY "Date:"        // display values of
+      ?? dDate                            // PostAppEvent()
+      @ nTop+2,nLeft+1 SAY " Time:"
+      ?? cTime
+
+   RETURN
+</pre>
+<p class="Para">In the example, one of the two user-defined events is generated when the
+mouse is clicked in the hot spot region of the first screen row. The
+mouse coordinates (contained in the message parameter <i>mp1</i>) are used
+to distinguish whether the xbeU_DrawBox event or the xbeU_Quit event is
+placed in the queue by PostAppEvent(). The user-defined event
+xbeU_DrawBox receives the return values of Date() and Time() as message
+parameters. When this event is retrieved from the queue by AppEvent(),
+the message parameters are placed in the variables <i>mp1</i> and
+<i>mp2</i>. These values are passed to the procedure <i>DrawBox()</i> and
+displayed on the screen by this function.
+</p><p class="Para">The program is a simple example showing the logic of event driven
+programming. Events are identified by a unique numeric value (using a
+#define constant) and additional information about the event is
+contained in the two message parameters. The values contained in the two
+parameters <i>mp1</i> and <i>mp2</i> vary depending on the event. The
+message parameter values can range from NIL in the simplest case to
+complex data structures such as arrays or objects. PostAppEvent() can be
+used to place any event in the queue that can then be retrieved from any
+place in the program using AppEvent().
+
+
+</p></div><!-- id="content" -->
+</body>
+</html>

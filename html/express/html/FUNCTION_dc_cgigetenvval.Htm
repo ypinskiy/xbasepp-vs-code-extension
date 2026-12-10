@@ -1,0 +1,125 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_cgigetenvval()</h2>
+<h3>Read an environment variable in a CGI program</h3>
+ DC_CGIGetEnvVal() is used to get the value of an environment
+ variable that has been passed by an HTML form to a CGI
+ application.  When a CGI application starts, DC_CGIInit()
+ stores all the passed environment variables to a static array 
+ which is accessed by DC_CGIGetEnvVal().
+
+<h3>Syntax:</h3><pre> DC_CGIGetEnvVal( <a href=#dc_cgigetenvval:nEnvName>&#060nEnvName&#062</a> ) -&#062 cValue
+
+</pre>
+<h3>Returns:</h3><pre> A character string.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_cgigetenvval:nEnvName"></a>&#060nEnvName&#062 is the numeric value defined in DCCGI.CH.  The
+following names are available.
+
+AUTH_TYPE 
+CONTENT_LENGTH        
+CONTENT_TYPE          
+GATEWAY_INTERFACE    
+HTTP_USER_AGENT      
+HTTP_ACCEPT          
+HTTP_FROM            
+PATH_INFO            
+PATH_TRANSLATED      
+QUERY_STRING         
+REFERER_URL          
+REMOTE_ADDR          
+REMOTE_HOST          
+REMOTE_IDENT         
+REMOTE_USER          
+REQUEST_METHOD       
+SCRIPT_NAME          
+SERVER_NAME          
+SERVER_PORT          
+SERVER_PROTOCOL      
+SERVER_SOFTWARE      
+SERVER_ADMIN         
+GMT_OFFSET           
+HTTP_REFERRER        
+HTTP_COOKIE          
+_FROM                
+AUTH_NAME            
+DATE_LOCAL           
+CONTENT_STRING       
+REQUEST_PROTOCOL     
+EXECUTABLE_PATH      
+KEEP_ALIVE           
+DOC_ROOT             
+AUTH_PASSWORD        
+AUTH_METHOD          
+AUTH_REALM           
+DEBUG_MODE           
+X_SERIAL_NUMBER      
+PRAGMA               
+ACCEPT_LANGUAGE      
+HOST                 
+UA_PIXELS            
+UA_COLOR             
+UA_OS                
+UA_CPU               
+EXTENSION            
+CGI_VERSION          
+NT_USERNAME          
+OUTPUT_FILE          
+CONTENT_FILE         
+
+
+
+
+
+
+
+
+</pre>
+<h3>Notes:</h3> DC_CGIInit() must be called before using this function.<br><br> Variables passed to a CGI program are always character strings.
+<h3>Examples:</h3><pre>&#060form METHOD="POST" ACTION="/cgi-bin/waa1gate.exe?dummy=0"&#062
+
+     Your Name &#060input NAME="Name" TYPE="TEXT" size="20"&#062  
+       Company &#060input NAME="Company" TYPE="TEXT" size="20"&#062 
+       Street1 &#060input NAME="Street1" TYPE="TEXT" size="20"&#062
+       Street2 &#060input NAME="Street2" TYPE="TEXT" size="20"&#062
+          City &#060input NAME="City" TYPE="TEXT" size="20"&#062  
+         State &#060input NAME="State" SIZE="10" TYPE="TEXT"&#062  
+           Zip &#060input NAME="Zip" TYPE="TEXT" SIZE="10"&#062
+       Country &#060input NAME="Country" TYPE="TEXT" size="20"&#062
+E-Mail Address &#060input NAME="Email" TYPE="TEXT" size="20"&#062
+         Phone &#060input NAME="Phone" TYPE="TEXT" size="20"&#062
+           Fax &#060input NAME="Fax" TYPE="TEXT" size="20"&#062
+
+&#060input type=hidden name="WAA_PACKAGE" value="DS"&#062
+&#060input type=hidden name="WAA_FORM" value="FreeDownload"&#062
+&#060input type=SUBMIT name="FreeDownload" value="Download!"
+&#060/form&#062
+
+
+FUNCTION _register( oPackage )
+
+oPackage:registerForm( 'FreeDownload' )
+
+RETURN .T.
+
+* -----------------
+
+FUNCTION FreeDownload( oHtml, oContext )
+
+IF !DC_CGIInit(oHtml, oContext)
+  RETURN .f.
+ENDIF
+
+// send the environment back to the browser
+
+FOR i := 1 to 50
+  DC_CGISend( DC_CGIGetEnvVal(i) )
+NEXT
+
+RETURN</pre>
+<h3>Files:</h3><pre>_DCCGI.PRG, DCLIPX.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_cgigetparmval.HTM">dc_cgigetparmval()</A>
+   <A HREF="FUNCTION_dc_cgiinit.HTM">dc_cgiinit()</A>
+</pre>
+</html>

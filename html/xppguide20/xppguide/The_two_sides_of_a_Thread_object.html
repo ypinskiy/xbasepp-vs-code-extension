@@ -1,0 +1,146 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>The two sides of a Thread object</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-02370-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BFQ";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-02380-0000" href="Programming_techniques_using_threads.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-02360-0000" href="The_complete_sample.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">The two sides of a Thread object</span>
+<p class="Para">It is not obvious from the implementation of a user-defined
+Thread class which methods are executed in which thread, unless you know the
+purpose of the three pre-defined methods <i>:atStart()</i>, <i>:execute()</i>
+and <i>:atEnd()</i>. Code that must run in the thread represented by the Thread
+object must be implemented in these methods. However, a Thread object has
+methods which must be called from another thread. This makes
+it necessary to distinguish two kinds of methods from a logical point of
+view which is most easily done using the terms <i>Client</i> and <i>Server</i>.
+
+</p><p class="Para">You may think of a Server being the black box in the computer room down
+the hallway and a Client being a similar thing sitting on your desk. This
+view is correct in the context of hardware. But in the field of software,
+Client/Server is a concept not necessarily related to physical entities.
+Instead, different parts of a software can play the Client/Server roles
+when the program is split into multiple threads. Assume a browser that
+displays a monthly consumer statistic. If a thread calculates consolidated
+data, a user can start viewing the results for the first months already
+while the thread still calculates the rest of the year. This would
+need two threads, one for the display and one for the calculation:
+
+
+</p><center class="single_bitmap"><img class="single_bitmap" src="../img/mt_e5.gif"></center>
+<p class="Para">In this scenario, thread A uses data created by thread B, or, in other
+words, thread A is being served with data by thread B. Hence, it is
+legitimate to state that thread A is a Client of thread B while thread B
+is the Server thread. Looking at this from the Thread object's point of
+view we can conclude that <i>:start()</i> is a method which must be called
+in the Client thread because it causes the Server thread to run. Since
+a thread cannot be started twice while it is running, the <i>:start()</i>
+method is restricted to a Client thread, it is a client-side method.
+
+</p><p class="Para">In contrast, the <i>:execute()</i> method always runs in the thread represented
+by the Thread object. It is impossible that this method runs in another
+thread, it is a server-side method. We can, therefore, distinguish two
+sides of a Thread object by the thread in which methods are executed:
+client-side and server-side. The former consists of methods which cannot be
+executed in the thread represented by the object, while the latter is a group
+of methods that are always executed in this particular thread. There is,
+however, a third group of methods which can be executed in any thread.
+They define settings about <i>how</i> a thread is executed. This covers
+thread priority and timing issues.
+
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="3">Method groups of the Thread class</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Client side</td>
+
+<td class="xpprefcoltitle">Server side</td>
+
+<td class="xpprefcoltitle">Settings</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>:new()</td>
+<td>:atStart()</td>
+<td>:setInterval()</td>
+</tr>
+
+<tr>
+<td>:init()</td>
+<td>:execute()</td>
+<td>:setPriority()</td>
+</tr>
+
+<tr>
+<td>:setStartTime()</td>
+<td>:atEnd()</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>:start()</td>
+<td>:quit()</td>
+<td>&nbsp;</td>
+</tr>
+
+<tr>
+<td>:synchronize()</td>
+<td>&nbsp;</td>
+<td>&nbsp;</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">The distinction beween client-method and server-method of a Thread object
+is useful since both terms help to structure a multi-threaded program
+easily. Server-methods perform tasks independently of the rest of a program
+(they serve something else), while client-methods create threads and control
+the program flow between them.
+
+</p></div><!-- id="content" -->
+</body>
+</html>

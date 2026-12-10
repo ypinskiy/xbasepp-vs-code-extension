@@ -1,0 +1,168 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Visibility of variables in threads</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-01700-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-01710-0000" href="Priorities_of_threads.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-01690-0000" href="Execution_paths_in_a_program.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Visibility of variables in threads</span>
+<a id="GUD-01700-0010"></a><p class="Para">
+The ability to divide a program up into different threads presents a
+new dimension for programmers who have not previously programmed in a
+multi-threading environment. Although creating threads is simple in
+Xbase++, programming a multi-threaded application adds new complexity
+and requirements for the design of programs. In addition, new
+sources of error must be considered which may result from different
+parts of an application being executed at the same time. First of all,
+multi-threading affects the visibility of variables in different
+threads. The following table shows the differences:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Visibility of variables in different threads</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Storage class</td>
+
+<td class="xpprefcoltitle">Visibility</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>PUBLIC</td>
+<td>process-wide (all threads)</td>
+</tr>
+
+<tr>
+<td>STATIC</td>
+<td>process-wide (all threads)</td>
+</tr>
+
+<tr>
+<td>LOCAL</td>
+<td>thread-local (this Thread)</td>
+</tr>
+
+<tr>
+<td>PRIVATE</td>
+<td>thread-local (this Thread)</td>
+</tr>
+
+<tr>
+<td>FIELD</td>
+<td>thread-local (this Thread)</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">Variables declared as LOCAL or PRIVATE are only visible in the thread
+where the declaration occurred. The variables declared with
+PUBLIC or STATIC are visible in all threads of a process
+(application program). Field variables (FIELD) are visible in a
+work area of a work space. A work space is bound to a thread. Since
+work spaces can be moved between threads, field variables can become visible
+in different threads. At a given point in time, a field variable is
+visible only in one thread.
+</p><p class="Para">Whenever program code is divided up into different threads, the
+possibility of multiple threads having simultaneous access to the same
+variable (PUBLIC or STATIC) and changing it should be avoided.
+If multiple threads are modifying the same variable, the value of the
+variable is not predictable. The following example demonstrates this
+situation:
+
+</p><pre class="Code">   STATIC snNumber := 0                  // file-wide visible STATIC
+
+   PROCEDURE Main
+      LOCAL i, oThread := Thread():new() // create thread object
+
+      oThread:start( "Decrement" )       // decrement snNumber
+
+      FOR i:=1 TO 10000
+         snNumber ++                     // increment snNumber
+      NEXT
+
+      ? "Result:", snNumber              // theoretically this is 0
+   RETURN
+
+   PROCEDURE Decrement
+      LOCAL i
+      FOR i:=1 TO 10000
+         snNumber --                     // decrement snNumber
+      NEXT
+   RETURN
+</pre>
+<p class="Para">In the example, two FOR...NEXT loops run simultaneously in two
+different threads. The same STATIC variable is accessed in both
+threads. The first thread increments the variable 10000 times and the
+second thread decrements the variable 10000 times. Theoretically, the
+result would be the value zero. In practice this value is seldom
+reached. Generally the value of <i>snNumber</i> at the end of the program
+is greater than zero. This is because the operating system
+independently allocates the
+processor time for the two threads. The FOR...NEXT loop in the Main
+procedure begins incrementing as soon as the first thread is started.
+Switching between the threads takes time, and the STATIC variable
+increments several times before the second thread has actually started.
+When the FOR...NEXT loop in the first thread ends, the entire process
+is terminated, including the second thread. This means that the
+FOR...NEXT loop in the second thread is cancelled before the counter
+variable <i>i</i> reaches the value 10000. For this reason, the value of
+<i>snNumber</i> at the end of the program is almost always greater than
+zero.
+
+</p><p class="Para">This program demonstrates that programming multiple threads requires
+consideration of special issues. Simultaneous access to the same
+variables or files by multiple threads should be avoided. When two
+threads are using the same variables, the result (or the value of the
+variable) is not predictable, since the operating system allocates which
+thread is to receive available processor time. The thread which last
+performed an assignment sets the value of the variable. As a general
+rule, the part of the program that is to run in a separate thread should
+be written in such way that it can be compiled and linked as an independent
+program. All variables in a thread should be protected from access by
+other threads.
+
+</p></div><!-- id="content" -->
+</body>
+</html>

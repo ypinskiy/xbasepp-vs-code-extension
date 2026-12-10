@@ -1,0 +1,163 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCFRAMESET</h2>
+<h3>A command for creating FRAMESET tags in HTML</h3>
+ The command DCFRAMESET creates an HTML FRAMESET definition and 
+ adds the definition to the array named GETLIST which is later
+ processed by the DC_READHTML() function or by the DCREAD HTML
+ command.  The GETLIST array must be first declared and 
+ initialized to the value of {}.  The command DCREAD HTML
+ creates all the DC_Html*() objects from the GetList array
+ and then invokes the :writeHtml() method of the topmost
+ parent object to generate the HTML code.<br><br> A Getlist object remains stored as long as it is referenced 
+ in an array or by a variable.  The commands CLEAR and 
+ CLEAR GETS assign an empty array to the GetList variable. 
+ This also occurs after the completion of the DCREAD command 
+ if it is called without the SAVE option, causing all  
+ objects referenced by the GetList array to be released. 
+
+<h3>Syntax:</h3><pre>DCFRAMESET                    ;
+      [<a href=#DCFRAMESET:OBJECT>OBJECT</a> &#060oObject&#062]      ;
+      [<a href=#DCFRAMESET:ROWS>ROWS</a> &#060nRows&#062]          ;
+      [<a href=#DCFRAMESET:COLS>COLS</a>,COLUMNS &#060nCols&#062]  ;
+      [<a href=#DCFRAMESET:NAME>NAME</a> &#060cName&#062]          ;
+      [<a href=#DCFRAMESET:FRAMEBORDER>FRAMEBORDER</a> &#060nFrameBorder&#062] ;
+      [<a href=#DCFRAMESET:BORDER>BORDER</a> &#060nBorder&#062]      ;
+      [<a href=#DCFRAMESET:BORDERCOLOR>BORDERCOLOR</a> &#060cBorderColor&#062] ;
+      [<a href=#DCFRAMESET:PARENT>PARENT</a> &#060oParent&#062]      ;
+      [<a href=#DCFRAMESET:PARENTID>PARENTID</a> &#060cPID&#062]       ;
+      [<a href=#DCFRAMESET:CARGO>CARGO</a> &#060xCargo&#062]        ;
+      [<a href=#DCFRAMESET:HIDE>HIDE</a> &#060bHide&#062]          ;
+      [<a href=#DCFRAMESET:EVAL>EVAL</a> &#060bEval&#062]          ;
+      [<a href=#DCFRAMESET:PRE>PRE</a>,<a href=#DCFRAMESET:PRE>PRE</a>TEXT]           ;
+      [<a href=#DCFRAMESET:POST>POST</a>,<a href=#DCFRAMESET:POST>POST</a>TEXT&#062]        ;
+      [<a href=#DCFRAMESET:TITLE>TITLE</a> &#060cTitle&#062]        ;
+      [<a href=#DCFRAMESET:ID>ID</a> &#060cId&#062]              ;
+      [<a href=#DCFRAMESET:GROUP>GROUP</a> &#060cGroup&#062]        ;
+
+</pre>
+<h3>Arguments:</h3><pre><a name="DCFRAMESET:COLS"></a><a name="DCFRAMESET:ROWS"></a>COLS,COLUMNS &#060columns&#062 and ROWS &#060rows&#062 defines the number of 
+columns and rows of either frames or nested framesets.  
+Both attributes accept a quote-enclosed, comman-separated 
+list of values that specify either the absolute or relative 
+width (for columns) or height (for rows) for the frames.  
+The number of attribute valuess determines how many rows or 
+columns of frames will display in the document window.
+
+Express each value in the &#060rows&#062 or &#060columns&#062 attribute 
+in one of three ways:
+
+1. As absolute number of pixels.
+2. As a percentage of the total width or height of the
+frameset.
+3. As a portion of the space remaining after setting aside
+room for adacent elements.
+
+Examples:&#060rows&#062 = "150,300,150"
+&#060rows&#062 = "25%,50%,25%"
+&#060columns&#062 = "100,*"
+&#060columns&#062 = "10,*,10"
+&#060rows&#062 = "*,100,*"
+
+<a name="DCFRAMESET:NAME"></a>NAME &#060cName&#062 is the name to assign to the frameset.
+
+<a name="DCFRAMESET:FRAMEBORDER"></a>FRAMEBORDER &#060nFrameBorder&#062 is used to determine whether 
+or not there is a frame border.  A value of 1 turns on the 
+border.  A value of 0 turns off the border.
+
+<a name="DCFRAMESET:BORDER"></a>BORDER &#060nBorder&#062 is the width of the frame border in pixels.
+
+<a name="DCFRAMESET:BORDERCOLOR"></a>BORDERCOLOR &#060cBorderColor&#062 is the color of the frame border.
+Color may be an RGB color value (#XXXXXX) , a standard color 
+name, an RGB 3-element array or a numeric value defined in 
+GRA.CH.
+
+<a name="DCFRAMESET:OBJECT"></a>OBJECT &#060oLink&#062 is the name of the variable to assign as a 
+storage place for this object.
+
+<a name="DCFRAMESET:PARENT"></a>PARENT &#060oParent&#062 is the name of the variable that was 
+assigned to the parent of this object. If this argument 
+is not passed then the parent will be the object set with 
+the DCSETPARENT command. 
+
+<a name="DCFRAMESET:PARENTID"></a>PARENTID &#060cParentID&#062 may be used in lieu of the PARENT &#060oParent&#062
+<a name="DCFRAMESET:ID"></a>clause.  This identifies the ID of the parent instead of the
+parent's object variable name.
+
+<a name="DCFRAMESET:CARGO"></a>CARGO &#060xCargo&#062 is any kind of data you wish to to add to the
+:cargo container of object created by this definition.  
+
+<a name="DCFRAMESET:PRE"></a>PRE,PRETEXT &#060bcPreHTML&#062 is a character string or a code block
+that returns a character string containing any HTML text
+that will precede the opening &#060table&#062 tag in the source
+that is written.
+
+<a name="DCFRAMESET:POST"></a>POST,POSTTEXT &#060bcPostHTML&#062 is a character string or a code block
+that returns a character string containing any HTML text
+that will follow the closing &#060/table&#062 tag in the source
+that is written.
+
+<a name="DCFRAMESET:HIDE"></a>HIDE &#060bHide&#062 is a code block that is evaluated at the
+time the :writeHtml() method is called for the class that
+supports this command.  If the code block returns a .TRUE.,
+then no HTML code will be written.
+
+<a name="DCFRAMESET:EVAL"></a>EVAL &#060bEval&#062 is a code block that is evaluated after the
+object is created in DC_ReadHtml().  A pointer to the
+object associated with this command is passed as an
+argument to the code block.
+
+ID &#060cId&#062 is a unique identifier for this object.  This ID is used
+with functions like DC_GETOBJECT() to determine the status
+of a get object.  
+
+<a name="DCFRAMESET:TITLE"></a>TITLE &#060cTitle&#062 is a title to assign to this object.  The title
+is not used in the HTML output but is simply a description of the
+get object which is saved in the GetList.
+
+<a name="DCFRAMESET:GROUP"></a>GROUP &#060cGroup&#062 is a "group" name (case-sensitive) to assign to
+this GetList object.  Assignment to a group makes it possible to
+perform operations only on GetList items which are members of a
+specified group.
+
+
+
+
+</pre>
+<h3>Notes:</h3>DCFRAMESET creates an object of the DC_HtmlFrameSet() class.<br><br>
+<h3>Examples:</h3><pre>#include "dcdialog.ch"
+#include "dchtml.ch"
+
+FUNCTION Xtest()
+
+LOCAL i, GetList[0], cHtml, oFrameSet
+
+DCFRAMESET OBJECT oFrameSet ;
+      ROWS '60%,*'
+
+DCFRAME ;
+     PARENT  oFrameSet ;
+     NAME 'donnay' ;
+     SRC 'http://donnay-software.com'
+
+DCFRAME ;
+     PARENT oFrameSet ;
+     FRAMEBORDER 0 ;
+     NAME 'google' ;
+     SRC 'http://www.google.com'
+
+DCREAD HTML TO cHtml
+
+MemoWrit('TEST.HTM',cHtml)
+
+RETURN cHtml
+
+</pre>
+<h3>Files:</h3><pre>DCHTML.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCREAD HTML.HTM">DCREAD HTML</A>
+   <A HREF="FUNCTION_dc_readhtml.HTM">dc_readhtml()</A>
+   <A HREF="CLASS_dc_htmlframeset.HTM">dc_htmlframeset()</A>
+   <A HREF="CLASS_dc_htmlframe.HTM">dc_htmlframe()</A>
+</pre>
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Configuration of the NTXDBE with DbeInfo()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-10030-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BNL";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-10040-0000" href="CDXDBE_(ORDER_component).html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-10020-0000" href="NTXDBE_(ORDER_component).html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Configuration of the NTXDBE with DbeInfo()</span>
+<a id="REF-10030-0010"></a><p class="Para">
+The NTX DatabaseEngine can be configured in specific ways using the
+function DbeInfo(). The following table gives an overview of the special 
+#define constants that can be passed to the function DbeInfo() when 
+the DatabaseEngine is NTXDBE:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="5">Constants for DbeInfo() with the NTXDBE</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">*)</td>
+
+<td class="xpprefcoltitle">Value</td>
+
+<td class="xpprefcoltitle">Data type</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="5"> *) ro=READONLY , a=ASSIGNABLE</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>DBE_LOCKMODE</td>
+<td>a</td>
+<td>LOCKING_STANDARD</td>
+<td>#define</td>
+<td>specifies implicit lock mode</td>
+</tr>
+
+<tr>
+<td>NTXDBE_LOCKOFFSET</td>
+<td>a</td>
+<td>1 * 10^9</td>
+<td>N</td>
+<td>offset for implicit locking</td>
+</tr>
+
+<tr>
+<td>NTXDBE_LOCKRETRY</td>
+<td>a</td>
+<td>100000</td>
+<td>N</td>
+<td>amount of implicit lock retries</td>
+</tr>
+
+<tr>
+<td>NTXDBE_LOCKDELAY</td>
+<td>a</td>
+<td>15</td>
+<td>N</td>
+<td>delay between each lock retry</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">The default values are shown in the column "Value".
+
+</p><p class="Para"><b>DBE_LOCKMODE</b>
+</p><p class="Para">This constant determines the locking mode used to manage implicit locks. Whenever an
+index is accessed, the NTX DatabaseEngine locks the NTX file to ensure data
+consistency. By default DBE_LOCKMODE is set to LOCKING_STANDARD - which ensures 
+Clipper and/or FoxPro compatible behaviour. However this standard locking concept
+is not effective in modern network environments. Using LOCKING_EXTENDED does increase
+performance in network environments since mutual exclusion of applications
+accessing the same index file only is needed, whenever a write operation takes place.
+
+
+</p><p class="Para"><b>NTXDBE_LOCKOFFSET</b>
+</p><p class="Para">By default the offset for implicit locking is 1.000.000.000 (~1GB) which is 
+compatible to all Clipper versions. Using the constant NTXDBE_LOCKOFFSET the 
+offset can be changed to any value between 0 and 0xFFFFFFFF. 
+</p><p class="Para">To handle index files larger than 1GB Clipper 5.2 and Clipper 5.3 come with 
+a special object file NTXLOCK2.OBJ. Using this object file when linking a
+DOS Clipper application increases the locking offset from ~1GB to 0xFFFFFFFF
+(~4GB) for NTX files. To ensure compatibility with that type of Clipper NTX files
+the constant NTXDBE_LOCKOFFSET must be used to re-configure the offset of 
+implicit locking of the NTX DatabaseEngine as shown in the code below:
+
+</p><pre class="Code">   DbeInfo( COMPONENT_ORDER, NTXDBE_LOCKOFFSET, 0xFFFFFFFF )
+</pre>
+<p class="Para"><b>NTXDBE_LOCKRETRY</b>
+</p><p class="Para">This constant determines the amount of lock retry operations before the NTX 
+DatabaseEngine raises a runtime error when performing implicit locks. Implicit 
+locks are set by the NTX DatabaseEngine by each navigational and 
+update operation. The default value is 100.000. 
+
+</p><p class="Para"><b>NTXDBE_LOCKDELAY</b>
+</p><p class="Para">This constant defines the delay in 1/100 seconds between each lock retry
+operation. The default value is 15 milliseconds. The workstations with a 
+performance lower than the average workstation in the network, should use a 
+delay value lesser than that of the faster workstation in the network. This 
+will give the slower workstation a better chance to obtain a lock.
+</p></div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,102 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_getorigset()</h2>
+<h3>Set the original values of the Dialog items in the Getlist</h3>
+ DC_GETORIGSET() is used to store the current value of all 
+ the GETS in the GUI Getlist to the ORIGINAL value element of
+ each Getlist array object.  The original value is then tested
+ against the current value with DC_GETORIGUPDATED() to test
+ whether or not any values referenced in the Getlist have 
+ changed or been updated.<br><br>
+
+<h3>Syntax:</h3><pre>DC_GetOrigSet ( <a href=#dc_getorigset:aGetList>&#060aGetList&#062</a>, ;
+                [<a href=#dc_getorigset:ancGroup>&#060ancGroup&#062</a>] ) -&#062 nil
+</pre>
+<h3>Returns:</h3><pre> A logical value.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_getorigset:aGetList"></a>&#060aGetList&#062 is an array containing a list of Get objects to
+refresh.  The GetList must a Gui-based Get List compatible 
+with DC_ReadGets() or DC_ReadGui().
+
+<a name="dc_getorigset:ancGroup"></a>&#060ancGroup&#062 is the GetList group to set.  Each item in the 
+GetList may be assigned a group name or number via the 
+GROUP &#060ancGroup&#062 clause.  If a numeric or character value is 
+passed, then only the items in the GetList which match &#060ancGroup&#062 
+will be set.  &#060ancGroup&#062 may consist of an array of numeric values
+or character values so that more than one group may be set.
+If &#060ancGroup&#062 is a nil then all items in the GetList will be
+set.
+
+
+</pre>
+<h3>Examples:</h3><pre> #define cPlayer    aLocals[1]
+ #define cTeam      aLocals[2]
+ #define cLeague    aLocals[3]
+ #define oToolBar   aLocals[4]
+
+ LOCAL aLocals[4], GetList := {}
+
+ USE BASEBALL
+
+ LoadFields( aLocals )
+
+ @ 10,10 SAY 'Player Name' GET cPlayer
+ @ 12,10 SAY '  Team Name' GET cTeam
+ @ 14,10 SAY 'League Name' GET cLeague
+
+ DCTOOLBAR oToolBar
+
+ DCADDBUTTON "Next" PARENT oToolBar ;
+    ACTION {||TestUpdated(GetList,aLocals),;
+              dbSkip(1),
+              LoadFields(aLocals),
+              DC_GetRefresh(GetList),;
+              DC_GETORIGSET(GetList) }
+   
+ DCADDBUTTON "Prev" PARENT oToolBar ;
+    ACTION {||TestUpdated(GetList,aLocals),;
+              dbSkip(-1),
+              LoadFields(aLocals),
+              DC_GetRefresh(GetList),;
+              DC_GETORIGSET(GetList) }
+   
+ DC_ReadGets(Getlist)
+
+ /* ------------- */
+
+ STATIC function LoadFields( aLocals )
+
+ cPlayer := BASEBALL-&#062player
+ cTeam   := BASEBALL-&#062team
+ cLeague := BASEBALL-&#062league
+
+ RETURN nil
+   
+ /* ------------- */
+
+ STATIC FUNCTION SaveFields( aLocals )
+
+ REPLACE BASEBALL-&#062player WITH cPlayer
+ REPLACE BASEBALL-&#062team   WITH cTeam
+ REPLACE BASEBALL-&#062league WITH cLeague
+
+ RETURN nil
+
+ /* ------------- */
+
+ STATIC FUNCTION TestUpdated ( GetList, aLocals )
+
+ IF DC_GetOrigUpdated( GetList )
+   IF DC_MsgBox(,,{"Data has been modified. Save Changes?'},,,,.t.)
+     SaveFields( aLocals )
+   ENDIF
+ ENDIF
+ RETURN nil
+</pre>
+<h3>Files:</h3><pre>_DCGETBX.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_readgui.HTM">dc_readgui()</A>
+   <A HREF="FUNCTION_dc_getorigset.HTM">dc_getorigset()</A>
+   <A HREF="FUNCTION_dc_getrefresh.HTM">dc_getrefresh()</A>
+</pre>
+</html>

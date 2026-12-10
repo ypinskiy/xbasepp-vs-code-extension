@@ -1,0 +1,89 @@
+<html>
+<head>
+<title>HttpUploadedFile():Data</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link rel=stylesheet type="text/css" href="../css/xppref.css">
+</head>
+<body id="CXP-00680-0080">
+<script language="JavaScript">feature_id = "F14CLT";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<a name="top"></a>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="CXP-00680-0210" href="HttpUploadedFile()$IsOnDisk.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="CXP-00680-0000" href="HttpUploadedFile().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="Hd1">HttpUploadedFile:Data</h1>
+<p class="Para">Contains the file content.
+
+<br>&nbsp;
+<table border="0" cellspacing="0" cellpadding="0">
+<tr><td align="right" class="iVarAttr">   Attribute: &nbsp;</td><td align="left"  class="iVarAttr">EXPORTED</td></tr>
+<tr><td align="right" class="iVarAttr">   Data type: &nbsp;</td><td align="left"  class="iVarAttr">CHARACTER ("")</td></tr>
+</table>
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The member variable <i>:Data</i> contains a character string with the content
+of the file. 
+
+</p><p class="Para">File content can be accessed directly when reading <i>:Data</i>. If 
+the file is stored on disk, the file first is automatically opened
+and read into memory when <i>:Data</i> is accessed for the first time. If an error
+occurs when opening or reading the file, the member variable
+<a id="CXP-00680-0350" href="HttpUploadedFile()$LastError.html">:LastError</a> contains the error code of
+the file operation. For further details on configuring uploaded file management
+please refer to the section <a id="CXP-00320-0000" href="Global_settings.html">Global settings</a> in
+this documentation.
+</p><p class="Para"><b>Example:</b>
+</p><p class="Para">The following HTML markup implements a file upload from the client to the server.
+The upload begins when the submit button is pressed and the &lt;CXP/&gt; page upload.cxp
+is invoked to process the data sent by the client. Note that the <i>method</i>
+attribute of the HTML form element must be set to "post", the <i> enctype</i>
+attribute must be "multipart/form-data".
+
+</p><pre class="Code">   &lt;form action="upload.cxp" method="post" enctype="multipart/form-data"&gt;
+      &lt;input type="file"   name="filedata"   /&gt;
+      &lt;input type="submit" name="SubmitButton" /&gt;
+   &lt;/form&gt;
+</pre>
+<p class="Para">The following code fragment illustrates processing of the uploaded file in the
+&lt;CXP/&gt; page <i>upload.cxp</i>. In the example, the file content is stored in a
+database:
+
+</p><pre class="Code">   &lt;%
+   IF 0 != ::HttpRequest:Files:NumItems
+      oHttpUploadedFile := ::HttpRequest:Files:filedata
+      cData := oHttpUploadedFile:Data
+      IF oHttpUploadedFile:LastError == 0
+         FILESTORE-&gt;CONTENT := cData
+         ? "&lt;h1&gt;File was stored to database&lt;/h1&gt;"
+      ELSE
+         ? "&lt;h1&gt;Error oHttpUploadedFile:LastError&lt;/h1&gt;"
+         ? "&lt;b&gt;ErrorMessage:&lt;/b&gt;"
+         ? "&lt;p&gt;"
+         ? DosErrorMessage(oHttpUploadedFile:LastError)
+         ? "&lt;/p&gt;"
+      ENDIF
+   ENDIF
+   %&gt;
+</pre>
+
+<a name="Bottom">&nbsp;</a>
+</body>
+</html>

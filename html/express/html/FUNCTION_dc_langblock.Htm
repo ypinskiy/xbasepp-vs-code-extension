@@ -1,0 +1,74 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_langblock()</h2>
+<h3>Post a code-block for language translator</h3>
+DC_LANGBLOCK() is used to post a code-block at the beginning of a 
+program pointing to the function which performs translation of
+screen messages. It is used in conjunction with DC_LANGMSG(). <br><br>A default message and a numeric message ID are passed as parameters
+to the code block by DC_LANGMSG().  This code block points to a 
+function which must return a message based on the message ID 
+received.  The function can be used to store messages in .DBF 
+files,.INI files, in source code, or any other storage medium.<br><br>Messages in eXPress++ functions like DC_ReadGui() and the 
+DC_Printer() class are translated via DC_LANGMSG() and numeric
+constants defined in DCMSG.CH.  Normally, a language is selected
+via DC_LANGSET(), however, this function may be overridden by 
+posting a custom language translator via DC_LANGBLOCK() thereby
+disabling the current language translator.<br><br>
+
+<h3>Syntax:</h3><pre>DC_LangBlock( [<a href=#dc_langblock:bCodeBlock>&#060bCodeBlock&#062</a>] ) -&#062 bOldBlock
+
+</pre>
+<h3>Returns:</h3><pre>A code block containing the previous translation block.  If no
+code block has been posted, then a NIL is return.
+
+
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_langblock:bCodeBlock"></a>&#060bCodeBlock&#062 is a code block in the following form:
+
+{ | cMessage, cID | MyTranslator( cMessage, cID ) }
+
+
+
+
+</pre>
+<h3>Examples:</h3><pre>FUNCTION main
+
+DC_LANGBLOCK( { |cMessage,cID| MyTranslator(cMessage,cID) } )
+
+? DC_LangMsg( MYMSG_TESTING )
+This is a test
+
+? DC_LangMsg( DCMSG_HELP )
+Helfen
+
+? DC_LangMsg( DCMSG_CANCEL )
+Absagen
+
+RETURN
+
+/* --------------------- */
+
+FUNCTION MyTranslator( nMessage )
+
+LOCAL nSaveArea := Select()
+
+IF Select('GERMAN') = 0
+  USE German
+ENDIF
+
+SEEK nMessage
+
+IF !Eof()
+  cMessage := GERMAN-&#062message
+ENDIF
+
+SELE (nSaveArea)
+
+RETURN cMessage
+
+</pre>
+<h3>Files:</h3><pre>_DCLANG.PRG, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_langmsg.HTM">dc_langmsg</A>
+</pre>
+</html>

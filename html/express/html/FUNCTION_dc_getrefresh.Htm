@@ -1,0 +1,196 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_getrefresh()</h2>
+<h3>Refresh the display of all objects in the Get List</h3>
+ DC_GETREFRESH() is used to refresh all the objects in the
+ GetList array that have a datalink via a codeblock.  Use
+ this function to update the dialogue screen after changing
+ the value of one of the variables via a button action or
+ in your custom event handler.<br><br> DC_GetRefreshBlock() is a Get-Set function that is used to post
+ a code block to call every time DC_GetRefresh() is called. This
+ may be used to help debug problems with refreshing.
+
+<h3>Syntax:</h3><pre>DC_GetRefresh ( <a href=#dc_getrefresh:aGetList|oXbp>&#060aGetList|oXbp&#062</a>, ;
+                [<a href=#dc_getrefresh:nElement>&#060nElement&#062</a> | &#060cID&#062 ], ;
+                [<a href=#dc_getrefresh:nRefreshMode>&#060nRefreshMode&#062</a>], ;
+                [<a href=#dc_getrefresh:aRefreshList>&#060aRefreshList&#062</a>], ;
+                [<a href=#dc_getrefresh:ancGroup>&#060ancGroup&#062</a>], ;
+                [<a href=#dc_getrefresh:lDataLink>&#060lDataLink&#062</a>], ;
+                [<a href=#dc_getrefresh:lInvisible>&#060lInvisible&#062</a>] ) -&#062 nil    
+
+
+</pre>
+<h3>Returns:</h3><pre> .TRUE. if any gets were updated, .FALSE. otherwise.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_getrefresh:aGetList|oXbp"></a>&#060aGetList|oXbp&#062 is an array containing a list of Get objects to
+refresh.  The GetList may be Dual-Mode Getlist compatible
+with DC_ReadGets() or DC_ReadGui() or a text-based GetList
+compatible with DC_ReadModal().  Alternatively, it may be a pointer
+to an Xbase++ object.  If it is an object, then the remaining
+parameters are ignored.  If it is an object, then all objects
+that are also descendents of &#060oXbp&#062 will also be refreshed.
+
+The second parameter may be a numeric value, a character string,
+<a name="dc_getrefresh:nElement"></a>or a NIL.  If it is a numeric value, then &#060nElement&#062 is a
+specific GetList element to refresh.  This must be a number from
+1 to the Length of &#060aGetList&#062. If it is a character string, then
+&#060cID&#062 is a character string equal to the ID of the GetList element
+to refresh. If no parameter is passed then the entire Getlist will
+be refreshed.
+
+<a name="dc_getrefresh:aRefreshList"></a><a name="dc_getrefresh:nRefreshMode"></a>&#060nRefreshMode&#062 and &#060aRefreshList&#062 are used together to refresh
+the Getlist based on the Refresh Mode &#060nRefreshMode&#062 and the
+contents of &#060aRefreshList&#062.  These parameters can be used to
+refresh all items in the Getlist "except" a specified list
+or only those in a specified list.  &#060aRefreshList&#062 is an array
+of Character strings matching the cGETLIST_ID element of the
+GetList if &#060nRefreshMode&#062 is DCGETREFRESH_ID_* -or- &#060aRefreshList&#062
+is an array of Numeric values matching the nGETLIST_TYPE of the
+GetList if &#060nRefreshMode&#062 is DCGETREFRESH_TYPE_*.
+
+&#060nRefreshMode&#062               Description
+---------------              ---------------------------------------
+DCGETREFRESH_ID_INCLUDE      Refresh only the items with IDs that
+                             are included in &#060aRefreshList&#062.
+
+DCGETREFRESH_ID_EXCLUDE      Refresh all items with IDs that are
+                             NOT included in &#060aRefreshList&#062.
+
+DCGETREFRESH_TYPE_INCLUDE    Refresh only the items with TYPEs that
+                             are included in &#060aRefreshList&#062.
+  
+DCGETREFRESH_TYPE_EXCLUDE    Refresh all items with TYPEs that are
+                             NOT included in &#060aRefreshList&#062.
+
+<a name="dc_getrefresh:ancGroup"></a>&#060ancGroup&#062 is the GetList group to refresh.  Each item in the
+GetList may be assigned a group name or number via the
+GROUP &#060ancGroup&#062 clause.  If a numeric or character value is passed
+then only the items in the GetList which match &#060ancGroup&#062 will be
+refreshed.  &#060ancGroup&#062 may consist of an array of numeric values
+or character values so that more than one group may be refreshed.
+If &#060ancGroup&#062 is a nil then all items in the GetList will be
+refreshed.
+
+<a name="dc_getrefresh:lDataLink"></a>If &#060lDataLink&#062 is .TRUE. (default) any code blocks associated 
+with the DATALINK clause of DC* commands will also be evaluated
+when the associated object is refreshed.  If &#060lDataLink&#062 is 
+.FALSE. then the DATALINK code block is ignored during refresh.
+
+<a name="dc_getrefresh:lInvisible"></a>If &#060lInvisible&#062 is .TRUE. (default) any object that is not 
+visible, ie, oXbp:isVisible() returns a false, will be refreshed.
+If &#060lInvisible&#062 is .FALSE. invisible objects will not be refreshed.
+NOTE: Objects are considered invisible if they are hidden or if
+they are on tabpages that are minimimized.  Setting &#060lInvisible&#062
+to .FALSE. can improved performance on applications with many
+objects and many tabpages.
+
+
+
+
+
+</pre>
+<h3>Notes:</h3>DC_GetRefresh() will not refresh DCGRA* items, such as @ DCGRABOX,@ DCGRASTRING or @ DCSAY..GRASTRING.  Use the functionDC_PaintGraControls().
+<h3>Examples:</h3><pre> -- Example 1 --
+
+ #include 'dcdialog.ch'
+
+ PROCEDURE XTest()
+
+ #define cDesc      aLocals[1]
+ #define cType      aLocals[2]
+ #define cSubType   aLocals[3]
+ #define oToolBar   aLocals[4]
+
+ LOCAL aLocals[4], GetList := {}, GetOptions
+
+ USE COLLECT NEW EXCLUSIVE
+
+ LoadFields( aLocals )
+
+ @ 5,10 DCSAY 'Description' GET cDesc
+ @ 6,10 DCSAY '       Type' GET cType
+ @ 7,10 DCSAY '   Sub-Type' GET cSubType
+
+ DCTOOLBAR oToolBar
+
+ DCADDBUTTON CAPTION "Next" PARENT oToolBar ;
+   SIZE 9 ;
+   ACTION {||TestUpdated(GetList,aLocals),;
+             dbSkip(1), ;
+             LoadFields(aLocals), ;
+             DC_GetRefresh(GetList),;
+             DC_GetOrigSet(GetList) }
+
+ DCADDBUTTON CAPTION "Prev" PARENT oToolBar ;
+   SIZE 9 ;
+   ACTION {||TestUpdated(GetList,aLocals),;
+             dbSkip(-1), ;
+             LoadFields(aLocals), ;
+             DC_GetRefresh(GetList),;
+             DC_GetOrigSet(GetList) }
+
+ DCGETOPTIONS ;
+   WINDOW WIDTH 300 ;
+   WINDOW HEIGHT 300
+
+ DCREAD GUI ;
+   FIT ;
+   OPTIONS GetOptions ;
+   ADDBUTTONS
+
+ RETURN
+
+ /* ------------- */
+
+ STATIC function LoadFields( aLocals )
+
+ cDesc    := COLLECT-&#062descrip
+ cType    := COLLECT-&#062type
+ cSubType := COLLECT-&#062sub_type
+
+ RETURN nil
+
+ /* ------------- */
+
+ STATIC FUNCTION SaveFields( aLocals )
+
+ REPLACE COLLECT-&#062descrip  WITH cDesc
+ REPLACE COLLECT-&#062type     WITH cType
+ REPLACE COLLECT-&#062sub_type WITH cSubType
+
+ RETURN nil
+
+ /* ------------- */
+
+ STATIC FUNCTION TestUpdated ( GetList, aLocals )
+
+ IF DC_GETORIGUPDATED( GetList )
+   IF DC_MsgBox(,,{'Data has been modified. Save Changes?'},,,,.t.)
+     SaveFields( aLocals )
+   ENDIF
+ ENDIF
+ RETURN nil
+
+ 
+
+ -- Example 2 ---
+
+ /* This example refreshes all items in the Getlist except 
+    GETLIST_BROWSE type objects.  It is not always necessary to
+    refresh BROWSE objects and it can slow the system when
+    refreshing Browses often. */
+
+ #include 'dcdialog.ch'
+
+ DC_GETREFRESH( aGetList, nil, ;
+                DCGETREFRESH_TYPE_EXCLUDE, ;
+                {GETLIST_BROWSE} ) 
+
+</pre>
+<h3>Files:</h3><pre>_DCGETBX.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_getrefreshblock.HTM">dc_getrefreshblock()</A>
+   <A HREF="FUNCTION_dc_readgui.HTM">dc_readgui()</A>
+   <A HREF="FUNCTION_dc_getwhen.HTM">dc_getwhen()</A>
+</pre>
+</html>

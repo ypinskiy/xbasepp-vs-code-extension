@@ -1,0 +1,41 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_editconfig()</h2>
+<h3>Edit a source file</h3>
+ DC_EDITCONFIG() is used to configure the name of your editor.
+ Functions like DC_CallStack() and DC_EditPrg() will call your
+ editor if it has been properly configured.  When the dot prompt
+ is called for the first time in a program or a call to DC_Init()
+ is made, a file named DCLIP.SYS is read to configure the 
+ environment.  An EDITOR=&#060editor file name&#062 statement in DCLIP.SYS
+ will pass the &#060editor file name&#062 to DC_EditConfig() to set up
+ your default editor.<br><br>
+
+<h3>Syntax:</h3><pre> DC_EditConfig( [<a href=#dc_editconfig:cEditorFileName>&#060cEditorFileName&#062</a>] ) -&#062 cEditorFileName
+
+</pre>
+<h3>Returns:</h3><pre> The name of the editor previously stored in memory.
+
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_editconfig:cEditorFileName"></a>&#060cEditorFileName&#062 is the full-path file name of your editor
+or the name of a .BAT file that calls your editor.  This 
+file name is passed the name of the file to edit and the line
+number.
+
+</pre>
+<h3>Notes:</h3> If the drive and directory is not included in the &#060cFileName&#062 argument, then DC_EDITPRG() will search for the file first in the SET DCLIP directory followed by the SET PDIR directory (if file is a .PRG).
+<h3>Examples:</h3><pre> . DC_EDITCONFIG( 'C:\mew\mew.bat' )
+ . DC_EDITPRG( 'test' )
+
+ Contents of me.bat (used to call Multi-Edit for Windows):
+
+ @ECHO OFF
+ @IF '%2'=='' C:\mew\mew32 %1
+ @IF NOT '%2'=='' C:\mew\mew32 %1 /l%2
+</pre>
+<h3>Files:</h3><pre>_DCEDPRG.PRG, DCLIP1.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_editprg.HTM">dc_editprg()</A>
+   <A HREF="FUNCTION_dc_callstack.HTM">dc_callstack()</A>
+</pre>
+</html>

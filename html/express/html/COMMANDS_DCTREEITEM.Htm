@@ -1,0 +1,242 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCTREEITEM</h2>
+<h3>Create a new item for a Tree View</h3>
+ The command DCTREEITEM creates a new TreeView item and 
+ adds the object to the array named GETLIST which is later
+ processed by the DC_READGUI() function or by the DCREAD GUI
+ command.  The GETLIST array must be first declared and 
+ initialized to the value of {}.  The command DCREAD GUI activates 
+ the edit mode for all objects found in the GetList array. 
+ A Getlist object remains stored as long as it is referenced 
+ in an array or by a variable.  The commands CLEAR and 
+ CLEAR GETS assign an empty array to the GetList variable. 
+ This also occurs after the completion of the DCREAD command 
+ if it is called without the SAVE option, causing all Get 
+ objects referenced by the GetList array to be released. <br><br> DCTREEITEM is used with the @ DCTREEROOT command to create 
+ a TreeView system for viewing any kind of data.
+
+<h3>Syntax:</h3><pre> DCTREEITEM                                                       ;
+   [<a href=#DCTREEITEM:CAPTION>CAPTION</a> &#060cCaption&#062] ;
+   [<a href=#DCTREEITEM:PARENT>PARENT</a> &#060oParent&#062] ;
+   [<a href=#DCTREEITEM:LOCK>LOCK</a> &#060cLock&#062] ;
+   [<a href=#DCTREEITEM:PROTECT>PROTECT</a> &#060bProtect&#062] ;
+   [<a href=#DCTREEITEM:ACTION>ACTION</a> &#060bAction&#062] ;
+   [<a href=#DCTREEITEM:HELPCODE>HELPCODE</a> &#060cHelpCode&#062] ;
+   [<a href=#DCTREEITEM:MESSAGE>MESSAGE</a> &#060cMsg&#062 [INTO &#060oMsg&#062]] ;
+   [<a href=#DCTREEITEM:CARGO>CARGO</a> &#060xCargo&#062] ;
+   [<a href=#DCTREEITEM:ID>ID</a> &#060cId&#062] ;
+   [<a href=#DCTREEITEM:OBJECT>OBJECT</a> &#060oObject&#062] ;
+   [<a href=#DCTREEITEM:TITLE>TITLE</a> &#060cTitle&#062] ;
+   [<a href=#DCTREEITEM:PREEVAL>PREEVAL</a> &#060bPreEval&#062] ;
+   [<a href=#DCTREEITEM:EVAL>EVAL</a> &#060bEval&#062] ;
+   [<a href=#DCTREEITEM:GROUP>GROUP</a> &#060cGroup&#062] ;
+   [<a href=#DCTREEITEM:IMAGEEXPANDED>IMAGEEXPANDED</a> &#060noImageExpanded&#062] ;
+   [<a href=#DCTREEITEM:IMAGENORMAL>IMAGENORMAL</a> &#060noImageNormal&#062] ;
+   [<a href=#DCTREEITEM:IMAGEMARKED>IMAGEMARKED</a> &#060noImageMarked&#062] ;
+   [<a href=#DCTREEITEM:IMAGECHECKED>IMAGECHECKED</a> &#060noImageChecked&#062] ;
+   [<a href=#DCTREEITEM:CHECKWHEN>CHECKWHEN</a> &#060bCheckWhen&#062] ;
+   [<a href=#DCTREEITEM:CHARCHECKED>CHARCHECKED</a> &#060cCharChecked&#062] ;
+   [<a href=#DCTREEITEM:SUBCLASS>SUBCLASS</a> &#060cSubClass&#062]
+
+
+
+</pre>
+<h3>Arguments:</h3><pre><a name="DCTREEITEM:CAPTION"></a>CAPTION &#060cCaption&#062 is the Caption which will appear in the
+Tree View window for this item.
+
+<a name="DCTREEITEM:PARENT"></a>PARENT &#060oParent&#062 is the name of the variable that was assigned to
+the parent XbpTreeView or DCTREEROOT object for this object. 
+If this argument is not passed then the parent will be the
+object set with the DCSETPARENT command. 
+
+<a name="DCTREEITEM:OBJECT"></a>OBJECT &#060oObject&#062 is the variable to use as a container for the
+object after it is created by the GUI reader.
+
+<a name="DCTREEITEM:MESSAGE"></a>MESSAGE &#060bcMsg&#062 is the message you want to display in the
+message area of the dialogue screen defined by the DCMESSAGEBOX
+command when the item is marked.  Optionally, INTO &#060oMsgBox&#062
+will designate which message box to display the message into. 
+If the INTO clause is not used, then the last message box in the
+GetList is the default.
+
+WHEN &#060bWhen&#062 is a code block that is evaluated in the event loop.
+This code block must return a logical value.  If the value 
+returned is .FALSE. then the object will be disabled and grayed.
+If the value returned is .TRUE. then the object will be enabled.
+The object is passed as a parameter to the code block.
+
+<a name="DCTREEITEM:ACTION"></a>ACTION &#060bAction&#062 is a code block to evaluate when this tree item
+is selected either with the ENTER key or a double-click.  The
+code block is passed three parameters as follows:
+
+ {| oItem, aRect, oTree | ... }
+
+ &#060oItem&#062 is the selected XbpTreeViewItem object. 
+
+ &#060aRect&#062 := { nX1, nY1, nX2, nY2 }
+
+ &#060aRect&#062 is an array with four elements. They contain the 
+ xy-coordinates for the lower left and upper right corner of 
+ &#060oItem&#062 . The origin for the coordinates is the lower left 
+ corner of the parent XpbTreeView object. 
+
+ &#060oTree&#062 is the Parent XbpTreeView object.
+
+
+<a name="DCTREEITEM:HELPCODE"></a>HELPCODE &#060cHelp&#062 is a character string that is passed to the
+DC_HelpF1() function if F1 is pressed or the HELP button
+is clicked when this GET has focus.  This HELPCODE allows
+the Help system to override the passing of the Procedure and
+Varname for more specific context-help.
+
+
+<a name="DCTREEITEM:CARGO"></a>CARGO &#060xCargo&#062 is any kind of data you wish to to add to the
+:cargo container for this object.  The cargo may be accessed
+at any time via the :cargo exported variable, however it will not
+be stored in the same manner it is entered.  The :cargo container
+of DCDIALOG objects is an array of at least three elements:
+
+ [1] - A numeric value that is a pointer to the Getlist array
+       for this object.
+
+ [2] - A pointer to the GetList array.
+
+ [3] - The value of &#060xCargo&#062.
+
+ [4] and up - optional values added by the GUI reader.
+
+<a name="DCTREEITEM:ID"></a>ID &#060cId&#062 is a unique identifier for this object.  This ID is used
+with functions like DC_GETORIGUPDATED() to determine the status
+of a get object.
+
+<a name="DCTREEITEM:TITLE"></a>TITLE &#060cTitle&#062 is a title to assign to this object.  The title
+is not displayed on the screen but is simply a description of the
+get object which is saved in the GetList.
+
+<a name="DCTREEITEM:GROUP"></a>GROUP &#060cGroup&#062 is a "group" name (case-sensitive) to assign to
+this GetList object.  Assignment to a group makes it possible to
+perform operations only on GetList items which are members of a
+specified group, using functions such as DC_GetRefresh() or 
+DC_ReadGui().
+
+<a name="DCTREEITEM:PREEVAL"></a>PREEVAL &#060bPreEval&#062 is a code block to be evaluated by the GUI 
+reader before the Xbase Parts object is created.  The object is
+passed to the code block.
+
+<a name="DCTREEITEM:EVAL"></a>EVAL &#060bEval&#062 is a code block to be evaluated by the GUI reader
+after the Xbase Parts object is created.  The object is passed
+to the code block.
+
+<a name="DCTREEITEM:IMAGEEXPANDED"></a>IMAGEEXPANDED &#060noImageExpanded&#062 is the icon or bitmap to use when
+this tree item is expanded.  If &#060noImageExpanded&#062 is a numeric
+value it must be an icon resource that is linked to the .EXE or
+exists in &#060cDllName&#062.  If &#060noImageExpanded&#062 is an object, it 
+must be a bitmap of the XbpBitMap() class.  An object may be used
+only with Xbase++ 1.7 or later.
+
+<a name="DCTREEITEM:IMAGENORMAL"></a>IMAGENORMAL &#060noImageNormal&#062 is the icon resource to use when this
+tree item is not marked or expanded.  If &#060noImageNormal&#062 is a 
+numeric value it must be an icon resource that is linked to the 
+.EXE or exists in &#060cDllName&#062.  If &#060noImageNormal&#062 is an object, it 
+must be a bitmap of the XbpBitMap() class.  An object may be used
+only with Xbase++ 1.7 or later.
+
+<a name="DCTREEITEM:IMAGEMARKED"></a>IMAGEMARKED &#060noImageMarked&#062 is the icon resource to use when this
+tree item is marked.  If &#060noImageMarked&#062 is a numeric value it 
+must be an icon resource that is linked to the .EXE or exists in 
+&#060cDllName&#062.  If &#060noImageMarked&#062 is an object, it must be a bitmap 
+of the XbpBitMap() class.  An object may be used only with Xbase++ 
+1.7 or later. 
+
+<a name="DCTREEITEM:IMAGECHECKED"></a>IMAGECHECKED &#060noImageChecked&#062 is the icon resource to use when this
+tree item is marked.  If &#060noImageChecked&#062 is a numeric value it 
+must be an icon resource that is linked to the .EXE or exists in 
+&#060cDllName&#062.  If &#060noImageChecked&#062 is an object, it must be a bitmap 
+of the XbpBitMap() class.  An object may be used only with Xbase++ 
+1.7 or later.  A tree item is checked or unchecked with the
+<a name="DCTREEITEM:CHECKWHEN"></a>CHECKWHEN codeblock.
+
+CHECKWHEN &#060bCheckWhen&#062 is a code block that is evaluated every
+time DC_GetRefresh() or DC_GetWhen() is called.  This code block
+must return a logical value of .T. to cause the item to be
+checked or .F. to cause the item to be unchecked.  A checked item
+will display a programmer-defined icon (defined by IMAGECHECKED) 
+and/or sequence of characters at the start of the item caption
+(defined by CHARCHECKED).
+
+<a name="DCTREEITEM:CHARCHECKED"></a>CHARCHECKED is a character or sequence of characters to display
+in the item caption (at the beginning of the caption) when the
+item is checked via the CHECKWHEN code block.
+
+DLLNAME &#060cDllName&#062 is the name of the DLL containing the image
+icons.  If this clause is not used, then the icons must be linked
+into the .EXE.
+
+<a name="DCTREEITEM:LOCK"></a>LOCK &#060cLock&#062 is a lock code to assign to this tree item. Lock 
+codes are any character string up to 5 characters in length.
+To gain access to a tree item, a logged on user must own a key
+of the same name as the lock or a master key to the lock.  The
+function DC_ReadGuiMenuAccess() must be called prior to calling
+DC_ReadGui() or using any DCREAD GUI command in which the Getlist
+contains tree items with locks.  DC_ReadGuiMenuAccess() is passed
+a comma-delimited character string containing the set of keys
+owned by the logged on user.  In a typical application, this
+function should be called immediately after the logon of a new
+user and the users predefined keylist passed to the function.
+
+ Example: DC_ReadGuiMenuAccess('ABC,K*,XY*')
+ This key list will allow access to any tree items that have
+ no locks or to tree items locked with 'ABC', 'K*' or 'XY*'
+ To give access to all tree locks assign the key "*****'.
+
+If a tree item is locked and the user does not own a key, the
+item and it's sub-items will not be displayed in the tree.
+
+<a name="DCTREEITEM:PROTECT"></a>PROTECT &#060bProtect&#062 is a code block to evaluate which protects 
+this tree item.  The code block must return a logical value.  If
+the value returned is .TRUE. then the tree item will not be
+included in the tree.
+
+<a name="DCTREEITEM:SUBCLASS"></a>SUBCLASS &#060cSubClass&#062 is a string containing a class name that
+will be used to create the class, rather than DC_XbpTreeViewItem().
+This class should inherit from DC_XbpTreeViewItem().
+See the example in \exp19\samples\subclass. 
+
+</pre>
+<h3>Notes:</h3> The object created by DCTREEITEM is an object of the XbpTreeViewItem() class, therefore it can be manipulated with any iVar or method supported by XbpTreeViewItem().
+<h3>Examples:</h3><pre>#include "dctree.ch"
+
+PROCEDURE Xtest()
+
+LOCAL GetList := {}, oTree, oSubTree1, oSubTree2, cSelected
+
+@ 1,1 DCTREEROOT SIZE 30,10 OBJECT oTree CAPTION 'Tree Root' ;
+  HASLINES ;
+  HASBUTTONS ;
+  ITEMSELECTED {|o| cSelected := o:caption, ;
+                    DC_ReadGuiEvent(DCGUI_EXIT_OK,GetList)}
+
+DCTREEITEM CAPTION 'SubTree 1' PARENT oTree OBJECT oSubTree1
+  DCTREEITEM CAPTION 'Sub-SubTree 1/1' PARENT oSubTree1
+  DCTREEITEM CAPTION 'Sub-SubTree 1/2' PARENT oSubTree1
+  DCTREEITEM CAPTION 'Sub-SubTree 1/3' PARENT oSubTree1
+
+DCTREEITEM CAPTION 'SubTree 2' PARENT oTree OBJECT oSubTree2
+  DCTREEITEM CAPTION 'Sub-SubTree 2/1' PARENT oSubTree2
+  DCTREEITEM CAPTION 'Sub-SubTree 2/2' PARENT oSubTree2
+  DCTREEITEM CAPTION 'Sub-SubTree 2/3' PARENT oSubTree2
+
+DCREAD GUI FIT ADDBUTTONS
+
+DC_MsgBox({'You Selected:',cSelected})
+
+RETURN nil
+
+</pre>
+<h3>Files:</h3><pre>DCTREE.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCTREEROOT.HTM">DCTREEROOT</A>
+   <A HREF="FUNCTION_dc_readguimenuaccess.HTM">dc_readguimenuaccess()</A>
+</pre>
+</html>

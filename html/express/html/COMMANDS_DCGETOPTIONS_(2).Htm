@@ -1,0 +1,194 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCGETOPTIONS (2)</h2>
+<h3>Set the options for the Dialog Reader</h3>
+ DCGETOPTIONS (continued)
+
+<h3>Syntax:</h3><pre>DCGETOPTIONS ;
+    ... ;
+    [<a href=#DCGETOPTIONS2:AUTOWINDOWMENU>AUTOWINDOWMENU</a>] ;
+    [<a href=#DCGETOPTIONS2:NOWINDOWMENU>NOWINDOWMENU</a>] ;
+    [<a href=#DCGETOPTIONS2:KEYBOARD>KEYBOARD</a> &#060cKeyString&#062] ;
+    [<a href=#DCGETOPTIONS2:NOEDITNAVKEYS>NOEDITNAVKEYS</a> &#060bNoEditNavKeys&#062] ;
+    [<a href=#DCGETOPTIONS2:AUTOFOCUS>AUTOFOCUS</a>] ;
+    [<a href=#DCGETOPTIONS2:RESIZE>RESIZE</a>] ;
+    [<a href=#DCGETOPTIONS2:RESIZEDEFAULT>RESIZEDEFAULT</a> &#060aDefaultResize&#062];
+    [<a href=#DCGETOPTIONS2:SCALEFACTOR>SCALEFACTOR</a> &#060aScaleFactor&#062] ;
+    [<a href=#DCGETOPTIONS2:DEFAULTFONT>DEFAULTFONT</a> &#060cDefaultFont&#062] ;
+    [<a href=#DCGETOPTIONS2:ALWAYSONTOP>ALWAYSONTOP</a>] ;
+    [<a href=#DCGETOPTIONS2:ONCLICK>ONCLICK</a> &#060bOnClick&#062] ;
+    [<a href=#DCGETOPTIONS2:RESTOREDEFAULTSBUTTON>RESTOREDEFAULTSBUTTON</a>] ;
+    [<a href=#DCGETOPTIONS2:SCROLLBARS>SCROLLBARS</a> &#060nScrollBars&#062] ;
+    [<a href=#DCGETOPTIONS2:GETTEMPLATE>GETTEMPLATE</a> &#060cTemplateChar&#062] ;
+    [<a href=#DCGETOPTIONS2:LOCKWINDOWTOOWNER>LOCKWINDOWTOOWNER</a>] ;
+    [<a href=#DCGETOPTIONS2:MODALSTATE>MODALSTATE</a> &#060nModalState&#062];
+    [<a href=#DCGETOPTIONS2:SAFEEDITPROTECT>SAFEEDITPROTECT</a>] ;
+    [<a href=#DCGETOPTIONS2:SOURCEEDITOR>SOURCEEDITOR</a>] ;
+    [<a href=#DCGETOPTIONS2:GESTURES>GESTURES</a> &#060nGest&#062 HANDLER &#060bGetHandler&#062] ;
+    [<a href=#DCGETOPTIONS2:SLEEPINLOOP>SLEEPINLOOP</a>] ;
+    [<a href=#DCGETOPTIONS2:STOREPROFILE>STOREPROFILE</a>]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+<h3>Arguments:</h3><pre>AUTOWINMENU (eXPress++ version 1.7 or later) is used in MDI-based 
+applications where there is a main window with a pull-down menu and 
+many child windows that were created with DCREAD GUI .. APPWINDOW 
+&#060oMainWindow:drawingArea&#062.  This causes a "Window" menu item to be
+automatically added to the main window menu bar when a child window 
+is opened with several window options.  Run the XDEMO.EXE program
+for an example.
+
+<a name="DCGETOPTIONS2:NOWINDOWMENU"></a>NOWINDOWMENU is used in MDI-based applications that also use the
+<a name="DCGETOPTIONS2:AUTOWINDOWMENU"></a>AUTOWINDOWMENU clause.  It is used to prevent a dialog from being 
+added to the "window" menu when it is created.
+
+<a name="DCGETOPTIONS2:KEYBOARD"></a>KEYBOARD &#060cKeyString&#062 is a string of keys to pass into the 
+keyboard queue.  The keys will be received by the first object
+to get focus.  If &#060cKeyString&#062 is a null string, then any keys
+in the keyboard buffer placed by the Xbase++ KEYBOARD command
+will pass into the keyboard queue.
+
+<a name="DCGETOPTIONS2:NOEDITNAVKEYS"></a>NOEDITNAVKEYS &#060bNoEditNavKeys&#062 is a code block that is evaluated 
+to disable the key navigation that moves between edit controls 
+when using the ENTER,  UP or DOWN keys.
+
+Example: DCGETOPTIONS .. NOEDITNAVKEYS {||nTabPage==3}
+
+<a name="DCGETOPTIONS2:AUTOFOCUS"></a>AUTOFOCUS enables the restoration of focus to the object that
+last had focus when the parent dialog window receives focus.
+If an object is an "Edit Control" such as a DCGET or DCMULTILINE
+then it will automatically receive focus if it last had focus.
+This is required so as not to defeat validation rules.  Objects
+which are not "Edit Controls" such as a DCPUSHBUTTON will be
+restored focus only if the AUTOFOCUS clause is used.
+
+<a name="DCGETOPTIONS2:RESIZE"></a>RESIZE is used in conjunction with the RESIZE clauses of DC*
+commands. This clause creates a resize callback to use DC_Resize() 
+as the function for resizing and repositioning child objects 
+after the parent window has been resized.  Most DC* commands 
+include a RESIZE clause to establish the rules for how the
+object associated with that command will be resized and/or
+repositioned.
+
+Each RESIZE clause of an @ .. DC* command accepts an an array
+of two elements:
+     
+The first element is an optional code block that must return
+two numeric values which will be the new X and Y position of 
+the object after its parent has been resized.  The code block
+is passed two numeric arguments equivalent to the X delta and
+the Y delta of the parent after it has been resized.  The second
+element is an optional code block that must return two numeric
+values which will be the new X and Y size of the object after
+its parent has been resized.  The code block is passed two 
+numeric arguments equivalent to the X delta and the Y delta of
+the parent after it has been resized. 
+
+Examples:
+
+@ .. DCSAY 'Testing' ;
+  RESIZE { {|x,y,o|{ o:currentPos()[1], o:currentPos()[2] + y} },;
+           {|x,y,o|{ o:currentSize()[1] + x, o:currentSize()[2] + y} } }        
+
+Note: DCDIALOG.CH contains DCGUI_RESIZE_* constants for commonly used
+      resizing rules.
+
+<a name="DCGETOPTIONS2:RESIZEDEFAULT"></a>RESIZEDEFAULT &#060aDefaultResize&#062 is an array to use for the default
+resizing rules.  See RESIZE above.
+
+<a name="DCGETOPTIONS2:SCALEFACTOR"></a>SCALEFACTOR &#060aScaleFactor&#062 is an array of 5 elements to be used
+for adjusting the X,Y size and position of objects.  Each value
+is multiplied by the scale factor.
+
+ Element  Type  Description           Default
+ -------  ----  -------------------   -------
+   [1]     N    Column position          1
+   [2]     N    Row position             1
+   [3]     N    Width                    1
+   [4]     N    Height                   1
+   [5]     L    Automatic Font Scaling  .F.
+   [6]     L    Automatic Re-Scaling*   .F.
+
+* This means that a window that has been resized to 50% larger 
+will be automatically re-scaled 50% larger the next time it is 
+created.
+
+<a name="DCGETOPTIONS2:DEFAULTFONT"></a>DEFAULTFONT &#060cDefaultFont&#062 is the default font to use for all DC* commands.
+
+<a name="DCGETOPTIONS2:ALWAYSONTOP"></a>ALWAYSONTOP will cause the dialog window to always stay on top
+of other desktop windows.
+
+<a name="DCGETOPTIONS2:ONCLICK"></a>ONCLICK &#060bOnClick&#062 is a code block to evaluate whenever the left
+mouse button is clicked on any object of a dialog window.  The 
+following parameters are passed to the evaluated code block:
+oXbp : the object clicked on.
+GetList : a pointer to the GetList array.
+
+ENTEREXIT will exit the dialog if the ENTER key is pressed.  The
+exact behavior is determined by the DC_EnterExitMode() function.
+The default behavior is to exit the dialog when the ENTER keys is
+pressed in the "last GET".  If this option is not used, then pressing 
+the ENTER key in the last GET will cause the first GET to receive 
+focus provided that SET WRAP is ON, otherwise pressing ENTER in the
+last GET will have no affect.
+
+<a name="DCGETOPTIONS2:RESTOREDEFAULTSBUTTON"></a>RESTOREDEFAULTSBUTTON a right-click area in the lower left corner of 
+each dialog.  Clicking in this area will popup a message box
+allowing the user to restore the screen position and size to the
+defaults.  This is used in conjunction with DC_AutoRestoreWindow().
+
+<a name="DCGETOPTIONS2:SCROLLBARS"></a>SCROLLBARS &#060nScrollBars&#062 will cause scrollbars to automatically 
+appear in the drawingArea of the dialog window if a child object 
+is displayed outside the drawing area. 
+
+Example: SCROLLBARS XBP_SCROLLBAR_VERT+XBP_SCROLLBAR_HORIZ
+
+<a name="DCGETOPTIONS2:GETTEMPLATE"></a>GETTEMPLATE &#060cTemplateChar&#062 is the character to use to determine
+the width of a DCGET object. Gets are automatically sized to the 
+number of characters in the associated variable.  This does not work 
+as well for proportional fonts and for fixed fonts, therefore 
+this sets the template character that is used to determine the size 
+of a DCGET when using a proportional font.  The default is 'W'.
+
+TOOLTIPFONT &#060cTTFont&#062 is the font to use for tooltips.
+
+<a name="DCGETOPTIONS2:LOCKWINDOWTOOWNER"></a>LOCKWINDOWTOOWNER insures that a window (even modal windows) cannot be
+moved outside the perimeter of the owner window.
+
+<a name="DCGETOPTIONS2:MODALSTATE"></a>MODALSTATE &#060nModalState&#062 will set the modal state of the window.
+Options are XBP_DISP_APPMODAL, XBP_DISP_SYSMODAL and XBP_DISP_MODELESS.
+
+<a name="DCGETOPTIONS2:SAFEEDITPROTECT"></a>SAFEEDITPROTECT is TBD.
+
+SOURCEDITOR is TBD.
+
+<a name="DCGETOPTIONS2:GESTURES"></a>GESTURES &#060nGest&#062 HANDLER &#060bGestHandler&#062 is TBD.
+
+<a name="DCGETOPTIONS2:SLEEPINLOOP"></a>SLEEPINLOOP is TBD.
+
+<a name="DCGETOPTIONS2:STOREPROFILE"></a>STOREPROFILE will store the amount of time it takes to create each 
+dialog object.  The time will be stored in a GetList array element 
+aGETLIST_PROFILE.  This is a sub-array of 2 elements. (1) the amount 
+of time in seconds(), (2) The amount of time to create all the children 
+of the object.  Look at the sample program ..\samples\profile\profile.prg.
+
+
+
+</pre>
+<h3>Files:</h3><pre>DCDIALOG.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCGETOPTIONS.HTM">DCGETOPTIONS</A>
+</pre>
+</html>

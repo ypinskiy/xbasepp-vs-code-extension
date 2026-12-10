@@ -1,0 +1,105 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DbSeek()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="ODBC-00610-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14B1R";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="ODBC-00600-0000" href="DbSession().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="ODBC-00590-0000" href="DbRRollback().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="javaScript:goTo('DbSeek().html#Example')">Example</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DbSeek()</h1>
+<a id="ODBC-00610-0010"></a><p class="descr">Positions the record pointer to a record based on the value of
+
+an index expression
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">DbSeek() can be used in conjunction with the ODBCDBE since the
+ODBCDBE is a compound DBE, consisting of the data, dictionary and the order
+component.
+
+</p><p class="Para">It is required to set the session property ODBCSSN_INDEX_AUTOOPEN to .T. (true)
+before retrieving the result set by <i>DbUseArea()</i>.
+
+</p><p class="Para"><b>Note:</b> Using the auto-open index does not create an index, but provides
+a virtual index, based on an ordered result set provided by the backend.
+The index key compromises either by the primary key or by a given ORDER BY
+clause.
+
+</p>
+<h3 class="Heading" id="ODBC-00610-0060"><a name="Example">DbSeek() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// This sample shows how to use a server-side
+// created index (created by CREATE INDEX).
+
+    #include "odbcdbe.ch"
+
+    PROCEDURE MAIN(cConnect)
+    LOCAL oSesion
+
+       oSession := DacSession():new( cConnect )
+
+       // turn Auto-open on
+       oSession:setProperty(ODBCSSN_INDEX_AUTOOPEN, .T.)
+       // table test has an index on field NAME
+       USE test NEW
+       ? IndexKey()                      // returns "NAME"
+       IF DbSeek("Meier")
+          ? "Found: ", Recno()
+       ENDIF
+    RETURN
+</pre><h3 class="Heading" id="ODBC-00610-0070"><a name="Example">DbSeek() on ORDER BY </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// This sample shows ho to use the order by clause
+// to get an index.
+
+    #include "sqlcmd.ch"
+
+    PROCEDURE MAIN
+    LOCAL myConn
+
+        CREATE CONNECTION INTO myConn DATASOURCE "Oracle-Demo" ;
+               USER "Scott" PASSWORD "Tiger"
+
+        // turn Auto-open on
+        oSession:setProperty(ODBCSSN_INDEX_AUTOOPEN, .T.)
+
+        // a select statement with an ORDER BY clause
+        SQL "SELECT * FROM CUSTOMER ORDER BY Id, Name"
+        ? IndexKey()                      // returns "Str(Id,10,0) + Name"
+        IF DbSeek("0001"+"Meier")
+            ? "Found at", Recno()
+    ELSE
+            ? "Not found."
+        ENDIF
+        CLOSE
+        DELETE CONNECTION myConn
+    RETURN
+</pre></div><!-- id="content" -->
+</body>
+</html>

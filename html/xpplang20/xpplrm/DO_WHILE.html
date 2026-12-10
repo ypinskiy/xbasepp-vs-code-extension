@@ -1,0 +1,231 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DO WHILE</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-01260-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-01270-0000" href="EXIT_PROCEDURE.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-01250-0000" href="DO_CASE.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DO_WHILE.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DO_WHILE.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DO_WHILE.html#Example')">Example</a>
+</li>
+<li>
+<a href="DO_WHILE.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DO WHILE</h1>
+<a id="REF-01260-0010"></a><p class="descr">Executes a program loop until a condition evaluates to .F. (false).
+
+</p>
+<a name="syntax" /><pre class="Syntax">[DO] WHILE &lt;lExpression&gt;
+   &lt;SourceCode&gt;...
+   [EXIT]
+   &lt;SourceCode&gt;...
+   [LOOP]
+   &lt;SourceCode&gt;...
+END[DO]
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>WHILE &lt;lExpression&gt;
+</dt><dd><p class="Para"><i>&lt;lExpression&gt;</i> is a logical expression. As long as this expression
+evaluates to .T. (true), the code between DO WHILE and ENDDO is
+executed.
+</p></dd><dt>EXIT
+</dt><dd><p class="Para">The EXIT statement terminates the DO WHILE loop and branches the program
+to the program line following the ENDDO statement.
+</p></dd><dt>LOOP
+</dt><dd><p class="Para">The LOOP statement immediately branches the program to the beginning of
+the DO WHILE loop.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The control structure DO WHILE...ENDDO defines a block of statements
+which is executed repeatedly until the logical expression
+<i>&lt;lExprssion&gt;</i> evaluates to .F. (false). As soon as the program
+encounters the ENDDO statement, it begins again with the statement DO
+WHILE and reevaluates the condition <i>&lt;lExpression&gt;</i>. If a LOOP
+statement is executed within the loop, the loop begins again immediately
+without the code between LOOP and ENDDO being executed. The loop can be
+exited immediately with the EXIT statement, without <i>&lt;lExpression&gt;</i>
+being evaluated again. In this case, the program continues at the first
+executable line following ENDDO.
+</p><p class="Para">DO WHILE loops can be nested to any depth, and other control structures
+can be used within them. An exception is BEGIN SEQUENCE in connection
+with the RECOVER statement: no LOOP or EXIT statement is permitted
+between BEGIN SEQUENCE and RECOVER.
+</p>
+<h3 class="Heading" id="REF-01260-0120"><a name="Example">DO WHILE usage </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example shows a simple print program which
+// outputs address labels to a text file with "?".
+// All records are read until the end of the file is reached.
+
+   PROCEDURE Main
+
+      USE Customer NEW
+      INDEX ON Upper(Customer-&gt;LastName + Customer-&gt;FirstName) ;
+            TO CustA
+
+      SET PRINTER ON
+      SET PRINTER TO Label.txt
+
+      DO WHILE .NOT. Eof()
+
+         ?  Trim( Customer-&gt;Salutation )
+         ?? Trim( Customer-&gt;FirstName ) + " " + ;
+            Trim( Customer-&gt;LastName )
+         ? Trim( Customer-&gt;Street )
+         ? Trim( Customer-&gt;City ) + ", " + Customer-&gt;State + " " + ;
+          Customer-&gt;ZIP
+         EJECT
+         SKIP
+
+      ENDDO
+
+      SET PRINTER OFF
+      SET PRINTER TO
+
+      CLOSE Customer
+   RETURN
+</pre><h3 class="Heading" id="REF-01260-0130"><a name="Example">DO WHILE with continuous loop </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-01260-0130"></a><pre class="Code">// The example shows a continuous loop such as might be used in the main
+// procedure of an application. In this case, a menu is displayed by
+// which a user can branch to different parts of the application.
+
+   PROCEDURE Main
+      LOCAL nMenuItem
+
+      DO WHILE .T.                     // Continuous loop
+
+         CLS
+         @ 2, 1 PROMPT " DBF file "
+         @ 4, 1 PROMPT " NTX file "
+         @ 6, 1 PROMPT " Search   "
+         @ 8, 1 PROMPT " Quit     "
+
+         MENU TO nMenuItem
+         SetPos( 0, 0 )
+
+         DO CASE
+         CASE nMenuItem == 1
+            ? "Selects DBF file"
+         CASE nMenuItem == 2
+            ? "Selects index file"
+         CASE nMenuItem == 3
+            ? "Searches data records"
+         CASE nMenuItem == 4
+            EXIT                        // exits loop
+         OTHERWISE
+
+            nMenuItem := Alert( "Exit program?", ;
+                                {" Yes "," No " }  )
+            SetPos( 0, 0 )
+            DO CASE
+            CASE nMenuItem == 0
+                 LOOP                   // Back to the beginning
+            CASE nMenuItem == 1
+                 EXIT                   // Exits loop
+            CASE nMenuItem == 2
+               ? "Continue program"     // Normally continues
+            ENDCASE
+
+         ENDCASE
+
+         ? "Press a key..."
+         Inkey(0)                       // Wait...
+
+      ENDDO
+   RETURN
+</pre><h3 class="Heading" id="REF-01260-0140"><a name="Example">DO WHILE...ENDDO as REPEAT...UNTIL </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In this example, two user-defined commands are used to form a
+// DO WHILE loop. The logical expression which causes an exit condition
+// is tested at the end of the loop and not, as with DO WHILE, at
+// the entrance to the loop. The loop is exited when the loop
+// condition evaluates to .T. (true).
+
+   #command REPEAT          =&gt;  DO WHILE .T.
+
+   #command UNTIL &lt;lExpr&gt;   =&gt;  IF &lt;lExpr&gt; ;;
+                                   EXIT ;;
+                                ENDIF ;;
+                                ENDIF
+
+   #include "Inkey.ch"
+
+   PROCEDURE Main
+      LOCAL nKey := 0
+
+      REPEAT
+
+         ? "Last pressed key has Inkey() Code:", nKey
+         nKey := Inkey(0)
+
+      UNTIL nKey == K_ESC
+
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="../xppfcref/AEval().html">AEval()</a>
+<br>
+<a href="BEGIN_SEQUENCE.html">BEGIN SEQUENCE</a>
+<br>
+<a href="../xppfcref/DbEval().html">DbEval()</a>
+<br>
+<a href="DO_CASE.html">DO CASE</a>
+<br>
+<a href="FOR.html">FOR</a>
+<br>
+<a href="IF.html">IF</a>
+<br>
+<a href="../xppfcref/If()_IIf().html">If() | IIf()</a>
+<br>
+<a href="RETURN.html">RETURN</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

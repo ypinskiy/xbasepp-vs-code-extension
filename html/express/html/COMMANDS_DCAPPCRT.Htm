@@ -1,0 +1,200 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCAPPCRT</h2>
+<h3>Create an APPLICATION CRT object for displaying with GUI reader</h3>
+ The command @..DCAPPCRT creates a new Application CRT object
+ and adds the object to the array named GETLIST which is later
+ processed by the DC_READGUI() function or by the DCREAD GUI
+ command.  The GETLIST array must be first declared and 
+ initialized to the value of {}.  The command DCREAD GUI activates 
+ the edit mode for all objects found in the GetList array. 
+ A Getlist object remains stored as long as it is referenced 
+ in an array or by a variable.  The commands CLEAR and 
+ CLEAR GETS assign an empty array to the GetList variable. 
+ This also occurs after the completion of the DCREAD command 
+ if it is called without the SAVE option, causing all Get 
+ objects referenced by the GetList array to be released. <br><br> A DCAPPCRT object is based on the XbpCrt class which is the GUI 
+ dialog used for applications partially programmed in text mode. 
+ An XbpCrt object provides a dialog window for text based and 
+ graphic oriented screen output.  Using XbpCrt objects, 
+ applications programmed for text mode can be transitioned into 
+ pure PM applications in a stepwise. manner.  An XbpCrt object 
+ can display text output using functions such as QOut() or 
+ DispOut() and can display Get data entry fields 
+ (command @... SAY... GET).  They can also include graphic dialog 
+ elements such as those provided by objects of the XbpPushButton 
+ and XbpMLE classes.  XbpCrt objects create what are called 
+ "hybrid" applications because they combine text and graphic 
+ oriented screen output. <br><br> The DCAPPCRT object offers a straightforward way to transition 
+ existing text mode applications into GUI applications which use
+ the eXPress++ dialog system.  An existing CA-Clipper application 
+ can run in an XbpCrt window after being compiled with Xbase++. 
+ The program code can be changed to use Xbase Parts that provide 
+ graphic dialog elements step by step as time permits. <br><br> @..DCAPPCRT objects can be combined with any objects that
+ that use the DCDIALOG system, such as @..DCSAY..GET, 
+ @..DCRADIO, @..DCPUSHBUTTON or @..DCMULTILINE.
+
+<h3>Syntax:</h3><pre>@ &#060nRow&#062,&#060nCol&#062 DCAPPCRT &#060oCrt&#062 ;    
+  [<a href=#DCAPPCRT:SIZE>SIZE</a> &#060nHeight&#062 [,&#060nWidth&#062]] ;    
+  [<a href=#DCAPPCRT:PARENT>PARENT</a> &#060oParent&#062] ;  
+  [<a href=#DCAPPCRT:PARENTID>PARENTID</a> &#060cParentId&#062] ;  
+  [<a href=#DCAPPCRT:CAPTION>CAPTION</a> &#060cCaption&#062] ;    
+  [<a href=#DCAPPCRT:BORDER>BORDER</a> &#060nB&#062] ;    
+  [<a href=#DCAPPCRT:FONT>FONT</a> &#060bocFont&#062] ;    
+  [<a href=#DCAPPCRT:FONTSIZE>FONTSIZE</a> &#060nFW&#062,&#060nFH&#062] ;    
+  [<a href=#DCAPPCRT:ACTION>ACTION</a> &#060bAction&#062] ;    
+  [<a href=#DCAPPCRT:COLOR>COLOR</a> &#060bncFgC&#062 [,&#060ncBgC&#062] ] ;    
+  [<a href=#DCAPPCRT:CARGO>CARGO</a> &#060xCargo&#062] ;    
+  [<a href=#DCAPPCRT:THREAD>THREAD</a> &#060oThread&#062] ;    
+  [<a href=#DCAPPCRT:HIDE>HIDE</a> &#060bHide&#062] ;
+  [<a href=#DCAPPCRT:PREEVAL>PREEVAL</a> &#060bPreEval&#062] ;
+  [<a href=#DCAPPCRT:EVAL>EVAL</a> &#060bEval&#062] ;
+  [<a href=#DCAPPCRT:PIXEL>PIXEL</a>] ;    
+  [<a href=#DCAPPCRT:RELATIVE>RELATIVE</a> &#060oRel&#062]
+</pre>
+<h3>Arguments:</h3><pre>&#060nRow&#062, &#060nCol&#062 are the coordinates on the screen.   
+Coordinates are always relative to position 0,0 ie. Top,Left
+<a name="DCAPPCRT:RELATIVE"></a>of the parent object, unless the RELATIVE &#060oRel&#062 argument is
+used.  If no parent is assigned, then the parent is the Dialog
+<a name="DCAPPCRT:PIXEL"></a>box.  IF the PIXEL option is set to .TRUE. in DCGET OPTIONS, 
+then the numbers are in pixels otherwise they are in standard 
+text-based coordinates.  You can also force the pixel mode by 
+including PIXEL as a command argument.
+
+&#060oCrt&#062 is a local memory variable that will be used to store
+the reference to the CRT object.
+
+<a name="DCAPPCRT:SIZE"></a>SIZE &#060nHeight&#062 ,&#060nWidth&#062 are the number of rows and 
+columns.  The default is 25 rows by 80 columns.
+
+<a name="DCAPPCRT:PARENT"></a>PARENT &#060oParent&#062 is the name of the variable that was 
+assigned to the parent TABPAGE or GROUP for this CRT Object.
+Only  use this command if you are placing this Browse onto
+another dialogue object.  If this argument is not passed then
+the parent will be the object set with the DCSETPARENT command. .
+
+<a name="DCAPPCRT:PARENTID"></a>PARENTID &#060cParentID&#062 may be used in lieu of the PARENT &#060oParent&#062
+clause.  This identifies the ID of the parent instead of the
+parent's object variable name.
+
+<a name="DCAPPCRT:CAPTION"></a>CAPTION &#060cCaption&#062 is the title to display in the title 
+line of the CRT window.
+
+<a name="DCAPPCRT:BORDER"></a>BORDER &#060nB&#062 defines the border type of a CRT window. Constants 
+defined in the XBP.CH file can be assigned to this instance 
+variable. The following table shows the valid #define constants 
+for BORDER . 
+
+Constants for border types 
+
+ Constant                           Description                  
+ --------------------------         ---------------------------
+ XBPDLG_NO_BORDER                    No border                    
+ XBPDLG_SIZEBORDER                   Window is sizeable           
+ XBPDLG_THINBORDER               *)  Thin border, window size     
+                                     can not be changed           
+ XBPDLG_DLGBORDER                    Thick border, window size    
+                                     can not be changed           
+ XBPDLG_RAISEDBORDERTHICK       **)  Thick, raised border         
+
+ XBPDLG_RAISEDBORDERTHIN         *)  Thin, raised border          
+ XBPDLG_RECESSEDBORDERTHICK          Thick, recessed border       
+ XBPDLG_RECESSEDBORDERTHIN       *)  Thin, recessed border        
+ XBPDLG_RAISEDBORDERTHICK_FIXED      Thick, raised border,        
+                                     size can not be changed      
+ XBPDLG_RAISEDBORDERTHIN_FIXED   *)  Thin, raised border,         
+                                     size can not be changed      
+
+ XBPDLG_RECESSEDBORDERTHICK_FIXED    Thick, recessed border,      
+                                     size can not be changed      
+ XBPDLG_RECESSEDBORDERTHIN_FIXED *)  Thin, recessed border,       
+                                     size can not be changed      
+
+*) not supported by Windows    **) Default border
+
+<a name="DCAPPCRT:FONT"></a>FONT &#060cFont&#062 sets the font for the text based display of 
+characters in the CRT window. &#060cFont&#062 is a character expression 
+specifying the name of the font. The default value is 
+"Alaska CRT". It may also be a font object or a code block 
+that returns a character string or a font object to later 
+refresh with DC_GetRefresh().
+
+If the requested font is not available, the font that provides 
+the "best fit" is installed. 
+
+<a name="DCAPPCRT:FONTSIZE"></a>FONTSIZE &#060nFW&#062,&#060nFH&#062 is the Width and Height of the font.
+
+&#060nFW&#062 sets the width of characters output in text mode (such as 
+output by QOut() or @... SAY). The default value is 8.  The font 
+width multiplied by the number of columns :maxCol+1 determines the 
+width of the CRT window on the screen. The calculation is 
+&#060nFW&#062 * (:maxCol+1) == :xSize . The translation of text mode column 
+coordinates to graphic x coordinates is done using &#060nFW&#062. 
+
+&#060nFH&#062 is used to set the font height for characters output in the 
+text mode (such as output by QOut() or @... SAY). The default 
+value is 16. The font height is multiplied by the number of
+rows :maxRow+1 to determine the height of the CRT window on the 
+screen. The calculation used is  &#060nFH&#062 * (:maxRow + 1) == :ySize.
+Translating row coordinates in the text mode to graphic y 
+coordinates is also performed using &#060nFH&#062. 
+
+NOTE: &#060nFW&#062 and &#060nFH&#062 are used to select a font with the 
+corresponding character width and height.  This is done by the 
+methods :create() and :configure() . If the corresponding font is 
+not available, the font that provides the "best fit" is installed. 
+
+<a name="DCAPPCRT:ACTION"></a>ACTION &#060bAction&#062 is the program to run in the CRT window when
+it is brought into focus.  If the program is to be run in 
+<a name="DCAPPCRT:THREAD"></a>another thread, then the THREAD &#060oThread&#062 option must be used
+to start the application immediately in a new thread. &#060oThread&#062
+is the name of a local variable to store a reference to the
+thread object.
+
+<a name="DCAPPCRT:COLOR"></a>COLOR &#060bncFgC&#062,&#060ncBgC&#062] is a default color to clear the CRT
+application screen.  The color string must conform to the colors 
+supported by SetColor().
+
+<a name="DCAPPCRT:CARGO"></a>CARGO &#060xCargo&#062 is any kind of data you wish to to add to the
+:cargo container for this object.  The cargo may be accessed
+at any time via the &#060oCrt&#062:cargo exported variable, however
+it will not be stored in the same manner it is entered.  The
+:cargo container of DCDIALOG objects is an array of at least
+two elements:
+
+ [1] - A numeric value that is a pointer to the Getlist array
+       for this object.
+
+ [2] - The value of &#060xCargo&#062.
+
+ [3] and up - optional values added by the GUI reader.
+
+<a name="DCAPPCRT:PREEVAL"></a>PREEVAL &#060bPreEval&#062 is a code block to be evaluated by the GUI 
+reader before the Xbase Parts object is created.  The object is
+passed to the code block.
+
+<a name="DCAPPCRT:EVAL"></a>EVAL &#060bEval&#062 is a code block to be evaluated by the GUI reader
+after the Xbase Parts object is created.  The object is passed
+to the code block.
+
+RELATIVE &#060oRel&#062 is an optional object in the Getlist which
+determines the start coordinates of this object.  If this
+option is used, then the &#060nRow&#062, &#060nCol&#062 coordinates are
+relative to the starting coordinates of &#060oRel&#062 rather than
+the parent object.  
+
+ID &#060cId&#062 is a unique identifier for this object.  This ID is used
+with functions like DC_GETORIGUPDATED() to determine the status
+of a get object.
+
+<a name="DCAPPCRT:HIDE"></a>HIDE &#060bHide&#062 is a code block that is evaluated in the event loop.
+This code block must return a logical value.  If the value 
+returned is .TRUE. then the object will be hidden from view.  If
+the value returned is .FALSE. then the object will be displayed.
+
+
+</pre>
+<h3>Notes:</h3> The browse object created by @ DCAPPCRT is an object of the XbpCrt() class, therefore it can be manipulated with any iVar or method supported by XbpCrt().
+<h3>Files:</h3><pre>DCDIALOG.CH</pre>
+</html>

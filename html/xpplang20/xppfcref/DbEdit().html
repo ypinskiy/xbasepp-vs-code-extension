@@ -1,0 +1,619 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DbEdit()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04040-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04050-0000" href="DbeInfo().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04030-0000" href="DbeBuild().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DbEdit().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DbEdit().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DbEdit().html#Example')">Example</a>
+</li>
+<li>
+<a href="DbEdit().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DbEdit()</h1>
+<a id="REF-04040-0010"></a><p class="descr">Browses records in a work area.
+
+</p>
+<a name="syntax" /><pre class="Syntax">DbEdit( [&lt;nTop&gt;]      , ;
+        [&lt;nLeft&gt;]     , ;
+        [&lt;nBottom&gt;]   , ;
+        [&lt;nRight&gt;]    , ;
+        [&lt;aColumns&gt;]  , ;
+        [&lt;bcUserFunc&gt;], ;
+        [&lt;acPicture&gt;] , ;
+        [&lt;acHeading&gt;] , ;
+        [&lt;acHeadSep&gt;] , ;
+        [&lt;acColSep&gt;]  , ;
+        [&lt;acFootSep&gt;] , ;
+        [&lt;acFooting&gt;]   ) --&gt; NIL
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nTop&gt;
+</dt><dd><p class="Para"><i>&lt;nTop&gt;</i> is a integer numeric value specifying the upper screen row
+where DbEdit() displays the browse window. The four arguments
+<i>&lt;nTop&gt;</i>, <i>&lt;nLeft&gt;</i>, <i>&lt;nBottom&gt;</i> and <i>&lt;nRight&gt;</i> determine
+the screen coordinates for the browse window. Row positions for the
+window can range from zero to MaxRow() and column positions can range
+from zero to MaxCol()
+</p></dd><dt>&lt;nLeft&gt;
+</dt><dd><p class="Para"><i>&lt;nLeft&gt;</i> is a integer numeric value specifying the left screen
+column of the browse window display. The default value is zero.
+</p></dd><dt>&lt;nBottom&gt;
+</dt><dd><p class="Para"><i>&lt;nBottom&gt;</i> is a integer numeric value specifying the bottom screen
+row of the browse window display. The default value is MaxRow().
+</p></dd><dt>&lt;nRight&gt;
+</dt><dd><p class="Para"><i>&lt;nRight&gt;</i> is a integer numeric value specifying the right screen
+column of the browse window display. The default value is MaxCol().
+</p></dd><dt>&lt;aColumns&gt;
+</dt><dd><p class="Para"><i>&lt;aColumns&gt;</i> is an array whose elements may contain only character
+strings. The character strings contain field names or expressions which
+can be macro expanded to determine the value displayed in each column.
+DbEdit() displays a column on screen for each element in
+<i>&lt;aColumns&gt;</i>. If <i>&lt;aColumns&gt;</i> is missing, all fields of the work
+area are displayed.
+</p></dd><dt>&lt;bcUserFunc&gt;
+</dt><dd><p class="Para"><i>&lt;bcUserFunc&gt;</i> can optionally specify a code block or a character
+string containing the name of a user-defined function. When
+<i>&lt;bcUserFunc&gt;</i> contains a code block, it is executed after each
+keypress not processed by DbEdit(). Similarly, if a name of a user
+function (without parentheses) is passed as a character string, the
+function is called after each keypress not processed by DBEdit(). If a
+function name is specified, the function cannot be declared STATIC.
+However, within a code block, a STATIC FUNCTION can be called as a user
+function.
+</p></dd><dt>&lt;acPicture&gt;
+</dt><dd><p class="Para"><i>&lt;acPicture&gt;</i> contains either a parallel array with PICTURE formats
+for formatting values in each individual column or a character string
+containing a PICTURE format for all columns.
+</p></dd><dt>&lt;acHeading&gt;
+</dt><dd><p class="Para"><i>&lt;acHeading&gt;</i> contains either a parallel array of character strings
+specifying the column headings for each individual column or a character
+string to be used as the heading for all columns. Multiple row column
+headings are created when a character string contains a semicolon. Where
+the semicolon appears, the column heading is wrapped. When
+<i>&lt;acHeading&gt;</i> is not included, the column headings are created from
+the elements of <i>&lt;aColumns&gt;</i>. If <i>&lt;aColumns&gt;</i> is also missing, the
+field names in the work area are displayed as column headings.
+</p></dd><dt>&lt;acHeadSep&gt;
+</dt><dd><p class="Para"><i>&lt;acHeadSep&gt;</i> contains either a parallel array of heading separators
+to appear between the heading and data area for each individual column,
+or a character expression which defines the heading separator for all
+columns. Chr(205) is used as the default character and displays a
+double line.
+</p></dd><dt>&lt;acColSep&gt;
+</dt><dd><p class="Para"><i>&lt;acColSep&gt;</i> contains either a parallel array of characters used to
+create a separator between each column or a character expression
+defining the heading separator for all columns. Chr(179) is used as the
+default character displays a single line.
+</p></dd><dt>&lt;acFootSep&gt;
+</dt><dd><p class="Para"><i>&lt;acFootSep&gt;</i> contains either a parallel array of footing separators
+to appear between the data area and footer line for each individual
+column or a character expression defining the footer separator for all
+columns. If <i>&lt;acFootSep&gt;</i> is missing, no footing separators are
+displayed.
+</p></dd><dt>&lt;acFooting&gt;
+</dt><dd><p class="Para"><i>&lt;acFooting&gt;</i> contains either a parallel array of character strings
+specifying the footer lines for each individual column or a character
+string specifying the footer line for all columns. Multiple footer lines
+are created when a character string contains a semicolon. Where this
+semicolon appears, the footer line is wrapped. When <i>&lt;acFooting&gt;</i> is
+not included, no footer lines are displayed.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of DbEdit() is always NIL.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function DbEdit() is purely a compatibility function which makes a
+database file browser available. The capabilities of a TBrowse object
+should be used instead of DbEdit() (see function TBrowseNew() or
+TBrowseDb()).
+</p><p class="Para">The dialog function DbEdit() displays the contents of fields from one or
+more work areas in columns. The columns are defined by the elements of
+the array <i>&lt;aColumns&gt;</i>. The appearance of the field contents can be
+modified by including PICTURE formatting in the array <i>&lt;acPicture&gt;</i>.
+The data is displayed within a window. When a work area has more records
+than the window has rows, the window contents are scrolled as soon as
+the user moves to a record outside the window using the arrow keys.
+
+</p><p class="Para">The color of records is determined by the system colors set with
+SetColor(). All data is displayed in the default color (first color
+value), except the current field (the current cell) which is displayed
+in the "highlight" color (second color value).
+</p><p class="Para">Cursor navigation within DbEdit() occurs using the following keys:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="3">DbEdit() Navigation keys</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Key</td>
+
+<td class="xpprefcoltitle">Inkey constant</td>
+
+<td class="xpprefcoltitle">Action</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="3"> *) Not active when a user function is specified</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>Up Arrow</td>
+<td>K_UP</td>
+<td>Previous record</td>
+</tr>
+
+<tr>
+<td>Down Arrow</td>
+<td>K_DOWN</td>
+<td>Next record</td>
+</tr>
+
+<tr>
+<td>Left Arrow</td>
+<td>K_LEFT</td>
+<td>One column to the left</td>
+</tr>
+
+<tr>
+<td>Right Arrow</td>
+<td>K_RIGHT</td>
+<td>One column to the right</td>
+</tr>
+
+<tr>
+<td>Home</td>
+<td>K_HOME</td>
+<td>Left column in the window</td>
+</tr>
+
+<tr>
+<td>End</td>
+<td>K_END</td>
+<td>Right column in the window</td>
+</tr>
+
+<tr>
+<td>Page Up</td>
+<td>K_PGUP</td>
+<td>Previous screen</td>
+</tr>
+
+<tr>
+<td>Page Down</td>
+<td>K_PGDN</td>
+<td>Next screen</td>
+</tr>
+
+<tr>
+<td>Ctrl+Left Arrow</td>
+<td>K_CTRL_LEFT</td>
+<td>Scroll columns to the left</td>
+</tr>
+
+<tr>
+<td>Ctrl+Right Arrow</td>
+<td>K_CTRL_RIGHT</td>
+<td>Scroll columns to the right</td>
+</tr>
+
+<tr>
+<td>Ctrl+Home</td>
+<td>K_CTRL_HOME</td>
+<td>First column</td>
+</tr>
+
+<tr>
+<td>Ctrl+End</td>
+<td>K_CTRL_END</td>
+<td>Last column</td>
+</tr>
+
+<tr>
+<td>Ctrl+Page Up</td>
+<td>K_CTRL_PGUP</td>
+<td>First record</td>
+</tr>
+
+<tr>
+<td>Ctrl+Page Down</td>
+<td>K_CTRL_PGDN</td>
+<td>Last record</td>
+</tr>
+
+<tr>
+<td>Return *)</td>
+<td>K_RETURN</td>
+<td>Terminate DbEdit()</td>
+</tr>
+
+<tr>
+<td>Esc    *)</td>
+<td>K_ESC</td>
+<td>Terminate DbEdit()</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">If the function SetMouse(.T.) was called before DbEdit(), the cursor can
+be positioned within the browse window by a click of the left mouse
+button. If DbEdit() is used with Xbase Parts in hybrid mode, events for
+an Xbase Part are automatically sent to the applicable Xbase Part and
+not processed by DbEdit().
+
+</p><p class="Para">The argument <i>&lt;bcUserFunc&gt;</i> modifies the functionality of DbEdit().
+<i>&lt;bcUserFunc&gt;</i> contains either a character string with the name of a
+function or a code block.
+</p><p class="Para">When <i>&lt;bcUserFunc&gt;</i> contains a function name, the corresponding
+function cannot be declared STATIC and must be specified as a character
+string without () parentheses.
+</p><p class="Para">When <i>&lt;bcUserFunc&gt;</i> contains a code block, it must contain the
+function call of a user function. If called within a code block, a user
+function declared as STATIC can be used.
+</p><a id="REF-04040-0390"></a><p class="Para">
+The user function allows DbEdit() behavior to be modified to be user
+specific. When a value for <i>&lt;bcUserFunc&gt;</i> is passed to DbEdit(),
+DbEdit() calls the user function (or evaluates the code block) every
+time a key is pressed that DbEdit() does not automatically process.
+DbEdit() automatically processes all keys from the above table until
+Return or Esc are processed. Unknown keys can be processed in the user
+function and the RETURN value of the user function informs DbEdit() how
+to react to the key.
+</p><p class="Para">When it calls the user function, DbEdit() passes two numeric values to
+the function or code block: the current DbEdit() mode and the number of
+the current column where the cursor or highlight is currently located.
+The column number corresponds to the element in the array
+<i>&lt;aColumns&gt;</i>.
+</p><p class="Para">The mode designates the present mode of DbEdit() and depends on the last
+pressed key or the last action DbEdit() executed before calling the user
+function. In the header file "Dbedit.ch" symbolic constants are defined
+which identify the various modes of DbEdit():
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Modes of DbEdit() (see Dbedit.ch)</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>DE_IDLE</td>
+<td>Idle, all keys processed</td>
+</tr>
+
+<tr>
+<td>DE_HITTOP</td>
+<td>Bof() was reached</td>
+</tr>
+
+<tr>
+<td>DE_HITBOTTOM</td>
+<td>Eof() was reached</td>
+</tr>
+
+<tr>
+<td>DE_EMPTY</td>
+<td>No records available</td>
+</tr>
+
+<tr>
+<td>DE_EXCEPT</td>
+<td>Unknown key</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">The mode DE_IDLE means that no more keys are waiting to be processed and
+DbEdit() is waiting for a new keypress. Each time DbEdit() does not find
+another value in the keyboard buffer, the user function is called once
+and then DbEdit() waits for a new keypress.
+</p><p class="Para">DbEdit() uses the modes DE_HITTOP and DE_HITBOTTOM to signal that the
+user has attempted to position the highlight before the first or beyond
+the last record.
+</p><p class="Para">The mode DE_EXCEPT indicates that an unknown key code or an unknown
+event is waiting to be processed. The action DbEdit() should execute
+after an unknown keypress or event is defined by the return value of the
+user function. Returning DE_CONT causes DbEdit() to execute its default
+action. If a value not equal to DE_CONT is returned, DbEdit() executes a
+different action. Symbolic constants are defined in the header file
+"Dbedit.ch" for the possible return values of the user function. These
+identify the various DbEdit() actions which can be requested by the user
+function:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Return values of the DbEdit() user function (see Dbedit.ch)</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Dbedit.ch</td>
+
+<td class="xpprefcoltitle">Action</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>DE_ABORT</td>
+<td>Terminates DbEdit()</td>
+</tr>
+
+<tr>
+<td>DE_CONT</td>
+<td>Continues DbEdit()</td>
+</tr>
+
+<tr>
+<td>DE_REFRESH</td>
+<td>Rereads data and rebuilds screen</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">The value DE_REFRESH can be returned to DbEdit() only when the mode is
+DE_EXCEPT. Otherwise it may cause an infinite loop.
+</p><p class="Para"><b>Note:</b> the source code for DbEdit() is in DBEDIT.PRG which is
+located in the directory ..\SOURCE\SYS.
+</p>
+<h3 class="Heading" id="REF-04040-0490"><a name="Example">DbEdit() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example shows a simple call to DbEdit() which
+// also saves and restores the screen.
+
+   PROCEDURE Main
+      LOCAL  cScreen := SaveScreen( 2, 2, 22, 77)
+
+      USE Customer NEW
+      DbEdit( 2, 2, 22, 77)
+      RestScreen( 2, 2, 22, 77, cScreen )
+
+      CLOSE Customer
+   RETURN
+
+</pre><h3 class="Heading" id="REF-04040-0500"><a name="Example">DbEdit() with a user function </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-04040-0500"></a><pre class="Code">// In the example, a simple database file editor is illustrated
+// using DbEdit() and a user function. Fields are displayed
+// and can be edited. For memo fields a character constant is
+// displayed when text is contained in the memo field. Normal
+// fields are edited with GET, memo fields with MemoEdit(). The
+// user function displays various additional status messages.
+
+   #include "Dbedit.ch"
+   #include "Inkey.ch"
+
+   STATIC saColumns := {}
+   STATIC snTop, snLeft, snBottom, snRight
+
+   PROCEDURE Main
+      USE Address ALIAS Address
+      Address-&gt; ( DbfEditor() )        // edit database file
+   RETURN
+
+   PROCEDURE DbfEditor()               // general DBF editor
+      LOCAL cScreen, n, nCount, aHeading, cPos
+
+      SetMouse(.T.)                    // turn on mouse navigation
+      nCount    := FCount()
+      saColumns := Array( nCount )     // columns
+      aHeading  := Array( nCount )     // headings
+
+      snTop     := 2
+      snLeft    := 2
+      snBottom  := 22
+      snRight   := 77
+                                        // create array for columns
+      FOR n:=1 TO nCount                // and column headings
+         IF Type( FieldName(n) ) == "M"
+            cPos   := LTrim(Str(n))     // column output for
+            saColumns[n] := ;           // memo fields
+            "IIf(Empty(FieldGet("+cPos+")),Space(11),'&lt;Memofield&gt;')"
+         ELSE
+            saColumns[n] := FieldName(n)
+         ENDIF
+
+         aHeading[n] := Left(FieldName(n),1) + ;
+                        SubStr( Lower( FieldName(n) ), 2 )
+      NEXT
+                                        // save screen
+      cScreen := SaveScreen(snTop-1, snLeft-1, snBottom+1, snRight+1)
+                                        // display box
+      DispBox( snTop-1, snLeft-1, snBottom+1, snRight+1 )
+
+                                        // display/edit
+      DbEdit( snTop  , snLeft, snBottom, snRight, ;
+              saColumns, "DBUSERFUNC", , aHeading )
+
+                                        // restore screen
+      RestScreen(snTop-1, snLeft-1, snBottom+1, snRight+1, cScreen)
+
+   RETURN
+
+   FUNCTION DbUserFunc(nMode, nColPos)  // user function
+     STATIC slAppend:= .F.
+      LOCAL nKey    := LastKey()
+      LOCAL nReturn := DE_CONT          // default return value
+
+      DO CASE
+      CASE nMode == DE_IDLE .OR. ;      // status message below
+           nKey  == 255                 // message must be refreshed
+                                        // after K_DEL
+         @ snTop-1, snLeft+1 SAY PadR("", 20, Chr(196) )
+         @ snBottom+1, snLeft+1 SAY ;
+           PadR("Record: "+ LTrim(Str(RecNo())) + ;
+                IIf( Deleted()," &lt;deleted&gt;","") , 30, Chr(196) )
+
+      CASE nMode == DE_HITTOP           // status message above
+         Tone( 1000, 2 )
+         @ snTop-1, snLeft+1 SAY ;
+           PadR("&lt;Begin of File&gt;", 20, Chr(196) )
+
+      CASE nMode == DE_HITBOTTOM        // status message above
+         IF nKey == K_DOWN .AND. ! slAppend
+            Tone( 1500 )
+            slAppend := .T.
+            DbAppend()                  // new record
+            @ snTop-1, snLeft+1 SAY ;
+              PadR("&lt;New record&gt;", 20, Chr(196) )
+            KEYBOARD Chr(K_RETURN)      // switch to edit mode
+         ELSE
+            Tone( 500, 2 )
+            @ snTop-1, snLeft+1 SAY ;
+              PadR("&lt;End of File&gt;", 20, Chr(196) )
+         ENDIF
+
+      CASE nMode == DE_EMPTY
+         @ snTop-1, snLeft+1 SAY ;
+           PadR("&lt;File is empty&gt;", 20, Chr(196) )
+
+      CASE nMode == DE_EXCEPT
+         DO CASE
+         CASE nKey == K_DEL              // (un)delete record
+            IF Deleted()
+               DbRecall()
+            ELSE
+               DbDelete()
+            ENDIF
+            KEYBOARD Chr(255)            // refresh status line
+
+         CASE nKey == K_ESC              // terminate
+            nReturn := DE_ABORT
+
+         CASE nKey == K_RETURN           // edit
+            SetCursor(1)
+            IF Type( FieldName(nColPos) ) == "M"
+               EditMemo( nColPos )       // edit memo field
+            ELSE
+               EditField( saColumns[nColPos] )
+            ENDIF
+            SetCursor(0)
+            slAppend:=.F.
+            nReturn := DE_REFRESH
+
+         ENDCASE
+      ENDCASE
+
+   RETURN nReturn
+
+   PROCEDURE EditField( cFieldName )
+      @ Row(), Col() GET &amp;cFieldName
+      READ
+   RETURN
+
+   PROCEDURE EditMemo( nFieldPos )
+      LOCAL cScreen := SaveScreen()
+      LOCAL cText   := FieldGet( nFieldPos )
+      DispBox( snTop+2, snLeft+2, snBottom-2, snRight-2 )
+
+      FieldPut( nFieldPos, ;
+                MemoEdit( FieldGet( nFieldPos ), ;
+                          snTop+3, snLeft+3, snBottom-3, snRight-3 ;
+              )         )
+      RestScreen(,,,,cScreen)
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Browse().html">Browse()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+Dbedit.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

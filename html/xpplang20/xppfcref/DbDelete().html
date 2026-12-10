@@ -1,0 +1,142 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DbDelete()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04000-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04010-0000" href="DbDeregisterClient().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-03990-0000" href="DbCreateIndex().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DbDelete().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DbDelete().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DbDelete().html#Example')">Example</a>
+</li>
+<li>
+<a href="DbDelete().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DbDelete()</h1>
+<a id="REF-04000-0010"></a><p class="descr">Marks record as deleted.
+
+</p>
+<a name="syntax" /><pre class="Syntax">DbDelete() --&gt; NIL
+</pre>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of DbDelete() is always NIL.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The database function DbDelete() marks the current record in a work
+area as "deleted". When the function is used without the alias
+operator, the current record in the current work area is marked as
+"deleted".  DbDelete() logically deletes records but does not
+physically remove them from the database file. The deletion flag is
+displayed as an asterisk (*) in the output of commands like LIST and
+DISPLAY.
+</p><p class="Para">The visibility of records marked as "deleted" is set using the
+command SET DELETED ON | OFF. If SET DELETED is set to ON and the
+current record is marked as deleted, it remains visible until the
+record pointer is moved. records marked as deleted are "undeleted"
+with the function DbRecall(). The command PACK actually removes all data
+records marked as "deleted" from a file. The command ZAP is used to
+delete and physically remove all records from a file.
+</p><p class="Para">The command DELETE can be used instead of DbDelete(). DELETE is
+effective only in the current work area.
+</p><a id="REF-04000-0090"></a><p class="Para"><b>Note:</b> When multi-user access to the file is allowed, a record
+
+must be locked with RLock() before the function DbDelete() is called.
+</p>
+<h3 class="Heading" id="REF-04000-0100"><a name="Example">Logical deletion of records </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-04000-0100"></a><pre class="Code">// The example shows that DbDelete() causes only a logical
+// deletion of records.
+
+   PROCEDURE Main
+      USE Customer NEW EXCLUSIVE
+      INDEX ON Name TO CustA
+      SET INDEX TO CustA
+
+      GO TOP
+      ? Customer-&gt;Name             // result: Anderson
+      ? Customer-&gt;( LastRec() )    // result: 100
+      ? Customer-&gt;( Deleted() )    // result: .F.
+
+      Customer-&gt;( DbDelete() )     // set deletion flag
+
+      ? Customer-&gt;Name             // result: Anderson
+      ? Customer-&gt;( LastRec() )    // result: 100
+      ? Customer-&gt;( Deleted() )    // result: .T.
+
+      SET DELETED ON               // filter out records
+                                   // with deletion flags
+      GO TOP
+      ? Customer-&gt;Name             // result: Brown
+      ? Customer-&gt;( LastRec() )    // result: 100
+      ? Customer-&gt;( Deleted() )    // result: .F.
+
+      PACK                         // physically delete records
+                                   // with deletion flags
+
+      SET DELETED OFF
+      GO TOP
+      ? Customer-&gt;Name             // result: Brown
+      ? Customer-&gt;( LastRec() )    // result:  99
+      ? Customer-&gt;( Deleted() )    // result: .F.
+
+      CLOSE Customer
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DbRecall().html">DbRecall()</a>
+<br>
+<a href="DELETE.html">DELETE</a>
+<br>
+<a href="RECALL.html">RECALL</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

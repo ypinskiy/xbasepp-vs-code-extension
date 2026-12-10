@@ -1,0 +1,51 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_graquerytextbox()</h2>
+<h3>Get the width and height of a text string based on a font</h3>
+DC_GraQueryTextBox() is used to calculate the width and height,
+in pixels, of a text string based on a specified font.  This is
+basically a wrapper function for the Xbase++ function GraQueryTextBox()
+which is simpler to use.<br><br>
+
+<h3>Syntax:</h3><pre>DC_GraQueryTextBox( <a href=#dc_graquerytextbox:cString>&#060cString&#062</a>, ;
+                    <a href=#dc_graquerytextbox:cFont>&#060cFont&#062</a> ) -&#062 aSize
+
+</pre>
+<h3>Returns:</h3><pre>A two element array of numeric values.
+
+[1] - Width
+[2] - Height
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_graquerytextbox:cString"></a>&#060cString&#062 is a text string.
+
+<a name="dc_graquerytextbox:cFont"></a>&#060cFont&#062 is a character string containing the name of the font 
+which conforms to a standard Xbase++ font definition, such as
+'12.Arial Bold'.
+
+</pre>
+<h3>Examples:</h3><pre>PROCEDURE XTest( )
+
+LOCAL i, j, cFont, nRow, lOk, GetList := {}, nHeight
+
+FOR i := 8 TO 22 STEP 2
+  cFont := Alltrim(Str(i)) + '.Arial'
+  nHeight := DC_GraQueryTextBox( 'Text', cFont )[2]
+  nRow := 1
+  FOR j := 1 TO 10
+    @ nRow, 0 DCSAY 'This is line ' + Alltrim(Str(j)) ;
+            FONT cFont SAYSIZE 0 PIXEL
+    nRow += nHeight
+  NEXT
+  DCREAD GUI FIT ADDBUTTONS TO lOk
+  IF !lOk
+    EXIT
+  ENDIF
+NEXT
+
+RETURN
+
+
+</pre>
+<h3>Files:</h3><pre>_DCFUNCT.PRG, DCLIPX.DLL</pre>
+</html>

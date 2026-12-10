@@ -1,0 +1,63 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>GUI</h2>
+<h3>Set the Dialogue mode to GUI or TEXT</h3>
+ GUI or DCGUI is used to set Text or Gui mode for Dual-Mode
+ Functions.  The eXPress++ library contains a variety of 
+ functions which operate in "Dual-Mode".  When GUI mode is
+ ON, the function uses a GUI dialogue based on Xbase Parts.  When 
+ the GUI mode is OFF the function works in standard text-mode.<br><br>
+<h3>Syntax:</h3><pre>GUI ON | OFF
+</pre>
+<h3>Returns:</h3><pre> .TRUE. if any gets were updated, .FALSE. otherwise.
+</pre>
+<h3>Arguments:</h3><pre>GUI ON will cause eXPress++ to process Dual-Mode functions as 
+a GUI dialogue.  GUI OFF will cause eXPress++ to process all 
+Dual-Mode functions as a TEXT dialogue.
+</pre>
+<h3>Examples:</h3><pre>  /*
+  In this example, DC_ReadBox() and DC_Impl() will only
+  display and restore the window in Text-Mode.  They are
+  ignored in GUI mode.
+  */
+
+  #include "dcdialog.ch"
+
+  PROCEDURE Xtest( )
+
+  LOCAL GetList := {}, GetOptions, aReadArea, cLastName := Space(15), ;
+        cFirstName := Space(15), cCompany := Space(25), ;
+        cStreet := Space(25), cCity := Space(25), cState := Space(2), ;
+        cCountry := Space(25), cPhone := Space(15), cScrn, lOk
+
+  lGui := IIF( Valtype(lGui)='L',lGui,.t.)
+
+  GUI ON   //  set GUI mode
+
+  cScrn := DC_ReadBox(3,5,15,75,,@aReadArea)
+
+  @ 5,10 DCSAY ' Last Name' GET cLastName
+  @ 5,40 DCSAY 'First Name' GET cFirstName
+  @ 7,10 DCSAY '   Company' GET cCompany
+  @ 8,10 DCSAY '    Street' GET cStreet
+  @ 9,10 DCSAY '      City' GET cCity
+  @10,10 DCSAY '     State' GET cState
+  @11,10 DCSAY '   Country' GET cCountry
+  @13,10 DCSAY '     Phone' GET cPhone PICT '(999)-999-9999'
+
+  DCGETOPTIONS SAYWIDTH 70 SAYRIGHTJUST
+
+  lOk := DC_ReadGets( GetList,"Enter Data",aReadArea,;
+                      GetOptions )
+  DC_Impl(cScrn)
+
+  RETURN
+
+</pre>
+<h3>Files:</h3><pre>DCDIALOG.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_readmodal.HTM">dc_readmodal()</A>
+   <A HREF="FUNCTION_dc_readgui.HTM">dc_readgui()</A>
+   <A HREF="FUNCTION_dc_gui.HTM">dc_gui()</A>
+</pre>
+</html>

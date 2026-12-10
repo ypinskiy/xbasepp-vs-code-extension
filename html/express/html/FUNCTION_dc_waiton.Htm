@@ -1,0 +1,92 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_waiton()</h2>
+<h3>A Dual-Mode dialog for "Work in Progress"</h3>
+ DC_WAITON() is a Dual-mode dialog function that displays a
+ "Waiting" message to the user.  In GUI mode, it will optionally
+ display a "Work-in-Progress" progress bar to notify the user
+ that the program is running and is busy.<br><br> The function will operate in TEXT mode by invoking DC_GUI(.F.)
+ to set the system mode or in GUI mode by invoking DC_GUI(.T.).
+
+<h3>Syntax:</h3><pre>DC_WaitOn ( [<a href=#dc_waiton:abcMessage>&#060abcMessage&#062</a>], ;
+            [<a href=#dc_waiton:lSound>&#060lSound&#062</a>], ;
+            [<a href=#dc_waiton:cColor1>&#060cColor1&#062</a>], ;
+            [<a href=#dc_waiton:cColor2>&#060cColor2&#062</a>], ;
+            [<a href=#dc_waiton:nTop>&#060nTop&#062</a>], ;
+            [<a href=#dc_waiton:nLeft>&#060nLeft&#062</a>], ;
+            [<a href=#dc_waiton:cTitle>&#060cTitle&#062</a>], ;
+            [<a href=#dc_waiton:lWorking>&#060lWorking&#062</a>], ;
+            [<a href=#dc_waiton:oParent>&#060oParent&#062</a>] ;
+            [<a href=#dc_waiton:oOwner>&#060oOwner&#062</a>], ;
+            [<a href=#dc_waiton:lModal>&#060lModal&#062</a>] ) -&#062 aDialog
+</pre>
+<h3>Returns:</h3><pre> An array of information which is used by DC_IMPL() to restore
+ the screen (in TEXT mode) or to destroy the dialog (in GUI mode).
+.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_waiton:abcMessage"></a>&#060abcMessage&#062 is the message to place in the window.  If this
+is passed as an array, then each element must be a character
+string representing each line of text in the window.  If it
+is passed as a code block then the code block must return 
+either a character string or an array of character strings. If
+no argument is passed then the following default message will
+be displayed: "Please wait..."
+
+<a name="dc_waiton:lSound"></a>&#060lSound&#062 if .TRUE. will create a warning tone.  .FALSE. is
+default.  This argument is ignored in GUI mode.
+
+<a name="dc_waiton:cColor1"></a>&#060cColor1&#062 is the color of the window frame.  If no argument
+is passed then the system color for "exploding box frame" will
+be used.  This argument is ignored in GUI mode.
+
+<a name="dc_waiton:cColor2"></a>&#060cColor2&#062 is the color of the window contents.  If no
+argument is passed then the system color for "exploding box
+contents" will be used.  This argument is ignored in GUI mode.
+
+<a name="dc_waiton:nTop"></a>&#060nTop&#062 is the top display row of the message box.  If no
+argument is passed, then the box will be vertically positioned
+in the center of the screen.  This argument is ignored in GUI
+mode.
+
+<a name="dc_waiton:nLeft"></a>&#060nLeft&#062 is the left display column of the message box.  If no
+argument is passed, then the box will be horizontally 
+positioned in the center of the screen.  This argument is ignored
+in GUI mode.
+
+<a name="dc_waiton:cTitle"></a>&#060cTitle&#062 is the title of the window.
+
+<a name="dc_waiton:lWorking"></a>&#060lWorking&#062 if .TRUE. (default) will display a "Work in Progress"
+progress bar (running in another thread) which is constantly
+moving until the dialog is destroyed.  This argument is ignored
+in TEXT mode.
+
+<a name="dc_waiton:oParent"></a>&#060oParent&#062 is the parent object.  If this parameter is NIL or is 
+passed then the parent will be the AppDeskTop().
+
+<a name="dc_waiton:oOwner"></a>&#060oOwner&#062 is the owner.  If this parameter is NIL or is not passed
+then the owner will be &#060oParent&#062.
+
+<a name="dc_waiton:lModal"></a>&#060lModal&#062 if .FALSE. will make the window modeless.  The default is
+.TRUE.
+
+
+
+</pre>
+<h3>Examples:</h3><pre> FUNCTION Xtest()
+
+ LOCAL cDialog
+
+ USE ..\XDOC\EXPRESS VIA FOXCDX ALIAS XDOC EXCLUSIVE
+
+ cDialog := DC_WaitOn('Please wait while copying file')
+ COPY TO JUNK
+ Ferase('JUNK.*')
+ DC_Impl(cDialog)
+
+ RETURN nil
+
+
+</pre>
+<h3>Files:</h3><pre>_DCEXPL.PRG/.OBJ, DCLIPX.DLL</pre>
+</html>

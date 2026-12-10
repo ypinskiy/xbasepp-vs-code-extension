@@ -1,0 +1,406 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>@...SAY</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-08000-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-08010-0000" href="Cmd_TO.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-07990-0000" href="Cmd_PROMPT.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="Cmd_SAY.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="Cmd_SAY.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('Cmd_SAY.html#Example')">Example</a>
+</li>
+<li>
+<a href="Cmd_SAY.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">@...SAY</h1>
+<a id="REF-08000-0010"></a><p class="descr">Output data on the screen or to the printer.
+
+</p>
+<a name="syntax" /><pre class="Syntax">@ &lt;nRow&gt;, &lt;nCol&gt; SAY &lt;SayExpr&gt; ;
+            [PICTURE &lt;cSayPicture&gt;] ;
+              [COLOR &lt;cColor&gt;]
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nRow&gt;
+</dt><dd><p class="Para"><i>&lt;nRow&gt;</i> is a numeric value specifying the row position at which the
+value of <i>&lt;SayExpr&gt;</i> is displayed or printed.
+</p></dd><dt>&lt;nCol&gt;
+</dt><dd><p class="Para"><i>&lt;nCol&gt;</i> is a numeric value specifying the column position at which
+the value of <i>&lt;SayExpr&gt;</i> is displayed or printed.
+</p></dd><dt>&lt;SayExpr&gt;
+</dt><dd><p class="Para"><i>&lt;SayExpr&gt;</i> is an expression of any data type that is output at the
+coordinates <i>&lt;nRow&gt;</i> and <i>&lt;nCol&gt;</i>. When the PICTURE option is
+specified, the value of <i>&lt;SayExpr&gt;</i> is formatted according to the
+picture format <i>&lt;cSayPicture&gt;</i>. When <i>&lt;SayExpr&gt;</i> is an object or
+a code block, a Null string ("") is output.
+</p></dd><dt>&lt;cSayPicture&gt;
+</dt><dd><p class="Para"><i>&lt;cSayPicture&gt;</i> is a character string containing a picture format.
+This optional argument determines the format for the output of
+<i>&lt;SayExpr&gt;</i> (see below).
+</p></dd><dt>&lt;cColor&gt;
+</dt><dd><p class="Para"><i>&lt;cColor&gt;</i> is a character string specifying the color in which
+<i>&lt;SayExpr&gt;</i> is displayed. If no color value is specified, the default
+color (first color value) of the system colors set with SetColor() is
+used.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The command @...SAY outputs the value of <i>&lt;SayExpr&gt;</i> on the current
+output device. Normally this is the screen. When the command SET DEVICE
+TO PRINTER is called prior to @...SAY, the output occurs to the printer.
+Simultaneous output to the screen and printer (which is possible with
+the command ?|??) does not occur with @...SAY. Also, the command SET
+CONSOLE ON | OFF does not have an effect on the output to the screen.
+</p><p class="Para">The value of <i>&lt;SayExpr&gt;</i> can be of any data type.
+
+</p><p class="Para"><b>Note:</b> Objects and code blocks cannot be output.
+
+</p><p class="Para">The PICTURE option specifies a PICTURE
+format used to format the output value. A PICTURE format is a character
+string which can consist of two parts: the format function and the
+format mask.
+
+</p><a id="REF-08000-0180"></a><p class="Para"><b>The PICTURE formatting function</b>
+
+</p><a id="REF-08000-0190"></a><p class="Para">The format function always appears at the beginning of a PICTURE format
+and is prefixed with the character @ (Chr(64)). One or more characters
+from the following table follow this character. Each of the characters
+specified following @ stand for a specific formatting rule used in the
+display of <i>&lt;SayExpr&gt;</i>. A PICTURE format can consist only of one
+formatting function. If a format mask is also specified to format each
+individual character of <i>&lt;SayExpr&gt;</i>, this mask must appear after the
+formatting function and must be separated from it by a single blank
+space (Chr(32)).
+
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="3">Characters for the PICTURE function with @...SAY</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Character</td>
+
+<td class="xpprefcoltitle">Data type</td>
+
+<td class="xpprefcoltitle">Formatting rule</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>B</td>
+<td>N</td>
+<td>Displays number left justified</td>
+</tr>
+
+<tr>
+<td>C</td>
+<td>N</td>
+<td>Displays "CR" (Credit) after positive numbers</td>
+</tr>
+
+<tr>
+<td>D</td>
+<td>C</td>
+<td>Displays character strings in SET DATE format</td>
+</tr>
+
+<tr>
+<td>L&lt;c&gt;</td>
+<td>N</td>
+<td>Fills numeric values from the left with the character &lt;c&gt;</td>
+</tr>
+
+<tr>
+<td>R</td>
+<td>C</td>
+<td>Inserts characters which are not mask characters</td>
+</tr>
+
+<tr>
+<td>X</td>
+<td>N</td>
+<td>Displays "DB" (Debit) after negative numbers</td>
+</tr>
+
+<tr>
+<td>Z</td>
+<td>N</td>
+<td>Only blank spaces are displayed when the value is 0</td>
+</tr>
+
+<tr>
+<td>(</td>
+<td>N</td>
+<td>Displays negative numbers in parentheses with leading blank spaces</td>
+</tr>
+
+<tr>
+<td>)</td>
+<td>N</td>
+<td>Displays negative numbers in parentheses without leading blank spaces</td>
+</tr>
+
+<tr>
+<td>$</td>
+<td>N</td>
+<td>Places the country specific currency character in front of a number</td>
+</tr>
+
+<tr>
+<td>!</td>
+<td>C</td>
+<td>Converts letter characters to upper case</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<a id="REF-08000-0210"></a><p class="Para"><b>The PICTURE formatting mask</b>
+
+</p><a id="REF-08000-0220"></a><p class="Para">The formatting mask is a character string whose individual characters
+define rules for formatting individual characters of <i>&lt;SayExpr&gt;</i>
+during display. The characters from the following table are interpreted
+as formatting characters. Any other characters contained in the PICTURE
+mask are displayed at the corresponding position. If the PICTURE format
+contains the formatting function @R, the unknown formatting characters
+are inserted into the display. If @R is missing, the corresponding
+characters are overwritten in the display of <i>&lt;SayExpr&gt;</i>. The
+formatting mask can be specified in the PICTURE format along with the
+formatting function. If both are used, the formatting function must
+appear first and be separated from the formatting mask by a single blank
+space.
+
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Characters for the PICTURE mask with @...SAY</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Characters</td>
+
+<td class="xpprefcoltitle">Formatting rule</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2"> *) The display is country specific</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>A,N,X,9,#</td>
+<td>Displays character for each data type</td>
+</tr>
+
+<tr>
+<td>L</td>
+<td>Displays logical values as "T" or "F"</td>
+</tr>
+
+<tr>
+<td>Y *)</td>
+<td>Displays logical values as "Y","J" or "N"</td>
+</tr>
+
+<tr>
+<td>!</td>
+<td>Converts lower case letters to upper case</td>
+</tr>
+
+<tr>
+<td>$</td>
+<td>Replaces leading blank spaces of numbers with a dollar sign ($)</td>
+</tr>
+
+<tr>
+<td>*</td>
+<td>Replaces leading blank spaces of numbers with an asterisk (*)</td>
+</tr>
+
+<tr>
+<td>.</td>
+<td>Marks position for a decimal point</td>
+</tr>
+
+<tr>
+<td>,</td>
+<td>Marks position for a comma</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<a id="REF-08000-0240"></a><p class="Para"><b>Output on the screen</b>
+
+</p><p class="Para">The formatted value of <i>&lt;SayExpr&gt;</i> is displayed on the screen by
+default. The display color is either the color value specified in the
+option COLOR or is the default color of SetColor(). The display occurs
+at the coordinates <i>&lt;nRow&gt;</i> and <i>&lt;nCol&gt;</i> and after the display,
+the values of the functions Row() and Col() are updated. The cursor
+appears immediately after the last output character. When characters
+extend past the screen margin, the cursor position is outside of the
+visible display area.
+
+</p><a id="REF-08000-0260"></a><p class="Para"><b>Output to the printer</b>
+
+</p><p class="Para">The command SET DEVICE TO PRINTER redirects output from @...SAY to the
+printer. Prior to output, the print head is moved to the coordinates
+<i>&lt;nRow&gt;</i> and <i>&lt;nCol&gt;</i>. Then the characters of <i>&lt;SayExpr&gt;</i> are
+sent to the printer and the function values of the functions PRow() and
+PCol() are updated to correspond with the new print head position. If
+the value for <i>&lt;nRow&gt;</i> is less the internal row counter of the
+function PRow(), an automatic form feed occurs before the output
+(similar to the EJECT command). The print head is then positioned at
+the start of the page. When the value of <i>&lt;nCol&gt;</i> is less than the
+internal column counter of the function PCol(), the print head is
+automatically positioned at the next row prior to output. This
+automatic behavior can be suppressed by setting the internal counters
+of PRow() and PCol() to appropriate values with the function SetPrc()
+before output.
+</p><p class="Para">When a left page margin is set with the command SET MARGIN TO, the
+specified number of characters is added to the value of <i>&lt;nCol&gt;</i>.
+</p><p class="Para">The output with @...SAY can be sent to a file if the output device is
+set with SET DEVICE TO PRINTER and the print output is redirected to a
+file using SET PRINTER TO &lt;cFileName&gt;.
+</p>
+<h3 class="Heading" id="REF-08000-0300"><a name="Example">@...SAY </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, formatted data from a customer file is
+// displayed on the screen.
+
+   #include "Inkey.ch"
+
+   PROCEDURE Main
+      USE Customer ALIAS Cust NEW
+
+      DO WHILE LastKey() &lt;&gt; K_ESC .AND. .NOT. Eof()
+
+         @ 5, 1 SAY "First name:  "
+         @ Row(),Col() SAY Cust-&gt;FName ;
+                   PICTURE "@!"
+
+         @ 6, 1 SAY "Last Name: "
+         @ Row(),Col() SAY Cust-&gt;LName ;
+                   PICTURE "@!"
+
+         @ 7, 1 SAY "Telephone:  "
+         @ Row(),Col() SAY Cust-&gt;Phone ;
+                   PICTURE "@R (999) 999-9999"
+
+         Inkey(0)
+
+         IF LastKey() == K_UP
+            SKIP -1
+         ELSE
+            SKIP
+         ENDIF
+      ENDDO
+
+      CLOSE Cust
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Cmd_Qout.html">?|??</a>
+<br>
+<a href="Cmd_CLEAR.html">@...CLEAR</a>
+<br>
+<a href="Cmd_GET.html">@...GET</a>
+<br>
+<a href="Col().html">Col()</a>
+<br>
+<a href="GetNew().html">GetNew()</a>
+<br>
+<a href="PCol().html">PCol()</a>
+<br>
+<a href="PRow().html">PRow()</a>
+<br>
+<a href="QOut()_QQOut().html">QOut() | QQOut()</a>
+<br>
+<a href="Row().html">Row()</a>
+<br>
+<a href="Transform().html">Transform()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+STD.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,307 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCMENUITEM</h2>
+<h3>Add Item to SUBMENU object for displaying with Text/GUI reader</h3>
+ The command DCMENUITEM creates a new Menu Item object and 
+ adds the object to the array named GETLIST which is later
+ processed by the DC_READGUI() function or by the DCREAD GUI
+ command.  The GETLIST array must be first declared and 
+ initialized to the value of {}.  The command DCREAD GUI activates 
+ the edit mode for all objects found in the GetList array. 
+ A Getlist object remains stored as long as it is referenced 
+ in an array or by a variable.  The commands CLEAR and 
+ CLEAR GETS assign an empty array to the GetList variable. 
+ This also occurs after the completion of the DCREAD command 
+ if it is called without the SAVE option, causing all Get 
+ objects referenced by the GetList array to be released. <br><br> DCMENUITEM is used with the DCSUBMENU command to add menu 
+ items to a pull-down menu.
+   
+
+<h3>Syntax:</h3><pre>DCMENUITEM &#060cPrompt&#062 ;
+    [<a href=#DCMENUITEM:PARENT>PARENT</a> &#060oParent&#062] ;
+    [<a href=#DCMENUITEM:PARENTID>PARENTID</a> &#060cParentId&#062] ;
+    [<a href=#DCMENUITEM:CHECKED>CHECKED</a>] ;
+    [<a href=#DCMENUITEM:CHECKWHEN>CHECKWHEN</a> &#060bCheckWhen&#062] ;
+    [<a href=#DCMENUITEM:SEPARATOR>SEPARATOR</a>] ;
+    [<a href=#DCMENUITEM:STYLE>STYLE</a> &#060nStyle&#062] ;
+    [<a href=#DCMENUITEM:ATTRIBUTE>ATTRIBUTE</a> &#060nAttr&#062] ;
+    [<a href=#DCMENUITEM:WHEN>WHEN</a> &#060bWhen&#062] ;
+    [<a href=#DCMENUITEM:ACCELKEY>ACCELKEY</a> &#060nAccelKey&#062] ;
+    [<a href=#DCMENUITEM:ACTION>ACTION</a> &#060bAction&#062] ;
+    [<a href=#DCMENUITEM:HELPCODE>HELPCODE</a> &#060cHelpCode&#062] ;
+    [<a href=#DCMENUITEM:CARGO>CARGO</a> &#060xCargo&#062] ;
+    [<a href=#DCMENUITEM:ID>ID</a> &#060cId&#062] ;
+    [<a href=#DCMENUITEM:PRESENTATION>PRESENTATION</a> &#060aPres&#062] ;
+    [<a href=#DCMENUITEM:PREEVAL>PREEVAL</a> &#060bPreEval&#062] ;
+    [<a href=#DCMENUITEM:EVAL>EVAL</a> &#060bEval&#062] ;
+    [<a href=#DCMENUITEM:ID>ID</a> &#060cId&#062] ;
+    [<a href=#DCMENUITEM:TITLE>TITLE</a> &#060cTitle&#062] ;
+    [<a href=#DCMENUITEM:GROUP>GROUP</a> &#060cGroup&#062] ;
+    [<a href=#DCMENUITEM:MESSAGE>MESSAGE</a> &#060cbMsg&#062 [INTO &#060oMsgBox&#062]] ;
+    [<a href=#DCMENUITEM:LOCK>LOCK</a> &#060cLock&#062] ;
+    [<a href=#DCMENUITEM:PROTECT>PROTECT</a> &#060bProtect&#062] ;
+    [<a href=#DCMENUITEM:BITMAP>BITMAP</a> &#060nBmUnChecked&#062 [, &#060nBmChecked&#062] ] ;
+    [<a href=#DCMENUITEM:COLUMNBREAK>COLUMNBREAK</a>]
+
+ 
+
+
+</pre>
+<h3>Arguments:</h3><pre>PROMPT &#060bcPrompt&#062 is the caption to assign to this menu item.
+The caption may be a character string, a resource number for
+a bitmap, an XbpBitMap() object another XbpMenu() object,  
+a NIL (for separator bars), or a code block.  If the caption 
+is a character string, it may include a Tilde (~) character to 
+define the hot-key for the item like so: "Save ~Changes". If 
+&#060bcPrompt&#062 is a code-block, then it must return a character 
+string, a resource number or an XbpMenu() object.  This code 
+block will be evaluated whenever the function DC_GetRefresh() 
+or DC_GetWhen() is called.
+
+<a name="DCMENUITEM:ACTION"></a>ACTION &#060bAction&#062 is a code block that gets evaluated when
+the menu item is selected.  
+
+<a name="DCMENUITEM:PARENT"></a>PARENT &#060oParent&#062 is the name of the variable that was 
+assigned to the parent SubMenu for this Menu Item.
+
+<a name="DCMENUITEM:PARENTID"></a>PARENTID &#060cParentID&#062 may be used in lieu of the PARENT &#060oParent&#062
+<a name="DCMENUITEM:ID"></a><a name="DCMENUITEM:ID"></a>clause.  This identifies the ID of the parent instead of the
+parent's object variable name.
+
+INDEX &#060nIndex&#062 is a variable name to store the index number
+that is assigned to this item when it is created.  
+
+<a name="DCMENUITEM:CHECKED"></a>CHECKED will cause a check mark to appear next to the menu
+item.  This option is ignored if a &#060nAttr&#062 parameter is used.
+
+<a name="DCMENUITEM:CHECKWHEN"></a>CHECKWHEN &#060bWhen&#062 is a code block that is evaluated in the event
+loop. This code block must return a logical value.  If the value 
+returned is .FALSE. then the item will be unchecked. If the 
+value returned is .TRUE. then the item will be checked. The 
+parent DCSUBMENU object is passed as a parameter to the code 
+block.
+
+<a name="DCMENUITEM:SEPARATOR"></a>SEPARATOR is used only if this is a menu separator bar rather
+than a selectable item.  Do not include a PROMPT.  All other
+parameters are ignored.  This option is ignored if a &#060nStyle&#062
+parameter is used.
+
+<a name="DCMENUITEM:STYLE"></a>STYLE &#060nStyle&#062 is a list of XBPMENUBAR_MIS_* numbers defined 
+in XBP.CH.  These options are summed together.
+
+<a name="DCMENUITEM:ATTRIBUTE"></a>ATTRIBUTE &#060nAttr&#062 is a list of XBPMENUBAR_MIA_* numbers defined
+in XBP.CH.  These options are summed together.
+
+  XBPMENUBAR_MIA_NODISMISS  Menu is not closed after selection    
+  XBPMENUBAR_MIA_FRAMED     Menu item is framed                   
+  XBPMENUBAR_MIA_CHECKED    Menu item has a check mark            
+  XBPMENUBAR_MIA_DISABLED   Menu item is not available            
+  XBPMENUBAR_MIA_HILITED    Menu item is displayed highlighted   
+
+<a name="DCMENUITEM:HELPCODE"></a>HELPCODE &#060cHelp&#062 is a character string that is passed to the
+DC_HelpF1() function if F1 is pressed when the mouse is placed
+over the menu item.  The help code is used by the Help system to 
+for specific context-help.
+
+<a name="DCMENUITEM:PRESENTATION"></a>PRESENTATION &#060aPres&#062 is a two-dimensional array. If specified,
+this contains presentation parameters for the Button object.
+The first column of the array must contain #define constants 
+from the XBP.CH file starting with the prefix XBP_PP_. These 
+constants define the presentation parameters that can be set 
+for the object and include colors and fonts. The second column 
+of the array in &#060aPres&#062 contains the value for each setting. 
+These are also generally set using #define constants from the
+GRA.CH file.
+
+<a name="DCMENUITEM:WHEN"></a>WHEN &#060bWhen&#062 is a code block that is evaluated in the event loop.
+This code block must return a logical value.  If the value 
+returned is .FALSE. then the item will be disabled and grayed.
+If the value returned is .TRUE. then the item will be enabled.
+The parent DCSUBMENU object is passed as a parameter to the 
+code block.
+
+ID &#060cID&#062 is a unique 8-character ID to assign to this menu
+item.  This is used to allow users to assign a menu item as
+"default" by pressing a special key.
+
+<a name="DCMENUITEM:PREEVAL"></a>PREEVAL &#060bPreEval&#062 is a code block to be evaluated by the GUI 
+reader before the Xbase Parts object is created.  The object is
+passed to the code block.
+
+<a name="DCMENUITEM:EVAL"></a>EVAL &#060bEval&#062 is a code block to be evaluated by the GUI reader
+after the Xbase Parts object is created.  The object is passed
+to the code block.   
+
+<a name="DCMENUITEM:CARGO"></a>CARGO &#060xCargo&#062 is any kind of data you wish to to add to the
+:cargo container for this object.  The cargo may be accessed
+at any time via the :cargo exported variable, however it will not
+be stored in the same manner it is entered.  The :cargo container
+of DCDIALOG objects is an array of at least three elements:
+
+ [1] - A numeric value that is a pointer to the Getlist array
+       for this object.
+
+ [2] - A pointer to the GetList array.
+
+ [3] - The value of &#060xCargo&#062.
+
+ [4] and up - optional values added by the GUI reader..
+
+ID &#060cId&#062 is a unique identifier for this object.  This ID is used
+with functions like DC_GETORIGUPDATED() to determine the status
+of a get object.
+
+<a name="DCMENUITEM:TITLE"></a>TITLE &#060cTitle&#062 is a title to assign to this object.  The title
+is not displayed on the screen but is simply a description of the
+get object which is saved in the GetList.
+
+<a name="DCMENUITEM:ACCELKEY"></a>ACCELKEY &#060nAccelKey&#062 is a numeric "hot-key" assignment that will 
+activate the menu item when the hot-key is pressed.  The key
+must be a valid key with the prefix xbeK_*.  These keys are 
+defined in APPEVENT.CH.
+
+<a name="DCMENUITEM:GROUP"></a>GROUP &#060cGroup&#062 is a "group" name (case-sensitive) to assign to
+this GetList object.  Assignment to a group makes it possible to
+perform operations only on GetList items which are members of a
+specified group, using functions such as DC_GetRefresh() or 
+DC_ReadGui().
+
+<a name="DCMENUITEM:MESSAGE"></a>MESSAGE &#060bcMsg&#062 is the message you want to display in the
+message area of the dialogue screen defined by the DCMESSAGEBOX
+command when the mouse is passed over the menu item.  Optionally, 
+INTO &#060oMsgBox&#062 will designate which message box to display the
+message into. If the INTO clause is not used, then the last 
+message box in the GetList is the default.  &#060oMsgBox&#062 may also
+be any object that supports the :setCaption() method.  &#060bcMsg&#062
+may be a code block that returns a character value.
+
+<a name="DCMENUITEM:LOCK"></a>LOCK &#060cLock&#062 is a lock code to assign to this menu item. Lock 
+codes are any character string up to 5 characters in length.
+To gain access to a menu item, a logged on user must own a key
+of the same name as the lock or a master key to the lock.  The
+function DC_ReadGuiMenuAccess() must be called prior to calling
+DC_ReadGui() or using any DCREAD GUI command in which the Getlist
+contains menu items with locks.  DC_ReadGuiMenuAccess() is passed
+a comma-delimited character string containing the set of keys
+owned by the logged on user.  In a typical application, this
+function should be called immediately after the logon of a new
+user and the users predefined keylist passed to the function.
+
+ Example: DC_ReadGuiMenuAccess('ABC,K*,XY*')
+ This key list will allow access to any menu items that have
+ no locks or to menu items locked with 'ABC', 'K*' or 'XY*'
+ To give access to all menu locks assign the key "*****'.
+
+If a menu item is locked and the user does not own a key, the
+menu item will not be displayed in the menu.  
+
+<a name="DCMENUITEM:PROTECT"></a>PROTECT &#060bProtect&#062 is a code block to evaluate which protects 
+this menu item.  The code block must return a logical value.  If
+the value returned is .TRUE. then the menu item will not be
+included in the menu.
+
+<a name="DCMENUITEM:BITMAP"></a>BITMAP is used to define a bitmap that will be displayed to the
+left of the menu item prompt.  &#060nBmUnChecked&#062 and &#060nBmChecked&#062
+are the numerical resource numbers of bitmaps that have been
+linked into the .EXE and define the bitmaps to be used when the
+menu items is checked and unchecked respectively.  If only one
+argument is passed then that bitmap will be used for both
+checked and unchecked items.
+
+  NOTE: This clause will not function if the menuitem is at
+        any level lower than a child of a main submenu.  For
+        example, menuitems that are children of sub-sub-menus
+        cannot have a bitmap.  
+
+<a name="DCMENUITEM:COLUMNBREAK"></a>COLUMNBREAK causes successive menu items to appear in a new
+column of the drop-down or popup menu. Look at the sample 
+program in the .\SAMPLES\MENU directory.
+ 
+
+</pre>
+<h3>Notes:</h3> The object created by DCMENUITEM is an object of the XbpMenu() class, therefore it can be manipulated with any iVar or method supported by XbpMenu().
+<h3>Examples:</h3><pre>/*
+This example displays a dialogue box with two tab pages
+and a menu with 3 submenus:  File, Edit, Util.
+*/
+
+#include "dcdialog.ch"
+#include "appevent.ch"
+
+PROCEDURE Xtest()
+
+LOCAL GetList := {}, oFileMenu, oMenuBar, oEditMenu, oMemo, oUtilMenu, ;
+      cMemo
+
+USE COLLECT
+
+cMemo := COLLECT-&#062memo
+
+@ 0,0 DCMULTILINE cMemo SIZE 70,7 FONT "10.Courier.Bold"
+
+
+/* ---- Menu ---- */
+
+DCMENUBAR oMenuBar
+
+DCSUBMENU oFileMenu PROMPT "&File" PARENT oMenuBar
+
+DCMENUITEM "&Open a File" PARENT oFileMenu ;
+            ACTION {||Msgbox('OpenFile')} ;
+
+DCMENUITEM "&Close File" PARENT oFileMenu ;
+            ACTION {||Msgbox('CloseFile')}
+
+DCMENUITEM "&Pack File" PARENT oFileMenu ;
+            ACTION {||Msgbox('Packfile')}
+
+DCSUBMENU oEditMenu PROMPT "&Edit" PARENT oMenuBar
+
+DCMENUITEM "&Next Record" PARENT oEditMenu ;
+            ACTION {||dbSkip(), ;
+                      cMemo := COLLECT-&#062memo,;
+                      DC_GetRefresh(GetList)} ;
+            ACCELKEY xbeK_ALT_N ;
+            WHEN {||!Eof()}
+
+DCMENUITEM "&Previous Record" PARENT oEditMenu ;
+            ACTION {||dbSkip(-1), ;
+                      cMemo := COLLECT-&#062memo,;
+                      DC_GetRefresh(GetList)} ;
+            ACCELKEY xbeK_ALT_P ;
+            WHEN {||!Bof()}
+
+DCMENUITEM "&Top of File" PARENT oEditMenu ;
+            ACTION {||dbGoTop(), ;
+                      cMemo := COLLECT-&#062memo,;
+                      DC_GetRefresh(GetList)} ;
+            ACCELKEY xbeK_ALT_T
+
+DCMENUITEM "&Bottom of File" PARENT oEditMenu ;
+            ACTION {||dbGoBottom(), ;
+                      cMemo := COLLECT-&#062memo, ;
+                      DC_GetRefresh(GetList)} ;
+            ACCELKEY xbeK_ALT_B
+
+DCSUBMENU oUtilMenu PROMPT "&Util" PARENT oMenuBar
+
+DCMENUITEM "Copy File" PARENT oUtilMenu ;
+            ACTION {||Msgbox('CopyFile')}
+
+DCMENUITEM "Move File" PARENT oUtilMenu ;
+            ACTION {||Msgbox('MoveFile')}
+
+DCREAD GUI ;
+   TITLE 'Menu Demo' ;
+   FIT ;
+   ADDBUTTONS
+
+RETURN
+
+</pre>
+<h3>Files:</h3><pre>DCDIALOG.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCSUBMENU.HTM">DCSUBMENU</A>
+   <A HREF="FUNCTION_dc_readguimenuaccess.HTM">dc_readguimenuaccess()</A>
+</pre>
+</html>

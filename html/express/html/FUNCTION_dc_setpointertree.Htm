@@ -1,0 +1,60 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_setpointertree()</h2>
+<h3>Set the mouse pointer on all objects in a tree</h3>
+ DC_SETPOINTERTREE() is used to change the mouse pointer for all
+ objects in an object tree.  This function walks down the 
+ :ChildList() tree and sets the mouse pointer on all children of
+ the specified object.<br><br> Use this function to set an hourglass style pointer when 
+ performing operations that create a busy state.<br><br>
+<h3>Syntax:</h3><pre> DC_SetPointerTree ( <a href=#dc_setpointertree:oXbp>&#060oXbp&#062</a>,;
+                     <a href=#dc_setpointertree:cDllName>&#060cDllName&#062</a>,;
+                     <a href=#dc_setpointertree:nPointer>&#060nPointer&#062</a>,;
+                     <a href=#dc_setpointertree:nType>&#060nType&#062</a> ) -&#062 nil
+</pre>
+<h3>Returns:</h3><pre> Nil.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_setpointertree:oXbp"></a>&#060oXbp&#062 is the parent object.  For example, to insure that the
+mouse pointer will be changed for all child objects in the current
+application window, &#060oXbp&#062 would be SetAppWindow().
+
+<a name="dc_setpointertree:cDllName"></a>&#060cDllName&#062 is the name of the DLL that contains the mouse pointer.
+
+<a name="dc_setpointertree:nPointer"></a>&#060nPointer&#062 is the resource number of the mouse pointer.  This
+resource must exist in &#060cDllName&#062 or be linked into the .EXE.
+
+<a name="dc_setpointertree:nType"></a>&#060nType&#062 is the type of resource.
+ 
+See the :setPointer() method of XbpWindow() in the Xbase++ 
+documentation for more information.
+
+
+</pre>
+<h3>Examples:</h3><pre>#include "dcdialog.ch"
+#include "dccursor.ch"
+
+PROCEDURE Xtest()
+
+LOCAL GetList := {}, oDlg, GetOptions
+
+@ 1,1 DCSAY "Please wait while packing file..."  SAYSIZE 40,2 ;
+   FONT 'Helv.24.Bold'
+
+DCGETOPTIONS ;
+   NOMINBUTTON ;
+   NOMAXBUTTON
+
+DCREAD GUI FIT EXIT OPTIONS GetOptions PARENT @oDlg
+
+DC_SetPointerTree( oDlg, nil, POINTER_BUSY_1, 1 )
+
+DC_Pause(5)
+
+oDlg:Destroy()
+
+RETURN
+
+</pre>
+<h3>Files:</h3><pre>_DCMOUSE.PRG/.OBJ, DCLIPX.LIB</pre>
+</html>

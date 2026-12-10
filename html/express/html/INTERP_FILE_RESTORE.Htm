@@ -1,0 +1,59 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>FILE RESTORE</h2>
+<h3>Restore work areas, indexes, relations, from dictionary</h3>
+ FILE RESTORE is used to restore a complete work area
+ environment from a the DCFILES.DBF data dictionary. This
+ function will accomplish the following:<br><br>  * Re-open all databases, using the required RDD (Replaceable
+    Data Driver).<br><br>  * Open all indexes or rebuild indexes that don't exist or have
+    not been properly updated.<br><br>  * Set parent-child relations.<br><br>  * Restore record, index and tag pointers.<br><br>  * Restore browse windows. (optional)<br><br>  * Restore filters.<br><br>  * Restore Database environment such as PATH, DEFAULT, UNIQUE,
+    etc.<br><br>
+<h3>Syntax:</h3><pre> FILE RESTORE [ &#060acFileGroup&#062 ], ;
+              [<a href=#FILERESTORE:ADDITIVE>ADDITIVE</a>], ;
+              [<a href=#FILERESTORE:EXCLUSIVE>EXCLUSIVE</a>], ;
+              [<a href=#FILERESTORE:TAG>TAG</a> &#060cTagName&#062]
+
+</pre>
+<h3>Arguments:</h3><pre>&#060acFileGroup&#062 is the name of a file group in the DCFILES.DBF 
+dictionary or an array that conforms to the specifications of
+the array returned by DC_FileEdit().  If no argument is passed,
+a picklist will be displayed.
+
+<a name="FILERESTORE:ADDITIVE"></a>ADDITIVE is an optional clause which will insure that
+currently used work areas are not affected.  If a database is
+already opened in a work area, it will not be reopened in a new
+work area.  If the &#060lAdditive&#062 parameter is not passed, then
+all work areas will be closed before restoring the old work.
+
+<a name="FILERESTORE:EXCLUSIVE"></a>EXCLUSIVE if .TRUE. will override the settings in the DCFILES.DBF 
+file for the file group and open the files EXCLUSIVE.  If the
+parameter is not passed or is .FALSE., then files will be 
+opened in the default mode.
+
+<a name="FILERESTORE:TAG"></a>TAG &#060cTagName&#062 if passed as a character string or numeric value 
+will override the tag name or index order in the DCFILES.DBF 
+file group.
+
+
+
+
+
+</pre>
+<h3>Examples:</h3><pre> use maillist via 'ADSDBE"
+ index on zip tag zip
+ index on phone tag phones
+ use customer via 'ADSDBE' new index custnmbr
+ use invoice via 'ADSDBE' new index invoice
+ set relation to cust_nmbr into customer
+ FILE SAVE MYWORK
+ close all
+ FILE RESTORE MYWORK
+
+
+</pre>
+<h3>Files:</h3><pre>DCSTD.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_filerest.HTM">dc_filerest()</A>
+   <A HREF="INTERP_FILE SAVE.HTM">FILE SAVE</A>
+</pre>
+</html>

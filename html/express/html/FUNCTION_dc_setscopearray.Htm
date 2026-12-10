@@ -1,0 +1,45 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_setscopearray()</h2>
+<h3>Set a scoping value for the current work area using an array</h3>
+DC_SETSCOPEARRAY() is used to create a "roll-your-own" style of
+scope on a database.  It is much better than filters or scopes 
+when needing to browse a subset of a large database.  An "array" 
+of record numbers is used to establish the scope and all 
+DC_Db*() functions will respect the scope including @..DCBROWSE.<br><br><br><br>
+
+<h3>Syntax:</h3><pre>dc_setscopearray ( <a href=#dc_setscopearray:aRecords>&#060aRecords&#062</a> | NIL ) -&#062 aRecords
+
+</pre>
+<h3>Returns:</h3><pre>The current scope array or a NIL&#062
+
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_setscopearray:aRecords"></a>&#060aRecords&#062 is an array of record numbers.  If &#060aRecords&#062 is a 
+NIL, then the scope is cleared.
+
+&#060aRecords&#062 may be a single-dimensional array or an optional
+multi-dimensional array. If it is a multi-dimensional array then
+the first element must be the numeric record number.
+
+
+</pre>
+<h3>Notes:</h3> With the exception of Advantage Server, DC_SETSCOPE() does not establish the scoping range at the DBE-layer level, but instead stores the scoping information in dbCargo() as an array.<br><br> The scoping information is retrieved by record navigation  functions such as DC_DBGOTOP(), DC_DBGOBOTTOM(), DC_DBSKIP(), DC_BOF() and DC_EOF().<br><br> If the ADSDBE (Advantage Server) driver is being used, then DC_SetScope() simply calls AX_SetScope().<br><br> 
+<h3>Examples:</h3><pre>USE TICKETS INDEX TICKETS
+OrdSetFocus('DATE')
+dbSeek(Date())
+aRecords := {}
+DO WHILE TICKETS-&#062date == Date()
+  IF TICKETS-&#062time = '10:00' .OR. TICKETS-&#062time = '11:00'
+    AAdd(aRecords,TICKETS-&#062(RecNo())
+  ENDIF
+  SKIP
+ENDDO
+DC_SetScopeArray(aRecords)
+DC_DbGoTop()
+@ .. DCBROWSE ALIAS 'TICKET'
+</pre>
+<h3>Files:</h3><pre>_DCSCOPE.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_setscope.HTM">dc_setscope()</A>
+</pre>
+</html>

@@ -1,0 +1,154 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_fieldvalidate()</h2>
+<h3>Validate a value in a field during data entry</h3>
+DC_FieldValidate() is used to validate the value entered into
+a field during data entry.  Validation types are entered in the
+field editor using DC_FieldEdit().
+
+<h3>Syntax:</h3><pre>DC_FieldValidate ( <a href=#dc_fieldvalidate:xFieldGet>&#060xFieldGet&#062</a>, ;
+                   <a href=#dc_fieldvalidate:aFields>&#060aFields&#062</a>, ;
+                   <a href=#dc_fieldvalidate:nPos>&#060nPos&#062</a>, ;
+                   [<a href=#dc_fieldvalidate:lPopUp>&#060lPopUp&#062</a>] ) -&#062 lValid
+
+
+</pre>
+<h3>Returns:</h3><pre>A logical .TRUE. if the field validates, otherwise a logical
+.FALSE.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_fieldvalidate:xFieldGet"></a>&#060xFieldGet&#062 is the value to validate.  This is the value from
+the data entry GET.
+
+<a name="dc_fieldvalidate:aFields"></a>&#060aFields&#062 is a field array that conforms to the specification 
+for a field array created by DC_FieldEdit().  The field array
+defines all the properties of all fields for the currently
+selected work area including validation types and formulas.
+
+<a name="dc_fieldvalidate:nPos"></a>&#060nPos&#062 is the field position in the Field Array that points to
+the field being validated.
+
+<a name="dc_fieldvalidate:lPopUp"></a>&#060lPopUp&#062 if .TRUE. will force picklists to be displayed even if
+the field validates correctly.
+
+
+</pre>
+<h3>Notes:</h3>Validation Types:<br><br>Validations are entered as formulas.  Each validation type requires a different formula.  A formula is simply a list ofparameters separated by the vertical bar | character.  TheValidation type and formula are entered into the Field Arrayby using the Field Editor : DC_FieldEdit() or the dot promptcommand FIELD EDIT.<br><br>An easier method of entering the formula and preventing mistakesis to use the FORMULA EDITOR by pressing CTRL-ENTER or clickingon the PopUp button after the formula field in the field editor.<br><br>==============================================================<br><br>VALIDATION TYPE X - Expression<br><br> Validation type "X" is used to evaluate an expression that returns a logical .TRUE. or .FALSE. based on the operator input and/or other field data. When entering the VALIDATION  FORMULA, it must be a valid expression that when macro-expanded, returns a "logical" value of .TRUE. for a valid entry or a  .FALSE. for an invalid entry.<br><br> For example you may have a field named "HOURS" that is allowed to have a range of 0-4 when the DATE field has a week-end date or a range of 0-8 when the DATE field has a weekday date. The expression for creating this type of validation is:<br><br> IIF(DOW(DATE)=1.OR.DOW(DATE)=7,HOURS&#060=4,HOURS&#060=8)<br><br> If the operator attempts to enter more than 8 hours for a weekday or more than 4 hours for a weekend, a message similar to the following will appear:<br><br> "Invalid Input. Must meet following Condition"<br><br>==============================================================<br><br>VALIDATION TYPE V - Browse Lookup<br><br> Validation type "V" is used to seek a value from another database based on a passed value and then optionally choose a value from a BROWSE pick-list whose configuration was previously created and stored in the DCBROWSE.DBF Browse Catalog using the BROWSE editor.<br><br> If the entered value already matches a "seek" value in the target database, or if the "allow override" flag is "YES", then the database browse will not be displayed unless the operator clicks on the popup button at the end of the field  when in data-entry mode or presses CTRL-ENTER when editing the field.  A "V" validation also provides for moving data between  fields of different databases upon completion of the successful validation by referencing a previously created "Field Map".<br><br> Param 1 - The TAG NAME of the "Look-Up" FILE GROUP that must be           opened for performing this validation.  This must be a           valid File Group Name in the DCFILES.DBF database that           was assigned by the FILE EDITOR via the command           "FILE EDIT" or the function "DC_FILEEDIT()".  A FILE           GROUP is a set of database files, indexes and/or           relations required to perform the validation.  If no           TAG NAME is entered, then it is assumed that the           "Look-Up" file is already opened.<br><br> Param 2 - The TAG NAME of the "Look-Up" BROWSE CONFIGURATION to           use for choosing a record from the target (Look-Up)           database(s).  This must be a valid Browse Configuration           in the DCBROWG.DBF database that was assigned by the           BROWSE EDITOR from the command "BROWSE GUI" or the           function "DC_BrowseGuiDb()".  If NO Tag Name is entered,            then a DEFAULT BROWSE will be created for the target            (Look-Up) database that will consist of all database           fields.<br><br> Param 3 - The FILE ALIAS of the "Look-Up" File to select for           performing the validatiion.<br><br> Param 4 - The SEARCH INDEX NUMBER of the controlling index to           use when "seeking" to the record in the "Look-Up"           database.  The key of this index must match the value           of the Look-Up field or Expression to seek the value.<br><br> Param 5 - The LOOK-UP FIELD OR EXPRESSION to use for extracting           the value to "seek" in the "Look-Up" database.  This           expression must return a value of the same type as           the index key of the controlling index to seek the           value.<br><br> Param 6 - The RETURN FIELD OR EXPRESSION to use for extracting           the value to return into the field being validated.           This expression must return a value of the same type           as the database field being validated.<br><br> Param 7 - START SCOPE Expression or Code Block.  This is an           optional expression or code block that when evaluated           returns a value that matches the type of the selected           index for the top scope value or first record to be           displayed in the browse window.<br><br> Param 8 - STOP SCOPE Expression or Code Block.  This is an           optional expression or code block that when evaluated           returns a value that matches the type of the selected           index for the bottom scope value or last record to be           displayed in the browse window.<br><br> Param 9 - A Y for YES or N for NO to establish whether or not           the operator is allowed to OVERRIDE the value returned           from the browse.  If YES and the operator presses           ESCAPE, then nothing is returned, otherwise if NO           then the selected value is returned regardless of the           method of exiting the browse by the operator.<br><br> Param 10 - The 'optional' FIELD MAP TAG NAME to use for moving           information from the Look-Up database to the current           database or from any other open database to any other           open database.  This must be a valid field map tag name           that exists in the DCMAPS.DBF database which is           maintained by the command "FMAP EDIT" or the function           "DC_FMAPEDIT()".<br><br> Param 11 - The 'optional' FIELD NAME to extract information to           pass to the FIELD MAP as the FIELD MAP SUBGROUP.  Only           the items in the Field Map that match the value in this           field will be evaluated when performing the mapping           process.  This parameter is ignored if parameter 9 is           empty.<br><br> NOTE: A type "V" validation will leave the Look-up database       record pointer at the record selected by the operator       or at the record automatically found that matches the       data entered in the field. This record can then be used       to transfer information from any set of fields in the       Look-Up database to any set of fields in the current       database by using a type "A" validation on each field.<br><br> An easier method of entering the formula and preventing mistakes is to use the FORMULA EDITOR by pressing CTRL-ENTER, clicking the popup button or leaving the formula empty.  The FORMULA EDITOR reads the existing formula and provides a series of data- entry fields and pick-lists to simplify the creating of validations.<br><br> Example:<br><br>  Look-up Files Tag :CUSTOMER  : Look-up Browse Tag :CUSTOMER1 : Look-up File Alias :CUSTOMER  :    Look-up Index # : 2: Look-up Field/Expr :CUST_NMBR                :  Return Field/Expr :CUST_NMBR                :        Start Scope : {||INVOICE-&#062CUST_NMBR}         Stop Scope : {||INVOICE-&#062CUST_NMBR}    Allow Override? :N:<br><br>==============================================================<br><br>VALIDATION TYPE T - Code Table Lookup<br><br> Validation type "T" is used to choose a value from a code table in the DCCODES.DBF Code-Table dictionary and enter it into the field.  If the entered value already matches a value in the code table, or if the "allow override" flag is "YES", then the pick-list of codes will not be displayed unless the operator clicks on the popup button at the end of  the field or presses CTRL-ENTER when editing the field.<br><br> A "T" validation also provides for moving data between fields of different databases upon completion of the successful validation by referencing a previously created "Field Map".<br><br> Example of a Code-Table table:<br><br> 1B  First Base 2B  Second Base 3B  Third Base P   Pitcher SS  Short Stop RF  Right Field LF  Left Field CF  Center Field C   Catcher DH  Designated Hitter<br><br> When the operator chooses an item from the code-table pick-list, the value in the CODE field of the DCCODES.DBF database item selected will be returned into the data field.  Code-Tables are allowed only for validating character-type fields.<br><br> Param 1 - The CODE TABLE name to open.<br><br> Param 2 - A Y for YES or N for NO to establish whether or not           the operator is allowed to OVERRIDE the value returned           from the browse.  If YES and the operator presses           ESCAPE, then nothing is returned, otherwise if NO           then the selected value is returned regardless of the           method of exiting the pick-list by the operator.<br><br> Param 3 - An 'optional' FIELD MAP TAG NAME to use for moving           information from the Code Table database to the current           database or from any other open database to any other           open database.  This must be a valid field map tag name           that exists in the DCMAPS.DBF database which is           maintained by the command "FMAP EDIT" or the function           "DC_FMAPEDIT()".  The value returned by the code table           will be passed to the Field Mapping routine to select           a mapping "Sub-Group".  If the Map data does not           include Sub-Groups, then all items in the map will be           evaluated.<br><br> Param 4 - TOKENIZED LIST. Enter a Y if you want each pick from           the code table to be appended to the value in the GET           as a list of tokens rather than replacing the value           in the GET with the selected code.<br><br> Param 5 - Enter the delimeter to use between the tokens.<br><br> NOTE: A type "T" validation will leave the DCCODES.DBF database       (code-table) record pointer at the selected code table       record.  This record can then be use to transfer the       value in CODE_DESC to any other field using a type "A"       validation.<br><br> Example:<br><br>   Code Table No. :BASEBALL  :  Allow Override? :N:    Field Map Tag :          :  Tokenized List? : Y  Token Delimiter : ,<br><br>==============================================================<br><br>VALIDATION TYPE R - Range<br><br> Validation type "R" is used to validate that the entered field value falls between a specified range of values.  If the operator fails to enter a proper value, an error message similar to "Entry must be in the Range between 100 and 500" will be displayed and the operator will not be allowed to exit the field other than by entering a correct value or pressing ESCape.<br><br> Example :<br><br> Starting Range :100           :   Ending Range :500           :<br><br>==============================================================<br><br>VALIDATION TYPE P - Program<br><br> Validation type "P" is used to validate a field entry based on the results returned by executing a specified program. The program may be a function that is linked into the .EXEcutable engine or an "interpreted" program that exists in the DCPROG.DBF program catalog.  The program may return a value to place into the field or a logical value to validate proper data input.<br><br> To create a type "P" validation, enter "P" as VALIDATION TYPE when using the FIELD EDITOR via the command "FIELD EDIT" or function "DC_FIELDEDIT()".  When entering the VALIDATION FORMULA, each formula item is separated by a vertical bar | character.<br><br> Item 1 - The PROGRAM NAME.  This is a program name of up to          10 characters.  This program must exist in the          DCPROG.DBF Program Catalog.  To create or maintain          this program use the command "PROGRAM MAINTENANCE"          or the function "DC_PROGMAINT()".  If you wish to          use a compiled and linked function rather than an          interpreted program, then include parenthesis ()          after the PROGRAM NAME.  If you wish to write a           small program and save it in the memo field of the          field dictionary enter "MEMO".<br><br> Item 2 - Enter Y for YES or N for NO if this is a LOGICAL          validation rather than a return value.  A LOGICAL          validation returns a .TRUE. or .FALSE. to validate          whether or not the data-entry was valid.  If a          .FALSE. is returned, then the operator will not be          allowed to move to the next field until a valid          input is received.  If a NO is entered, then it is          assumed that the program is returning a value that          is the same type as the field being validated and          that this value will be placed into the field.<br><br> Items 3 thru 17 - Enter up to 15 PARAMETERS to pass to the          program.  These may be literal values, functions,          field names, or expressions.  Each value in each item          will be macro-expanded before being passed on to the          program.<br><br>==============================================================<br><br>VALIDATION TYPE I - Increment on Append<br><br> Validation type "I" is used to assign a default value to a field, when appending a new record to the database, that is equivalent to an "incremented" value extracted from another field in the same database or any other database.  For example, if you wish to automatically assign a new invoice number to a new record, a type "I" validation can be used to go to the last record of the file, extract the last invoice number, increment it by a value of 1 and store the new value in the field.  Type "I" validations will increment both character and numeric fields.<br><br> Examples:<br><br> Type    Last Value    Incremented Value ----    ----------    -----------------  N      2345          2346  C      56710         56711  C      AX-389-BL     AX-390-BL<br><br> Param 1 - The FILE ALIAS NAME of the "Look-Up" FILE that must be           opened for extracting the last value.  This must be a           valid ALIAS for a file that is already opened when the           record is being added.  Leave this parameter empty           if extracting a value from the last record in the           current database.<br><br> Param 2 - The LOOK-UP FIELD OR EXPRESSION to use for extracting           the value to "seek" in the "Look-Up" database.  This           expression must return a value of the same type as           the index key of the controlling index to seek the           value.  Leave this parameter empty if extracting a           value from the last record in the current database           or if the record is already at the correct location,           such as a 1-record "SYSTEM.DBF".<br><br> Param 3 - The RETURN FIELD OR EXPRESSION to use for extracting           the value to return and increment into the field being           initialized. This expression must return a value of the           same type as the database field being validated.  Leave           this parameter empty if extracting a value from the           last record in the current database.  If not extracting           a value from the current database, then the new value           will be stored in the return field of the related           database in addition to the storing in the validated           field of the current database.<br><br> Param 4 - The SEARCH INDEX NUMBER of the controlling index to           use when "seeking" to the record in the "Look-Up"           database.  The key of this index must match the value           of the Look-Up field or Expression to seek the value.           Leave this as 0 if the record in the Look-up database           does not need to be seeked.<br><br> Param 5 - The DEFAULT or STARTING value to enter into the           database field in the event that an empty value is           returned from the target (Look-Up) database.<br><br> Example :<br><br>  Lookup File Alias :DCFILES   :  Lookup Field/Expr :"INVOICE"                       :  Return Field/Expr :REF_NO                          :     Seek Index No. : 1:        Start Value : IN-10001       :<br><br>==============================================================<br><br>VALIDATION TYPE F - Calculate value from Expression<br><br> Validation type "F" is used to calculate a value from an expression that includes references to other fields in the database and automatically insert the value returned by the expression.  Use a type "F" validation to update "non- entry" fields whenever the value in another field changes. When entering the VALIDATION FORMULA, it must be a valid expression that when macro-expanded, returns a value of the same "type" as the field being validated.<br><br> For example you may have a field named "HOURS" that is automatically filled-in whenever the operator changes the value of another field named "MINUTES".  The expression for creating this type of calculation is: MINUTES/60.<br><br> Example :<br><br>  Formula :MINUTES/60                               :<br><br>==============================================================<br><br>VALIDATION TYPE C - Choice from Pick List<br><br> Validation type "C" is used to choose a value from a pick-list table of up to 15 choices.  If more than 15 choices are required, then use Validation type "T".  If the entered value already matches a value in the choice pick-list, or if the "allow override" flag is "YES", then the pick-list of choices will not be displayed unless the operator clicks on the popup button at the end of the field or presses CTRL-ENTER when editing the field.<br><br> When the operator chooses an item from the pick-list, the number of characters in the chosen item will be truncated (cut-off) to the length of the field.  Choice Pick-lists are allowed only for character-type fields.<br><br> Example:<br><br>  Choice # 1 :1B - First Base                            :  Choice # 2 :2B - Second Base                           :  Choice # 3 :3B - Third Base                            :  Choice # 4 :P  - Pitcher                               :  Choice # 5 :SS - Short Stop                            :  Choice # 6 :RF - Right Field                           :  Choice # 7 :LF - Left Field                            :  Choice # 8 :CF - Center Field                          :  Choice # 9 :C  - Catcher                               :  Choice #10 :DH - Designated Hitter                     :  Choice #11 :                                           :  Choice #12 :                                           :  Choice #13 :                                           :  Choice #14 :                                           :  Choice #15 :                                           :  Allow Override? :Y:<br><br>==============================================================<br><br>VALIDATION TYPE A - AutoFill<br><br> Validation type "A" is used to automatically fill the field with a value from a relational file after the operator entered data in an associated field in the field list.  A type "A" validation is also referred to as "AUTOFILL" and must also be associated with a type "V" "D", or "T" validation elsewhere in the data-field table. AUTOFILL validations are "triggered" by a "V", "D", or "T" validation in the following manner:<br><br> 1. The operator chooses a record from a relational file    or a code table while validating a field that has a    type "V" or "T" validation.  After the data record is    selected from the relational file, a pointer to the    relational file is stored away in a variable, the    relational file remains open, and the record pointer in    the relational file is pointing to the selected record.<br><br> 2. The field list is then scanned to see if there are any    fields with type "A" validations that also have a    reference to the field name that triggered the "V" or "T"    validation.  For each field that has a reference, the    data from the specified relational file field will be    written to that field.<br><br> Fields that have been filled by an AUTOFILL validation may be overwritten when the field is entered provided that it is an "editable" field.<br><br> Param 1 - The name of the field in the field list that triggered           the AUTOFILL with a type "V" or "T" validation.<br><br> Param 2 - The name of the field in the relational file chosen           by the type "V" or "T" validation that contains the           data to be written to this field.  If the "V" or           "T" validation uses only a single relational file           then it is not necessary to use the alias in front           of the field name, however, it is always a good           idea.<br><br> Example:<br><br>   Lookup Field/Expr :CUST_NMBR   :   Return Field/Expr :CUSTOMER-&#062NAME                      :<br><br>
+<h3>Examples:</h3><pre>FUNCTION XTest()
+
+/* This example shows how to use the field dictionary to
+   display a data-driven browse and data-entry screen */
+
+LOCAL GetList := {}, i, aFieldGroup, oBrowse, cAlias, aFieldOpt, ;
+      aFieldItems, oTabPage1, oTabPage2, oTabPage2Static, bGetSet, ;
+      bKeyBlock, bPopUp, GetOptions, bCompile
+
+DC_FileRest('COLLECT')
+aFieldGroup := DC_FieldLoad('COLLECT')
+aFieldOpt := aFieldGroup[1]
+aFieldItems := aFieldGroup[2]
+cAlias := 'COLLECT'
+
+@ 0,0 DCTABPAGE oTabPage1 SIZE 84,18 CAPTION 'Browse' ;
+      GOTFOCUS {||oBrowse:RefreshAll()}
+
+@ 0,0 DCTABPAGE oTabPage2 RELATIVE oTabPage1 CAPTION 'Edit' ;
+      STATICAREA oTabPage2Static ;
+      GOTFOCUS {||DC_RecLock(), ;
+                  DC_GetRefresh(GetList)}
+
+@ 2,2 DCBROWSE oBrowse SIZE 80,15 ALIAS 'COLLECT' ;
+   PRESENTATION DC_BrowPres() PARENT oTabPage1
+
+FOR i := 1 TO Len(aFieldItems)
+
+  bCompile := DC_GetBlock(aFieldItems[i,DCFLD_COMPILE])
+  IF Valtype(bCompile) = 'B' .AND. !Eval(bCompile)
+    LOOP
+  ENDIF
+
+  DCBROWSECOL DATA &('{||' + cAlias + '-&#062' + ;
+       aFieldItems[i,DCFLD_NAME] + '}') ;
+     PARENT oBrowse HEADER aFieldItems[i,DCFLD_DESC] ;
+     MESSAGE aFieldItems[i,DCFLD_PROMPT] ;
+     PROTECT aFieldItems[i,DCFLD_PROTECT] ;
+     WHEN aFieldItems[i,DCFLD_WHEN] ;
+     FONT aFieldItems[i,DCFLD_FONT] ;
+     HELPCODE aFieldItems[i,DCFLD_HELPCODE]
+
+  IF aFieldItems[i,DCFLD_TYPE] = 'M'
+    bGetSet := 'MEMO'
+    bKeyBlock := {|a,b,o|o:undo()}
+    bPopUp := MemoBlock(i,cAlias,aFieldItems[i,DCFLD_DESC])
+  ELSE
+    bGetSet := DC_FieldWBlock(aFieldItems[i,DCFLD_NAME],cAlias)
+    bKeyBlock := nil
+    IF !Empty(aFieldItems[i,DCFLD_POPUP])
+      bPopUp := aFieldItems[i,DCFLD_POPUP]
+    ELSEIF aFieldItems[i,DCFLD_VALTYPE] $ 'TCVD' // table, choice, view, datapick
+      bPopUp := PopupBlock(i,aFieldItems)
+    ELSEIF aFieldItems[i,DCFLD_TYPE] = 'D'
+      bPopUp := {|d|DC_PopDate()}
+    ELSE
+      bPopUp := nil
+    ENDIF
+  ENDIF
+
+  @ i-.5,2 DCSAY aFieldItems[i,DCFLD_DESC] ;
+     GET bGetSet ;
+     POPUP bPopUp ;
+     PARENT oTabPage2Static ;
+     KEYBLOCK bKeyBlock ;
+     PICTURE aFieldItems[i,DCFLD_PICT] ;
+     MESSAGE aFieldItems[i,DCFLD_PROMPT] ;
+     EDITPROTECT aFieldItems[i,DCFLD_PROTECT] ;
+     WHEN aFieldItems[i,DCFLD_WHEN] ;
+     VALID ValidBlock(i, aFieldItems, ;
+        aFieldItems[i,DCFLD_VALTYPE],aFieldItems[i,DCFLD_VALID],cAlias) ;
+     HELPCODE aFieldItems[i,DCFLD_HELPCODE] ;
+     GETFONT aFieldItems[i,DCFLD_FONT]
+
+NEXT
+
+@ 18,0 DCMESSAGEBOX TYPE XBPSTATIC_TYPE_RECESSEDBOX ;
+       FONT '12.Arial Bold' COLOR GRA_CLR_DARKBLUE ;
+       SIZE 84,1.2
+
+DCGETOPTIONS SAYWIDTH 150 SAYRIGHT AUTORESIZE
+DCREAD GUI FIT ADDBUTTONS MODAL ;
+   TITLE aFieldOpt[DCFLDGROUP_DESC] ;
+   CLEAREVENTS ;
+   OPTIONS GetOptions ;
+   EVAL {|o|SetAppWindow(o)}
+
+RETURN nil
+
+* -----------------------------
+
+STATIC FUNCTION MemoBlock( i, cAlias, cDesc )
+
+RETURN {|c,x|x:=(cAlias)-&#062(FieldGet(i)), ;
+          x:=DC_MemoBase(x,{,,,,,,,,,,,,,'Editing Memo: ' + cDesc}), ;
+          FieldPut(i,x),c}
+
+* -----------------------------
+
+STATIC FUNCTION PopUpBlock( i, aFieldItems )
+
+RETURN {|c|DC_FieldValidate(@c, aFieldItems, i, .t. ),c}
+
+* -----------------------------
+
+STATIC FUNCTION ValidBlock( i, aFieldItems, cValtype, cFormula, cAlias )
+
+IF Empty(cValtype)
+  RETURN cFormula
+ENDIF
+
+RETURN {||DC_FieldValidate( (cAlias)-&#062(FieldGet(i)), 
+          aFieldItems, i ) }
+*</pre>
+<h3>Files:</h3><pre>_DCFLDSV.PRG, DCLIP1.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_fieldload.HTM">dc_fieldload()</A>
+</pre>
+</html>

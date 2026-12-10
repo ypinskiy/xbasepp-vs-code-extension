@@ -1,0 +1,165 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>CLASS METHOD (Implementation)</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-01480-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-01490-0000" href="CLASS_VAR.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-01470-0000" href="CLASS_METHOD_(Declaration).html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="CLASS_METHOD_(Implementation).html#fileinfo">File info</a>
+</li>
+<li>
+<a href="CLASS_METHOD_(Implementation).html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('CLASS_METHOD_(Implementation).html#Example')">Example</a>
+</li>
+<li>
+<a href="CLASS_METHOD_(Implementation).html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">CLASS METHOD (Implementation)</h1>
+<a id="REF-01480-0010"></a><p class="descr">Prefaces the actual code for a class method.
+
+</p>
+<a name="syntax" /><pre class="Syntax">CLASS METHOD [&lt;ClassName&gt;:] &lt;MethodName&gt; [( [&lt;Parameters,...&gt;] )]
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;ClassName&gt;
+</dt><dd><p class="Para"><i>&lt;ClassName&gt;:</i> is the name of the class in which the class method is
+declared. When only one class is declared in the PRG file, the class name
+is optional. Otherwise <i>&lt;ClassName&gt;:</i> is required.
+</p></dd><dt>&lt;MethodName&gt;
+</dt><dd><p class="Para"><i>&lt;MethodName&gt;</i> is the name of the declared class method whose program
+code is being implemented. It must be identical with a class method
+name in the class declaration (declared with CLASS METHOD within the
+CLASS...ENDCLASS statements).
+</p></dd><dt>&lt;Parameters,...&gt;
+</dt><dd><p class="Para"><i>&lt;Parameters,...&gt;</i> is a comma separated list which contains the names
+of the formal parameters of the method. These formal parameters declare
+variables that are LOCAL to the method. When the method is called, the
+passed parameters are assigned to these variables.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">When the declaration CLASS METHOD is outside the class declaration
+(outside the CLASS...ENDCLASS statements), it introduces the program
+code for a declared class method. Class methods are programmed like
+procedures or user defined functions, but they are called somewhat
+differently. The class object must first be created by a call to the
+class function. The name of a method is sent to this class object as
+a message using the send operator which is the colon (<i>:</i>). The class
+object then executes the source code of the class method.
+</p><p class="Para">If an instance of a class receives the message <i>&lt;MethodName&gt;</i>, it
+forwards this message on to the class object which executes the class
+method. An instance (object) is produced by the method <i>:new()</i> of
+the class object.
+</p><p class="Para">Just like functions and procedures, methods can receive arguments whose
+values are assigned to the variables declared in the parameter list
+<i>&lt;Parameters,...&gt;</i>. These variables are LOCAL to the method and are
+only visible within the code of the method. A special feature of
+methods (as opposed to functions) is the LOCAL variable <i>self</i>, which
+implicitly exists within each method. It always references the object
+executing the method. The variable <i>self</i> can neither be explicitly
+declared within methods nor can it have a value assigned to it.
+</p><p class="Para">Instead of using the name of the implicit variable <i>self:</i>, the
+operator <i>::</i> can be used. The operator <i>::</i> is an abbreviation
+for <i>self:</i> and can be used to access class variables or call class
+methods.
+</p><p class="Para">As with functions and procedures, the source code of a class method is
+closed by the RETURN statement and the object returns the RETURN value.
+When a method has no other meaningful RETURN value, <i>self</i> should be
+returned. This allows a chained set of messages to be sent to the class
+object (for example, <i>object:method1():method2():method3()</i>).
+</p><p class="Para">Each class has an implicit class method <i>:initClass()</i>. If this
+method is declared and implemented, it is executed automatically
+after the call to the class function. The method <i>:initClass()</i>
+is used to initialize member variables of the class object.
+</p>
+<h3 class="Heading" id="REF-01480-0160"><a name="Example">Implementing a CLASS METHOD </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">//
+// Class declarations with class variables and methods
+//
+   CLASS Cursor
+      EXPORTED:                        // globally visible
+         CLASS VAR nMaxRow, nMaxCol
+
+         CLASS METHOD initClass        // Declares
+         CLASS METHOD SetMode, Hide    // class methods
+
+         VAR    nRow, nCol, nShape
+         METHOD init, Show, UpdatePos
+   ENDCLASS
+
+   CLASS METHOD Cursor:initClass()     // Program for
+      ::nMaxRow := MaxRow()            // class methods
+      ::nMaxCol := MaxCol()
+   RETURN self
+
+   CLASS METHOD Cursor:SetMode( nMaxRow, nMaxCol )
+      IF SetMode( nMaxRow, nMaxCol )
+         ::initClass()
+      ENDIF
+   RETURN self
+
+   CLASS METHOD Cursor:Hide
+      SetCursor( 0 )
+   RETURN self
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="CLASS.html">CLASS</a>
+<br>
+<a href="CLASS_METHOD_(Declaration).html">CLASS METHOD (Declaration)</a>
+<br>
+<a href="../xppcref/Abstract()$initClass().html">Abstract():initClass()</a>
+<br>
+<a href="FUNCTION.html">FUNCTION</a>
+<br>
+<a href="METHOD_(Implementation).html">METHOD (Implementation)</a>
+<br>
+<a href="PROCEDURE.html">PROCEDURE</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

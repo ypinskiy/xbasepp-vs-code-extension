@@ -1,0 +1,224 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>GraSegFind()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-05740-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-05750-0000" href="GraSegLoad().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-05730-0000" href="GraSegDrawMode().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="GraSegFind().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="GraSegFind().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('GraSegFind().html#Example')">Example</a>
+</li>
+<li>
+<a href="GraSegFind().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">GraSegFind()</h1>
+<a id="REF-05740-0010"></a><p class="descr">Identifies graphic segment based on a given point in the coordinate
+
+system.
+</p>
+<a name="syntax" /><pre class="Syntax">GraSegFind( [&lt;oPS&gt;], &lt;aPoint&gt; ) --&gt; aSegmentIDs
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;oPS&gt;
+</dt><dd><p class="Para">The argument <i>&lt;oPS&gt;</i> specifies the presentation space in
+which to search for graphic segments.
+If the current window is an XbpCrt window, <i>&lt;oPS&gt;</i>
+is optional. If it is NIL, the return value of SetAppWindow():presSpace()
+is used. In all other cases <i>&lt;oPS&gt;</i> is not optional. It must be
+created using XbpPresSpace():new().
+A "Micro PS" cannot be used for this function.
+</p></dd><dt>&lt;aPoint&gt; := { &lt;nX&gt;, &lt;nY&gt; }
+</dt><dd><p class="Para"><i>&lt;aPoint&gt;</i> is an array of two elements which determines the
+coordinates for the point by which segments are searched and identified.
+The first element <i>&lt;nX&gt;</i> specifies the x coordinate and the second
+element <i>&lt;nY&gt;</i> specifies the y coordinate. The unit for the
+coordinates depends on the coordinate system defined for the
+presentation space. If no presentation space is specified, the values
+for the coordinates are given in pixels, which is the unit for a window.
+The origin for the coordinates (the point {0,0}) is the lower left.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of GraSegFind() is an array containing the numeric
+codes (segment IDs) for all graphic segments which encompass the point
+<i>&lt;aPoint&gt;</i>. If no such segment exists, an empty array is returned.
+The segment IDs are listed in the array according to the priority of the
+segments. The segment ID of the segment with the highest priority is the
+first array element, and remaining segments are ordered by decreasing
+priority. The priority is analogous to a z axis in a three dimensional
+coordinate system.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">Graphic segments are searched by specifying a point. When the
+coordinates of <i>&lt;aPoint&gt;</i> lie within a segment, the function
+GraSegFind() includes the numeric segment ID in the return array of all
+segments encompassing the indicated point <i>&lt;aPoint&gt;</i>.
+</p><p class="Para">This function is also used to identify or to find a graphic segment
+based on the position of the mouse pointer. Be aware that segments are
+able to overlap each other so that a given point may be in several
+segments. In such a case it is not clearly determined in which segment
+the mouse pointer is located.
+</p><p class="Para"><b>Note:</b> The resolution with which segments are searched is set by the function
+GraSegPickResolution().
+</p><p class="Para">The position of the mouse pointer is established by the function
+AppEvent(). The coordinates for the mouse pointer are found in the first
+message parameter. For an XbpCrt window, only the text mode row and
+column coordinates {nRow, nCol} are included. For the message
+parameters to return graphic coordinates {nX, nY}, the mode
+for the mouse coordinates must be switched for an XbpCrt window:
+</p><pre class="Code">                                          // graphic coordinates
+    SetAppWindow():mouseMode := XBPCRT_MOUSEMODE_PM
+                                          // text coordinates
+    SetAppWindow():mouseMode := XBPCRT_MOUSEMODE_VIO
+</pre>
+
+<h3 class="Heading" id="REF-05740-0150"><a name="Example">Finding graphic segments </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example defines 3 segments and indicates the color of all
+// segments which are clicked with the left mouse button
+
+   #include "Gra.ch"
+   #include "Xbp.ch"
+   #include "Appevent.ch"
+
+   PROCEDURE Main
+      LOCAL nBox1, nBox2, nArc, aAttrBox1, aAttrBox2, aAttrArc
+      LOCAL aSegment, mp1, mp2, nEvent := xbe_None
+
+      CLS
+
+      aAttrBox1 := Array( GRA_AA_COUNT )  // fill attributes for areas
+      aAttrBox1 [ GRA_AA_COLOR ] := GRA_CLR_RED
+      aAttrBox1 [ GRA_AA_MIXMODE] := GRA_FGMIX_OR
+
+      aAttrBox2 := Array( GRA_AA_COUNT )
+      aAttrBox2 [ GRA_AA_COLOR ] := GRA_CLR_GREEN
+      aAttrBox2 [ GRA_AA_MIXMODE] := GRA_FGMIX_OR
+
+      aAttrArc := Array( GRA_AA_COUNT )
+      aAttrArc [ GRA_AA_COLOR ] := GRA_CLR_BLUE
+      aAttrArc [ GRA_AA_MIXMODE] := GRA_FGMIX_OR
+
+                                          // graphic coordinates
+      SetAppWindow():mouseMode := XBPCRT_MOUSEMODE_PM
+      SetMouse(.T.)                       // activate mouse
+
+      GraSetAttrArea( NIL, aAttrBox1 )    // first segment: box
+      nBox1 := GraSegOpen( NIL, GRA_SEG_MODIFIABLE )
+      GraBox( NIL, { 80,120}, {200,200}, GRA_FILL )
+      GraSegClose()
+      GraSegDraw( NIL, nBox1 )
+
+      GraSetAttrArea( NIL, aAttrBox2 )    // second segment: box
+      nBox2 := GraSegOpen( NIL, GRA_SEG_MODIFIABLE )
+      GraBox( NIL, {150, 70}, {330,150}, GRA_FILL )
+      GraSegClose()
+      GraSegDraw( NIL, nBox2 )
+
+      GraSetAttrArea( NIL, aAttrArc )     // third segment: circle
+      nArc := GraSegOpen( NIL, GRA_SEG_MODIFIABLE )
+      GraArc( NIL, {120,100},  70,,,, GRA_FILL )
+      GraSegClose()
+      GraSegDraw( NIL, nArc )
+
+      DO WHILE nEvent &lt;&gt; xbeM_RbClick     // exit with right
+                                          // mouse click
+         nEvent := AppEvent( @mp1, @mp2,,0 )
+
+         IF nEvent == xbeM_LbDown         // left button pressed
+                                          // search segments
+            aSegment := GraSegFind(NIL, mp1 )
+
+            @ MaxRow(),0 SAY Space(80)
+            SetPos(MaxRow(),0)
+
+            IF Empty(aSegment)            // no segment found
+               ?? "Outside"
+               LOOP
+            ENDIF
+
+            IF AScan(aSegment, nBox1) &gt; 0
+               ?? " Red"                  // first segment
+            ENDIF
+
+            IF AScan(aSegment, nBox2) &gt; 0
+               ?? " Green"                // second segment
+            ENDIF
+
+            IF AScan(aSegment, nArc) &gt; 0
+               ?? " Blue"                 // third segment
+            ENDIF
+
+         ENDIF
+      ENDDO
+
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="AppEvent().html">AppEvent()</a>
+<br>
+<a href="GraSegOpen().html">GraSegOpen()</a>
+<br>
+<a href="GraSegPickResolution().html">GraSegPickResolution()</a>
+<br>
+<a href="GraSegPriority().html">GraSegPriority()</a>
+<br>
+<a href="SetAppWindow().html">SetAppWindow()</a>
+<br>
+<a href="SetMouse().html">SetMouse()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+Gra.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPUI1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

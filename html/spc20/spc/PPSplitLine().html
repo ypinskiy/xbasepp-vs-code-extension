@@ -1,0 +1,130 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>PPSplitLine()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="SPC-00180-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CNL";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="SPC-00170-0000" href="PreProcessFile().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="SPC-00210-0000" href="PPGetMessage().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="PPSplitLine().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="PPSplitLine().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('PPSplitLine().html#Example')">Example</a>
+</li>
+<li>
+<a href="PPSplitLine().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">PPSplitLine()</h1>
+<p class="descr">Splits a multi-line into an array of single lines
+</p>
+<a name="syntax" /><pre class="Syntax">PPSplitLine( &lt;cLine&gt; ) --&gt; aMultipleLines
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cLine&gt;
+</dt><dd><p class="Para"><i>&lt;cLine&gt;</i> is a character string.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of PPSplitLine() is a one-dimensional array
+containing the splitted lines.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">Many PreProcessor <i>commands</i> or <i>translates</i> transform 
+a simple command into a series of function calls, method calls or
+even conditional statements spread over multiple lines. The function
+PPSplitLine() parses the output string of the PreProcessor for line
+breaks (marked by a semicolon) and puts them separated into elements
+of an one-dimensional array. The function takes care of the semicolon
+only outside of literals, such as string literals.
+</p>
+<h3 class="Heading" id="SPC-00180-0090"><a name="Example">Break line into multiple lines </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// This sample shows how to split
+// one line containing multiple statements into
+// separate lines
+   #include "xpppp.ch"
+   #pragma library("aspapib.lib")
+
+   PROCEDURE Main
+   LOCAL cMulti
+   LOCAL aLines
+   LOCAL cInput
+         
+         IF PreprocessorInstall("std.ch") != XPP_ERR_NONE
+            QUIT
+         ENDIF
+
+         ? cInput := "SET INDEX TO ( cAppPath + cNtxName )"
+         PreProcessLine(cInput, @cMulti)
+
+         ? cMulti
+
+         // cMulti should now contain:
+         // "ordListClear() ;ordListAdd( ( cAppPath + cNtxName ) )"
+     
+         ? aLines := PPSplitLine(cMulti)
+         /*
+          * aLines now contains two elements:
+          * aLines[1] =&gt; "ordListClear() "
+          * aLines[2] =&gt; "ordListAdd( ( cAppPath + cNtxName ) )"
+          */
+         PreprocessorUninstall()
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="PreprocessorInstall().html">PreProcessorInstall()</a>
+<br>
+<a href="PreProcessLine().html">PreProcessLine()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+xpppp.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+aspapib.lib
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+aspapib.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,58 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_getdevout()</h2>
+<h3>A Replacement for DevPos()/DevOut() when writing @SAY..GETS</h3>
+ DC_GETDEVOUT() is used in @SAY..GET translations contained
+ in DCGET.CH in place of DevPos() and DevOut().  This 
+ function will not display the prompt on the screen if it
+ has been positioned outside the scroll-region coordinates
+ pre-set by DC_READBOX() or DC_READWINDOW() and will set
+ appropriate static flags for DC_READMODAL() to allow for
+ scrolling the prompt in the GET window area.<br><br>
+<h3>Syntax:</h3><pre>DC_GetDevOut ( <a href=#dc_getdevout:nRow>&#060nRow&#062</a>, ;
+               <a href=#dc_getdevout:nCol>&#060nCol&#062</a>, ;
+               <a href=#dc_getdevout:cExpr>&#060cExpr&#062</a>, ;
+               <a href=#dc_getdevout:cColor>&#060cColor&#062</a> ) -&#062 nil
+</pre>
+<h3>Returns:</h3><pre> Nil
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_getdevout:nRow"></a>&#060nRow&#062 is the display row.
+
+<a name="dc_getdevout:nCol"></a>&#060nCol&#062 is the display column.
+
+<a name="dc_getdevout:cExpr"></a>&#060cExpr&#062 is the string to display.
+
+<a name="dc_getdevout:cColor"></a>&#060cColor&#062 is the display color for the string.  If no argument
+is passed, the current system color will be used.
+
+</pre>
+<h3>Notes:</h3> DC_READWINDOW() or DC_READBOX() must be called before  displaying any SAYS with the @SAY..GET command or with  DC_GETDEVOUT().<br><br>
+<h3>Examples:</h3><pre> #include "dcget.ch"
+
+ LOCAL GetList := {}, aData, i
+
+ use &#060cDataFile&#062
+ aData := Array(Fcount())
+ FOR i := 1 TO LEN( aData )
+   aData[i] := FieldGet(i)
+ NEXT
+ DC_ReadWindow( { 10, 10, 20, 60 } )
+ FOR i := 1 TO LEN(aData)
+   DC_GETDEVOUT( i, 12, PadL(Field(i),10), )
+   SetPos( Row(), Col()+1 )
+   AAdd( GetList,_GET_(aData[i],"aData[i]",,,) )
+   DC_GetDisplay( GetList )
+   GetList := DC_AddCargo(GetList,-1*i)
+   GetList := ;
+      DC_AddCargo(GetList,{ 108, { i, 12, PadL(Field(i),10) }})
+ NEXT
+ DC_ReadModal( GetList,,aReadArea )
+ RETURN nil
+
+</pre>
+<h3>Files:</h3><pre>_DCGETSY.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_readmodal.HTM">dc_readmodal()</A>
+   <A HREF="FUNCTION_dc_readbox.HTM">dc_readbox()</A>
+</pre>
+</html>

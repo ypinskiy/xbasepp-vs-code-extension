@@ -1,0 +1,134 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DbeLoad()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04070-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04080-0000" href="DbeSetDefault().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04060-0000" href="DbeList().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DbeLoad().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DbeLoad().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DbeLoad().html#Example')">Example</a>
+</li>
+<li>
+<a href="DbeLoad().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DbeLoad()</h1>
+<a id="REF-04070-0010"></a><p class="descr">Loads a database engine (DBE).
+
+</p>
+<a name="syntax" /><pre class="Syntax">DbeLoad( &lt;cDbeFile&gt;,  [&lt;lHidden&gt;] ) --&gt; lSuccess
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cDbeFile&gt;
+</dt><dd><p class="Para"><i>&lt;cDbeFile&gt;</i> is a character string containing the name of the
+DLL file holding the database engine.
+</p></dd><dt>&lt;lHidden&gt;
+</dt><dd><p class="Para"><i>&lt;lHidden&gt;</i> is a logical expression specifying whether or not a DBE
+is directly available. The default value is .F. (false) and means that
+the DBE can be used directly. When <i>&lt;lHidden&gt;</i> contains the value .T.
+(true), the loaded DBE cannot be set as the default using
+DbeSetDefault(). "Hidden" DBEs are only used to build other compound
+DBEs using DbeBuild() and not for data and file management.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">DbeLoad() returns the value .T. (true) when the DBE was loaded.
+Otherwise it returns the value .F. (false).
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function DbeLoad() loads database engines (DBEs) at runtime of an
+Xbase++ application. It also loads component DBEs needed for the
+creation of compound DBEs (see the
+chapter  "The Xbase++ Database Engine" 
+in the Xbase++ documentation).
+</p><p class="Para">The file name <i>&lt;cDBEFile&gt;</i> does not need to be passed to the function
+as a complete file name. ".DLL" is used as a default file extension.
+When no drive or path specifications are included in the file name, a
+search for the file is performed only in the current directory or in the
+paths specified with LIBPATH= (OS/2) or PATH= (Windows NT and 95).
+</p><p class="Para">When the argument <i>&lt;lHidden&gt;</i> has the value .T. (true), the database
+engine cannot be used directly to open and manage files. It can only be
+used for creating compound DBEs. This is done using the function
+DbeBuild().
+</p><p class="Para">Since the DBEs can be dynamically loaded at runtime, an Xbase++
+application can access different file formats without knowing ahead of
+time which files a user wants to access or which file format the files
+are in. As long as a DBE file containing the database engine with the
+specific file format desired is available at runtime, the files can be
+accessed.
+</p>
+<h3 class="Heading" id="REF-04070-0140"><a name="Example">Creating the FOXCDX DatabaseEngine </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-04070-0140"></a><pre class="Code">// The example shows a DbeSys() procedure for creating the
+// FOXCDX DatabaseEngine.
+
+   PROCEDURE DbeSys()
+      IF ! DbeLoad( "FOXDBE", .T.)
+         Alert( "FOXDBE not loaded", {"OK"} )
+      ENDIF
+
+      IF ! DbeLoad( "CDXDBE", .T.)
+         Alert( "CDXDBE not loaded", {"OK"} )
+      ENDIF
+
+      IF ! DbeBuild( "FOXCDX", "FOXDBE", "CDXDBE" )
+         Alert( "Unable to build;" + ;
+                "FOXCDX DatabaseEngine" , {"OK"} )
+      ENDIF
+
+      DbeSetDefault( "FOXCDX" )
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DbeBuild().html">DbeBuild()</a>
+<br>
+<a href="DbeList().html">DbeList()</a>
+<br>
+<a href="DbeSetDefault().html">DbeSetDefault()</a>
+<br>
+<a href="DbeUnload().html">DbeUnload()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

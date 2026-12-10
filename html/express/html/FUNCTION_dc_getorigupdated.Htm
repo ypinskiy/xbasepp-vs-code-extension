@@ -1,0 +1,132 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_getorigupdated()</h2>
+<h3>Test the original values of the Dialog items in the Getlist</h3>
+ DC_GETORIGUPDATED() is used to test the current value of all 
+ the GETS or a specified GET in the GUI Getlist to the ORIGINAL 
+ value element of the Getlist array object.  If the current value 
+ of the GET is not equal to the original value, the function returns 
+ a .TRUE.   If the current value of the GET equals the original 
+ value, the function returns a .FALSE.<br><br><br><br>
+<h3>Syntax:</h3><pre>DC_GetOrigUpdated ( <a href=#dc_getorigupdated:aGetList>&#060aGetList&#062</a>,  ;
+                    [<a href=#dc_getorigupdated:cID>&#060cID&#062</a> | &#060nItem&#062], ;
+                    [<a href=#dc_getorigupdated:ancGroup>&#060ancGroup&#062</a>], ;
+                    [<a href=#dc_getorigupdated:lVerbose>&#060lVerbose&#062</a>] ) -&#062 lStatus
+</pre>
+<h3>Returns:</h3><pre> A logical value.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_getorigupdated:aGetList"></a>&#060aGetList&#062 is an array containing a list of Get objects to
+refresh.  The GetList must a Gui-based Get List compatible 
+with DC_ReadGets() or DC_ReadGui().
+
+<a name="dc_getorigupdated:cID"></a>&#060cID&#062 is the ID of the GET object.  This is the ID that was
+assigned with the ID &#060cId&#062 argument of the command that added
+the object to the GetList.
+
+&#060nItem&#062 is the item number in the GetList.  If no &#060cId&#062 or 
+&#060nItem&#062 argument is passed, then the entire GetList will be
+tested, otherwise only the specified ID or ITEM will be
+tested.
+
+<a name="dc_getorigupdated:ancGroup"></a>&#060ancGroup&#062 is the GetList group to test.  Each item in the 
+GetList may be assigned a group name or number via the 
+GROUP &#060ancGroup&#062 clause.  If a numeric or character value is 
+passed, then only the items in the GetList which match &#060ancGroup&#062
+will be tested.  &#060ancGroup&#062 may consist of an array of numeric
+values or character values so that more than one group may be 
+tested. If &#060ancGroup&#062 is a nil then all items in the GetList will
+be tested.
+
+<a name="dc_getorigupdated:lVerbose"></a>&#060lVerbose&#062 if .TRUE. will display a message window about which
+item of the GetList has been updated.  This helps in debugging.
+The default is .FALSE.
+
+
+</pre>
+<h3>Examples:</h3><pre> #include 'dcdialog.ch'
+
+ PROCEDURE XTest()
+
+ #define cDesc      aLocals[1]
+ #define cType      aLocals[2]
+ #define cSubType   aLocals[3]
+ #define oToolBar   aLocals[4]
+
+ LOCAL aLocals[4], GetList := {}, GetOptions
+
+ USE COLLECT NEW EXCLUSIVE
+
+ LoadFields( aLocals )
+
+ @ 5,10 DCSAY 'Description' GET cDesc
+ @ 6,10 DCSAY '       Type' GET cType
+ @ 7,10 DCSAY '   Sub-Type' GET cSubType
+
+ DCTOOLBAR oToolBar
+
+ DCADDBUTTON CAPTION "Next" PARENT oToolBar ;
+   SIZE 9 ;
+   ACTION {||TestUpdated(GetList,aLocals),;
+             dbSkip(1), ;
+             LoadFields(aLocals), ;
+             DC_GetRefresh(GetList),;
+             DC_GetOrigSet(GetList) }
+
+ DCADDBUTTON CAPTION "Prev" PARENT oToolBar ;
+   SIZE 9 ;
+   ACTION {||TestUpdated(GetList,aLocals),;
+             dbSkip(-1), ;
+             LoadFields(aLocals), ;
+             DC_GetRefresh(GetList),;
+             DC_GetOrigSet(GetList) }
+
+ DCGETOPTIONS ;
+   WINDOW WIDTH 300 ;
+   WINDOW HEIGHT 300
+
+ DCREAD GUI ;
+   FIT ;
+   OPTIONS GetOptions ;
+   ADDBUTTONS
+
+ RETURN
+
+ /* ------------- */
+
+ STATIC function LoadFields( aLocals )
+
+ cDesc    := COLLECT-&#062descrip
+ cType    := COLLECT-&#062type
+ cSubType := COLLECT-&#062sub_type
+
+ RETURN nil
+
+ /* ------------- */
+
+ STATIC FUNCTION SaveFields( aLocals )
+
+ REPLACE COLLECT-&#062descrip  WITH cDesc
+ REPLACE COLLECT-&#062type     WITH cType
+ REPLACE COLLECT-&#062sub_type WITH cSubType
+
+ RETURN nil
+
+ /* ------------- */
+
+ STATIC FUNCTION TestUpdated ( GetList, aLocals )
+
+ IF DC_GETORIGUPDATED( GetList )
+   IF DC_MsgBox(,,{'Data has been modified. Save Changes?'},,,,.t.)
+     SaveFields( aLocals )
+   ENDIF
+ ENDIF
+ RETURN nil
+
+ </pre>
+<h3>Files:</h3><pre>_DCGETBX.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_readgui.HTM">dc_readgui()</A>
+   <A HREF="FUNCTION_dc_getorigset.HTM">dc_getorigset()</A>
+   <A HREF="FUNCTION_dc_getrefresh.HTM">dc_getrefresh()</A>
+</pre>
+</html>

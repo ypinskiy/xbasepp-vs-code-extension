@@ -1,0 +1,146 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>FieldPut()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-05160-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-05170-0000" href="FieldWBlock().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-05150-0000" href="FieldPos().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="FieldPut().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="FieldPut().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('FieldPut().html#Example')">Example</a>
+</li>
+<li>
+<a href="FieldPut().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">FieldPut()</h1>
+<a id="REF-05160-0010"></a><p class="descr">Copies a value into a field of the current record in a work area.
+
+</p>
+<a name="syntax" /><pre class="Syntax">FieldPut( &lt;nFieldPos&gt;, &lt;Expression&gt; ) --&gt; xAssignedValue
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nFieldPos&gt;
+</dt><dd><p class="Para"><i>&lt;nFieldPos&gt;</i> is a positive integer specifying the ordinal position
+of a field in the record of a work area. The value for
+<i>&lt;nFieldPos&gt;</i> must be between 1 and FCount().
+</p></dd><dt>&lt;Expression&gt;
+</dt><dd><p class="Para"><i>&lt;Expression&gt;</i> is an expression whose value is assigned to the field.
+The data type of <i>&lt;Expression&gt;</i> must be the same as the data type of
+the field. The exception is memo fields (field type "M") which can be
+assigned either a character string (data type "C") or the contents of
+another memo field.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">FieldPut() returns the value assigned to the field at the position
+<i>&lt;nFieldPos&gt;</i> in the work area. When <i>&lt;nFieldPos&gt;</i> is not a valid
+field position in the work area, NIL is returned.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The database function FieldPut() assigns a value to a single field of a
+record in a work area. If the function is used without the alias
+operator, the assignment occurs to a field in the current work area.
+FieldPut() allows write access to records without knowing the data
+structure or the field name by specifying only the numeric field
+position. Generic input/output routines can be programmed independent of
+the data structure using this function.
+</p>
+<h3 class="Heading" id="REF-05160-0110"><a name="Example">Various possibilities for write access to fields </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example demonstrates various ways a memory
+// variable can be assigned to a field.
+
+   PROCEDURE Main
+      LOCAL cAlias, cField , cLastName := "Miller"
+      USE Customer NEW
+
+      Customer-&gt;LASTNAME := cLastName  // specify work area and
+                                       // field name (hard-coded)
+
+      REPLACE Customer-&gt;LASTNAME WITH cLastName  // command syntax
+
+      cField  := "Customer-&gt;LASTNAME"  // field name as character string
+      &amp;cField := cLastName             // which is macro compiled
+
+      REPLACE &amp;cField WITH cLastName   // command syntax
+
+      ? FieldPos("LASTNAME")           // result: 2
+
+      FieldPut( 2, cLastName )         // specify field position
+
+                                       // specify work area using
+                                       // alias name and alias operator:
+                                       // also pass a memory variable
+                                       // containing the field name
+                                       // as a character string
+      Customer-&gt; ( FieldPut( FieldPos(cField), cLastName ) )
+
+      cAlias  := "CUSTOMER"            // specify work area using
+                                       // memory variable containing
+                                       // alias name as a character
+                                       // string: also pass memory
+                                       // variable containing field
+                                       // name as a character string.
+      (Select(cAlias)) -&gt; ( FieldPut( FieldPos(cField), cLastName ) )
+
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="FieldGet().html">FieldGet()</a>
+<br>
+<a href="FieldName().html">FieldName()</a>
+<br>
+<a href="FieldPos().html">FieldPos()</a>
+<br>
+<a href="REPLACE.html">REPLACE</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

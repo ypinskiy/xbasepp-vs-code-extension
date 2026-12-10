@@ -1,0 +1,122 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DbeUnload()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04090-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04100-0000" href="DbEval().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04080-0000" href="DbeSetDefault().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DbeUnload().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DbeUnload().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DbeUnload().html#Example')">Example</a>
+</li>
+<li>
+<a href="DbeUnload().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DbeUnload()</h1>
+<a id="REF-04090-0010"></a><p class="descr">Removes a loaded database engine (DBE) from main memory.
+
+</p>
+<a name="syntax" /><pre class="Syntax">DbeUnload( &lt;cDBEname&gt; ) --&gt; lSuccess
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cDBEname&gt;
+</dt><dd><p class="Para"><i>&lt;cDBEname&gt;</i> is a character string containing the name of the
+database engine (DBE) to release.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of DbeUnload() is .T. (true) if the specified DBE could
+be removed from memory. Otherwise it is .F. (false).
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function DbeUnload() removes a database engine (DBE) from memory
+when it is no longer needed. No file can be open in any work area
+managed by this DBE. The command CLOSE DATABASES should be executed, if
+necessary, before the call to DbeUnload(). If one or more files
+dependent on the DBE are still open, the DBE cannot be released.
+</p><p class="Para">If the DBE to be released is a component DBE, no compound DBE can still
+exist containing this component DBE.
+</p><p class="Para">In Xbase++, DBEs can be loaded as required at runtime and then released.
+Loading occurs using the function DbeLoad() which is the counterpart of
+DbeUnload(). Using DBEs, an Xbase++ application can access different
+file formats (see the chapter  "The Xbase++ Database Engine" 
+in the Xbase++ documentation).
+</p>
+<h3 class="Heading" id="REF-04090-0110"><a name="Example">Release a database engine </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-04090-0110"></a><pre class="Code">// In the example, the SDFDBE is loaded to export data from
+// a DBF database file into an ASCII file in the SDF format.
+// After the operation, the SDFDBE is no longer needed
+// and is removed from memory using DbeUnload().
+
+   PROCEDURE Main
+      LOCAL cOldDbe
+
+      ? DbeSetDefault()                    // result: DBFNTX
+
+      USE Customer                         // open CUSTOMER.DBF
+
+      DbExport("Customer.txt",,,,,,,"SDFDBE")
+                                           // copy to ASCII file
+                                           // (System Data Format)
+      DbeUnload( "SDFDBE" )                // release SDF Engine
+
+      CLOSE Customer
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DbeBuild().html">DbeBuild()</a>
+<br>
+<a href="DbeInfo().html">DbeInfo()</a>
+<br>
+<a href="DbeList().html">DbeList()</a>
+<br>
+<a href="DbeLoad().html">DbeLoad()</a>
+<br>
+<a href="DbeSetDefault().html">DbeSetDefault()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

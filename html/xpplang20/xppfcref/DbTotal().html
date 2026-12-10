@@ -1,0 +1,179 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DbTotal()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04630-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04640-0000" href="DbUnlock().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04620-0000" href="DbSuspendNotifications().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DbTotal().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DbTotal().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DbTotal().html#Example')">Example</a>
+</li>
+<li>
+<a href="DbTotal().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DbTotal()</h1>
+<a id="REF-04630-0010"></a><p class="descr">Totals data from numeric fields of a work area into a second file.
+
+</p>
+<a name="syntax" /><pre class="Syntax">DbTotal( &lt;cFilename&gt;, ;
+         &lt;bIndexKey&gt;, ;
+        [&lt;aFieldnames&gt;], ;
+        [&lt;bForCondition&gt;], ;
+        [&lt;bWhileCondition&gt;], ;
+        [&lt;nCount&gt;], ;
+        [&lt;xRecordID&gt;], ;
+        [&lt;lRest&gt;] ) --&gt; NIL
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cFilename&gt;
+</dt><dd><p class="Para"><i>&lt;cFilename&gt;</i> is a character string containing the name of the file
+into which the totaled results are written.
+</p></dd><dt>&lt;bIndexKey&gt;
+</dt><dd><p class="Para"><i>&lt;bIndexKey&gt;</i> is a code block containing the index key used to sort
+the records in the work area. Summation continues until the return
+value of this code block contains a different value. A new record
+in <i>&lt;cFilename&gt;</i> is then created to store the values before the
+summation restarts (from zero) for the next record in the work area.
+</p></dd><dt>&lt;aFieldNames&gt; := { [&lt;cField,...&gt;] }
+</dt><dd><p class="Para"><i>&lt;aFieldNames&gt;</i> specifies an array containing the names of the
+numeric fields in the file <i>&lt;cFilename&gt;</i> to total. Each array element
+must contain a character string specifying a field name. If
+<i>&lt;aFieldnames&gt;</i> is not included, no totals are calculated. Instead
+for each key expression a record is copied into the target file.
+</p></dd><dt>&lt;bForCondition&gt;
+</dt><dd><p class="Para"><i>&lt;bForCondition&gt;</i> is an optional code block containing a condition as
+a logical expression. Only records where <i>&lt;bForCondition&gt;</i>
+returns the value .T. (true) are totaled.
+</p></dd><dt>&lt;bWhileCondition&gt;
+</dt><dd><p class="Para"><i>&lt;bWhileCondition&gt;</i> is an optional code block containing a condition
+as a logical expression. As long as this code block returns the value
+.T. (true), records are totaled. The operation is terminated as
+soon as <i>&lt;bWhileCondition&gt;</i> returns the value .F. (false).
+</p></dd><dt>&lt;nCount&gt;
+</dt><dd><p class="Para"><i>&lt;nCount&gt;</i> optionally specifies the number of records totaled
+beginning with the current record.
+</p></dd><dt>&lt;xRecordID&gt;
+</dt><dd><p class="Para"><i>&lt;xRecordID&gt;</i> is an optional record ID (for DBF files it is the
+record number). If <i>&lt;xRecordID&gt;</i> is specified, only this record
+is copied into the file <i>&lt;cFilename&gt;</i>.
+</p></dd><dt>&lt;lRest&gt;
+</dt><dd><p class="Para">The optional logical value <i>&lt;lRest&gt;</i> specifies whether all data
+records in a work area are totaled (<i>&lt;lRest&gt;==.F.</i>), or only the data
+records from the current record to the last record
+(<i>&lt;lRest&gt;==.T.</i>). The default value is .F. (false), meaning all data
+records are totaled.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of DbTotal() is always NIL.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function DBTotal() totals all fields of a work area which are
+specified in the array <i>&lt;aFieldnames&gt;</i> and writes the results into
+fields with the same names in the file <i>&lt;cFilename&gt;</i>. This target
+file cannot be open. It is created with the same structure as the
+source file in the work area. If the target file already exists, it is
+overwritten without warning.
+</p><p class="Para">The file in the work area must be sorted or indexed by the index key
+<i>&lt;bIndexKey&gt;</i>. Each time the value of the index key changes, a new
+record is copied into the target file and the summation is done
+into the new record. The lengths of the numeric fields must be long
+enough to store the result. Otherwise a runtime error occurs caused by
+numeric overflow.
+</p><p class="Para">If no field is specified in the array <i>&lt;aFieldnames&gt;</i>, a record
+is copied into the target file each time the value of the index key
+changes. This effectively deletes multiple values of the index key in
+the target file.
+</p><p class="Para">The scope for the summation can be limited by conditions or by
+specifying the number of records. If SET DELETED is turned ON, data
+records marked for deletion are not included. If a filter is active,
+records not matching the filter condition are also not included. When
+SET DELETED is turned OFF, a deletion mark is carried over to the
+target file only when the first record matching the index key is marked
+as deleted.  For subsequent records having the same index key the
+deletion is ignored.
+</p>
+<h3 class="Heading" id="REF-04630-0260"><a name="Example">DbTotal() </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-04630-0260"></a><pre class="Code">// The example calculates monthly sales for the year 1994
+// using the data in an invoice file. A sales summary file
+// is created.
+
+   PROCEDURE Main
+
+      USE Invoice NEW EXCLUSIVE
+      INDEX ON SubStr(DtoS(InvDate),1,6) TO Temp
+
+      DbTotal( "Sales94", ;
+               {|| SubStr(DtoS(InvDate),1,6) }, ;
+               { "Payment" }, ;
+               {|| Year(InvDate)==1994 } )
+
+      USE Sales94
+
+      DO WHILE ! Eof()
+         ? "Sales in the month", CMonth( InvDate )+":", Payment
+         DbSkip()
+      ENDDO
+
+      DbCloseArea()
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="AVERAGE.html">AVERAGE</a>
+<br>
+<a href="DbEval().html">DbEval()</a>
+<br>
+<a href="DbUpdate().html">DbUpdate()</a>
+<br>
+<a href="SUM.html">SUM</a>
+<br>
+<a href="TOTAL.html">TOTAL</a>
+<br>
+<a href="UPDATE.html">UPDATE</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

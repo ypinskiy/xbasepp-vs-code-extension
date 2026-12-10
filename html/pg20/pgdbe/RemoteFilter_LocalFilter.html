@@ -1,0 +1,168 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>RemoteFilter - LocalFilter</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="PGDB-00410-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14B2G";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="PGDB-00420-0000" href="Relational_Support_(SQL).html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="PGDB-00400-0000" href="SmartOrder_Index_Orders.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">RemoteFilter - LocalFilter</span>
+<p class="Para">RemoteFilter and LocalFilter are new in Xbase++ 2.0 build #2169. They have been carefully designed to provide 100%
+expression compatibility with the ISAM emulation as well as better transparency for defining filters.
+
+</p><span class="subhead">Implicit remote filters and local filters</span>
+<p class="Para">The new ISAM emulating filter concepts support implicit remote filters, local filters and explicit remote filters.
+The basic idea is as follows:
+
+</p><div class='block'><span class='block'>&nbsp;</span><p class="Para">At first, the PostgreSQL ISAM emulation layer tries to patch the Xbase++ filter expression to be a valid SQL WHERE clause.
+
+</p></div><div class='block'><span class='block'>&nbsp;</span><p class="Para">The patched filter expression which will become the SQL WHERE clause is validated in the context of the SQL table of the
+current workarea.
+
+</p></div><div class='block'><span class='block'>&nbsp;</span><p class="Para">If the SQL WHERE clause expression validation was successful, the filter is applied and used in all future navigational
+operations. This filter type is called an implicit remote filter.
+
+</p></div><div class='block'><span class='block'>&nbsp;</span><p class="Para">In case the SQL WHERE clause failed for syntax or semantic reasons, the original Xbase++ language-level filter
+is used as a codeblock to be executed by the application. This is called a local filter.
+
+</p></div><p class="Para">Based on the previous concept, the engine can always guarantee backward compatibility, even with the most
+complex filters. Of course, the local filter approach implies performance costs, specifically for large tables.
+
+</p><span class="subhead">Explicit remote filters</span>
+<p class="Para">The performance drawbacks of a local filter are addressed with the introduction of explicit remote filters. As previously
+outlined, local filters are a result of the inability of the PostgreSQL dbms to execute/understand the original Xbase++
+filter expression. However, the PostgreSQL dbms has its own "expression" language and specialized operators which are
+enormously powerful. So why not use SQL in filter expressions for your upsized ISAM code to increase performance
+dramatically? The following Xbase++ code shows how an explicit remote filter is set up and used via the
+<i>PGRemoteFilter()</i> class.
+
+</p><pre class="Code">  USE customers VIA (oSession)
+
+  oFilter := PGRemoteFilter():new("country=::country")
+  oFilter:country := "Germany"
+  DbSetFilter( oFilter )
+  Browse()
+
+  oFilter:country := "US"
+  DbSetFilter( oFilter )
+  Browse()
+
+</pre>
+<p class="Para">1. First, we open the "customer" table via the "oSession" connection
+</p><p class="Para">2. Then we create a new filter "oFilter" object using the "PGRemoteFilter" class with the filter expression "country=::country"
+</p><p class="Para">3. Note that "::country:" is a placeholder for the value of the filter object member <i>:country</i>
+</p><p class="Para">4. Finally, "DbSetFilter(oFilter)" applies the "oFilter" to the current workarea context, affecting which records are visible
+
+</p><p class="Para">Of course, we could have use the "old fashioned" way to set filters via literals, but that's ugly and error-prone. Instead,
+we strongly recommend the usage of the parametrized expression as outlined in the previous code. The concept is identical
+to the concept of parametrized pass-through-SQL statements using <i>DacSqlStatement()</i>.
+
+</p><p class="Para">Note also that when using a <i>PGRemoteFilter()</i>, any valid PostgreSQL syntax of a SQL WHERE clause expression is allowed.
+When setting a filter object using DbSetFilter(), the PostgreSQL ISAM emulation validates that filter and may raise a
+runtime error in case your filter is not valid for the PostgreSQL server in the context of the table referenced in the
+current workarea. The generated runtime error will have a detailed explanation as to why the SQL expression was not
+valid. Of course, you can catch that runtime error using a BEGIN/END SEQUENCE statement.
+</p><p class="Para">To determine the type/kind of a filter after it was set via <i>DbSetFilter()</i>, the function <i>DbInfo( PGDBO_ISAM_FILTERMODE )</i>
+can be used. It returns either "remote-filter-implicit", "local-filter" or "remote-filter-explicit".
+
+</p><span class="subhead">User defined functions in RemoteFilters</span>
+<p class="Para">In the following, we will outline a use-case for remote filters with UDFs and look into the drawbacks. Lets assume we
+have a "customer" table in the "erp_database" with the following columns:
+</p><p class="Para">- `customer_id` (integer)
+</p><p class="Para">- `last_active` (date)
+</p><p class="Para">- `total_spending` (numeric)
+</p><p class="Para">We will create a function to identify customers who have been active within the last N days and whose total spending exceeds
+a certain amount.
+
+</p><div class='block'><span class='block'>&nbsp;</span><p class="Para">Step 1: Define the function named "is_active_spender". This function will take
+the customer's last active date and total spending as parameters, along with
+the threshold values for days and spending, and will return a boolean indicating
+whether the customer meets both criteria.
+
+</p></div><pre class="Code">CREATE OR REPLACE FUNCTION is_active_spender(
+    customer_last_active date,
+    customer_spending numeric,
+    days_threshold int,
+    spending_threshold numeric
+)
+RETURNS boolean AS $$
+BEGIN
+    RETURN (current_date - customer_last_active &lt;= days_threshold AND customer_spending &gt;= spending_threshold);
+END;
+$$ LANGUAGE plpgsql STABLE;
+</pre>
+<div class='block'><span class='block'>&nbsp;</span><p class="Para">Step 2: We can directly use this function in a <i>PGRemoteFilter()</i> to filter customers
+from the table based on the defined criteria without needing any additional
+session-specific settings.
+
+</p></div><pre class="Code">oFilter := PGRemoteFilter():new( "is_active_spender(last_active, total_spending, ::minDays, ::minRevenue)" )
+oFilter:minDays := 30
+oFilter:minRevenue := 500
+DbSetFilter( oFilter )
+</pre>
+<p class="Para">The benefits of this approach is clear: we can define complex criteria rules on
+behalf of the SQL dbms, and these rules get executed on the server side and not the
+client side which typically leads to a much better performance.
+</p><p class="Para">This approach also has some type of flexibility as the user defined function can
+be changed without application changes, which is of interest in scenarios where the
+logic needs to be shared between Xbase++ and plain SQL systems.
+</p><p class="Para"><b>Important:</b>
+While there are valid use-cases for embedding certain types of logic in the
+database (like data integrity constraints or simple data transformations) via a
+user defined function, it is generally advisable to keep complex business logic
+in the application layer. This approach enhances maintainability, testing, and
+scalability, and complies with modern practices that emphasize loose coupling
+and high cohesion within software architectures. Just think about the mess in
+terms of code maintenance and testing if your busíness logic is located both on
+the application and dbms layer.
+
+</p><span class="subhead">A word about filter performance</span>
+<p class="Para">Typically, remote filters, whether explicit or implicit, are fast. However, often the table has tens of
+thousands or even millions of rows, the amount of "visible" records is less than 50% of all available
+records or the table has many columns. In these cases, it is a good idea to add an SQL index - which is in no
+way related to an ISAM order/index.
+</p><p class="Para">First, determine the columns that will be used in the filter expressions. Suppose we have a customer table like in
+the example above and we use the country column. The following SQL code will create the SQL index.
+
+</p><pre class="Code">CREATE INDEX country_filter ON customer (country);
+</pre>
+<p class="Para">There is no need to change anything in the application. Just add the index to the data model using PGAdmin.
+Because it is an SQL index, it is automatically maintained by the SQL server. No need to reindex or worry
+about it. If the index is deleted on the server, the application will still work. Of course, it may work
+slower with filters that use the now un-indexed columns, but that is it.
+
+</p><p class="Para">Remember, efficient and proper index usage can greatly increase the performance of your filters/queries.
+But at the same time, indexing does come with some costs such as additional storage and potential slowdowns for
+INSERT, UPDATE, and DELETE operations. So, use them wisely according to the requirements and nature of your
+application.
+
+
+</p></div><!-- id="content" -->
+</body>
+</html>

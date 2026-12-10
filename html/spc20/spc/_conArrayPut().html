@@ -1,0 +1,247 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>_conArrayPut()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="SPC-00450-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CNX";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="SPC-00460-0000" href="_conArrayPutA().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="SPC-00440-0000" href="_conArrayGetA().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="_conArrayPut().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="_conArrayPut().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('_conArrayPut().html#Example')">Example</a>
+</li>
+<li>
+<a href="_conArrayPut().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">_conArrayPut()</h1>
+<p class="descr">Assigns a new value to an element of an array.
+</p>
+<a name="syntax" /><pre class="Syntax">XPPAPIRET _conArrayPut(ContainerHandle cha,
+                       ContainerHandle chx, ...);
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>ContainerHandle cha
+</dt><dd><p class="Para">Handle of a container of array type whose element is to have its
+value changed.
+</p></dd><dt>ContainerHandle chx
+</dt><dd><p class="Para">Handle of a container which has the new value.
+</p></dd><dt>. . .
+</dt><dd><p class="Para">The remaining arguments must be of ULONG type and identify the array
+element to be changed. One index should be included per dimension.
+<b>Note:</b> The end of the array index list must be indicated by
+incorporating a NULL as the last value in the list.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function returns an error code (XPP_ERR_...) when the container
+<i>cha</i> is not an array, the indexes are not valid or the value of the
+element could not be changed for some other reason. If the return value
+is NULL, the operation was successful.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function <i>_conArrayPut()</i> is used to change the values of array
+elements. Xbase++ arrays can contain elements of different types. The
+value of the passed container is merely copied into the array element.
+</p><p class="Para"><b>Note:</b>
+</p><p class="Para">Xbase++ has several internal threads which can execute code blocks.
+Since arrays are always passed by reference it is possible that two
+threads are simultaneously working on an array. Therefore if an array is
+not created locally within a function, it is possible that the size or
+the content of the array may change. Therefore, the return values should
+always be checked, even if the array structure has been determined via
+_conSizeA() and _conTypeA().
+</p>
+<h3 class="Heading" id="SPC-00450-0150"><a name="Example">Spliting a character string into tokens. </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">#include "xpppar.h"
+#include "xppcon.h"
+
+static CHAR *strtoken(CHAR *psf, ULONG sfLen, CHAR *psi, ULONG siLen);
+
+/*
+   TOKENIZE( &lt;cString&gt;, [ &lt;cSeparator&gt; ] ) -&gt; aTokens
+*/
+XPPRET XPPENTRY TOKENIZE(XppParamList paramList )
+{
+   ContainerHandle  chString;
+   CHAR            *pStr;
+   LONG             lenStr;
+   ContainerHandle  chSeparator;
+   CHAR            *pSep;
+   ULONG            lenSep;
+   CHAR            *p;
+   ULONG            i;
+   ContainerHandle  chArray = NULLCONTAINER;
+   ContainerHandle  chTmp = NULLCONTAINER;
+   XPPAPIRET        xr;
+
+   /*
+      get parameters
+   */
+   chString = _conParam( paramList, 1, NULL );
+   chSeparator = _conParam( paramList, 2, NULL );
+   /*
+      lock string to search
+   */
+   if (chString != NULLCONTAINER
+       &amp;&amp;  chSeparator != NULLCONTAINER
+       &amp;&amp;  ! _conRLockC( chString, &amp;pStr, (ULONG*)&amp;lenStr ))
+   {
+      /*
+         lock separator string
+         or set default separator ";"
+      */
+      if (_conRLockC( chSeparator, &amp;pSep, &amp;lenSep ) != 0)
+      {
+         pSep = ";";
+         lenSep = 1;
+         _conRelease(chSeparator);
+         chSeparator = NULLCONTAINER;
+      }
+      if (lenStr &gt; 0  &amp;&amp;  lenSep != 0)
+      {
+         /*
+            count tokens for array size
+         */
+         p = pStr, i = 0;
+         do {
+            p = strtoken(pSep, lenSep, p, lenStr-(p-pStr)) + lenSep;
+            i++;
+         } while (p &lt; pStr + lenStr);
+         /*
+            create array and a temporary container
+         */
+         chArray = _conNewArray(1, i);
+         chTmp = _conNew(NULLCONTAINER);
+
+         if (chArray != NULLCONTAINER  &amp;&amp;  chTmp != NULLCONTAINER)
+         {
+            /*
+               assign each token to a string container
+               and set array element with this container
+            */
+            i = 1, p = pStr;
+            do {
+               p = strtoken(pSep, lenSep, p, lenStr);
+               if (_conPutCL(chTmp, pStr, p-pStr) != chTmp)
+                  break;
+               if (_conArrayPut(chArray, chTmp, i, 0) != 0)
+                  break;
+               i++;
+               p += lenSep;
+               lenStr -= p-pStr;
+               pStr = p;
+            } while (lenStr &gt; 0);
+         }
+         /*
+            release temporary container
+         */
+         if (chTmp != NULLCONTAINER)
+            _conRelease( chTmp );
+         /*
+            unlock parameter containers
+         */
+         if (chSeparator != NULLCONTAINER)
+            _conUnlockC( chSeparator );
+      }
+      _conUnlockC( chString );
+   }
+   /*
+      release parameter containers
+   */
+   if (chString != NULLCONTAINER)
+      _conRelease(chString);
+   if (chSeparator != NULLCONTAINER)
+      _conRelease(chSeparator);
+   /*
+      return array and release array container
+   */
+   if (chArray != NULLCONTAINER)
+   {
+      _conReturn( paramList, chArray );
+      _conRelease( chArray );
+   }
+   else
+      _ret(paramList);
+}
+
+/*
+   return ^ to first char of first occurance of psf in psi
+*/
+static CHAR *strtoken(CHAR *psf, ULONG sfLen, CHAR *psi, ULONG siLen)
+{
+   ULONG i;
+
+   while (siLen &gt;= sfLen)
+   {
+      if (*psf == *psi)
+      {
+         for( i=1; i&lt;sfLen; i++ )
+            if (psf[i] != psi[i])
+               break;
+         if (i == sfLen)
+            return psi;
+      }
+      psi++;
+      siLen--;
+   }
+   return psi+siLen;
+}
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="_conArrayGet().html">_conArrayGet()</a>
+<br>
+<a href="_conNewArray().html">_conNewArray()</a>
+<br>
+<a href="_conSizeA().html">_conSizeA()</a>
+<br>
+<a href="_conTypeA().html">_conTypeA()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+xppcon.h
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XppRt1.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

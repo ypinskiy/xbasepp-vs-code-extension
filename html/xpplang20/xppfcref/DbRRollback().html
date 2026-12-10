@@ -1,0 +1,108 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DbRRollback()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04410-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04420-0000" href="DbRSelect().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04400-0000" href="DbRResumeSelect().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DbRRollback().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DbRRollback().html#seealso">See also</a>
+</li>
+<li>
+<a href="DbRRollback().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DbRRollback()</h1>
+<p class="descr">Executes a roll back operation on the current table row.
+</p>
+<a name="syntax" /><pre class="Syntax">DbRRollback() --&gt; NIL
+</pre>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value is always NIL.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">When data is assigned to field variables, the DbCommit() function must
+be called to store the new data permanently in a database table. If
+this commit operation fails, the original data of the current table row
+can be restored by calling DbRRollback(). All changes made to the
+current table row are then discarded.
+</p>
+<h3 class="Heading" id="REF-04410-0070"><a name="Example"> </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// This example demonstrates a typical usage scenario
+// for the DbRRollback() function. It is called in the
+// error recovery section of BEGIN/END SEQUENCE and
+// handles runtime errors that may occur when REPLACE
+// or DbCommit() is executed.
+
+   LOCAL oErr, bErr
+   LOCAL nNumber := 12345
+
+   &lt;open a database&gt;
+
+   bErr := Errorblock( {|o| Break(o) } )
+   BEGIN SEQUENCE
+      REPLACE FIELD-&gt;TINYINT WITH nNumber
+      DbCommit()
+      ErrorBlock( bErr )
+
+   RECOVER USING oErr
+      ErrorBlock( bErr )
+      Alert( "Error: " + oErr:description )
+      DbRRollback()
+   ENDSEQUENCE
+   ErrorBlock( bErr )
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DbSession().html">DbSession()</a>
+<br>
+<a href="../xppcref/DacSession().html">DacSession()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

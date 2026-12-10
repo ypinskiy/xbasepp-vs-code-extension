@@ -1,0 +1,67 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_autoresize()</h2>
+<h3>Resize all objects to fit on the resized parent</h3>
+DC_AutoReSize() is used to automatically resize and reposition
+all child objects so they use the real estate of the parent in
+the same proportions as the child objects before the parent was
+resized.<br><br>DC_AutoReSize() is designed to be placed in a code block that is
+attached to the :resize callback slot of the parent object.<br><br>The complete childlist tree is resized.  <br><br>
+<h3>Syntax:</h3><pre>DC_AutoReSize( <a href=#dc_autoresize:aOldSize>&#060aOldSize&#062</a>, ;
+               <a href=#dc_autoresize:aNewSize>&#060aNewSize&#062</a>, ;
+               <a href=#dc_autoresize:oParent>&#060oParent&#062</a>, ;
+               <a href=#dc_autoresize:aGetList>&#060aGetList&#062</a>, ;
+               <a href=#dc_autoresize:lToolBars>&#060lToolBars&#062</a> ) -&#062 nil
+
+
+</pre>
+<h3>Returns:</h3><pre> NIL.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_autoresize:aOldSize"></a>&#060aOldSize&#062 is a 2 element array containing the width and height
+in pixels of the dialog window before resize.
+
+<a name="dc_autoresize:aNewSize"></a>&#060aNewSize&#062 is a 2 element array containing the widht and height
+in pixels of the dialog window after resize.
+
+<a name="dc_autoresize:oParent"></a>&#060oParent&#062 is the parent object.
+
+<a name="dc_autoresize:aGetList"></a>&#060aGetList&#062 is the GetList array that was passed to DC_ReadGui().
+
+<a name="dc_autoresize:lToolBars"></a>&#060lToolBars&#062 if .FALSE. will not resize DCTOOLBAR or XbpPushButton
+objects.  These objects, if using bitmaps can truncate the image
+when resized.  The position of the ToolBar or PushButton will
+change accordingly but the size will not change.  The default
+is .TRUE. (resize all toolbars and pushbuttons).
+
+
+
+</pre>
+<h3>Notes:</h3>DC_AutoReSize() will not resize or reposition anything on adialog that was painted with a Gra*() function or a DCGRA*command.<br><br>Due to a bug in Xbase++ 1.3 make sure to add o:hide() and o:show()to your resize code block or the screen may leave some undesirableside effects after resizing objects.<br><br>
+<h3>Examples:</h3><pre>FUNCTION XTest()
+
+LOCAL GetList := {}, oDesc, oBrowse
+
+USE COLLECT VIA DBFNTX
+
+@ 12,0 DCSAY COLLECT-&#062descrip SAYSIZE 50 ;
+   SAYOBJECT oDesc COLOR GRA_CLR_BLUE FONT '12.Courier Bold'
+
+@ .5,.5 DCBROWSE oBrowse ALIAS 'COLLECT' SIZE 49,9 ;
+      EVAL {|o|o:itemMarked := {||oDesc:setCaption(COLLECT-&#062descrip)} } ;
+      HEADLINES 2 DELIMITER CHR(13)+CHR(10)
+
+DCBROWSECOL FIELD COLLECT-&#062descrip HEADER "Description"+CHR(13)+CHR(10)+"Line 2" ;
+   PARENT oBrowse WIDTH 50
+
+DCREAD GUI FIT ADDBUTTONS ;
+   EVAL {|o| o:resize := ;
+       {|a,b,o|DC_AUTORESIZE(a,b,o,GetList),o:hide(),o:show()} }
+
+RETURN nil
+
+</pre>
+<h3>Files:</h3><pre>_DCFUNCT.PRG, DCLIPX.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCGETOPTIONS.HTM">DCGETOPTIONS</A>
+</pre>
+</html>

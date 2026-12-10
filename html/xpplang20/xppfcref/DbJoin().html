@@ -1,0 +1,159 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DbJoin()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04210-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04220-0000" href="DbList().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04200-0000" href="DbJob().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DbJoin().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DbJoin().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DbJoin().html#Example')">Example</a>
+</li>
+<li>
+<a href="DbJoin().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DbJoin()</h1>
+<a id="REF-04210-0010"></a><p class="descr">Combines records from two work areas and writes the result to a new
+
+file.
+</p>
+<a name="syntax" /><pre class="Syntax">DbJoin( &lt;cAlias&gt;, &lt;cFilename&gt;, ;
+       [&lt;aFieldnames&gt;], [&lt;bForCondition&gt;] ) --&gt; NIL
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cAlias&gt;
+</dt><dd><p class="Para"><i>&lt;cAlias&gt;</i> is a character expression specifying the alias name of the
+second work area whose records are to be used in the operation.
+</p></dd><dt>&lt;cFilename&gt;
+</dt><dd><p class="Para"><i>&lt;cFilename&gt;</i> is a character string with the name of the target file
+into which the new records are written. If the target file already
+exists, it is overwritten without warning. When the file name is
+specified without a file extension, the default extension predetermined
+by the current database engine (DBE) is used. The default file extension
+of the DBFDBE is ".DBF".
+</p></dd><dt>&lt;aFieldNames&gt; := { [&lt;cField,...&gt;] }
+</dt><dd><p class="Para"><i>&lt;aFieldNames&gt;</i> is an optional array containing the names of the
+fields to copy into the file <i>&lt;cFilename&gt;</i>. Each array element must
+contain a character string indicating a field name. Field names from the
+second work area must be prefixed by the alias name and the alias
+operator. By default, all fields from both work areas are combined into
+the new file.
+</p></dd><dt>&lt;bForCondition&gt;
+</dt><dd><p class="Para"><i>&lt;bForCondition&gt;</i> is an optional code block containing a condition as
+a logical expression. If it is specified, records are only written
+into the new file when <i>&lt;bForCondition&gt;</i> returns the value .T.
+(true). The default value is {|| .T. }.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of DbJoin() is always NIL.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The database function DbJoin() combines records from two work areas
+and writes the resulting records into a file. The structure of the
+target file can be optionally set by specifying field names in the array
+<i>&lt;aFieldNames&gt;</i>. Any field names included from the second work area
+must be identified by prefixing the field name with the alias name
+(alias-&gt;fieldname). If <i>&lt;aFieldNames&gt;</i> is not specified, all fields
+from both work areas are included in the target file. If the same field
+name exists in both work areas, the field from the current work area is
+used.
+</p><p class="Para">The function DbJoin() starts with the first record in the current
+work area and evaluates the code block <i>&lt;bForCondition&gt;</i> for each
+record in the second work area. If the return value of the code
+block is equal to .T. (true), a new record is copied to the target
+file. After the last record in the second work area is reached, the
+record pointer is moved to the next record in the current work
+area. The entire procedure is repeated until the last record in the
+current work area is reached. The entire operation can be very time
+consuming since the number of individual record pointer movements
+corresponds to the product of the number of records in the two
+source work areas. Also DbJoin() can create very large files if
+<i>&lt;bForCondition&gt;</i> does not provide sufficient limitation.
+</p><p class="Para">DbJoin() does not process records marked as deleted when SET DELETED is
+turned ON. Also no records currently filtered out by a filter condition
+set in either of the two work areas are processed. When SET DELETED is
+turned OFF, records with deletion flags are processed, but the
+deletion flag is not copied into the target file.
+</p>
+<h3 class="Heading" id="REF-04210-0170"><a name="Example">Combine records using DbJoin() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In this example, the records of a personnel and
+// a department file are mixed to create an internal
+// telephone list.
+
+   PROCEDURE Main
+
+      USE Person ALIAS Pers EXCLUSIVE
+      INDEX ON LastName TO PersA
+      SET INDEX TO PersA
+
+      USE Dept ALIAS Dept  NEW EXCLUSIVE
+      INDEX ON DeptName TO DeptA
+      SET INDEX TO DeptA
+
+      DbJoin( "Pers", "Phone", ;
+              { "DeptName", ;
+                "DeptNo", ;
+                "Pers-&gt;LastName", ;
+                "Pers-&gt;FirstName", ;
+                "Pers-&gt;PhoneNo" }, ;
+              {|| DeptNo == Pers-&gt;DeptNo } )
+
+      DbCloseAll()
+
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DbExport().html">DbExport()</a>
+<br>
+<a href="DbSetRelation().html">DbSetRelation()</a>
+<br>
+<a href="JOIN.html">JOIN</a>
+<br>
+<a href="OrdCreate().html">OrdCreate()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

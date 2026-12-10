@@ -1,0 +1,142 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>SET DELETED</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-08720-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-08730-0000" href="SET_DELIMITERS.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-08710-0000" href="SET_DEFAULT.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="SET_DELETED.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="SET_DELETED.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('SET_DELETED.html#Example')">Example</a>
+</li>
+<li>
+<a href="SET_DELETED.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">SET DELETED</h1>
+<a id="REF-08720-0010"></a><p class="descr">Sets whether records with deletion flags will be visible.
+
+</p>
+<a name="syntax" /><pre class="Syntax">SET DELETED on | OFF | &lt;lToggle&gt;
+
+<b>Scope:</b> thread-local, current work space
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;lToggle&gt;
+</dt><dd><p class="Para"><i>&lt;lToggle&gt;</i> is a logical expression which must appear in parentheses.
+Instead of a logical expression, the option ON can be specified for
+the value .T. (true) or OFF for the value .F. (false). When .T. or ON is
+specified, records marked for deletion are filtered and not
+visible.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The command SET DELETED determines the visibility of records marked
+for deletion. When SET DELETED is ON, all records with deletion
+flags in all work areas are logically filtered out. File operations
+which move the record pointer skip all records which have the
+"Deleted" status. The exception is the command GOTO, which can position
+the record pointer to any record, even those which are filtered
+out. SET DELETED ON has no influence on index files created with INDEX
+ON or reorganized using REINDEX. Index files contain records
+whether or not they are marked for deletion.
+</p><p class="Para">SET DELETED must be OFF when the command RECALL ALL is executed.
+Otherwise, the deletion flag is retained for all "Deleted" records.
+</p>
+<h3 class="Heading" id="REF-08720-0080"><a name="Example">SET DELETED </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example demonstrates the effect of SET DELETED.
+
+   PROCEDURE Main
+      USE Customer NEW EXCLUSIVE
+      INDEX ON LName TO CustA
+      SET INDEX TO CustA
+
+      GO TOP
+      ? LName                      // result: Anderson
+      ? Deleted()                  // result: .F.
+
+      DELETE                       // set deletion flag
+
+      ? LName                      // result: Anderson
+      ? Deleted()                  // result: .T.
+
+      SET DELETED ON               // filter out records
+                                   // marked for deletion
+      GO TOP
+      ? LName                      // result: Baker
+      ? Deleted()                  // result: .F.
+
+      CLOSE Customer
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DbDelete().html">DbDelete()</a>
+<br>
+<a href="DbRecall().html">DbRecall()</a>
+<br>
+<a href="DELETE.html">DELETE</a>
+<br>
+<a href="Deleted().html">Deleted()</a>
+<br>
+<a href="RECALL.html">RECALL</a>
+<br>
+<a href="Set().html">Set()</a>
+<br>
+<a href="SET_FILTER.html">SET FILTER</a>
+<br>
+<a href="SET_RUSHMORE.html">SET RUSHMORE</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+STD.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,206 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Command line options for PBUILD.EXE</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="TOOL-00520-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BBL";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="TOOL-00540-0000" href="The_Alaska_Linker_ALINK_EXE.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="TOOL-00510-0000" href="The_definitions_in_a_project_file.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Command line options for PBUILD.EXE</span>
+<a id="TOOL-00520-0010"></a><p class="Para">
+The ProjectBuilder is started from the command line by entering PBUILD.
+If no project file is specified, the ProjectBuilder searches for the
+file PROJECT.XPJ and creates the project described in that file.
+The general syntax for the call is:
+
+</p><pre class="Code">   PBUILD @&lt;file&gt;
+
+   or
+
+   PBUILD [&lt;XPJ file&gt;] [&lt;options&gt;]
+</pre>
+<p CLASS="details" style="padding-left:15em">
+<span CLASS="label" style="white-space:nowrap; min-width:15em;margin-left:-15em">
+<b>@&lt;file&gt;</b>
+</span>
+The character @ indicates a file which lists all sources which are part
+of a project. <i>&lt;file&gt;</i> is an ASCII file that contains the name of
+one source file in each line. It can be created very easily by entering
+DIR /b *.PRG &gt; PROJECT.LST on the command line, for example. From this
+file, the ProjectBuilder creates a project file with the same file name
+but a different file extension (XPJ). The name <i>&lt;file&gt;</i> is also used
+for the executable file to be created.
+
+
+</p>
+<p CLASS="details" style="padding-left:15em">
+<span CLASS="label" style="white-space:nowrap; min-width:15em;margin-left:-15em">
+<b>&lt;XPJ file&gt;</b>
+</span>
+When a project is not described in the file PROJECT.XPJ, the name of
+the project file must be specified on the command line. The default
+extension is XPJ.
+
+
+</p>
+<p CLASS="details" style="padding-left:15em">
+<span CLASS="label" style="white-space:nowrap; min-width:15em;margin-left:-15em">
+<b>/? or /h</b>
+</span>
+Display information about options of PBUILD.EXE. The /? switch only
+provides information and cannot be combined with other switches.
+
+
+</p>
+<p CLASS="details" style="padding-left:15em">
+<span CLASS="label" style="white-space:nowrap; min-width:15em;margin-left:-15em">
+<b>/a</b>
+</span>
+The switch /a causes the ProjectBuilder to perform a complete compile
+and link cycle for all sources of a project. This rebuilds an entire
+project regardless of whether or not source files have been changed since
+the last update of the project.
+
+
+</p>
+<p CLASS="details" style="padding-left:15em">
+<span CLASS="label" style="white-space:nowrap; min-width:15em;margin-left:-15em">
+<b>/c</b>
+</span>
+The switch /c (clean) deletes all intermediate files found in the
+AUTODEPEND section of the project file (OBJ, EXP, DEF, LIB, and RES files).
+and the all target files (EXE and DLL files).
+
+
+</p>
+<p CLASS="details" style="padding-left:15em">
+<span CLASS="label" style="white-space:nowrap; min-width:15em;margin-left:-15em">
+<b>/d&lt;id&gt;[=&lt;val&gt;]</b>
+</span>
+The definition <i>&lt;id&gt;</i> in a project file can be set to the value <i>&lt;val&gt;</i>
+using the /d switch on the command line. For example, entering
+PBUILD /dDEBUG=NO builds a project without debug information even if
+DEBUG=YES is specified in the [PROJECT] section. The switch /d, therefore,
+temporarily changes definitions without changing the project file.
+
+
+</p>
+<a id="TOOL-00520-0090"></a><p CLASS="details" style="padding-left:15em">
+<span CLASS="label" style="white-space:nowrap; min-width:15em;margin-left:-15em">
+<b>/g[:&lt;name&gt;]</b>
+</span>
+
+Specifying the switch /g causes the ProjectBuilder to analyze a project
+for dependencies. It then generates a list of all files the target
+file depends on. This option must be used to expand the basic structure
+of a project file or when dependencies are changed. The basic structure
+of an XPJ file covers only PRG files and targets (EXE or DLL). A complete
+XPJ file, however, lists files with the extension CH, OBJ, ARC, DEF and
+LIB (DEF and LIB files are used for creating DLL files).
+
+</p>
+<p CLASS="details" style="padding-left:15em">Optionally, a new project file can be created by specifying <i>&lt;name&gt;</i>.
+If the file name is omitted, an existing project file is overwritten.
+
+</p>
+<p CLASS="details" style="padding-left:15em">
+<span CLASS="label" style="white-space:nowrap; min-width:15em;margin-left:-15em">
+<b>/k </b>
+</span>
+Temporary files are created in the course of a build process which are
+deleted by default when the ProjectBuilder has finished. Using the
+/k option (for <i>keep</i>) prevents the ProjectBuilder from deleting
+the temporary files.
+
+
+</p>
+<p CLASS="details" style="padding-left:15em">
+<span CLASS="label" style="white-space:nowrap; min-width:15em;margin-left:-15em">
+<b>/l </b>
+</span>
+When DLL files are part of a project, the ProjectBuilder automatically
+creates corresponding DEF files (Export definition files) and LIB
+files (import libraries). Normally this is not necessary when a PRG
+file is changed but only when the number, sequence or identifiers of
+exported functions change in the DLL.
+
+</p>
+<p CLASS="details" style="padding-left:15em">For example, if a function in a
+PRG file is changed by inserting a few lines of code, the PRG file
+must be compiled and the DLL must be linked. However, the export
+definitions and the import library do not need to be rebuild in this
+case. Therefore, the /l switch suppresses automatic creation of DEF
+and LIB files.
+
+</p>
+<p CLASS="details" style="padding-left:15em">
+<span CLASS="label" style="white-space:nowrap; min-width:15em;margin-left:-15em">
+<b>/n</b>
+</span>
+With /n, the ProjectBuilder only displays all necessary steps to
+update a project without performing the corresponding actions
+(compiler and linker are not invoked).
+
+
+</p>
+<p CLASS="details" style="padding-left:15em">
+<span CLASS="label" style="white-space:nowrap; min-width:15em;margin-left:-15em">
+<b>/q</b>
+</span>
+With /q, the ProjectBuilder suppresses all messages not telling
+information about the success or failure of the build. The
+/q switch will be forwarded to any tool that is executed by
+the ProjectBuilder. As an example, the tool defined by
+RC_COMPILE will be passed "/q" as an additional parameter.
+
+
+</p>
+<p CLASS="details" style="padding-left:15em">
+<span CLASS="label" style="white-space:nowrap; min-width:15em;margin-left:-15em">
+<b>/t:&lt;targetname&gt;</b>
+</span>
+Normally, all defined targets of the project files are analyzed
+and eventually rebuilt. The new option /t allows to specify only
+one target to be processed. The name of the target must match
+one of the target names defined inside of the project file without
+the square brackets.
+
+
+</p>
+<p CLASS="details" style="padding-left:15em">
+<span CLASS="label" style="white-space:nowrap; min-width:15em;margin-left:-15em">
+<b>/v</b>
+</span>
+The switch /v activates the verbose mode of the ProjectBuilder.
+
+
+</p>
+</div><!-- id="content" -->
+</body>
+</html>

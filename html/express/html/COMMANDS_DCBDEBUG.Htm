@@ -1,0 +1,72 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCBDEBUG</h2>
+<h3>Send debug information to a browse-style debugging window</h3>
+ DCBDEBUG or DD is used to send data to a browse-style debugging window 
+ when debugging GUI applications.  <br><br> A list of expressions may be included and the output of each
+ expression will be displayed in a new row in the browse window.<br><br> This is a major improvement over DCQDEBUG because it uses an array
+ browse rather than a memo to show debug information.  Improvements:
+ 
+ a. Updating the window is much faster therefore does not slow
+    down application.<br><br> b. Data is in resizeable and moveable columns<br><br> c. Each debug line may have its own color.<br><br> d. Supports multiple windows.<br><br> e. Double-Clicking on debug item in window displays more info
+    about that item, such as array browsing, object inspecting,
+    etc.<br><br> f. Information doesn't scroll off the window.  No limit to amount
+    of debugging information.<br><br> g. Double-clicking the heading of a column will optimize the
+    width of that column to display all data.<br><br> h. Double-clicking the data area of a column will cause the
+    editor to go to the associated line of code in the source
+    file.  <br><br>
+ <br><br>
+<h3>Syntax:</h3><pre> DCBDEBUG &#060xExpr1&#062 [ ; &#060xExprN&#062 ] ;
+          [<a href=#DCBDEBUG:WINDOW>WINDOW</a> &#060nWindow&#062] ;
+          [<a href=#DCBDEBUG:COLOR>COLOR</a> &#060nbFgColor&#062 [,&#060nBgColor&#062] ;
+          [<a href=#DCBDEBUG:PAUSE>PAUSE</a> &#060bPause&#062] ;
+          [<a href=#DCBDEBUG:PAUSE>PAUSE</a>] ;
+          [<a href=#DCBDEBUG:ALWAYSONTOP>ALWAYSONTOP</a>] ;
+          [<a href=#DCBDEBUG:WHEN>WHEN</a> &#060bWhen&#062]
+
+
+
+</pre>
+<h3>Arguments:</h3><pre>&#060xExpr1&#062 through &#060xExprN&#062 is any expression.
+
+<a name="DCBDEBUG:WINDOW"></a>WINDOW &#060nWindow&#062 is the debug window to send the information.
+If this clause is not used then the information is sent to debug
+window # 1.  
+
+<a name="DCBDEBUG:COLOR"></a>COLOR &#060nbFgColor&#062 and &#060nBgColor&#062 are the foreground and background
+colors of the information to display in the window.  If &#060nbFgColor&#062
+is a code block, then &#060nBgColor&#062 is ignored.  The code block must
+return an array of two numeric elements, ie a foreground color
+and a background color.
+
+<a name="DCBDEBUG:PAUSE"></a><a name="DCBDEBUG:PAUSE"></a>PAUSE will cause the program execution to stop until the "Continue"
+button on the debug window is activated.
+
+PAUSE &#060bPause&#062 will cause the program execution to stop only if
+&#060bPause&#062 evaluates as .TRUE.
+
+<a name="DCBDEBUG:ALWAYSONTOP"></a>ALWAYSONTOP will force the debug window to always display in
+front of all other windows.
+
+<a name="DCBDEBUG:WHEN"></a>WHEN &#060bWhen&#062 is a codeblock that will cause the debug info to be 
+displayed only when the codeblock returns .t.  
+Ex: DCBDEBUG i, oInfo WHEN {||i==16}
+
+
+</pre>
+<h3>Notes:</h3>A shortened command: DD Use this as a replacement for DCBDEBUG.<br><br>DC_DebugQoutAppendBlock() is a get-set function used to setupadditional information to append to each debug line.<br><br>
+<h3>Examples:</h3><pre> #include "dcdialog.ch"
+
+ USE COLLECT NEW SHARED
+
+ DCBDEBUG Alias(), RecCount()
+ DCBDEBUG RecNo() WINDOW 2 COLOR GRA_CLR_RED
+</pre>
+<h3>Files:</h3><pre>DCDIALOG.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_debugbrowse.HTM">dc_debugbrowse()</A>
+   <A HREF="COMMANDS_DCQDEBUG.HTM">DCQDEBUG</A>
+   <A HREF="COMMANDS_DCLDEBUG.HTM">DCLDEBUG</A>
+   <A HREF="COMMANDS_WTF.HTM">WTF</A>
+</pre>
+</html>

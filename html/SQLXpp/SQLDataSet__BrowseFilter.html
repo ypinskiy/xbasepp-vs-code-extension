@@ -1,0 +1,81 @@
+<!-- \\DSSERVER02\D-Lfw\Produkthilfen\SQLExpress\Texte_E_PRGH\sqlDataSet.prgH --><html>
+  <head>
+    <title>BrowseFilter</title>
+		<link rel=stylesheet type="text/css" href="format.css">
+		<style></style>
+  </head>
+  <body>
+		<table style="vertical-align:middle;">
+      <tr>
+        <td style="vertical-align:middle;" ><em><h5>Instance Exported</h5></em></td>
+				<td style="width=20;"></td>
+				<td style="vertical-align:middle;"><h3>BrowseFilter</h3></td>
+      </tr>
+      <tr>
+				<td></td>
+				<td></td>
+      </tr>
+		  <!-- DSHELP_MEMBER_BEGIN -->
+      <tr>
+				<td><strong><em>Class:</strong></em></td>
+				<td></td>
+				<td><a HREF="SQLDATASET.html">SQLDataSet</a></td>
+      </tr>
+			<!-- DSHELP_MEMBER_END -->
+    </table>
+    <br>
+		
+<!-- DSHELP_SYNTAX_BEGIN -->
+<STRONG><EM>Syntax:</EM><br>
+<span style="color: blue;">BrowseFilter</STRONG></span>
+<br>
+
+
+<!-- DSHELP_SYNTAX_END -->
+
+<!-- DSHELP_ARGUMENT_BEGIN -->
+<BR>
+<STRONG><EM>Parameter:</STRONG></EM><BR>
+<TABLE><TR><TD valign="top">None</TD></TR></TABLE>
+<!-- DSHELP_ARGUMENT_END -->
+
+<!-- DSHELP_RETURN_BEGIN -->
+<BR>
+<STRONG><EM>Return value:</STRONG></EM><BR>
+current codeblock
+<!-- DSHELP_RETURN_END -->
+
+<!-- DSHELP_DESCRIPTION_BEGIN -->
+<BR>
+<BR>
+<STRONG><EM>Description:</STRONG></EM><BR>
+This property can be used to define a codeblock filter condition that determines the logical visibility of rows in the current dataset. When the codeblock returns .T. (true), the current dataset row is visible. Dataset rows where the codeblock returns .F. (false), are not logically visible, and are skipped during all row positioning operations with the exception of :GoTo() which allows access to rows that do not match the filter condition. <BR> <BR> After a filter condition has been assigned to :BrowseFilter, the row pointer must be moved at least once to guarantee that the current row matches the filter condition. This is generally done by a call to the :GoTop() method which positions the row pointer to the first dataset row matching the filter condition. When no matching rows are available, :RecNo() will return 0 (zero), and both :Bof() and :Eof() will return .T. (true). To clear the filter condition, set :BrowseFilter to NIL.<BR> <BR> When evaluated three parameters are passed to the codeblock:<BR> 
+<TABLE> <TR>
+<TD valign='top'> (1)&nbsp;&nbsp;&nbsp;&nbsp;</TD>
+     <TD valign='top'> an array element referencing the current dataset row, </TD></TR>
+<TR><TD valign='top'> (2)&nbsp;&nbsp;&nbsp;&nbsp;</TD>
+     <TD valign='top'> an integer numeric value representing the current row position within the dataset, and </TD></TR>
+<TR><TD valign='top'> (3)&nbsp;&nbsp;&nbsp;&nbsp;</TD>
+     <TD valign='top'> an object reference to the SQLDataSet object. </TD>
+</TR>
+</TABLE>
+
+<!-- DSHELP_DESCRIPTION_END -->
+
+<!-- DSHELP_HINT_BEGIN -->
+<BR>
+<BR>
+<STRONG><EM>Hint:</STRONG></EM>
+<STRONG> When a filter contains a character expression and the exact equals operator (==) is not used, then the filter condition is dependant on the settings of SET EXACT, SET LEXICAL and SET COLLATION. </STRONG>
+<!-- DSHELP_HINT_END -->
+
+
+
+<!-- DSHELP_EXAMPLE_BEGIN -->
+<BR>
+<BR>
+<STRONG><EM>Example:</STRONG></EM>
+<PRE>// display only rows with the word "BIKE" in the customer name// using :FieldGet()oDataSet:BrowseFilter := {|aRow,nRow,oData| "BIKE" $ upper(oData:FieldGet("customer name"))}// using direct array access (faster)nField := oDataSet:FieldPos("customer name")oDataSet:BrowseFilter := {|aRow,nRow,oData| "BIKE" $ upper(aRow[nField])}</PRE>
+<!-- DSHELP_EXAMPLE_END -->
+</BODY>
+

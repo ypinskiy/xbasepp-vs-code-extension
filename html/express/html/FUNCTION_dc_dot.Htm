@@ -1,0 +1,98 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_dot()</h2>
+<h3>A Dot-Prompt Interpreter</h3>
+DC_Dot() is a dot-prompt interpreter that is used to execute any
+Xbase++ command, eXPress++ command or User-Defined command.  
+DC_Dot() will open a new Dialog Window and allow the user to enter
+and interpret commands.<br><br>The standard eXPress++ command set is DCSTD.CH.  This file must
+exist in your INCLUDE path or no commands can be interpreted.
+When DCSTD.CH is loaded, it also loads the most common Xbase++
+include files like STD.CH, INKEY.CH, etc, the dialog command set,
+DCDIALOG.CH and file named DCCUSTOM.CH.<br><br>DCCUSTOM.CH is where all custom user-defined commands are entered,
+including references to other .CH files, thus allowing virtually
+an unlimited command set.<br><br>Commands entered at the dot-prompt may reference any manifest 
+constant that has also been defined in one of the files that are
+part of the INCLUDE set.<br><br>To return from DC_Dot() type EXIT at the dot-prompt.<br><br>To quit the application type QUIT at the dot-prompt.<br><br>DC_Dot() is an interpreter which provides similar functionality
+to the dBASE/FoxPro/dCLIP dot-prompt.  The heart of the
+interpreter is the runtime pre-processor and the DCSTD.CH/STD.CH
+command sets.<br><br>If you grew up with dBASE-II or dBASE-III and graduated to
+Clipper, you will find yourself in familiar territory when you
+use DC_Dot(). The dot prompt is similar to the dBASE interactive
+programming environment that allows any of the built-in command
+set to be invoked from the dot prompt.  DC_Dot() is slightly
+different however, because it combines the best of 3 worlds.
+This "integration" of a pre-processor, intepreter, compiler and
+robust library allows unsurpassed speed and compatability in
+accomplishing Xbase++/eXPress++ development tasks.<br><br>When a command is entered at the dot-prompt, it's first passed
+through the Xbase++ pre-processor to convert it to a set of
+expressions.  The expression list is then "macro-compiled" and
+evaluated.<br><br>The eXpress++ dot prompt is fully-interactive, meaning that you get
+an instant response to the command at the moment you enter it
+from the keyboard.<br><br>EXAMPLE:<br><br> Assume that your client wants to get a quick average of all
+ sales within a specified date period.  Then he wants to
+ replace the sales representative for all his CALIFORNIA
+ customers.  If you did not accomodate this capability in your
+ executable program, your client is out of luck or must
+ accomplish the task without the aid of your program.   With
+ the DC_DOT() function linked into your program, this task can
+ be accomplished in seconds by entering the following commands
+ at the dot:<br><br> . USE \ACCTSPAY\CUSTOMER VIA FOXCDX
+ . AVER SALES TO TOTSALES FOR SHIPDATE &#062 DATE()-30
+ . ? TOTSALES             12677.52
+ . REPL SALESREP WITH 'JONES' FOR STATE='CA'<br><br>If you like working from a command-line, then the DOT is the
+starting place or "home" for just about everything you need to
+do in an Integrated Development Environment.  You can run any
+other executable program (regardless of size), run any DOS command,
+run any Xbase++ or user-defined command, evaluate any Xbase++
+expression, execute any batch file, edit source files, even compile
+and run object code without ever leaving the interactive environment
+of the dot prompt.  When you run an application program, you will
+return to the DOT.  When you run another executable program such as
+your own editor, word- processor, spread-sheet, calendar, etc.
+you will return to the DOT. When you compile your source code,
+you will return to the DOT.<br><br>The dot-prompt is also a medium for experimenting with commands,
+functions, classes and language elements by allowing the user or
+programmer to create memory variables, arrays or objects
+"on-the-fly".<br><br><br><br>
+<h3>Syntax:</h3><pre> DC_Dot( [<a href=#dc_dot:lModal>&#060lModal&#062</a>], ;
+         [<a href=#dc_dot:nTimerRefresh>&#060nTimerRefresh&#062</a>] ) -&#062 NIL
+         
+
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_dot:lModal"></a>&#060lModal&#062 runs the Dot-Prompt in "Psuedo-Modal" mode. It is not
+actually modal but instead disables the SetAppWindow().  When
+the EXIT button is pressed or the EXIT command is entered at the
+dot-prompt, the user is given the option of closing the window
+or exiting and returning control to the calling program.
+
+<a name="dc_dot:nTimerRefresh"></a>&#060nTimerRefresh&#062 is the refresh interval, in 1/100 of a second,
+to refresh the status area at the top of the window.
+
+
+</pre>
+<h3>Examples:</h3><pre>/* -- Example 1 Calling the dot-prompt from in-line code -- */
+
+IF lDebugOn
+  DC_Dot()
+ENDIF
+
+/* -- Example 2 Calling the dot-prompt from a Hot-Key -- */
+
+SET KEY K_ALT_D TO DC_DOT
+@ 1,1 SAY 'Enter Name' GET cName
+READ
+SET KEY K_ALT_D TO nil
+
+/* -- Example 3 Calling the dot-prompt from eXPress++ dialog -- */
+
+DCHOTKEY xbeK_ALT_D ACTION {||DC_Dot(.f.)}
+DCREAD GUI FIT ADDBUTTONS
+
+</pre>
+<h3>Files:</h3><pre>_DCDOT.PRG,DCLIP1.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_interpret.HTM">dc_interpret()</A>
+   <A HREF="FUNCTION_dc_dotsize.HTM">dc_dotsize()</A>
+</pre>
+</html>

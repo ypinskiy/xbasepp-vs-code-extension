@@ -1,0 +1,148 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>FIELD</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-01290-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-01300-0000" href="FOR.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-01280-0000" href="EXTERNAL.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="FIELD.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="FIELD.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('FIELD.html#Example')">Example</a>
+</li>
+<li>
+<a href="FIELD.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">FIELD</h1>
+<a id="REF-01290-0010"></a><p class="descr">Declares variables of the storage class FIELD.
+
+</p>
+<a name="syntax" /><pre class="Syntax">FIELD &lt;FieldName,...&gt; [IN &lt;AliasName&gt;]
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;FieldName,...&gt;
+</dt><dd><p class="Para"><i>&lt;FieldName,...&gt;</i> is a comma separated list of field names.
+</p></dd><dt>&lt;AliasName&gt;
+</dt><dd><p class="Para"><i>&lt;AliasName&gt;</i> designates the alias of the work area to be implied
+when the field name is not prefaced by the alias and alias operator in
+the code.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The FIELD statement declares variables whose contents are stored in a
+database file. By using the optional alias name, the compiler can
+resolve assignments for fields that are referenced without an alias name
+and alias operator in the source code. The alias name <i>&lt;AliasName&gt;</i>
+is used to resolve references to fields that are not explicitly aliased.
+The FIELD statement only affects the listed fields, and has no affect on
+macro expressions at runtime.
+</p><p class="Para">The maximum length of the variable name in <i>&lt;FieldName,...&gt;</i> is
+dependent on the actual database engine (DBE). With the  DBFDBE, the
+maximum length for field names is 10 characters.
+</p><p class="Para">The FIELD statement must precede executable statements in the procedures
+or functions in which it is used. Its scope is the function or procedure
+in which it occurs. When the FIELD statement is placed at the beginning
+of the source code file, giving it filewide scope, it must precede all
+executable statements. The FIELD statement does not open any file, nor
+does it test for the existence of the fields. Referencing a field
+variable when the file is not in use at runtime causes a runtime
+error.
+</p><p class="Para">The FIELD statement allows for the correct referencing of variables
+without alias identifiers at compile time, which are declared neither as
+LOCAL, STATIC nor MEMVAR. The /W compiler switch causes warning messages
+for ambiguous (undeclared) variables.
+</p>
+<h3 class="Heading" id="REF-01290-0120"><a name="Example">FIELD statement usage </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, field variables from two different
+// work areas are declared with the FIELD statement. The matching
+// files are opened and names of customers are output to a file
+// with "?". Only the customers who have not paid a bill are
+// listed. The billing file is linked to the customer file with the SET
+// RELATION command.
+
+   PROCEDURE Main
+      FIELD CustNr, Last_name, First_name IN Cust
+      FIELD BillNr, Payment IN Bill
+
+      USE Customer ALIAS Cust NEW
+      INDEX ON CustNr TO CustA
+
+      USE Billing ALIAS Bill NEW
+      SET RELATION TO CustNr INTO Cust
+      GO TOP
+
+      SET ALTERNATE TO "PastDue"
+      SET ALTERNATE ON
+
+      DO WHILE .NOT. Eof()
+         IF Payment == 0
+            ? Last_name, First_name, CustNr, BillNr
+         ENDIF
+         SKIP
+      ENDDO
+
+      SET ALTERNATE TO
+      CLOSE ALL
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="FUNCTION.html">FUNCTION</a>
+<br>
+<a href="LOCAL.html">LOCAL</a>
+<br>
+<a href="MEMVAR.html">MEMVAR</a>
+<br>
+<a href="PROCEDURE.html">PROCEDURE</a>
+<br>
+<a href="STATIC.html">STATIC</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

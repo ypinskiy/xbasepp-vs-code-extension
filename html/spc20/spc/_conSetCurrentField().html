@@ -1,0 +1,145 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>_conSetCurrentField()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="SPC-00820-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="SPC-00830-0000" href="_conSetCWArea().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="SPC-00810-0000" href="_conRLockC().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="_conSetCurrentField().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="_conSetCurrentField().html#seealso">See also</a>
+</li>
+<li>
+<a href="_conSetCurrentField().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">_conSetCurrentField()</h1>
+<p class="descr">Assign the value of a container to a field variable of the current workarea.
+</p>
+<a name="syntax" /><pre class="Syntax">XPPAPIRET _conSetCurrentField(CHAR *field,
+                              ContainerHandle chValue);
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>CHAR* field
+</dt><dd><p class="Para">The character pointer <i>field</i> contains the name of the Xbase++ field variable.
+</p></dd><dt>ContainerHandle chValue
+</dt><dd><p class="Para">The handle of a container that holds the value that is to be assigned to the
+field variable.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">This function returns NULL if no error occured, otherwise it returns an error
+code (XPP_ERR_...).
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function <i>_conSetCurrentField()</i> is used to assign a new value to
+a field variable of the current workarea.
+</p><p class="Para"></p>
+<h3 class="Heading" id="SPC-00820-0120"><a name="Example"> </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">#include &lt;windows.h&gt;
+
+#include "xppdef.h"
+#include "xpppar.h"
+#include "xppcon.h"
+
+XPPRET XPPENTRY MyCAPIFunction(XppParamList paramList)
+{
+   ContainerHandle chName  = _conGetCurrentField( "NAME",  NULLCONTAINER );
+   ContainerHandle chPhone = _conGetCurrentField( "PHONE", NULLCONTAINER );
+
+   /* Now swap name and phone number... */
+
+   if(_conSetCurrentField( "NAME", chPhone ))
+   {
+      /* Error handler... */
+   }
+
+   if(_conSetCurrentField( "PHONE", chName ))
+   {
+      /* Error handler... */
+   }
+}
+
+
+/* Xbase++ code */
+PROCEDURE Main
+   LOCAL aStruct := { { "NAME",  "C", 30, 0 }, ;
+                      { "PHONE", "C", 30, 0 }  }
+   CLS
+
+   DbCreate( "PHONELIST", aStruct )
+
+   USE PHONELIST NEW EXCLUSIVE
+
+   APPEND BLANK
+   PHONELIST-&gt;NAME  := "XENIA B."
+   PHONELIST-&gt;PHONE := "+49 6196 9572-0"
+
+   ? "NAME :", PHONELIST-&gt;NAME
+   ? "PHONE:", PHONELIST-&gt;PHONE
+
+   MyCAPIFunction()
+
+   ? "NAME :", PHONELIST-&gt;NAME
+   ? "PHONE:", PHONELIST-&gt;PHONE
+
+   CLOSE DATABASES
+RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="_conGetCurrentField().html">_conGetCurrentField()</a>
+<br>
+<a href="_conGetFieldCC().html">_conGetFieldCC()</a>
+<br>
+<a href="_conSetFieldCC().html">_conSetFieldCC()</a>
+<br>
+<a href="_conGetFieldNC().html">_conGetFieldNC()</a>
+<br>
+<a href="_conSetFieldNC().html">_conSetFieldNC()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+xppcon.h
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XppRt1.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

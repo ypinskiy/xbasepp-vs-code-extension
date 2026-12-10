@@ -1,0 +1,148 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DbRelation()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04310-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04320-0000" href="DbRelease().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04300-0000" href="DbReindex().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DbRelation().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DbRelation().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DbRelation().html#Example')">Example</a>
+</li>
+<li>
+<a href="DbRelation().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DbRelation()</h1>
+<a id="REF-04310-0010"></a><p class="descr">Returns the linking expression of a relation.
+
+</p>
+<a name="syntax" /><pre class="Syntax">DbRelation( &lt;nRelation&gt; | &lt;cRelName&gt; ) --&gt; cLinkExpression
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nRelation&gt;
+</dt><dd><p class="Para"><i>&lt;nRelation&gt;</i> is a positive integer indicating the ordinal position
+of the relation in a work area. The link expression for this relation is
+returned. The relations are numbered in the order like they were defined
+using DbSetRelation() or SET RELATION TO.
+</p></dd><dt>&lt;cRelName&gt;
+</dt><dd><p class="Para">Instead of the numeric ordinal, a string containing the name of the
+desired relation can be specified as first parameter.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of DbRelation() is a character string containing the
+linking expression for the relation specified. If
+no relation exists, or if a non-existent
+relation is referred to, a null string ("") is returned.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function DbRelation() determines the expression used when a parent
+work area navigates the record pointer of a child work area. The
+expression returned is the one specified to the command SET RELATION TO
+or the function DbSetRelation() defining the link between the two work
+areas. It usually corresponds to the index expression of the controlling
+index in a child work area.
+</p><p class="Para">If the function is used without the alias operator, it returns the
+linking expressions through which the current work area navigates its
+child work area.
+</p><p class="Para">The function DbRelation() is generally used with DbRSelect().
+DbRSelect() returns the Select() number (ordinal number) of the child
+work area for a specified relation.
+</p>
+<h3 class="Heading" id="REF-04310-0130"><a name="Example">DbRelation() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, a link is created between an invoice file,
+// an item file, and a customer file. The return values of
+// DbRelation() are displayed.
+
+   PROCEDURE Main
+      USE Customer ALIAS Cust NEW EXCLUSIVE
+      INDEX ON CustNo TO CustNo
+      SET INDEX TO CustNo
+
+      USE Item ALIAS Item NEW EXCLUSIVE
+      INDEX ON ItemNo TO ItemNo
+      SET INDEX TO ItemNo
+
+      USE Invoice ALIAS Inv NEW
+
+      SET RELATION TO CustNo  INTO Cust , ;
+                   TO ItemNo  INTO Item
+
+      ? Alias()                      // result: Inv
+      ? DbRelation(1)                // result: CustNo
+      ? DbRelation(2)                // result: ItemNo
+
+      SELECT Cust
+      ? Alias()                      // result: CUST
+      ? DbRelation(1)                // result:     (null string ("")
+
+      ? Inv-&gt;( DbRelation(1) )       // result: CustNo
+      ? Inv-&gt;( DbRelation(2) )       // result: ItemNo
+
+      CLOSE DATABASES
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DbFilter().html">DbFilter()</a>
+<br>
+<a href="DbRList().html">DbRList()</a>
+<br>
+<a href="DbROrdName().html">DbROrdName()</a>
+<br>
+<a href="DbRSelect().html">DbRSelect()</a>
+<br>
+<a href="DbSetRelation().html">DbSetRelation()</a>
+<br>
+<a href="SET_RELATION.html">SET RELATION</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

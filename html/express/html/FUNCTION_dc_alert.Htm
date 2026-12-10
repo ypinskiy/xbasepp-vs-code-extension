@@ -1,0 +1,88 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_alert()</h2>
+<h3>A Dual-Mode replacement for Clipper's ALERT() function</h3>
+ DC_ALERT() is a Dual-mode replacement for Alert().  When
+ the GUI flag is ON, DC_ALERT() functions similiar to
+ Alert() except that it is displayed in GUI mode.  When the
+ GUI flag is OFF, DC_ALERT() functions identical to Alert()
+ except it is also activated by a mouse.  The left button of the 
+ mouse is used to select the item in the window.  
+
+<h3>Syntax:</h3><pre>DC_Alert ( <a href=#dc_alert:cText>&#060cText&#062</a>, ;
+           <a href=#dc_alert:aMenuItems>&#060aMenuItems&#062</a>, ;
+           [<a href=#dc_alert:cColorString>&#060cColorString&#062</a>], ;
+           [<a href=#dc_alert:lJustify>&#060lJustify&#062</a>], ;
+           [<a href=#dc_alert:aMenuId>&#060aMenuId&#062</a>], ;
+           [<a href=#dc_alert:cMenuName>&#060cMenuName&#062</a>], ;
+           [<a href=#dc_alert:nChoice>&#060nChoice&#062</a>], ;
+           [@<a href=#dc_alert:aDlgPos>&#060aDlgPos&#062</a>], ;
+           [<a href=#dc_alert:aFonts>&#060aFonts&#062</a>] ) -&#062 nChoice     
+
+
+</pre>
+<h3>Returns:</h3><pre> A number equal to the menu choice.  Returns 0 if user
+ presses ESCape.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_alert:cText"></a>&#060cText&#062 is the message to place in the alert box.  Use 
+semicolons in the text to separate lines of text.
+
+<a name="dc_alert:aMenuItems"></a>&#060aMenuItems&#062 is an array of menu choices.  The character 
+following the '~' character will be highlighted.
+
+<a name="dc_alert:cColorString"></a>&#060cColorString&#062 is an optional color string containing 
+exactly 4 colors separated by commas:
+
+ (1) box and message.
+ (2) unselected menu items.
+ (3) hot-key character of each unselected menu item
+ (4) selected menu item
+
+<a name="dc_alert:lJustify"></a>&#060lJustify&#062 if .TRUE. will left-justify the message items.
+Default is .FALSE.
+
+<a name="dc_alert:aMenuId"></a>&#060aMenuId&#062 - An optional array of unique Menu ID codes (up to 8
+characters) for each menu item in &#060aItems&#062.  This array is 
+needed to enable the PERSISTENT MENU SELECTION feature.  See
+DC_MenuPull() for more information.
+
+<a name="dc_alert:cMenuName"></a>&#060cMenuName&#062 - An optional parameter with a "unique" name for 
+this menu.  This name is needed to enable the PERSISTENT MENU
+SELECTION feature.  See DC_MenuPull() for more information.
+
+<a name="dc_alert:nChoice"></a>&#060nChoice&#062 is the default menu selection.
+
+<a name="dc_alert:aDlgPos"></a>@&#060aDlgPos&#062 is a numeric variable to store a two-element array 
+of coordinates which will be returned when the user exists the
+alert window.  These coordinates are the screen coordinates of
+the dialog before it was destroyed.  These coordinates may be
+passed to DG_GUIALERT() again later to paint the dialog window
+in the same location.
+
+<a name="dc_alert:aFonts"></a>&#060aFonts&#062 is a 2-element array containing the Font Compound Name
+for the buttons and the text.  Element 1 is the button font and
+element 2 is the text font.  This parameter is used in GUI mode
+only.
+
+
+</pre>
+<h3>Notes:</h3>The foreground and background color of the GUI alert box ispreset by the function DC_AlertColor().
+<h3>Examples:</h3><pre> PROCEDURE XTest()
+
+ LOCAL nChoice
+
+ DC_Gui(.t.)
+
+ nChoice := DC_ALERT( "The printer is not ready",;
+           { 'Retry','Abort','Output to a file' } )
+
+ DC_MsgBox( 'You chose ' + Str(nChoice) )
+
+ RETURN
+</pre>
+<h3>Files:</h3><pre>_DCMENU2.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_msgbox.HTM">dc_msgbox()</A>
+   <A HREF="FUNCTION_dc_guialert.HTM">dc_guialert()</A>
+</pre>
+</html>

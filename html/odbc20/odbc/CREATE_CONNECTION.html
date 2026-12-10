@@ -1,0 +1,179 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>CREATE CONNECTION</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="ODBC-00640-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14B1S";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="ODBC-00650-0000" href="DELETE_CONNECTION.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="ODBC-00620-0000" href="Commands_for_SQL_statements.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="CREATE_CONNECTION.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="javaScript:goTo('CREATE_CONNECTION.html#Example')">Example</a>
+</li>
+<li>
+<a href="CREATE_CONNECTION.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">CREATE CONNECTION</h1>
+<p class="descr">Create a connection and connect to a data source
+</p>
+<a name="syntax" /><pre class="Syntax">CREATE CONNECTION
+       INTO        &lt;oSession&gt;
+       DATASOURCE  &lt;dsn&gt;
+       [DATABASE   &lt;db&gt;]
+       [USERID     &lt;user&gt;]
+       [PASSWORD   &lt;pwd&gt;]
+       [DIALOG
+          [PARENT  &lt;parent&gt;]]
+
+or
+
+CREATE CONNECTION
+       INTO        &lt;oSession&gt;
+       CONNSTRING  &lt;cons&gt;
+       [DIALOG
+           [PARENT &lt;parent&gt;]]
+
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>INTO &lt;oSession&gt;
+</dt><dd><p class="Para">The <i>&lt;oSession&gt;</i> is a variable that holds the connection (the session
+object).
+It can be used later to refer to the connection.
+</p></dd><dt>&lt;dsn&gt;
+</dt><dd><p class="Para">The <i>&lt;dsn&gt;</i> is the name of a DSN that should be
+used to establish the connection.
+</p></dd><dt>&lt;db&gt;
+</dt><dd><p class="Para">If the optional argument <i>&lt;db&gt;</i> is provided, the connection
+string will be passed the name of the database explicitly. If the
+DSN is not preconfigured to point to a database, this parameter
+should be supplied.
+</p></dd><dt>&lt;user&gt;
+</dt><dd><p class="Para">The argument <i>&lt;user&gt;</i> specifies the user identification
+for the ODBC data source.
+</p></dd><dt>&lt;pwd&gt;
+</dt><dd><p class="Para">The argument <i>&lt;pwd&gt;</i> specifies the password for the ODBC data source.
+</p></dd><dt>&lt;cons&gt;
+</dt><dd><p class="Para">Specifies a connection string for the ODBC data source. The connection
+string can be used instead of explicitly including the ODBC data source,
+the user identification, and the password.
+</p></dd><dt>DIALOG
+</dt><dd><p class="Para">The ODBC driver will popup a dialog requesting information
+to successfully connect to the ODBC data source. If the
+<i>&lt;dsn&gt;</i> does not exists, or the <i>&lt;cons&gt;</i> parameter
+contains unknown driver names, the Connection Manager will be
+popped up to select a connection before. If <i>&lt;user&gt;</i> and
+or <i>&lt;pwd&gt;</i> are required to login, the ODBC driver will
+popup a login dialog to be able to connect.
+
+</p></dd><dt>&lt;parent&gt;
+</dt><dd><p class="Para">The dialog to be shown will use &lt;parent&gt; as the parent window
+which affects the initial window position of this dialog and
+the window modality.
+
+
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The command CREATE CONNECTION creates a connection to the specified
+ODBC data source, either by supplied a DSN and optional additional
+information or by specifying a valid connection string.
+</p>
+<h3 class="Heading" id="ODBC-00640-0210"><a name="Example">CREATE CONNECTION </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// This example shows how to use the
+// CREATE CONNECTION command.
+
+   #include "sqlcmd.ch"
+
+   PROCEDURE main(cDsn)
+   LOCAL cConnStr, myConn
+
+        // use an ODBC data source name to connect,
+        // provide user name and password
+        CREATE CONNECTION INTO myconn DATASOURCE "Oracle-Demo" ;
+               USERID "Scott" PASSWORD "Tiger"
+        DELETE CONNECTION myconn
+
+        // specify a full connection string if
+        // all parameters of the data source are to be supplied
+        // or no datasource exists
+        CREATE CONNECTION INTO myconn CONNSTRING ;
+            "DSN=dBASE-Files;DefaultDir=C:\dbase;"+;
+            "DriverId=21;FIL=dBase III;MaxBufferSize=2048;PageTimeout=5"
+        DELETE CONNECTION myconn
+
+        // specify a variable holding a connection string
+        TEXT INTO cConnStr WRAP ";"
+           DRIVER=Microsoft Excel Driver (*.xls)
+           FIL=excel 8.0
+           DBQ=testdb.xls
+        ENDTEXT
+        CREATE CONNECTION INTO myconn CONNSTRING (cConnStr)
+        // now get some data
+        SQL "SELECT * FROM customers"
+        DO WHILE !EOF
+            ? FirstName, LastName, City
+            SKIP
+        ENDDO
+        DELETE CONNECTION myconn
+   RETURN
+
+   PROCEDURE DbeSys
+      DbeLoad( "ODBCDBE" )
+      DbeSetDefault( "ODBCDBE" )
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href=""></a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+SQLCMD.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+ODBCUT10.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+ODBCUT10.DLL
+
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

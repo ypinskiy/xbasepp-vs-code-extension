@@ -1,0 +1,127 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Sleep()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-07380-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BQX";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-09070-0000" href="SORT.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-09060-0000" href="SKIP.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="Sleep().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="Sleep().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('Sleep().html#Example')">Example</a>
+</li>
+<li>
+<a href="Sleep().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">Sleep()</h1>
+<a id="REF-07380-0010"></a><p class="descr">Explicitely sets idle condition for a thread.
+
+</p>
+<a name="syntax" /><pre class="Syntax">Sleep( &lt;nTime&gt; ) --&gt; NIL
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nTime&gt;
+</dt><dd><p class="Para"><i>&lt;nTime&gt;</i> is a positive integer which specifies the time interval in
+1/100 seconds during which a thread is to remain in an idle condition.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of Sleep() is always NIL.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function Sleep() defines an explicit idle condition for the thread
+in which the function is called. During the idle condition the thread
+uses no system sources (CPU time) and leaves resources available to
+other threads. The idle condition lasts <i>&lt;nTime&gt;</i> hundredths of a
+second and cannot be interrupted.
+</p><p class="Para">Idle conditions can also be defined with the function InKey() or
+AppEvent(). But with these functions a program waits until either an
+event takes place or until the defined time interval has passed.
+Neither function guarantees that the idle time interval will be
+completed. In addition, events can be lost when an idle condition is
+defined with Inkey() or AppEvent(). With Sleep() the time interval for
+the idle condition is guaranteed. Events which occur during the idle
+condition are stored in the event queue and are available after the
+completion of Sleep().
+</p>
+<h3 class="Heading" id="REF-07380-0100"><a name="Example">Defines idle condition using Sleep() </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-07380-0100"></a><pre class="Code">// The example attempts to lock a data record.
+// If a lock cannot be set, the program
+// waits 1/2 second and attempts to lock the record again.
+// After five attempts, termination occurs with a warning
+// notice.
+
+   PROCEDURE Main
+      LOCAL nMaxRetry := 5, nTries := 0, lUpdated := .F.
+
+      USE Customer
+
+      DO WHILE (nTries &lt; nMaxRetry) .AND. !lUpdated
+         IF ! RLock()                         // attempt to lock record
+            Sleep( 50 )                       // wait 1/2 second
+            nTries ++                         // if lock fails
+         ELSE
+            REPLACE Customer-&gt;Name WITH "Jones" // update data record
+            DbUnLock()
+            lUpdated := .T.
+         ENDIF
+      ENDDO
+                                              // data record is locked
+      IF ! lUpdated                           // more than 2.5 seconds
+         Alert( "Data record is currently locked", {"Ok"} )
+      ENDIF
+
+      USE
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="AppEvent().html">AppEvent()</a>
+<br>
+<a href="Inkey().html">Inkey()</a>
+<br>
+<a href="SetTimerEvent().html">SetTimerEvent()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

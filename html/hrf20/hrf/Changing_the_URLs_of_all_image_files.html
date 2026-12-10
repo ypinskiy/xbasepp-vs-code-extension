@@ -1,0 +1,122 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Changing the URLs of all image files</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="HRF-00150-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CS1";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="HRF-00160-0000" href="HTML_tag_manipulation.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="HRF-00140-0000" href="Changing_the_background_color_of_a_HTML_page.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Changing the URLs of all image files</span>
+<p class="Para">The occasional requirement to re-structure the directories of a Web site
+is a nightmare for Web administrators when HTML files refer to
+other documents that are located in other directories. In this case, all
+hyper links must be adjusted in HTML files so that all links remain
+intact after the directories are changed.
+
+</p><p class="Para">This is the scenario for the task we are going to discuss now, and how it
+can be solved using HRF classes. The major problem is: how to change URLs
+in HTML files that link to other documents. Assume that all image files
+(GIF, JPG) of a Web site are stored in the directory "..\images" and that
+there is a need to store GIF and JPG files in two separate directories.
+
+</p><p class="Para">A Web administrator can easily separate GIF and JPG files on the Web server
+using a low level "move" on the command line:
+
+</p><pre class="Code">   move  ..\images\*.gif  ..\GifImages
+   move  ..\images\*.jpg  ..\JpgImages
+</pre>
+<p class="Para">This action, however, results in broken links for all HTML documents in
+the Web site which refererence an image file in the "..\images" directory.
+As a consequence, all HTML documents must be changed to reflect the new
+directory structure. Let us see now how this can be accomplished using
+HRF classes:
+
+</p><pre class="Code">01: PROCEDURE Main
+02:    LOCAL aFiles  := Directory( "*.htm" )
+03:    LOCAL i, imax := Len( aFiles )
+04:    LOCAL j, jmax
+05:    LOCAL oDocument, aImages, cURL
+06:
+07:    FOR i:=1 TO imax
+08:       oDocument := HTMLDocument():loadFile( aFiles[i,1] )
+09:       aImages   := oDocument:images
+10:       jmax      := Len( aImages )
+11:
+12:       FOR j:=1 TO jmax
+13:          cURL := Upper( aImages[i]:src )
+14:
+15:          IF "GIF" $ cURL
+16:             cURL := StrTran( cURL, "/IMAGES", "/GifImages" )
+17:          ELSE
+18:             cURL := StrTran( cURL, "/IMAGES", "/JpgImages" )
+19:          ENDIF
+20:
+21:          aImages[i]:src := cURL
+22:       NEXT
+23:
+24:       oDocument:saveFile( aFiles[i,1] )
+25:    NEXT
+26: RETURN
+</pre>
+<p class="Para">This program creates an array of HTML files (line #2) and iterates through
+this array. Each HTML file is loaded in line #8, and the image files
+referenced in the current HTML file are obtained in line #9. The instance
+variable <i>:images</i> of the HTML document object holds an array which
+references in each element a HTMLImageElement() object reflecting the &lt;img&gt;
+tag. The URL of an image file is the value of the attribute SRC, and this
+is obtained in line #13. The URL is changed in the program by the StrTran()
+function (line #16 and #18), and is assigned to <i>:src</i> (line #21) before
+the HTML file is written back to disk (line #24).
+
+</p><p class="Para">This example program clearly demonstrates the power of HRF classes since
+it is possible to update all URLs for image files in any number of HTML files
+using only 26 lines of Xbase++ code. The key logic for the program is
+provided by a single instance variable of the HTMLDocument class:
+<i>:images</i>. It contains an array which holds references to all
+HTMLImageElement() objects, i.e. this array can be used to modify all
+&lt;img&gt; tags contained in a HTML file.
+
+</p><p class="Para">The <i>:images</i> instance variable is just one example to demonstrate
+that you can access a collection of same HTML tags contained in a HTML file.
+There are more instance variables containing arrays of HRF objects.
+The complete list is: <i>:anchors</i>, <i>:applets</i>, <i>:forms</i>, <i>:images</i>
+and <i>:links</i>. Each array contains objects of the same HRF class.
+
+</p><p class="Para"></p><p class="Para"><b>Useful links</b>
+</p><p class="Para"><a id="HRF-00230-0000" href="HTMLAnchorElement().html">HTMLAnchorElement() class reference</a>
+</p><p class="Para"><a id="HRF-00240-0000" href="HTMLAppletElement().html">HTMLAppletElement() class reference</a>
+</p><p class="Para"><a id="HRF-00390-0000" href="HTMLFormElement().html">HTMLFormElement() class reference</a>
+</p><p class="Para"><a id="HRF-00470-0000" href="HTMLImageElement().html">HTMLImageElement() class reference</a>
+</p><p class="Para"><a id="HRF-00530-0000" href="HTMLLinkElement().html">HTMLLinkElement() class reference</a>
+</p><p class="Para"><a id="HRF-00160-0000" href="HTML_tag_manipulation.html">Next topic</a>
+
+
+</p></div><!-- id="content" -->
+</body>
+</html>

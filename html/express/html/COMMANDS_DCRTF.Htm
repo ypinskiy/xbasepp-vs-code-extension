@@ -1,0 +1,283 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCRTF</h2>
+<h3>Create a RTF editor object for displaying with GUI reader</h3>
+ The command @..DCRTF creates a RTF Editor object and 
+ adds the object to the array named GETLIST which is later
+ processed by the DC_READGUI() function or by the DCREAD GUI
+ command.  The GETLIST array must be first declared and 
+ initialized to the value of {}.  The command DCREAD GUI activates 
+ the edit mode for all objects found in the GetList array. 
+ A Getlist object remains stored as long as it is referenced 
+ in an array or by a variable.  The commands CLEAR and 
+ CLEAR GETS assign an empty array to the GetList variable. 
+ This also occurs after the completion of the DCREAD command 
+ if it is called without the SAVE option, causing all Get 
+ objects referenced by the GetList array to be released. <br><br> @..DCRTF objects can be combined with any objects that
+ that use the DCDIALOG system, such as @..DCSAY..GET, 
+ @..DCRADIO, @..DCPUSHBUTTON or @..DCMULTILINE.<br><br>
+<h3>Syntax:</h3><pre>@ &#060nRow&#062 [,&#060nCol&#062]  DCRTF                                          ;
+                [<a href=#DCRTF:VAR>VAR</a> &#060uVar&#062]                                                ;
+                [<a href=#DCRTF:OBJECT>OBJECT</a> &#060oObject&#062]                                          ;
+                [<a href=#DCRTF:SIZE>SIZE</a> &#060nWidth&#062 [,&#060nHeight&#062]]                                ;
+                [<a href=#DCRTF:PARENT>PARENT</a> &#060oParent&#062]                                          ;
+                [<a href=#DCRTF:PARENTID>PARENTID</a> &#060cPID&#062]                                           ;
+                [<a href=#DCRTF:MESSAGE>MESSAGE</a> &#060cMsg&#062 [INTO &#060oMsg&#062]]                              ;
+                [<a href=#DCRTF:WHEN>WHEN</a> &#060bWhen&#062]                                              ;
+                [<a href=#DCRTF:HIDE>HIDE</a> &#060bHide&#062]                                              ;
+                [<a href=#DCRTF:HELPCODE>HELPCODE</a> &#060cHelpCode&#062]                                      ;
+                [<a href=#DCRTF:PRESENTATION>PRESENTATION</a> &#060aPres&#062]                                      ;
+                [<a href=#DCRTF:TITLE>TITLE</a> &#060cTitle&#062]                                            ;
+                [<a href=#DCRTF:TOOLTIP>TOOLTIP</a> &#060cToolTip&#062]                                        ;
+                [<a href=#DCRTF:CURSOR>CURSOR</a> &#060nCursor&#062]                                          ;
+                [<a href=#DCRTF:CARGO>CARGO</a> &#060xCargo&#062]                                            ;
+                [<a href=#DCRTF:EVAL>EVAL</a> &#060bEval&#062]                                              ;
+                [<a href=#DCRTF:PREEVAL>PREEVAL</a> &#060bPreEval&#062]                                        ;
+                [<a href=#DCRTF:POSTEVAL>POSTEVAL</a> &#060bPostEval&#062]                                      ;
+                [<a href=#DCRTF:PIXEL>PIXEL</a>]                              ;
+                [<a href=#DCRTF:RELATIVE>RELATIVE</a> &#060oRel&#062]                                           ;
+                [<a href=#DCRTF:ID>ID</a> &#060cId&#062]                                                  ;
+                [<a href=#DCRTF:ACCELKEY>ACCELKEY</a> &#060nAccel&#062]                                         ;
+                [<a href=#DCRTF:GOTFOCUS>GOTFOCUS</a> &#060bGotFocus&#062]                                      ;
+                [<a href=#DCRTF:LOSTFOCUS>LOSTFOCUS</a> &#060bLostFocus&#062]                                    ;
+                [<a href=#DCRTF:TABSTOP>TABSTOP</a>]                     ;
+                [<a href=#DCRTF:NOTABSTOP>NOTABSTOP</a>]              ;
+                [<a href=#DCRTF:TABGROUP>TABGROUP</a> &#060nTabGroup&#062]                                      ;
+                [<a href=#DCRTF:VISIBLE>VISIBLE</a>]                      ;
+                [<a href=#DCRTF:INVISIBLE>INVISIBLE</a>]               ;
+                [<a href=#DCRTF:GROUP>GROUP</a> &#060cGroup&#062]                                            ;
+                [<a href=#DCRTF:CLASS>CLASS</a> &#060bcClass&#062]                                           ;
+                [<a href=#DCRTF:RESIZE>RESIZE</a> &#060aReSize&#062 [SCALEFONT]]                        ;
+                [<a href=#DCRTF:APPEARANCE>APPEARANCE</a> &#060nAppearance&#062]                                  ;
+                [<a href=#DCRTF:MAXLENGTH>MAXLENGTH</a> &#060nMaxLen&#062]                                       ;
+                [<a href=#DCRTF:RIGHTMARGIN>RIGHTMARGIN</a> &#060nRightMargin&#062]                                ;
+                [<a href=#DCRTF:SCROLLBARS>SCROLLBARS</a> &#060nScrollBars&#062]                                  ;
+                [<a href=#DCRTF:POPUPMENU>POPUPMENU</a> &#060oPopupMenu&#062]                                    ;
+                [<a href=#DCRTF:USEPOPUPMENU>USEPOPUPMENU</a>]      ;
+                [<a href=#DCRTF:BULLETINDENT>BULLETINDENT</a> &#060nBulletIndent&#062]                              ;
+                [<a href=#DCRTF:HIDESELECTION>HIDESELECTION</a>]           ;
+                [<a href=#DCRTF:LOCKED>LOCKED</a>]                      ;
+                [<a href=#DCRTF:FILE>FILE</a> &#060cFileName&#062]                                          ;
+                [<a href=#DCRTF:SELCHANGE>SELCHANGE</a> &#060bSelChange&#062]                                    ;
+                [<a href=#DCRTF:CHANGE>CHANGE</a> &#060bChange&#062]  ;                                        ;
+                [<a href=#DCRTF:DRAG>DRAG</a> &#060bDrag&#062 [DIALOG &#060bDD&#062] ;
+                [<a href=#DCRTF:DROP>DROP</a> &#060bDrop&#062 [CURSOR &#060nDropCursor&#062] ;
+                [<a href=#DCRTF:SUBCLASS>SUBCLASS</a> &#060cSubClass&#062]
+
+</pre>
+<h3>Arguments:</h3><pre>&#060nRow&#062, &#060nCol&#062 are the coordinates on the screen.  
+Coordinates are always relative to position 0,0 ie. Top,Left 
+<a name="DCRTF:RELATIVE"></a>of the parent object, unless the RELATIVE &#060oRel&#062 argument is
+used.  If no parent is assigned, then the parent is the Dialog
+<a name="DCRTF:PIXEL"></a>box.  IF the PIXEL option is set to .TRUE. in DCGETOPTIONS, 
+then the numbers are in pixels otherwise they are in standard 
+text-based coordinates.  You can also force the pixel
+mode by including PIXEL as a command argument.
+
+<a name="DCRTF:OBJECT"></a>OBJECT &#060oObject&#062 is the name of the variable to assign as a 
+storage place for this object.
+
+RELATIVE &#060oRel&#062 is an optional object in the Getlist which
+determines the start coordinates of this object.  If this
+option is used, then the &#060nSrow&#062, &#060nSCol&#062 coordinates are
+relative to the starting coordinates of &#060oRel&#062 rather than
+the parent object.  
+
+<a name="DCRTF:SIZE"></a>SIZE &#060nWidth&#062, &#060nHeight&#062 defines the size of the object.
+If no size is given, then the object will be automatically
+sized to fit the caption.  IF the PIXEL option is set to .TRUE.
+in DCGETOPTIONS, then the numbers are in pixels otherwise they 
+are in standard text-based coordinates.  You can also force the 
+pixel mode by including PIXEL in the command.
+
+<a name="DCRTF:PARENT"></a>PARENT &#060oParent&#062 is the name of the variable that was assigned to
+the parent object for this object.  Only use this clause if you 
+are placing this object onto another dialogue object. If this
+argument is not passed then the parent will be the object set
+with the DCSETPARENT command. 
+
+<a name="DCRTF:PARENTID"></a>PARENTID &#060cParentID&#062 may be used in lieu of the PARENT &#060oParent&#062
+<a name="DCRTF:ID"></a>clause.  This identifies the ID of the parent instead of the
+parent's object variable name.
+
+<a name="DCRTF:PRESENTATION"></a>PRESENTATION &#060aPres&#062 is a two-dimensional array. If specified,
+this contains presentation parameters for the Static object.
+The first column of the array must contain #define constants 
+from the XBP.CH file starting with the prefix XBP_PP_. These 
+constants define the presentation parameters that can be set 
+for the object and include colors and fonts. The second column 
+of the array in &#060aPres&#062 contains the value for each setting. 
+These are also generally set using #define constants from the
+GRA.CH file.
+
+<a name="DCRTF:PREEVAL"></a>PREEVAL &#060bPreEval&#062 is a code block to be evaluated by the GUI 
+reader before the Xbase Parts object is created.  The object is
+passed to the code block.
+
+<a name="DCRTF:POSTEVAL"></a>POSTEVAL &#060bPostEval&#062 is a code block to be evaluated by the GUI reader
+after the Xbase Parts object is created.  The object is passed
+to the code block.
+
+<a name="DCRTF:CARGO"></a>CARGO &#060xCargo&#062 is any kind of data you wish to to add to the
+:cargo container for this object.  The cargo may be accessed
+at any time via the :cargo exported variable, however it will not
+be stored in the same manner it is entered.  The :cargo container
+of DCDIALOG objects is an array of at least three elements:
+
+ [1] - A numeric value that is a pointer to the Getlist array
+       for this object.
+
+ [2] - A pointer to the GetList array.
+
+ [3] - The value of &#060xCargo&#062.
+
+ [4] and up - optional values added by the GUI reader.
+
+ID &#060cId&#062 is a unique identifier for this object.  This ID is used
+with functions like DC_GETORIGUPDATED() to determine the status
+of a get object.
+
+<a name="DCRTF:TITLE"></a>TITLE &#060cTitle&#062 is a title to assign to this object.  The title
+is not displayed on the screen but is simply a description of the
+get object which is saved in the GetList.
+
+<a name="DCRTF:HIDE"></a>HIDE &#060bHide&#062 is a code block that is evaluated in the event loop.
+This code block must return a logical value.  If the value 
+returned is .TRUE. then the object will be hidden from view.  If
+the value returned is .FALSE. then the object will be displayed.
+The object is passed as a parameter to the code block.
+
+<a name="DCRTF:GROUP"></a>GROUP &#060cGroup&#062 is a "group" name (case-sensitive) to assign to
+this GetList object.  Assignment to a group makes it possible to
+perform operations only on GetList items which are members of a
+specified group, using functions such as DC_GetRefresh() or 
+DC_ReadGui().
+
+<a name="DCRTF:VISIBLE"></a>VISIBLE determines whether the object is visible immediately after
+the call to the method :create() . By default the object follows
+the VISIBLE clause of the DCGETOPTIONS command.  Use the 
+<a name="DCRTF:INVISIBLE"></a>INVISIBLE clause to override the VISIBLE clause of DCGETOPTIONS
+
+<a name="DCRTF:RESIZE"></a>RESIZE &#060aResize&#062 is an optional array of two (2) elements
+used for resizing and repositioning the object when the parent
+is resized.
+
+NOTE: RESIZE is to be used in conjunction with the RESIZE clause
+      of DCGETOPTIONS. See the RESIZE clause of DCGETOPTIONS for 
+      examples. 
+
+<a name="DCRTF:APPEARANCE"></a>APPEARANCE &#060nAppearance&#062 determines the appearance ofthe control.
+The following options are defined in XBP.CH.
+
+  XBP_APPEARANCE_FLAT   Flat style                                             
+
+  XBP_APPEARANCE_3D *)  Three-dimensional style, object display a 3D border    
+
+ *) Default value
+
+<a name="DCRTF:MAXLENGTH"></a>MAXLENGTH &#060nMaxLength&#062 is a numerical value that specifies the maximum 
+number of characters the XbpRtf object can hold. If the value 0 is 
+assigned to &#060nMaxLength&#062 (default), the number of characters that can 
+be entered into the edit control is not restricted and is limited only 
+by available memory. 
+
+<a name="DCRTF:RIGHTMARGIN"></a>RIGHTMARGIN &#060nRightMargin&#062 is a numeric value that specifies the right 
+margin. Text entered into the XbpRtf object is wrapped at or centered 
+with respect to the margin specified in &#060nRightMargin&#062 . The value 
+is interpreted as an offset from the XbpRtf object's right edge.
+
+<a name="DCRTF:SCROLLBARS"></a>SCROLLBARS &#060nScrollBars&#062 is a numeric value used to determine the 
+scrollbars on the object.  
+
+  Constant             Description                                        
+
+  XBP_SCROLLBAR_NONE   No scroll bar is displayed                         
+ 
+  XBP_SCROLLBAR_HORIZ  Horizontal scroll bar is displayed if text
+                       buffer is wider than can be displayed              
+
+  XBP_SCROLLBAR_VERT   Vertical scroll bar is displayed if text buffer
+                       has more lines than fit into display area          
+
+The contants XBP_SCROLLBAR_HORIZ and XBP_SCROLLBAR_VERT can be combined 
+to have the XbpRtf object display both a horizontal and a vertical scroll
+bar, if required. To do that, the contants must be added. 
+
+
+<a name="DCRTF:POPUPMENU"></a>POPUPMENU &#060oPopupMenu&#062 contains an object derived from the XbpMenu class. 
+The menu object is used to display a popup menu if the user presses the 
+right mouse button over the edit control. The menu is opened also if the 
+SHIFT+F10 key combination is entered. If &#060oPopupMenu&#062 contains the value 
+NIL, a default menu is used that contains menu items for copying, pasting 
+and deleting text. 
+
+The display of the object's popup menu can be switched off by assigning 
+the value .F. (FALSE) to the instance variable :usePopupMenu. 
+
+<a name="DCRTF:BULLETINDENT"></a>BULLETINDENT &#060nBulletIndent&#062 defines the indentation used for paragraphs 
+preceeded by a bullet. To preceeded a paragraph with a bullet, the 
+:selBullet instance variable must be set to .T. (TRUE). 
+
+<a name="DCRTF:HIDESELECTION"></a>HIDESELECTION The specifies whether selected text should remain 
+highlighted when the XbpRtf object loses the input focus. Per default, 
+selected text is displayed highlighted only when the edit control has 
+input focus. To change that behviour, an Xbase++ application can assign 
+the value .F. (FALSE) to the :hideSelection instance variable. 
+
+<a name="DCRTF:LOCKED"></a>LOCKED or the :locked instance variable specifies whether the XbpRtf 
+object is currently locked. If .T. (TRUE) is assigned to this instance 
+variable, text in the edit control cannot be edited. 
+
+Note: The value contained in :locked superceeds that in the :selReadOnly 
+instance variable. If :locked is TRUE, the text cannot be edited, 
+irrespective of the value assigned to :selReadOnly . 
+
+<a name="DCRTF:FILE"></a>FILE &#060cFileName&#062 is the name of the file to load into the RTF control.
+
+<a name="DCRTF:SELCHANGE"></a>SELCHANGE &#060bSelChange&#062 is a callback codeblock {| uNIL1, uNIL2, self | ... }
+to evaluate when the contents of the XbpRtf object's text buffer changes. 
+This usually indicates that the user has moved the cursor in the text buffer. 
+
+<a name="DCRTF:CHANGE"></a>CHANGE &#060bChange&#062 is a callback codeblock {| uNIL1, uNIL2, self | ... }      
+to evaluate when the selection in the text buffer is changed.
+
+<a name="DCRTF:DRAG"></a>DRAG &#060bDrag&#062 is a codeblock to evaluate when the left mouse button
+is clicked in the object and the drag is started.  The return 
+value of the code block will be stored in memory to be later
+retrieved by the Drop operation. A pointer to the clicked on
+object is passed to the code block.
+
+DIALOG &#060bDD&#062 is a codeblock that will evaluate when the drag is
+started.  This is used to call a function that will create a 
+dialog window which will move with the mouse during the drag.
+The dialog window will be destroyed upon the drop operation
+or the release of the mouse.
+
+Ex: DRAG {|o|o:getData()} DIALOG {|mp1,mp2,oXbp|DragDialog(mp1,mp2,oXbp)} ;
+
+<a name="DCRTF:DROP"></a>DROP &#060bDrop&#062 is a codeblock to evaluate when the left mouse button
+is released in the object and the drag is ended.  A pointer to
+the object and the value stored in memory at the start of the
+Drag are passed to the code block.
+
+<a name="DCRTF:CURSOR"></a>CURSOR &#060nDropCursor&#062 is the mouse cursor that will show when it
+is moved over this object during a drag operation.
+
+Ex: DROP {|o,x|o:setData(x),o:invalidateRect()} ;
+       CURSOR CURSOR POINTER_DATADROP_ASSIGN 
+
+<a name="DCRTF:SUBCLASS"></a>SUBCLASS &#060cSubClass&#062 is a string containing a class name that
+will be used to create the class, rather than DC_XbpRtf().
+This class should inherit from DC_XbpRtf().
+See the example in \exp19\samples\subclass.
+
+
+
+
+
+</pre>
+<h3>Notes:</h3> The object created by @ DCRTF is an object of the XbpRTF() class, therefore it can be manipulated with any iVar or method supported by XbpRTF().
+<h3>Examples:</h3><pre>See the example in SAMPLES\RTF</pre>
+<h3>Files:</h3><pre>DCDIALOG.CH</pre>
+</html>

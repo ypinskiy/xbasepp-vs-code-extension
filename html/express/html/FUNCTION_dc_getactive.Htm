@@ -1,0 +1,47 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_getactive()</h2>
+<h3>Return the currently active GET object</h3>
+ DC_GETACTIVE() is an environment function that provides access
+ to the active GET object during a READ.  The current active Get 
+ object is the one with input focus at the time DC_GETACTIVE() is 
+ called.
+
+<h3>Syntax:</h3><pre>DC_GetActive () -&#062 oGet                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+
+</pre>
+<h3>Returns:</h3><pre> DC_GETACTIVE() returns the current active Get object within the 
+ current READ by DC_READMODAL().  If there is no READ active when
+ DC_GETACTIVE() is called, it returns NIL.
+</pre>
+<h3>Arguments:</h3><pre> NONE
+</pre>
+<h3>Notes:</h3> DC_GETACTIVE() works with DC_READMODAL() in the same way that Clipper's GETACTIVE() works with READMODAL().
+<h3>Examples:</h3><pre> // This code uses a WHEN clause to force control to branch to a
+ // special reader function.  Within this function, DC_GETACTIVE() 
+ // retrieves the active Get object:
+
+ GetList := {}
+ @ 10, 10 GET x
+ @ 11, 10 GET y WHEN MyReader()
+ @ 12, 10 GET z
+ dc_readmodal( GetList )
+
+ // Called just before second get (above)
+ // becomes current
+ FUNCTION MyReader
+ LOCAL objGet               // Active Get holder
+ objGet := DC_GETACTIVE()      // Retrieve current
+                               // active Get
+ BarCodeRead( objGet )
+ RETURN (.F.)               // Causes Get to be
+                            // skipped in READ
+
+
+ 
+</pre>
+<h3>Files:</h3><pre>_DCGETSY.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_readmodal.HTM">dc_readmodal()</A>
+</pre>
+</html>

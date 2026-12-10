@@ -1,0 +1,127 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DbContinue()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-03930-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-03940-0000" href="DbCopyExtStruct().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-03920-0000" href="DbCommitAll().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DbContinue().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DbContinue().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DbContinue().html#Example')">Example</a>
+</li>
+<li>
+<a href="DbContinue().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DbContinue()</h1>
+<a id="REF-03930-0010"></a><p class="descr">Continues a sequential search defined by DbLocate().
+
+</p>
+<a name="syntax" /><pre class="Syntax">DbContinue() --&gt; lFound
+</pre>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function DbContinue() returns the value .T. (true) when another data
+record was found matching the search condition defined by DbLocate().
+.F. (false) is returned if no additional matching records are found.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function DbLocate() defines a search condition for each work area
+that is the subject of a sequential search for matching records in
+that work area. The search is also initiated by DbLocate() and continued
+using DbContinue(). In this way all records in a work area matching
+a search condition can be found.
+</p><p class="Para">The function DbContinue() moves the record pointer in the work area
+until a matching record is found. The matching record becomes
+the current record and DbContinue() returns the value .T. (true). The
+function Found() can also be used to test the result of a DbContinue().
+If no matching record is found, the return value is .F. (false) and
+the record pointer is positioned after the last record. In this
+case, the function Eof() returns the value .T. (true).
+</p><p class="Para">If DbContinue() is called without the alias operator, the search occurs
+in the current work area. This is identical to executing the command
+CONTINUE.
+</p>
+<h3 class="Heading" id="REF-03930-0090"><a name="Example">DbContinue() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// Using DbLocate() and DbContinue(), the example lists
+// all employees from a personnel database belonging to a
+// specific department.
+
+   PROCEDURE MAIN
+      LOCAL cDepartment := "S-DEV"
+      FIELD EmployeeNo, LastName, FirstName
+
+      DbUseArea( .T.,, "Employee" )
+
+      DbLocate( {|| FIELD-&gt;DeptNo = cDepartment } )
+
+      IF Found()
+         ? "Employees in department:", cDepartment
+         ? EmployeeNo, LastName, FirstName
+
+         DO WHILE DbContinue()
+            ? EmployeeNo, LastName, FirstName
+         ENDDO
+      ENDIF
+
+      DbCloseArea()
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DbLocate().html">DbLocate()</a>
+<br>
+<a href="DbSeek().html">DbSeek()</a>
+<br>
+<a href="Found().html">Found()</a>
+<br>
+<a href="LOCATE.html">LOCATE</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

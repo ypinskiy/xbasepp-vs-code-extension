@@ -1,0 +1,69 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>How to adapt the resulting Xbase++ data type to my needs?</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="ODBC-00420-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CRR";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="ODBC-00430-0000" href="Defining_the_data_types_for_table_columns.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="ODBC-00410-0000" href="Which_data_types_are_present_in_a_table_.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">How to adapt the resulting Xbase++ data type to my needs?</span>
+<p class="Para">Some SQL data types do not match perfectly with Xbase++ data types. The
+data type mapping may even lead to loss of data. On the other hand, not
+all data stored in SQL tables may be relevant for Xbase++ applications.
+A good example for this is the data type TIMESTAMP which contains both,
+date and time information. By default, this data type is mapped to the
+DDL type "T" and to the DML type "C". However, if the time information stored
+in the SQL table column is not used in the Xbase++ application, it is
+more convenient to map TIMESTAMP to "D" (Date). The default data type
+mapping can be changed on a per column basis after the table is opened.
+For example:
+
+</p><pre class="Code">   #include "Odbcdbe.ch"
+   #include "types.ch"
+
+   USE Customer
+
+   // assume column #3 is of type TIMESTAMP, mapped to "T",
+   // In Xbase++ we want to use this column as a Date type
+   DbInfo( ODBCDBO_ODBC_TO_XPP, {{3, XPP_DATE}} )
+</pre>
+<p class="Para">The third column is now used as the Xbase++ data type "D" (date).
+Note, however, that not every type can be remapped to any other
+data type. If the remapping was not successful, the returning
+data type for this column will be undefined and its value NIL.
+
+</p><p class="Para">A general data type mapping problem occurs when using SQL types like
+DATETIME, TIMESTAMP etc. They are mapped to XPP_TIMESTAMP by default,
+but sometimes only the date-part is of interest. It is possible to
+map all fields of those types to the data type XPP_DATE by calling:
+</p><pre class="Code">   oSession:setProperty(ODBCSSN_TIMESTAMP_AS_DATE, .T.)
+</pre>
+</div><!-- id="content" -->
+</body>
+</html>

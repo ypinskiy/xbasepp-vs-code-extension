@@ -1,0 +1,500 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Data type mapping</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="ODBC-00380-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CRR";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="ODBC-00390-0000" href="ODBC_data_types.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="ODBC-00370-0000" href="Header_and_library_files.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Data type mapping</span>
+<p class="Para">When Xbase++ is used as the data definition language (DDL) and
+data manipulation language (DML) for non-Xbase databases, an application
+programmer must take into account the differences that may exist between
+an Xbase database and a foreign database. This applies mainly to the
+data types supported by a DBMS which requires to match different data
+types when the DBMS supports other or more data types
+than are available in Xbase++.
+
+</p><p class="Para">An SQL DBMS, for example, supports different numeric data types  - such
+as integer, float or real -  while there is only one numeric data type
+in Xbase++. This requires the ODBCDBE to match data types and to convert data
+when data is read from or written to an SQL table by an Xbase++ application.
+This is done automatically and is referred to as Data Type Mapping.
+All numeric data types supported by a DBMS are mapped to one numeric
+data type in an Xbase++ program. Likewise, the data type Logical of
+an Xbase++ program is mapped to the data type Bit in an SQL table,
+because Logical is a data type of Xbase languages and does not exist
+in SQL databases. Logical, however, is equivalent to Bit.
+
+
+</p><p class="Para">Xbase++ data types are identified by a single letter, equivalent to
+the return value of the ValType() function. In contrast, data types
+of non-Xbase databases are usually identified by symbolic names. This
+requires a programmer to know what data types are present in an
+SQL table and what data type a particular value stored in the table
+will have when it is assigned to a memory variable in the Xbase++ program.
+The latter raises another issue: some data types cannot exist in memory
+but only in tables. An example is variable-length text stored in a memo
+field of a DBF table. Assume a memo field having the name NOTES:
+</p><pre class="Code">   ? Valtype( FIELD-&gt;NOTES )  // result: M
+
+   cText := FIELD-&gt;NOTES      // assign contents of field to variable
+
+   ? Valtype( cText )         // result: C
+</pre>
+<p class="Para">These three lines of code demonstrate that data type mapping exists already
+in Xbase++ (and other Xbase languages). The data type of the field value is
+"M" (Memo), and it becomes "C" (Character) when the field value is assigned
+to a memory variable. Since Xbase++ can be used as data definition language
+(DDL) and data manipulation language (DML), it is important to distinguish
+data type mapping for data definition and data manipulation. Data
+definition means: creation of tables (CREATE FROM, DbCreate()), and data
+manipulation covers reading/writing of values stored in fields, or table
+columns (REPLACE, FieldGet(), FieldPut()). For example, it makes a
+difference if two fields are defined having datatypes "C" and "M", but it
+makes no difference when the value of either field is manipulated.
+
+</p><p class="Para">The distinction between DML and DDL is of minor importance as long as data
+is stored in DBF tables. However, it becomes important when data sources are
+created or accessed via the ODBCDBE. In this case, data type mapping may be
+different for data definition and data manipulation. This depends on the
+data types supported by the data source. For example, the ODBCDBE is able
+to create an SQL table having columns of different numeric data types.
+Xbase++, used as the DDL, supports different numeric data types for the data
+definition. In contrast, Xbase++, used as the DML, makes no difference between
+numeric data types when data is manipulated in an application program.
+
+</p><p class="Para">Xbase programmers are usually not aware of the difference between DDL and
+DML since the same programming language is used for both, data definition
+and data manipulation. In addition, all Xbase programming languages
+hide data type mapping from a programmer, and so does Xbase++/ODBCDBE (the
+value of a memo field has type "M" and is mapped to type "C" when it is
+assigned to a memory variable). However, data type mapping
+is an important issue when non-Xbase databases are accessed. There is a
+data type mapping between DDL data types and DML data types, and a mapping
+between Xbase data types and non-Xbase data types. To be able to distinguish
+the data types from their origin, the following terms are used:
+
+</p><p CLASS="details" style="padding-left:10em">
+<span CLASS="label" style="white-space:nowrap; min-width:10em;margin-left:-10em">
+<b>DDL-type</b>
+</span>
+Data type for the data definition with Xbase++. A DDL-type is represented by
+a single letter used to define the data type of a database field. DDL-types
+are listed in the second column of the DbStruct() array.
+
+
+</p>
+<p CLASS="details" style="padding-left:10em">
+<span CLASS="label" style="white-space:nowrap; min-width:10em;margin-left:-10em">
+<b>DML-type</b>
+</span>
+Data type for the data manipulation with Xbase++. A DML-type is represented
+by a single letter equivalent to the return value of the Valtype() function.
+
+
+</p>
+<p CLASS="details" style="padding-left:10em">
+<span CLASS="label" style="white-space:nowrap; min-width:10em;margin-left:-10em">
+<b>ODBC-type</b>
+</span>
+Data type exposed by the data source accessed via ODBCDBE.
+
+
+</p>
+<p CLASS="details" style="padding-left:10em">
+<span CLASS="label" style="white-space:nowrap; min-width:10em;margin-left:-10em">
+<b>DBMS-type</b>
+</span>
+Native data type of the data source. It is usually a symbolic name for
+non-Xbase databases.
+
+
+
+</p>
+</table><br>
+<p class="Para">Since ODBC-types are data source specific, the following documentation uses
+ODBC data types for explanations.
+
+
+</p><a id="ODBC-00380-0130"></a><p class="Para">
+<b>Data definition (DDL)</b>
+</p><p class="Para">When a table is created by an Xbase++ application, the table structure
+is defined in an array having four columns. The second column of the array
+contains letters representing the DDL-types for the table columns. The
+resulting ODBC-types are listed in the following table:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="4">DDL data type mapping</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Type description</td>
+
+<td class="xpprefcoltitle">DDL-type</td>
+
+<td class="xpprefcoltitle">DML-type</td>
+
+<td class="xpprefcoltitle">ODBC-type   *)</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="4"> *) #define constants come from the ODBC 3.0 SDK.  **) Maximum length depends on datasource. When the field length&gt;0 SQL_VARBINARY is used, if length==0 SQL_LONGVARBINARY is used  ***) Maximum length depends on datasource. When the field length&gt;0 SQL_VARCHAR is used, if length==0 SQL_LONGVARCHAR is used</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>Single bit value</td>
+<td>L</td>
+<td>L</td>
+<td>SQL_BIT</td>
+</tr>
+
+<tr>
+<td>Fixed length character string</td>
+<td>C</td>
+<td>C</td>
+<td>SQL_CHAR</td>
+</tr>
+
+<tr>
+<td>Date optionally combined with time</td>
+<td>D</td>
+<td>D</td>
+<td>SQL_DATETIME</td>
+</tr>
+
+<tr>
+<td>Numeric value with fixed decimal places</td>
+<td>N</td>
+<td>N</td>
+<td>SQL_NUMERIC</td>
+</tr>
+
+<tr>
+<td>Floating point numeric value</td>
+<td>F</td>
+<td>N</td>
+<td>SQL_FLOAT</td>
+</tr>
+
+<tr>
+<td>Signed integer  (-2^31, 2^32-1)</td>
+<td>I</td>
+<td>N</td>
+<td>SQL_INTEGER</td>
+</tr>
+
+<tr>
+<td>Variable length binary data  **)</td>
+<td>V</td>
+<td>C</td>
+<td>SQL_LONGVARBINARY or</td>
+</tr>
+
+<tr>
+<td>Variable length binary data  **)</td>
+<td>V</td>
+<td>C</td>
+<td>SQL_VARBINARY</td>
+</tr>
+
+<tr>
+<td>Variable length character string  ***)</td>
+<td>M</td>
+<td>C</td>
+<td>SQL_LONGVARCHAR or</td>
+</tr>
+
+<tr>
+<td>Variable length character string  ***)</td>
+<td>M</td>
+<td>C</td>
+<td>SQL_VARCHAR</td>
+</tr>
+
+<tr>
+<td>Time stamp</td>
+<td>T</td>
+<td>C</td>
+<td>SQL_TIMESTAMP</td>
+</tr>
+
+<tr>
+<td>Variable length binary data Maximum length must be set</td>
+<td>X</td>
+<td>C</td>
+<td>SQL_VARBINARY</td>
+</tr>
+
+<tr>
+<td>Fixed length wide character string (unicode)</td>
+<td>W</td>
+<td>C</td>
+<td>SQL_WCHAR</td>
+</tr>
+
+<tr>
+<td>Variable length wide character string (unicode)</td>
+<td>Q</td>
+<td>C</td>
+<td>SQL_WLONGVARCHAR</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<a id="ODBC-00380-0160"></a><p class="Para">
+<b>Data manipulation (DML)</b>
+</p><p class="Para">When a table is opened by the ODBCDBE, the ODBC-types are mapped to DML-types
+if a value of a field is assigned to a variable in memory. The DDL-types
+are listed in the DbStruct() array:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="4">DML data type mapping</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Type description</td>
+
+<td class="xpprefcoltitle">ODBC-type   *)</td>
+
+<td class="xpprefcoltitle">DDL-type</td>
+
+<td class="xpprefcoltitle">DML-type</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="4"> *) #define constants come from the ODBC 3.0 SDK</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>Signed integer (-2^63, 2^64-1)</td>
+<td>SQL_BIGINT</td>
+<td>N</td>
+<td>N</td>
+</tr>
+
+<tr>
+<td>Fixed length binary data</td>
+<td>SQL_BINARY</td>
+<td>X</td>
+<td>C</td>
+</tr>
+
+<tr>
+<td>Single bit value</td>
+<td>SQL_BIT</td>
+<td>L</td>
+<td>L</td>
+</tr>
+
+<tr>
+<td>Fixed length character string</td>
+<td>SQL_CHAR</td>
+<td>C</td>
+<td>C</td>
+</tr>
+
+<tr>
+<td>Date optionally combined with time</td>
+<td>SQL_DATETIME</td>
+<td>D</td>
+<td>D</td>
+</tr>
+
+<tr>
+<td>Numeric value with fixed decimal places</td>
+<td>SQL_DECIMAL</td>
+<td>N</td>
+<td>N</td>
+</tr>
+
+<tr>
+<td>Numeric value with "double" precision</td>
+<td>SQL_DOUBLE</td>
+<td>F</td>
+<td>N</td>
+</tr>
+
+<tr>
+<td>Floating point numeric value</td>
+<td>SQL_FLOAT</td>
+<td>F</td>
+<td>N</td>
+</tr>
+
+<tr>
+<td>Globally unique identifier</td>
+<td>SQL_GUID</td>
+<td>C</td>
+<td>C</td>
+</tr>
+
+<tr>
+<td>Signed integer (-2^31, 2^32-1)</td>
+<td>SQL_INTEGER</td>
+<td>I</td>
+<td>N</td>
+</tr>
+
+<tr>
+<td>Variable length binary data Maximum length is datasource dependent</td>
+<td>SQL_LONGVARBINARY</td>
+<td>V</td>
+<td>C</td>
+</tr>
+
+<tr>
+<td>Variable length character string Maximum length is datasource dependent</td>
+<td>SQL_LONGVARCHAR</td>
+<td>M</td>
+<td>C</td>
+</tr>
+
+<tr>
+<td>Signed numeric value</td>
+<td>SQL_NUMERIC</td>
+<td>N</td>
+<td>N</td>
+</tr>
+
+<tr>
+<td>Numeric value with "real" precision</td>
+<td>SQL_REAL</td>
+<td>F</td>
+<td>N</td>
+</tr>
+
+<tr>
+<td>Signed integer (-2^15, 2^16-1)</td>
+<td>SQL_SMALLINT</td>
+<td>N</td>
+<td>N</td>
+</tr>
+
+<tr>
+<td>Time</td>
+<td>SQL_TIME</td>
+<td>C</td>
+<td>C</td>
+</tr>
+
+<tr>
+<td>Signed integer (-2^7, 2^8-1)</td>
+<td>SQL_TINYINT</td>
+<td>N</td>
+<td>N</td>
+</tr>
+
+<tr>
+<td>Time stamp</td>
+<td>SQL_TIMESTAMP</td>
+<td>T</td>
+<td>C</td>
+</tr>
+
+<tr>
+<td>Variable length binary data</td>
+<td>SQL_VARBINARY</td>
+<td>V</td>
+<td>C</td>
+</tr>
+
+<tr>
+<td>Variable length character string</td>
+<td>SQL_VARCHAR</td>
+<td>M</td>
+<td>C</td>
+</tr>
+
+<tr>
+<td>Fixed length wide character string (unicode)</td>
+<td>SQL_WCHAR</td>
+<td>W</td>
+<td>C</td>
+</tr>
+
+<tr>
+<td>Variable length wide character string (unicode)</td>
+<td>SQL_WLONGVARCHAR</td>
+<td>Q</td>
+<td>C</td>
+</tr>
+
+<tr>
+<td>Variable length wide character string (unicode)</td>
+<td>SQL_WVARCHAR</td>
+<td>Q</td>
+<td>C</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</div><!-- id="content" -->
+</body>
+</html>

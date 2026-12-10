@@ -1,0 +1,69 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_cascadecoords()</h2>
+<h3>Returns coordinates to cascade a window</h3>
+DC_CASCADECOORD() returns an array of two coordinates.  These
+coordinates are calculated by scanning the childlist of an 
+object and finding the object with the lowest coordinates.  This
+allows for cascading of dialog windows.
+
+<h3>Syntax:</h3><pre>DC_CascadeCoords( [<a href=#dc_cascadecoords:oParent>&#060oParent&#062</a>], ;
+                  [<a href=#dc_cascadecoords:lTextBased>&#060lTextBased&#062</a>], ;
+                  [<a href=#dc_cascadecoords:aDefault>&#060aDefault&#062</a>], ;
+                  [<a href=#dc_cascadecoords:lTranslate>&#060lTranslate&#062</a>], ;
+                  [<a href=#dc_cascadecoords:oExclude>&#060oExclude&#062</a>] ) -&#062 aCoords
+
+
+                  
+
+</pre>
+<h3>Returns:</h3><pre> An array of two numeric coordinates:
+
+ Element 1 is the row.
+ Element 2 is the column.
+
+
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_cascadecoords:oParent"></a>&#060oParent&#062 is the dialog window to scan.  If no parameter is 
+passed the AppDeskTop() is the default.
+
+<a name="dc_cascadecoords:lTextBased"></a>&#060lTextBased&#062 will return text-based coordinates if .TRUE. 
+otherwise it will return pixel-based coordinates (default).
+
+<a name="dc_cascadecoords:aDefault"></a>&#060aDefault&#062 is an array of two coordinates to return if no 
+siblings were found.
+
+<a name="dc_cascadecoords:lTranslate"></a>&#060lTranslate&#062 if .TRUE. (default) will return coordinates
+translated with 0,0 at the top of the parent window.  If 
+.FALSE. the coordinates will be relative to 0,0 at the bottom
+of the parent window.
+
+<a name="dc_cascadecoords:oExclude"></a>&#060oExclude&#062 is a sibling object (an object in the childlist) to
+ignore when scanning the childlist.
+
+
+</pre>
+<h3>Examples:</h3><pre>/*
+This example will set the coordinates of a dialog window to
+cascaded coordinates relative to the lowest sibling on the
+desktop.  If there are no siblings, the current coordinates
+will be used.
+*/
+
+FUNCTION Xtest( oDlg )
+
+LOCAL aCoords, nRow, nCol
+
+nRow := oDlg:currentPos()[2]
+nCol := oDlg:currentPos()[1]
+
+aCoords := ;
+  DC_CascadeCoords(AppDesktop(),.f.,{nRow,nCol},.f.,oDlg)
+
+oDlg:setPos( { nCol, nRow } )
+
+RETURN nil
+</pre>
+<h3>Files:</h3><pre>_DCFUNCT.PRG, DCLIPX.LIB</pre>
+</html>

@@ -1,0 +1,174 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DbSkip()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04580-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04590-0000" href="DbSkipper().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04570-0000" href="DbSetScope().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DbSkip().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DbSkip().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DbSkip().html#Example')">Example</a>
+</li>
+<li>
+<a href="DbSkip().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DbSkip()</h1>
+<a id="REF-04580-0010"></a><p class="descr">Positions the record pointer relative to the current record.
+
+</p>
+<a name="syntax" /><pre class="Syntax">DbSkip( [&lt;nRecords&gt;] ) --&gt; NIL
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nRecords&gt;
+</dt><dd><p class="Para"><i>&lt;nRecords&gt;</i> is an integer specifying the number of records to
+move the record pointer. If <i>&lt;nRecords&gt;</i> is less than zero, the
+record pointer is moved backwards, otherwise it is moved forward. The
+default value for <i>&lt;nRecords&gt;</i> is 1. The function works on the basis
+of logical records.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of DbSkip() is always NIL.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The database function DbSkip() moves the record pointer in a work area
+by <i>&lt;nRecords&gt;</i> records. If the function is used without the
+alias operator, DbSkip() repositions the record pointer in the
+current work area.
+</p><p class="Para">If an attempt is made to move the record pointer in front of the first
+record, it is set to the first record and the function Bof()
+returns the value .T. (true). If an attempt is made to position the
+record pointer beyond the last record, it is set on the "phantom"
+record and the function Eof() returns the value .T. (true) (for DBF
+files this corresponds with the record pointer position LastRec()+1).
+</p><p class="Para">DbSkip() moves the record pointer on the basis of the logical data
+records in a work area. When an index and/or filter condition is active,
+logical order and filter conditions are considered.
+</p><p class="Para">The command SKIP can be used instead of DbSkip(). SKIP is effective only
+in the current work area.
+</p><p class="Para"><b>Note:</b> If <i>&lt;nRecords&gt;</i> is 0, DbSkip() attempts to reload the current
+record, furthermore current filter/scope and deleted conditions are evaluated.
+If the current record no longer is visible, DbSkip() moves the record
+pointer to the next visible record. This behaviour is different from Clipper's.
+</p>
+<h3 class="Heading" id="REF-04580-0130"><a name="Example">DbSkip() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, the effect of DbSkip() is illustrated
+
+   PROCEDURE Main
+      USE Customer NEW
+
+      ? RecNo()               // result: 1
+      ? LastRec()             // result: 100
+
+      DbSkip()
+      ? RecNo()               // result: 2
+
+      DbSkip(20)
+      ? RecNo()               // result: 22
+
+      DbSkip(-5)
+      ? RecNo()               // result: 17
+
+      DbSkip(-20)
+      ? RecNo()               // result: 1
+      ? Bof()                 // result: .T.
+
+      DbSkip(1000)
+      ? RecNo()               // result: 101
+      ? Eof()                 // result: .T.
+
+      USE
+   RETURN
+
+</pre><h3 class="Heading" id="REF-04580-0140"><a name="Example">Filter condition with DbSeek() and DbSkip() </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-04580-0140"></a><pre class="Code">// In this example, the addresses for all customers
+// with the name "Miller" are listed. Instead of using
+// DbSetFilter(), the filter effect is accomplished
+// faster using faster DbSeek() and then DbSkip() called
+// in a DO WHILE loop.
+
+   PROCEDURE Main
+      LOCAL cLastName := "MILLER"
+
+      USE Customer NEW EXCLUSIVE
+      INDEX ON Upper(LastName+FirstName) TO CustA
+      DbSeek( cLastName )
+
+      DO WHILE cLastName == Trim(Upper(Customer-&gt;LastName))
+         ? FirstName, LastName
+         ? Street
+         ? City + ",", State, Zip
+         ?
+         DbSkip()
+      ENDDO
+
+      CLOSE Customer
+
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Bof().html">Bof()</a>
+<br>
+<a href="DbGoBottom().html">DbGoBottom()</a>
+<br>
+<a href="DbGoTop().html">DbGoTop()</a>
+<br>
+<a href="DbSeek().html">DbSeek()</a>
+<br>
+<a href="Eof().html">Eof()</a>
+<br>
+<a href="GO.html">GO</a>
+<br>
+<a href="SKIP.html">SKIP</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

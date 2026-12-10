@@ -1,0 +1,232 @@
+<html>
+<head>
+<title>XbpIcon():draw()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link rel=stylesheet type="text/css" href="../css/xppref.css">
+</head>
+<body id="REF-01970-0590">
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<a name="top"></a>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-01970-1220" href="XbpIcon()$getBitmap().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-01970-0260" href="XbpIcon()$destroy().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="XbpIcon()$draw().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="Hd1">XbpIcon:draw()</h1>
+<a id="REF-01970-0600"></a><p class="Descr">Displays an icon.
+
+</p>
+<a name="syntax" /><pre class="Syntax">:draw( [&lt;oTargetPS&gt;]  , ;
+       &lt;aTargetRect&gt;  , ;
+       [&lt;nState&gt;] )  --&gt; lSuccess
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;oTargetPS&gt;
+</dt><dd><p class="Para">The optional argument <i>&lt;oTargetPS&gt;</i> specifies a presentation space
+where the icon is output. If <i>&lt;oTargetPS&gt;</i> equals NIL, the icon
+is output in the current window. If the current window is an XbpCrt
+window, the default value for <i>&lt;oTargetPS&gt;</i> is the return value of
+<i>SetAppWindow():presSpace()</i>. In all other cases, <i>&lt;oTargetPS&gt;</i> is
+not optional. A presentation space is either created
+(XbpPresSpace():new()) or the MicroPS of an Xbase Part is requested
+using the method <i>:lockPS()</i>.
+</p></dd><dt>&lt;aTargetRect&gt; := { &lt;nX1&gt;, &lt;nY1&gt; [,&lt;nX2&gt;, &lt;nY2&gt;] }
+</dt><dd><p class="Para"><i>&lt;aTargetRect&gt;</i> identifies the rectangular area in the presentation
+space <i>&lt;oTargetPS&gt;</i> where the icon is displayed. <i>&lt;nX1&gt;</i> and
+<i>&lt;nY1&gt;</i> specify the point for the lower left corner. <i>&lt;nX2&gt;</i> and
+<i>&lt;nY2&gt;</i> specify the upper right corner of the area. The coordinates
+<i>&lt;nX2&gt;</i> and <i>&lt;nY2&gt;</i> are optional. If they are not included, the
+icon is displayed with the dimensions specified in members <i>:xSize</i> 
+and <i>:ySize</i>.
+</p></dd><dt>&lt;nState&gt;
+</dt><dd><p class="Para">The optional parameter <i>&lt;nState&gt;</i> specifies the state the icon
+should be rendered in. Possible values for <i>&lt;nState&gt;</i> are listed in 
+the table below. Also see instance variable 
+<a id="REF-02680-1270" href="XbpWindow()$controlState.html">XbpWindow:ControlState</a>.
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Possible values for parameter &lt;nState&gt;</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2"> *) Default value</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>XBP_STATE_NORMAL *)</td>
+<td>Normal state; icon is drawn as saved on disk</td>
+</tr>
+
+<tr>
+<td>XBP_STATE_DISABLED</td>
+<td>Icon is drawn shaded to indicate disabled state</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">This method returns .T. (true) when the icon could be displayed,
+otherwise it returns .F. (false).
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The <i>:draw()</i> method displays the an icon image in the specified
+presentation space. The area the image is displayed in can be
+set using the parameter <i>&lt;aTargetRect&gt;</i>. If the size of the area
+specified differs from the icon dimensions in members <i>:xSize</i> 
+and <i>:ySize</i>, the icon is scaled.
+
+</p><p class="Para">Most icons use an internal mask to define transparent areas
+within the image. Method <i>:draw()</i> uses this information so that
+those areas are replaced with information from the underlying background. 
+
+</p><p class="Para"><b>Printing icons, using in segments:</b> 
+Printing icons is not supported under Windows. The same is true for
+rendering icons into graphical segments. If the presentation 
+space in parameter <i>&lt;oTargetPS&gt;</i> is associated with an XbpPrinter
+object, or if a graphical segment is opened using function GraSegOpen(),
+method <i>:draw()</i> may produce undesired effects. Transparent 
+areas in the icon may appear black, for example. A work-around for these 
+limitation is suggested in the example below.
+
+</p><p class="Para"><b>Example - 1</b>
+
+</p><p class="Para"><b> // Example for printing an icon</b>
+
+</p><pre class="Code">   #include "GRA.CH"
+   #include "XBP.CH"
+
+   // Change this to reference an .ICO file
+   #define ICONFILE  "c:\program files\alaska\xppw32\resource\icon\xppfd.ico"
+
+   PROCEDURE Main()
+
+    LOCAL oPS
+    LOCAL oIco
+    LOCAL oPrt
+
+      // Load an icon from disk
+      oIco := XbpIcon():New():Create()
+      oIco:LoadFile( ICONFILE )
+
+      // Create a presentation space and
+      // associate it with the default
+      //  printer
+      oPrt := XbpPrinter():New():Create()
+      oPS  := XbpPresSpace():New():Create( oPrt )
+
+      // Start a print job and send some 
+      // graphics to the printer, including
+      // an icon
+      oPrt:StartDoc()
+
+      GraSetColor( oPS, GRA_CLR_PALEGRAY )
+      GraBox( oPS, {500,500}, {1700,1000}, GRA_FILL )
+
+      PrintIcon( oPS, {600,600,900,900}, oIco )
+
+      GraSetColor( oPS, GRA_CLR_BLACK )
+      GraSetFont( oPS, XbpFont():New():Create("36.Arial Black") )
+      GraStringAt( oPS, {1100,700}, "Test output on printer" )
+
+      oPrt:EndDoc()
+
+      WAIT "Printing done, please press a key."
+
+   RETURN
+
+   // Print an icon to the presentation space
+   // in "oPS", which is assumed to be associated
+   // with a printer object. To do this, the
+   // icon is transferred to a bitmap object,
+   // which is device-independent. Transparent
+   // areas in the icon are replaced with the
+   // color set for area fills currently set 
+   // for the presentation space, see function
+   // GraSetAttrArea().
+   PROCEDURE PrintIcon( oPS, aRect, oIco )
+  
+    LOCAL oBmpTmp
+    LOCAL oPSTmp
+    LOCAL aAttrs
+      
+      IF Len(aRect) == 2
+         ASize( aRect, 4 )
+         aRect[3] := aRect[1] + oIco:XSize -1
+         aRect[4] := aRect[2] + oIco:XSize -1
+      ENDIF
+
+      // Create a presentation space associated
+      // with a temporary bitmap and transfer
+      // the icon into the PS. First clear the 
+      // background using the color set for
+      // area fills.
+      oBmpTmp := XbpBitmap():New():Create( oPS )
+      oPSTmp  := XbpPresSpace():New():Create()
+      oBmpTmp:PresSpace( oPSTmp )
+      oBmpTmp:Make( oIco:XSize, oIco:YSize )
+
+      aAttrs := GraSetAttrArea( oPS )
+      GraSetColor( oPSTmp, aAttrs[GRA_AA_COLOR] )
+      GraBox( oPSTmp, {0,0}, {oIco:XSize-1,oIco:YSize-1}, GRA_FILL )
+
+      oIco:Draw( oPSTmp, {0,0} )  
+
+      // Transfer the temporary bitmap to the
+      // printer
+      oBmpTmp:Draw( oPS, aRect,,, GRA_BLT_BBO_IGNORE )
+
+      oPSTmp:Destroy()
+      oBmpTmp:Destroy()
+   RETURN
+</pre>
+
+<a name="Bottom">&nbsp;</a>
+</body>
+</html>

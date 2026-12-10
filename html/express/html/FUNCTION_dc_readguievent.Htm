@@ -1,0 +1,101 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_readguievent()</h2>
+<h3>Create an event to control the GUI reader</h3>
+ DC_ReadGuiEvent() is used to control behavior of the DC_ReadGui()
+ function.  This function can be used to exit DC_ReadGui() or to
+ specify navigation methods.<br><br> The navigation modes take into consideration any WHEN clause 
+ and HIDE clause that is attached to objects and skips past those 
+ objects which are disabled or hidden.
+
+<h3>Syntax:</h3><pre>DC_ReadGuiEvent( <a href=#dc_readguievent:nEvent>&#060nEvent&#062</a>, ;
+                 <a href=#dc_readguievent:GetList>&#060GetList&#062</a> ) -&#062 lStatus
+
+</pre>
+<h3>Returns:</h3><pre> A logical .TRUE. if a new object was placed into focus, otherwise
+ a logical .FALSE.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_readguievent:nEvent"></a>&#060nEvent&#062 is a numeric value equivalent to one of the defined 
+values in the below table.  These definitions exist in 
+DCDIALOG.CH.
+
+   &#060nEvent&#062             Behavior
+  ------------          --------------------------------------------
+  DCGUI_CLEAR           Clear all events from queue
+  DCGUI_EXIT_OK         Exit the DC_ReadGui() reader event loop
+                        and return a logical .TRUE.
+  DCGUI_EXIT_ABORT      Exit the DC_ReadGui() reader event loop,
+                        restore all referenced memvar to their 
+                        original value and return a logical .FALSE.                        
+  DCGUI_MOVE_UP         Set focus to previous object in Get List
+  DCGUI_MOVE_DOWN       Set focus to next object in Get List
+  DCGUI_MOVE_TOP        Set focus to first object in Get List
+  DCGUI_MOVE_BOTTOM     Set focus to last object in Get List
+  DCGUI_MOVE_UP_PAR     Set focus to previous object in Get List that
+                        has the same parent as the current object.
+  DCGUI_MOVE_DOWN_PAR   Set focus to next object in Get List that
+                        has the same parent as the current object.
+  DCGUI_MOVE_TOP_PAR    Set focus to first object in Get List that
+                        has the same parent as the current object.
+  DCGUI_MOVE_BOTTOM_PAR Set focus to last object in Get List that
+                        has the same parent as the current object.
+
+<a name="dc_readguievent:GetList"></a>&#060GetList&#062 is the array containing the Get List.
+
+</pre>
+<h3>Examples:</h3><pre>#include 'dcdialog.ch'
+
+ PROCEDURE Xtest()
+
+ LOCAL GetList := {}, cDesc, cType, cSubType, cLocation, cComments, ;
+       oToolBar, GetOptions
+
+ USE COLLECT NEW
+
+ cDesc := COLLECT-&#062descrip
+ cType := COLLECT-&#062type
+ cSubType := COLLECT-&#062sub_type
+ cLocation := COLLECT-&#062location
+ cComments := COLLECT-&#062comments
+
+ @ 5,1 DCSAY 'Description' GET cDesc
+ @ 6,1 DCSAY '       Type' GET cType
+ @ 7,1 DCSAY '   Sub-Type' GET cSubType
+ @ 8,1 DCSAY '   Location' GET cLocation
+ @ 9,1 DCSAY '   Comments' GET cComments
+
+ DCTOOLBAR oToolBar
+
+ DCADDBUTTON CAPTION 'First Field' SIZE 10 PARENT oToolBar ;
+    ACTION {||DC_ReadGuiEvent(DCGUI_MOVE_TOP_PAR,GetList)}
+
+ DCADDBUTTON CAPTION 'Next Field' SIZE 10 PARENT oToolBar ;
+    ACTION {||DC_ReadGuiEvent(DCGUI_MOVE_DOWN_PAR,GetList)}
+
+ DCADDBUTTON CAPTION 'Previous Field' SIZE 10 PARENT oToolBar ;
+    ACTION {||DC_ReadGuiEvent(DCGUI_MOVE_UP_PAR,GetList)}
+
+ DCADDBUTTON CAPTION 'Last Field' SIZE 10 PARENT oToolBar ;
+    ACTION {||DC_ReadGuiEvent(DCGUI_MOVE_BOTTOM_PAR,GetList)}
+
+ DCADDBUTTON CAPTION 'Save' SIZE 10 PARENT oToolBar ;
+    ACTION {||DC_ReadGuiEvent(DCGUI_EXIT_OK,GetList)}
+
+ DCADDBUTTON CAPTION 'Abort' SIZE 10 PARENT oToolBar ;
+    ACTION {||DC_ReadGuiEvent(DCGUI_EXIT_ABORT,GetList)}
+
+ DCGETOPTIONS   ;
+   WINDOW HEIGHT 300 ;
+   WINDOW WIDTH 500
+
+ DCREAD GUI OPTIONS GetOptions
+
+ RETURN
+
+</pre>
+<h3>Files:</h3><pre>_DCGETBX.PRG, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_readgui.HTM">dc_readgui()</A>
+   <A HREF="FUNCTION_dc_readguieventloop.HTM">dc_readguieventloop()</A>
+</pre>
+</html>

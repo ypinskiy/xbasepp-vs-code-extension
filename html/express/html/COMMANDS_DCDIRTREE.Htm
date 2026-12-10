@@ -1,0 +1,269 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCDIRTREE</h2>
+<h3>Create a DIRECTORY TREE object for displaying with GUI reader</h3>
+ The command @..DCDIRTREE creates a new Directory Tree object
+ and adds the object to the array named GETLIST which is later
+ processed by the DC_READGGUI() function or by the DCREAD GUI 
+ command.  The GETLIST array must be first declared and 
+ initialized to the value of {}.  The command DCREAD GUI activates 
+ the edit mode for all objects found in the GetList array. 
+ A Getlist object remains stored as long as it is referenced 
+ in an array or by a variable.  The commands CLEAR and 
+ CLEAR GETS assign an empty array to the GetList variable. 
+ This also occurs after the completion of the DCREAD command 
+ if it is called without the SAVE option, causing all Get 
+ objects referenced by the GetList array to be released. <br><br> DCDIRTREE is a dialog that consists of two parts, a DIRECTORY
+ component and a FILES component.  The directory component 
+ contains a Tree View of the directory and drives of the 
+ computer and the FILES component contains a list of the files
+ in the selected directory that match the selected wildcard
+ extension.  <br><br> @..DCDIRTREE objects can be combined with any objects that
+ that use the DCDIALOG system, such as @..DCSAY..GET, 
+ @..DCRADIO, @..DCPUSHBUTTON, @..DCCHECKBOX or @..DCTABPAGE.<br><br>
+
+<h3>Syntax:</h3><pre>@ &#060nRow&#062, &#060nCol&#062 DCDIRTREE ;
+    [<a href=#DCDIRTREE:DIRS>DIRS</a> &#060oDirs&#062 [VAR &#060cDirVar&#062] [DATALINK &#060bDirLink&#062]] ;
+    [<a href=#DCDIRTREE:FILES>FILES</a> &#060oFiles&#062 [VAR &#060cFileVar&#062] [DATALINK &#060bFileLink&#062]] ;
+    [<a href=#DCDIRTREE:PARENT>PARENT</a> &#060oParent&#062] ;
+    [<a href=#DCDIRTREE:EXT>EXT</a> &#060ExtList,...&#062] ;
+    [<a href=#DCDIRTREE:COLOR>COLOR</a> &#060bfgC&#062 [, &#060bgC&#062 ]] ;
+    [<a href=#DCDIRTREE:WHEN>WHEN</a> &#060bWhen&#062] ;
+    [<a href=#DCDIRTREE:HIDE>HIDE</a> &#060bHide&#062] ;
+    [<a href=#DCDIRTREE:FONT>FONT</a> &#060bocFont&#062] ;
+    [<a href=#DCDIRTREE:SIZE>SIZE</a> &#060nWidth&#062 [,&#060nHeight&#062]] ;
+    [<a href=#DCDIRTREE:DIRSIZE>DIRSIZE</a> &#060nDirWidth&#062 [,&#060nDirHeight&#062] ;
+    [<a href=#DCDIRTREE:DIRPOS>DIRPOS</a> &#060nDirCol&#062, &#060nDirRow&#062 ] ;
+    [<a href=#DCDIRTREE:FILESIZE>FILESIZE</a> &#060nDirWidth&#062 [,&#060nDirHeight&#062] ;
+    [<a href=#DCDIRTREE:FILEPOS>FILEPOS</a> &#060nDirCol&#062, &#060nDirRow&#062 ] ;
+    [<a href=#DCDIRTREE:AVAILDRIVES>AVAILDRIVES</a> &#060cAvailDrives&#062] ;
+    [<a href=#DCDIRTREE:TITLE>TITLE</a> &#060title&#062] ;
+    [<a href=#DCDIRTREE:PREEVAL>PREEVAL</a> &#060bPreEval&#062] ;
+    [<a href=#DCDIRTREE:EVAL>EVAL</a> &#060bEval&#062] ;
+    [<a href=#DCDIRTREE:RELATIVE>RELATIVE</a> &#060oRel&#062] ;
+    [<a href=#DCDIRTREE:ID>ID</a> &#060cId&#062] ;
+    [<a href=#DCDIRTREE:TITLE>TITLE</a> &#060cTitle&#062] ;
+    [<a href=#DCDIRTREE:GOTFOCUS>GOTFOCUS</a> &#060bGotFocus&#062] ;
+    [<a href=#DCDIRTREE:LOSTFOCUS>LOSTFOCUS</a> &#060bLostFocus&#062]  ;
+    [<a href=#DCDIRTREE:TABSTOP>TABSTOP</a>] ;
+    [<a href=#DCDIRTREE:NOTABSTOP>NOTABSTOP</a>] ;
+    [<a href=#DCDIRTREE:TABGROUP>TABGROUP</a> &#060nTabGroup&#062] ;
+    [<a href=#DCDIRTREE:GROUP>GROUP</a> &#060cGroup&#062] ;
+    [<a href=#DCDIRTREE:VISIBLE>VISIBLE</a>] ;
+    [<a href=#DCDIRTREE:INVISIBLE>INVISIBLE</a>]
+
+
+</pre>
+<h3>Arguments:</h3><pre>&#060nRow&#062, &#060nCol&#062 are the coordinates on the screen.
+Coordinates are always relative to position 0,0 ie. Top,Left
+<a name="DCDIRTREE:RELATIVE"></a>of the parent object, unless the RELATIVE &#060oRel&#062 argument is
+used.  If no parent is assigned, then the parent is the Dialog
+box.  IF the PIXEL option is set to .TRUE. in DCGETOPTIONS,
+then the numbers are in pixels otherwise they are in standard
+text-based coordinates.  You can also force the pixel mode by
+including PIXEL as a command argument.
+
+DIRECTORY COMPONENT
+
+<a name="DCDIRTREE:DIRS"></a>  DIRS &#060oDirs&#062 is a local variable name to store the pointer
+  to the object for the Directory portion of the dialog.
+
+  VAR &#060cDirVar&#062 is a local variable name to store the value
+  of the directory that is chosen by the user.
+
+  DATALINK &#060bDirLink&#062 is a code block that is evaluated when
+  a new directory is selected by the user.
+
+
+<a name="DCDIRTREE:FILES"></a>FILES COMPONENT
+
+  FILES &#060oFiles&#062 is a local variable name to store the pointer
+  to the object for the FILES portion of the dialog.
+
+  VAR &#060cFileVar&#062 is a local variable name to store the value
+  of the file that is chosen by the user.
+
+  DATALINK &#060bFileLink&#062 is a code block that is evaluated when
+  a new file is selected by the user.
+
+<a name="DCDIRTREE:PARENT"></a>PARENT &#060oParent&#062 is the name of the variable that was assigned to
+the parent object for this object.  Only use this command if you
+are placing this object onto another dialogue object.  If this
+argument is not passed then the parent will be the object set
+with the DCSETPARENT command.
+
+<a name="DCDIRTREE:EXT"></a>EXT &#060ExtList,...&#062 is a comma-delimited list of file extensions
+that will display in a picklist below the FILES portion of the
+directory tree dialog.  When the user selects one of the
+extensions, only files with the chosen extension will be
+displayed.
+
+<a name="DCDIRTREE:COLOR"></a>COLOR &#060ncFGc&#062, &#060ncBGc&#062 are foreground and background colors.
+They may be character strings representing valid text-based
+colors supported by SetColor() or they may be numeric constants
+which begin with either the prefix GRA_CLR_ or the prefix
+XBPSYSCLR_ as defined in GRA.CH or XBP.CH.
+
+<a name="DCDIRTREE:FONT"></a>FONT &#060font&#062 is the name of the font to use for both the
+directory and file dialog boxes. It may also be a a character
+string, a font object or a code block that returns a character 
+string or a font object to later refresh with DC_GetRefresh().
+
+<a name="DCDIRTREE:SIZE"></a>SIZE &#060nWidth&#062,&#060nHeight&#062 is the width and height of the
+listbox.  If the PIXEL option is set to .TRUE. in DCGETOPTIONS,
+then the numbers are in pixels otherwise they are in standard
+text-based numbers.  The DIRECTORY dialog component occupies
+60% of the total width and the FILES dialog component occupies
+<a name="DCDIRTREE:DIRSIZE"></a>40% of the total width unless a DIRSIZE argument is used.
+
+<a name="DCDIRTREE:DIRPOS"></a>DIRPOS &#060nDirCol&#062 and &#060nDirRow&#062 is the position within the window
+of the DIRECTORY component.
+
+DIRSIZE &#060nDirWidth&#062 and &#060nDirHeight&#062 is the size of the 
+DIRECTORY dialog component.  If the PIXEL option is set to 
+.TRUE. in DCGETOPTIONS, then the width is is pixels otherwise 
+it is in standard text-based numbers.  If &#060nDirWidth&#062 is equal
+to or greater than &#060nWidth&#062 above, then there will be no FILE
+COMPONENT displayed.
+
+<a name="DCDIRTREE:FILEPOS"></a>FILEPOS &#060nFileCol&#062 and &#060nFileRow&#062 is the position within the window
+of the FILES component.
+
+<a name="DCDIRTREE:FILESIZE"></a>FILESIZE &#060nFileWidth&#062 and &#060nFileHeight&#062 is the size of the 
+FILES dialog component.  If the PIXEL option is set to 
+.TRUE. in DCGETOPTIONS, then the width is is pixels otherwise 
+it is in standard text-based numbers. 
+
+<a name="DCDIRTREE:AVAILDRIVES"></a>AVAILDRIVES &#060cAvailDrives&#062 is a character string containing the
+letters of all drives which are available for browsing.  For
+example the string "CDEHIJK" will prevent the floppy drives 
+(A and B) from being accessed.  The default is all drives.
+
+<a name="DCDIRTREE:PREEVAL"></a>PREEVAL &#060bPreEval&#062 is a code block to be evaluated by the GUI 
+reader before the Xbase Parts object is created.  The object is
+passed to the code block.
+
+<a name="DCDIRTREE:EVAL"></a>EVAL &#060bEval&#062 is a code block to be evaluated by the GUI reader
+after the Tree View objects are created.  The FILE object is
+passed to the code block.
+
+CARGO &#060xCargo&#062 is any kind of data you wish to to add to the
+:cargo container for this object.  The cargo may be accessed
+at any time via the :cargo exported variable, however it will not
+be stored in the same manner it is entered.  The :cargo container
+of DCDIALOG objects is an array of at least three elements:
+
+ [1] - A numeric value that is a pointer to the Getlist array
+       for this object.
+
+ [2] - A pointer to the GetList array.
+
+ [3] - The value of &#060xCargo&#062.
+
+ [4] and up - optional values added by the GUI reader.
+
+<a name="DCDIRTREE:ID"></a>ID &#060cId&#062 is a unique identifier for this object.  This ID is used
+with functions like DC_GETORIGUPDATED() to determine the status
+of a get object.
+
+<a name="DCDIRTREE:TITLE"></a><a name="DCDIRTREE:TITLE"></a>TITLE &#060cTitle&#062 is a title to assign to this object.  The title
+is not displayed on the screen but is simply a description of the
+get object which is saved in the GetList.
+
+<a name="DCDIRTREE:HIDE"></a>HIDE &#060bHide&#062 is a code block that is evaluated in the event loop.
+This code block must return a logical value.  If the value
+returned is .TRUE. then the object will be hidden from view.  If
+the value returned is .FALSE. then the object will be displayed.
+The object is passed as a parameter to the code block.
+
+<a name="DCDIRTREE:WHEN"></a>WHEN &#060bWhen&#062 is a code block that is evaluated in the event loop.
+This code block must return a logical value.  If the value
+returned is .FALSE. then the object will be disabled and grayed.
+If the value returned is .TRUE. then the object will be enabled.
+The object is passed as a parameter to the code block.
+
+<a name="DCDIRTREE:GOTFOCUS"></a>GOTFOCUS &#060bGotFocus&#062 is a code block that is evaluated when this
+object receives input focus.  &#060bGotFocus&#062 := {|uNIL1,uNIL2,self|...}
+
+<a name="DCDIRTREE:LOSTFOCUS"></a>LOSTFOCUS &#060bLostFocus&#062 is a code block that is evaluated when this
+object loses input focus.  &#060bLostFocus&#062 := {|uNIL1,uNIL2,self|...}
+
+<a name="DCDIRTREE:TABSTOP"></a>TABSTOP will cause the object (Xbase Part) to be set when using
+the Tab key.  Note: When logical groups are defined in a dialog
+<a name="DCDIRTREE:TABGROUP"></a>using TABGROUP &#060nTabGroup&#062, TABSTOP is usually set to .T. (true)
+for the first dialog element in the group.  This allows the first
+dialog element of a group to be activated using the Tab key.
+
+<a name="DCDIRTREE:NOTABSTOP"></a>NOTABSTOP will cause the object (Xbase Part) to be ignored when
+using the Tab key. This clause is needed only to override any
+default setting of TabStop by the DCGETOPTIONS [TABSTOP] command.
+
+TABGROUP &#060nTabGroup&#062 allows objects (Xbase Parts) that are created
+immediately after one another in the GetList to be combined into
+logical groups. This allows the user to navigate within a dialog
+from group to group by pressing the Tab key.  Within a group of
+dialog elements navigation is performed using the cursor keys.
+
+Only constants defined in the XBP.CH file can be used as values
+for this instance variable.  The following table lists the
+available constants:
+
+#define constants for &#060nTabGroup&#062:
+
+ Constant             Description
+
+ XBP_NO_GROUP     *)  Dialog element does not belong to a group
+ XBP_BEGIN_GROUP      Dialog element is the first in a group
+                      (this begins the definition of the group)
+ XBP_WITHIN_GROUP     Dialog element is within a group
+ XBP_END_GROUP        Dialog element is the last in a group
+                      (this ends the definition of the group)
+
+*) Default value
+
+<a name="DCDIRTREE:GROUP"></a>GROUP &#060cGroup&#062 is a "group" name (case-sensitive) to assign to
+this GetList object.  Assignment to a group makes it possible to
+perform operations only on GetList items which are members of a
+specified group, using functions such as DC_GetRefresh() or
+DC_ReadGui().
+
+<a name="DCDIRTREE:VISIBLE"></a>VISIBLE determines whether the object is visible immediately after
+the call to the method :create() . By default the object follows
+the VISIBLE clause of the DCGETOPTIONS command.  Use the
+<a name="DCDIRTREE:INVISIBLE"></a>INVISIBLE clause to override the VISIBLE clause of DCGETOPTIONS
+
+
+</pre>
+<h3>Notes:</h3> The Directory object and File object created by @ DCDIRTREE are objects of the XbpTreeView() class, therefore they can be manipulated with any iVar or method supported by XbpTreeView().
+<h3>Examples:</h3><pre>#include "dcdir.ch"
+
+PROCEDURE XTest( )
+
+LOCAL GetList := {}, oDirs, oFiles, cFileName, ;
+      oFileName, cDirectory
+
+cFileName := Space(30)
+cDirectory := ''
+
+@ 2,1 DCGET cFileName GETSIZE 40 GETOBJECT oFileName
+
+@ 3.5,1 DCDIRTREE ;
+       DIRS oDirs VAR cDirectory ;
+       FILES oFiles VAR cFileName DATALINK {||oFileName:SetData()} ;
+       SIZE 40,10.5 ;
+       EXT '*.ICO','*.BMP','*.JPG','*.*'
+
+DCREAD GUI ;
+   TITLE 'eXPress++ Demo Program' ;
+   FIT ;
+   ADDBUTTONS
+
+
+RETURN
+
+</pre>
+<h3>Files:</h3><pre>DCDIR.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_popdir.HTM">dc_popdir()</A>
+</pre>
+</html>

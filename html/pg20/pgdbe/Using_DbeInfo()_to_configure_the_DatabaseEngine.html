@@ -1,0 +1,593 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Using DbeInfo() to configure the DatabaseEngine</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="PGDB-00110-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14B2W";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="PGDB-00120-0000" href="Using_DacSession$setProperty()_for_connection_server_details.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="PGDB-00100-0000" href="Configuration.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Using DbeInfo() to configure the DatabaseEngine</span>
+<p class="Para"><a id="PGDB-00110-0010" name="PGDB-00110-0010"></a><span class="updated">The configuration options of the DBE are grouped into three different
+areas. The settings with the PGDBE_LOG_ prefix are designed to control
+logging, tracing and profiling of the client/server communication between
+the DatabaseEngine and the PostgreSQL server. Settings with the PGDBE_ISAM_
+prefix are used to control the behavior of the DatabaseEngine in the context
+of the ISAM emulation - its ability to behave like the DBFDBE, FOXDBE,
+NTXDBE or CDXDBE engines. Settings with the PGDBE_SQL_ prefix are strictly related
+to the behavior of the DatabaseEngine if Universal-SQL or Pass-Through-SQL is
+used.
+
+</span></p><a id="PGDB-00110-0020" name="PGDB-00110-0020"></a><span class="updated"><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="5">Constants for DbeInfo() to control logging</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">*)</td>
+
+<td class="xpprefcoltitle">Value</td>
+
+<td class="xpprefcoltitle">Data type</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="5"> *) ro=READONLY , rw=READ/WRITEABLE</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>PGDBE_LOG_STATEMENT_EXECUTION</td>
+<td>rw</td>
+<td>-1</td>
+<td>N</td>
+<td>Log execution time of SQL statements</td>
+</tr>
+
+<tr>
+<td>PGDBE_LOG_PLAN</td>
+<td>rw</td>
+<td>.F.</td>
+<td>L</td>
+<td>Log SQL plans created by the engine</td>
+</tr>
+
+<tr>
+<td>PGDBE_LOG_WRITE_OPERATION</td>
+<td>rw</td>
+<td>.F.</td>
+<td>L</td>
+<td>Log all data change operations</td>
+</tr>
+
+<tr>
+<td>PGDBE_LOG_SERVER_NOTICES</td>
+<td>rw</td>
+<td>.F.</td>
+<td>L</td>
+<td>Show PostgreSQL server notices</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</span><p class="Para"><a id="PGDB-00110-0030" name="PGDB-00110-0030"></a><span class="updated"><b>Note:</b> <i>DbeInfo()</i> All of these settings can be changed at any time. Therefore it is possible to
+enable statement logging for a particular section of code in your application which you want to trace.
+
+</span></p><p class="Para"><b>PGDBE_LOG_STATEMENT_EXECUTION</b>
+</p><a id="PGDB-00110-0050"></a><p class="Para">
+The PostgreSQL DatabaseEngine allows tracing of SQL statement execution time. By default this is
+disabled by setting the value to -1. Using a positive number defines a threshold in milliseconds
+for statements to be logged, and using 0 logs all statements and shows the execution time in
+milliseconds. For example, the following code will force tracing of all SQL statements
+for which the execution time is longer than 5 milliseconds:
+
+</p><pre class="Code">DbeInfo( COMPONENT_DATA, PGDBE_LOG_STATEMENT_EXECUTION, 5 )
+</pre>
+<p class="Para"><a id="PGDB-00110-0070" name="PGDB-00110-0070"></a><span class="updated"><b>Hint:</b> When using the previous example setting with a specific threshold,
+always keep in mind that each SQL statement sent to the server needs a request
+and a reply packet, as we are here talking about a client/server architecture.
+Therefore the traveltime of the data-packet is a constant overhead. The easiest
+way to determine the traveltime is to ping your server.  This will give you the
+network infrastructure overhead for any client/server operation.
+
+</span></p><p class="Para"><b>PGDBE_LOG_PLAN</b>
+</p><p class="Para"><a id="PGDB-00110-0090" name="PGDB-00110-0090"></a><span class="updated">The DatabaseEngine creates various SQL Statements, some of which are simple while
+others can be rather complex. Examples of complex statements are navigational
+operations based on an index with a filter and a scope set. In these cases the
+PostgreSQL DatabaseEngine creates an SQL Statement based on the navigational order
+and rewritten Xbase++ expressions.  In the context of complex expressions, to
+increase performance for repeated statement execution the PostgreSQL DatabaseEngine
+creates a plan to avoid repeated parse/compile operations on the Database Server.
+To log these types of SQL expressions and see what really goes on with the SQL
+server, this setting can be enabled. By default, logging of plan creation is disabled.
+
+</span></p><p class="Para"><b>PGDBE_LOG_WRITE_OPERATION</b>
+</p><p class="Para"><a id="PGDB-00110-0110" name="PGDB-00110-0110"></a><span class="updated">With this setting all INSERT and UPDATE SQL statements created and sent to the
+server can be traced. This feature is is of particular interest if used together
+with logging of notices, and can help to analyze problems with your application
+if complex constraints have been applied to the database used.
+
+</span></p><p class="Para"><b>PGDBE_LOG_SERVER_NOTICES</b>
+</p><p class="Para"><a id="PGDB-00110-0130" name="PGDB-00110-0130"></a><span class="updated">The PostgreSQL server generates Notice and Warning messages. Those messages are purely informational
+and do not indicate an immediate problem with the statement, but may inform the client about other
+conditions such as low disc space. It should be noted that stored procedure implementars also may
+have decided that they must deliver additional error information to the client by sending notices.
+
+</span></p><p class="Para"><a id="PGDB-00110-0140" name="PGDB-00110-0140"></a><span class="updated"><b>Note:</b> All logging operations as outlined above are using the debug-output API of the Windows
+Operating-System. Therefore the output is automatically logged by the message-center of the Xbase++ Workbench
+if the application is debugged. To view the log messages independent of the Xbase++ Workbench you need to
+start dbgview.exe on your workstation. DbgView is a message-logger from Microsoft and can be
+downloaded from here http://technet.microsoft.com/en-us/sysinternals/bb896647.aspx
+
+</span></p><a id="PGDB-00110-0150" name="PGDB-00110-0150"></a><span class="updated"><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="5">Constants for DbeInfo() to control ISAM emulation behavior</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">*)</td>
+
+<td class="xpprefcoltitle">Value</td>
+
+<td class="xpprefcoltitle">Data type</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="5"> *) ro=READONLY , rw=READ/WRITEABLE</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>PGDBE_ISAM_CREATETABLE_ALWAYS</td>
+<td>rw</td>
+<td>.T.</td>
+<td>L</td>
+<td>Enable/Disable table drop at dbcreate</td>
+</tr>
+
+<tr>
+<td>PGDBE_ISAM_KEYVALUE_MAXLEN</td>
+<td>rw</td>
+<td>256</td>
+<td>N</td>
+<td>Maximum size of keyvalue in orders</td>
+</tr>
+
+<tr>
+<td>PGDBE_ISAM_LOCKMODE</td>
+<td>rw</td>
+<td>userlevel</td>
+<td>C</td>
+<td>define locking mode</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</span><p class="Para"><b>PGDBE_ISAM_CREATETABLE_ALWAYS</b>
+</p><p class="Para"><a id="PGDB-00110-0170" name="PGDB-00110-0170"></a><span class="updated">By default the function DbCreate() always creates a new table.  If the table already exists
+the existing table is destroyed (Dropped). Because dropping tables becomes an expensive
+and dangerous operation, especially with a Database-Server, this setting can be used to
+turn off that feature. When the setting is False (.F.) the DatabaseEngine will raise an
+error instead of silently destroying the existing data.
+
+</span></p><p class="Para"><b>PGDBE_ISAM_KEYVALUE_MAXLEN</b>
+</p><p class="Para"><a id="PGDB-00110-0190" name="PGDB-00110-0190"></a><span class="updated">This setting controls the maximum length of a key-value in the context of ISAM emulation. The default
+value is 256 which is compatible with the NTX and CDX DatabaseEngines and their behavior. However, in
+a situation where it is required to have longer key-values, even though still using ISAM emulation and
+coding style, this setting can be used to increase the length of a key-value up to a maximum of 32768 bytes.
+
+</span></p><p class="Para"><b>PGDBE_ISAM_LOCKMODE</b>
+</p><p class="Para"><a id="PGDB-00110-0210" name="PGDB-00110-0210"></a><span class="updated">Using the PGDBE_ISAM_LOCKMODE define, the locking behavior of the ISAM emulation
+layer can be configured. In most cases, specifically when it comes to the migration
+of existing flat-file based applications, no changes are required. However, developers
+of new applications may consider using optimistic locking, as this will lead to
+increased performance while still behaving in familiar data access patterns used by
+the flat-file based DatabaseEngines.
+
+</span></p><a id="PGDB-00110-0220" name="PGDB-00110-0220"></a><span class="updated"><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="3">Available locking modes</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Value</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>ISAM_LOCKMODE_STANDARD</td>
+<td>userlevel</td>
+<td>DEFAULT manual locking mode</td>
+</tr>
+
+<tr>
+<td>ISAM_LOCKMODE_OPTIMISTIC</td>
+<td>optimistic</td>
+<td>optimistic row level locking</td>
+</tr>
+
+<tr>
+<td>ISAM_LOCKMODE_BATCHING</td>
+<td>batching</td>
+<td>special lock mode for batch operations</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</span><p class="Para"><b>ISAM_LOCKMODE_STANDARD</b>
+</p><p class="Para"><a id="PGDB-00110-0260" name="PGDB-00110-0260"></a><span class="updated">This is the default locking mode of the PostgreSQL DatabaseEngine when opening a table using
+the DbUseArea() function or the USE command. Manual locking is required when opening the table
+shared. If the table is opened exclusive no other workstation can access the table using the
+isam emulation layer. All Functions of the Xbase++ runtime such as DbRLock(), DbRUnlock() and
+FLock() are fully supported and behave as is the case with the flat-file isam DatabaseEngines.
+
+
+</span></p><p class="Para"><b>ISAM_LOCKMODE_OPTIMISTIC</b>
+</p><p class="Para"><a id="PGDB-00110-0280" name="PGDB-00110-0280"></a><span class="updated">Enabling this mode makes use of the Multi-Version-Concurrency feature of the PostgreSQL database
+server. In fact, no explicit locking on the user-level is required anymore.  However, lost-update
+situations may occur. This locking mode leads to read-commited isolation behavior for all database
+operations.
+
+
+</span></p><p class="Para"><b>ISAM_LOCKMODE_BATCHING</b>
+</p><p class="Para"><a id="PGDB-00110-0300" name="PGDB-00110-0300"></a><span class="updated">Batching mode opens a table in shared mode, does not enforce record level locking, and does allow
+overriding of record ids. It is in the discipline of the programmer to achieve a consistent result.
+The Xbase++ Upsize Tool uses the batching mode to open the same table in different threads and
+perform parallel insert transactions of different chunks of data, and maintains the record id by
+itself using <i>DbInfo( PGDBO_ISAM_RECORDID, nRecord )</i>.
+
+
+</span></p><a id="PGDB-00110-0310" name="PGDB-00110-0310"></a><span class="updated"><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="5">Constants for DbeInfo() to control ISAM performance</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">*)</td>
+
+<td class="xpprefcoltitle">Value</td>
+
+<td class="xpprefcoltitle">Data type</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="5"> *) ro=READONLY , rw=READ/WRITEABLE</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>PGDBE_ISAM_RECCOUNT_CHECK_ALWAYS</td>
+<td>rw</td>
+<td>.F.</td>
+<td>L</td>
+<td>Enable/Disable record counting at open</td>
+</tr>
+
+<tr>
+<td>PGDBE_ISAM_RECCOUNT_LIFETIME</td>
+<td>rw</td>
+<td>100</td>
+<td>N</td>
+<td>Lifetime of last record count</td>
+</tr>
+
+<tr>
+<td>PGDBE_ISAM_PAGECACHE_SIZE</td>
+<td>rw</td>
+<td>-1</td>
+<td>N</td>
+<td>Size in rows of a read ahead cache page</td>
+</tr>
+
+<tr>
+<td>PGDBE_ISAM_PAGECACHE_PAGES</td>
+<td>rw</td>
+<td>16</td>
+<td>N</td>
+<td>Maximum amount of pages per workarea</td>
+</tr>
+
+<tr>
+<td>PGDBE_ISAM_PAGECACHE_LIFETIME</td>
+<td>rw</td>
+<td>1000</td>
+<td>N</td>
+<td>Maximum timeframe data in cache-page is considered actual</td>
+</tr>
+
+<tr>
+<td>PGDBE_ISAM_ORD_REBUILD_BUFFERSIZE</td>
+<td>rw</td>
+<td>128kb</td>
+<td>N</td>
+<td>SQL UPDATE statement buffer size</td>
+</tr>
+
+<tr>
+<td>PGDBE_ISAM_ORD_REBUILD_BATCHSIZE</td>
+<td>rw</td>
+<td>200</td>
+<td>N</td>
+<td>Number of records the engine fetches at once</td>
+</tr>
+
+<tr>
+<td>PGDBE_ISAM_ORD_CHECKANDFIX_KEYS</td>
+<td>rw</td>
+<td>.F.</td>
+<td>L</td>
+<td>Enable/Disable key-value versus field-value inconsistency checking and fixing</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</span><p class="Para"><b>PGDBE_ISAM_RECCOUNT_CHECK_ALWAYS</b>
+</p><p class="Para"><a id="PGDB-00110-0330" name="PGDB-00110-0330"></a><span class="updated">By default the ISAM emulation engine does not verify the record count of a table with each
+<i>USE</i> or <i>DbUseArea()</i> operation. Instead it relies on the data provided by the meta
+table. However, in situations where data of a ISAM emulating table is added or removed
+using SQL commands if may become necessary to enable this integrity check.
+
+</span></p><p class="Para"><b>PGDBE_ISAM_RECCOUNT_LIFETIME</b>
+</p><p class="Para"><a id="PGDB-00110-0350" name="PGDB-00110-0350"></a><span class="updated">This setting determines the timeframe for how long the number of rows is assumed
+to be correct. While the ISAM emulation has various strategies to ensure the
+correctness of its internal record-count, it is still required, in order to
+support high concurrency usage patterns, to perform a complete row count
+explicitly from time to time. Use this setting in the event your application's
+logic relies on the correctness of the <i>RecCount()</i> function in a high
+concurrency pattern.
+
+</span></p><p class="Para"><b>PGDBE_ISAM_PAGECACHE_SIZE</b>
+</p><p class="Para"><a id="PGDB-00110-0370" name="PGDB-00110-0370"></a><span class="updated">To increase performance and avoid SQL Select trashing of the PostgreSQL server,
+the DatabaseEngine uses an intelligent cache mechanism. More details about that
+internal caching of the PostgreSQL DatabaseEngine are outlined in the Chapter
+about ISAM navigational features. The <i>PGDBE_ISAM_PAGECACHE_SIZE</i> define has a
+default value of -1, meaning the engine adapts the read ahead size dynamically.
+Configuring this setting explicit gives fine control about the amount of data
+the ISAM emulating engine does fetch with each SELECT operation. Generally, the
+higher the bandwidth of your network, the higher this setting should be, and
+vice versa. This setting shall be changed only for a specific workarea and coding
+pattern.
+
+</span></p><p class="Para"><b>PGDBE_ISAM_PAGECACHE_PAGES</b>
+</p><p class="Para"><a id="PGDB-00110-0390" name="PGDB-00110-0390"></a><span class="updated">As outlined above, there is a maximum number of rows the ISAM cache can hold per page.
+In addition, there is a maximum number of pages allowed to be cached after that
+page-reuse begins. The PGDBE_ISAM_PAGECACHE_PAGES setting specifies the maximum number
+of cache pages per workarea. The default value is 16, which means the ISAM engine will
+cache a maximum of 1600 rows on the client side. Increasing this setting leads to
+performance increases, specifically in scenarios where Navigational commands are used
+to navigate forward and backward in a result-set. A typical scenario is when using a
+browse object. The number of cache pages has no influence on the correctness of the
+data, as each cache-page has a dedicated lifetime. Therefore increasing this setting
+only affects the performance and memory consumption of your application.
+
+</span></p><p class="Para"><b>PGDBE_ISAM_PAGECACHE_LIFETIME</b>
+</p><p class="Para"><a id="PGDB-00110-0410" name="PGDB-00110-0410"></a><span class="updated">As outlined in the table above, each cache page of the ISAM emulation layer has a
+dedicated lifetime. The lifetime is the timeframe in milliseconds that the cached data
+is assumed to be valid. By default the lifetime is 1000 milliseconds, which is a good
+compromise between data correctness and performance. In the event you have data with
+high mutation rates and high concurrency, it may become necessary to reduce the lifetime
+to increase correctness of your data.
+
+
+
+</span></p><p class="Para"><b>PGDBE_ISAM_ORD_REBUILD_BUFFERSIZE</b>
+</p><p class="Para"><a id="PGDB-00110-0430" name="PGDB-00110-0430"></a><span class="updated">When rebuilding an order with its tags, the ISAM emulation engine needs to execute UPDATE statements
+for all rows in a table to update the key columns. Since latency between client and server is critical for
+the performance of this operation, the ISAM engine sends multiple update statements to the server. This
+setting allows to specify the buffer size for these SQL UPDATE statements. The default value is
+128 kilobyte.
+
+</span></p><p class="Para"><b>PGDBE_ISAM_ORD_REBUILD_BATCHSIZE</b>
+</p><p class="Para"><a id="PGDB-00110-0450" name="PGDB-00110-0450"></a><span class="updated">When rebuilding an order with its tags, the first step is to fetch the current records from the server to
+the client to recalculate the key columns. To increase performance, the engines fetches multiple records
+at once. The default value is 200, meaning the engine fetches 200 records, calculates the key
+columns for these records, stores the result on the local disc and then fetches the next 200 records until
+all rows of the table have been processed.
+
+</span></p><p class="Para"><b>PGDBE_ISAM_ORD_CHECKANDFIX_KEYS</b>
+</p><p class="Para"><a id="PGDB-00110-0470" name="PGDB-00110-0470"></a><span class="updated">By default, the ISAM emulation engine does not verify key-value versus field-value consistency. However, in
+situations where data of a ISAM emulating table is changed or added using SQL commands it may become necessary
+to enable this integrity check. If enabled, the ISAM emulation engine will check and repair index key consistency
+whenever an order/index is opened.
+
+</span></p><a id="PGDB-00110-0480" name="PGDB-00110-0480"></a><span class="updated"><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="4">Constants for DbeInfo() to manage the client license</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">*)</td>
+
+<td class="xpprefcoltitle">Data type</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="4"> *) ro=READONLY , rw=READ/WRITEABLE</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>PGDIC_LICENSE</td>
+<td>w</td>
+<td>C</td>
+<td>Set client license information</td>
+</tr>
+
+<tr>
+<td>PGDIC_LICENSE</td>
+<td>r</td>
+<td>L</td>
+<td>Get client license state</td>
+</tr>
+
+<tr>
+<td>PGDIC_ALLOWED_CLIENTS</td>
+<td>r</td>
+<td>N</td>
+<td>Retrieve maximum allowed client connections</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</span><p class="Para"><b>PGDIC_LICENSE</b>
+</p><p class="Para"><a id="PGDB-00110-0500" name="PGDB-00110-0500"></a><span class="updated">Applies a license to the client application by using an license string as shown
+below. The license string must at least contain a "licensekey" and "licensee" token
+with their corresponding values as shown below.
+
+</span></p><pre class="Code"><a id="PGDB-00110-0510" name="PGDB-00110-0510"></a><span class="updated">01:  DbeInfo( COMPONENT_DICTIONARY,;
+02:           PGDIC_LICENSE,;
+03:           "licensekey=ADADX-DBDBY-WDVBD-ADABF-FGFGT;licensee=MyCompanyName;" )
+</span></pre>
+<p class="Para"><a id="PGDB-00110-0520" name="PGDB-00110-0520"></a><span class="updated">To get the license state, just read the PGDIC_LICENSE setting as shown below:
+
+</span></p><pre class="Code"><a id="PGDB-00110-0530" name="PGDB-00110-0530"></a><span class="updated">01:  lIsLicenseValid := DbeInfo( COMPONENT_DICTIONARY, PGDIC_LICENSE )
+</span></pre>
+<p class="Para"><a id="PGDB-00110-0540" name="PGDB-00110-0540"></a><span class="updated">When applying a license, the developer can explicitly restrict the number of
+clients that can connect simultanously to any number lower than the maximum
+number of clients allowed by the license. This way, a 5 client-license can be 
+restricted to 3 clients programmatically as shown below. Use the "clients" token 
+in the license string to set a specific value.
+
+</span></p><pre class="Code"><a id="PGDB-00110-0550" name="PGDB-00110-0550"></a><span class="updated">01:  DbeInfo( COMPONENT_DICTIONARY,;
+02:           PGDIC_LICENSE,;
+03:           "licensekey=ADADX-DBDBY-WDVBD-ADABF-FGFGT;licensee=MyCompanyName;clients=3" )
+</span></pre>
+<p class="Para"><b>PGDIC_ALLOWED_CLIENTS</b>
+</p><p class="Para"><a id="PGDB-00110-0570" name="PGDB-00110-0570"></a><span class="updated">Retrieves the maximum number of allowed clients as defined by the license or by the 
+explicit client count defined using the "clients" token in the license string.
+
+</span></p><pre class="Code"><a id="PGDB-00110-0580" name="PGDB-00110-0580"></a><span class="updated">01:  nMaxClientCnt := DbeInfo( COMPONENT_DICTIONARY, PGDIC_ALLOWED_CLIENTS )
+</span></pre>
+</div><!-- id="content" -->
+</body>
+</html>

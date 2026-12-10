@@ -1,0 +1,172 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>SET DEVICE</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-08740-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-08750-0000" href="SET_EPOCH.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-08730-0000" href="SET_DELIMITERS.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="SET_DEVICE.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="SET_DEVICE.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('SET_DEVICE.html#Example')">Example</a>
+</li>
+<li>
+<a href="SET_DEVICE.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">SET DEVICE</h1>
+<a id="REF-08740-0010"></a><p class="descr">Specifies the output device for output performed using @...SAY.
+
+</p>
+<a name="syntax" /><pre class="Syntax">SET DEVICE TO SCREEN | printer
+
+<b>Scope:</b> process-wide
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>TO SCREEN
+</dt><dd><p class="Para">The option SCREEN specifies the screen as the output device for all
+output using @...SAY. This output is independent of the SET CONSOLE
+setting.
+</p></dd><dt>TO PRINTER
+</dt><dd><p class="Para">The option PRINTER diverts all output of the command @...SAY to the
+output device set with the command SET PRINTER TO.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The command SET DEVICE determines the device for output performed by the
+command @...SAY or the function DevOut(). The default output device is
+the screen and is set with the option SCREEN.
+</p><p class="Para">Following the command SET DEVICE TO PRINTER, output from @...SAY is
+sent to the printer. Characters are sent to the printer and the values
+of the functions PRow() and PCol() are updated to reflect the new print
+head position. If the row position for output is less than the internal
+row counter of the function PRow(), an automatic form feed (EJECT
+command) occurs before output. The print head is then positioned at the
+start of the next page. This automatic behavior can be suppressed if
+the internal counter of PRow() and PCol() is set prior to output to
+smaller values by the function SetPrc(). When the left margin is set
+using the command SET MARGIN TO, this value is added to the column
+counter when positioning the print head.
+</p><p class="Para">SET DEVICE directs output of the command @...SAY to either the screen
+or the printer. After the command SET DEVICE TO PRINTER, output from
+@...SAY appears on the printer and does not appear on the screen.
+Output of the command @...SAY also reflects the current margin set with
+the command SET MARGIN.
+</p><p class="Para">Output using @...SAY can be sent to a file when the output device is
+set with SET DEVICE TO PRINTER and the print output is directed to a
+file using SET PRINTER TO &lt;cFileName&gt;.
+</p>
+<h3 class="Heading" id="REF-08740-0120"><a name="Example">SET DEVICE </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, addresses from an address file are listed.
+// Output only occurs at the printer and not on the screen.
+
+   PROCEDURE Main
+      USE Address NEW
+
+      SET DEVICE TO PRINTER
+
+      DO WHILE .NOT. Eof()
+         @ 0, 0 SAY Trim(FName) +" "+ Trim(LName)
+         @ 1, 0 SAY Trim(Street)
+         @ 2, 0 SAY Trim(City) + ", " + State + " " + Zip
+         @ 3, 0 SAY ""
+         SetPrc( 0 ,0 )
+
+         SKIP
+      ENDDO
+
+      SET DEVICE TO SCREEN
+
+   RETURN
+</pre><h3 class="Heading" id="REF-08740-0130"><a name="Example">Output from @...SAY sent to a file </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example is identical to the first example,
+// except that the output is sent to a file.
+
+   PROCEDURE Main
+      USE Address NEW
+
+      SET PRINTER TO Label.txt     // determine output file
+      SET DEVICE TO PRINTER        // determine output device
+      DO WHILE .NOT. Eof()
+         @ 0, 0 SAY Trim(FName) +" "+ Trim(LName)
+         @ 1, 0 SAY Trim(Street)
+         @ 2, 0 SAY Trim(City) + ", " + State + " " + Zip
+         @ 3, 0 SAY ""
+         SetPrc( 0 ,0 )
+
+         SKIP
+      ENDDO
+
+      SET PRINTER TO
+      SET DEVICE TO SCREEN
+
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Cmd_SAY.html">@...SAY</a>
+<br>
+<a href="EJECT.html">EJECT</a>
+<br>
+<a href="PCol().html">PCol()</a>
+<br>
+<a href="PRow().html">PRow()</a>
+<br>
+<a href="Set().html">Set()</a>
+<br>
+<a href="SET_PRINTER.html">SET PRINTER</a>
+<br>
+<a href="SetPrc().html">SetPrc()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+STD.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

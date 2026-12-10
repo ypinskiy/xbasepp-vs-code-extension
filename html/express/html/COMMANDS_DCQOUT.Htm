@@ -1,0 +1,52 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCQOUT</h2>
+<h3>Send data to a debugging window</h3>
+ DCQOUT and DCQQOUT are used to send data to a debugging window
+ window when debugging GUI applications.
+<h3>Syntax:</h3><pre>DCQOUT | DCQQOUT [ xText ]
+</pre>
+<h3>Arguments:</h3><pre>&#060xText&#062 is any variable type.
+</pre>
+<h3>Examples:</h3><pre> #include "dcapp.ch"
+ #include "dcdialog.ch"
+
+ PROCEDURE Xtest()
+
+ LOCAL GetList := {}, oStatic, oAppEdit
+
+ USE COLLECT NEW SHARED
+
+ DCQOUT Alias(), RecCount()
+
+ @  0,0 DCSTATIC XBPSTATIC_TYPE_RAISEDBOX SIZE 78,7 ;
+    GROUP oStatic
+
+ DCAPPEDIT INTO oAppEdit STYLE 3D POSITION 0,0 PARENT oStatic
+
+ DCQOUT COLLECT-&#062descrip
+
+ DCAPPFIELD COLLECT-&#062descrip INTO oAppEdit ;
+   CAPTION 'Description' ;
+   COLOR GRA_CLR_BLUE
+
+ DCQQOUT COLLECT-&#062type
+
+ DCAPPFIELD COLLECT-&#062type INTO oAppEdit  ;
+   CAPTION 'Type'       ;
+   COLOR GRA_CLR_BLUE
+
+ DCREAD GUI ;
+   FIT ;
+   ADDBUTTONS
+
+ RETURN
+</pre>
+<h3>Files:</h3><pre>DCDIALOG.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_qoutwindow.HTM">dc_qoutwindow()</A>
+   <A HREF="FUNCTION_dc_qout.HTM">dc_qout()</A>
+   <A HREF="COMMANDS_DCQOUT WINDOW.HTM">DCQOUT WINDOW</A>
+   <A HREF="COMMANDS_DCQDEBUG.HTM">DCQDEBUG</A>
+</pre>
+</html>

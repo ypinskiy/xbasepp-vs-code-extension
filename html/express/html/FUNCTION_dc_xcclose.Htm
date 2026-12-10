@@ -1,0 +1,101 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_xcclose()</h2>
+<h3>Close an X2CLIP session</h3>
+ DC_XCCLOSE() is used to close an X2CLIP session previously opened
+ by DC_XCOPEN().  This will send a message to the X2CLIP.EXE 
+ program to close all files and terminate.<br><br>
+
+<h3>Syntax:</h3><pre>DC_XCClose ( <a href=#dc_xcclose:nHandle>&#060nHandle&#062</a> ) -&#062 lStatus
+</pre>
+<h3>Returns:</h3><pre> A numeric file handle to be used by the other DC_TXT*() 
+ functions.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_xcclose:nHandle"></a>&#060nHandle&#062 is the handle returned by DC_XCOpen().
+
+
+</pre>
+<h3>Examples:</h3><pre>#include "dcxtoc.ch"
+
+PROCEDURE XTest()
+
+/*
+This example demonstrates a re-indexing
+progress bar which using the X2CLIP interface.
+This interface spawns a Clipper
+program to create the index.
+*/
+
+LOCAL aParams, nHandle, lStatus := .t., aIndex, oDlg, ;
+      oSay, oProgress, bEval, lOk := .t., GetList := {}, ;
+      i, nSeconds
+
+nHandle := DC_XCOpen()
+IF nHandle &#060= 0
+  RETURN .f.
+ENDIF
+
+@ 1,1 DCSAY 'Creating Indexes'
+@ 2,1 DCSAY '' SAYOBJECT oSay SAYSIZE 40
+@ 4,1 DCPROGRESS oProgress SIZE 40,1.2 ;
+      COLOR GRA_CLR_RED PERCENT ;
+      EVERY IIF( nMode=1,100,1 )
+
+DCREAD GUI EXIT FIT PARENT @oDlg ;
+   TITLE "Indexing Example"
+
+BEGIN SEQUENCE
+
+aParams := DC_XCArray()
+aParams[XC_ARRAY_DEFAULT] := 'C:\express\sample'
+aParams[XC_ARRAY_DATABASE] := 'XTEST.DBF'
+aParams[XC_ARRAY_RDD] := 'DBFCDX'
+aParams[XC_ARRAY_OPERATION] := XC_OPENDATA
+IF !DC_XCCall( nHandle, aParams )
+  lOk := .f.
+  BREAK
+ENDIF
+
+aIndex := { ;
+   { 'AREACODE','AREACODE',nil,.f.,.f.}, ;
+   { 'EXCHANGE','EXCHANGE',nil,.f.,.f.}, ;
+   { 'CITY',    'CITY',nil,.f.,.f.}      ;
+  }
+
+bEval := {|nCurr,nMax|DC_GetProgress(oProgress,nCurr,nMax)}
+
+nSeconds := Seconds()
+
+FOR i := 1 TO Len(aIndex)
+  oSay:setCaption('Creating Tag ' + aIndex[i,2])
+  aParams := DC_XCArray()
+  aParams[XC_ARRAY_DEFAULT] := 'C:\express\sample'
+  aParams[XC_ARRAY_INDEX] := 'XTEST.CDX'
+  aParams[XC_ARRAY_OPERATION] := XC_CREATEINDEX
+  aParams[XC_ARRAY_TAG] := aIndex[i,1]
+  aParams[XC_ARRAY_KEY] := aIndex[i,2]
+  aParams[XC_ARRAY_FOR] := aIndex[i,3]
+  aParams[XC_ARRAY_UNIQUE] := aIndex[i,4]
+  aParams[XC_ARRAY_DESCEND] := aIndex[i,5]
+  IF !DC_XCCall( nHandle, aParams, bEval, 5 )
+    lOk := .f.
+    BREAK
+  ENDIF
+NEXT
+
+END SEQUENCE
+
+oDlg:Destroy()
+
+DC_XCCLOSE( nHandle )
+
+RETURN lOk
+
+
+
+</pre>
+<h3>Files:</h3><pre>_DCXTOC.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_xcopen.HTM">dc_xcopen()</A>
+</pre>
+</html>

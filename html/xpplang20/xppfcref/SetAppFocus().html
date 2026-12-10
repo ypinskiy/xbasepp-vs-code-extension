@@ -1,0 +1,252 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>SetAppFocus()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-07200-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-07210-0000" href="SetAppWindow().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-07190-0000" href="SetAppEvent().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="SetAppFocus().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="SetAppFocus().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('SetAppFocus().html#Example')">Example</a>
+</li>
+<li>
+<a href="SetAppFocus().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">SetAppFocus()</h1>
+<a id="REF-07200-0010"></a><p class="descr">Sets or returns the Xbase Part or window which has input focus.
+
+</p>
+<a name="syntax" /><pre class="Syntax">SetAppFocus( [&lt;oXbp&gt;] ) --&gt; oOldXbp
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;oXbp&gt;
+</dt><dd><p class="Para"><i>&lt;oXbp&gt;</i> is an Xbase Part or a window which is to receive input
+focus.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of SetAppFocus() is the Xbase Part or window which has
+input focus. If <i>&lt;oXbp&gt;</i> is specified, the function returns the Xbase
+Part or the window which had input focus before this call to
+SetAppFocus().
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">SetAppFocus() determines the Xbase Part or window which has input focus.
+Only one window or one Xbase Part within a window can have input focus
+at any time. When a window has input focus, it receives the messages for
+events produced by the keyboard or the mouse (it processes the keyboard
+and mouse input). Input focus can be directly changed by specifying an
+Xbase Part in a call to SetAppFocus().
+</p><p class="Para">Xbase++ differentiates between input and output focus. The window in
+which screen output is shown always has output focus (see the function
+SetAppWindow()).
+</p><p class="Para"><b>Caution:</b> Focus changes automatically when windows are clicked with
+the mouse. During a focus change a total of 4 events is normally created.
+Note that the exact sequence of events is platform dependent.
+
+</p><p class="Para">Events sent during a focus change
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr>
+
+<td class="xpprefcoltitle">Event</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>xbeP_KillInputFocus</td>
+<td>Previous object lost focus</td>
+</tr>
+
+<tr>
+<td>xbeP_KillDisplayFocus</td>
+<td>Previous object deactivated</td>
+</tr>
+
+<tr>
+<td>xbeP_SetDisplayFocus</td>
+<td>New object activated</td>
+</tr>
+
+<tr>
+<td>xbeP_SetInputFocus</td>
+<td>New object got focus</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">Events sent during a focus change
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr>
+
+<td class="xpprefcoltitle">Event</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>xbeP_KillDisplayFocus</td>
+<td>Previous object deactivated</td>
+</tr>
+
+<tr>
+<td>xbeP_SetDisplayFocus</td>
+<td>New object activated</td>
+</tr>
+
+<tr>
+<td>xbeP_KillInputFocus</td>
+<td>Previous object lost focus</td>
+</tr>
+
+<tr>
+<td>xbeP_SetInputFocus</td>
+<td>New object got focus</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">If a dialog window is to react to one of these events, callback code blocks
+must be assigned to the corresponding instance variables <i>:killDisplayFocus</i>
+<i>:killInputFocus</i>, <i>:setInputFocus</i> or <i>:setDisplayFocus</i>. It is
+important that a focus change is complete before SetAppFocus() is called
+again. Interrupting a focus change by calling SetAppFocus() from a callback
+code block can lead to unpredictable situations. In case the focus must be
+reset within this sequence of events for any reasons, it is recommended that
+SetAppFocus() only be called after the <i>xbeP_SetDisplayFocus</i> event is
+retrieved with AppEvent().
+</p>
+<h3 class="Heading" id="REF-07200-0160"><a name="Example">Determine Xbase Part with input focus </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-07200-0160"></a><pre class="Code">// In the example, two entry fields are created (single and
+// multiple line). A pushbutton is displayed which transfers
+// input focus from one entry field to the other.
+
+   #include "Appevent.ch"
+
+   PROCEDURE Main
+      LOCAL nEvent, mp1, mp2, oXbp, oBtn, oSLE, oMLE
+
+      SetMouse(.T.)                    // process mouse events
+      SetColor( "N/W" )                // fill window pale gray
+      CLS
+
+                                       // single line entry field
+      oSLE := XbpSLE():new (,, {20, 200}, {150, 30} )
+      oSLE:create()
+      oSLE:setData( "Xbase++ - single line entry field" )
+
+                                       // multiple line entry field
+      oMLE := XbpMLE():new(,, {320,200}, {300,150} )
+      oMLE:create()
+      oMLE:setData( "Xbase++ - multiple line entry field" )
+
+      oBtn := XbpPushButton():new(,, {25, 25}, {120, 30} )
+      oBtn:caption := "Input focus"    // pushbutton to change
+      oBtn:pointerFocus := .F.         // the input focus'
+      oBtn:create()
+      oBtn:activate := ;
+         {|| SetAppFocus( IIf(SetAppFocus()==oSLE, oMLE, oSLE) ) }
+
+      SetAppFocus( oSLE )              // SLE receives initial input
+                                       // focus
+      nEvent := 0
+      DO WHILE nEvent &lt;&gt; xbeP_Close
+         nEvent := AppEvent( @mp1, @mp2, @oXbp, 0 )
+         IF nEvent == xbeK_ESC
+            EXIT
+         ELSEIF nEvent &lt; xbeB_Event
+            ? "The key has the event code:", nEvent
+         ELSEIF oXbp &lt;&gt; NIL
+            oXbp:handleEvent( nEvent, mp1, mp2, oXbp )
+         ENDIF
+      ENDDO
+
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="AppEvent().html">AppEvent()</a>
+<br>
+<a href="PostAppEvent().html">PostAppEvent()</a>
+<br>
+<a href="SetAppWindow().html">SetAppWindow()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

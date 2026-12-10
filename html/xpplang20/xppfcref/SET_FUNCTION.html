@@ -1,0 +1,95 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>SET FUNCTION</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-08820-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-08830-0000" href="SET_HASH.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-08810-0000" href="SET_FORMAT.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="SET_FUNCTION.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('SET_FUNCTION.html#Example')">Example</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">SET FUNCTION</h1>
+<p class="descr">This command is not supported in Xbase++ (an emulation is provided in
+the example).
+</p>
+<h3 class="Heading" id="REF-08820-0020"><a name="Example">Emulation of the command SET FUNCTION </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The command associates a function key with a character
+// string. For this command, the function keys from 1-40
+// are numbered and are specified by their Inkey() code.
+// In the example, the command is provided using a #command
+// directive and the user defined function __SETFUNCTION().
+
+#command SET FUNCTION &lt;nFKey&gt; [TO] [&lt;cString&gt;] ;
+      =&gt; __SETFUNCTION( &lt;nFKey&gt;, #&lt;cString&gt; )
+
+
+   FUNCTION __SETFUNCTION( nFKey, cString )
+      IF GetEnableEvents()
+         DO CASE
+            CASE nFKey &lt;= 10
+               nFKey := nFKey + xbeK_F1 - 1
+            CASE nFKey &lt;= 20
+               nFKey := nFKey + xbeK_CTRL_F1 - 11
+            CASE nFKey &lt;= 30
+               nFKey := nFKey + xbeK_ALT_F1 - 21
+            CASE nFKey &lt;= 40
+               nFKey := nFKey + xbeK_SH_F1 - 31
+         ENDCASE
+
+         IF Len( cString) == 0
+            RETURN SetAppEvent( nFKey, NIL)
+         ENDIF
+         RETURN SetAppEvent( nFKey, {|| _Keyboard( cString ) } )
+      ELSE
+         nFKey := IIf( nFKey == 1, 28, 1 - nFKey )
+
+         IF Len( cString) == 0
+           RETURN SetKey( nFKey, NIL)
+         ENDIF
+         RETURN SetKey( nFKey,{|| _Keyboard( cString)})
+      ENDIF
+   RETURN NIL
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="KEYBOARD.html">KEYBOARD</a>
+<br>
+<a href="SET_KEY.html">SET KEY</a>
+<br>
+<a href="SetKey().html">SetKey()</a>
+
+</p>
+</div><!-- id="content" -->
+</body>
+</html>

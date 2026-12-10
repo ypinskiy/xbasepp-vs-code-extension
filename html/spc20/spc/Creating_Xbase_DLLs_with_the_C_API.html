@@ -1,0 +1,218 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Creating Xbase++ DLLs with the C-API</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="SPC-00400-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CNT";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="SPC-00420-0000" href="Container_API.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="SPC-00390-0000" href="Design_considerations_for_using_the_C_API.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Creating Xbase++ DLLs with the C-API</span>
+<p class="Para">The two functions F2Bin() and Bin2F() from the example project in the
+previous section are linked into a DLL file. The result is an ordinary
+DLL which can be used by an Xbase++ application. However, at this stage it
+is not possible to call the two functions using the macro operator.
+The reason is that the linker translates a function's symbol into its
+address and the symbol is no longer available at runtime. To solve this
+problem, two approaches are possible:
+
+
+</p><p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+<b>1.</b>
+</span>
+<b>Declaration of function symbols</b>
+
+</p>
+<p CLASS="details" style="padding-left:3em">A function's symbol can be created in the PRG source code using the
+REQUEST declaration. This causes the compiler to add a function's name to
+the symbol table and the linker to search for this symbol.
+
+</p>
+<pre class="Code"><p class="Code"><pre style="padding-left:3em;">        REQUEST F2BIN
+        REQUEST BIN2F
+</pre></p></pre>
+<p CLASS="details" style="padding-left:3em">The two declarations make sure that the symbols F2BIN and BIN2F exist at
+runtime of an Xbase++ application. It is also guaranteed that the linker
+will link the DLL file to the EXE when C-API functions are only called
+in the PRG code via the macro operator.
+
+</p>
+<p CLASS="details" style="padding-left:3em">This approach, however, has the disadvantage that a DLL must be linked
+statically to the EXE since it is the linker who creates the function
+symbols. It is not possible to link the file F2BIN.DLL dynamically, load
+it at runtime with
+DllLoad() and call the contained functions by passing their symbolic names
+to DllCall(). For this, a different approach must be used.
+
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+<b>2.</b>
+</span>
+<b>Registration of function symbols</b>
+
+</p>
+<p CLASS="details" style="padding-left:3em">If C-API functions are to be contained in dynamically loadable DLL files
+(DllLoad()/DllUnload()), it becomes necessary to register the function
+symbols as soon as the DLL is loaded with DllLoad(). Likewise, the symbols
+must be unregistered before the DLL is released using DllUnload(). For
+this, two functions are available whose prototypes are given below:
+
+</p>
+<pre class="Code"><p class="Code"><pre style="padding-left:3em;">        /* registers function symbols */
+        XPPAPIRET XPPAPIENTRY _conRegisterF(XppRegisterFunction *funcs,
+                                            int numOfFuncs, 
+                                            XppRegisterTable *tbl);
+
+        /* unregisters function symbols */
+        XPPAPIRET XPPAPIENTRY _conUnRegisterF(XppRegisterTable *tbl);
+</pre></p></pre>
+<p CLASS="details" style="padding-left:3em">The functions contained in the DLL are declared along with their symbolic
+names in a static table and additional information required for
+unregistration is saved to the static variabel of the XppRegisterTable type:
+
+</p>
+<pre class="Code"><p class="Code"><pre style="padding-left:3em;">        XppRegisterFunction MyFuncs = { { "F2BIN", F2BIN } , 
+                                        { "BIN2F", BIN2F } };
+
+        XppRegisterTable MyFuncsInfo;
+</pre></p></pre>
+<p CLASS="details" style="padding-left:3em">After these two declarations, the function symbols can be registered:
+
+</p>
+<pre class="Code"><p class="Code"><pre style="padding-left:3em;">        _conRegisterF(&amp;MyFuncs,
+                      sizeof(MyFuncs) / sizeof(XppRegisterFunction),
+                      &amp;MyFuncsInfo);
+</pre></p></pre>
+<p CLASS="details" style="padding-left:3em">The next function call is used to unregister the function symbols:
+
+</p>
+<pre class="Code"><p class="Code"><pre style="padding-left:3em;">        _conUnRegisterF(&amp;MyFuncsInfo);
+</pre></p></pre>
+<p CLASS="details" style="padding-left:3em">To guarantee the availability of function symbols when a DLL is loaded,
+and to automatically release the symbols when the DLL is unloaded, it is
+recommended to call the two functions _conRegisterF() and _conUnRegisterF().
+Here are some ideas on how to initialize a C-DLL:
+
+</p>
+<p CLASS="details" style="padding-left:3em">Call the two functions _conRegisterF() and _conUnRegisterF() from the 
+Xbase++ application. This requires to encapsulate both function calls 
+in the C-code:
+
+</p>
+<pre class="Code"><p class="Code"><pre style="padding-left:3em;">        int f2b_register() {
+                return _conRegisterF(&amp;MyFuns, 
+                                     sizeof(MyFuncs) / sizeof(XppRegisterFunction),
+                                     &amp;MyFuncsInfo);
+        }
+
+        int f2b_unregister() {
+                return _conUnRegisterF(&amp;MyFunsInfo); 
+        }
+</pre></p></pre>
+<p CLASS="details" style="padding-left:3em">The PRG source code then looks like this:
+
+</p>
+<pre class="Code"><p class="Code"><pre style="padding-left:3em;">        DllLoad( "F2BIN.DLL" )
+        DllCall( "F2BIN.DLL", DLL_CDECL, "f2b_register" )
+        ....
+        DllCall( "F2BIN.DLL", DLL_CDECL, "f2b_unregister" )
+        DllUnLoad( "F2BIN.DLL" )
+</pre></p></pre>
+<p CLASS="details" style="padding-left:3em">When a C-API DLL is created in this way, it can be used dynamically just
+as any other Xbase++ DLL. The disadvantage is obviously the required
+extra call into the DLL. 
+</p>
+<p CLASS="details" style="padding-left:3em">
+Another possibility is to put the calls into Xbase++ - INIT/EXIT procedures 
+either of the EXE program if the DLL will be statically linked or into an
+Xbase++ - DLL, if the C-DLL is accompanied by such an Xbase++ - DLL.
+The advantage over the previous approach is the usage of the implicit call to
+to INIT/EXIT procedures everytime a DLL gets loaded for ensuring correct
+symbol initialization.
+
+</p>
+<pre class="Code"><p class="Code"><pre style="padding-left:3em;">        INIT PROCEDURE DLL1
+            DllLoad( "F2BIN.DLL" )
+            DllCall( "F2BIN.DLL", DLL_CDECL, "f2b_register" )
+        RETURN
+</pre></p></pre>
+<p CLASS="details" style="padding-left:3em">If the C-DLL must stand on its own feets, i.e. shall be usable without
+any extra Xbase++ - code, use _conRegisterDll() / _conUnRegisterDll() 
+from the initialization routine which is called by the operating system
+when the DLL is (un)loaded. 
+This is the most recommended way of making a DLL written in C behave
+like a Xbase++ - DLL.
+
+</p>
+<pre class="Code"><p class="Code"><pre style="padding-left:3em;">        unsigned long _System _DLL_InitTerm( unsigned long modHandle , 
+                                             unsigned long modeFlag,
+                                             LPVOID dummy )
+        {
+          switch( modeFlag )
+            {
+            case DLL_PROCESS_ATTACH:
+                if (!_conRegisterDll(modHandle, &amp;myDllRecord))
+                   return 0;
+              break;
+      
+            case DLL_PROCESS_DETACH:
+                _conUnRegisterDll(modHandle);
+              break;
+              
+            }
+          return 1;
+        }
+</pre></p></pre>
+<p CLASS="details" style="padding-left:3em">Please consult your C-compiler manual for more information on programming
+DLL startup routines.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</p>
+</div><!-- id="content" -->
+</body>
+</html>

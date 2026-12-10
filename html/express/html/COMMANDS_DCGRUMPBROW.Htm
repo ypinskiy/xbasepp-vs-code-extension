@@ -1,0 +1,325 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCGRUMPBROW</h2>
+<h3>An emulation of Greg Lief's GRUMPBROW</h3>
+DCGRUMPBROW is an emulation of the GrumpFish command GRUMPBROW
+originally written for Clipper 5.x.  It is full GUI and is based on the
+eXPress++ DC* command set rather than Tbrowse().<br><br>
+
+<h3>Syntax:</h3><pre>DCGRUMPBROW                             ;
+         [ TO &#060var&#062 ]                               ;
+         [ SECURITY &#060cSec&#062 ]                        ;
+         [ TOP &#060nTop&#062 ]                             ;
+         [ LEFT &#060nLeft&#062 ]                           ;
+         [ BOTTOM &#060nBottom&#062 ]                       ;
+         [ RIGHT &#060nRight&#062 ]                         ;
+         [ TITLE &#060cTitle&#062 ]                         ;
+         [ FIELDS &#060aFields&#062 ]                       ;
+         [ HEADINGS &#060aHeadings&#062 ]                   ;
+         [ PICTURES &#060aPictures&#062 ]                   ;
+         [ ALTERNATES &#060aAlternates&#062 ]               ;
+         [ LOW &#060xLow&#062 ]                             ;
+         [ HIGH &#060xHigh&#062 ]                           ;
+         [ EXTRA  &#060aExtraOptions&#062 ]                 ;
+         [ EXTRAKEY &#060nExtraOptionsKey&#062 ]            ;      
+         [ EXTRATITLE &#060cExtraOptionsTitle&#062 ]        ;
+         [ EXITKEY &#060nExitKey&#062 ]                     ;
+         [ INDEX_DESCRIPTION &#060aIndexDescriptions&#062 ] ;
+         [ VALIDS &#060aValids&#062 ]                       ;
+         [ WHENS &#060aWhens&#062 ]                         ;
+         [ AUTOREFRESH &#060nSeconds&#062 ]                 ;
+         [ LOCK &#060nlock&#062 ]                           ;
+         [ CARRY ]                                  ;
+         [ MEMOWIDTH &#060nMemoWidth&#062 ]                 ;
+         [ MEMOHEIGHT &#060nMemoHeight&#062 ]               ;
+         [ COLORBLOCKS &#060aBlocks&#062   ]                ;
+         [ INITIAL &#060bIinitial&#062  ]                   ;
+         [ GOTOP ]                                  ;
+         [ ALTERNATE_KEYS &#060aKeys&#062 ]                 ;
+         [ PRESENTATION &#060aPres&#062 ]                   ;
+         [ WIDTHS &#060aWidths&#062 ]                       ;
+         [ EDITCOORDS &#060aEditCoords&#062 ]               ;
+         [ MENU &#060acMenu&#062 ]                          ;
+         [ FONT &#060cFont&#062 ]                           ;
+         [ GETLIST @&#060aGrumpGetList&#062 ]               ;
+         [ MODAL ]                                  ;
+         [ PARENT @&#060oDlg&#062 ]                         ;
+         [ APPWINDOW &#060oAppWindow&#062 ] 
+
+
+</pre>
+<h3>Arguments:</h3><pre>SECURITY &#060cSec&#062 is a string defining the security level you want to 
+give your users.  Case is not significant. You pass the first 
+letter of each feature that you wish to activate:
+
+  A    Add
+  E    Edit
+  D    Delete
+  P    Screen Painter // not supported
+  Q    Query by example
+  S    Search*
+  V    View
+  N    do Not allow individual field edit (see below)
+  C    allow cell (individual field edit) only (no full-screen)
+  K    allow user to pack the database
+  I    allow user to swap index with ALT-I
+  L    allow user to lock column with "L"
+  F    allow user to "filter" (show data subset) with ALT-S
+  O    output (print) all or some records (can be overridden
+         as item #8 in &#060aAlternates&#062... see below)
+
+
+ If you do not pass this parameter, all the user will be able to do is
+ browse vertically and Esc when they are finished.
+
+ *If no index file is open, or if the index key is not of character
+ type, you will not be able to Search, regardless of whether or not
+ you pass an "S" in &#060cSecurity&#062.
+
+TOP &#060nTop&#062, LEFT &#060nLeft&#062, BOTTOM &#060nBottom&#062, RIGHT &#060nRight&#062 
+delineate the screen region to be used for the browse.  The default 
+values are 0, 0, 24, and 79, respectively.
+
+FIELDS &#060aFields&#062 contains character strings holding the names of the
+fieldnames to show in the browse. Skip this parameter entirely if
+you want to show all fields in the currently active database.
+
+ SPECIAL NOTE: you can alternatively put code blocks in &#060aFields&#062
+ to show any valid Xbase++ expression.  Note that any such columns
+ will not be editable unless they are Get/Set code blocks.  These
+ code blocks can be used for just about anything, including fields
+ in databases other than the currently active work area.  You may
+ also wish to make these code blocks "get-set", which means that
+ they can assign values.  For example, the following code block
+ displays the CUST-&#062LASTNAME field and allows the user to edit it
+ as well:
+
+    { | x | if(x == NIL, cust-&#062lastname, cust-&#062lastname := x) }
+
+HEADINGS &#060aHeadings&#062 contains an array of column headings to be used 
+for the browse.  If you do not use this clause, the fieldnames will
+be used as column headings.NOTE: No default heading will be provided 
+for columns that are based on code blocks (see &#060aFields&#062 description 
+above).
+
+PICTURES &#060aPictures&#062 contains PICTURE clauses corresponding to each 
+field.  You may use this if, for example, you wish to truncate certain
+fields or use "Y" for logicals.  If you do not pass this parameter,
+DC_GuiGrumpBrow() will establish default PICTURE values for each
+field that conform to the general norm.  Use a null string if you
+do not wish to use this parameter.
+
+ALTERNATES &#060aAlternates&#062 is an eight element array which is used to 
+override the default add/edit/etc. routines.  This array should be 
+eight elements long, and each element should contain either a code 
+block or a NIL.  The elements correspond to the actions as follows:
+
+ aAlternate[1] = ADD function
+ aAlternate[2] = DELETE function
+ aAlternate[3] = EDIT function
+ aAlternate[4] = QUERY function
+ aAlternate[5] = SEARCH function
+ aAlternate[6] = VIEW function
+ aAlternate[7] = CELL EDIT codeblocks (see below)
+ aAlternate[8] = OUTPUT function
+
+ You only need to fill the elements that you wish to use. For
+ example, if you want to use your own Add and Edit routines, you
+ could do the following:
+
+ LOCAL aAlternate[8]
+ aAlternate[1] = { || SpecAdd() }
+ aAlternate[3] = { |b| SpecEdit(b)}
+
+ When the user presses "A" to Add or "E" to Edit, DC_GuiGrumpBrow()
+ would evaluate these blocks and call SpecAdd() or SpecEdit(),
+ respectively.  Note that the second code block accepts a parameter
+ and passes it directly to SpecEdit().  This takes advantage of the
+ fact that DC_GuiGrumpBrow() will automatically pass the Browse
+ object and GetList to your alternate functions.  You can therefore
+ manipulate the object as desired (e.g., resizing the window,
+ forcing a manual refresh, etc).
+
+ The seventh element of ALTERNATES array can contain an array
+ containing code blocks for the columns where alternate cell editing
+ is necessary.
+
+LOW &#060xLow&#062 and HIGH &#060xHigh&#062 allow you to restrict browsing operations
+to a subset of records, ie a SCOPE.  These parameters may be of any
+data type -- conversion will be handled internally by DCGRUMPBROW.
+Note that the subset feature works only if you have an index file 
+open.  Further note that if you have two indexes open, and wish to 
+switch between them using ALT-I,  DCGRUMPBROW will maintain a 
+different data subset for each index.
+
+EXTRA &#060aExtraOptions&#062 contains additional options which can be
+accessed as a pop-up menu from within DCGRUMPBROW.  The default key
+to pop up this menu is ALT-F10, although this can be changed.
+
+Create an array that contains nested arrays, each of which contains
+the menu option as the first element and the code block to be
+executed as the second element.  For example:
+
+ { ;
+    { "First option",  { || firstfunc() }     }, ;
+    { "Second option", { || secondfunc() }    }, ;
+    { "Third option",  { | a,b | thirdfunc(a,b) } }  ;
+ }
+
+Note that the third code block accepts a parameter and sends it
+through to the function.  This is because DCGRUMPBROW will
+pass the Browse object and GetList as parameters to your code
+blocks when it evaluates them.  Therefore you can write your code
+blocks in this fashion to access the Browse object and manipulate
+it as you see fit.
+
+EXTRAKEY &#060nExtraOptionsKey&#062 can be used to override the default 
+(ALT-F10) key to pop up the additional options menu.
+
+EXTRATITLE &#060cExtraOptionsTitle&#062 will be used as the title for the 
+pop-up menu window.  By default, no title will be used.
+
+EXITKEY &#060nExitKey&#062 allows you to use a different key for exiting the
+browse. Pass the INKEY value of the desired key as this parameter.
+The default is K_ESC.  If you wish to allow multiple exit keys, you
+may pass an array containing the desired INKEY values as this
+parameter (or in conjunction with the EXITKEY clause of the
+DCGRUMPBROW user-defined command).
+
+INDEX_DESCRIPTION &#060aIndexDescriptions&#062 contains descriptive character 
+strings for each active index.  If you pass this parameter, these 
+descriptions will be displayed on the top row when users switch 
+between indexes with ALT-I.  Otherwise, the regular indexkey will be 
+displayed.
+
+VALID &#060aValids&#062 and WHEN &#060aWhens&#062 allow you to attach VALID and
+WHEN clauses to any or all columns in the browse.  If you use these, 
+you must use code blocks, and I would recommend generic coding to take
+advantage of the GET object being passed as a parameter (e.g.,
+{ |o| !empty(o:editBuffer()) }).  Note that these will apply to
+both single-field and full-screen editing, as well as adding new
+records.
+
+AUTOREFRESH &#060nAutoRefresh&#062 is ideal for multi-user programs.  If you 
+pass a numeric expression as this parameter, DCGRUMPBROW will
+automatically refresh the screen as often as you specify. Your
+parameter represents the number of seconds.
+
+LOCK &#060nLockedColumns&#062 is a numeric indicating how many columns should
+be locked from the outset.  By default this will be zero.
+
+CARRY enables the values from the current record to be carried 
+forward as the defaults for new records.  Pass a logical True if you 
+want this behavior.
+
+MEMOWIDTH &#060nMemoWidth&#062 is a numeric indicating the width to use for 
+memo windows.  By default, this will be either 40 or the width of the
+browse window, whichever is smaller.
+
+TITLE &#060cTitle&#062 is a character string to be centered on the top row of
+the DC_GuiGrumpbrow() window.  By default, no title will be used.
+&#060nMemoHeight&#062 is a numeric indicating the height to use for memo
+windows.  By default, this will be eight rows.
+
+COLORBLOCK &#060aColorBlocks&#062 allows you to initialize the colorBlock 
+instance variable for one or more columns within the browse. This 
+array should contain either code blocks or NILs.
+
+INITIAL &#060bInitial&#062 will be evaluated just prior to the browse being
+displayed.  This allows you to manipulate the browse object (e.g.,
+changing the separators, changing the defColor instance variable for
+one or more columns, moving the cursor to some column other than the
+first, etcetera). Your codeblock should be structured to accept one
+parameter, which will be the browse object.
+
+GOTOP enables you to force DCGRUMPBROW to move to the top
+of the database each time that the user presses ALT-I to cycle
+through the active indexes.  Pass .T. if you desire this behavior.
+By default, the record pointer will remain unchanged, unless a data
+subset has been established for the index you are switching to, in
+which case the record pointer will be moved to the first record in
+said subset.
+
+ALTERNATE_KEYS &#060aAlternateKeys&#062 can be used to override the default 
+keys listed below for each DCGRUMPBROW behavior. This array would 
+contain nested arrays which correspond to the following actions:
+
+    Element   Action     Default Key    Default Message
+    aKeys[1]  ADD             A         [A]dd
+    aKeys[2]  DELETE          D         [D]elete
+    aKeys[3]  EDIT            E         [E]dit
+    aKeys[4]  QUERY           Q         [Q]uery
+    aKeys[5]  SEARCH          S         [S]earch
+    aKeys[6]  VIEW            V         [V]iew
+    aKeys[7]  (n/a)
+    aKeys[8]  OUTPUT          O         [O]utput
+    aKeys[9]  LOCKCOLUMN      L         [L]ock
+    aKeys[10] SUBSET          Alt-S     [Alt-S]ubset
+    aKeys[11] SWAPINDEX       Alt-I     [Alt-I]ndex
+    aKeys[12] PACK            K         pac[K]
+
+The structure of each nested array is { &#060nInkeyValue&#062,
+&#060cPrompt&#062 }. If you do not need to change a particular key,
+simply leave that array element NIL.
+
+If you do not want to have any key tooltips displayed, simply pass
+NIL as the second element of each nested array.
+
+PRESENTATION &#060aPresParam&#062 is an array of presentation parameters for 
+the browse object.  See the Xbase++ documentation for the XbpBrowse()
+class for a specification of this array.
+
+WIDTHS &#060aColWidths&#062 is an array of numeric values for each browse
+column, one for each element of &#060aFields&#062.  For automatic sizing
+insert a NIL in the array.
+
+EDITCOORDS &#060aEditCoords&#062 is an array of coordinates that defines the 
+location of the SAY (Header) prompt and GET (data) of each item in 
+&#060aFields&#062 when using the full-screen editor.  Each element of 
+&#060aEditCoords&#062 is a sub-array of 7 elements:
+
+ &#060aEditCoords&#062 element  Type     Description
+ ---------------------  -------  --------------------------------
+          1             Numeric  SAY (Header) Start Row
+          2             Numeric  SAY (Header) Start Column
+          3             Numeric  SAY Size (columns) default is 25
+          4             Numeric  SAY Options - XBPSTATIC_TEXT_*
+          5             Numeric  GET (Data) Start Row
+          6             Numeric  GET (Data) Start Column
+          7             Numeric  GET Size (columns) default is
+                                 field width
+
+MENU &#060acMenu&#062 is a Menu array or menu name that conforms to the
+specifications for DC_MenuEdit().
+
+FONT &#060cBrowFont&#062 is the font style for the browse.  This is a 
+character string that must conform to a standard Xbase++ font 
+declaration, ex: "8.Arial".  The default is "8.Courier".
+
+GETLIST @&#060aGrumpGetList&#062 is a variable (passed by reference) to
+store a pointer to the GetList that will be created by 
+DC_GuiGrumpBrow().
+
+MODAL will cause the dialog window to be Application Modal, 
+otherwise it will be modeless.
+
+PARENT @&#060oDialog&#062 is a reference to a parent dialog or to a 
+memory variable to store a reference to the dialog that will be 
+created.  If &#060oDialog&#062 has already been created as an Xbase Parts
+class object, it will become the parent for all the objects in 
+the GetList.  If &#060oDialog&#062 is passed by reference as a NIL, the
+dialog object created by the reader will be stored in this
+memory variable.  NOTE: Xbase++ does not allow &#060oDialog&#062 to be
+a PRIVATE or a PUBLIC variable if it is passed by reference.
+
+The parent of the dialog that will be created is referenced by 
+APPWINDOW &#060oAppWindow&#062.  If no &#060oAppWindow&#062 argument is used 
+then the parent of the created dialog will be AppDeskTop().
+
+</pre>
+<h3>Notes:</h3>MEMO SUPPORT<br><br>Memofields are shown in the browse window as "&#060memo&#062".  To view amemo, highlight it and press Enter.<br><br>When adding, editing, or doing a query by example, you will noticethat memo support is handled quite neatly.  As you go through the GETlist, when you hit a memo, a small window will open for you to editthe memo.<br><br>SECURITY LEVELS<br><br>You may define different security levels at different parts of the program.  For example, you might want to give your users the abilityto add and edit records at one part of the program, but only view records elsewhere.<br><br>SEARCH<br><br>If you press "S" to search, and if the current controlling index isof character type, you may jump quickly to records by typing in thefirst few letters of the desired value.  For example, searching forthe name 'MCALLISTER' could prove quite tedious in a 750-recorddatabase, but with quick-search you need only type in the letters"M", "C", and "A" to narrow the scope down considerably.  As lettersare added to the search string, it is redisplayed centered along thebottom row of the browse box (unless the new letter results in avalue that is not FOUND() in the database).  You may press backspaceto erase the rightmost character of the search string.<br><br>SWAPPING INDEXES (Alt-I)<br><br>If you have two index files open, you may switch between them bypressing Alt-I.  This means that you could have one index on companyname and another on last name, and jump back and forth between themfor searches.<br><br>QUERY BY EXAMPLE<br><br>By pressing "Q" you can do a query-by-example to find the nextrecord matching their specific criteria.  All you need do is fill inthe blanks.  Fill in as many fields as you want to narrow the searchcriteria. Note that all query-by-example searches arecase-insensitive.<br><br>If you want to search for a field that contains a certain value, theymay enter that value surrounded by two periods ("..") on either side.For example, if you wanted to find the next record that contains theword "STREET" in the address field, you could enter "..STREET.." forthat field.<br><br>After you perform a query-by-example, the next time you press "Q" youwill be given the option to repeat the search using the same criteria(which will save you the bother of re-entering it).<br><br>SCREEN PAINTER<br><br>The screen painter will be supported in a future version<br><br>EDITING ONE FIELD<br><br>When the user highlights a field and press Enter, they can edit itdirectly without going to a vertical view.  (This assumes, ofcourse, that you have given them Edit privileges.)  If they wish toedit the same field in a series of records, they can terminate theREAD by pressing the down arrow, which will move them down onerecord and pop them immediately into edit mode.<br><br>However, there may be situations when you do not want the user to beable to edit an individual field.  In such situations, you shouldinclude "N" as part of the security parameter.<br><br>By the same token, there may be situations where you only wantthe user to be able to edit individual fields (as opposed to afull-screen edit). This would apply if you had a number of codeblock (and thus non-editable) columns. In such situations, youshould include "C" (and not "N") as part of the security parameter.<br><br>
+<h3>Files:</h3><pre>DCGRUMP.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_guigrumpbrow.HTM">dc_guigrumpbrow()</A>
+</pre>
+</html>

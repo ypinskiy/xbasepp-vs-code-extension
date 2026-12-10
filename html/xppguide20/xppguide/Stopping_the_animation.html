@@ -1,0 +1,96 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Stopping the animation</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-02350-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BFP";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-02360-0000" href="The_complete_sample.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-02340-0000" href="Memory_issues.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Stopping the animation</span>
+<p class="Para">We have discussed now the code that runs in the thread created by an
+Animation object. The code implemented in the <i>:execute()</i> method
+is repeated forever unless we tell the object to terminate the thread.
+This is done in the method <i>:stop()</i> whose code is listed below:
+
+</p><pre class="Code">80: METHOD Animation:stop
+81:    ::setInterval( NIL )
+82:    ::synchronize( 0 )
+83: RETURN self
+</pre>
+<p class="Para">The method consists effectively of two lines of code (line #81 and #82)
+which make it both simple to implement and hard to understand if you
+are not familiar with multi-threaded program logic. However, it is imperative for you to
+understand these two lines of code when you intend to implement your own
+Thread classes. To stop a thread is a vital issue in multi-threaded programs
+but you have absolutely no control over the time when a thread ends because
+this lies within the
+responsibility of the operating system. There are different strategies
+how to stop a thread and you have to implement different code depending on
+how your Thread class runs, better to say: how the <i>:execute()</i> method
+is implemented.
+
+</p><p class="Para">An Animation object relies on a time interval being set for
+repeated execution of the <i>:execute()</i> method and this makes it
+easy to stop the thread. When the time interval is set to NIL (line #81),
+the <i>:execute()</i> method is not called again and the thread ends.
+
+</p><p class="Para">We have already discussed that <i>:synchronize( 0 )</i> causes one thread
+to halt until another thread has ended. However, calling this method
+from within a user-defined Thread class makes line #82 really hard to
+digest and you ought to recall the situation when the <i>:stop()</i> method
+is executed. We have two threads running, A and B. Thread A knows the
+Animation object that represents thread B. Thread A stops thread B and
+must wait until thread B has actually ended:
+
+
+</p><center class="single_bitmap"><img class="single_bitmap" src="../img/mt_e3.gif"></center>
+<p class="Para">The <i>:stop()</i> method is called in thread A which implies that the
+code of this method is also executed in thread A. From this it becomes
+obvious that <i>::synchronize( 0 )</i> (line #82) is executed in thread A
+and that it is thread A which is "synchronized" with thread B. During
+the synchronization, the <i>:execute()</i> method runs to completion and
+the <i>:atEnd()</i> method is executed before thread B finally ends:
+
+
+</p><center class="single_bitmap"><img class="single_bitmap" src="../img/mt_e4.gif"></center>
+<p class="Para">The point of this discussion is to make it clear that a Thread object
+will always have methods that are executed in two different threads.
+The <i>:stop()</i> method, for example, is a method that cannot be
+executed in the thread represented by the Animation object. Just
+think what would happen when <i>:stop()</i> would be called
+inside the <i>:execute()</i> method? The thread would be synchronized with
+itself, or, in other words, it would be busy with waiting for its own end,
+which is a deadlock situation. As a matter of fact, this would be a major
+logical programming error and Xbase++ prevents you from a deadlock by
+raising a runtime error if your program runs into this situation.
+
+
+</p></div><!-- id="content" -->
+</body>
+</html>

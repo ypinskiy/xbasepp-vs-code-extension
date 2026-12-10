@@ -1,0 +1,195 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DBFDBE (DATA component)</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-09950-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BNJ";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-09960-0000" href="Configuration_of_the_DBFDBE_with_DbeInfo().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-09940-0000" href="NoSQL_(DBF_DBT_FPT_NTX_CDX_IDX).html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">DBFDBE (DATA component)</span>
+<a id="REF-09950-0010"></a><p class="Para">
+The DatabaseEngine DBFDBE manages files in the DBF format. This file
+format is used by all Xbase dialects to store data. In a DBF file, data
+is stored in the form of a table where a record represents a row and a
+field represents a column. Rows in the table have a fixed length, and
+each field stores values which always have the same data type.
+
+</p><p class="Para">The DBFDBE is used as a DATA component of the compound DBE DBFNTX which
+is created each time an Xbase++ program starts. This occurs in the
+function DbeSys() whose source code is contained in the file
+..\SOURCE\SYS\DBESYS.PRG. The DBFDBE performs all database
+operations that can be executed on a DBF file. This includes navigation
+using DbSkip() as well as the definition of filters and marking records
+for deletion using DbDelete(). In addition, the DBFDBE manages memo
+files which contain the text of memo fields.
+</p><p class="Para">Database operations that require an index cannot be performed by the
+DBFDBE. For these operations, the DatabaseEngine must be combined with
+an ORDER component to create a compound DBE. Xbase++ provides the NTXDBE
+which manages index files (see the next section).
+</p><p class="Para">The DBFDBE has some limitations which are caused by the format of DBF
+files or by factors associated with the concurrent operation with
+Clipper applications. The following table gives an overview:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Specifications for DBF files</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Element</td>
+
+<td class="xpprefcoltitle">Specification</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>File size</td>
+<td>Limited to the offset for record locks, default is 1 GB (10^9 bytes)</td>
+</tr>
+
+<tr>
+<td>Max. number of fields</td>
+<td>Not limited</td>
+</tr>
+
+<tr>
+<td>Max. number of  records</td>
+<td>(Offset for record locks - Header() - 1) / RecSize()</td>
+</tr>
+
+<tr>
+<td>Data types</td>
+<td>C, D, L, N, M</td>
+</tr>
+
+<tr>
+<td>Character values</td>
+<td>Max. 64 KB</td>
+</tr>
+
+<tr>
+<td>Date values</td>
+<td>Fields always 8 bytes</td>
+</tr>
+
+<tr>
+<td>Logical values</td>
+<td>Fields always 1 bytes</td>
+</tr>
+
+<tr>
+<td>Numeric values</td>
+<td>Fields contain max. 19 bytes, including decimal point and negative signed prefix</td>
+</tr>
+
+<tr>
+<td>Decimal character</td>
+<td>Period</td>
+</tr>
+
+<tr>
+<td>Memo</td>
+<td>Fields always 10 bytes; contents of the fields (text) stored in memo files and the length of the text in memo fields is not limited</td>
+</tr>
+
+<tr>
+<td>Size of a memo file</td>
+<td>Limited only by system resources</td>
+</tr>
+
+<tr>
+<td>SET CHARSET</td>
+<td>Character values are always stored using the OEM character set</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">Fields in a DBF file are strongly typed and have a fixed length. This is
+predefined in the file structure. The maximum value that can be stored
+in numeric fields depends on field length and decimal point. For negative
+values, a minus sign limits the smallest value additionally. Any attempt
+to store a numeric value too large or too small to fit into a database
+field results in a runtime error. Therefore it is necessary to consider
+the range of numeric data to be stored when numeric fields are specified.
+
+</p><p class="Para">In case of character fields, the field length limits the maximum number
+of characters that can be stored. If the number of characters in a
+string exceeds the field length, the character string is truncated and no
+runtime error is raised.
+
+</p><p class="Para">Using DBFDBE there is no limitation on the length of memo
+fields and memo files, as there is with the DOS-based 64 KB limit. Memo
+fields can store text longer than 64 KB characters, and memo files (DBT
+files) can become larger than 32 MB. However, these issues must still be
+considered when Xbase++ applications use the same database as DOS Xbase
+applications.
+
+</p><p class="Para"><b>Note:</b> The Clipper compatible memo file format (DBT) uses the special 
+character Ctrl-Z / chr(26) to terminate a memo. Therefore, it is not possible 
+to store binary information, such as Bitmaps, in DBFDBE memo files. Alaska 
+Software recommends the usage of the FOXDBE DatabaseEngine whenever binary data 
+must be dealt with.
+
+</p><p class="Para">Character strings are stored in character or memo fields using the OEM
+character set. If the ANSI character set is selected in a program
+using <a id="REF-08620-0000" href="../xppfcref/SET_CHARSET.html">SET CHARSET</a>, an automatic ANSI-OEM conversion occurs
+when a field value is read from or written to a DBF file.
+
+</p><p class="Para">The maximum file size for a DBF file depends on the offset used for
+record locks during concurrent operation (see the description of
+DBFDBE_LOCKOFFSET below). Under Clipper, the offset varies from
+version 5.01 to 5.2 and can be set to a matching value in Xbase++. This
+allows Xbase++ to operate concurrently with existing Clipper
+applications in a heterogeneous network where some of the work stations
+run under DOS and others under a 32bit operating system. The maximum number of records is
+dependent on both the offset for records and on the length of records.
+Generally, the maximum number of records can be calculated as the offset
+for records locks divided by the length of a record.
+
+</p><p class="Para">The DBFDBE uses _LOCK as an reserved identifier for field variables. _LOCK 
+is used for automatic record locking. If the DBFDBE runs in autolock mode, 
+the DBF file must have a _LOCK field (see below).
+
+
+</p></div><!-- id="content" -->
+</body>
+</html>

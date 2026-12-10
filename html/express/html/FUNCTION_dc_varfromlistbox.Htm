@@ -1,0 +1,68 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_varfromlistbox()</h2>
+<h3>Store List box choices into memory variable array</h3>
+ DC_VARFROMLISTBOX() is used to transfer a set of marked items
+ in a DCCOMBOBOX, DCLISTBOX or DCPICKLIST object into the memory
+ variable previously assigned to the object.
+
+<h3>Syntax:</h3><pre> DC_VarFromListBox( <a href=#dc_varfromlistbox:oObject>&#060oObject&#062</a> ) -&#062 nil
+</pre>
+<h3>Returns:</h3><pre> Nil.</pre>
+<h3>Arguments:</h3><pre><a name="dc_varfromlistbox:oObject"></a>&#060oObject&#062 is a ListBox object created with the @ DCLISTBOX
+command, a ComboBox object createdwith the @ DCCOMBOBOX command,
+or a PickList object created with the @ DCPICKLIST command.
+
+</pre>
+<h3>Examples:</h3><pre>PROCEDURE XTest()
+
+LOCAL GetList := {}, aFields:={}, aOutput:={}
+LOCAL oListBox
+
+AADD(aFields, 'Alice')
+AADD(aFields, 'Bob')
+AADD(aFields, 'Carol')
+AADD(aFields, 'Dick')
+AADD(aFields, 'Harry')
+AADD(aFields, 'Ted')
+AADD(aFields, 'Tom')
+
+@ 0,0 DCLISTBOX aOutput LIST aFields ;
+   FONT "10.Courier" ;
+   SIZE 15,10 ;
+   OBJECT oListBox ;
+   SELECT {2,4,5,6,7}
+
+@ 0, 17 DCPUSHBUTTON ;
+   CAPTION '~Mark All' ;
+   SIZE 10, 1.1 ;
+   FONT '8.MS Sans Serif' ;
+   ACTION {|| AEVAL(aFields, {|x,i| oListBox:setData(i, .T.)}), ;
+              DC_VarFromListBox(oListBox)} ;
+   RELATIVE oListBox
+
+@ 1.5, 17 DCPUSHBUTTON ;
+   CAPTION 'C~lear All' ;
+   SIZE 10, 1.1 ;
+   FONT '8.MS Sans Serif' ;
+   ACTION {|| AEVAL(aFields, {|x,i| oListBox:setData(i, .F.)}), ;
+              DC_VarFromListBox(oListBox)} ;
+   RELATIVE oListBox
+
+DCREAD GUI ;
+  TITLE 'List Box Demo' ;
+  FIT ;
+  ADDBUTTONS
+
+DC_MsgBox(aOutput)
+
+RETURN
+</pre>
+<h3>Files:</h3><pre>_DCGETBX.PRG, DCLIPX.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCLISTBOX.HTM">DCLISTBOX</A>
+   <A HREF="COMMANDS_DCCOMBOBOX.HTM">DCCOMBOBOX</A>
+   <A HREF="COMMANDS_DCPICKLIST.HTM">DCPICKLIST</A>
+   <A HREF="FUNCTION_dc_vartolistbox.HTM">dc_vartolistbox()</A>
+</pre>
+</html>

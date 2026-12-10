@@ -1,0 +1,92 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_dbskip()</h2>
+<h3>Skip <n> records in a set of Scoped Records</h3>
+ DC_DBSKIP() is used to SKIP &#060n&#062 records in a group of
+ "scoped" records.  Scopes are set via the DC_SetScope() function.
+ If a scope is not set, then DC_DBSKIP() simply calls dbSkip() 
+ therefore it can be used as a replacement for dbSkip().<br><br>
+<h3>Syntax:</h3><pre>DC_DbSkip ( [<a href=#dc_dbskip:nRecords>&#060nRecords&#062</a>] ) -&#062 nil
+
+</pre>
+<h3>Returns:</h3><pre> The actual number of records that were skipped.  This number may
+ be less than the number of records requested in the event that
+ the first or last record in the scoped group was encountered.
+
+ DC_DBSKIP() will not skip past the bottom record or previous 
+ the top record in a scoped group.
+
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_dbskip:nRecords"></a>&#060nRecords&#062 is any positive or negative value.
+</pre>
+<h3>Notes:</h3>
+<h3>Examples:</h3><pre> #include 'dcdialog.ch'
+ #include 'appevent.ch'
+
+ PROCEDURE XTest()
+
+ LOCAL GetList := {}, oBrowse, aPres, cScopeTop, cScopeBot
+
+ USE ..\XDOC\EXPRESS INDEX ..\XDOC\EXPRESS.CDX ;
+     VIA FOXCDX ALIAS XDOC
+
+ OrdSetFocus('COMMAND')
+ DC_KeyStat(.t.)
+
+ @ 3,1 DCBROWSE oBrowse ALIAS 'XDOC' ;
+   SIZE 77,11.8 ;
+   FREEZELEFT {1}
+
+
+ DCBROWSECOL FIELD XDOC-&#062command ;
+   HEADER "Command" PARENT oBrowse
+
+ DCBROWSECOL FIELD XDOC-&#062type  ;
+   HEADER "Type" PARENT oBrowse
+
+ DCBROWSECOL FIELD XDOC-&#062short ;
+   HEADER "Short Description" PARENT oBrowse
+
+ DCBROWSECOL FIELD XDOC-&#062module ;
+   HEADER "Module" PARENT oBrowse ;
+
+ DCBROWSECOL FIELD XDOC-&#062category ;
+   HEADER "Category" PARENT oBrowse
+
+ DCBROWSECOL FIELD XDOC-&#062see_also ;
+   HEADER "See Also" PARENT oBrowse
+
+ DCREAD GUI ;
+   FIT ;
+   ADDBUTTONS ;
+   TITLE 'Browse Scoping Demo' ;
+   EVAL {||_SetNavBlocks(oBrowse),;
+           DC_SetScope(0,'DC_G'),;
+           DC_SetScope(1,'DC_K'),;
+           DC_DbGoTop(),;
+           oBrowse:RefreshAll() }
+
+ RETURN
+
+ /* -------------------- */
+
+ STATIC PROCEDURE _SetNavBlocks( oBrowse )
+
+ oBrowse:skipBlock     := {|n| DC_DBSKIP(n)    }
+ oBrowse:goTopBlock    := {| | DC_DbGoTop()    }
+ oBrowse:goBottomBlock := {| | DC_DbGoBottom() }
+ oBrowse:phyPosBlock   := {| | Recno()         }
+ oBrowse:posBlock      := {| | DC_KeyNo()      }
+ oBrowse:lastPosBlock  := {| | DC_KeyCount()   }
+ oBrowse:firstPosBlock := {| | 1               }
+
+ RETURN
+
+</pre>
+<h3>Files:</h3><pre>_DCSCOPE.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_setscope.HTM">dc_setscope()</A>
+   <A HREF="FUNCTION_dc_bof.HTM">dc_bof()</A>
+   <A HREF="FUNCTION_dc_eof.HTM">dc_eof()</A>
+</pre>
+</html>

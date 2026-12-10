@@ -1,0 +1,57 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_objload()</h2>
+<h3>Dynamically load an Xbase++ compiled .OBJ for execution</h3>
+ DC_OBJLOAD() is used to "dynamic-link" an Xbase++-compiled .OBJ
+ file into memory for execution of any functions within the 
+ compiled .OBJ.  This is done by creating a temporary .DLL with
+ the same name as the .OBJ file and loading the .DLL.  <br><br>
+<h3>Syntax:</h3><pre>DC_ObjLoad ( <a href=#dc_objload:cObjName>&#060cObjName&#062</a>, ;
+             [<a href=#dc_objload:bcRunProc>&#060bcRunProc&#062</a>] ) -&#062 lStatus                                                                                                                             
+
+
+</pre>
+<h3>Returns:</h3><pre> A logical .TRUE. if the .OBJ file could be linked into a .DLL
+ and the .DLL loaded for execution, .FALSE. otherwise.
+
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_objload:cObjName"></a>&#060cObjName&#062 is the name of the .OBJ file to link.  If no drive/
+directory is included in the file name, then the .OBJ must
+exist in the directory specified by the SET ODIR command, ODIR=
+in DCLIP.SYS, or DC_SETT('ODIR',&#060path&#062).
+
+<a name="dc_objload:bcRunProc"></a>If a &#060bcRunProc&#062 argument is passed, the &#060bcRunProc&#062 procedure or
+function will be automatically executed.  This may be the name
+of a procedure or function in quotes or a code block.
+
+</pre>
+<h3>Examples:</h3><pre> -- Example 1 --
+
+ do while .t.
+   @ 10,10 prompt "Calculator"
+   @ 11,10 prompt "Calendar"
+   @ 12,10 prompt "Note Book"
+   menu to nChoice
+   do case
+     case nChoice = 1
+       DC_OBJLOAD( "calc", "pop_calc(.t.)" )
+     case nChoice = 2
+       DC_OBJLOAD( "calendar", "time_chart()" )
+     case nChoice = 3
+       DC_OBJLOAD( "notebook", "notebook()" )
+   endcase
+ enddo
+
+ -- Example 2 --
+
+ accept "enter a function to execute" to cFunction
+ cObjName := dc_objfind( cFunction )
+ DC_OBJLOAD( cObjName )
+ dc_do( cFunction )
+
+</pre>
+<h3>Files:</h3><pre>_DCLINK.PRG</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_compile.HTM">dc_compile()</A>
+</pre>
+</html>

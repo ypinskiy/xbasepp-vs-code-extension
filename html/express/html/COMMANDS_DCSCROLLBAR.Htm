@@ -1,0 +1,374 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCSCROLLBAR</h2>
+<h3>Create a SCROLL BAR object for displaying with GUI reader</h3>
+ The command @..DCSCROLLBAR creates a new Scroll-Bar object 
+ and adds the object to the array named GETLIST which is later 
+ processed by the DC_READGUI() function or by the DCREAD GUI
+ command.  The GETLIST array must be first declared and 
+ initialized to the value of {}.  The command DCREAD GUI activates 
+ the edit mode for all objects found in the GetList array. 
+ A Getlist object remains stored as long as it is referenced 
+ in an array or by a variable.  The commands CLEAR and 
+ CLEAR GETS assign an empty array to the GetList variable. 
+ This also occurs after the completion of the DCREAD command 
+ if it is called without the SAVE option, causing all Get 
+ objects referenced by the GetList array to be released. <br><br> @..DCSCROLLBAR objects can be combined with any objects that
+ that use the DCDIALOG system, such as @..DCSAY..GET, 
+ @..DCSTATIC, @..DCBUTTON, @..DCCHECKBOX or @..DCTABPAGE.<br><br>
+
+<h3>Syntax:</h3><pre>@ &#060nRow&#062,&#060nCol&#062 DCSCROLLBAR ;
+    [<a href=#DCSCROLLBAR:DATA>DATA</a> &#060uVar&#062] ;
+    [<a href=#DCSCROLLBAR:SIZE>SIZE</a> &#060nWidth&#062 [,&#060nHeight&#062]] ;
+    [<a href=#DCSCROLLBAR:PARENT>PARENT</a> &#060oParent&#062] ;
+    [<a href=#DCSCROLLBAR:PARENTID>PARENTID</a> &#060cParentId&#062] ;
+    [<a href=#DCSCROLLBAR:PRESENTATION>PRESENTATION</a> &#060aPres&#062] ;
+    [<a href=#DCSCROLLBAR:TYPE>TYPE</a> &#060nType&#062] ;
+    [<a href=#DCSCROLLBAR:SCROLL>SCROLL</a> &#060bScroll&#062] ;
+    [<a href=#DCSCROLLBAR:OBJECT>OBJECT</a> &#060oBar&#062] ;
+    [<a href=#DCSCROLLBAR:RANGE>RANGE</a> &#060nBott&#062,&#060nTop&#062] ;
+    [<a href=#DCSCROLLBAR:TOOLTIP>TOOLTIP</a> &#060bcToolTip&#062] ;
+    [<a href=#DCSCROLLBAR:CURSOR>CURSOR</a> &#060naCursor&#062] ;
+    [<a href=#DCSCROLLBAR:CARGO>CARGO</a> &#060xCargo&#062] ;
+    [<a href=#DCSCROLLBAR:WHEN>WHEN</a> &#060bWhen&#062] ;
+    [<a href=#DCSCROLLBAR:HIDE>HIDE</a> &#060bHide&#062] ;
+    [<a href=#DCSCROLLBAR:PREEVAL>PREEVAL</a> &#060bPreEval&#062] ;
+    [<a href=#DCSCROLLBAR:EVAL>EVAL</a> &#060bEval&#062] ;
+    [<a href=#DCSCROLLBAR:AUTOTRACK>AUTOTRACK</a>] ;
+    [<a href=#DCSCROLLBAR:PIXEL>PIXEL</a>] ;
+    [<a href=#DCSCROLLBAR:RELATIVE>RELATIVE</a> &#060oRel&#062] ;
+    [<a href=#DCSCROLLBAR:ID>ID</a> &#060cId&#062] ;
+    [<a href=#DCSCROLLBAR:TITLE>TITLE</a> &#060cTitle&#062] ;
+    [<a href=#DCSCROLLBAR:GOTFOCUS>GOTFOCUS</a> &#060bGotFocus&#062] ;
+    [<a href=#DCSCROLLBAR:LOSTFOCUS>LOSTFOCUS</a> &#060bLostFocus&#062]  ;
+    [<a href=#DCSCROLLBAR:TABSTOP>TABSTOP</a>]  ;
+    [<a href=#DCSCROLLBAR:NOTABSTOP>NOTABSTOP</a>];
+    [<a href=#DCSCROLLBAR:TABGROUP>TABGROUP</a> &#060nTabGroup&#062]  ;
+    [<a href=#DCSCROLLBAR:VISIBLE>VISIBLE</a>] ;
+    [<a href=#DCSCROLLBAR:INVISIBLE>INVISIBLE</a>] ;
+    [<a href=#DCSCROLLBAR:GROUP>GROUP</a> &#060cGroup&#062] ;
+    [<a href=#DCSCROLLBAR:RESIZE>RESIZE</a> &#060aResize&#062] ;
+    [<a href=#DCSCROLLBAR:DRAG>DRAG</a> &#060bDrag&#062 [DIALOG &#060bDD&#062] ;
+    [<a href=#DCSCROLLBAR:DROP>DROP</a> &#060bDrop&#062 [CURSOR &#060nDropCursor&#062] ;
+    [<a href=#DCSCROLLBAR:SUBCLASS>SUBCLASS</a> &#060cSubClass&#062]
+       
+
+</pre>
+<h3>Arguments:</h3><pre>&#060nRow&#062 and &#060nCol&#062 are the row and column of the screen.
+Coordinates are always relative to position 0,0 ie. Top,Left 
+<a name="DCSCROLLBAR:RELATIVE"></a>of the parent object, unless the RELATIVE &#060oRel&#062 argument is
+used.  If no parent is assigned, then the parent is the Dialog 
+<a name="DCSCROLLBAR:PIXEL"></a>box.  IF the PIXEL option is set to .TRUE. in DCGETOPTIONS, 
+then the numbers are in pixels otherwise they are in standard 
+text-based coordinates.  You can also force the pixel mode by 
+including PIXEL as a command argument.
+
+<a name="DCSCROLLBAR:DATA"></a>DATA &#060uVar&#062 is the input/output variable. It must not be a macro
+unless &#060uVar&#062 is a codeblock that contains a macro. The &#060uVar&#062 is
+automatically anchored via a Get-Set codeblock created by 
+DC_GetAnchorCB() unless &#060uVar&#062 is a custom Get-Set code block. 
+
+RELATIVE &#060oRel&#062 is an optional object in the Getlist which
+determines the start coordinates of this object.  If this
+option is used, then the &#060nSrow&#062, &#060nSCol&#062 coordinates are
+relative to the starting coordinates of &#060oRel&#062 rather than
+the parent object.  
+
+<a name="DCSCROLLBAR:TYPE"></a>TYPE &#060nType&#062 is the type of Scrollbar.  It determines whether 
+a horizontal or vertical scroll bar is created.  Either the 
+constant XBPSCROLL_HORIZONTAL or the constant XBPSCROLL_VERTICAL 
+must be used for this option.  These constants are defined in 
+the XBP.CH file.
+
+<a name="DCSCROLLBAR:OBJECT"></a>OBJECT &#060oObject&#062 is the name of a local variable to assign
+to this ScrollBar object. 
+
+<a name="DCSCROLLBAR:SCROLL"></a>SCROLL &#060bScroll is a code block that is evaluated when the 
+mouse is clicked in the scroll-bar area.  The code-block 
+should be in the following form:
+
+  {| aScroll, uNIL, self | ... }
+
+   &#060aScroll&#062 := { nScrollBoxPos, nCommand }
+   &#060aScroll&#062 is an array containing two elements. The first 
+   element contains the new position of the scroll box and the
+   second element contains a numeric code identifying the action 
+   that was executed.  Constants are defined for the actions 
+   that may appear in the second element.  These constants are 
+   defined in the XBP.CH file and are listed in the following 
+   table: 
+
+   XBPSB_PREVPOS      Went back one position                          
+   XBPSB_NEXTPOS      Went forward one position                       
+   XBPSB_PREVPAGE     Went back one page                              
+   XBPSB_NEXTPAGE     Went forward one page                           
+   XBPSB_SLIDERTRACK  Scroll box clicked with a mouse button          
+   XBPSB_ENDTRACK     Continuous scrolling using the scroll box       
+                      has ended                                       
+
+   XBPSB_ENDSCROLL    Continuous scrolling using the scroll button    
+                      has ended                                   
+
+<a name="DCSCROLLBAR:RANGE"></a>RANGE &#060nMin&#062, &#060nMax&#062 defines the minimum and maximum values of 
+the scroll bar.  The range is limited by the operating system 
+to values between -32768 and 32768.  
+
+<a name="DCSCROLLBAR:SIZE"></a>SIZE &#060nWidth&#062,&#060nHeight&#062 is the width and height of the 
+ScrollBar  If the PIXEL option is set to .TRUE. in DCGET 
+OPTIONS, then the numbers are in pixels otherwise they are
+in standard text-based numbers.  
+
+<a name="DCSCROLLBAR:AUTOTRACK"></a>AUTOTRACK causes the current position of the scroll box to be 
+automatically updated.   The default action is to require the
+scrollbar to be updated by using the method :setData().  In 
+this case, the first message parameter passed to the SCROLL
+code block must be used to determine the current position.
+
+<a name="DCSCROLLBAR:PARENT"></a>PARENT &#060oParent&#062 is the name of the variable that was assigned to
+the parent object for this object.  Only use this clause if you 
+are placing this object onto another dialogue object.  If this
+argument is not passed then the parent will be the object set
+with the DCSETPARENT command. 
+
+<a name="DCSCROLLBAR:PARENTID"></a>PARENTID &#060cParentID&#062 may be used in lieu of the PARENT &#060oParent&#062
+<a name="DCSCROLLBAR:ID"></a>clause.  This identifies the ID of the parent instead of the
+parent's object variable name.
+
+<a name="DCSCROLLBAR:PRESENTATION"></a>PRESENTATION &#060aPres&#062 is a two-dimensional array. If specified,
+this contains presentation parameters for the multiline object.
+The first column of the array must contain #define constants 
+from the XBP.CH file starting with the prefix XBP_PP_. These 
+constants define the presentation parameters that can be set 
+for the object and include colors and fonts. The second column 
+of the array in &#060aPres&#062 contains the value for each setting. 
+These are also generally set using #define constants from the
+GRA.CH file.
+
+<a name="DCSCROLLBAR:TOOLTIP"></a>TOOLTIP &#060bcToolTip&#062 is a character string which will display
+as a "Tool Tip" next to the object when the cursor is passed 
+over the object. If &#060bcToolTip&#062 is a code-block, it must return
+a character string.  NOTE: The Tooltip painting method is run in
+another thread, therefore the codeblock should not run code that
+points to the current work area.  It may however, contain 
+local, public or private variables. 
+
+<a name="DCSCROLLBAR:CURSOR"></a>CURSOR &#060naCursor&#062 may be either a numeric value or an array of 
+3 elements which defines an optional mouse pointer to use for 
+this object.  System mouse pointers start with 
+XBPWINDOW_POINTERTYPE_ and are defined in XPB.CH.  The default
+pointer is XBPWINDOW_POINTERTYPE_POINTER.  &#060naCursor&#062 may be a 
+numeric resource ID that points to a Bit-Map that has been 
+compiled with the resource compiler and linked to the .EXE. 
+&#060naCursor&#062 may be a 3-element array described as follows:
+
+  Element  Type  Description
+  -------  ---- ---------------------------------------------
+    [1]      C   Optional name of .DLL containing the pointer
+                 resource.
+
+    [2]      N   The numeric resource ID of the pointer.  If 
+                 element 1 is a NIL, then this resource must be
+                 linked into the .EXE.
+
+    [3]      N   The type of resource as defined in XBP.CH. 
+
+<a name="DCSCROLLBAR:PREEVAL"></a>PREEVAL &#060bPreEval&#062 is a code block to be evaluated by the GUI 
+reader before the Xbase Parts object is created.  The object is
+passed to the code block.
+
+<a name="DCSCROLLBAR:EVAL"></a>EVAL &#060bEval&#062 is a code block to be evaluated by the GUI reader
+after the Xbase Parts object is created.  The object is passed
+to the code block.
+
+<a name="DCSCROLLBAR:CARGO"></a>CARGO &#060xCargo&#062 is any kind of data you wish to to add to the
+:cargo container for this object.  The cargo may be accessed
+at any time via the :cargo exported variable, however it will not
+be stored in the same manner it is entered.  The :cargo container
+of DCDIALOG objects is an array of at least three elements:
+
+ [1] - A numeric value that is a pointer to the Getlist array
+       for this object.
+
+ [2] - A pointer to the GetList array.
+
+ [3] - The value of &#060xCargo&#062.
+
+ [4] and up - optional values added by the GUI reader.
+
+ID &#060cId&#062 is a unique identifier for this object.  This ID is used
+with functions like DC_GETORIGUPDATED() to determine the status
+of a get object.
+
+<a name="DCSCROLLBAR:TITLE"></a>TITLE &#060cTitle&#062 is a title to assign to this object.  The title
+is not displayed on the screen but is simply a description of the
+get object which is saved in the GetList.
+
+<a name="DCSCROLLBAR:WHEN"></a>WHEN &#060bWhen&#062 is a code block that is evaluated in the event loop.
+This code block must return a logical value.  If the value 
+returned is .FALSE. then the object will be disabled and grayed.
+If the value returned is .TRUE. then the object will be enabled.
+The object is passed as a parameter to the code block.
+
+<a name="DCSCROLLBAR:HIDE"></a>HIDE &#060bHide&#062 is a code block that is evaluated in the event loop.
+This code block must return a logical value.  If the value 
+returned is .TRUE. then the object will be hidden from view.  If
+the value returned is .FALSE. then the object will be displayed.
+The object is passed as a parameter to the code block.
+
+<a name="DCSCROLLBAR:GOTFOCUS"></a>GOTFOCUS &#060bGotFocus&#062 is a code block that is evaluated when this
+object receives input focus.  &#060bGotFocus&#062 := {|uNIL1,uNIL2,self|...}
+
+<a name="DCSCROLLBAR:LOSTFOCUS"></a>LOSTFOCUS &#060bLostFocus&#062 is a code block that is evaluated when this
+object loses input focus.  &#060bLostFocus&#062 := {|uNIL1,uNIL2,self|...}
+
+<a name="DCSCROLLBAR:TABSTOP"></a>TABSTOP will cause the object (Xbase Part) to be set when using 
+the Tab key.  Note: When logical groups are defined in a dialog
+<a name="DCSCROLLBAR:TABGROUP"></a>using TABGROUP &#060nTabGroup&#062, TABSTOP is usually set to .T. (true)
+for the first dialog element in the group.  This allows the first 
+dialog element of a group to be activated using the Tab key.
+
+<a name="DCSCROLLBAR:NOTABSTOP"></a>NOTABSTOP will cause the object (Xbase Part) to be ignored when
+using the Tab key. This clause is needed only to override any
+default setting of TabStop by the DCGETOPTIONS [TABSTOP] command.
+
+TABGROUP &#060nTabGroup&#062 allows objects (Xbase Parts) that are created
+immediately after one another in the GetList to be combined into 
+logical groups. This allows the user to navigate within a dialog
+from group to group by pressing the Tab key.  Within a group of 
+dialog elements navigation is performed using the cursor keys. 
+
+Only constants defined in the XBP.CH file can be used as values
+for this instance variable.  The following table lists the 
+available constants: 
+
+#define constants for &#060nTabGroup&#062:
+
+ Constant             Description                                  
+
+ XBP_NO_GROUP     *)  Dialog element does not belong to a group    
+ XBP_BEGIN_GROUP      Dialog element is the first in a group       
+                      (this begins the definition of the group)    
+ XBP_WITHIN_GROUP     Dialog element is within a group             
+ XBP_END_GROUP        Dialog element is the last in a group        
+                      (this ends the definition of the group)      
+
+*) Default value
+
+<a name="DCSCROLLBAR:GROUP"></a>GROUP &#060cGroup&#062 is a "group" name (case-sensitive) to assign to
+this GetList object.  Assignment to a group makes it possible to
+perform operations only on GetList items which are members of a
+specified group, using functions such as DC_GetRefresh() or 
+DC_ReadGui().
+
+<a name="DCSCROLLBAR:VISIBLE"></a>VISIBLE determines whether the object is visible immediately after
+the call to the method :create() . By default the object follows
+the VISIBLE clause of the DCGETOPTIONS command.  Use the 
+<a name="DCSCROLLBAR:INVISIBLE"></a>INVISIBLE clause to override the VISIBLE clause of DCGETOPTIONS
+
+<a name="DCSCROLLBAR:RESIZE"></a>RESIZE &#060aResize&#062 is an optional array of two (2) elements
+used for resizing and repositioning the object when the parent
+is resized.
+
+NOTE: RESIZE is to be used in conjunction with the RESIZE clause
+      of DCGETOPTIONS. See the RESIZE clause of DCGETOPTIONS for 
+      examples. 
+
+<a name="DCSCROLLBAR:DRAG"></a>DRAG &#060bDrag&#062 is a codeblock to evaluate when the left mouse button
+is clicked in the object and the drag is started.  The return 
+value of the code block will be stored in memory to be later
+retrieved by the Drop operation. A pointer to the clicked on
+object is passed to the code block.
+
+DIALOG &#060bDD&#062 is a codeblock that will evaluate when the drag is
+started.  This is used to call a function that will create a 
+dialog window which will move with the mouse during the drag.
+The dialog window will be destroyed upon the drop operation
+or the release of the mouse.
+
+Ex: DRAG {|o|o:getData()} DIALOG {|mp1,mp2,oXbp|DragDialog(mp1,mp2,oXbp)} ;
+
+<a name="DCSCROLLBAR:DROP"></a>DROP &#060bDrop&#062 is a codeblock to evaluate when the left mouse button
+is released in the object and the drag is ended.  A pointer to
+the object and the value stored in memory at the start of the
+Drag are passed to the code block.
+
+CURSOR &#060nDropCursor&#062 is the mouse cursor that will show when it
+is moved over this object during a drag operation.
+
+Ex: DROP {|o,x|o:setData(x),o:invalidateRect()} ;
+       CURSOR CURSOR POINTER_DATADROP_ASSIGN 
+
+<a name="DCSCROLLBAR:SUBCLASS"></a>SUBCLASS &#060cSubClass&#062 is a string containing a class name that
+will be used to create the class, rather than DC_XbpScrollBar().
+This class should inherit from DC_XbpScrollBar().
+See the example in \exp19\samples\subclass.
+
+
+</pre>
+<h3>Notes:</h3> The object created by @ DCSCROLLBAR is an object of the XbpScrollBar() class, therefore it can be manipulated with any iVar or method supported by XbpScrollBar().
+<h3>Examples:</h3><pre> /*
+ This example uses three scrollbars to change the RED, GREEN
+ and BLUE colors and display the result in a box.
+ */
+
+ #include "dcdialog.ch"
+
+ PROCEDURE Xtest()
+
+ LOCAL nRed := 50, nGreen := 100, nBlue := 150, GetList := {}, oColorBox
+
+ @ 2, 44 DCSAY 'R' SAYSIZE 2
+ @ 3, 43 DCSCROLLBAR DATA nRed SIZE 3,7 ;
+         TYPE XBPSCROLL_VERTICAL RANGE 0,255 ;
+         SCROLL { |a,x,o| nRed := a[1], ;
+           o:SetData(), RGB(nRed,nGreen,nBlue,oColorBox) }
+
+ @ 2, 48 DCSAY 'G' SAYSIZE 2
+ @ 3, 47 DCSCROLLBAR DATA nGreen SIZE 3,7 ;
+         TYPE XBPSCROLL_VERTICAL RANGE 0,255 ;
+         SCROLL { |a,x,o| nGreen := a[1], ;
+           o:SetData(), RGB(nRed,nGreen,nBlue,oColorBox) }
+
+ @ 2, 52 DCSAY 'B' SAYSIZE 2
+ @ 3, 51 DCSCROLLBAR DATA nBlue  SIZE 3,7 ;
+         TYPE XBPSCROLL_VERTICAL RANGE 0,255 ;
+         SCROLL { |a,x,o| nBlue := a[1], ;
+           o:SetData(), RGB(nRed,nGreen,nBlue,oColorBox) }
+
+ @ 11, 40 DCSTATIC XBPSTATIC_TYPE_RAISEDBOX SIZE 20,2 ;
+         GROUP oColorBox ;
+         EVAL {|o|o:paint := {||RGB(nRed,nGreen,nBlue,oColorBox)} }
+
+ DCREAD GUI ;
+   TITLE 'Scroll-bar Demo' ;
+   FIT ;
+   ADDBUTTONS
+
+ RETURN
+
+ /* ---------------- */
+
+ STATIC PROCEDURE RGB( nRed, nGreen, nBlue, oColorBox )
+
+ LOCAL aAttr := Array(GRA_AA_COUNT)  // area attributes
+ LOCAL nMax, aOldAttr, aOldRGB, oPS
+
+ oPS   := oColorBox:LockPS()
+ nMax  := oPS:maxColorIndex()  // max colors
+
+ // Set new RGB color and draw box
+ aAttr[ GRA_AA_COLOR  ] := nMax
+ aOldAttr := oPS:setAttrArea( aAttr )
+ aOldRGB  := oPS:setColorIndex( nMax, {nRed,nGreen,nBlue} )
+ GraBox( oPS, {0,0}, {200,200}, GRA_FILL )
+ oPS:setAttrArea( aOldAttr )
+ oPS:setColorIndex( nMax, aOldRGB )
+ oColorBox:unlockPS( oPS )
+
+ RETURN
+
+
+</pre>
+<h3>Files:</h3><pre>DCDIALOG.CH</pre>
+</html>

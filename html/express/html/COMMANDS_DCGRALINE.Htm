@@ -1,0 +1,139 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCGRALINE</h2>
+<h3>Draw a line</h3>
+ The command @..DCGRALINE creates a new GraLine() object 
+ and adds the object to the array named GETLIST which is later
+ processed by the DC_READGUI() function or by the DCREAD GUI
+ command.  The GETLIST array must be first declared and 
+ initialized to the value of {}.  The command DCREAD GUI activates 
+ the display/edit mode for all objects found in the GetList array. 
+ A Get object remains stored as long as it is referenced 
+ in an array or by a variable.  The commands CLEAR and 
+ CLEAR GETS assign an empty array to the GetList variable. 
+ This also occurs after the completion of the DCREAD GUI command 
+ if it is called without the SAVE option, causing all Get 
+ objects referenced by the GetList array to be released. <br><br> @..DCGRALINE objects can be combined with any objects that
+ that use the DCDIALOG system, such as @..DCSAY, @..DCCHECKBOX, 
+ @..DCRADIO, @..DCBUTTON or @..DCTABPAGE.
+
+<h3>Syntax:</h3><pre>@ &#060nSRow&#062,&#060nSCol&#062 TO &#060nERow&#062,&#060nECol&#062 DCGRALINE ;
+    [<a href=#DCGRALINE:COLOR>COLOR</a> &#060ncFgC&#062] ;
+    [<a href=#DCGRALINE:PARENT>PARENT</a> &#060oParent&#062] ;
+    [<a href=#DCGRALINE:PIXEL>PIXEL</a>]  ;
+    [<a href=#DCGRALINE:ATTRIBUTE>ATTRIBUTE</a> &#060aAttr&#062] ;
+    [<a href=#DCGRALINE:RELATIVE>RELATIVE</a> &#060oRel&#062] ;
+    [<a href=#DCGRALINE:TITLE>TITLE</a> &#060cTitle&#062] ;
+    [<a href=#DCGRALINE:ID>ID</a> &#060cId&#062] ;
+    [<a href=#DCGRALINE:GROUP>GROUP</a> &#060cGroup&#062]                                            ;
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+<h3>Arguments:</h3><pre>&#060nSRow&#062, &#060nSCol&#062, &#060nERow&#062, &#060nECol&#062 are the row and column of 
+the screen.  Coordinates are always relative to position 0,0 
+<a name="DCGRALINE:RELATIVE"></a>ie. Top,Left of the parent object, unless the RELATIVE &#060oRel&#062 
+argument is used.  If no parent is assigned, then the parent 
+<a name="DCGRALINE:PIXEL"></a>is the Dialog box. IF the PIXEL option is set to .TRUE. in 
+DCGETOPTIONS, then the numbers are in pixels otherwise they 
+are in standard text-based coordinates.  You can also force 
+the pixel mode by including PIXEL as a command argument.
+
+RELATIVE &#060oRel&#062 is an optional object in the Getlist which
+determines the start coordinates of this object.  If this
+option is used, then the &#060nSrow&#062, &#060nSCol&#062 coordinates are
+relative to the starting coordinates of &#060oRel&#062 rather than
+the parent object.  
+
+<a name="DCGRALINE:PARENT"></a>PARENT &#060oParent&#062 is the name of the variable that was assigned to
+the parent object for this object.  Only use this clause if you 
+are placing this object onto another dialogue object.  If this
+argument is not passed then the parent will be the object set
+with the DCSETPARENT command. 
+
+<a name="DCGRALINE:COLOR"></a>COLOR &#060nFGc&#062 is the color of the line to be drawn. It must be 
+a numeric constant which begin with either the prefix 
+GRA_CLR_ or the prefix XBPSYSCLR_ as defined in GRA.CH or 
+XBP.CH.
+
+<a name="DCGRALINE:ID"></a>ID &#060cId&#062 is a unique identifier for this object. 
+
+<a name="DCGRALINE:GROUP"></a>GROUP &#060cGroup&#062 is a "group" name (case-sensitive) to assign to
+this GetList object.  Assignment to a group makes it possible to
+perform operations only on GetList items which are members of a
+specified group, using functions such as DC_GetRefresh(),
+DC_PaintGraControls() or DC_ReadGui().
+
+<a name="DCGRALINE:ATTRIBUTE"></a>ATTRIBUTE &#060aAttr&#062 is an array of attributes that meets the 
+specification for line attributes such as color, mixmode,
+line width, line type, etc. 
+
+&#060aAttr&#062 := Array( GRA_AL_COUNT )
+
+&#060aAttr&#062 is an array whose elements contain the attributes for 
+character strings drawn by the function GraLine(). 
+
+#define constants of the attribute array for lines.
+
+These contants are defined in GRA.CH. 
+
+#define constants of the attribute array for lines 
+
+ Array element   #define group    Default value           
+
+ GRA_AL_COLOR    GRA_CLR_*        GRA_CLR_NEUTRAL         
+ GRA_AL_MIXMODE  GRA_FGMIX_*      GRA_FGMIX_OVERPAINT     
+ GRA_AL_WIDTH    GRA_LINEWIDTH_*  GRA_LINEWIDTH_NORMAL    
+ GRA_AL_TYPE     GRA_LINETYPE_*   GRA_LINETYPE_SOLID                      
+
+
+Attributes for lines 
+
+ Array element   Description                           
+
+ GRA_AL_COLOR    Foreground color                      
+ GRA_AL_MIXMODE  Color mix attribute for foreground    
+ GRA_AL_WIDTH    Line width                            
+ GRA_AL_TYPE     Line type                             
+
+<a name="DCGRALINE:TITLE"></a>TITLE &#060cTitle&#062 is a title to assign to this object.  The title
+is not displayed on the screen but is simply a description of the
+get object which is saved in the GetList.
+</pre>
+<h3>Notes:</h3> The @ DCGRALINE command uses the function GraLine() to draw the line therefore it does not create an object.<br><br> CAUTION: Do not use DCGRA* commands with the FIT clause of          DCREAD GUI or the AUTORESIZE clause of DCGETOPTIONS,          unless the DCGRA* object is drawn on an object that          does not get resized or repositioned at a later time.          Auto-Sizing and Auto-Fitting is accomplished by          traversing child list of the Parent object and reading          the size and/or coordinates of all objects.  DCGRA*          commands are not objects, therefore they cannot be          repositioned correctly.
+<h3>Examples:</h3><pre>#include "dcgra.ch"
+
+PROCEDURE Xtest()
+
+LOCAL GetList := {}, GetOptions, i
+
+FOR i := 1 TO 15
+  @ 1.5, i*4 TO 4.5, i*4 DCGRALINE COLOR i 
+  @ 1.3 + (.22*i),4 TO 1.3 + (.22*i),56 DCGRALINE COLOR i 
+NEXT
+
+DCGETOPTIONS ;
+  WINDOWWIDTH 500 ;
+  WINDOWHEIGHT 200
+
+DCREAD GUI ADDBUTTONS OPTIONS GetOptions
+
+RETURN
+
+</pre>
+<h3>Files:</h3><pre>DCGRA.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCGRASTRING.HTM">DCGRASTRING</A>
+   <A HREF="COMMANDS_DCGRABOX.HTM">DCGRABOX</A>
+</pre>
+</html>

@@ -1,0 +1,205 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>SaveScreen()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-07150-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-09690-0000" href="SCATTER_NAME.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-08570-0000" href="SAVE_SCREEN.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="SaveScreen().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="SaveScreen().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('SaveScreen().html#Example')">Example</a>
+</li>
+<li>
+<a href="SaveScreen().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">SaveScreen()</h1>
+<a id="REF-07150-0010"></a><p class="descr">Saves a screen segment as a character string.
+
+</p>
+<a name="syntax" /><pre class="Syntax">SaveScreen([&lt;nTop&gt;], [&lt;nLeft&gt;], [&lt;nBottom&gt;], [&lt;nRight&gt;]) --&gt; cScreen
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nTop&gt;
+</dt><dd><p class="Para"><i>&lt;nTop&gt;</i> is an integer numeric value specifying the top screen row
+for the area whose screen information is saved. The four arguments
+<i>&lt;nTop&gt;</i>, <i>&lt;nLeft&gt;</i>, <i>&lt;nBottom&gt;</i> and <i>&lt;nRight&gt;</i>
+determine the coordinates of the screen segment saved.
+</p></dd><dt>&lt;nLeft&gt;
+</dt><dd><p class="Para"><i>&lt;nLeft&gt;</i> is an integer numeric value which determines the left
+screen column for the area saved.
+</p></dd><dt>&lt;nBottom&gt;
+</dt><dd><p class="Para"><i>&lt;nBottom&gt;</i> is an integer numeric value which determines the bottom
+screen row for the area saved. If the value for <i>&lt;nBottom&gt;</i> exceeds
+the maximum visible row number, it is reset to MaxRow().
+</p></dd><dt>&lt;nRight&gt;
+</dt><dd><p class="Para"><i>&lt;nRight&gt;</i> is an integer numeric value which determines the right
+screen column for the area saved. If the value for <i>&lt;nRight&gt;</i> exceeds
+the maximum visible column number, it is reset to MaxCol().
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">SaveScreen() returns the specified screen segment as a character string.
+The character string contains the visible characters within the screen
+segment along with the accompanying color attributes. The function only
+saves character based, not graphic, elements on the screen.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The screen function SaveScreen() saves the visible characters in a
+screen segment along with their color attributes in a character string.
+Graphic elements are not saved. The visible characters on the screen are
+found as the odd numbered characters in the character string. The
+accompanying color attributes are in the respective even numbered
+positions. A saved screen segment can be redisplayed with the function
+RestScreen(). If no coordinates are specified, the entire screen area
+(0, 0 to MaxRow(), MaxCol()) is saved. This is identical to the command
+SAVE SCREEN.
+</p>
+<h3 class="Heading" id="REF-07150-0150"><a name="Example">SaveScreen() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example shows the common use of the two functions
+// SaveScreen() and RestScreen(). Before output on the
+// screen a screen segment is saved and after output it
+// is restored again.
+
+   PROCEDURE Main
+      LOCAL cScreen
+
+      cScreen := SaveScreen( 7,10,17,60 )  // save screen
+
+      DispBox( 7,10,17,60 )                // output box
+      @ Row(), Col() SAY "Press any key..."
+      Inkey(0)                             // wait
+
+      RestScreen( 7,10,17,60, cScreen )    // restore screen
+
+   RETURN
+</pre><h3 class="Heading" id="REF-07150-0160"><a name="Example">Screen output with SaveScreen() and RestScreen() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example shows how screen output can be attained
+// using only RestScreen(). Note color change by
+// exchange of color attributes.
+
+   PROCEDURE Main
+      LOCAL cScreen, n, cNewScreen
+
+      CLS
+      ?? "Hello World"
+
+      cScreen := SaveScreen( 0,0,0,10 )    // save screen
+      Inkey(0)                             // wait
+
+      RestScreen(10,0,10,10,cScreen)       // output to row 10
+      Inkey(0)                             // wait
+
+      cNewScreen := ""
+      FOR n:=1 TO Len(cScreen) STEP 2      // exchange color attributes
+         cNewScreen += SubStr(cScreen,n,1)+"O"
+      NEXT                                 // "O" corresponds to "W+/R"
+
+      RestScreen(20,0,20,10,cNewScreen)    // output to row 20
+                                           // with new color
+   RETURN
+
+</pre><h3 class="Heading" id="REF-07150-0170"><a name="Example">Shifts box interactively on the screen </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// This example shows how a box is shifted on the
+// screen using the cursor keys.
+
+   #include "Inkey.ch"
+
+   PROCEDURE Main
+      LOCAL nTop:=7, nLeft:=10, nBottom:=17 , nRight:=60, ;
+            cScreen, nKey
+                                     // save background
+      cScreen := SaveScreen( nTop, nLeft, nBottom, nRight )
+      nKey    := 0
+
+      DO WHILE nKey &lt;&gt; K_ESC         // display foreground
+         DispBox( nTop, nLeft, nBottom, nRight, 2, "W+/R" )
+         nKey := Inkey(0)
+
+         DO CASE
+         CASE nKey == K_UP
+            IF nTop &gt; 0              // restore old background
+               RestScreen( nTop, nLeft, nBottom, nRight, cScreen )
+               nTop-- ; nBottom--    // save new background
+               cScreen := SaveScreen( nTop, nLeft, nBottom, nRight )
+            ENDIF
+
+         CASE nKey == K_LEFT
+            IF nLeft &gt; 0
+               RestScreen( nTop, nLeft, nBottom, nRight, cScreen )
+               nLeft-- ; nRight--
+               cScreen := SaveScreen( nTop, nLeft, nBottom, nRight )
+            ENDIF
+
+         CASE nKey == K_DOWN
+            IF nBottom &lt; MaxRow()
+               RestScreen( nTop, nLeft, nBottom, nRight, cScreen )
+               nTop++ ; nBottom++
+               cScreen := SaveScreen( nTop, nLeft, nBottom, nRight )
+            ENDIF
+
+         CASE nKey == K_RIGHT
+            IF nRight &lt; MaxCol()
+               RestScreen( nTop, nLeft, nBottom, nRight, cScreen )
+               nLeft++ ; nRight++
+               cScreen := SaveScreen( nTop, nLeft, nBottom, nRight )
+            ENDIF
+         ENDCASE
+
+      ENDDO
+
+  RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="RestScreen().html">RestScreen()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DbROrdName()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04390-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04400-0000" href="DbRResumeSelect().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04380-0000" href="DbRLockList().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DbROrdName().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DbROrdName().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DbROrdName().html#Example')">Example</a>
+</li>
+<li>
+<a href="DbROrdName().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DbROrdName()</h1>
+<a id="REF-04390-0010"></a><p class="descr">
+Determines the index tag of a child work area.
+</p>
+<a name="syntax" /><pre class="Syntax">DbROrdName( &lt;nRelation&gt; | &lt;cRelName&gt; ) --&gt; cTagName
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nRelation&gt;
+</dt><dd><p class="Para"><i>&lt;nRelation&gt;</i> is a positive integer indicating the ordinal position
+of the relation in a work area. The index tag name used for this relation
+is returned. The relations are numbered in the order like they were defined
+using DbSetRelation() or SET RELATION TO.
+</p></dd><dt>&lt;cRelName&gt;
+</dt><dd><p class="Para">Instead of the numeric ordinal, a string containing the name of the
+desired relation can be specified as first parameter.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function returns a string. It is the tag name of the index in
+the child work area used for the relation.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function DbROrdName() determines the tag name of the index used when
+a parent work area navigates the record pointer of a child work area. The
+expression returned is the one specified to the TAG option of the INDEX ON
+command. It usually corresponds to the tag name of the controlling
+index in a child work area.
+</p>
+<h3 class="Heading" id="REF-04390-0110"><a name="Example">Index expression of child work area </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example demonstrates a few possibilites of obtaining
+// information about relations and child workares.
+
+   PROCEDURE Main
+      LOCAL cName
+
+      USE ORDERS NEW VIA DBFNTX
+      INDEX ON Upper(CustNo+OrderNo) TAG Cust TO Orders
+      SET INDEX TO Orders
+
+      USE CUSTOMER NEW VIA DBFNTX
+      SET RELATION TO Upper(CustNo) INTO ORDERS
+
+      ? DbRList()                            // {CUSTOMER_ORDERS}
+      ? DbRelation( 1 )                      // Upper(CustNo)
+
+        cName := DbROrdname("CUSTOMER_ORDERS")
+
+      ? cName                                // Cust
+      ? Orders-&gt;(OrdKey( cName ))            // Upper(CustNo+OrderNo)
+
+      CLOSE ALL
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DbRList().html">DbRList()</a>
+<br>
+<a href="DbRSelect().html">DbRSelect()</a>
+<br>
+<a href="DbRelation().html">DbRelation()</a>
+<br>
+<a href="DbSetRelation().html">DbSetRelation()</a>
+<br>
+<a href="INDEX.html">INDEX</a>
+<br>
+<a href="OrdName().html">OrdName()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XppRt1.Lib
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XppRt1.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,97 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_say()</h2>
+<h3>Perform @..SAYs relative to coordinates in dc_expl() window</h3>
+ DC_SAY() is a Dual-Mode function which is used to write text 
+ to a window that was created by DC_EXPL().  This function uses 
+ either "relative" addressing so the text written in the window 
+ is relative to the starting coordinates of the window or 
+ "fixed" addressing so the text written in the window is 
+ relative to the starting screen coordinates.  Fixed addressing 
+ is provided for compatibility with existing Clipper applications 
+ that are being migrated to Xbase++.<br><br>
+<h3>Syntax:</h3><pre>DC_Say ( [<a href=#dc_say:aSaveScreen>&#060aSaveScreen&#062</a>], ;
+         <a href=#dc_say:nRow>&#060nRow&#062</a>, ;
+         <a href=#dc_say:nCol>&#060nCol&#062</a>, ;
+         <a href=#dc_say:cText>&#060cText&#062</a>, ;
+         [<a href=#dc_say:lOk>&#060lOk&#062</a>], ;
+         [<a href=#dc_say:cFont>&#060cFont&#062</a>], ;
+         [<a href=#dc_say:cColor>&#060cColor&#062</a>] ) -&#062 nil                
+
+
+</pre>
+<h3>Returns:</h3><pre> NIL
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_say:aSaveScreen"></a>&#060aSaveScreen&#062 is an array of screen information that was
+originally returned by DC_EXPL().  If no parameter is 
+passed, then the static array posted by the last usage of 
+DC_EXPL() or the DCEXPLODE command will be used for the 
+screen information.  If no call to DC_EXPL() or DCEXPLODE
+is made since the last call to DC_IMPL() or DCIMPLODE,
+then the text is written to the CRT window and treated as
+a normal @..SAY.
+
+<a name="dc_say:nRow"></a>&#060nRow&#062 is the row position within the window. If the 
+RELATIVE parameter was passed to DC_EXPL() when the window
+was created, then this must be a coordinate which is 
+relative to 0,0 of the window, otherwise it must be relative
+to 0,0 of the screen.
+
+<a name="dc_say:nCol"></a>&#060nCol&#062 is the column position within the window. If the 
+RELATIVE parameter was passed to DC_EXPL() when the window
+was created, then this must be a coordinate which is 
+relative to 0,0 of the window, otherwise it must be relative
+to 0,0 of the screen.
+
+<a name="dc_say:cText"></a>&#060cText&#062 is the text to display.
+
+<a name="dc_say:lOk"></a>&#060lOk&#062 if .TRUE. will display an "OK" button on the bottom
+of the Window and pause program execution until the user
+hits ENTER or clicks the mouse on the OK button.
+
+<a name="dc_say:cFont"></a>&#060cFont&#062 if passed, will override the font that was passed
+to DC_EXPL() for this Say object only, otherwise the
+default font will be used.  This parameter is used in GUI
+mode only.
+
+<a name="dc_say:cColor"></a>&#060cColor&#062 is a valid Clipper color string.  If this parameter
+is not passed, then the background color of the window will
+be used.
+
+
+</pre>
+<h3>Examples:</h3><pre>PROCEDURE XTest()
+
+LOCAL aText
+
+aText := { "Enter a name to search.",;
+           "The name must start with",;
+           "an alphabet character" }
+
+_disp_msg( 10,10,16,40,aText )
+
+RETURN
+
+/* --------- */
+
+STATIC PROCEDURE _disp_msg ( nSrow, nScol, nErow, nEcol, aText )
+
+LOCAL cScreen, i
+
+DC_Gui(.t.)  // display a gui dialogue
+
+cScreen := dc_expl( nSrow, nScol, nErow, nEcol )
+for i := 1 to len(aText)
+  DC_SAY( cScreen, i+1, 2, aText[i] )
+next
+
+DC_Pause(3)
+DC_Impl(cScreen)
+
+RETURN
+</pre>
+<h3>Files:</h3><pre>_DCEXPL.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_expl.HTM">dc_expl()</A>
+</pre>
+</html>

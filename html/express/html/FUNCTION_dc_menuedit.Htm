@@ -1,0 +1,166 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_menuedit()</h2>
+<h3>A Complex Pull-Down Menu Editor</h3>
+ DC_MENUEDIT() is a menu-designer system that will create complex
+ pull-down menus.  Menus are designed by entering information in
+ a browse-style window that displays menu items and sub-menus in 
+ an easy-to-read "indented" format.  The designed menu can be saved 
+ to an array, an array file, the data-dictionary, or to source-code 
+ which can be compiled and run by your application.<br><br> DC_MENUEDIT() creates menus that are passed as an array to the 
+ DC_MENUMAIN() (Text Mode Readero) or DC_MENUOSYS() (Gui Mode Reader)
+ functions for execution.  During the menu design process, the
+ menu can be executed in a WYSIWIG fashion to provide instant
+ feedback that the menu will function as it has been designed.<br><br> DC_MENUEDIT() supports all the features of DC_MENUMAIN() and 
+ DC_MENUOSYS() including sub-sub-menus, automatic mouse support,
+ message boxes, help-codes, accelerator keys, code-blocks, and access 
+ keys.  In addition, DC_MENUEDIT() supports conditional compiling of 
+ menu items to exclude key items at run-time based on a key list that 
+ is passed to DC_MENURUN() or DC_MENUCOMPILE() or based on a 
+ code block.<br><br>
+
+<h3>Syntax:</h3><pre> DC_MenuEdit( [<a href=#dc_menuedit:acMenu>&#060acMenu&#062</a>], ;
+              [<a href=#dc_menuedit:lCreate>&#060lCreate&#062</a>] ) -&#062 aMenu
+
+</pre>
+<h3>Returns:</h3><pre> A multi-dimensional array consisting of 2 sub-arrays.
+ This array is formatted in such a way to ease the
+ process of browsing, storage and retreival.  Since
+ code-blocks cannot be saved and restored a character
+ string equivalent is included in this array for compiling
+ by the DC_MENUCOMPILE() function.
+
+ Note : *T designates Text Mode Only
+        *G designates Gui Mode Only
+
+ Element [1] Contains all global information about the menu:
+
+ Element  Type   Contents
+ ------- ----   -------------------------------------
+  [1]      C     Name of the menu - Up to 8 digits
+  [2]      C     A description of this menu
+  [3]      C     Type of menu - 4 characters
+                 Char 1 : A - Bar Menu (standard)
+                          B - Bar Menu (boxed) - *T
+                          C - Bar Menu (underlined) - *T
+                          P - PullDown Menu
+                          T - Tree-Style Menu - *G
+                 Char 2 : A - Size bar to Item Width - *T
+                          B - Size bar to Screen Width - *T
+                 Char 3 : U - Attached menus are Pull-Up - *T
+                          D - Attached menus are Pull-Down - *T
+                 Char 4 : M - MainLevel Heirarchy - *T
+                          S - SubLevel Heirarchy - *T
+  [4]      N     Spaces between items on top menu bar -*T
+  [5]      C     A string of characters designating keys
+                 which will exit the menu
+  [6]      N     Start Top-Bar display row if Bar menu or - *T
+                 start display row if Pull-Down menu
+  [7]      N     Start Top-Bar display column if Bar menu or - *T
+                 start display column if Pull-Down menu
+  [8]      C     A string containing menu colors separated - *T
+                 by commas.  See DC_MENUMAIN() for specs.
+  [9]      L     .T. - Sticky Menus (menu will stay on screen - *T
+                       when code-block evaluated.  Will return
+                       to menu after evaluating code-block.
+                 .F. - Normal Menus (screen will be restored - *T
+                       before evaluating code-block.
+ [10]      L     Re-Display menu after evaluating code-block - *T
+ [11]      N     Message Display Option: - *T
+                 0 - 1 line of the display
+                 1 - A boxed area of the display
+                 2 - A box under each pull-down
+ [12]      N     Start Row (Message Display Option 1) or - *T
+                 Box Height (Message Display Option 2) - *T
+ [13]      N     Start Column (Message Display Option 1) or - *T
+                 Box Width (Message Display Option 2)
+ [14]      N     End Row (Message Display Option 1 only) - *T
+ [15]      N     End Column (Message Display Option 2 only) - *T
+ [16]      A     An optional array of Mouse Keys (see - *T
+                 DC_MOUSEKEY() for specs.
+
+ Element [2] contains all the items in the menu:
+ Each Item in Element [2] is a sub-array of 12 elements:
+
+ Element  Type   Contents
+ -------  ----   ----------------------------------------
+  [1]      C     Level - This is a character string that
+                 establishes the heirarchal level of the
+                 menu or sub-menu.
+  [2]      C     The title of the menu item.  Enter a
+                 tilde &#060~&#062 or ampersand &#060&&#062 character in
+                 front of the hot-key character to be high-
+                 lighted or underlined.
+  [3]      C     A character-string representation of any
+                 code-block to be compiled and evaluated.
+                 The menu item will be "grayed" and
+                 unselectable if the evaluated code block
+                 returns a .FALSE.  The menu item will be
+                 selectable if this element is left blank
+                 or the evaluated code block returns a .TRUE.
+  [4]      B     The code-block that has been compiled from
+                 element 3.
+  [5]      C     A character string containing the message
+                 or long description to be displayed in the
+                 message area of the selected menu item.
+  [6]            &#060reserved&#062
+  [7]      C     A character-string representation of any
+                 code-block to be compiled and evaluated.
+                 The code block will be evaluated when the
+                 menu item is selected.  If this element is
+                 left blank, then no code block will be
+                 executed and the selected menu(s) will be
+                 returned as a string.
+  [8]      B     The code-block that has been compiled from
+                 element 7.
+  [9]      C     A string that is passed to the HELP procedure
+                 as the fourth (4th) parameter when the F1
+                 key is pressed.  This can be used as a help
+                 code to pop-up additional help for this
+                 menu item. - *T
+  [10]     C     Access key for this menu.  Access key list
+                 assigned to logged on user() must contain this
+                 key or a wildcard to access this menu. If
+                 element is left blank then menu item is
+                 accessible by everyone.
+  [11]     N     Return value to save to a static value when
+                 this item is selected.  See DC_MenuReturn().
+  [12]     C     Compile key for this menu.  Compile key list
+                 passed to DC_MENUCOMPILE() must contain this
+                 key or a wildcard to compile this item. If
+                 element is left blank then the menu item will
+                 be compiled regardless of the key list that is
+                 passed.
+
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_menuedit:acMenu"></a>&#060acMenu&#062 is the name of the menu or the menu contents. If 
+&#060acMenu&#062 is a character string, it is a name of up to eight (8)
+digits.  If &#060acMenu&#062 is an array, it must conform to the 
+specifications of a menu array defined in the RETURNS section.
+If a menu name is passed then the DCMENU.DBF menu dictionary
+database will be searched and all menu items that match the
+menu name be loaded into an array for editing. If a NIL is
+passed, then a pick-list of all menus stored in the DCMENU.DBF
+database will be displayed.  If none is chosen, then it will
+be assumed that you wish to create a new menu. 
+
+<a name="dc_menuedit:lCreate"></a>&#060lCreate&#062 if .TRUE. will create a new menu.
+
+
+</pre>
+<h3>Examples:</h3><pre> /* -- Edit the Main Menu -- */
+ aPreMenu := DC_MENUEDIT( 'MAINMENU' )
+ 
+ /* -- Compile the menu -- */
+ aMenuMain := DC_MenuCompile( aPreMenu )
+
+ /* -- Install the menu -- */
+ DC_MenuOSys( aMenuMain, oDialog )
+
+</pre>
+<h3>Files:</h3><pre>_DCMENUE.PRG</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_menurun.HTM">dc_menurun()</A>
+   <A HREF="FUNCTION_dc_menuload.HTM">dc_menuload()</A>
+</pre>
+</html>

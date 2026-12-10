@@ -1,0 +1,114 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_keycount()</h2>
+<h3>Return the number of "active" records</h3>
+ DC_KEYCOUNT() is used to calculate the number of "active" 
+ records in a database. This is accomplished by using a
+ special agorithm that skips through the index in a manner
+ must faster than simply skipping one record at a time and
+ counting records. In many cases, this calculation can be
+ accomplished in a fraction of a second, however, conditions
+ can exist that may require a several seconds.
+
+<h3>Syntax:</h3><pre>DC_KeyCount() -&#062 nKeyCount
+</pre>
+<h3>Returns:</h3><pre> 1. If there is no controlling index and no filter set then 
+    the total number of records in the database will be 
+    returned.
+
+ 2. If there is a controlling index and it is not a conditional 
+    index then the total number of records in the database will
+    be returned.
+
+ 3. If there is a controlling index and it is also a 
+    conditional index then the number of keys in the index will 
+    be returned.
+
+ 4. If values are passed for xTop and/or xBottom and there is a
+    controlling index, then the number of records between the 
+    xTop and xBottom values will be returned.
+
+ 5. -1 if DC_KeyStat() is set to .FALSE.
+
+</pre>
+<h3>Arguments:</h3><pre>None.
+
+</pre>
+<h3>Notes:</h3>DC_KEYCOUNT() takes into consideration the scoping condition that was set with DC_SetScope() and counts only the number of records that fall into scope.
+<h3>Examples:</h3><pre> #include 'dcdialog.ch'
+ #include 'appevent.ch'
+
+ PROCEDURE XTest()
+
+ LOCAL GetList := {}, oBrowse, aPres, cScopeTop, cScopeBot
+
+ USE ..\XDOC\EXPRESS INDEX ..\XDOC\EXPRESS.CDX ;
+    VIA FOXCDX ALIAS XDOC
+
+ OrdSetFocus('COMMAND')
+ DC_KeyStat(.t.)
+
+ aPres := ;
+  { { XBP_PP_COL_HA_FGCLR, GRA_CLR_WHITE },    /*  Header FG Color  */ ;
+    { XBP_PP_COL_HA_BGCLR, GRA_CLR_DARKGRAY }, /*  Header BG Color  */ ;
+    { XBP_PP_COL_DA_ROWSEPARATOR, XBPCOL_SEP_DOTTED }, /* Row Sep  */  ;
+    { XBP_PP_COL_DA_COLSEPARATOR, XBPCOL_SEP_DOTTED }  /* Col Sep  */  ;
+  }
+
+ @ 3,1 DCBROWSE oBrowse ALIAS 'XDOC' ;
+   SIZE 77,11.8 ;
+   FREEZELEFT {1} ;
+   PRESENTATION aPres
+
+ DCBROWSECOL FIELD XDOC-&#062command ;
+   HEADER "Command" PARENT oBrowse
+
+ DCBROWSECOL FIELD XDOC-&#062type  ;
+   HEADER "Type" PARENT oBrowse
+
+ DCBROWSECOL FIELD XDOC-&#062short ;
+   HEADER "Short Description" PARENT oBrowse
+
+ DCBROWSECOL FIELD XDOC-&#062module ;
+   HEADER "Module" PARENT oBrowse ;
+
+ DCBROWSECOL FIELD XDOC-&#062category ;
+   HEADER "Category" PARENT oBrowse
+
+ DCBROWSECOL FIELD XDOC-&#062see_also ;
+   HEADER "See Also" PARENT oBrowse
+
+ DCREAD GUI ;
+   FIT ;
+   ADDBUTTONS ;
+   TITLE 'Browse Scoping Demo' ;
+   EVAL {||_SetNavBlocks(oBrowse),;
+           DC_SetScope(0,'DC_G'),;
+           DC_SetScope(1,'DC_K'),;
+           DC_DbGoTop(),;
+           oBrowse:RefreshAll() }
+
+ RETURN
+
+ /* -------------------- */
+
+ STATIC PROCEDURE _SetNavBlocks( oBrowse )
+
+ oBrowse:skipBlock     := {|n| DC_DbSkip(n)    }
+ oBrowse:goTopBlock    := {| | DC_DbGoTop()    }
+ oBrowse:goBottomBlock := {| | DC_DbGoBottom() }
+ oBrowse:phyPosBlock   := {| | Recno()         }
+ oBrowse:posBlock      := {| | DC_KeyNo()      }
+ oBrowse:lastPosBlock  := {| | DC_KEYCOUNT()   }
+ oBrowse:firstPosBlock := {| | 1               }
+
+ RETURN
+
+</pre>
+<h3>Files:</h3><pre>_DCSCOPE.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_keyno.HTM">dc_keyno()</A>
+   <A HREF="FUNCTION_dc_setscope.HTM">dc_setscope()</A>
+   <A HREF="FUNCTION_dc_keystat.HTM">dc_keystat()</A>
+</pre>
+</html>

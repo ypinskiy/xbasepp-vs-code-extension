@@ -1,0 +1,207 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>ReadVar()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-07000-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-08470-0000" href="RECALL.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-06990-0000" href="ReadUpdated().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="ReadVar().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="ReadVar().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('ReadVar().html#Example')">Example</a>
+</li>
+<li>
+<a href="ReadVar().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">ReadVar()</h1>
+<a id="REF-07000-0010"></a><p class="descr">Determines name of the current GET or MENU TO variable.
+
+</p>
+<a name="syntax" /><pre class="Syntax">ReadVar() --&gt; cVariableName
+</pre>
+<h3 class="Heading">Return</h3>
+<p class="Para">ReadVar() returns the name of the variable in the current GET or MENU TO
+command as a character string.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The environment function ReadVar() returns the variable name as a
+character string which was specified in the command GET or MENU TO. The
+variable name is only returned if one of these two commands were
+executed. Using ReadVar(), a context sensitive help system can be
+created based on the name of the variable specified to store the MENU TO
+result or identified as an input field of a Get.
+</p>
+<h3 class="Heading" id="REF-07000-0070"><a name="Example">Help system with ReadVar() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example shows a simple help system based on
+// ReadVar(). When the F1 key is pressed, help text is
+// displayed using MemoEdit() and information stored in
+// a memo file. Depending on the #define constant DEBUG,
+// the help text can be edited or just displayed at runtime.
+// Using this technique, help text can be written at runtime
+// during development of a program while the delivery version
+// of the program only allows help text to be displayed.
+
+   #include "Inkey.ch"
+
+   #define  DEBUG // help texts can be edited at runtime
+
+   PROCEDURE Main
+      LOCAL nMainMenu
+      IF ! File("HELP.DBF")
+         DbCreate("HELP", { { "READVAR" , "C", 10, 0} ,;
+                            { "HELPTEXT", "M", 10, 0} } )
+         USE HELP NEW EXCLUSIVE
+         INDEX ON Readvar TO HELP
+      ENDIF
+
+      SET KEY K_F1 TO Help
+
+      DO WHILE .T.
+
+         @ 10,10 PROMPT "Customer screen"
+         @ 11,10 PROMPT "Parts screen"
+         MENU TO nMainMenu
+
+         DO CASE
+         CASE nMainMenu == 0
+            CLOSE ALL
+            EXIT
+         CASE nMainMenu == 1
+            Customers()
+         CASE nMainMenu == 2
+            Parts()
+         ENDCASE
+      ENDDO
+
+   RETURN
+
+   *******************
+   PROCEDURE Customers
+      CLS
+
+      USE Customer NEW
+      @ 10,10 SAY " Last name:" GET Customer-&gt;Lastname
+      @ 11,10 SAY "First name:" GET Customer-&gt;Firstname
+      READ
+
+      CLOSE Customer
+   RETURN
+
+   ***************
+   PROCEDURE Parts
+      CLS
+
+      USE Parts NEW
+      @ 10,10 SAY "Part No:" GET Parts-&gt;PartNo
+      @ 11,10 SAY "   Part:" GET Parts-&gt;Part
+      READ
+
+      CLOSE Parts
+   RETURN
+
+   **************
+   PROCEDURE Help
+      LOCAL nArea := Select()
+
+      IF Select("HELP") == 0
+         USE Help INDEX Help NEW
+      ENDIF
+
+      SELECT Help
+      SEEK Upper( ReadVar() )
+
+      IF Found()
+         ShowHelpText( Help-&gt;HelpText )
+      ELSE
+         #ifdef DEBUG
+            APPEND BLANK
+            REPLACE Help-&gt;Readvar WITH Upper( ReadVar() )
+            ShowHelpText( Help-&gt;HelpText )
+         #else
+            ShowHelpText("No help available")
+         #endif
+      ENDIF
+      DbSelectArea( nArea )
+   RETURN
+
+   **********************
+   PROCEDURE ShowHelpText( cHelpText )
+      LOCAL cScreen := SaveScreen( 2, 2, 22,78 )
+
+      DispBox(  2, 2,22,78, 2 )
+
+      #ifdef DEBUG                    // help texts can be edited
+        REPLACE Help-&gt;HelpText WITH ; // in the DEBUG version
+           MemoEdit(cHelpText, 3, 3, 21, 77, .T. )
+      #else
+        SET CURSOR OFF                // help texts can only be
+                                      // displayed in the
+                                      // delivery version
+        MemoEdit(cHelpText, 3, 3, 21, 77, .F.)
+      #endif
+
+      RestScreen(2, 2, 22, 78, cScreen)
+      SET CURSOR ON
+
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Cmd_GET.html">@...GET</a>
+<br>
+<a href="MENU_TO.html">MENU TO</a>
+<br>
+<a href="READ.html">READ</a>
+<br>
+<a href="SET_KEY.html">SET KEY</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

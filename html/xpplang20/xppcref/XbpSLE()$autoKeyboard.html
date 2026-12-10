@@ -1,0 +1,77 @@
+<html>
+<head>
+<title>XbpSLE():autoKeyboard</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link rel=stylesheet type="text/css" href="../css/xppref.css">
+</head>
+<body id="REF-02470-0400">
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<a name="top"></a>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-02470-0490" href="XbpSLE()$autoSize.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-02470-0320" href="XbpSLE()$align.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="Hd1">XbpSLE:autoKeyboard</h1>
+<p class="Para"><a id="REF-02470-0430"></a>(De)Activates automatic processing of keyboard events.
+
+
+<br>&nbsp;
+<table border="0" cellspacing="0" cellpadding="0">
+<tr><td align="right" class="iVarAttr">   Attribute: &nbsp;</td><td align="left"  class="iVarAttr">EXPORTED</td></tr>
+<tr><td align="right" class="iVarAttr">   Data type: &nbsp;</td><td align="left"  class="iVarAttr">Logical (.F.)</td></tr>
+</table>
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">By default, the instance variable <i>:autoKeyboard</i> contains .F. (false).
+This causes an XbpSLE object to process all keyboard input
+through the method <a id="REF-02680-7130" href="XbpWindow()xbeP_Keyboard.html">:keyboard()</a>.
+<i>:keyboard()</i>  is responsible for updating the object's edit buffer.
+Unless a non-standard event loop is implemented in an Xbase++ application,
+each key pressed in an XbpSLE object is automatically routed to the method 
+<i>:keyboard()</i>, and is subsequently added to the edit buffer. 
+
+</p><p class="Para">If the behaviour of a certain key must be modified, the <i>:keyboard()</i>
+must be overloaded in a class derived from XbpSLE. For each key that should 
+be entered into the edit buffer, the implementation of method <i>:keyboard()</i> 
+in the base class (XbpSLE) must be invoked. This is illustrated in the
+following code:
+
+</p><pre class="Code">  CLASS MyXbpSLE FROM XbpSLE
+    EXPORTED:
+      INLINE METHOD keyboard( nKey )
+        // Remove "left arrow" key-presses from
+        // the input stream. The cursor cannot
+        // moved to the left via the keyboard.
+       IF nKey == xbeK_LEFT
+          RETURN self
+       ENDIF
+    RETURN ::XbpSLE:Keyboard(nKey)
+  ENDCLASS
+</pre>
+<p class="Para">If the value .T. (true) is assigned to <i>:autoKeyboard</i>, each key is 
+automically inserted into the edit buffer of an XbpSLE object. However,
+no default keyboard processing occurs in this mode. System keys such
+as the TAB key may behave unexpectantly or have no effect. Therefore,
+it is recommended to leave <i>:autoKeyboard</i> on its default setting.
+</p>
+<a name="Bottom">&nbsp;</a>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DC_AutoRestoreWindow()</h2>
+<h3>Automatically Save/Restore window coordinates</h3>
+DC_AutoRestoreWindow() is a Get-Set function that is used to 
+Get/Set the Registry directory to be used for storing window 
+sizes and coordinates.  Data is saved to the registry when a 
+window is closed and is restored from the registry when a window
+is created.<br><br>The name assigned to the item saved in the registry is the 
+function name that contains the DCREAD GUI command concatenated 
+with the title of the window.  This will insure that each name
+is unique (required).<br><br>Optionally, the window sizes and coordinates can be written to
+a file or a database by using a custom codeblock.
+
+<h3>Syntax:</h3><pre>DC_AutoRestoreWindow( [<a href=#DC_AutoRestoreWindow:aParams>&#060aParams&#062</a>] ) -&#062 aOldParams
+
+
+</pre>
+<h3>Returns:</h3><pre>An array of 2 elements.
+</pre>
+<h3>Arguments:</h3><pre><a name="DC_AutoRestoreWindow:aParams"></a>&#060aParams&#062 is a 3-element array.
+
+Element Type Description
+------- ---- ------------------------------------------------------
+ [1]    N/B  The key value of the registry item to write.  The
+             default is HKEY_LOCAL_MACHINE.  
+
+             The available options are defined in DCREG.CH.
+
+             HKEY_NO_KEY
+             HKEY_CLASSES_ROOT
+             HKEY_CURRENT_USER
+             HKEY_LOCAL_MACHINE
+             HKEY_USERS
+
+             Optionally, this element may contain a codeblock to evaluate.
+             If this is a codeblock, then the registry will not be used.
+             Instead, the codeblock is evaluated when saving or restoring
+             the coordinate array.  When writing, 2 parameters are passed
+             to the codeblock: (1) the window title and (2) the array of
+             coordinates.  When reading, 1 parameter is passed to the 
+             codeblock () the window title. 
+
+ [2]    C    The entry name in the registry to store the information.
+             This element is not used if Element 1 is a codeblock.
+
+ [3]    L    Default Restore / NoRestore mode. If .TRUE. then the 
+             default for restoring windows is ON and the override clause
+             of DCREAD GUI is NOAUTORESTORE.  If .FALSE., then the 
+             default for restoring windows will be OFF, and the override 
+             clause of DCREAD GUI is AUTORESTORE.
+
+
+
+
+</pre>
+<h3>Notes:</h3>The window size will not be restored if the NORESIZE clause ofDCGETOPTIONS was used when creating the window.  Only the positionof the window will be restored.
+<h3>Examples:</h3><pre>aParams := { HKEY_LOCAL_MACHINE, ;
+             '\Software\Donnay Software\Xdemo\Windows' }
+
+DC_AutoRestoreWindow(aParams)
+
+For more samples see \exp19\samples\autorestore.</pre>
+<h3>Files:</h3><pre>_DCGETBX.PRG</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_DC_AutoRestoreBrowse.HTM">DC_AutoRestoreBrowse()</A>
+   <A HREF="FUNCTION_dc_regwrite.HTM">DC_RegWrite()</A>
+   <A HREF="FUNCTION_dc_regquery.HTM">DC_RegQuery()</A>
+</pre>
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>_momAlloc()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="SPC-01170-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="SPC-01230-0000" href="_momDebug().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="SPC-01160-0000" href="Memory_API.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="_momAlloc().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="_momAlloc().html#seealso">See also</a>
+</li>
+<li>
+<a href="_momAlloc().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">_momAlloc()</h1>
+<p class="descr">Creates a new memory object and returns its handle.
+</p>
+<a name="syntax" /><pre class="Syntax">MomHandle _momAlloc(ULONG size);
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>ULONG size
+</dt><dd><p class="Para">Size needed for the memory object in bytes (the size is NOT limited).
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">This function returns the handle of the created memory object. When not
+enough memory is available or another error occurs, the value MOM_NULLHANDLE
+is returned. MOM_NULLHANDLE is never a valid handle of a successfully
+created memory object.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para"><i>_momAlloc()</i> is used to create a new memory object. The newly
+created object always has an even number of bytes, but at least &lt;size&gt;
+bytes. A new memory object is not automatically assigned a default
+value.  This means that until it is initialized by the programmer, its
+value is meaningless.
+</p><p class="Para">A memory object can not be created when there are no more free handles
+or not enough memory is available for the object. The cause of a
+creation error can be checked with <i>_conLastError()</i>.
+</p><p class="Para"><b>Warning:</b>
+As soon as the memory object is no longer needed, <i>_momFree()</i> must
+be called. This is important because garbage collection is not done for
+objects created with <i>_momAlloc()</i>. Responsibility for the management
+of these objects lies completely with the C programmer.
+</p>
+<h3 class="Heading" id="SPC-01170-0110"><a name="Example"> </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">/*
+   Generate a memory object and initialize with NULLs.
+*/
+#include "xppcon.h"
+
+MomHandle  hNew;
+BYTE      *pNew;
+LONG       size = 50;
+
+hNew = _momAlloc(size);
+if (hNew != MOM_NULLHANDLE)
+{
+   pNew = _momLock(hNew);
+
+   while (size-- &gt; 0)
+        *pNew++ = 0;
+
+   _momUnlock(hNew);
+}
+else
+{
+   /* ... error handling */
+}
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="_momFree().html">_momFree()</a>
+<br>
+<a href="_momResize().html">_momResize()</a>
+<br>
+<a href="_momSize().html">_momSize()</a>
+<br>
+<a href="_conLastError().html">_conLastError()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+xppcon.h
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XppRt1.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

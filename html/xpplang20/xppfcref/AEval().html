@@ -1,0 +1,153 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>AEval()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-03200-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-03210-0000" href="AFields().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-03190-0000" href="ADir().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="AEval().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="AEval().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('AEval().html#Example')">Example</a>
+</li>
+<li>
+<a href="AEval().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">AEval()</h1>
+<a id="REF-03200-0010"></a><p class="descr">Executes a code block for each array element.
+
+</p>
+<a name="syntax" /><pre class="Syntax">AEval( &lt;aArray&gt;, &lt;bBlock&gt;, ;
+      [&lt;nStart&gt;], [&lt;nCount&gt;], [&lt;lAssign&gt;] ) --&gt; aArray
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;aArray&gt;
+</dt><dd><p class="Para"><i>&lt;aArray&gt;</i> is an array whose elements are passed to the code block.
+</p></dd><dt>&lt;bBlock&gt;
+</dt><dd><p class="Para"><i>&lt;bBlock&gt;</i> is a code block which is executed for each array element.
+</p></dd><dt>&lt;nStart&gt;
+</dt><dd><p class="Para"><i>&lt;nStart&gt;</i> is a numeric value specifying the first element in the
+array <i>&lt;aArray&gt;</i>, for which the code block is executed. The default
+value is 1.
+</p></dd><dt>&lt;nCount&gt;
+</dt><dd><p class="Para"><i>&lt;nCount&gt;</i> is a numeric value specifying the number of elements
+passed to the code block starting from position <i>&lt;nStart&gt;</i>. If
+<i>&lt;nCount&gt;</i> is missing, all elements from <i>&lt;nStart&gt;</i> to the last
+element of <i>&lt;aArray&gt;</i> are passed in sequence to the code block.
+</p></dd><dt>&lt;lAssign&gt;
+</dt><dd><p class="Para">The logical expression <i>&lt;lAssign&gt;</i> determines whether an assignment
+to the passed array element is permitted within the code block. If
+<i>&lt;lAssign&gt;</i> equals .T. (true), the array element is passed to the
+code block by reference. If an assignment to the first code block
+parameter is made, it is reflected in the corresponding array element.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of AEval() is a reference to <i>&lt;aArray&gt;</i>.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<a id="REF-03200-0160"></a><p class="Para">
+The array function AEval() allows operations to be performed on the
+contents of array elements. The operations are programmed in a code
+block which is executed <i>&lt;nCount&gt;</i> times beginning with array element
+<i>&lt;nStart&gt;</i>. The contents of the current array element are passed to
+the code block as the first argument and the element index is passed as
+the second argument. After each execution, the index is incremented and
+the code block is evaluated with the next array element.
+</p><p class="Para">The contents of the array elements are not relevant to AEval(), since
+the function merely passes the contents of each element on to the code
+block. However, the code block must assure that only correct data types
+are processed.
+</p>
+<h3 class="Heading" id="REF-03200-0180"><a name="Example">Process arrays iteratively using AEval() </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-03200-0180"></a><pre class="Code">// In the example various uses of AEval() are shown.
+
+   #include "Directry.ch"
+
+   PROCEDURE Main
+      LOCAL aArray[5]
+                                    // fill array elements with
+                                    // consecutive numbers
+      AEval( aArray, {|x,i| aArray[i] := i } )
+                                    // aArray is {1,2,3,4,5}
+
+                                    // Another way to do the same thing
+      AEval( aArray, {|x,i| x := i },,, .T. )
+                                    // aArray is {1,2,3,4,5}
+
+
+      aArray := Directory("*.PRG")  // list file names
+      AEval( aArray, {|a| QOut( a[F_NAME] ) } )
+
+
+      USE Customer NEW              // read data from a
+      aArray := Array( FCount() )   // DBF file into an array
+      AEval( aArray, {|x,i| aArray[i] := ;
+                           { PadR( FieldName(i), 10) , ;
+                             FieldGet(i) ;
+                           } ;
+                     } )
+
+                                     // display data
+      AEval( aArray, {|a| QOut(a[1]+":", a[2]) } )
+
+      CLOSE Customer
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DbEval().html">DbEval()</a>
+<br>
+<a href="Eval().html">Eval()</a>
+<br>
+<a href="QOut()_QQOut().html">QOut() | QQOut()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

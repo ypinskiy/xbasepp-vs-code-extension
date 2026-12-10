@@ -1,0 +1,77 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_bitmapdraw()</h2>
+<h3>Redraw a Bitmap Object on a GUI dialog screen</h3>
+ DC_BITMAPDRAW() is used to redraw a Bitmap object that was created
+ with the DCBITMAP command and painted on a dialog screen with 
+ DC_READGUI().<br><br> This function is used to load a new *.BMP file into the 
+ presentation space previously created from the DCBITMAP object
+ in the GetList.
+
+<h3>Syntax:</h3><pre>DC_BitMapDraw ( <a href=#dc_bitmapdraw:oParent>&#060oParent&#062</a>, ;
+                <a href=#dc_bitmapdraw:ncbResource>&#060ncbResource&#062</a> ) -&#062 nil
+</pre>
+<h3>Returns:</h3><pre> Nil.</pre>
+<h3>Arguments:</h3><pre><a name="dc_bitmapdraw:oParent"></a>&#060oParent&#062 is the Static object that contains the presentation 
+space for the bitmap.
+
+<a name="dc_bitmapdraw:ncbResource"></a>&#060ncbResource&#062 may be any of the following:
+
+1. The number of a resource that has been linked to the .EXE
+
+2. A character string with the name of a *.BMP file, a *.JPG file, 
+   a *.GIF file or a *.PNG file.
+
+
+3. An XbpBitMap() object.
+
+4. A code block which, when evaluated, returns a number, character 
+   string or XbpBitMap() object.
+
+
+</pre>
+<h3>Examples:</h3><pre> #include 'dcdialog.ch'
+
+ PROCEDURE XTest()
+
+ LOCAL GetList := {}, cBitMap1, cBitMap2, oPhoto1, oPhoto2
+
+ USE COLLECT NEW SHARED
+ SKIP 2
+
+ cBitMap1 := COLLECT-&#062bitmap1
+ cBitMap2 := COLLECT-&#062bitmap2
+
+ @  2,2 DCSTATIC XBPSTATIC_TYPE_RAISEDBOX SIZE 33,10 ;
+    OBJECT oPhoto1
+
+ @  2,37 DCSTATIC XBPSTATIC_TYPE_RAISEDBOX SIZE 33,10 ;
+    OBJECT oPhoto2
+
+ DCBITMAP cBitMap1 PARENT oPhoto1 AUTOSCALE
+
+ DCBITMAP cBitMap2 PARENT oPhoto2 AUTOSCALE
+
+ @  1,3  DCSAY 'Photo 1' GET cBitMap1 ;
+    SAYRIGHT SAYSIZE 10 ;
+    DATALINK {||DC_BitMapDraw(oPhoto1,cBitMap1)}
+
+ @  1,38 DCSAY 'Photo 2' GET cBitMap2 ;
+    SAYRIGHT SAYSIZE 10 ;
+    DATALINK {||DC_BitMapDraw(oPhoto2,cBitMap2)}
+
+ DCREAD GUI ;
+    FIT ;
+    ADDBUTTONS
+
+ RETURN
+
+
+</pre>
+<h3>Files:</h3><pre>_DCFUNCT.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCBITMAP.HTM">DCBITMAP</A>
+   <A HREF="FUNCTION_dc_readgui.HTM">dc_readgui()</A>
+   <A HREF="INCLUDE_DIALOG GETLIST.HTM">DIALOG GETLIST</A>
+</pre>
+</html>

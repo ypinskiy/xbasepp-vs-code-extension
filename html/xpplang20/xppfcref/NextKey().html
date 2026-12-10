@@ -1,0 +1,149 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>NextKey()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-06490-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-06500-0000" href="NoSnow().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-06480-0000" href="NextAppEvent().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="NextKey().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="NextKey().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('NextKey().html#Example')">Example</a>
+</li>
+<li>
+<a href="NextKey().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">NextKey()</h1>
+<a id="REF-06490-0010"></a><p class="descr">Reads the next key value from the keyboard buffer without removing it.
+
+</p>
+<a name="syntax" /><pre class="Syntax">NextKey() --&gt; nInkeyCode
+</pre>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of NextKey() is an integer in the range of -47 to 422.
+This value identifies the key which will be taken from the keyboard
+buffer next. When the keyboard buffer contains no value (no key was
+pressed), NextKey() returns the value zero.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function NextKey() is a compatibility function which only reads the
+keyboard buffer and is limited in scope. In Xbase++, the function
+NextAppEvent() should be used instead of NextKey() since it processes
+mouse events as well as keyboard events.
+</p><p class="Para">The function NextKey() resembles the function Inkey() and reads the next
+value from the keyboard buffer. It differs from  Inkey(), however,
+because the value is not deleted but remains in the keyboard buffer.
+This allows testing for whether or not a key has been pressed. The
+processing of the key can occur at another place in the program and the
+key value can be removed at a later time using Inkey().
+</p><p class="Para">The function NextKey() provides the same values for a key press as
+Inkey() and LastKey(). In the header file "Inkey.ch" symbolic constants
+are defined for all key values.
+</p><p class="Para"><b>Caution:</b> The operating system supports multithreading. Unlike
+the DOS operating system, other applications can continue running while
+the program waits for keyboard entry. Therefore the following control
+structure, which is permitted in DOS, should not be used in Xbase++:
+
+</p><pre class="Code">     DO WHILE (nKey := NextKey()) == 0
+        // Program code until key is pressed
+     ENDDO
+</pre>
+<p class="Para">A DO WHILE loop such as this, where the keyboard buffer is read
+continuously, requires extensive system resources and unnecessarily
+delays other applications which could be running during the time when no
+key is being pressed.
+</p>
+<h3 class="Heading" id="REF-06490-0120"><a name="Example">Difference between NextKey(), Inkey() and LastKey() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example two characters are written into
+// the keyboard buffer using the command KEYBOARD
+// and the differences between the functions NextKey(),
+// Inkey() and LastKey() are illustrated.
+
+   PROCEDURE Main
+      CLEAR TYPEAHEAD
+      KEYBOARD "AB"
+
+      ? Chr( NextKey() )               // result: A
+      ? Chr( LastKey() )               // result:   (null string)
+
+      ? Chr( Inkey()   )               // result: A
+      ? Chr( LastKey() )               // result: A
+
+      ? Chr( NextKey() )               // result: B
+      ? Chr( LastKey() )               // result: A
+
+      ? Chr( Inkey()   )               // result: B
+      ? Chr( LastKey() )               // result: B
+    RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="AppEvent().html">AppEvent()</a>
+<br>
+<a href="Inkey().html">Inkey()</a>
+<br>
+<a href="KEYBOARD.html">KEYBOARD</a>
+<br>
+<a href="LastAppEvent().html">LastAppEvent()</a>
+<br>
+<a href="LastKey().html">LastKey()</a>
+<br>
+<a href="NextAppEvent().html">NextAppEvent()</a>
+<br>
+<a href="SET_TYPEAHEAD.html">SET TYPEAHEAD</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+Inkey.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,65 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_pickcase()</h2>
+<h3>A function that replaces CASE..ENDCASE statements</h3>
+ DC_PICKCASE() is a handy function that can be used as a
+ replacement for DO CASE.. CASE.. ENDCASE statements in your
+ code.  Sometimes it is necessary to replace a set of commands
+ with a simple function.<br><br> For example this code:<br><br> nInkey := INKEY(0)
+ DO CASE
+   CASE nInkey = K_ALT_A
+	bBlock := {||AddRecord()}
+   CASE nInkey = K_ALT_B
+     bBlock := {||DelRecord()}
+   CASE nInkey = K_ALT_E
+     bBlock := {||EditRecord()}
+ ENDCASE
+ Eval(bBlock)<br><br> can be replaced by this code:<br><br> nInkey := INKEY(0)
+ bBlock := ;
+     DC_PICKCASE( nInkey, '=', { K_ALT_A, K_ALT_B, K_ALT_E },;
+       { {||AddRecord()}, {||DelRecord()}, {||EditRecord()} } )        
+ Eval(bBlock)<br><br>
+<h3>Syntax:</h3><pre>DC_PickCase ( <a href=#dc_pickcase:xValue>&#060xValue&#062</a>, ;
+              <a href=#dc_pickcase:cOperator>&#060cOperator&#062</a>, ;
+              <a href=#dc_pickcase:aValues>&#060aValues&#062</a>, ;
+              <a href=#dc_pickcase:aReturn>&#060aReturn&#062</a> ) -&#062 xValue
+</pre>
+<h3>Returns:</h3><pre> An element from &#060aReturns&#062.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_pickcase:xValue"></a>&#060xValue&#062 is any value of the same TYPE as the values in
+<a name="dc_pickcase:aValues"></a>&#060aValues&#062.  For example, if &#060aValues&#062 is a set of character
+strings, then &#060xValue&#062 must be a character string.
+
+<a name="dc_pickcase:cOperator"></a>&#060cOperator&#062 is the operator to use when performing the CASE
+evaluation.  Only the following operators are valid:
+
+Operator    Description
+--------   --------------------------
+  =         Equal to
+  ==        Exactly equal to
+  &#062         Greater than
+  &#060         Less than
+  &#062=        Greater than or Equal to
+  &#060=        Less than or Equal to
+  &#060&#062        Not Equal to
+  $         Contains
+
+&#060aValues&#062 is an array of values to match to &#060xValue&#062 based 
+on &#060cOperator&#062.  The position in the array (element number) of
+the first CASE that matches will become a pointer the the
+value in &#060aReturns&#062 to return.
+
+<a name="dc_pickcase:aReturn"></a>&#060aReturn&#062 is an array of the same length as &#060aValues&#062.  This
+array may contain data elements of any type.
+
+
+</pre>
+<h3>Examples:</h3><pre>aArray1 := { 1000000, 100000, 10000, 1000, 100, 10 }
+aArray2 := {       1,      2,     3,    4,   5,  6 }
+
+? DC_PICKCASE( 500000, '&#062=', aArray1, aArray2 )
+2
+</pre>
+<h3>Files:</h3><pre>_DCEVAL.PRG/.OBJ, DCLIPX.LIB</pre>
+</html>

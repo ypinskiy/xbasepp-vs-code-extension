@@ -1,0 +1,134 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>The concept of SUPER</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-01050-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BGC";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-01060-0000" href="Dynamic_classes.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-01040-0000" href="Inheritance_and_override.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">The concept of SUPER</span>
+<a id="GUD-01050-0010"></a><p class="Para">
+In addition to SELF, Xbase++ provides another "pseudo-variable" named
+SUPER. Like SELF, SUPER refers to the receiver of the message for the 
+method currently being executed. However, using SUPER for sending
+messages is different than using SELF. 
+A message passed to SELF locates the corresponding method or member 
+variable within the class of the receiver. A message passed to SUPER, 
+on the other hand, invokes the method or member variable declared
+in a superclass if one exists.
+
+</p><p class="Para">The following code shows the usage of SUPER and SELF. In the 
+<i>Init()</i> method of the class <i>Dog</i>, <i>SELF:Name</i> is used to access 
+the member variable <i>Name</i>. Similarly, <i>SELF</i> is used
+to access the same member variable in the method <i>Say()</i>.
+However, <i>Say()</i> also uses <i>SUPER:Say()</i> to send the message 
+<i>Say</i> to the baseclass. Because the class <i>Dog</i> is derived from 
+<i>Animal</i> and <i>Output</i>, the message sent using <i>SUPER</i> 
+is automatically routed to the <i>Output</i> class and 
+its <i>Say()</i> method implementation. This example illustrates 
+how functionality inherited from a baseclass can be
+used to augment the behaviour of a derived class. In this case,
+the method <i>Say()</i> in the class Output (which knows how to 
+output text) is used within a method overridden in the derived
+class Dog.
+
+</p><pre class="Code">  CLASS Animal
+    EXPORTED:
+    INLINE METHOD IsAnimal()
+    RETURN(.T.)
+  ENDCLASS
+
+  CLASS Output
+    EXPORTED:
+    INLINE METHOD Say(cText)
+      ? cText
+    RETURN
+  ENDCLASS
+
+  CLASS Dog FROM Animal,Output
+   VAR Name
+   EXPORTED:
+   INLINE METHOD Init(cName)
+    SELF:Name := cName
+   RETURN
+   INLINE METHOD Say(cText)
+     SUPER:Say( SELF:Name + " is Barking: " + cText )
+   RETURN
+  ENDCLASS
+
+  PROCEDURE Main
+    LOCAL oMyDog
+    oMyDog := Dog():New("Wuffi")
+    oMyDog:Say("WufWuf")
+  RETURN
+</pre>
+<p class="Para">In addition to the SUPER "pseudo-variable", there also is a 
+SUPER statement which is shown in the code snippet below. 
+Using the SUPER statement, the current message is automatically 
+passed to the baseclass, along with all its parameters.
+In this case, the <i>Say()</i> method in the baseclass Output
+is executed. Note that the message name is automatically 
+inserted by the compiler. Using this approach, the code 
+becomes more robust against parameter list changes.
+Likewise, relocating a method from one baseclass to another 
+does not affect the implementation in derived classes. Therefore, 
+the SUPER statement should be preferred to using explicit 
+casts such as SELF:baseclass:methodname(). Because of its 
+independence from the message name, using SUPER is also 
+recommended over sending messages directly via the send 
+operator (:) as in the following statement: SUPER:methodname().
+
+</p><pre class="Code">  CLASS Output
+    EXPORTED:
+    INLINE METHOD Say(cText)
+      ? cText
+    RETURN
+  ENDCLASS
+
+  CLASS Dog FROM Output
+   VAR Name
+   EXPORTED:
+   INLINE METHOD Init(cName)
+    SELF:Name := cName
+   RETURN
+   INLINE METHOD Say(cText)
+     ? SELF:Name+" says:"
+     SUPER
+   RETURN
+  ENDCLASS
+
+  PROCEDURE Main
+    LOCAL oMyDog
+    oMyDog := Dog():New("Wuffi")
+    oMyDog:Say("WufWuf")
+  RETURN
+</pre>
+</div><!-- id="content" -->
+</body>
+</html>

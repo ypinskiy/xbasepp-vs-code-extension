@@ -1,0 +1,167 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>SET COLLATION</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-08640-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-08650-0000" href="SET_COLOR.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-08620-0000" href="SET_CHARSET.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="SET_COLLATION.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="SET_COLLATION.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('SET_COLLATION.html#Example')">Example</a>
+</li>
+<li>
+<a href="SET_COLLATION.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">SET COLLATION</h1>
+<a id="REF-08640-0010"></a><p class="descr">Selects a collation table for characters.
+
+</p>
+<a name="syntax" /><pre class="Syntax">SET COLLATION TO [ ASCII  | DIN | SYSTEM | ;
+                   AMERICAN     | ;
+                   BRITISH      | ;
+                   DANISH       | ;
+                   DUTCH        | ;
+                   FINNISH      | ;
+                   FRENCH       | ;
+                   GERMAN       | ;
+                   GREEK437     | ;
+                   GREEK851     | ;
+                   ICELANDIC850 | ;
+                   ICELANDIC861 | ;
+                   ITALIAN      | ;
+                   NORWEGIAN    | ;
+                   PORTUGUESE   | ;
+                   SPANISH      | ;
+                   SWEDISH        ]
+
+<b>Scope:</b> thread-local
+</pre>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The command SET COLLATION selects the collation table that defines the
+sorting sequence of characters. Depending on the collation table, a
+single character can have different weighing factors for lexical string
+comparisons. This is important for index creation when characters are to
+be sorted according to their lexical meaning instead of their ASCII
+value. Language-specific special characters can be sorted correctly in
+this way.
+
+</p><p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+1.
+</span>
+<b>Note:</b> The country-specific collation table is selected in the file
+DBESYS.PRG before database engines are loaded.
+
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+2.
+</span>
+<b>Note:</b> SET COLLATION TO SYSTEM causes the simple comparison operators
+(&lt;, &lt;=, =, &gt;=, &gt;, &lt;&gt;) to become case insensitive in string comparisons.
+However, the exactly equal operator (==) remains case sensitive.
+
+</p>
+
+<h3 class="Heading" id="REF-08640-0070"><a name="Example">Define the sorting order of characters </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-08640-0070"></a><pre class="Code">// In the example, all letters are stored in an array which gets sorted
+// using ASort(). Different collation tables are used and the result is
+// displayed with Memoedit().
+
+   #define CRLF  Chr(13)+Chr(10)
+
+   PROCEDURE Main
+      LOCAL aChar := {}, i, cCollation := ""
+
+      FOR i:=1 TO 256
+        IF IsAlpha( Chr(i) ) .AND.;
+           i &lt;&gt; 141                       // 141 is a soft carriage
+           AAdd( aChar, Chr(i) )          // return for Memoedit!
+        ENDIF
+      NEXT
+
+      SET COLLATION TO SYSTEM
+      ASort( aChar )                      // System collation table
+      cCollation := "SYSTEM:" + CRLF
+      AEval( aChar, {|c| cCollation += c } )
+
+      SET COLLATION TO GERMAN
+      ASort( aChar )                      // German collation table
+      cCollation += CRLF + "GERMAN:" + CRLF
+      AEval( aChar, {|c| cCollation += c } )
+
+      SET COLLATION TO SPANISH
+      ASort( aChar )                      // Spanish collation table
+      cCollation += CRLF + "SPANISH:" + CRLF
+      AEval( aChar, {|c| cCollation += c } )
+
+      MemoEdit( cCollation,,,,,,, 260 )
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="SET_LEXICAL.html">SET LEXICAL</a>
+<br>
+<a href="SetCollation().html">SetCollation()</a>
+<br>
+<a href="SetCollationTable().html">SetCollationTable()</a>
+<br>
+<a href="SetLexRule().html">SetLexRule()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+STD.CH
+COLLAT.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

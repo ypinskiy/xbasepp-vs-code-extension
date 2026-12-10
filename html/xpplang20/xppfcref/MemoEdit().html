@@ -1,0 +1,833 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>MemoEdit()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-06310-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-06320-0000" href="MemoLine().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-09580-0000" href="Mem2Str().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="MemoEdit().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="MemoEdit().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('MemoEdit().html#Example')">Example</a>
+</li>
+<li>
+<a href="MemoEdit().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">MemoEdit()</h1>
+<a id="REF-06310-0010"></a><p class="descr">Displays and/or edits text or memo fields.
+
+</p>
+<a name="syntax" /><pre class="Syntax">MemoEdit( [&lt;cString&gt;]   , ;
+          [&lt;nTop&gt;]      , ;
+          [&lt;nLeft&gt;]     , ;
+          [&lt;nBottom&gt;]   , ;
+          [&lt;nRight&gt;]    , ;
+          [&lt;lEditMode&gt;] , ;
+          [&lt;bcUserFunc&gt;], ;
+          [&lt;nLineLen&gt;]  , ;
+          [&lt;nTabSize&gt;]  , ;
+          [&lt;nBufferRow&gt;], ;
+          [&lt;nBufferCol&gt;], ;
+          [&lt;nWindowRow&gt;], ;
+          [&lt;nWindowCol&gt;]  ) --&gt; cTextBuffer
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cString&gt;
+</dt><dd><p class="Para"><i>&lt;cString&gt;</i> contains a character string or the contents of a memo
+field. This character string is copied into the text buffer for
+MemoEdit() and can then be displayed and/or edited. When <i>&lt;cString&gt;</i>
+is not specified, MemoEdit() begins with an empty text buffer.
+</p></dd><dt>&lt;nTop&gt;
+</dt><dd><p class="Para"><i>&lt;nTop&gt;</i> is an integer numeric value specifying the top screen row at
+which the edit window is displayed by MemoEdit(). The four arguments
+<i>&lt;nTop&gt;</i>, <i>&lt;nLeft&gt;</i>, <i>&lt;nBottom&gt;</i> and <i>&lt;nRight&gt;</i> determine
+the screen coordinates for the edit window. Row positions for the window
+can range from zero to MaxRow() and column positions can range from zero
+to MaxCol().
+</p></dd><dt>&lt;nLeft&gt;
+</dt><dd><p class="Para"><i>&lt;nLeft&gt;</i> is an integer numeric value specifying the left screen
+column for the edit window display. The default value is zero.
+</p></dd><dt>&lt;nBottom&gt;
+</dt><dd><p class="Para"><i>&lt;nBottom&gt;</i> is an integer numeric value specifying the bottom row for
+the edit window display. The default value is MaxRow().
+</p></dd><dt>&lt;nRight&gt;
+</dt><dd><p class="Para"><i>&lt;nRight&gt;</i> is an integer numeric value specifying the right screen
+column for the edit window display. The default value is MaxCol().
+</p></dd><dt>&lt;lEditMode&gt;
+</dt><dd><p class="Para"><i>&lt;lEditMode&gt;</i> is used to select either the edit or the display mode.
+If .T. (true) is specified, the text buffer can be edited. When the
+value .F. (false) is specified for <i>&lt;lEditMode&gt;</i>, the text buffer is
+displayed and the user can only browse (not edit) the text buffer. The
+default value is .T. (true).
+</p></dd><dt>&lt;bcUserFunc&gt;
+</dt><dd><p class="Para"><i>&lt;bcUserFunc&gt;</i> can contain a code block, a character string with the
+name of a user-defined function or the value .F. (false). When
+<i>&lt;bcUserFunc&gt;</i> contains the value .F., MemoEdit() displays
+<i>&lt;cString&gt;</i> and then terminates immediately. When <i>&lt;bcUserFunc&gt;</i>
+contains a code block, it is executed after each keypress not processed
+by MemoEdit(). Similarly, when the function name of a user function is
+passed as a character string (without parentheses), this function is
+called after each keypress not processed by MemoEdit(). If a function
+name is specified, the function must not be declared STATIC. A code
+block, however, can call a STATIC FUNCTION.
+</p></dd><dt>&lt;nLineLen&gt;
+</dt><dd><p class="Para">The argument <i>&lt;nLineLen&gt;</i> specifies the length of a line where
+MemoEdit() automatically performs a word wrap. When <i>&lt;nLineLen&gt;</i> is
+greater than the width of the edit window and an attempt is made to move
+the cursor past the window border, the text is scrolled horizontally.
+<i>&lt;nRight&gt; - &lt;nLeft&gt;</i> is used as the default value for
+<i>&lt;nLineLen&gt;</i>.
+</p></dd><dt>&lt;nTabSize&gt;
+</dt><dd><p class="Para"><i>&lt;nTabSize&gt;</i> specifies the number of blank spaces inserted into the
+text when the tab key (K_TAB) is pressed. By default four blank spaces
+are inserted by K_TAB.
+</p></dd><dt>&lt;nBufferRow&gt;
+</dt><dd><p class="Para"><i>&lt;nBufferRow&gt;</i> is an integer numeric value specifying the text row
+where the cursor is positioned when MemoEdit() is called. The value
+range for <i>&lt;nBufferRow&gt;</i> is from one to the entire number of rows in
+<i>&lt;cString&gt;</i>. The default value is one. <i>&lt;nBufferRow&gt;</i> and
+<i>&lt;nBufferCol&gt;</i> position the cursor within the text buffer, while
+<i>&lt;nWindowRow&gt;</i> and <i>&lt;nWindowCol&gt;</i> determine the initial position
+of the cursor in the edit window.
+</p></dd><dt>&lt;nBufferCol&gt;
+</dt><dd><p class="Para"><i>&lt;nBufferCol&gt;</i> is an integer numeric value indicating the column
+within the text row specified by <i>&lt;nBufferRow&gt;</i> where the cursor is
+positioned when MemoEdit() is called. The value range for
+<i>&lt;nBufferCol&gt;</i> is from zero to <i>&lt;nLineLen&gt;</i>. The default value is
+zero.
+</p></dd><dt>&lt;nWindowRow&gt;
+</dt><dd><p class="Para"><i>&lt;nWindowRow&gt;</i> specifies the row within the edit window where the
+cursor is positioned when MemoEdit() is called. The value range for
+<i>&lt;nWindowRow&gt;</i> is from zero to <i>&lt;nBottom&gt; - &lt;nTop&gt;</i>. The default
+value is zero.
+</p></dd><dt>&lt;nWindowCol&gt;
+</dt><dd><p class="Para"><i>&lt;nWindowCol&gt;</i> specifies the column within the edit window where the
+cursor is positioned when MemoEdit() is called. The value range for
+<i>&lt;nWindowCol&gt;</i> is from zero and to <i>&lt;nRight&gt; - &lt;nLeft&gt;</i>. The
+default value is zero.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of MemoEdit() is dependent on the key used to terminate
+the editing procedure. When a user terminates with the Esc key (K_ESC),
+MemoEdit() returns a copy of <i>&lt;cString&gt;</i>. If the editing procedure is
+terminated by the key combination CTRL+W (K_CTRL_W), MemoEdit() returns
+the edited text buffer.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The MemoEdit() function allows the display and the editing of formatted
+character strings. Using this function, a memo field or text string is
+processed. An edit window is displayed which can be positioned anywhere
+on the screen. When the edit window is displayed, the previously
+displayed screen area is overwritten without first being saved.
+</p><p class="Para"><b>The MemoEdit() Textbuffer</b>
+</p><p class="Para">MemoEdit() manages an internal text buffer into which the text or the
+memo field to be edited is copied. When no value is specified for
+<i>&lt;cString&gt;</i>, MemoEdit() begins the editing procedure with an empty
+text buffer. MemoEdit() terminates the editing procedure when the Esc
+key (K_ESC) is pressed or when the keys CTRL+W (K_CTRL_W) are pressed.
+When the keys CTRL+W (K_CTRL_W) are pressed, the content of the text
+buffer is returned. When the Esc key (K_ESC) is pressed, the text buffer
+is discarded and the original text is returned.
+</p><a id="REF-06310-0350"></a><p class="Para"><b>Browsing text</b>
+
+</p><p class="Para">If the value .F. (false) is specified for the argument <i>&lt;lEditMode&gt;</i>,
+the text buffer from MemoEdit() cannot be edited. A user can merely
+browse through the text with the cursor keys.
+</p><a id="REF-06310-0370"></a><p class="Para"><b>Editing text</b>
+
+</p><p class="Para">By default the value for <i>&lt;lEditMode&gt;</i> is .T. (true) allowing the
+text buffer to be edited using MemoEdit(). During editing, MemoEdit()
+differentiates between overwrite mode and insert mode. In overwrite mode
+characters are overwritten in the text buffer, while in insert mode
+characters are inserted in the text buffer at the current cursor
+position. Pressing the insert key while MemoEdit() is active (K_INS)
+switches between these two modes.
+</p><p class="Para">By default, MemoEdit() writes all alphanumeric keys, all punctuation
+characters and the characters Carriage-Return Line-Feed (hard return)
+into the text buffer. The cursor keys for navigating through the text
+buffer and some other keys are not written into the text buffer, but
+processed internally. A complete list of the keys which MemoEdit()
+processes internally is in the following table:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="4">MemoEdit() Service and editing keys</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Key</td>
+
+<td class="xpprefcoltitle">Inkey constant</td>
+
+<td class="xpprefcoltitle">&nbsp;</td>
+
+<td class="xpprefcoltitle">Action</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>Printable character</td>
+<td>&nbsp;</td>
+<td>&nbsp;</td>
+<td>Inserts character</td>
+</tr>
+
+<tr>
+<td>Up Arrow</td>
+<td>K_UP</td>
+<td>| K_CTRL_E</td>
+<td>Next line up</td>
+</tr>
+
+<tr>
+<td>Down Arrow</td>
+<td>K_DOWN</td>
+<td>| K_CTRL_X</td>
+<td>Next line down</td>
+</tr>
+
+<tr>
+<td>Left Arrow</td>
+<td>K_LEFT</td>
+<td>| K_CTRL_S</td>
+<td>Previous character</td>
+</tr>
+
+<tr>
+<td>Right Arrow</td>
+<td>K_RIGHT</td>
+<td>| K_CTRL_D</td>
+<td>Next character</td>
+</tr>
+
+<tr>
+<td>Home</td>
+<td>K_HOME</td>
+<td>&nbsp;</td>
+<td>Beginning of a line</td>
+</tr>
+
+<tr>
+<td>End</td>
+<td>K_END</td>
+<td>&nbsp;</td>
+<td>End of a line</td>
+</tr>
+
+<tr>
+<td>Page Up</td>
+<td>K_PGUP</td>
+<td>&nbsp;</td>
+<td>Next screen up</td>
+</tr>
+
+<tr>
+<td>Page Down</td>
+<td>K_PGDN</td>
+<td>&nbsp;</td>
+<td>Next screen down</td>
+</tr>
+
+<tr>
+<td>Ctrl+Left Arrow</td>
+<td>K_CTRL_LEFT</td>
+<td>| K_CTRL_A</td>
+<td>Previous word</td>
+</tr>
+
+<tr>
+<td>Ctrl+Right Arrow</td>
+<td>K_CTRL_RIGHT</td>
+<td>| K_CTRL_F</td>
+<td>Next word</td>
+</tr>
+
+<tr>
+<td>Ctrl+Home</td>
+<td>K_CTRL_HOME</td>
+<td>&nbsp;</td>
+<td>Beginning of the window</td>
+</tr>
+
+<tr>
+<td>Ctrl+End</td>
+<td>K_CTRL_END</td>
+<td>&nbsp;</td>
+<td>End of the window</td>
+</tr>
+
+<tr>
+<td>Ctrl+Page Up</td>
+<td>K_CTRL_PGUP</td>
+<td>&nbsp;</td>
+<td>Beginning of text buffer</td>
+</tr>
+
+<tr>
+<td>Ctrl+Page Down</td>
+<td>K_CTRL_PGDN</td>
+<td>&nbsp;</td>
+<td>End of text buffer</td>
+</tr>
+
+<tr>
+<td>Return</td>
+<td>K_RETURN</td>
+<td>&nbsp;</td>
+<td>Beginning of next line</td>
+</tr>
+
+<tr>
+<td>Delete</td>
+<td>K_DEL</td>
+<td>&nbsp;</td>
+<td>Deletes current character</td>
+</tr>
+
+<tr>
+<td>Insert</td>
+<td>K_INS</td>
+<td>| K_CTRL_V</td>
+<td>Switches insertion mode</td>
+</tr>
+
+<tr>
+<td>Backspace</td>
+<td>K_BS</td>
+<td>&nbsp;</td>
+<td>Deletes character left</td>
+</tr>
+
+<tr>
+<td>Tab</td>
+<td>K_TAB</td>
+<td>&nbsp;</td>
+<td>Inserts blank spaces</td>
+</tr>
+
+<tr>
+<td>Ctrl+Y</td>
+<td>K_CTRL_Y</td>
+<td>&nbsp;</td>
+<td>Deletes line</td>
+</tr>
+
+<tr>
+<td>Ctrl+T</td>
+<td>K_CTRL_T</td>
+<td>&nbsp;</td>
+<td>Deletes next word</td>
+</tr>
+
+<tr>
+<td>Ctrl+B</td>
+<td>K_CTRL_B</td>
+<td>&nbsp;</td>
+<td>Reformats paragraph</td>
+</tr>
+
+<tr>
+<td>Ctrl+W</td>
+<td>K_CTRL_W</td>
+<td>&nbsp;</td>
+<td>Ends, saves text</td>
+</tr>
+
+<tr>
+<td>Esc</td>
+<td>K_ESC</td>
+<td>&nbsp;</td>
+<td>Ends, text not saved</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<a id="REF-06310-0410"></a><p class="Para"><b>Mouse navigation with MemoEdit()</b>
+
+</p><p class="Para">If the function SetMouse(.T.) is called before MemoEdit(), the cursor
+can be positioned within the edit window by a click of the left mouse
+button. If MemoEdit() is used with Xbase Parts in hybrid mode, events
+for Xbase Parts are automatically sent to the applicable Xbase Part and
+not processed by MemoEdit().
+
+</p><a id="REF-06310-0430"></a><p class="Para"><b>Word wrap using MemoEdit()</b>
+
+</p><p class="Para">As soon as the current line in the text buffer is longer than the
+setting given with <i>&lt;nLineLen&gt;</i>, MemoEdit() automatically performs a
+word wrap. The characters Chr(141)+Chr(10) are inserted in the text
+buffer. These characters represent a "soft" return and allow accelerated
+redisplay of memo fields after they have been edited once. Before the
+output of memo fields, the soft return must be deleted from the text.
+The functions HardCR() and MemoTran() can be used to accomplish this. To
+explicitly include a "hard" return (Chr(13)+Chr(10)) in the text buffer,
+MemoEdit() must be in insert mode and the Return key must be pressed.
+
+</p><a id="REF-06310-0450"></a><p class="Para"><b>MemoEdit() with a user function</b>
+
+</p><p class="Para">The functionality of MemoEdit() can be modified by the argument
+<i>&lt;bcUserFunc&gt;</i>. <i>&lt;bcUserFunc&gt;</i> contains either the value .F.
+(false), a character string with the name of a function, or a code
+block.
+</p><p class="Para">When <i>&lt;bcUserFunc&gt;</i> contains the value .F., MemoEdit() terminates
+immediately after the edit window has been filled with text. This value
+is used only to refresh the edit window.
+</p><p class="Para">When <i>&lt;bcUserFunc&gt;</i> contains a function name, the corresponding
+function may not be declared STATIC and must be specified as a character
+string without parentheses ().
+</p><p class="Para">When <i>&lt;bcUserFunc&gt;</i> contains a code block, it must contain the
+function call of a user function. If called within the code block, a
+user function can be declared STATIC.
+</p><p class="Para">The user function allows the user-specific configuration of individual
+keys for MemoEdit(). MemoEdit() differentiates between configurable and
+non-configurable keys. Non-configurable keys are processed automatically
+by MemoEdit(). Configurable keys are all function keys as well as Ctrl
+and Alt combinations. When MemoEdit() is passed a value for
+<i>&lt;bcUserFunc&gt;</i>, MemoEdit() calls the user function (or evaluates the
+code block) when a key is pressed which MemoEdit() does not
+automatically process. Such configurable keys can be processed in the
+user function and the RETURN value of the user function is used to
+notify MemoEdit() of how to react to the key.
+</p><p class="Para">When MemoEdit() calls a user function, it passes three numeric values to
+the function: the current MemoEdit() mode, the current row, and the
+current column of the text buffer.
+</p><p class="Para">The current row and column indicate the cursor position within the text
+buffer. The row position begins with the value one and the column
+position with the value zero. Both values are normally displayed by the
+function on the screen as information for the user.
+</p><p class="Para">The mode designates the present condition of MemoEdit() and depends on
+the last pressed key or the last action executed by MemoEdit() prior to
+the call to the user function. In the header file Memoedit.ch symbolic
+constants are defined which identify the various conditions of
+MemoEdit():
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Modes of MemoEdit() (see Memoedit.ch)</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>ME_IDLE</td>
+<td>Idle, all keys processed</td>
+</tr>
+
+<tr>
+<td>ME_UNKEY</td>
+<td>Key unknown, text is still unchanged</td>
+</tr>
+
+<tr>
+<td>ME_UNKEYX</td>
+<td>Key unknown text is already changed</td>
+</tr>
+
+<tr>
+<td>ME_INIT</td>
+<td>Initialization is running</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">The value ME_IDLE means that no more keys are available for processing
+and MemoEdit() is waiting for a new keypress. Each time MemoEdit() does
+not find another value in the keyboard buffer the user function is
+called once and then MemoEdit() waits for a new keypress. Before
+MemoEdit() goes idle, it is customary for the current row and column
+position (second and third arguments of the user function) to be
+displayed on the screen.
+</p><p class="Para">With the modes ME_UNKEY and ME_UNKEYX MemoEdit() signals that an unknown
+or configurable key is available for processing. When this occurs, the
+value ME_UNKEY is passed to the user function if the text buffer has not
+yet changed. If the text buffer has changed, MemoEdit() passes the value
+ME_UNKEYX. The action which MemoEdit() is to execute after a
+configurable key has been pressed is defined by the return value of the
+user function. A return value of zero causes MemoEdit() to execute the
+default action. If a value not equal to zero is returned, MemoEdit()
+executes the specified action. Symbolic constants are defined in the
+header file Memoedit.ch for the possible return values of the user
+function. These identify the various MemoEdit() actions which can be
+requested based on the value returned from the user function:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Return values of the MemoEdit() user function (see Memoedit.ch)</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Memoedit.ch</td>
+
+<td class="xpprefcoltitle">Action</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>ME_DEFAULT</td>
+<td>Executes default action</td>
+</tr>
+
+<tr>
+<td>ME_UNKEY</td>
+<td>Executes action corresponding to the key value</td>
+</tr>
+
+<tr>
+<td>ME_IGNORE</td>
+<td>Ignores key</td>
+</tr>
+
+<tr>
+<td>ME_DATA</td>
+<td>Treats key as a character</td>
+</tr>
+
+<tr>
+<td>ME_TOGGLEWRAP</td>
+<td>Turns word wrap on or off</td>
+</tr>
+
+<tr>
+<td>ME_TOGGLESCROLL</td>
+<td>Turns scroll on or off</td>
+</tr>
+
+<tr>
+<td>ME_WORDRIGHT</td>
+<td>Goes to the next word to the right</td>
+</tr>
+
+<tr>
+<td>ME_BOTTOMRIGHT</td>
+<td>Goes to the last character in the window</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">When processing configurable keys, MemoEdit() executes the action
+specified by the return value of the user function. When
+<i>&lt;bcUserFunc&gt;</i> is specified, the following keys are configurable, but
+MemoEdit() processes these keys itself when no user function exists:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="3">Configurable keys for MemoEdit()</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Key</td>
+
+<td class="xpprefcoltitle">Inkey constant</td>
+
+<td class="xpprefcoltitle">Default action</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>Insert</td>
+<td>K_INS       | K_CTRL_V</td>
+<td>Switches insertion mode</td>
+</tr>
+
+<tr>
+<td>Ctrl+Y</td>
+<td>K_CTRL_Y</td>
+<td>Deletes line</td>
+</tr>
+
+<tr>
+<td>Ctrl+T</td>
+<td>K_CTRL_T</td>
+<td>Deletes word right</td>
+</tr>
+
+<tr>
+<td>Ctrl+B</td>
+<td>K_CTRL_B</td>
+<td>Reformats paragraph</td>
+</tr>
+
+<tr>
+<td>Ctrl+W</td>
+<td>K_CTRL_W</td>
+<td>Ends, saves text</td>
+</tr>
+
+<tr>
+<td>Esc</td>
+<td>K_ESC</td>
+<td>Ends, does not save text</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para"><b>Initialization of MemoEdit() in the user function</b>
+</p><p class="Para">When <i>&lt;bcUserFunc&gt;</i> is specified, the user function is executed
+immediately after the call of MemoEdit(). MemoEdit() passes the value
+ME_INIT to the user function as the first parameter to indicate that
+the function is in the initialization phase. The user function is called
+repeatedly during the initialization phase until it returns the value
+ME_DEFAULT to MemoEdit().
+</p><p class="Para">During the initialization, MemoEdit() can be modified by the return
+value of the user function. The automatic word wrap (ME_TOGGLEWRAP) or
+the scroll (ME_TOGGLESCROLL) can be switched off, for example.
+</p><p class="Para">As soon as the user function returns the value ME_DEFAULT, the text
+buffer is displayed and, depending on <i>&lt;lEditMode&gt;</i>,  MemoEdit()
+allows editing or browsing the text buffer.
+
+</p><p class="Para"><b>Other notes for MemoEdit()</b>
+</p><p class="Para">The automatic word wrap can be turned on or off in the user function
+when the value ME_TOGGLEWRAP is returned to MemoEdit(). When the
+word wrap is turned on (default value), MemoEdit() inserts a "soft"
+return (Chr(141)+Chr(10)) into a line as soon as the current line is
+longer than <i>&lt;nLineLen&gt;</i>. Individual words are not broken at
+<i>&lt;nLineLen&gt;</i>. Instead, the entire word is wrapped to the next line.
+</p><p class="Para">When word wrap is turned off, the text buffer is scrolled horizontally
+until the cursor is at the end of the line. The return key must then be
+pressed to bring the cursor to the start of the next line.
+</p><p class="Para">The key combination Ctrl+B causes MemoEdit() to
+reformat and redisplay the current paragraph up to the paragraph end
+(Chr(13)+Chr(10)). This causes all "soft" returns (Chr(141)+Chr(10))
+within the paragraph to be reorganized.
+</p><a id="REF-06310-0680"></a><p class="Para"><b>Processing text files with MemoEdit()</b>
+
+</p><p class="Para">The contents of text files can be edited with MemoEdit(). The file must
+be read into a memory variable with MemoRead() and after editing the
+memory variable must be written back into the file with the function
+MemoWrit(). There is no limitation to the size of text files edited with
+MemoEdit().
+</p>
+<h3 class="Heading" id="REF-06310-0700"><a name="Example">MemoEdit() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example shows two possible uses of MemoEdit() in
+// connection with memo fields.
+//
+// The first call of MemoEdit() merely displays the contents of a
+// memo field, the second call allows the memo field to be edited.
+
+   PROCEDURE Main
+
+      USE Address NEW
+
+      SET CURSOR OFF
+      MemoEdit( Address-&gt;Memo, 5, 10, 20, 60, .F., .F.)
+
+      SET CURSOR ON
+      REPLACE Address-&gt;Memo WITH ;
+         MemoEdit( Address-&gt;Memo, 5, 10, 20, 60, .T.)
+
+      USE
+   RETURN
+</pre><h3 class="Heading" id="REF-06310-0710"><a name="Example">MemoEdit() with a user function </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-06310-0710"></a><pre class="Code">// In the example, a UDF is illustrated which will edit
+// text files. MemoEdit() calls a user function in which
+// the row and column position are displayed on the screen,
+// the cursor indicates the insert mode, and some configurable
+// keys are provided with a MemoEdit() action.
+//
+   #include "Inkey.ch"
+   #include "Setcurs.ch"
+   #include "Memoedit.ch"
+
+   STATIC snLeft, snBottom
+
+   PROCEDURE Main
+
+      ? FileEdit( "TEST.PRG", 2, 2, 22, 76 )
+
+   RETURN
+
+   * Edit function for text files
+   FUNCTION FileEdit( cFilename, nTop, nLeft, nBottom, nRight )
+      LOCAL cString  := MemoRead( cFilename )
+      LOCAL cScreen  := SaveScreen( nTop, nLeft, nBottom, nRight )
+
+      snBottom := nBottom          // row and column for
+      snLeft   := nLeft + 1        // screen output in UserFunc()
+
+      DispBox( nTop, nLeft, nBottom, nRight, 2 )
+      @ nTop, nLeft+1 SAY PadC(cFileName, nRight-nLeft-1, Chr(205) )
+
+      SET SCOREBOARD OFF
+      cString := MemoEdit( cString    , ;
+                           nTop   + 1 , ;
+                           nLeft  + 1 , ;
+                           nBottom- 1 , ;
+                           nRight - 1 , ;
+                           .T.        , ;
+                           "UserFunc"   )
+
+      SET SCOREBOARD ON
+      RestScreen( nTop, nLeft, nBottom, nRight, cScreen )
+
+   RETURN MemoWrit( cFilename, cString )
+
+   * User function for MemoEdit()
+   FUNCTION UserFunc( nMode, nRow, nCol )
+      LOCAL nKey    := LastKey()
+      LOCAL nReturn := ME_DEFAULT         // default return value
+
+      DO CASE
+      CASE nMode == ME_IDLE               // display position in the
+         SetPos( snBottom, snLeft )       // text buffer
+         ?? "Row:", Str(nRow,4), "Column:", Str(nCol,2)
+
+      CASE nMode == ME_UNKEY .OR. nMode == ME_UNKEYX
+
+         DO CASE
+         CASE nKey == K_F7                // word right with F7
+            nReturn:= ME_WORDRIGHT
+
+         CASE nKey == K_F8                // last character in the
+            nReturn:= ME_BOTTOMRIGHT      // window with F8
+
+         CASE nKey == K_F9                // switch word wrap
+            nReturn:= ME_TOGGLEWRAP       // with F9
+
+         CASE nKey == K_F10               // switch scroll
+            nReturn:= ME_TOGGLESCROLL     // with F10
+
+         CASE nKey == K_CTRL_RET          // save with Ctrl-Return
+            nReturn:= K_CTRL_W
+
+         CASE nKey == K_INS               // display cursor based
+            IF SetCursor() == SC_SPECIAL1 // on insert mode
+               SetCursor( SC_NORMAL )
+            ELSE
+               SetCursor( SC_SPECIAL1 )
+            ENDIF
+         ENDCASE
+
+      OTHERWISE                           // on initialization
+         nReturn := IIf( Set(_SET_INSERT), 0, K_INS )
+                                          // switch to the insertion
+         SetCursor( SC_SPECIAL1 )         // mode by default
+
+      ENDCASE
+
+   RETURN nReturn
+
+</pre><h3 class="Heading" id="REF-06310-0720"><a name="Example">MemoEdit() with a search function </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-06310-0720"></a><pre class="Code">// An extensive MemoEdit() routine with search function is
+// shown as an example for the function MlCtoPos().
+
+// See function MlCtoPos() or the example "Search routine for
+// MemoEdit()" in the online help.
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="HardCR().html">HardCR()</a>
+<br>
+<a href="MemoTran().html">MemoTran()</a>
+<br>
+<a href="StrTran().html">StrTran()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+Memoedit.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

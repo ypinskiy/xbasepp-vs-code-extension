@@ -1,0 +1,214 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>ASort()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-03370-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-03380-0000" href="At().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-03360-0000" href="ASize().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="ASort().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="ASort().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('ASort().html#Example')">Example</a>
+</li>
+<li>
+<a href="ASort().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">ASort()</h1>
+<a id="REF-03370-0010"></a><p class="descr">Sorts the elements of an array.
+
+</p>
+<a name="syntax" /><pre class="Syntax">ASort( &lt;aArray&gt;, [&lt;nStart&gt;], [&lt;nCount&gt;], [&lt;bOrder|lOrder&gt;] ) --&gt; aArray
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;aArray&gt;
+</dt><dd><p class="Para"><i>&lt;aArray&gt;</i> is the array whose elements are sorted.
+</p></dd><dt>&lt;nStart&gt;
+</dt><dd><p class="Para"><i>&lt;nStart&gt;</i> is a numeric value specifying the starting position for
+the sort within the array <i>&lt;aArray&gt;</i>. The default value is 1.
+</p></dd><dt>&lt;nCount&gt;
+</dt><dd><p class="Para"><i>&lt;nCount&gt;</i> is a numeric value specifying the number of elements
+sorted starting with <i>&lt;nStart&gt;</i>. If <i>&lt;nCount&gt;</i> is missing, all
+elements from <i>&lt;nStart&gt;</i> to the last element of <i>&lt;aArray&gt;</i> are
+sorted.
+</p></dd><dt>&lt;bOrder&gt;
+</dt><dd><p class="Para">
+The optional code block <i>&lt;bOrder&gt;</i> can be used to specify how the
+sort will be performed. One dimensional arrays can be sorted without
+using a code block. In this case, the elements are sorted in ascending
+order. Sorting multi-dimensional arrays
+requires <i>&lt;bOrder&gt;</i>. The values of two array elements are passed to
+this code block. The code block must perform a logical comparison.
+</p></dd><dt>&lt;lOrder&gt;
+</dt><dd><p class="Para">The optional logical value <i>&lt;lOrder&gt;</i> can be used instead of
+<i>&lt;bOrder&gt;</i> if only the sort direction is to be set. If <i>&lt;lOrder&gt;</i> is set
+to .T., ASort() will sort descending, otherwise ascending.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of ASort() is a reference to <i>&lt;aArray&gt;</i>.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<a id="REF-03370-0160"></a><p class="Para">
+The array function ASort() sorts the elements of an array.
+One dimensional arrays are sorted in ascending order by default. This
+means that smaller values are placed at the beginning of the array, with
+larger values at the end. Sorting in descending order or sorting
+multi-dimensional arrays requires that a code block be specified. The
+code block must contain a logical expression comparing two values. Two
+values x1 and x2 are passed to the code block from ASort(). To
+create ascending order, the code block must return the result of
+evaluating whether x1 &lt; x2. To create descending order, the code block
+must return the result of evaluating whether X1 &gt; X2.
+</p><p class="Para">Character strings are sorted according to their lexical order. Sorting
+depends on the settings <a id="REF-08770-0000" href="SET_EXACT.html">SET EXACT</a>, <a id="REF-08870-0000" href="SET_LEXICAL.html">SET LEXICAL</a>
+and <a id="REF-08640-0000" href="SET_COLLATION.html">SET COLLATION</a>. Logical
+values are sorted with .F. (false) being less than .T. (true). Date
+values are sorted chronologically and numeric values according to their
+size.
+</p>
+<h3 class="Heading" id="REF-03370-0180"><a name="Example">Sort a one dimensional array </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-03370-0180"></a><pre class="Code">// The example shows the ascending and descending sorting of a
+// one dimensional array.
+
+   PROCEDURE Main
+      LOCAL aArray
+      aArray := {"E","A","D","C","B"}
+
+                                 // sort ascending
+      ASort( aArray )            // aArray is: {"A","B","C","D","E"}
+
+                                 // sort descending
+      ASort( aArray,,, .T. )
+                                 // aArray is: {"E","D","C","B","A"}
+   RETURN
+</pre><h3 class="Heading" id="REF-03370-0190"><a name="Example">Sort a two dimensional array </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-03370-0190"></a><pre class="Code">// The example shows the ascending and descending sorting of a
+// two dimensional array.
+
+   PROCEDURE Main
+      LOCAL aArray
+
+      aArray := { ;
+                  {"E", 4 }, ;
+                  {"A", 3 }, ;
+                  {"D", 2 }, ;
+                  {"C", 5 }, ;
+                  {"B", 1 }  ;
+                }
+
+                                 // first column ascending sort
+      ASort( aArray,,, {|aX,aY| aX[1] &lt; aY[1] } )
+                                 // aArray is: { {"A", 3 }, ;
+                                 //              {"B", 1 }, ;
+                                 //              {"C", 5 }, ;
+                                 //              {"D", 2 }, ;
+                                 //              {"E", 4 }  }
+
+                                 // second column descending sort
+      ASort( aArray,,, {|aX,aY| aX[2] &gt; aY[2] } )
+                                 // aArray is: { {"C", 5 }, ;
+                                 //              {"E", 4 }, ;
+                                 //              {"A", 3 }, ;
+                                 //              {"D", 2 }, ;
+                                 //              {"B", 1 }  }
+   RETURN
+
+</pre><h3 class="Heading" id="REF-03370-0200"><a name="Example">Create an index for an array </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, a UDF AIndex() is shown which creates an
+// index array for a two dimensional data array, analogous to an
+// index file. The index array contains numeric pointers into the data
+// array. The index array is sorted on the basis of the values in
+// the data array.
+
+   #include "Directry.ch"
+
+   PROCEDURE Main
+      LOCAL aData, aNameIndex, aDateIndex
+
+      aData        := Directory("*.*")
+      aNameIndex   := AIndex( aData, F_NAME )
+      aDateIndex   := AIndex( aData, F_DATE )
+
+   ** Output of file name and date in normal order
+      AEval( aData, {|a| QOut(a[F_NAME],a[F_DATE]) } )
+
+   ** Output of file name and date sorted by name
+      AEval( aNameIndex, {|n| QOut(aData[n,F_NAME], ;
+                                   aData[n,F_DATE]) } )
+
+   ** Output of file name and date sorted by date
+      AEval( aDateIndex, {|n| QOut(aData[n,F_NAME], ;
+                                   aData[n,F_DATE]) } )
+
+   RETURN
+
+   FUNCTION AIndex( aData, nSubScript )
+      LOCAL aIndex[ Len(aData) ]      // create array index
+                                      // fill index array with
+                                      // numeric pointers
+      AEval( aIndex, {|a,i| aIndex[i]:=i } )
+                                      // sort index array on the basis
+                                      // of the values in the data array
+   RETURN ASort( aIndex,,, {|n1,n2| aData[n1, nSubScript] &lt; ;
+                                    aData[n2, nSubScript] } )
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="AEval().html">AEval()</a>
+<br>
+<a href="AScan().html">AScan()</a>
+<br>
+<a href="DbSort().html">DbSort()</a>
+<br>
+<a href="Eval().html">Eval()</a>
+<br>
+<a href="SORT.html">SORT</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

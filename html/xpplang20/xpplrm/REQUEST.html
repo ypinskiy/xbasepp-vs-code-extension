@@ -1,0 +1,157 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>REQUEST</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-01400-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-01410-0000" href="RETURN.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-01390-0000" href="PUBLIC.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="REQUEST.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="REQUEST.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('REQUEST.html#Example')">Example</a>
+</li>
+<li>
+<a href="REQUEST.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">REQUEST</h1>
+<a id="REF-01400-0010"></a><p class="descr">Defines a list with names for the linker.
+
+</p>
+<a name="syntax" /><pre class="Syntax">REQUEST &lt;ModuleName,...&gt;
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;ModuleName,...&gt;
+</dt><dd><p class="Para"><i>&lt;ModuleName&gt;</i> is a comma separated list of module names (PRG files)
+or user-defined functions and procedures which are to be explicitly
+linked into the EXE file.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The REQUEST statement declares a list of module names that are to be
+linked into the EXE file. The declaration must come before the first
+executable statement at the beginning of a source code file or before
+the first executable statement within a user-defined function.
+</p><p class="Para">REQUEST is required when a program module, a function or a procedure is
+not visible at compile time, but nevertheless must be linked into the
+EXE file. This situation can occur when the procedure or function name
+is a character string and is compiled at runtime with the macro
+operator (&amp;). Since the module name is not explicitly mentioned and
+cannot be determined at compile time, REQUEST forces the module name
+into the object file to make it available to the linker.
+</p><p class="Para">REQUEST is necessary in the following situations:
+</p><p class="Para">User-defined functions used in an index key but not elsewhere in the
+program
+</p><p class="Para">Procedures and UDFs which are called in macro expressions
+</p><p class="Para">Procedures which are declared as INIT PROCEDURE or EXIT PROCEDURE
+(ANNOUNCE must also be used)
+</p><p class="Para">User functions for AChoice(), DbEdit() or MemoEdit() defined as
+character strings or that occur in other PRG files.
+</p><p class="Para"><b>Note:</b> When identical REQUEST statements occur in multiple PRG
+files, they can be placed in an Include file which can then be included
+as needed with the #include directive.
+</p>
+<h3 class="Heading" id="REF-01400-0140"><a name="Example">REQUEST usage </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example illustrates the use of ANNOUNCE and REQUEST.
+// Two files are shown: ANNOUNCE is used in DATADICT.PRG and
+// REQUEST is used in TEST.PRG.
+
+   *********************
+   ** File: TEST.PRG  **
+   *********************
+   PROCEDURE Main
+
+      REQUEST DataDictionary           // Request symbol for linker
+
+      DeclareDbf()
+      OpenDataBase()
+
+   RETURN
+   //////
+   // EOF
+   //////
+
+   *************************
+   ** File:  DATADICT.PRG **
+   *************************
+   ANNOUNCE DataDictionary             // Declare module name
+
+   STATIC  saDbfFiles := {}
+
+   PROCEDURE OpenDataBase()
+      LOCAL n, nMax
+
+      nMax := Len( saDbfFiles )
+      FOR n:=1 TO nMax
+         SELECT (n)
+         USE (saDbfFiles[n,1]) ALIAS (saDbfFiles[n,2])
+      NEXT
+   RETURN
+
+   PROCEDURE DeclareDbf()
+      IF Empty( saDbfFiles )
+         AAdd( saDbfFiles , { "CUSTOMER.DBF", "CUST" } )
+         AAdd( saDbfFiles , { "BILLING.DBF" , "BILL" } )
+         AAdd( saDbfFiles , { "ARTICLE.DBF" , "ART"  } )
+      ENDIF
+   RETURN
+   //////
+   // EOF
+   //////
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="ANNOUNCE.html">ANNOUNCE</a>
+<br>
+<a href="INIT_PROCEDURE.html">INIT PROCEDURE</a>
+<br>
+<a href="EXIT_PROCEDURE.html">EXIT PROCEDURE</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

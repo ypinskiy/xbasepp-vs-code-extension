@@ -1,0 +1,178 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>AesCrypt()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="SPC-00310-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CNP";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="SPC-00310-0460" href="AesCrypt()$decrypt().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="SPC-00300-0000" href="Class_reference.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="AesCrypt().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="AesCrypt().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('AesCrypt().html#Example')">Example</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">AesCrypt()</h1>
+<a id="SPC-00310-0010"></a><p class="descr">Class function of the AesCrypt class
+
+</p>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function AesCrypt() returns the class object of the AesCrypt class. 
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The AesCrypt class provides the interface for AES encryption/decryption.
+Its role is to provide a cryptographic implementation of AES, the
+Advanced Encryption Standard as announced by NIST, effective May 26 2002.
+Detailed information about AES encryption can be found in the corresponding Wikipedia article under
+https://en.wikipedia.org/wiki/Advanced_Encryption_Standard
+
+</p><p class="Para">The class AesCrypt is derived from the class CryptProvider. This class is not yet
+documented because it is an abstract, which cannot be instantiated.
+</p><p class="Para">AES uses the Rijndael algorithm to encrypt/decrypt data. It is a 
+block code where the block size is always 128 bit. The key length
+can be 128, 192 or 256 bit.
+</p><p class="Para">The AesCrypt() class supports AES encryption in the ECB (electronic code book), CBC (cipher block chaining) and CTS (CBC with cipher text stealing) modes.
+
+</p><p class="Para">In general, in ECB and CBC mode, the length of the message to be encrypted must be a multiple of the block length.
+In CTS mode the length of the message must be at least 2 block.
+In all modes, the <a id="SPC-00310-0550" href="AesCrypt()$prepareBuffer().html">:prepareBuffer()</a> method can be used to extend the message to the correct length.
+
+</p><p class="Para">In ECB mode the encrypted message has the same length as the plaintext message.
+In CBC and CTS modes, encryption requires an initialization vector that becomes part of the encrypted message.
+Thus, in these modes (CBC and CTS), the encrypted message is longer than the original message by the IV.
+For more information, see the documentation for the <a id="SPC-00310-0140" href="AesCrypt()$new().html">:new()</a> method.
+
+</p><p class="Para"><a id="SPC-00340-0390" href="SecureKey()$destroy().html">SecureKey():destroy()</a> can be called right 
+after setting the key object, either after <i>:new()</i> or <i>:setKey()</i>.
+</p><p class="Para">
+</p>
+<h3 class="heading"><a name="SPC-00310-0130">Class methods</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="SPC-00310-0140" href="AesCrypt()$new().html">:new()</a></td>
+ <td class="Para" valign="top">Creates an instance of the AesCrypt class.
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="heading"><a name="SPC-00310-0360">Methods</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="SPC-00310-0370" href="AesCrypt()$encrypt().html">:encrypt()</a></td>
+ <td class="Para" valign="top">Encrypts a buffer using a key.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="SPC-00310-0460" href="AesCrypt()$decrypt().html">:decrypt()</a></td>
+ <td class="Para" valign="top">Decrypts a previously encrypted buffer using a key.  
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="SPC-00310-0550" href="AesCrypt()$prepareBuffer().html">:prepareBuffer()</a></td>
+ <td class="Para" valign="top">Prepares a buffer for encryption.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="SPC-00310-0670" href="AesCrypt()$setKey().html">:setKey()</a></td>
+ <td class="Para" valign="top">Provides a key used for encryption or decryption.
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="Heading" id="SPC-00310-0780"><a name="Example">AesCrypt handling </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In this example, AesCrypt() is used 
+// to encrypt a single buffer
+
+   #include "crypt.ch"
+
+   PROCEDURE MAIN(cBuffer)
+      LOCAL oAes
+      LOCAL oKey
+      LOCAL cResult
+
+      // generate a key and print out
+      oKey := SecureKey():generate()
+      ? oKey:toString()
+
+      // create AesCrypt()-instance using the key
+      oAes := AesCrypt():new(oKey)
+
+      // destroy key value
+      oKey:destroy()
+
+      // prepare input buffer length
+      oAes:prepareBuffer(@cBuffer)       
+      
+      // encrypt buffer
+      cResult := oAes:encrypt(cBuffer)
+      ? cResult
+      
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="SecureKey().html">SecureKey()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+crypt.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+ASUED10.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+ASUED10.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

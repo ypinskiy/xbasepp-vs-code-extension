@@ -1,0 +1,387 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>HttpEndpoint()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-02720-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BQ3";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-02720-0400" href="HttpEndpoint()$address.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-02960-2580" href="HttpClient()$wait().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="HttpEndpoint().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="HttpEndpoint().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('HttpEndpoint().html#Example')">Example</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1"><a id="REF-02720-0000" name="REF-02720-0000"></a><span class="updated">HttpEndpoint()</span></h1>
+<p class="descr">Class function of the HttpEndpoint class.
+</p>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function HttpEndpoint() returns the class object of the HttpEndpoint class.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">An object of the class <i>HttpEndpoint</i> serves as a connection point for incoming
+HTTP or WebSocket connections. The connection point is active after calling the
+method <a id="REF-02720-0960" href="HttpEndpoint()$start().html">:start()</a>. <i>:start()</i> automatically 
+creates a new thread for listening on the port associated with the HttpEndPoint.
+The port number must be passed as a parameter to the method 
+<a id="REF-02720-0210" href="HttpEndpoint()$new().html">:new()</a>.
+
+</p><p class="Para"><a id="REF-02720-0070" name="REF-02720-0070"></a><span class="updated">For HTTP requests with a URL referring to a local file, the HttpEndpoint
+loads the file from the hard drive and returns it to the connected web client.
+The following table lists the extensions and the corresponding MIME types of
+the resources which are supported by default:
+
+</span></p><a id="REF-02720-0080" name="REF-02720-0080"></a><span class="updated"><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Default extensions and MIME types</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Extension</td>
+
+<td class="xpprefcoltitle">MIME type</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>.html</td>
+<td>text/html</td>
+</tr>
+
+<tr>
+<td>.htm</td>
+<td>text/html</td>
+</tr>
+
+<tr>
+<td>.gif</td>
+<td>image/gif</td>
+</tr>
+
+<tr>
+<td>.png</td>
+<td>image/png</td>
+</tr>
+
+<tr>
+<td>.jpg</td>
+<td>image/jpeg jpg jpe</td>
+</tr>
+
+<tr>
+<td>.js</td>
+<td>application/x-javascript</td>
+</tr>
+
+<tr>
+<td>.css</td>
+<td>text/css</td>
+</tr>
+
+<tr>
+<td>.woff</td>
+<td>font/woff</td>
+</tr>
+
+<tr>
+<td>.eot</td>
+<td>application/vnd.ms-fontobject</td>
+</tr>
+
+<tr>
+<td>.otf</td>
+<td>application/octet-stream</td>
+</tr>
+
+<tr>
+<td>.ttf</td>
+<td>application/octet-stream</td>
+</tr>
+
+<tr>
+<td>.svg</td>
+<td>image/svg+xml</td>
+</tr>
+
+<tr>
+<td>.json</td>
+<td>application/json</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</span><p class="Para">A web request to a resource without an extension must be handled in 
+application code. For this, a user-defined class must be written 
+containing the logic for handling the request. The class must have 
+the same name as the resource which is requested, and it must be 
+derived from a base class which corresponds to the connection type.
+
+</p><p class="Para"><a id="REF-02720-0100" name="REF-02720-0100"></a><span class="updated">If the client tries to establish a websocket connection, an object 
+of a user-defined class is created.  This class must be derived from 
+<i>WebSocketHandler</i>.  The following URL instantiates an object from 
+the class MyWebSocketHandler:
+</span></p><pre class="Code">   ws://&lt;servername&gt;:&lt;port&gt;/MyWebSocketHandler
+</pre>
+<p class="Para">In case no websocket connection is to be established, an object is instantiated
+from a class that must be derived from the class <i>WebHandler</i>. The following URL 
+instantiates an object from the class MyWebHandler, and calls the method :echo().
+The parameters specified in the URL are forwarded to the handler method:
+</p><pre class="Code">   http://&lt;servername&gt;:&lt;port&gt;/MyWebHandler/echo?paramname1=value1
+</pre>
+<p class="Para">The following code fragment demonstrates the implementation of the handler that
+corresponds to the URL above:
+</p><pre class="Code">   CLASS MyWebHandler FROM WebHandler
+     EXPORTED:
+       METHOD echo
+   ENDCLASS
+
+   &lt;...&gt;
+
+   METHOD MyWebHandler:echo( cParamName1 )
+      LOCAL cHtml
+      cHtml := ""
+      cHtml += "&lt;html&gt;&lt;title&gt;MyWebHandler:echo() was called&lt;/title&gt;&lt;body&gt;"
+      cHtml += "Parameter cParamName1 is " + cParamName1
+      cHtml += "&lt;/body&gt;&lt;/html&gt;"
+   RETURN cHtml
+</pre>
+<p class="Para">In addition to plain text connections, HTTP end points also support 
+servicing requests via the Secure Socket Layer (SSL) protocol. For
+this, an SSL certificate must first be installed on the computer.
+Once the end point is bound to this certificate, HTTP and web socket 
+connections to this end point can be established via SSL for 
+increased security.
+
+</p><p class="Para">The following code fragment demonstrates the general procedure:
+</p><pre class="Code">   #define PORT 443
+
+   // Create an end point for handling incoming
+   // connections on the default port for HTTPS
+   // Note: Port and address must be adjusted 
+   // for your environment!
+   oHttpEndpoint := HttpEndpoint():new( PORT, "localhost" )
+
+   // Set the SSL certificate for the local computer. 
+   // The certificate will be used for subsequent
+   // SSL connections.
+   // Note: The certificate must be adjusted 
+   // for your environment!
+   oHttpEndpoint:setCertificate( "machine\my\mycomputer" )
+
+   // Start the end point
+   oHttpEndpoint:start()
+
+   &lt;...&gt;
+</pre>
+
+<h3 class="heading"><a name="REF-02720-0190">Class methods</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02720-0210" href="HttpEndpoint()$new().html">:new()</a></td>
+ <td class="Para" valign="top"><a id="REF-02720-0220" name="REF-02720-0220"></a><span class="updated">Creates an instance of the class <i>HttpEndpoint</i>.
+</span></td>
+</tr>
+
+ </table>
+</p>
+
+
+<p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02720-0340" href="HttpEndpoint()$port.html">:port</a></td>
+ <td class="Para" valign="top"><a id="REF-02720-0370" name="REF-02720-0370"></a><span class="updated">Contains the port number.
+</span></td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02720-0400" href="HttpEndpoint()$address.html">:address</a></td>
+ <td class="Para" valign="top"><a id="REF-02720-0430" name="REF-02720-0430"></a><span class="updated">Contains the IP number.
+</span></td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02720-0460" href="HttpEndpoint()$lastError.html">:lastError</a></td>
+ <td class="Para" valign="top"><a id="REF-02720-0490" name="REF-02720-0490"></a><span class="updated">Contains the error code of the last socket operation.
+</span></td>
+</tr>
+
+ </table>
+</p>
+<h3 class="heading"><a name="REF-02720-0530">Connection</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><h3 class="heading"><a name="REF-02720-0540">Configuration</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02720-0550" href="HttpEndpoint()$isListening().html">:isListening()</a></td>
+ <td class="Para" valign="top"><a id="REF-02720-0560" name="REF-02720-0560"></a><span class="updated">Determines if the HttpEndpoint is currently listening.
+</span></td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02720-0630" href="HttpEndpoint()$setCertificate().html">:setCertificate()</a></td>
+ <td class="Para" valign="top"><a id="REF-02720-0640" name="REF-02720-0640"></a><span class="updated">Binds a server certificate from the Windows Certificate Store for SSL connections.
+</span></td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02720-0820" href="HttpEndpoint()$setCertificateFromFile().html">:setCertificateFromFile()</a></td>
+ <td class="Para" valign="top"><a id="REF-02720-0830" name="REF-02720-0830"></a><span class="updated">Binds a server certificate from a file for SSL connections.
+</span></td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02720-0960" href="HttpEndpoint()$start().html">:start()</a></td>
+ <td class="Para" valign="top"><a id="REF-02720-0970" name="REF-02720-0970"></a><span class="updated">Starts the listener thread.
+</span></td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02720-1040" href="HttpEndpoint()$stop().html">:stop()</a></td>
+ <td class="Para" valign="top"><a id="REF-02720-1050" name="REF-02720-1050"></a><span class="updated">Terminates the listener thread.
+</span></td>
+</tr>
+
+ </table>
+</p>
+
+
+
+
+<h3 class="Heading" id="REF-02720-1110"><a name="Example">Implementing a web end point </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code"><a id="REF-02720-1110" name="REF-02720-1110"></a><span class="updated">// This example creates an html file in the current directory.
+// The HttpEndpoint loads the file and returns it to the
+// connected client on request. If an SSL certificate is
+// installed on the computer, the end point is bound to this
+// certificate in order to allow clients to connect via SSL
+// for increased security.
+#include "inkey.ch"
+#include "web.ch"
+
+#define PORT 81
+PROCEDURE Main()
+  LOCAL cPort
+  LOCAL oHttpEndpoint
+  LOCAL nKey
+  LOCAL cHtml
+  LOCAL lStarted
+
+  //
+  // Creates a sample html file on the local drive.
+  //
+  IF .NOT. File( "default.html" )
+     cHtml := ""
+     cHtml += "&lt;h1&gt;Hello World!&lt;/h1&gt;"
+     cHtml += "&lt;h2&gt;Greetings from: "+AppName()+"&lt;/h2&gt;"
+     MemoWrit( "default.html", cHtml )
+  ENDIF
+
+  cPort := Var2Char(PORT)
+  ? "HttpEndpoint sample."
+  ?
+  ? "With a web browser navigate to:"
+  ?
+  ? "     http://localhost:"+cPort+"/default.html"
+  ?
+  ? "Press ESC to quit"
+
+  //
+  // Create an end point for handling incoming 
+  // connections on the specified port
+  //
+  // Note: Requests to .html files are handled 
+  //       automatically by the Http end point!
+  //       No code must be written for returning
+  //       the sample .html file.
+  //
+  oHttpEndpoint := HttpEndpoint():new( PORT, "localhost" )
+  lStarted := oHttpEndpoint:start()
+  IF .NOT. lStarted
+    ? "Startup error. Check if port "+cPort+" is already in use."
+    WAIT
+    RETURN
+  ENDIF
+
+  // Continue after the ESC key was pressed
+  nKey := 0
+  DO WHILE nKey &lt;&gt; K_ESC
+     nKey := Inkey(1)
+  ENDDO
+
+  //
+  // Stop the endpoint before the application
+  // terminates
+  //
+  oHttpEndpoint:stop()
+
+RETURN
+</span></pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="WebHandler().html">WebHandler()</a>
+<br>
+<a href="WebSocketHandler().html">WebSocketHandler()</a>
+<br>
+<a href="WebSocketClient().html">WebSocketClient()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+xpprt2.lib
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+xpprt2.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,375 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCBARGRAPH</h2>
+<h3>A command for creating vertical or horizontal bar graphs</h3>
+ The command @..DCBARGRAPH creates a new Bar Graph definition and 
+ adds it to the array named GETLIST which is later processed 
+ by the DC_Read*() functions or by the DCREAD * commands.  
+ The GETLIST array must be first declared and initialized to 
+ the value of {}.  <br><br> The command DCREAD GUI creates the DC_BarGraph() object from 
+ other DC_Xbp*() objects and activates the edit mode for all 
+ definitions found in the GetList array.<br><br> A Getlist object remains stored as long as it is referenced 
+ in an array or by a variable.  The commands CLEAR and 
+ CLEAR GETS assign an empty array to the GetList variable. 
+ This also occurs after the completion of the DCREAD command 
+ if it is called without the SAVE option, causing all Get 
+ objects referenced by the GetList array to be released. <br><br> @..DCBARGRAPH objects can be combined with any objects that
+ that use the DCDIALOG system, such as @..DCSAY..GET, @..DCCHECKBOX, 
+ @..DCRADIO, @..DCBUTTON, @..DCTABPAGE, @..DCTABLE or @..DCHTML*.
+
+<h3>Syntax:</h3><pre>@ &#060nRow&#062 [, &#060nCol&#062] DCBARGRAPH                   ;
+         [<a href=#DCBARGRAPH:TYPE>TYPE</a> &#060nType&#062]                        ;
+         [<a href=#DCBARGRAPH:DATA>DATA</a> &#060aArray&#062]                       ;
+         [<a href=#DCBARGRAPH:PARENT>PARENT</a> &#060oParent&#062]                    ;
+         [<a href=#DCBARGRAPH:PARENTID>PARENTID</a> &#060cParentID&#062]                ;
+         [<a href=#DCBARGRAPH:BGCOLOR>BGCOLOR</a> &#060abnBgColor&#062]               ;
+         [<a href=#DCBARGRAPH:TEXTFONT>TEXTFONT</a> &#060cTextFont&#062]                ;
+         [<a href=#DCBARGRAPH:TEXTCOLOR>TEXTCOLOR</a> &#060abnTextfgC&#062 [,&#060abnTextbgC&#062]]    ;
+         [<a href=#DCBARGRAPH:SCALEFONT>SCALEFONT</a> &#060cScaleFont&#062 ]              ;
+         [<a href=#DCBARGRAPH:SCALECOLOR>SCALECOLOR</a> &#060abnScalefgC&#062 [,&#060abnScalebgC&#062] ] ;
+         [<a href=#DCBARGRAPH:BARCOLOR>BARCOLOR</a> &#060aBarColor&#062]                ;
+         [<a href=#DCBARGRAPH:LBDOWN>LBDOWN</a> &#060bLbDown&#062]                    ;
+         [<a href=#DCBARGRAPH:RBDOWN>RBDOWN</a> &#060bRbDown&#062]                    ;
+         [<a href=#DCBARGRAPH:MAXVALUE>MAXVALUE</a> &#060nMaxValue&#062]                ;
+         [<a href=#DCBARGRAPH:MINVALUE>MINVALUE</a> &#060nMinValue&#062]                ;
+         [<a href=#DCBARGRAPH:SCROLLBUTTONS>SCROLLBUTTONS</a>]                       ;
+         [<a href=#DCBARGRAPH:SCROLLRANGE>SCROLLRANGE</a> &#060nScrollRange&#062]          ;
+         [<a href=#DCBARGRAPH:SIZE>SIZE</a> &#060nWidth&#062 [,&#060nHeight&#062]]         ;
+         [<a href=#DCBARGRAPH:EVAL>EVAL</a> &#060bEval&#062]                        ;
+         [<a href=#DCBARGRAPH:PREEVAL>PREEVAL</a> &#060bPreEval&#062]                  ;
+         [<a href=#DCBARGRAPH:RELATIVE>RELATIVE</a> &#060oRel&#062]                     ;
+         [<a href=#DCBARGRAPH:OBJECT>OBJECT</a> &#060oObject&#062]                    ;
+         [<a href=#DCBARGRAPH:ID>ID</a> &#060cId&#062]                            ;
+         [<a href=#DCBARGRAPH:TITLE>TITLE</a> &#060title&#062]                       ;
+         [<a href=#DCBARGRAPH:VISIBLE>VISIBLE</a>]                             ;
+         [<a href=#DCBARGRAPH:GROUP>GROUP</a> &#060cGroup&#062]                      ;
+         [<a href=#DCBARGRAPH:LINEMARKERS>LINEMARKERS</a> &#060aLineMarkers&#062]        
+
+</pre>
+<h3>Arguments:</h3><pre>&#060nRow&#062, &#060nCol&#062 are the coordinates on the screen.   
+Coordinates are always relative to position 0,0 ie. Top,Left
+<a name="DCBARGRAPH:RELATIVE"></a>of the parent object, unless the RELATIVE &#060oRel&#062 argument is
+used.  If no parent is assigned, then the parent is the Dialog
+box.  IF the PIXEL option is set to .TRUE. in DCGETOPTIONS, 
+then the numbers are in pixels otherwise they are in standard 
+text-based coordinates.  You can also force the pixel mode by 
+including PIXEL as a command argument.
+
+<a name="DCBARGRAPH:TYPE"></a>TYPE &#060nType&#062 is the type of bargraph to create.  &#060nType&#062 is a
+numeric value starting with DCGRAPH_TYPE_* as defined in DCGRAPH.CH.
+
+Type                       Description
+-------------------------- ------------------------------------
+DCGRAPH_TYPE_VERTICAL      Vertical bars
+DCGRAPH_TYPE_HORIZONTAL    Horizontal bars
+
+<a name="DCBARGRAPH:DATA"></a>DATA &#060aData&#062 is an array containing the numeric information and
+text information for graphing.  Each element of the array is a
+sub-array of up to 4 elements as defined in the below table.
+
+Element Type    Description
+------- ------- -----------------------------------------------
+  [1]   N,A     Data to graph.  May be a numeric value for graphs
+                with only 1 bar or an array of numeric values for
+                graphs with 2 or more bars in each group.
+
+  [2]   C       Text prompt for the bar group.
+
+  [3]   C,B     Text ToolTip.  This is a tooltip to display when
+                the mouse is moved over the text that defines 
+                each bar group.
+
+  [4]   C,A,B   Bar ToolTip. This is a tooltip to display when the
+                mouse is moved over the bar.  If element 1 is an
+                array, then this element must also be an array of
+                equal length.  If this element is a NIL, then the
+                tooltip will be the numeric value of the bar.
+ 
+  [5]   N,A,B   Bar Color. This is the color of the bar.  If element 1 
+                is an array, then this element must also be an array 
+                of equal length.  If this element is a NIL, then the 
+<a name="DCBARGRAPH:BARCOLOR"></a>                default will be establish by the BARCOLOR clause.
+
+  [6]   A       Marker Line.  This is a 2-element array containing:
+                [1] the numeric location of the marker on the bar and
+                [2] the numeric color of the marker.  This will paint
+                a marker line on the bar.  If element 1 is an array
+                this this element must also be an array of equal 
+                length containing sub-arrays of 2 elements.             
+
+<a name="DCBARGRAPH:SIZE"></a>SIZE &#060nWidth&#062,&#060nHeight&#062 is the width and height of the 
+graph.  If the PIXEL option is set to .TRUE. in DCGETOPTIONS, 
+then the numbers are in pixels otherwise they are in standard 
+text-based numbers.  
+   
+<a name="DCBARGRAPH:PARENT"></a>PARENT &#060oParent&#062 is the name of the variable that was assigned to
+the parent object for this object.  Only use this clause if you 
+are placing this object onto another dialogue object.  If this
+argument is not passed then the parent will be the object set 
+with the DCSETPARENT command. 
+
+<a name="DCBARGRAPH:PARENTID"></a>PARENTID &#060cParentID&#062 may be used in lieu of the PARENT &#060oParent&#062
+<a name="DCBARGRAPH:ID"></a>clause.  This identifies the ID of the parent instead of the
+parent's object variable name.
+
+<a name="DCBARGRAPH:OBJECT"></a>OBJECT &#060oObject&#062 is the variable to use as a container for the
+DC_BarGraph() object after it is created by the GUI reader.
+
+<a name="DCBARGRAPH:BGCOLOR"></a>BGCOLOR &#060abnBgColor&#062 is the color of the background for the bar
+area of the graph.  &#060abnBgColor&#062 may be numeric constants
+which begin with either the prefix GRA_CLR_ or the prefix 
+XBPSYSCLR_ as defined in GRA.CH or XBP.CH.  It may also be a 
+3-element array containing numeric values equivalent to RBG 
+colors.  It may also be a code block that returns a numeric 
+value or a 3-element array.
+
+<a name="DCBARGRAPH:TEXTFONT"></a>TEXTFONT &#060cTextFont&#062 is a character string defining an optional
+font for the text defining each bar group.  The font string must
+conform to the Xbase++ standard, ie. "10.Arial Bold". It may also 
+be a font object or a code block that returns a character string 
+or an XbpFont() font object.
+
+<a name="DCBARGRAPH:SCALEFONT"></a>SCALEFONT &#060cScaleFont&#062 is a character string defining an optional
+font for the scale text.  The font string must conform to the 
+Xbase++ standard, ie. "10.Arial Bold". It may also be a font
+object or a code block that returns a character string or an 
+XbpFont() font object.
+
+<a name="DCBARGRAPH:TEXTCOLOR"></a>TEXTCOLOR &#060abnTextfgC&#062, &#060abnTextBgC&#062 are foreground and background 
+colors for the text defining each bar group. They may be character 
+strings representing valid text-based colors supported by SetColor() 
+or they may be numeric constants which begin with either the prefix 
+GRA_CLR_ or the prefix XBPSYSCLR_ as defined in GRA.CH or XBP.CH 
+or they may be 3-element arrays containing numeric RGB values or
+they may be codeblocks that return a numeric value or an RGB array.
+
+<a name="DCBARGRAPH:SCALECOLOR"></a>SCALECOLOR &#060abnScalefgC&#062, &#060abnScaleBgC&#062 are foreground and background 
+colors for the scale text. They may be character strings representing 
+valid text-based colors supported by SetColor() or they may be 
+numeric constants which begin with either the prefix GRA_CLR_ or the 
+prefix XBPSYSCLR_ as defined in GRA.CH or XBP.CH or they may be 
+3-element arrays containing numeric RGB values or they may be 
+codeblocks that return a numeric value or an RGB array.
+
+BARCOLOR &#060aBarColor&#062 is an array of bar colors.  This array must
+be the same length as element 1 of &#060aData&#062.  Each element of this
+array may be a numeric color or a sub-array of 3 numeric RGB values.
+
+<a name="DCBARGRAPH:LBDOWN"></a>LBDOWN &#060bLbDown&#062 is a code block to evaluate when the left mouse is
+clicked in the bar area of the graph.  The code block receives two
+values: 1. the numeric value of the bar group and 2. the numeric 
+value of the sub group.
+
+<a name="DCBARGRAPH:RBDOWN"></a>RBDOWN &#060bRbDown&#062 is a code block to evaluate when the right mouse is
+clicked in the bar area of the graph.  The code block receives two
+values: 1. the numeric value of the bar group and 2. the numeric 
+value of the sub group.
+
+<a name="DCBARGRAPH:MAXVALUE"></a>MAXVALUE &#060nMaxValue&#062 is the highest positive value to be graphed.
+If the data exceeds this value, the bar will be truncated in the
+display.  If this clause is not used, then the maximum value will
+default to the highest value in the &#060aData&#062 array.
+
+<a name="DCBARGRAPH:MINVALUE"></a>MINVALUE &#060nMinValue&#062 is the lowest negative value to be graphed.
+If the data exceeds this value, the bar will be truncated in the
+display.  If this clause is not used, then the minimum value will
+default to the lowest value in the &#060aData&#062 array.
+
+<a name="DCBARGRAPH:SCROLLBUTTONS"></a>SCROLLBUTTONS will paint a set of buttons on the graph to be used
+for scrolling the graph data within the window.  This clause 
+should be used when the scrolling range is less than the length
+of the data array.
+
+<a name="DCBARGRAPH:SCROLLRANGE"></a>SCROLLRANGE &#060nScrollRange&#062 is the number of bar groups to display
+in the window.  This should always be less than the length of the
+data array.  
+
+<a name="DCBARGRAPH:PREEVAL"></a>PREEVAL &#060bPreEval&#062 is a code block to be evaluated by the GUI 
+reader before the Xbase Parts object is created.  The object is
+passed to the code block.
+
+<a name="DCBARGRAPH:EVAL"></a>EVAL &#060bEval&#062 is a code block to be evaluated by the GUI reader
+after the Xbase Parts object is created.  The object is passed
+to the code block.
+
+RELATIVE &#060oRel&#062 is an optional object in the Getlist which
+determines the start coordinates of this object.  If this
+option is used, then the &#060nSrow&#062, &#060nSCol&#062 coordinates are
+relative to the starting coordinates of &#060oRel&#062 rather than
+the parent object. 
+
+OBJECT &#060oObject&#062 is the variable to use as a container for the
+object after it is created by the GUI reader. 
+
+CARGO &#060xCargo&#062 is any kind of data you wish to to add to the
+:cargo container for this object.  The cargo may be accessed
+at any time via the :cargo exported variable, however it will not
+be stored in the same manner it is entered.  The :cargo container
+of DCDIALOG objects is an array of at least three elements:
+
+  [1] - A numeric value that is a pointer to the Getlist array
+        for this object.
+
+  [2] - A pointer to the GetList array.
+
+  [3] - The value of &#060xCargo&#062.
+
+  [4] and up - optional values added by the GUI reader.
+
+ID &#060cId&#062 is a unique identifier for this object.  This ID is used
+with functions like DC_GETORIGUPDATED() to determine the status
+of a get object.
+
+<a name="DCBARGRAPH:TITLE"></a>TITLE &#060cTitle&#062 is a title to assign to this object.  The title
+is not displayed on the screen but is simply a description of the
+get object which is saved in the GetList.
+
+<a name="DCBARGRAPH:GROUP"></a>GROUP &#060cGroup&#062 is a "group" name (case-sensitive) to assign to
+this GetList object.  Assignment to a group makes it possible to
+perform operations only on GetList items which are members of a
+specified group, using functions such as DC_GetRefresh() or 
+DC_ReadGui().
+
+<a name="DCBARGRAPH:LINEMARKERS"></a>LINEMARKERS &#060aLineMarkers&#062 is an array of sub-arrays defining
+lines to be drawn across the graph at specified values.
+Each sub-array contains 2 elements:
+
+  Element  Type   Description
+  -------  ----   --------------------------------------------
+    [1]     N     Value on graph to draw line.
+    [2]     N,A   Color of line (GRA_CLR_*) or 3-element array
+                  containing RGB colors. 
+
+</pre>
+<h3>Notes:</h3> The bargraph object created by @ DCBARGRAPH is an object of the DC_BarGraph() class which is made up of child elements of the DC_XbpStatic() and DC_XbpPushButton() classes.<br><br> 
+<h3>Examples:</h3><pre>#include "dcgraph.ch"
+
+FUNCTION SalesGraph()
+
+LOCAL i, aCaption, aBarColor, aData, oGraph, GetList[0], bLbDown, GetOptions, ;
+      oStaticText, oStaticGraph, aGraphData[0], nYear := 2000
+
+aData := { ;
+   { {10,-12,40},  ;
+     {22,16,20},   ;
+     {25,35,11},   ;
+     {20,25,88},   ;
+     {33,50,-99},  ;
+     {45,22,16},   ;
+     {57,90,77},   ;
+     {31,-44,55},  ;
+     {21,60,32},   ;
+     {51,11,28},   ;
+     {66,30,-19},  ;
+     {62,49,73} }, ;
+   { {39,-52,50},  ;
+     {52,28,30},   ;
+     {75,25,31},   ;
+     {10,15,-28},   ;
+     {63,20,29},  ;
+     {35,-72,56},   ;
+     {27,-30,37},   ;
+     {51,14,-65},  ;
+     {21,40,32},   ;
+     {61,21,-18},   ;
+     {46,40,29},  ;
+     {32,59,23} }, ;
+   { {20,-2,30},   ;
+     {32,6,10},    ;
+     {15,25,1},    ;
+     {10,15,78},   ;
+     {23,40,-89},  ;
+     {35,12,6},    ;
+     {47,80,67},   ;
+     {21,-34,45},  ;
+     {11,50,22},   ;
+     {41,1,18},    ;
+     {56,20,-9},   ;
+     {52,39,63} } }
+
+nYear := 2000
+_GetGraphData( aGraphData, @nYear, aData )
+
+bLbDown := {|a,b|DC_DebugQOut({aGraphData[a,1,b]})}
+
+aCaption := { 'Sales','Expenses','Profit' }
+aBarColor := { GRA_CLR_BLUE, GRA_CLR_DARKPINK, GRA_CLR_GREEN }
+
+@ 0,0 DCSTATIC TYPE XBPSTATIC_TYPE_TEXT ;
+      SIZE 100,4 OBJECT oStaticText ;
+      COLOR GRA_CLR_BLACK, GRA_CLR_WHITE
+
+@ .5,40 DCSAY {||'Year ' + Alltrim(Str(nYear))} SAYSIZE 20,2 FONT '18.Arial Bold' ;
+      COLOR GRA_CLR_BLACK, GRA_CLR_WHITE GROUP 'GRAPH'
+
+FOR i := 1 TO Len(aCaption)
+  @ 2.5,i*20 DCSAY aCaption[i] COLOR aBarColor[i] SAYSIZE 0 ;
+    FONT '14.Arial Bold' PARENT oStaticText
+NEXT
+
+@ 4,0 DCSTATIC TYPE XBPSTATIC_TYPE_TEXT ;
+      SIZE 100,20 OBJECT oStaticGraph ;
+      COLOR GRA_CLR_BLACK, GRA_CLR_WHITE
+
+@ 0,0 DCBARGRAPH ;
+      SIZE 100,20 ;
+      DATA aGraphData ;
+      RBDOWN bLbDown ;
+      LBDOWN bLbDown ;
+      TEXTFONT '12.Arial Bold' ;
+      SCALEFONT '8.Arial Bold' ;
+      TEXTCOLOR GRA_CLR_BLACK ;
+      SCALECOLOR GRA_CLR_BLACK ;
+      BARCOLOR aBarColor ;
+      TYPE DCGRAPH_TYPE_VERTICAL ;
+      SCROLLRANGE 6 ;
+      SCROLLBUTTONS ;
+      FONT '18.Arial Bold' ;
+      BGCOLOR GRA_CLR_YELLOW ;
+      PARENT oStaticGraph ;
+      OBJECT oGraph
+
+@ 25,0 DCPUSHBUTTON CAPTION 'Prev Year' SIZE 11,1.2 ;
+      ACTION {||nYear--,_GetGraphData(aGraphData,@nYear,aData), ;
+                oGraph:refresh(), DC_GetRefresh(GetList,,,,'GRAPH')} ;
+      WHEN {||nYear&#0622000} TOOLTIP 'Graph Previous Year' ;
+      GROUP 'GRAPH'
+
+@ 25,13 DCPUSHBUTTON CAPTION 'Next Year' SIZE 11,1.2 ;
+      ACTION {||nYear++,_GetGraphData(aGraphData,@nYear,aData), ;
+                oGraph:refresh(), DC_GetRefresh(GetList,,,,'GRAPH')} ;
+      WHEN {||nYear&#0602002} TOOLTIP 'Graph Next Year' ;
+      GROUP 'GRAPH'
+
+DCGETOPTIONS ;
+    AUTORESIZE ;
+    TOOLTIPCOLOR GRA_CLR_BLACK, GRA_CLR_CYAN ;
+    TOOLTIPFONT '12.Courier'
+
+DCREAD GUI FIT OPTIONS GetOptions TITLE 'Graph of Sales (2000-2002)'
+
+RETURN nil
+
+* -------------
+
+STATIC FUNCTION _GetGraphData( aGraphData, nYear, aData )
+
+LOCAL i, nPointer := nYear-1999, aMonths
+
+aMonths := {'Jan','Feb','Mar','Apr','May','Jun','Jul', ;
+            'Aug','Sep','Oct','Nov','Dec'}
+
+ASize(aGraphData,0)
+
+FOR i := 1 TO 12
+  AAdd(aGraphData, { aData[nPointer,i], aMonths[i] } )
+NEXT
+
+RETURN nil
+
+</pre>
+<h3>Files:</h3><pre>_DCGRAPH.PRG, DCGRAPH.CH, DCLIPX.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="CLASS_dc_bargraph.HTM">dc_bargraph()</A>
+</pre>
+</html>

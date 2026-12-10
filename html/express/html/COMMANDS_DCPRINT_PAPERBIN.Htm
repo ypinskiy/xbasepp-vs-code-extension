@@ -1,0 +1,68 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCPRINT PAPERBIN</h2>
+<h3>Change the paper bin within a print job</h3>
+DCPRINT PAPERBIN instructs the printer which paper bin to use for
+a print job.
+&#060nBin&#062<br><br>A #define constant from XBPDEV.CH must be used for &#060nBin&#062 . Valid 
+constants have the prefix XBPPRN_PAPERBIN_. Alternatively, a value 
+obtained via the oPrinter:oDC:paperBins() method can be used. <br><br>This command may be used only after a DCPRINT ENDPAGE and before
+a DCPRINT STARTPAGE.
+<h3>Syntax:</h3><pre>DCPRINT PAPERBIN &#060nBin&#062
+</pre>
+<h3>Examples:</h3><pre>FUNCTION XTest()
+
+nOrientation := 1
+
+nRows := 60
+nCols := 80
+cFont := '12.Courier New'
+
+DCPRINT ON
+DCPRINT SIZE 60,80
+DCPRINT FONT cFont
+
+FOR nPage := 1 TO 4
+
+  @ 2, 10 DCPRINT SAY 'This is Page ' + Alltrim(Str(nPage)) + ;
+          IIF(nOrientation=1,' (PORTRAIT - Bin 1)',' (LANDSCAPE - Bin 2)' )
+
+  FOR i := 5 to nRows - IIF( nOrientation=1,10,20)
+    cString := ''
+    FOR j := 10 TO IIF(nOrientation=1,70,120)
+      cString += Alltrim(Str(j%10))
+    NEXT
+    @ i, 10 DCPRINT SAY cString
+  NEXT
+
+  DCPRINT ENDPAGE
+  IF nPage % 2 == 0
+    nOrientation := 1
+    nPaperBin := 1
+    nRows := 60
+    nCols := 80
+    cFont := '12.Courier New'
+  ELSE
+    nOrientation := 2
+    nPaperBin := 2
+    nRows := 60
+    nCols := 130
+    cFont := '9.Courier New'
+  ENDIF
+  DCPRINT ORIENTATION nOrientation
+  DCPRINT PAPERBIN nPaperBin
+  DCPRINT SIZE nRows, nCols
+  DCPRINT FONT cFont
+  DCPRINT STARTPAGE
+NEXT
+
+DCPRINT OFF
+
+RETURN nil
+
+</pre>
+<h3>Files:</h3><pre>DCPRINT.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCPRINT ENDPAGE.HTM">DCPRINT ENDPAGE</A>
+</pre>
+</html>

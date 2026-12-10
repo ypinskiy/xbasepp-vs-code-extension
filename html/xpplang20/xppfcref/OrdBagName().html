@@ -1,0 +1,173 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>OrdBagName()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-06530-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-06540-0000" href="OrdCondSet().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-06520-0000" href="OrdBagExt().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="OrdBagName().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="OrdBagName().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('OrdBagName().html#Example')">Example</a>
+</li>
+<li>
+<a href="OrdBagName().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">OrdBagName()</h1>
+<a id="REF-06530-0010"></a><p class="descr">Returns the filename of the file containing an index.
+
+</p>
+<a name="syntax" /><pre class="Syntax">OrdBagName( &lt;nIndex&gt; | &lt;cTagName&gt;, [&lt;nInfo&gt;] ) --&gt; cIndexFile
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nIndex&gt;
+</dt><dd><p class="Para"><i>&lt;nIndex&gt;</i> is a positive integer specifying the ordinal position
+within a work area of the index whose associated filename is returned.
+Indexes in a work area are numbered in the order they were opened.
+</p></dd><dt>&lt;cTagName&gt;
+</dt><dd><p class="Para"><i>&lt;cTagName&gt;</i> is a character string containing the name of the index
+whose associated filename is returned.
+</p></dd><dt>&lt;nInfo&gt;
+</dt><dd><p class="Para">A #define constant from DMLB.CH must be used for <i>&lt;nInfo&gt;</i>.
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Constants for OrdBagName()</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>DMLB_FILENAME</td>
+<td>Function returns file name.</td>
+</tr>
+
+<tr>
+<td>DMLB_QUALIFIED_FILENAME</td>
+<td>Function returns file name including path.</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of OrdBagName() is a character string containing the
+file name of the index file containing the specified index. When no
+index is active, a null string ("") is returned.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The index function OrdBagName() determines which index of a work area is
+managed in which index file. When the function is used without the alias
+operator, it returns the filename for the current work area.
+</p>
+<h3 class="Heading" id="REF-06530-0140"><a name="Example">OrdBagName() with SET INDEX TO </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example shows the return values of OrdBagName() after
+// index files were opened with the command SET INDEX TO.
+
+   PROCEDURE Main
+      USE Customer NEW
+      SET INDEX TO CustA, CustB, CustC
+
+      ? OrdBagName(1)      // result: CustA
+      ? OrdBagName(2)      // result: CustB
+      ? OrdBagName(3)      // result: CustC
+      ? OrdBagName(4)      // result:         (null string (""))
+
+      CLOSE Customer
+   RETURN
+</pre><h3 class="Heading" id="REF-06530-0150"><a name="Example">OrdBagName() with OrdListAdd() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example shows the return values of OrdBagName() after
+// index files were opened with the function OrdListAdd().
+
+   PROCEDURE Main
+      USE Customer NEW
+      OrdCreate( "CustA", "CustNo", "CUSTNO" )
+      OrdCreate( "CustB", "CustName", "Upper(LASTNAME+FIRSTNAME)")
+      OrdCreate( "CustC", "Zipcode", "ZIP" )
+
+      OrdListClear()
+
+      OrdListAdd("CustA")
+      OrdListAdd("CustB")
+      OrdListAdd("CustC")
+
+      ? OrdBagName("CustNo")            // result: CustA
+      ? OrdBagName("CustName")          // result: CustB
+      ? OrdBagName("Zipcode")           // result: CustC
+
+      CLOSE Customer
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="IndexExt().html">IndexExt()</a>
+<br>
+<a href="OrdBagExt().html">OrdBagExt()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

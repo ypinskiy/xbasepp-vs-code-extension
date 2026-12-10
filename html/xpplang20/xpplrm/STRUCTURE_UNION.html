@@ -1,0 +1,284 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>STRUCTURE | UNION</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-01690-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-01580-0000" href="SYNC.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-01570-0000" href="PROTECTED$.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="STRUCTURE_UNION.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="STRUCTURE_UNION.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('STRUCTURE_UNION.html#Example')">Example</a>
+</li>
+<li>
+<a href="STRUCTURE_UNION.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">STRUCTURE | UNION</h1>
+<a id="REF-01690-0010"></a><p class="descr">Defines a structure or union
+
+</p>
+<a name="syntax" /><pre class="Syntax">STRUCTURE &lt;cName&gt; [PACK &lt;nPackSize&gt;] 
+   VAR &lt;VarName&gt; AS [@][STRUCTURE|UNION] &lt;VarType&gt;[&lt;nArrayLen&gt;]
+ENDSTRUCTURE
+
+UNION &lt;cName&gt; [PACK &lt;nPackSize&gt;] 
+   VAR &lt;VarName&gt; AS [@][STRUCTURE|UNION] &lt;VarType&gt;[&lt;nArrayLen&gt;]
+ENDUNION
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cName&gt;
+</dt><dd><p class="Para">The name of the structure or union that is being defined. Structure and union names 
+follow the same convention as symbol names. They must begin with an underscore or a 
+letter and must contain alpha numeric characters. The first 255 characters are 
+significant.
+</p></dd><dt>&lt;nPackSize&gt;
+</dt><dd><p class="Para">The optional PACK clause specifies the alignment of the structure or union members in
+the computer's memory. To do this, the Byte boundary the structure or union is
+allowed to be packed to must be specified in &lt;nPackSize&gt;. 
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">Structures are used to represent structured data in a way allowing the data to be 
+exchanged with operating system APIs or DLL functions using the 
+<a id="REF-08300-0000" href="../xppfcref/EXTERN.html">EXTERN</a> command. The declaration of a structure begins with the statement 
+STRUCTURE. Following the structure name is the declaration of the structure members. 
+The structure declaration ends with the statement ENDSTRUCTURE. 
+
+</p><p class="Para">A union is a special case of a structure allowing to map different data items 
+to the same location in memory. Which kind of data is actually stored in the union 
+depends on the respective use-case. The application can access the data in the union 
+through one of the union's members, allowing the application to work with 
+the data using the data type valid for the current use-case. The declaration 
+of a union begins with a UNION and ends with an ENDUNION statement. 
+
+</p><p class="Para"><b>Defining structure and union members</b>
+</p><p class="Para">Structure and union members are declared using one or more statements of the form:
+</p><pre class="Code">VAR &lt;VarName&gt; AS [@][STRUCTURE|UNION] &lt;VarType&gt;[&lt;nArrayLen&gt;]
+</pre>
+<p class="Para">Each member has a unique name defined via &lt;VarName&gt;, and a data type defined via
+&lt;VarType&gt;. The data type must be set to a key word identifying a parameter 
+type of a DLL function as documented for the <a id="REF-08300-0000" href="../xppfcref/EXTERN.html">EXTERN</a> command. For 
+example, UINTEGER or STRING. 
+
+</p><p class="Para">For members whose value is an array (field), the optional &lt;nArrayLen&gt; specifier 
+must be used for reserving sufficient space in the structure or union. In this
+case, &lt;VarType&gt; specifies the base type of the array elements. Note that
+specifying an array length is only valid if the value of the member is stored 
+directly within the structure or union. 
+
+</p><p class="Para">If a member's value is not stored directly in the structure or union but is 
+accessed via a reference to a certain memory location (pointer), the member's 
+data type must be prefixed with the reference operator (@). 
+
+</p><p class="Para">Structures and unions are complex data types and can themselves
+be defined as members of a structure or union. To do this, the keyword 
+STRUCTURE or UNION must be included in the declaration of the respective 
+member followed by the structure or union name,
+
+</p><p class="Para">Examples:
+</p><pre class="Code">VAR nId   AS UINTEGER       // Member is an unsigned integer
+VAR lFlag AS BOOL           // Member is a 32 bit boolean
+VAR cName AS STRING[32]     // Member is a string of up to 32 characters
+VAR oRect AS STRUCTURE RECT // Member is a RECT structure instance
+</pre>
+<p class="Para"><b>Creating structure instances</b>
+</p><p class="Para">Structure instances are created implicitly from a
+structure or union declaration by declaring a LOCAL variable of the 
+corresponding type. See the <a id="REF-01340-0000" href="LOCAL.html">LOCAL</a> statement for 
+syntax and usage information. 
+
+</p><p class="Para"><b>Using external memory for initializing structures</b>
+</p><p class="Para">The method <i>:setAddress( &lt;nPointer&gt; )</i> can be used for setting
+the memory address of a structure instance. 
+
+</p><p class="Para"><b>Getting the size of a structure or union</b>
+</p><p class="Para">The Byte size a structure or union occupies in memory can be determined
+by executing the <i>:sizeOf()</i> method on the structure or union instance.
+
+</p><p class="Para"><b>Data type of a structure instance</b>
+</p><p class="Para">Structure instances expose themselves as objects to the application. 
+Consequently, the <a id="REF-07780-0000" href="../xppfcref/Valtype().html">ValType()</a> function returns the data type 
+"O" (object) when called with a structure instance.
+</p>
+<h3 class="Heading" id="REF-01690-0270"><a name="Example">Retrieving a list of the processes currently running </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The following example demonstrates using the Tool Help Library API
+// for retrieving a list with info on the processes which are currently 
+// running. The example utilizes PROCESSENTRY32 structures for storing
+// process information in conjunction with API functions called via
+// the EXTERN command.
+   #include "dll.ch"
+
+   #define MAX_PATH           260
+   #define TH32CS_SNAPPROCESS 0x00000002
+
+   // Structure declaration
+   /* typedef struct tagPROCESSENTRY32 {
+        DWORD     dwSize;
+        DWORD     cntUsage;
+        DWORD     th32ProcessID;
+        ULONG_PTR th32DefaultHeapID;
+        DWORD     th32ModuleID;
+        DWORD     cntThreads;
+        DWORD     th32ParentProcessID;
+        LONG      pcPriClassBase;
+        DWORD     dwFlags;
+        CHAR      szExeFile[MAX_PATH];
+      } PROCESSENTRY32;
+   */
+   STRUCTURE PROCESSENTRY32
+      VAR dwSize              AS UINTEGER
+      VAR cntUsage            AS UINTEGER
+      VAR th32ProcessID       AS UINTEGER
+      VAR th32DefaultHeapID   AS UINTEGER
+      VAR th32ModuleID        AS UINTEGER
+      VAR cntThreads          AS UINTEGER
+      VAR th32ParentProcessID AS UINTEGER
+      VAR pcPriClassBase      AS UINTEGER
+      VAR dwFlags             AS UINTEGER
+      VAR szExeFile           AS STRING[MAX_PATH]
+   ENDSTRUCTURE
+
+   // API declaration
+   /* HANDLE CreateToolhelp32Snapshot(
+             DWORD dwFlags,
+             DWORD th32ProcessID
+      );
+   */
+   EXTERN UINTEGER CreateToolhelp32Snapshot( dwFlags AS UINTEGER, th32ProcessID AS UINTEGER ) IN WIN32API
+
+   /* BOOL Process32First(
+           HANDLE           hSnapshot,
+           LPPROCESSENTRY32 lppe
+      );   
+   */
+   EXTERN BOOL Process32First( hSnapshot AS UINTEGER, @lppe AS STRUCTURE ) IN WIN32API
+
+   /* BOOL Process32Next(
+           HANDLE           hSnapshot,
+           LPPROCESSENTRY32 lppe
+      );
+   */
+   EXTERN BOOL Process32Next( hSnapshot AS UINTEGER, @lppe AS STRUCTURE ) IN WIN32API
+
+   /* BOOL CloseHandle(
+           HANDLE hObject  
+      );
+   */
+   EXTERN BOOL CloseHandle( hObject AS UINTEGER ) IN WIN32API
+ 
+
+   // Get an array with the list of the processes currently running.
+   // Each array element contains a DataObject with the following members:
+   //  :Id       = Process id
+   //  :EXEFile  = Name of .EXE file
+   //  :Threads  = Number of threads in process
+   //  :ParentId = Process id of parent process, if any
+   FUNCTION ProcessList()
+      // Create a PROCESSENTRY32 instance in a LOCAL variable
+      LOCAL oPE32 AS STRUCTURE PROCESSENTRY32
+      LOCAL nHSnapshot
+      LOCAL aRet := {}
+      LOCAL oProc
+      LOCAL lRet
+   
+      // Create a snapshot of the system's process list
+      nHSnapshot := CreateToolhelp32Snapshot( TH32CS_SNAPPROCESS, 0 )
+      IF nHSnapshot == -1
+         RETURN {}
+      ENDIF
+
+      // Iterate through the process list and add each
+      // process' id and EXE file name to the return 
+      // array
+      oPE32:dwSize := oPE32:sizeOf()
+      lRet := Process32First( nHSnapshot, @oPE32 )
+
+      DO WHILE lRet
+         oProc         := DataObject():new()
+         oProc:Id      := oPE32:th32ProcessID
+         oProc:EXEFile := SubStr(oPE32:szExeFile, 1, At(Chr(0),oPE32:szEXEFile)-1 )
+         oProc:Threads := oPE32:cntThreads
+         oProc:ParentId:= oPE32:th32ParentProcessID
+
+         AAdd( aRet, oProc )
+         lRet := Process32Next( nHSnapshot, @oPE32 )
+      ENDDO
+
+      // Free the snapshot of the process list
+      CloseHandle( nHSnapshot )
+   RETURN aRet
+
+
+   PROCEDURE Main()
+      LOCAL aPL
+
+      //
+      // Get the list of running processes, aggregate the desired
+      // information into an array of strings and display it in an
+      // AChoice()
+      //
+      aPL := ProcessList()
+      AEval( aPL, {|e| e:=e:EXEFile+" [Id: "+Var2Char(e:Id)+", Threads: "+Var2Char(e:Threads)+", Parent: "+Var2Char(e:ParentId)+"]"},,, .T. )
+      ASort( aPL )
+      AChoice( 3,0, MaxRow(),MaxCol(), aPL )
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="../xppfcref/EXTERN.html">EXTERN</a>
+<br>
+<a href="../xppfcref/DllPrepareCall().html">DllPrepareCall()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+dll.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+xpprt2.lib
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+xpprt2.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

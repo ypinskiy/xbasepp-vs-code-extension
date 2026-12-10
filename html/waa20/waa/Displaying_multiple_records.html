@@ -1,0 +1,129 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Displaying multiple records</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="WAA-00410-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CAG";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="WAA-00420-0000" href="Selecting_multiple_records.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="WAA-00400-0000" href="Displaying_subsets_of_records.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Displaying multiple records</span>
+<a id="WAA-00410-0010"></a><p class="Para">
+Displaying data from multiple records of a database is an easy task when
+using a HTML table definition. The contents of a record is added to the
+table as a row where each cell displays data of one database field. The
+value of field variables must be transformed to the character data type
+since this is the only one supported by HTML. The PRG code for building
+the list of computers in the Klondike Computer Shop consists basically
+of the following lines of code:
+
+</p><pre class="Code">01: STATIC PROCEDURE BuildShopTable( oHtml, oContext )
+02:    LOCAL i
+03: 
+04:    oHtml:put( '&lt;TABLE BORDER=0 BGCOLOR="#EEEEEE"&gt;' )
+05: 
+06:    oHtml:put( '&lt;TR BGCOLOR="#CCCCCC"&gt;' )
+07:    oHtml:put( '&lt;TH&gt;Part #&lt;/TH&gt;' )
+08:    oHtml:put( '&lt;TH&gt;Producer&lt;/TH&gt;' )
+09:    oHtml:put( '&lt;TH&gt;Computer&lt;/TH&gt;' )
+10:    oHtml:put( '&lt;TH&gt;# and Type&lt;BR&gt;of Processors&lt;/TH&gt;' )
+11:    oHtml:put( '&lt;TH&gt;Price&lt;/TH&gt;' )
+12:    oHtml:put( '&lt;TH&gt;Check here&lt;BR&gt;to order&lt;/TH&gt;' )
+13:    oHtml:put( "&lt;TH&gt;That's how&lt;BR&gt;they look&lt;/TH&gt;" )
+14:    oHtml:put( '&lt;/TR&gt;')
+15: 
+16:    FOR i:=1 TO RECORDS_PER_PAGE
+17:       oHtml:put( '&lt;TR&gt;')
+18:       oHtml:put( '&lt;TD ALIGN=RIGHT&gt;' + Comp-&gt;PARTNO + '&lt;/TD&gt;' )
+19:       oHtml:put( '&lt;TD&gt;' +  Trim( Comp-&gt;PRODUCER  ) + '&lt;/TD&gt;' )
+20:       oHtml:put( '&lt;TD&gt;' +  Trim( Comp-&gt;COMPUTER  ) + '&lt;/TD&gt;' )
+21:       oHtml:put( '&lt;TD&gt;' + LTrim( Str(Comp-&gt;CPUCOUNT) ) + '&lt;BR&gt;' + ;
+22:                                Trim( Comp-&gt;CPUTYPE ) + '&lt;/TD&gt;' )
+23:       oHtml:put( '&lt;TD ALIGN=RIGHT&gt;' + LTrim( Str(Comp-&gt;PRICE) ) + '&lt;/TD&gt;' )
+24: 
+25:       &lt;... include checkbox ...&gt;
+26:       &lt;... include image ...&gt;
+27:       SKIP
+28:
+29:       IF Eof()
+30:         EXIT
+31:       ENDIF
+32:    NEXT
+33: 
+34:    oHtml:put( '&lt;/TABLE&gt;&lt;BR&gt;' )
+35: RETURN
+</pre>
+<p class="Para">The entire table is build in the HTML page using the <i>:put()</i> method of
+the HTML object and four tags are required along with their end
+tags: &lt;TABLE&gt;, &lt;TH&gt;, &lt;TR&gt; and &lt;TD&gt;. The first table row displays the column
+headings (lines #6-14). The following rows display field data and are
+created in the FOR..NEXT loop which skips in each iteration to the next
+record.
+
+</p><a id="WAA-00410-0040"></a><p class="Para">
+This code can be adapted easily to display fields of any database. In the
+showroom of the Klondike Computer Shop, however, there are two particular
+table columns that need some special attention. Let us first see how the
+table column containing JPEG images is created. For this you must know that
+the images are stored in a binary memo field of the COMPUTER.DBF database:
+
+</p><pre class="Code">01: STATIC PROCEDURE BuildShopTable( oHtml, oContext )
+02:    LOCAL i, cJpgFile
+03: 
+04:    &lt;... table column headings ...&gt;
+05: 
+06:    FOR i:=1 TO RECORDS_PER_PAGE
+07:       &lt;... columns for fields ...&gt;
+08: 
+<b>09:       cJpgFile := "Cp"+StrZero( Comp-&gt;(Recno()), 6 ) + ".jpg"</b>
+<b>10:       oHtml:putData( Comp-&gt;JPG_IMAGE, "\temp\" + cJpgFile )</b>
+11: 
+12:       oHtml:put( '&lt;TD ALIGN=CENTER&gt;')
+13:       oHtml:put( '&lt;IMG SRC=/temp/' + cJpgFile + ;
+14:                  ' ALIGN=CENTER ALT=' + Trim( Comp-&gt;COMPUTER ) +'&gt;' )
+15:       oHtml:put( '&lt;/TD&gt;')
+16:    NEXT
+17: RETURN
+</pre>
+<p class="Para">The basic mechanism is that the contents of a database field (Comp-&gt;JPG_IMAGE)
+is copied by the HTML object to a temporary file visible for the HTTP server.
+This is accomplished in line #10 by the <i>:putData()</i> method which accepts
+as parameters a string (file contents) and a file name. The latter is
+created in line #9 and used to reference the JPEG image in the &lt;IMG&gt; tag
+added to the HTML page in line #13. This follows the same program logic
+as discussed for the <i>:img()</i> method in the
+chapter <a id="WAA-00360-0000" href="The_menu.html">The menu</a>, except that the temporary file is
+not created from another file but from a database field. It is, therefore,
+important that the file name is choosen relative to the document root
+directory of the HTTP server, and that the image data of each record is
+copied to a file having a unique name.
+
+
+</p></div><!-- id="content" -->
+</body>
+</html>

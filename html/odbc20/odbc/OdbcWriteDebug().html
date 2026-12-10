@@ -1,0 +1,133 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>OdbcWriteDebug()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="ODBC-00550-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14B1Q";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="ODBC-00570-0000" href="Comments_on_Xbase_functions.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="ODBC-00530-0000" href="OdbcTraceMode().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="OdbcWriteDebug().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="OdbcWriteDebug().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('OdbcWriteDebug().html#Example')">Example</a>
+</li>
+<li>
+<a href="OdbcWriteDebug().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">OdbcWriteDebug()</h1>
+<p class="descr">Write the OdbcDebug() results to a file
+</p>
+<a name="syntax" /><pre class="Syntax">OdbcWriteDebug([&lt;aoSession&gt;], [&lt;cFile&gt;]) --&gt; lSuccess
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;aoSession&gt;
+</dt><dd><p class="Para">If aoSession is an array, it is treated as a list of
+DacSession() objects, otherwise it is just one DacSession() object.
+If the parameter is not passed the current work area's
+session will be used. If the current workarea does not have a
+session, DacSession():getDefault() is used.
+</p></dd><dt>&lt;cFile&gt;
+</dt><dd><p class="Para">The file name &lt;cFile&gt; will be created.
+If the parameter is not passed, the name will be formed of
+the name of the application and the postfix "_odbcdbg.txt".
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">If the file could be cretaed, the function returns .T.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function calls OdbcDebug() and writes the output to the file &lt;cFile&gt;.
+If the &lt;cFile&gt; already exists, the function will append the information to
+the existing file. Otherwise, a new file is created.
+</p>
+<h3 class="Heading" id="ODBC-00550-0110"><a name="Example">Create ODBDCBE specific custom error log </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// This sample shows how to
+// write the current ODBCDBE settings
+// to a file for debugging purposes.
+
+   PROCEDURE MAIN(cConnect)
+   LOCAL oSession
+   LOCAL cPrevTraceFile
+
+      cPrevTraceFile := OdbcTraceFile("myodbc.log")
+      OdbcTraceMode(.T.)
+
+      oSession := DacSession():new( cConnect )
+
+      IF !oSession:isConnected()
+         OdbcWriteDebug(oSession, "myodbc.log")
+      ELSE
+         USE test NEW
+         ? FieldGet(1)
+         CLOSE
+      ENDIF
+
+      OdbcTraceMode(.F.)
+      OdbcTraceFile(cPrevTraceFile)
+   RETURN
+
+   PROCEDURE DbeSys
+      DbeLoad( "ODBCDBE" )
+      DbeSetDefault( "ODBCDBE" )
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="OdbcDebug().html">OdbcDebug()</a>
+<br>
+<a href="OdbcTraceFile().html">OdbcTraceFile()</a>
+<br>
+<a href="OdbcTraceMode().html">OdbcTraceMode()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+Odbcdbe.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+ODBCUT10.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+ODBCUT10.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

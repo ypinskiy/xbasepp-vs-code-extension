@@ -1,0 +1,661 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>@...GET</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-07980-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BJC";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-07990-0000" href="Cmd_PROMPT.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-07970-0000" href="Cmd_CLEAR.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="Cmd_GET.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="Cmd_GET.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('Cmd_GET.html#Example')">Example</a>
+</li>
+<li>
+<a href="Cmd_GET.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">@...GET</h1>
+<a id="REF-07980-0010"></a><p class="descr">Creates a Get object (entry field) and displays it on the screen.
+
+</p>
+<a name="syntax" /><pre class="Syntax">@ &lt;nRow&gt;, &lt;nCol&gt; ;
+    [SAY &lt;SayExpr&gt; [PICTURE &lt;cSayPicture&gt;] [COLOR &lt;cSayColor&gt;]] ;
+GET &lt;VarName&gt; ;
+    [PICTURE &lt;cGetPicture&gt;] ;
+    [COLOR   &lt;cGetColor&gt;] ;
+    [WHEN    &lt;blPreValid&gt;] ;
+    [VALID   &lt;blPostValid&gt;] | [RANGE &lt;dnMinValue&gt;, &lt;dnMaxValue&gt;] ;
+    [SEND    &lt;message&gt;]
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nRow&gt;
+</dt><dd><p class="Para"><i>&lt;nRow&gt;</i> is a numeric value specifying the row position where the
+values of <i>&lt;SayExpr&gt;</i> and the Get object are displayed.
+</p></dd><dt>&lt;nCol&gt;
+</dt><dd><p class="Para"><i>&lt;nCol&gt;</i> is a numeric value specifying the column position at which
+the values of <i>&lt;SayExpr&gt;</i> and the Get object (the contents of the
+entry field) are displayed. When the option SAY is included, the value
+of <i>&lt;SayExpr&gt;</i> is displayed in front of the Get object. If the
+option SAY is not included, the Get object is displayed at the position
+<i>&lt;nCol&gt;</i>.
+</p></dd><dt>&lt;SayExpr&gt;
+</dt><dd><p class="Para"><i>&lt;SayExpr&gt;</i> is an expression of any data type except object which is
+output at the coordinates <i>&lt;nRow&gt;</i> and <i>&lt;nCol&gt;</i> in front of the
+display of the entry field. When a PICTURE clause is attached to the
+SAY, the value of <i>&lt;SayExpr&gt;</i> is formatted according to the picture
+format <i>&lt;cSayPicture&gt;</i>.
+</p></dd><dt>&lt;cSayPicture&gt;
+</dt><dd><p class="Para"><i>&lt;cSayPicture&gt;</i> is a character string containing a picture format.
+This optional argument determines the formatting for output of
+<i>&lt;SayExpr&gt;</i> (see below).
+</p></dd><dt>&lt;cSayColor&gt;
+</dt><dd><p class="Para"><i>&lt;cSayColor&gt;</i>, the first of two @...GET color options, is a character
+string specifying the color used to display <i>&lt;SayExpr&gt;</i>.
+</p></dd><dt>&lt;VarName&gt;
+</dt><dd><p class="Para"><i>&lt;VarName&gt;</i> is the name of the variable whose value is to be
+displayed and edited using the Get object. The variable <i>&lt;VarName&gt;</i>
+can belong to any storage class. If the storage class is ambiguous, by
+default the variable is associated with the storage class FIELD (field
+variable). When <i>&lt;VarName&gt;</i> references an array, the index operator
+[] and the numeric indexes (pointers) identifying the array element must
+also be specified. The value of <i>&lt;VarName&gt;</i> can only be of character,
+date, numeric or logical data type. Other data types cannot be edited
+with @...GET.
+</p></dd><dt>&lt;cGetPicture&gt;
+</dt><dd><p class="Para"><i>&lt;cGetPicture&gt;</i> is a character string specifying formatting options
+for the value of <i>&lt;VarName&gt;</i> during display and editing.
+</p></dd><dt>&lt;cGetColor&gt;
+</dt><dd><p class="Para"><i>&lt;cGetColor&gt;</i>, the second of the two @...GET color options, is a
+character string containing two color values. The first color value
+specifies the color for the Get object when it is displayed and does not
+have input focus. The second color value specifies the color during
+editing. In other words, this second color is used to display the value
+of <i>&lt;VarName&gt;</i> while the Get object has input focus. If
+<i>&lt;cGetColor&gt;</i> contains only a single color value, this color is used
+for display and during editing. When the option is not included, the
+system color setting defined with SetColor() is used.
+</p></dd><dt>&lt;blPreValid&gt;
+</dt><dd><p class="Para"><i>&lt;blPreValid&gt;</i> is an optional condition tested during the READ
+command, before a Get object receives input focus (before it is
+activated). When the condition returns the value .T. (true), the Get
+object receives the input focus. Otherwise, it is skipped.
+<i>&lt;blPreValid&gt;</i> can also specify a code block that must return a
+logical value when evaluated. The Get object is passed to the code block
+prior to the Get object receiving input focus.
+</p></dd><dt>&lt;blPostValid&gt;
+</dt><dd><p class="Para"><i>&lt;blPostValid&gt;</i> is an optional condition tested during the READ
+command before a Get object loses input focus (before it is
+deactivated). When the condition returns the value .T. (true), the Get
+object loses the input focus. Otherwise, it remains active.
+<i>&lt;blPostValid&gt;</i> can also specify a code block returning a logical
+value. The Get object is passed to the code block prior to the Get
+object losing input focus.
+</p></dd><dt>&lt;dnMinValue&gt;
+</dt><dd><p class="Para"><i>&lt;dnMinValue&gt;</i> specifies the smallest valid value for the variable
+<i>&lt;VarName&gt;</i> and is only significant for numeric or date values.
+Before the Get object loses input focus during the command READ, its
+current value is compared to <i>&lt;dnMinValue&gt;</i>. If the value is less
+than <i>&lt;dnMinValue&gt;</i>, the Get object retains input focus.
+</p></dd><dt>&lt;dnMaxValue&gt;
+</dt><dd><p class="Para"><i>&lt;dnMaxValue&gt;</i> specifies the greatest valid value for the variable
+<i>&lt;VarName&gt;</i> and is only significant with numeric or date values.
+Before the Get object loses the input focus during the command READ, its
+current value is compared to <i>&lt;dnMaxValue&gt;</i>. If the value is greater
+than <i>&lt;dnMaxValue&gt;</i>, the Get object retains the input focus.
+</p></dd><dt>&lt;message&gt;
+</dt><dd><p class="Para"><i>&lt;message&gt;</i> differs from ordinary parameters. <i>&lt;message&gt;</i> is a
+message sent to the Get object after it has been created. This parameter
+is often used to set a user defined Get reader for the default Get
+system. See the function GetReader().
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The command @...GET creates a new Get object and displays the value of
+the variable <i>&lt;VarName&gt;</i> which can be edited later using the Get
+object. The Get object is added to the GetList array which is referenced
+by the variable <i>GetList</i>. If no such variable is declared, the Get
+object is added to the array in the PUBLIC variable <i>GetList</i>. The
+command READ activates the edit mode for all Get objects found in the
+GetList array. A Get object remains stored as long as it is referenced
+in an array or by a variable. The commands CLEAR and CLEAR GETS assign
+an empty array to the GetList variable. This also occurs after the
+completion of the READ command if it is called without the SAVE option,
+causing all Get objects referenced by the GetList array to be released.
+
+</p><p class="Para"><b>Display with @...GET</b>
+</p><p class="Para">The screen display starts at the coordinates <i>&lt;nRow&gt;</i> and
+<i>&lt;nCol&gt;</i>. If the SAY option is included, <i>&lt;SayExpr&gt;</i> is output
+first followed by the entry field or the value of <i>&lt;VarName&gt;</i>.
+Between the last character of <i>&lt;SayExpr&gt;</i> and the first character of
+<i>&lt;VarName&gt;</i>, either a blank space (Chr(32)) or the delimiting
+character defined with SET DELIMITERS TO is output. If a character is
+specified using SET DELIMITERS TO, SET DELIMITERS must be set to ON for
+the delimiting character to be displayed.
+</p><p class="Para">The color of the display can be controlled by including color values
+for <i>&lt;cSayColor&gt;</i> and <i>&lt;cGetColor&gt;</i>. If no COLOR options are
+included, the colors are determined by the system color setting defined
+with SetColor() (which encompasses five different color values in all).
+The expression <i>&lt;SayExpr&gt;</i> is always displayed in the default color
+(first color value). The color for the value of <i>&lt;VarName&gt;</i> depends
+on the setting SET INTENSITY. If it is turned ON, the display of
+<i>&lt;VarName&gt;</i> occurs with the fifth color value (unselected Get
+fields) or with the second color value (highlighted) if no fifth color
+value is defined. If SET INTENSITY is turned OFF, the value of
+<i>&lt;Varname&gt;</i> is displayed in the default color (first color value).
+During execution of the READ command, the current entry field is
+displayed in the highlighted color (second color value).
+</p><p class="Para">If the PICTURE option is not included, the display of the entry field
+occurs using a default PICTURE format. Otherwise, the PICTURE format
+<i>&lt;cGetPicture&gt;</i> is used. It provides a character string used to
+format the value of <i>&lt;VarName&gt;</i> during display and input (when the
+Get object has the input focus). This character string (the PICTURE
+format) can consist of two parts: the formatting function and the
+formatting mask. The default format for PICTURE depends on the data
+type of the variable <i>&lt;VarName&gt;</i>.
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Default PICTURE format with GET...PICTURE</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Data type</td>
+
+<td class="xpprefcoltitle">PICTURE format</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>Character</td>
+<td>Character string filled with "X"</td>
+</tr>
+
+<tr>
+<td>Numeric</td>
+<td>Character string filled with "#"</td>
+</tr>
+
+<tr>
+<td>Logical</td>
+<td>"L"</td>
+</tr>
+
+<tr>
+<td>Date</td>
+<td>"99 99 99"</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<a id="REF-07980-0360"></a><p class="Para"><b>The PICTURE formatting function</b>
+
+</p><p class="Para">The formatting function always appears at the beginning of a PICTURE
+format and begins with the character @ (Chr(64)). One or more characters
+from the table below appear after this character. Each of the characters
+following the @ represent a specific formatting rule affecting how the
+value of <i>&lt;VarName&gt;</i> is displayed in the edit buffer of the Get
+object. A PICTURE format can consist of only one formatting function. A
+formatting mask can also be included to format individual characters in
+the edit buffer. If both are used, the formatting function must appear
+first and be separated from the formatting mask by a single blank space
+(Chr(32)).
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="3">Formatting functions with GET...PICTURE</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Function</td>
+
+<td class="xpprefcoltitle">Data type</td>
+
+<td class="xpprefcoltitle">Formatting</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>A</td>
+<td>C</td>
+<td>Only letters are allowed</td>
+</tr>
+
+<tr>
+<td>B</td>
+<td>N</td>
+<td>Displays numbers left justified</td>
+</tr>
+
+<tr>
+<td>C</td>
+<td>N</td>
+<td>Displays CR (Credit) after positive numbers</td>
+</tr>
+
+<tr>
+<td>D</td>
+<td>C</td>
+<td>Displays character strings in SET DATE format</td>
+</tr>
+
+<tr>
+<td>K</td>
+<td>CDLN</td>
+<td>Deletes edit buffer when the first key is not a cursor key</td>
+</tr>
+
+<tr>
+<td>L&lt;c&gt;</td>
+<td>N</td>
+<td>Fills numeric values with the character &lt;c&gt; from the left</td>
+</tr>
+
+<tr>
+<td>R</td>
+<td>C</td>
+<td>Inserts unknown formatting characters into the display, but does not store in the variable</td>
+</tr>
+
+<tr>
+<td>S&lt;n&gt;</td>
+<td>C</td>
+<td>Horizontal scroll of entry field when the value is longer than &lt;n&gt;. &lt;n&gt; is an integer determining the width of the entry field.</td>
+</tr>
+
+<tr>
+<td>X</td>
+<td>N</td>
+<td>Displays DB (Debit) behind negative numbers</td>
+</tr>
+
+<tr>
+<td>Z</td>
+<td>N</td>
+<td>Displays only blank spaces when the value is 0</td>
+</tr>
+
+<tr>
+<td>(</td>
+<td>N</td>
+<td>Displays negative numbers with leading blank spaces in parentheses</td>
+</tr>
+
+<tr>
+<td>)</td>
+<td>N</td>
+<td>Displays negative numbers without leading blank spaces in parentheses</td>
+</tr>
+
+<tr>
+<td>$</td>
+<td>N</td>
+<td>Places the country specific currency character in front of a number</td>
+</tr>
+
+<tr>
+<td>!</td>
+<td>C</td>
+<td>Converts letter characters to upper case</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">The formatting function @S allows editing of values with more characters
+than fit in the area being displayed on screen. The value <i>&lt;n&gt;</i>
+determines how many characters are displayed, or the width of the input
+field on the screen. The width of the edit buffer is either the length
+of the value <i>&lt;VarName&gt;</i> or, the number of characters in the PICTURE
+formatting mask.
+</p><p class="Para">The formatting function @L specifies a single character to use in
+filling numeric values from the left.
+</p><p class="Para">The formatting function @$ uses the currency character defined in the
+system country settings and places this character in front of numeric
+values.
+
+</p><a id="REF-07980-0420"></a><p class="Para"><b>The PICTURE formatting mask</b>
+
+</p><p class="Para">The formatting mask is a character string whose individual characters
+define rules for formatting the individual characters of <i>&lt;VarName&gt;</i>
+during display and editing. The characters from the following table are
+interpreted as formatting characters. Every other character contained in
+the PICTURE mask is displayed at the corresponding position. When the
+PICTURE format contains the formatting function @R, these unknown
+formatting characters are merely inserted into the display, and not
+copied into the value of <i>&lt;VarName&gt;</i>. If @R is missing, these
+characters are also copied into <i>&lt;VarName&gt;</i> after editing. The
+formatting mask can be included along with the formatting function in
+the PICTURE format. If both are used, the formatting function must
+precede the formatting mask and they must be separated by a single blank
+space.
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Formatting characters for PICTURE masks</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Character</td>
+
+<td class="xpprefcoltitle">Format</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2"> *) The formatting of Y (Yes) or J (Ja) is country specific</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>A</td>
+<td>Only letter characters permitted</td>
+</tr>
+
+<tr>
+<td>L</td>
+<td>Only T, F, J, Y or N permitted (for logical values)</td>
+</tr>
+
+<tr>
+<td>N</td>
+<td>Only alphanumeric characters permitted</td>
+</tr>
+
+<tr>
+<td>X</td>
+<td>Any character is permitted</td>
+</tr>
+
+<tr>
+<td>Y  *)</td>
+<td>Converts J, Y, T to Y or J other characters to N</td>
+</tr>
+
+<tr>
+<td>9</td>
+<td>Only digits and signs are permitted for numeric values</td>
+</tr>
+
+<tr>
+<td>!</td>
+<td>Lower case letters are converted to upper case</td>
+</tr>
+
+<tr>
+<td>#</td>
+<td>Digits, signed numbers and blank spaces are allowed</td>
+</tr>
+
+<tr>
+<td>$</td>
+<td>Leading blank spaces are displayed as a dollar sign ($) for numeric values</td>
+</tr>
+
+<tr>
+<td>*</td>
+<td>Leading blank spaces are displayed as an asterisk (*) for numeric values</td>
+</tr>
+
+<tr>
+<td>,</td>
+<td>Displays comma place</td>
+</tr>
+
+<tr>
+<td>.</td>
+<td>Displays decimal point</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<a id="REF-07980-0450"></a><p class="Para"><b>Editing with @...GET during READ</b>
+
+</p><p class="Para">During editing, the value in the edit buffer of the Get object for the
+variable <i>&lt;VarName&gt;</i> is displayed as a character string which can be
+overwritten or changed by the user. Input characters are tested for
+validity depending on the original data type. For example, a letter
+character is recognized as invalid and is not copied into the edit
+buffer for numeric values. When the Get object loses input focus, a type
+conversion is performed on the contents of the edit buffer to provide a
+value with the original data type. This value is assigned to the
+variable <i>&lt;VarName&gt;</i>. The variable <i>&lt;VarName&gt;</i> can belong to any
+storage class (LOCAL, STATIC, PRIVATE, PUBLIC or a field variable). When
+an array is referenced in the variable, the array element operator must
+be included as well as the numeric indexes clearly identifying the array
+element. The Get object then edits the value in this array element.
+</p><p class="Para">The condition <i>&lt;blPreValid&gt;</i> can be specified using the option WHEN,
+either in the form of a logical expression or in the form of a code
+block returning a logical value. If this is specified, the Get object
+receives input focus during the READ command only when the expression
+<i>&lt;blPreValid&gt;</i> returns the value .T. (true). Otherwise, this Get
+object is skipped. If a code block is specified, the Get object is
+passed to it as an argument.
+</p><p class="Para">When either the option VALID or the option RANGE is included, data
+validation occurs when the user attempts to leave the entry field. This
+occurs just before the Get object loses the input focus. The condition
+specified in the VALID option can be a logical expression or a code
+block, just like the condition for the WHEN option. If a code block is
+specified, it is passed the Get object as an argument. The Get object
+only loses input focus when the expression or code block
+<i>&lt;blPostValid&gt;</i> returns the value .T. (true). When an upper and
+lower limit are defined for the input value using RANGE, the edited
+value must be within these limits. Otherwise, the Get object remains
+active and the cursor remains in the corresponding entry field.
+</p><p class="Para">If the option RANGE is used for data validation and an invalid value is
+input, a message appears in the SCOREBOARD area of the screen (uppermost
+screen row). A message also appears if an invalid date is input for a
+date value. The display of messages can be included or suppressed using
+the command SET SCOREBOARD ON | OFF.
+
+</p><a id="REF-07980-0500"></a><p class="Para"><b>Assignments using @...GET during READ</b>
+
+</p><p class="Para">The value in the edit buffer of the current Get object is assigned to
+the variable <i>&lt;VarName&gt;</i> when the user attempts to leave the input
+field (see the command READ for information about navigation keys). The
+assignment occurs before VALID or RANGE conditions are tested. An
+assignment also occurs when a key or an event is tied to a code block
+(see SetKey(), SET KEY TO or SetAppEvent()). In a procedure called from
+such a code block, the variable <i>&lt;VarName&gt;</i> can be explicitly
+assigned a value if it is visible. This value is copied into the edit
+buffer of the current Get object after termination of the procedure.
+</p><p class="Para">If the user ends the editing procedure by pressing the Esc key, the
+original value is assigned to the variable <i>&lt;VarName&gt;</i>. Data
+validation using the expression defined in the VALID option is not
+performed and the READ command terminates. The ability of the Esc key to
+act as a termination key can be set using the command SET ESCAPE ON |
+OFF.
+</p>
+<h3 class="Heading" id="REF-07980-0530"><a name="Example">@...GET </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-07980-0530"></a><pre class="Code">// In the example, various variables are initialized.
+// They can be edited by Get objects created with
+// different options.
+
+   PROCEDURE Main
+      LOCAL cString := "Xbase++"
+      LOCAL dDate   := Date()
+      LOCAL lBoolean:= .F.
+      LOCAL nNumber := 11123.45
+      LOCAL cText   := "A very long character string"
+
+      @ 2, 2 SAY "Character  :" GET cString
+      @ 3, 2 SAY "Date value :" GET dDate ;
+                              RANGE Date(),Date()+365
+
+      @ 4, 2 SAY "Boolean    :" GET lBoolean ;
+                            PICTURE "Y"
+
+      @ 5, 2 SAY "Number     :" GET nNumber ;
+                               WHEN lBoolean ;
+                              VALID nNumber &gt; 1000
+
+      @ 6, 2 SAY "Scroll     :" GET cText ;
+                              COLOR "N/BG,W+/B" ;
+                            PICTURE "@S10"
+      READ
+
+   RETURN
+</pre><h3 class="Heading" id="REF-07980-0540"><a name="Example">@...GET using VALID code block </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, a code block which passes the Get
+// object to a function is specified using the VALID
+// option. In this function, a value is assigned
+// to the variable using the method :varPut() and can then
+// be edited from the Get object.
+
+   PROCEDURE Main
+      LOCAL GetList := {}
+      LOCAL cString := Space(12)
+
+      @ 10, 10 SAY "Character value:" GET cString ;
+                                VALID {|oGet| DefaultValue(oGet) }
+      READ
+   RETURN
+
+   FUNCTION DefaultValue( oGet )
+
+      IF Empty( oGet:Buffer )           // edit buffer is empty
+         oGet:varPut( "Default value" ) // assign default value
+      ENDIF
+
+   RETURN .T.                           // validation is .T. (true)
+
+</pre><h3 class="Heading" id="REF-07980-0550"><a name="Example">@...GET using field variables </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, two Get objects are created which edit
+// data from different work areas
+
+   PROCEDURE Main
+
+      USE Customer ALIAS Cust NEW
+      APPEND BLANK
+
+      USE Invoice ALIAS Inv NEW
+      APPEND BLANK
+
+      @ 10,10 SAY "CustomerNo:" GET Cust-&gt;CustomerNo
+      @ 11,10 SAY " InvoiceNo:" GET Inv-&gt;InvNo
+      READ
+
+      CLOSE DATABASES
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Cmd_Qout.html">?|??</a>
+<br>
+<a href="Cmd_SAY.html">@...SAY</a>
+<br>
+<a href="Cmd_CLEAR.html">@...CLEAR</a>
+<br>
+<a href="Col().html">Col()</a>
+<br>
+<a href="../xppcref/Get().html">Get()</a>
+<br>
+<a href="GetNew().html">GetNew()</a>
+<br>
+<a href="GetReader().html">GetReader()</a>
+<br>
+<a href="PCol().html">PCol()</a>
+<br>
+<a href="PRow().html">PRow()</a>
+<br>
+<a href="QOut()_QQOut().html">QOut() | QQOut()</a>
+<br>
+<a href="READ.html">READ</a>
+<br>
+<a href="ReadModal().html">ReadModal()</a>
+<br>
+<a href="Row().html">Row()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+STD.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>MEMVAR</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-01350-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-01360-0000" href="PARAMETERS.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-01340-0000" href="LOCAL.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="MEMVAR.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="MEMVAR.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('MEMVAR.html#Example')">Example</a>
+</li>
+<li>
+<a href="MEMVAR.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">MEMVAR</h1>
+<a id="REF-01350-0010"></a><p class="descr">Declares variables of the storage class PRIVATE or PUBLIC.
+
+</p>
+<a name="syntax" /><pre class="Syntax">MEMVAR &lt;MemvarName,...&gt;
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;MemvarName,...&gt;
+</dt><dd><p class="Para"><i>&lt;MemvarName,...&gt;</i> is a comma separated list of variable names which
+are created at runtime as PRIVATE or PUBLIC variables.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The MEMVAR statement declares variables for the compiler as dynamic
+memory variables. Such variables belong to the storage class PRIVATE or
+PUBLIC, and are generated at runtime. With MEMVAR, the compiler can
+resolve references for variables which were neither declared as LOCAL or
+STATIC nor are preceded by an alias name and alias operator. The
+variables in the list <i>&lt;MemvarName,...&gt;</i> are implicitly aliased with
+MEMVAR-&gt;, the alias for dynamic memory variables. MEMVAR only applies to
+variables which are referenced at compile time and not at runtime with
+the macro operator (&amp;).
+</p><p class="Para">The maximum length of a variable name in the list <i>&lt;MemvarName,...&gt;</i>
+is not limited, but only the first 255 characters are significant.
+Variables names must consist of alphanumeric characters and the first
+character cannot be numeric. The underscore (_) is permitted as a
+special character.
+</p><p class="Para">The MEMVAR statement must precede any executable statements in the
+functions or procedures in which it is used. Its scope is the function
+or procedure in which it occurs. When the MEMVAR statement occurs at the
+beginning of the file, prior to any executable statement, its scope is
+the entire PRG file. It serves exclusively for the declaration of
+variables and does not create them or verify their existence. The
+variables are created by the statement PARAMETERS, PRIVATE or PUBLIC. A
+runtime error occurs if a MEMVAR is referenced prior to being created.
+</p><p class="Para">The MEMVAR statement serves for the correct compile time referencing of
+variables that do not have alias identifiers, and that are not declared
+as LOCAL, STATIC or as field variables. The /W compiler switch will
+cause warnings about ambiguous variables to be displayed during
+compilation.
+</p>
+<h3 class="Heading" id="REF-01350-0100"><a name="Example">MEMVAR usage </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example illustrates the working of the MEMVAR statement.
+// Two PRIVATE variables are created which have
+// the same name as two field variables.
+
+PROCEDURE Main
+      MEMVAR Lastname, firstname
+      PRIVATE Lastname := "Smith" , ;
+              Firstname:= "John"
+
+        USE Customer ALIAS Cust NEW
+
+        ? Lastname                     // Result: Smith
+        ? Cust-&gt;Lastname               // Result: Jones
+
+        ? Firstname                    // Result: John
+        ? Cust-&gt;Firstname              // Result: Michael
+
+        CLOSE Cust
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="FIELD.html">FIELD</a>
+<br>
+<a href="LOCAL.html">LOCAL</a>
+<br>
+<a href="PRIVATE.html">PRIVATE</a>
+<br>
+<a href="PUBLIC.html">PUBLIC</a>
+<br>
+<a href="STATIC.html">STATIC</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

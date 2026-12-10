@@ -1,0 +1,205 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Str()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-07460-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-09530-0000" href="Str2Unicode().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-09080-0000" href="STORE.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="Str().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="Str().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('Str().html#Example')">Example</a>
+</li>
+<li>
+<a href="Str().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">Str()</h1>
+<a id="REF-07460-0010"></a><p class="descr">Converts the value of a numeric expression to a character string.
+
+</p>
+<a name="syntax" /><pre class="Syntax">Str( &lt;nValue&gt;, [&lt;nLength&gt;], [&lt;nDecimals&gt;] ) --&gt; cString
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nValue&gt;
+</dt><dd><p class="Para"><i>&lt;nValue&gt;</i> is a numeric expression whose value is converted to a
+character string.
+</p></dd><dt>&lt;nLength&gt;
+</dt><dd><p class="Para"><i>&lt;nLength&gt;</i> specifies the length of the character string returned.
+The length includes the sign character, decimal point and decimal
+places.
+</p></dd><dt>&lt;nDecimals&gt;
+</dt><dd><p class="Para"><i>&lt;nDecimals&gt;</i> specifies the number of decimal places for the
+returned character string.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function Str() formats a numeric value <i>&lt;nValue&gt;</i> as a character
+string. The length of the character string returned from Str() depends
+on the optional arguments <i>&lt;nLength&gt;</i> and <i>&lt;nDecimals&gt;</i>. When
+neither of the arguments are included, the numeric value is formatted
+according to the following rules:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Default formatting of Str()</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Numeric expression</td>
+
+<td class="xpprefcoltitle">Length of the return character string</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>Expressions/Constants</td>
+<td>At least ten digits plus decimal places</td>
+</tr>
+
+<tr>
+<td>Field variable</td>
+<td>Field length including decimal places</td>
+</tr>
+
+<tr>
+<td>Month()/Day()</td>
+<td>3 digits</td>
+</tr>
+
+<tr>
+<td>RecNo()</td>
+<td>7 digits</td>
+</tr>
+
+<tr>
+<td>Val()</td>
+<td>At least 3 digits</td>
+</tr>
+
+<tr>
+<td>Year()</td>
+<td>5 digits</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">
+The conversion function Str() converts a numeric value to a character
+string. It resembles the function Transform() which converts a value to
+a character string according to a given formatting mask. Str() works
+according to firm rules and only converts numeric values to character
+strings. Str() is frequently used when numeric values are output or when
+a character value and a numeric value must be combined in an index
+expression.
+</p><p class="Para">Str() formats numeric values and depends on the optional arguments
+<i>&lt;nLength&gt;</i> and <i>&lt;nDecimals&gt;</i>. The numeric value is rounded when
+<i>&lt;nDecimals&gt;</i> is less than the number of decimal places in
+<i>&lt;nValue&gt;</i>. The default value for <i>&lt;nDecimals&gt;</i> is zero. This
+means that if this argument is missing, <i>&lt;nValue&gt;</i> is first rounded
+to an integer and then changed to a character string. When the value for
+<i>&lt;nLength&gt;</i> is smaller than the number of places in front of the
+decimal point of <i>&lt;nValue&gt;</i>, Str() returns asterisks (*) in place of
+digits (as with a numeric overflow).
+</p><p class="Para">Val() is the reverse of the function Str() and converts a character
+string to a numeric value.
+</p>
+<h3 class="Heading" id="REF-07460-0160"><a name="Example">Str() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example shows various return values of Str() depending
+// on the optional arguments 'nLength' and 'nDecimals'
+
+   PROCEDURE Main
+      LOCAL  nValue:= 678.9136
+
+      ? Str(nValue)               // result:        678.9136
+
+      ? Str(nValue, 1 )           // result: *
+      ? Str(nValue, 2 )           // result: **
+      ? Str(nValue, 3 )           // result: 679
+      ? Str(nValue, 4 )           // result:  679
+      ? Str(nValue, 5 )           // result:   679
+
+      ? Str(nValue, 5, 1 )        // result: 678.9
+      ? Str(nValue, 6, 2 )        // result: 678.91
+      ? Str(nValue, 7, 3 )        // result: 678.914
+      ? Str(nValue, 8, 4 )        // result: 678.9136
+
+      ? Str(nValue, 10, 0)        // result:        679
+      ? Str(nValue, 10, 1)        // result:      678.9
+      ? Str(nValue, 10, 2)        // result:     678.91
+      ? Str(nValue, 10, 3)        // result:    678.914
+      ? Str(nValue, 10, 4)        // result:   678.9136
+
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="StrZero().html">StrZero()</a>
+<br>
+<a href="Transform().html">Transform()</a>
+<br>
+<a href="Val().html">Val()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

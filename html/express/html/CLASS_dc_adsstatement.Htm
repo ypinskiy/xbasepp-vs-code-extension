@@ -1,0 +1,38 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_adsstatement()</h2>
+<h3>A class for connecting a SQL SELECT cursor to a Work Area</h3>
+DC_AdsStatement() is used to accept a SQL statement and create 
+a SQL cursor that can be navigated with standard DBE navigation 
+methods, like dbSkip(), dbGotop(), @ DCBROWSE, etc.  This uses 
+a new feature of Xbase++ 1.9 that really simplifies the process 
+of using SQL queries in an Xbase++ application.  Nothing else 
+is needed except the ADSDBE and Xbase++ 1.9.  
+
+<h3>Syntax:</h3><pre>DC_AdsStatement():New(&#060cStatement&#062, ;
+                      &#060oSession&#062, ;
+                      [<a href=#dc_adsstatement:nLockingMode>&#060nLockingMode&#062</a>], ;
+                      [<a href=#dc_adsstatement:nIndexMode>&#060nIndexMode&#062</a>]) -&#062 oStatement
+
+</pre>
+<h3>Notes:</h3>The ADSDBE must be loaded before calling this function.
+<h3>Examples:</h3><pre>cServer := DC_Path(AppName(.t.)) + 'sample.add'
+
+oSession := DC_AdsSession( cServer )
+
+TEXT INTO cStatement
+SELECT * FROM XTEST
+ENDTEXT
+
+oStatement := DC_AdsStatement():new(cStatement)
+cAlias := oStatement:execute()
+Browse()
+
+oStatement:close()
+oSession:disConnect()
+</pre>
+<h3>Files:</h3><pre>_DCADS.PRG, DCLIPX.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_adsrunsql.HTM">DC_AdsRunSQL()</A>
+</pre>
+</html>

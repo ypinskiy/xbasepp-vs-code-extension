@@ -1,0 +1,64 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_hunt()</h2>
+<h3>Hunt for a record by search all indexes</h3>
+ DC_Hunt() is a method of Seeking a record by searching all open
+ index files or tags for the value entered.  This is the
+ quickest method of finding information by scanning all the keys
+ for the first match.  The value entered is automatically
+ converted to the proper "type" to perform the seek.  For
+ example, if you entered DC_Hunt(12.5), only numeric indexes
+ will be seeked, or if you enter DC_Hunt('01/02/03'), only date
+ indexes will be seeked.  If you enter an expression, such as 
+ DC_Hunt('DATE()-30'), then only the indexes that match the 
+ type of the expression entered will be seeked.<br><br> Using DC_Hunt() is the fastest method of finding information
+ in a large database that uses many index keys.  It is recommended
+ that you build a set of keys for all fields that you want to
+ include in the DC_Hunt() operation.  This can be accomplished
+ easily by using the INDEX FIELDS command to create a set of
+ tags all at one time.<br><br>
+<h3>Syntax:</h3><pre>DC_Hunt( <a href=#dc_hunt:cValue>&#060cValue&#062</a> | &#060cExpression&#062, ;
+         [<a href=#dc_hunt:lResume>&#060lResume&#062</a>], ;
+         [<a href=#dc_hunt:lDispMsg>&#060lDispMsg&#062</a>] ) -&#062 NIL
+
+
+</pre>
+<h3>Returns:</h3><pre> Nil.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_hunt:cValue"></a>&#060cValue&#062 is the value to find.
+
+&#060cExpression&#062 is an expression that produces a value to find.
+
+If no &#060cValue&#062 | &#060cExpression&#062 argument is passed, then the
+user will be prompted to enter a value.
+
+<a name="dc_hunt:lResume"></a>&#060lResume&#062 if .TRUE. will resume "hunting" for an index starting
+from the last index searched.  If .FALSE. (default) then the
+"hunting" process starts at the first index in the order of
+index files or tags.
+
+<a name="dc_hunt:lDispMsg"></a>&#060lDispMsg&#062 if .TRUE. will display a message if record not found
+(default).  IF .FALSe. will display no message - just leaves 
+file at EOF.
+
+
+
+
+</pre>
+<h3>Notes:</h3> HUNT automatically capitalizes the passed argument, so make sure that your character type indexes are UPPER() case.  When building index tags with INDEX FIELDS, this is accomplished automatically.<br><br>
+<h3>Examples:</h3><pre> . USE MAILLIST
+ . INDEX FIELDS LAST, FIRST, COMPANY, MAIL_DATE, SOURCE ;
+                TO MAILLIST.CDX
+ . DC_Hunt('COMP')
+ . DC_Hunt( nil, .t. )
+ . DC_Hunt( DATE() )
+ . DC_Hunt('LARRY')
+ . DC_Hunt('EGGHEAD')
+
+
+</pre>
+<h3>Files:</h3><pre>_DCHUNT.PRG, DCLIP2.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="INTERP_HUNT.HTM">HUNT</A>
+</pre>
+</html>

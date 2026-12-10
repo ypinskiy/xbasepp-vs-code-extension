@@ -1,0 +1,230 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Choosing the proper data type</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="PGDB-00190-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14B17";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="PGDB-00320-0000" href="Limitations.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="PGDB-00180-0000" href="Data_types_and_mappings.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Choosing the proper data type</span>
+<p class="Para"><a id="PGDB-00190-0010" name="PGDB-00190-0010"></a><span class="updated">Selecting the proper data type for a field in a table can sometimes be a
+difficult task. In general there are two kinds of considerations which drive
+this decision: the semantics of the field and the technical factors such 
+as performance and storage space. As a rule of thumb, always favor semantic 
+arguments over technical factors.  We will discuss this in more detail
+at the end of this chapter. The first part of this chapter will give the 
+developer a basic guide for choosing between the most common and most confusing 
+data types based on pure semantic considerations.
+
+</span></p><p class="Para"><b>Choosing the proper Numeric data type</b>
+</p><p class="Para"><a id="PGDB-00190-0030" name="PGDB-00190-0030"></a><span class="updated">The following decision diagram provides a guide for choosing the proper
+numeric data type. The first decision which needs to be made is about the
+characteristics of the value you want to store. If it is the price of a 
+product or the current amount in a bank account, then it is a currency value 
+and the <i>MONEY</i> type needs to be used. As a rule of thumb, when it comes to 
+financial data always use <i>MONEY</i> if it is a currency value, otherwise use 
+<i>NUMERIC</i>. 
+
+</span></p><p class="Para"><a id="PGDB-00190-0040" name="PGDB-00190-0040"></a><span class="updated">All other types of numeric values need to be first checked for their requirements 
+with regard to behavior in arithmetic operations. We need to ask if we require 
+exact arithmetic results or do we need a wide range of values.  Approximate 
+numeric values such as <i>DOUBLE</i>,<i>FLOAT</i> and <i>REAL</i> are perfect to represent
+very large or very small numbers, but this comes at the cost of exactness. Approximate 
+numeric data types do not store the exact values specified for some numbers.  They 
+store a very close approximation of the value, which is why they are called approximate. 
+In many applications this tiny difference between the specified value and the stored 
+approximation is not visible, but with arithmetic operations the difference becomes 
+noticeable because of the accumulating effect. Avoid using approximate numbers in 
+fields with which you want to do comparisons, specifically the = and &lt;&gt; operators. 
+It is best to use only &gt; and &lt; operators with approximate numbers. If you need 
+to use the equal or unequal operators you need to at least round both numbers before 
+the comparison.
+</span></p><p class="Para"><a id="PGDB-00190-0050" name="PGDB-00190-0050"></a><span class="updated">To decide if you need exact or approximate values, think about it as following: if you
+begin with numbers that are almost correct and do computations with them using other
+numbers which are almost correct, you can easily end up with a result that is not 
+even close to being correct.  Therefore, if you want to do computations with the values 
+stored in a field, use the exact numeric types such as <i>NUMERIC</i> and <i>INTEGER</i>.
+</span></p><p class="Para">If you need an exact numeric type, check first if there is a need for a scale. If so, 
+choose <i>NUMERIC</i>, otherwise use <i>INTEGER</i> for a scale of 0.
+
+</p><center class="single_bitmap"><img class="single_bitmap" src="../img/choosing-numeric-data-type.gif"></center>
+<p class="Para"><b>Choosing the proper Character data type</b>
+
+</p><p class="Para"><a id="PGDB-00190-0090" name="PGDB-00190-0090"></a><span class="updated">Choosing the proper character type is straightforward. First you need to consider the 
+length of the character data you want to store. If it is not unlimited, the next question
+is whether the length of the character data is fixed or variable in length but with a 
+fixed maximum length. Lastname and Address, for example, are candidates which have a
+variable length but for practical reasons are restricted to a maximum size. Therefore,
+<i>VARYING CHARACTER</i> is the proper type for them. A two-letter country code, a ZIP Code, 
+or even a phone number are entities which are standardized and have fixed lengths, so using 
+the <i>CHARACTER</i> type is the correct choice.  Also, as a rule of thumb, use the <i>CHARACTER</i> 
+type for primary-keys or foreign-keys of character data.
+
+
+</span></p><p class="Para"><a id="PGDB-00190-0100" name="PGDB-00190-0100"></a><span class="updated">In the event your character data is unlimited in length, you need to check if your 
+character data has some structure. A free comment text, for example, has basically
+no structure, therefore the <i>TEXT</i> data type is the proper choice. However, other 
+textual information may have some underlying structure.  If you can identify a structure 
+and don't want to store the information in a separate table, setup an XML file-format 
+and use the <i>XML</i> character type.  The PostgreSQL server does validate your XML input 
+data for well-formedness and allows you to perform XPath queries inside the <i>XML</i> data 
+in your <i>SELECT</i> statements. Therefore stored information can be queried by structure 
+and content. Validation against a schema or dtd however needs to be done by your application.
+
+</span></p><center class="single_bitmap"><img class="single_bitmap" src="../img/choosing-character-data-type.gif"></center>
+<p class="Para"><b>Choosing the proper Temporal data type</b>
+</p><p class="Para"><a id="PGDB-00190-0130" name="PGDB-00190-0130"></a><span class="updated">The process to decide which temporal data type should be used, such as 
+<i>DATE</i>, <i>TIME</i>, <i>DATETIME</i>/<i>TIMESTAMP</i> or <i>INTERVAL</i>, 
+is outlined in the decision diagram below. The first question to ask when 
+choosing the proper temporal type is whether you are dealing with an event or 
+a duration. 
+</span></p><p class="Para"><a id="PGDB-00190-0140" name="PGDB-00190-0140"></a><span class="updated">An event is always a point in time. A point in time can be a day or a specific
+minute of a day. If you need to store an event, the next question is if the event 
+is an on-time event.  Is the event recurring?  If it is recurring daily 
+use the <i>TIME</i> type.  For any other resolution you need to create your own 
+representation using a <i>NUMERIC</i> or <i>INTEGER</i> data type because the SQL 
+standard does not provide us with a "DAYOFWEEK" or "DAYOFMONTH" data type. Resist 
+using the <i>INTERVAL</i> type for these kinds of recurring events.
+</span></p><p class="Para"><a id="PGDB-00190-0150" name="PGDB-00190-0150"></a><span class="updated">If the event is a one-time event, the next question is about the resolution. If the 
+event occurs on a specific day use the <i>DATE</i> type. If the event occurs at a specific 
+time of day use the <i>DATETIME</i> type.  Avoid thinking "the more precise the better" and
+using DATETIME for an invoice date - think about the consequences in your logic. How 
+would you determine all invoices of a specific date? All your queries and comparisons 
+become more complex than necessary. Stay with the resolution you really need to store 
+the point in time.
+</span></p><p class="Para"><a id="PGDB-00190-0160" name="PGDB-00190-0160"></a><span class="updated">If the value to be stored is not an event, you need to ask if it is a duration. 
+Durations are expressed using the <i>INTERVAL</i> type. An Interval can be "1h" or 
+"5days 4hours 20seconds", the <i>INTERVAL</i> type supports microsecond, millisecond, second, 
+minute, hour, day, week, month, year, decade, century and millenium as units to specify 
+an interval. 
+</span></p><p class="Para"><a id="PGDB-00190-0170" name="PGDB-00190-0170"></a><span class="updated">The interval type is only good for a duration, there is no starting point. If you need
+to describe a period, use a <i>DATETIME</i> field to specify the starting point in time 
+and an <i>INTERVAL</i> field to specify the duration of the period.
+
+</span></p><center class="single_bitmap"><img class="single_bitmap" src="../img/choosing-temporal-data-type.gif"></center>
+<p class="Para"><a id="PGDB-00190-0190" name="PGDB-00190-0190"></a><span class="updated"><b>Semantic considerations</b>
+</span></p><p class="Para"><a id="PGDB-00190-0200" name="PGDB-00190-0200"></a><span class="updated">So far, all decisions regarding the proper data type have been based on semantic
+considerations. In fact, with data it is all about the meaning of the data. 
+Lets look further into the meaning.  A <i>NUMERIC</i> with a scale of 4 and the <i>MONEY</i>
+data type behave identically, so from a purely technical point of view there is no 
+difference in behavior, storage requirements or performance.  They are technically 
+identical but in terms of semantics they are different. Anyone reading your tables 
+schema almost instantly realizes that a field with the <i>MONEY</i> type is about 
+currency values. Therefore using the <i>MONEY</i> type for your currency values is the 
+only way to go for a simple reason - it documents that the value in this field 
+is a currency-value. Again, it is all about the meaning of your data!
+
+</span></p><p class="Para"><b>Technical considerations</b>
+</p><p class="Para"><a id="PGDB-00190-0220" name="PGDB-00190-0220"></a><span class="updated">Technical considerations are often the first thing many technical people think about 
+when choosing a field type. This is natural; technical skills are a core strength
+of a developer, so there can sometimes be a tendency to make it the most important 
+factor, or even the only factor, in the decision process.
+</span></p><p class="Para"><a id="PGDB-00190-0230" name="PGDB-00190-0230"></a><span class="updated">That said, it is important to consider the storage requirements, related performance
+effects, indexing characteristics, foreign key relationships, and so forth when choosing 
+a column type. But only in the second step and ONLY if you really know what you are
+doing. As a rule of thumb, increasing performance by upgrading hardware is always cheaper
+and easier than trying to increase your database performance by tweaking its data types. 
+</span></p><p class="Para"><a id="PGDB-00190-0240" name="PGDB-00190-0240"></a><span class="updated">In addition, using sub-optimal data types for performance or storage reasons leads 
+generally to more complex code in the business logic, which in turn increases the
+number of errors in the application. So from a software quality point of view, 
+upgrading hardware is again the cheaper and safer choice.
+</span></p><p class="Para"><a id="PGDB-00190-0250" name="PGDB-00190-0250"></a><span class="updated">We will now look into some of the basic assumptions developers tend to make 
+when it comes to tweaking database performance by selecting specific data types.
+</span></p><p class="Para"><a id="PGDB-00190-0260" name="PGDB-00190-0260"></a><span class="updated"><b>The SMALLINT pitfall:</b> Developers often think they can increase performance by 
+using SMALLINT instead of the INTEGER data type. This is because the SMALLINT only uses 
+2 bytes instead of 4 bytes, effectively saving memory and storage space on disk. 
+Unfortunately this is not always true. When it comes to calculations it may more 
+likely become the reverse because the access of a SMALLINT value in memory costs 
+multiple CPU cycles compared to accessing an INTEGER value. Other developers may argue 
+that the amount of data to be read from the hard disk is lower when it comes to a 
+SMALLINT compared to an INTEGER. Unfortunately, the world is no longer that black 
+and white.  With current hardware, the performance is mostly restricted by the way 
+main memory is organized and how multiple cores can access that memory.  While pure 
+disk i/o was critical in the past, with today's multiple gigabytes of main memory 
+a lot of table data can be efficiently held in memory, ready for processing your 
+queries.  The point here is that the effect of your performance tweaking 
+activities largely depends on the underlying hardware, and in some cases may even 
+lead to a performance decrease instead of the anticipated increase.
+</span></p><p class="Para"><a id="PGDB-00190-0270" name="PGDB-00190-0270"></a><span class="updated"><b>The VARCHAR versus TEXT trap:</b> Another example of technical considerations 
+driving the decision is the VARCHAR versus TEXT debate. Specifically in the context 
+of the PostgreSQL server, there is no performance difference between these types. 
+Therefore, the developer's line of reasoning often is "I can get unlimited capacity 
+with identical performance, so I should favor TEXT over VARCHAR". A better train of 
+thought would be "this data has a variable length but there is some type of maximum 
+street-name length which makes sense in the real world of address labels". The 
+unlimited length of TEXT is useless in this case, so the "limited" length is the 
+better choice here.
+</span></p><p class="Para"><a id="PGDB-00190-0280" name="PGDB-00190-0280"></a><span class="updated">In other words, one mindset thinks lack of control over data size makes the data size very 
+important. The second thinks that lack of control makes the data size irrelevant. A good
+example in practice of the latter thought process would be a simple data browser or 
+form generator which derives preferred user-interface-components from field-types. Having 
+a VARCHAR for address ensures that XbpSLE() is used, while for a TEXT column an XbpMLE() 
+is used. If all fields such as address, city and comments are of type TEXT, then the form 
+looks very unpleasant for the users.
+</span></p><p class="Para"><a id="PGDB-00190-0290" name="PGDB-00190-0290"></a><span class="updated">To sum it up, increasing performance or reducing storage requirements is possible by
+tweaking data types. But to do it right, a lot of experiments for each specific case
+need to be done. Of course, all of these tweaks are in almost all cases only valid
+for specific hardware used with your specific application. Therefore, if ever, tweaking 
+data types should be considered as a last resort and therefore the second step, and 
+never as a part of the initial design process of your database.
+
+</span></p><p class="Para"><b>Some final comments</b>
+
+</p><p class="Para"><a id="PGDB-00190-0310" name="PGDB-00190-0310"></a><span class="updated">Try to avoid using the SMALLINT and REAL data types. Those data types are here for 
+historical reasons and the amount of storage you are theoretically saving is 
+insignificant. In addition, on the downside you are introducing additional complexity 
+into your application's code to deal with these types. REAL numbers behave differently 
+than DOUBLE numbers when it comes to arithmetic results, and a SMALLINT does not match 
+with the INTEGER behavior because of the different ranges.
+
+</span></p><p class="Para"><a id="PGDB-00190-0320" name="PGDB-00190-0320"></a><span class="updated">Unfortunately there are various misconceptions with the temporal data types provided
+in SQL DBMS systems. Even the SQL standard is extremely ambiguous on that. Let's consider
+a datetime type.  Without a timezone the information stored is always incorrect
+if used at a different geographical location. The time data type makes, in general,
+no sense at all as it is more like an interval than a specific point in time. And when 
+it comes to modelling the real world, most systems fail to handle 23:59:60 which 
+is the the so called leap-second time. So what to do? First, when using any of these
+types we need to make careful decisions. Second, forget about using TIME with TIMEZONE 
+and TIMESTAMP without TIMEZONE. Those types are totally useless in a database. Choosing 
+the proper temporal type becomes easy by asking a few questions about the meaning
+of the data and how it will be used.  Do not use TIMESTAMP without TIMEZONE, there is 
+no benefit in it.  Also never use TIME with TIMEZONE as this will always be incorrect.
+
+</span></p><p class="Para"><a id="PGDB-00190-0330" name="PGDB-00190-0330"></a><span class="updated">Use the BOOLEAN type for logical flags if required, but always check to be sure 
+there are really only the two states. If you are not sure, use a single or two letter 
+abbreviation for a status-code which you hold in a separate table. Do not use BIT(1) 
+as a logical value - this will make your queries more complex than required.
+
+
+
+
+
+</span></p></div><!-- id="content" -->
+</body>
+</html>

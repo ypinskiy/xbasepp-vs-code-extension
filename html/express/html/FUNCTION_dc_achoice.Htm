@@ -1,0 +1,151 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_achoice()</h2>
+<h3>A Dual-Mode replacement for ACHOICE()</h3>
+ DC_ACHOICE() is a Dual-mode replacement for AChoice().  When
+ the GUI flag is ON, DC_ACHOICE() functions similiar to
+ AChoice() except that it is displayed in GUI mode.  When the
+ GUI flag is OFF, DC_ACHOICE() functions identical to ACHOICE()
+ except it is also activated by a mouse.  The left button of the 
+ mouse is used to select the item in the window.  The right button 
+ or double-clicking works  identical to the ENTER key.<br><br> In TEXT mode, Hot keys can be activated by passing an array of 
+ screen coordinates (mouse-buttons) and key definitions.<br><br> In TEXT mode, an options array is used to define scroll-bars, 
+ colors, exit options, title, drag options, etc.<br><br> An optional array of Help-Codes may be passed for context-
+ specific help on any selected item with the F1 key.
+
+<h3>Syntax:</h3><pre>DC_AChoice ( <a href=#dc_achoice:nTop>&#060nTop&#062</a>, &#060nLeft&#062, &#060nBottom&#062, &#060nRight&#062, ;
+             <a href=#dc_achoice:aMenuItems>&#060aMenuItems&#062</a>, ;
+             [<a href=#dc_achoice:aSelItems>&#060aSelItems&#062</a>], ;
+             [<a href=#dc_achoice:cUserFunc>&#060cUserFunc&#062</a> | &#060bUserFunc&#062], ;
+             [<a href=#dc_achoice:nInitialItem>&#060nInitialItem&#062</a>], ;
+             [<a href=#dc_achoice:nWindowRow>&#060nWindowRow&#062</a>], ;
+             [<a href=#dc_achoice:aButtons>&#060aButtons&#062</a>], ;
+             [<a href=#dc_achoice:aOptions>&#060aOptions&#062</a>], ;
+             [<a href=#dc_achoice:aHelpCodes>&#060aHelpCodes&#062</a>], ;
+             [<a href=#dc_achoice:aMenu>&#060aMenu&#062</a>], ;
+             [<a href=#dc_achoice:lAttachMenu>&#060lAttachMenu&#062</a>] ) -&#062 nPosition
+
+
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_achoice:nTop"></a>&#060nTop&#062, &#060nLeft&#062, &#060nBottom&#062, &#060nRight&#062 are the screen 
+coordinates.
+
+<a name="dc_achoice:aMenuItems"></a>&#060aMenuItems&#062 is an array of character strings to include
+in the pick-list.
+
+<a name="dc_achoice:aSelItems"></a>&#060aSelItems&#062 is an array of logical values.  There is one
+element in this optional array for each element in 
+&#060aMenuItems&#062.  Each element in &#060aSelItems&#062 that is a
+.TRUE. will make the item in the window a "selectable"
+item, otherwise it will be a non-selectable item and will
+be displayed in "grayed" form.
+
+<a name="dc_achoice:cUserFunc"></a>&#060cUserFunc&#062 | &#060bUserFunc&#062 is the name of an optional User-Defined
+function to call on exception keystrokes.  See the Clipper 
+documentation of ACHOICE() for more information on how to use 
+a UDF.  If the parameter is passed as a character string then
+the function must be a PUBLIC, not STATIC function.
+
+<a name="dc_achoice:nInitialItem"></a>&#060nInitialItem&#062 is the item to high-light in the window on
+startup.
+
+<a name="dc_achoice:nWindowRow"></a>&#060nWindowRow&#062 is the item to display as the first item in
+the pick-list.
+
+<a name="dc_achoice:aButtons"></a>&#060aButtons&#062 is an array of mouse-keys that conforms to the 
+specification for DC_MOUSEKEY().   See DC_MOUSEKEY() for
+more information.
+
+<a name="dc_achoice:aOptions"></a>&#060aOptions&#062 is a multi-dimensional array of the following 
+options:
+
+Element  Type   Description
+-------  ----   ----------------------------------------------
+  [1]     L     If .TRUE. will display a scrollbar and box
+                around the menu items.
+  [2]     A     A sub-array of colors to use if element [1] is
+                .FALSE.  If passed as a NIL then the Clipper
+                default colors will be used.
+
+                Element  Type  Description
+               -------  ----  ----------------------------
+                 [1]       C   Menu items color
+                 [2]       C   Select bar color
+                 [3]       C   Frame/scrollbar color
+                 [4]       C   Spare
+                 [5]       C   Unselectable items color
+
+  [3]     C     Title on top of box.  Default is none.
+  [4]     L     If .TRUE. then the operator will be allowed to
+                drag the box with the mouse. Default is .FALSE.
+  [5]     L     If .TRUE. then the display will be restored
+                upon exit, otherwise it will remain.
+  [6]     L     If .TRUE. then the frame, scroll-bar and title
+                will be painted, otherwise only the items will
+                be painted.
+  [7]     L     If .TRUE. then after painting the scroll-bar,
+                items and frame, DC_ACHOICE() will exit without
+                waiting for a key or mouse-click.
+
+<a name="dc_achoice:aHelpCodes"></a>&#060aHelpCodes&#062 is an array of character string HELP CODES.
+There is one element in this optional array for each element in 
+&#060aMenuItems&#062.  The HELP CODE will be passed on to the 
+DC_HelpF1() function for context-specific help if the operator
+presses F1 on a selected item.
+
+<a name="dc_achoice:aMenu"></a>&#060aMenu&#062 is an array defining a Top-Bar/Pull-Down menu. This
+array must conform to the specification for the array passed
+to the DC_MENUMAIN() function.   This Top-Bar menu will be
+painted at the screen coordinates defined in the menu if 
+<a name="dc_achoice:lAttachMenu"></a>&#060lAttachMenu&#062 is .FALSE. or directly attached to the top of 
+the pick-list window if &#060lAttachMenu&#062 is .FALSE. (default).
+The menu will be energized if the operator presses a key
+matching one of the hightlighted characters in the menu, or
+if the mouse is clicked on one of the top-bar menu items.
+The menu array must contain code-blocks for each menu item
+to execute functions based on the menu selection.  See 
+DC_MENUMAIN() for more information.
+
+
+</pre>
+<h3>Examples:</h3><pre> local nChoice
+ local aButtons := { { 17,13,17,18,'C'},;
+                     { 18,13,18,18,'D'},;
+                     { 19,13,19,18,'M'} }
+ local aDir := directory()
+ set key asc('C') to myfunc
+ set key asc('D') to myfunc
+ set key asc('M') to myfunc
+ cls
+ @5,10 to 20,30
+ @16,11 to 16,29
+ @17,13 say 'Copy'
+ @18,13 say 'Delete'
+ @19,13 say 'Move'
+ aDir := dc_aconvert( aDir )
+ nChoice := DC_ACHOICE( 6,11,15,29,aDir[1],,,,,aButtons )
+ set key asc('C') to
+ set key asc('D') to
+ set key asc('M') to
+ return
+
+ function myfunc
+
+ @ 22,10 say ''
+ do case
+   case lastkey() = asc('C')
+     ?? 'C button pressed'
+   case lastkey() = asc('D')
+     ?? 'D button pressed'
+   case lastkey() = asc('M')
+     ?? 'M button pressed'
+ endcase
+ return nil
+</pre>
+<h3>Files:</h3><pre>_DCACHOI.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_dbchoice.HTM">dc_dbchoice()</A>
+   <A HREF="FUNCTION_dc_readapick.HTM">dc_readapick()</A>
+   <A HREF="FUNCTION_dc_apick.HTM">dc_apick()</A>
+</pre>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Loops</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-00500-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BGR";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-00510-0000" href="Exceptions_and_error_handling.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-00490-0000" href="Branching.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Loops</span>
+<a id="REF-00500-0010"></a><p class="Para">
+The control structure "program loop" allows repeated execution of
+specific program sections. Xbase++ recognizes two sets of statements for
+loops: the <i>DO WHILE...ENDDO</i> and the <i>FOR...NEXT</i> statements. The
+DO WHILE loop tests a condition and repeats the section of program code
+as long as the condition returns the logical value <i>.T.</i> (true). The
+FOR loop is an iterative control structure that repeats a program
+section a specified number of times. Both control structures are
+described as follows:
+
+</p><pre class="Code">      DO WHILE &lt;condition&gt;     FOR &lt;nStart&gt;:=1 TO &lt;nEnd&gt; [STEP &lt;nStep&gt;]
+         &lt;CodeA&gt;                  &lt;CodeA&gt;
+         IF &lt;condition1&gt;          IF &lt;condition1&gt;
+            LOOP                     LOOP
+         ELSEIF &lt;condition2&gt;      ELSEIF &lt;condition2&gt;
+            EXIT                     EXIT
+         ENDIF                    ENDIF
+         &lt;CodeB&gt;                  &lt;CodeB&gt;
+      ENDDO                    NEXT
+</pre>
+<p class="Para">The DO WHILE loop is the simpler form of program looping because it
+tests only one condition each time the program repeats the loop. If the
+condition returns the value <i>.F.</i> (false) when the DO WHILE statement
+is first reached, the loop is not executed at all. Otherwise the program
+code appearing between <i>DO WHILE</i> and <i>ENDDO</i>, is executed
+repeatedly until the condition returns the value <i>.F.</i>.
+</p><p class="Para">The FOR loop changes a counter variable by a specific value after each
+cycle through the loop. The loop is terminated as soon as the value of
+the counter variable exceeds a maximum (or goes under a minimum) value.
+</p><p class="Para">Within both of these control structures the statements <i>LOOP</i> and
+<i>EXIT</i> may be included. <i>LOOP</i> causes the immediate return to the
+opening statement of the loop (<i>FOR..</i> or <i>DO WHILE...</i>) skipping
+any remaining code within the loop. This allows parts of the loop to be
+excluded in certain repetitions. The statement <i>EXIT</i> immediately
+terminates the loop without any further testing of the condition or
+counter variable.
+</p><p class="Para">An example for a simple DO WHILE loop is shown in the following code.
+Keyboard input is read as long as the user does not press either the
+"Y" or the "N" key. If the user presses the "Y" key the program
+terminates, otherwise it continues:
+
+</p><pre class="Code">      cKey := " "
+      ? "Do you want to terminate the program? Y/N"
+
+      DO WHILE .NOT. cKey $ "nNyY"     // logical WHILE condition
+         cKey := Chr(Inkey(0))         // read keyboard
+      ENDDO                            // end loop
+
+      IF cKey $ "yY"
+         QUIT
+      ENDIF
+</pre>
+<p class="Para">An example of a typical use for DO WHILE loops is sequentially
+traversing data records in files after opening them using a
+DatabaseEngine.
+</p><p class="Para">FOR loops are used when the number of times a program section will be
+repeated is known. Each FOR loop contains an initialization part where
+the start value is assigned to the counter variable and where the final
+value (comparison value) for the counter is defined. In the following
+example, the end value is the constant <i>10</i> but it can also be a
+variable or an expression:
+</p><pre class="Code">      nTotal    := 0                  // start value for total
+      nFactorial:= 1                  // start value for factorial
+
+      FOR i:=1 TO 10
+         nTotal     += i              // calculate total 1-10
+         nFactorial *= i              // calculate factorial of 10
+      NEXT
+
+      ? i                             // result: 11
+      ? nTotal                        // result: 55
+      ? nFactorial                    // result: 3628800
+</pre>
+<p class="Para">By default, the counter variable is incremented by the value <i>1</i>
+after each pass through the loop. The optional keyword <i>STEP</i>
+specifies the value by which the counter variable is changed after each
+pass through the loop. If a negative value is specified, the loop
+counter is decremented. In this case, the start value must be greater
+than the end value. Decrementing is shown in the next example which
+totals all even numbers between 10 and 1:
+
+</p><pre class="Code">      nTotal    := 0                  // start value for total
+
+      FOR i:=10 TO 1 STEP -2          // only even numbers
+         nTotal     += i              // calculate total 1-10
+      NEXT
+
+      ? i                             // result: 0
+      ? nTotal                        // result: 30
+</pre>
+<p class="Para">A very important area where FOR loops are used in programming is
+handling arrays. Within an iterative loop each array element can be
+sequentially accessed. The following code shows an example:
+
+</p><pre class="Code">      aChar := {"A","B","C","D","E"}
+
+      FOR i:=1 TO 5
+         ?? aChar[i]                  // result: ABCDE
+      NEXT
+</pre>
+<p class="Para">
+</p></div><!-- id="content" -->
+</body>
+</html>

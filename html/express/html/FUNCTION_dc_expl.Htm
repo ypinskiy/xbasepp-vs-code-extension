@@ -1,0 +1,99 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_expl()</h2>
+<h3>Explode a Text or GUI dialogue window</h3>
+ DC_EXPL() is a Dual-Mode function that is used to explode a 
+ dialogue box on the screen.  In TEXT mode, this function is 
+ a front-end to DC_EXPLODE() that uses pre-defined system
+ colors which are part of the DCCOLOR color array.  See 
+ DCCOLOR.CH for a definition of the color manifest constants.
+ In GUI mode, it creates a GUI dialogue window.  In both
+ modes, it returns an array of information that is passed to
+ compatible Dual-Mode functions like DC_Say(), DC_Cls(), and
+ DC_Impl().<br><br> DC_EXPL() also stores the array of screen information in a
+ static array so the functions DC_Say(), DC_Cls() and DC_Impl()
+ can be called without passing the screen array. 
+
+<h3>Syntax:</h3><pre>DC_Expl( <a href=#dc_expl:nStartRow>&#060nStartRow&#062</a>, ;
+         <a href=#dc_expl:nStartCol>&#060nStartCol&#062</a>, ;
+         <a href=#dc_expl:nEndRow>&#060nEndRow&#062</a>, ;
+         <a href=#dc_expl:nEndCol>&#060nEndCol&#062</a>, ;
+         [<a href=#dc_expl:cTitle>&#060cTitle&#062</a>], ;
+         [<a href=#dc_expl:lNoShadow>&#060lNoShadow&#062</a>], ;
+         [<a href=#dc_expl:lPaintOnly>&#060lPaintOnly&#062</a>], ;
+         [<a href=#dc_expl:lCenter>&#060lCenter&#062</a>], ;
+         [<a href=#dc_expl:lRelative>&#060lRelative&#062</a>], ;
+         [<a href=#dc_expl:cFont>&#060cFont&#062</a>], ;
+         [<a href=#dc_expl:lGui>&#060lGui&#062</a>] ) -&#062 aObject 
+
+
+</pre>
+<h3>Returns:</h3><pre> An array of information about the screen object that is used
+ with DC_Say(), DC_Cls() and DC_Impl().
+
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_expl:nEndCol"></a><a name="dc_expl:nEndRow"></a><a name="dc_expl:nStartCol"></a><a name="dc_expl:nStartRow"></a>&#060nStartRow&#062, &#060nStartCol&#062, &#060nEndRow&#062, &#060nEndCol&#062 are the screen
+coordinates, relative to 0,0 of the physical screen.
+
+<a name="dc_expl:cTitle"></a>&#060cTitle&#062 is the title heading on the top of the dialogue box.
+If no argument is given, then there will be no title area.
+
+<a name="dc_expl:lNoShadow"></a>&#060lNoShadow&#062 if .TRUE. will prevent the shadow from being
+created. Default is .FALSE. (shadow enabled).  This parameter
+is used in TEXT mode only.
+
+<a name="dc_expl:lPaintOnly"></a>&#060lPaintOnly&#062 if .TRUE. will paint the box on the screen but not
+perform the "exploding" process.  Default is .FALSE. (explode).
+This parameter is used in TEXT mode only.
+
+<a name="dc_expl:lCenter"></a>&#060lCenter&#062 will center the dialogue box on the screen and use
+the coordinates only for determining the height and width
+of the window.
+
+<a name="dc_expl:lRelative"></a>&#060lRelative&#062 if .TRUE. (default) assumes that coordinates
+passed by DC_SAY() to this window are relative to location
+0,0 of the window, otherwise they are relative to 0,0 of
+the screen.
+
+<a name="dc_expl:cFont"></a>&#060cFont&#062 is a valid font name for this window.  This font will
+be used as the default for all Says in this window via DC_SAY().
+If no font parameter is passed, the default it 10.Courier.
+This parameter is used in GUI mode only.
+
+<a name="dc_expl:lGui"></a>&#060lGui&#062 is used to override the setting of DC_GUI().  If &#060lGui&#062
+is .TRUE. then this will be a GUI dialogue.  IF &#060lGui&#062 is 
+.FALSE. it will be a TEXT dialogue, otherwise it will follow
+the setting of DC_GUI().
+ 
+
+
+
+</pre>
+<h3>Notes:</h3> Use DC_EXPLMODE(.f.) to disable the exploding process when you want screens to display "instantly" instead of "explode".<br><br> This is particularly useful when running the application on a slower computer.<br><br> Use DC_ALTSHADOW(.t.) to display the shadow on the right  side of the box.
+<h3>Examples:</h3><pre> -- Example 1 --
+
+ aSaveScreen := DC_EXPL( 10,10,12,70, ' Enter a command ' )
+ cCommand := SPACE(50)
+ @ 11,12 get cCommand
+ read
+ dc_impl( aSaveScreen )
+
+ -- Example 2 --
+
+ aSaveScreen :=  ;
+     DC_EXPL( 10,10,15,70,'A Gui SAY Window',,,,,,.t. )
+ dc_say(aSaveScreen,2,5,'This is 3/5')
+ dc_say(aSaveScreen,4,10,'This is 4/10')
+ dc_impl(aSaveScreen)
+
+   
+</pre>
+<h3>Files:</h3><pre>_DCEXPL.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_say.HTM">dc_say()</A>
+   <A HREF="FUNCTION_dc_cls.HTM">dc_cls()</A>
+   <A HREF="FUNCTION_dc_impl.HTM">dc_impl()</A>
+   <A HREF="FUNCTION_dc_explode.HTM">dc_explode()</A>
+   <A HREF="FUNCTION_dc_implode.HTM">dc_implode()</A>
+</pre>
+</html>

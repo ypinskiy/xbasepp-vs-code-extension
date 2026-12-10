@@ -1,0 +1,118 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Data Access Methods</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="PGDB-00300-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14B1Y";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="PGDB-00310-0000" href="Tables_Indexes_on_the_SQL_Server.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="PGDB-00290-0000" href="Overview.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Data Access Methods</span>
+<p class="Para"><a id="PGDB-00300-0010" name="PGDB-00300-0010"></a><span class="updated">The PostgreSQL DatabaseEngine has a hybrid character which is reflected by its capability
+to access data on the PostgreSQL server using different data access and data management 
+methods. In the following chapters we will outline each of these methods and describe the 
+scenarios for which they are best suited.
+</span></p><p class="Para"><a id="PGDB-00300-0020" name="PGDB-00300-0020"></a><span class="updated">As shown below, the PostgreSQL DatabaseEngine provides two different data access/management 
+methods: ISAM/navigational and SQL/relational.  Index-Sequential-Acess-Method (ISAM) is a 
+navigational data access method and therefore is able to support any feature of the well known 
+DBF/NTX/CDX/DBT/FPT DatabaseEngines. All Xbase++ Data Manipulation and Data Definition (DML/DDL)
+Language functions and commands are supported. The Standard Query Language/SQL access methods 
+allow the use of SQL92 commands to manage and access data. SQL result-sets of queries are 
+reflected in workareas. SQL commands can be sent to the PostgreSQL server using Universal-SQL 
+or Pass-Through-SQL.
+
+</span></p><p class="Para"><a id="PGDB-00300-0030" name="PGDB-00300-0030"></a><span class="updated">Universal-SQL, as the name implies, is a universal SQL syntax. Universal-SQL is
+available for other DatabaseEngines such as DBF/FPT Engines and for the Advantage 
+Database Server (ADSDBE). This makes it possible to write once but run against any of 
+the given datasources.  This is of course not possible with SQL in general because
+every Database vendor has its own proprietary extensions and syntax. In addition,
+Universal-SQL is an extension of the standard Xbase++ language. Therefore support from
+the compiler and tool chain is provided. Besides that, no restrictions apply, so
+local variables or user-defined-functions can be used inside SQL statements, which of
+course is not possible in other development languages.
+</span></p><p class="Para">Pass-Through-SQL, on the other hand, is simple to understand as a transparent way
+to send any SQL command, even the most proprietary, to the PostgreSQL server. As
+the name implies, SQL commands get passed through to the SQL server without being
+touched by the Xbase++ runtime. This way, even future commands not known today
+can be supported.
+
+</p><p class="Para"><a id="PGDB-00300-0050" name="PGDB-00300-0050"></a><span class="updated"><b>Note:</b> The PostgreSQL DatabaseEngine supports the mixing of different data access methods
+inside your application, on a single connection or even against the same tables. Therefore
+it is a good idea to leave your existing business logic as it is - just reuse your code in the
+context of the PostgreSQL server, and for performance reasons write only your new queries 
+using Universal-SQL select statements. There are no restrictions in mixing the different
+data access and data management strategies provided by the DatabaseEngine.
+
+</span></p><center class="single_bitmap"><img class="single_bitmap" src="../img/pgdbe-dataccess.gif"></center>
+<p class="Para"><b>The ISAM Emulation Engine</b>
+</p><p class="Para"><a id="PGDB-00300-0080" name="PGDB-00300-0080"></a><span class="updated">The ISAM Emulation Engine is responsible for transforming all navigational operations into
+appropriate SQL statements. The engine manages the order of records based on the hidden
+field __record or by using the related index column. Index columns not only store the key-value,
+they also store the tuple (keyvalue,__record) - this way logical orders with same key-values 
+are ordered in physical order as the ISAM/navigational model requires. To avoid repeat SQL
+select operations against the SQL server, the Emulation Engine has an internal record-cache
+which uses multi-pages with a maximum lifetime organized in a most recent used list. The 
+intelligent record-cache is required to avoid repeated SQL select operations against the
+SQL server. Search operations, either by record-number or key-value, are first attempted 
+against the record-cache.  If the lifetime of the data is not exceeded, the cache
+data is used, otherwise the cache-page gets reloaded and the entire snapshot is invalidated.
+
+</span></p><p class="Para"><a id="PGDB-00300-0090" name="PGDB-00300-0090"></a><span class="updated">Besides the basic navigational operations, the Emulation Engine also handles deleted filtering,
+filters in general, and scope operations. All of these are considered logical extensions to the
+where clause when composition of the proper select statement is done by the emulation engine.
+
+</span></p><p class="Para">To increase statement execution performance, the Emulation Engine performs statement
+preparation (creation of execution plan) and in many cases only needs to change the
+parameters of a query to present the proper data load to the client.
+
+</p><p class="Para"><a id="PGDB-00300-0110" name="PGDB-00300-0110"></a><span class="updated">Table and record level locking are emulated using an inter-process communication between 
+the client stations, thereby avoiding the use of flags in the storage of the table. Only
+successful table or record locks are maintained by the connection-identifier on a per
+table or per record case. The result of this approach is that the locking emulation
+is not only faster than traditional locking using the file-system, it becomes fairly 
+distributed and lock owners can be identified.
+
+</span></p><p class="Para"><a id="PGDB-00300-0120" name="PGDB-00300-0120"></a><span class="updated">Bulk operations such as pack, zap or index rebuilds are done using batched SQL statements.
+This means the Emulation Engine creates packets of SQL statements which get sent together
+to the SQL server instead of performing a client/server round trip for each record update. 
+With this approach even a pack operation performs very well.
+
+</span></p><p class="Para"><b>The SQL Statement rewriter</b>
+</p><p class="Para"><a id="PGDB-00300-0140" name="PGDB-00300-0140"></a><span class="updated">The purpose of the SQL Statement Rewriter can be described as follows: Take any Universal-SQL 
+statement and rewrite its syntax to conform to the specific requirements of the connected 
+SQL Server. In addition, take any expression and remove all side effects. This means that 
+an expression using a local variable or a user-defined function is rewritten to the proper 
+expression syntax of the SQL server. In addition, the value of the local variable or the 
+result of the execution of the user-defined function is transformed into a literal value 
+conforming to the syntax of the SQL server. The SQL Statement Rewriter is very efficient 
+and the overhead, compared to the SQL statement execution time, is on average less than 1%,
+which can be considered insignificant. 
+
+</span></p></div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Oracle 8.1</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="ODBC-00230-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CRR";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="ODBC-00240-0000" href="SQL_Anywhere_5_0.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="ODBC-00220-0000" href="Excel_spread_sheet.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Oracle 8.1</span>
+<p class="Para">The connection to an Oracle DBMS requires the Oracle Client to be installed
+on a client computer. This software must be configured using data that is
+also required for the ODBC data source. The following steps describe the
+configuration of the Oracle Client:
+
+</p><p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+1.
+</span>
+Start the configuration assistant via "Start -&gt;Programs -&gt;Oracle Home
+-&gt;Network Administration -&gt;Net8 Easy Config".
+
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+2.
+</span>
+Enter a new Net Service Name, e.g. "MyOracle8" and click Continue. Note:
+the Net Service Name is required lateron for the ODBC data source, or the
+connection string. 
+
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+3.
+</span>
+Choose the appropriate communication protocol and click Continue. Note:
+TCP/IP is usually the right choice.
+
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+4.
+</span>
+Enter the host name of the computer where the Oracle Server is installed,
+and make sure that the correct port number is used. The default port number
+can be left unchanged unless the server is configured differently.
+Click Continue.
+
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+5.
+</span>
+As service name, enter the name of the global database you wish to access,
+e.g. "ORA8.YOURDB", and click Continue. Note: The database name is defined
+on the server side.
+
+
+</p>
+<p CLASS="details" style="padding-left:3em">
+<span CLASS="label" style="white-space:nowrap; min-width:3em;margin-left:-3em">
+6.
+</span>
+Click Test to check if the Oracle Client configuration is correct. Then
+click Finish.
+
+
+</p>
+</table><br>
+<p class="Para">When the Oracle Client is correctly configured, the service name must
+be used for connecting to the server. The following code is an example
+using "MyOracle8" as the service name. It accesses the DEMO database
+and uses the Customer table contained in this database.
+
+</p><pre class="Code">   // ORACLE81.PRG
+   #include "Odbcdbe.ch"
+
+   PROCEDURE Main
+      LOCAL cConnect, oSession
+   
+      cConnect := "DBE=ODBCDBE" 
+      cConnect += ";DRIVER=ORACLE ODBC DRIVER"
+      cConnect += ";DBQ=MyOracle8"
+      cConnect += ";UID=John"
+      cConnect += ";PWD=Camelot"
+   
+      oSession := DacSession():new( cConnect )
+   
+      IF oSession:isConnected()
+         USE DEMO.Customer
+         Browse()
+         USE
+         oSession:disconnect()
+      ENDIF
+   RETURN
+</pre>
+</div><!-- id="content" -->
+</body>
+</html>

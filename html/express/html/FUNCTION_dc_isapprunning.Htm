@@ -1,0 +1,55 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_isapprunning()</h2>
+<h3>Test if an application is running</h3>
+DC_IsAppRunning() is used to determine if an Xbase++ application
+is already running.
+
+<h3>Syntax:</h3><pre>DC_IsAppRunning( <a href=#dc_isapprunning:cClass>&#060cClass&#062</a>, ;
+                 <a href=#dc_isapprunning:cTitle>&#060cTitle&#062</a>, ;
+                 [<a href=#dc_isapprunning:cFile>&#060cFile&#062</a>], ;
+                 [<a href=#dc_isapprunning:lRestore>&#060lRestore&#062</a>] ) -&#062 lStatus
+</pre>
+<h3>Returns:</h3><pre>A logical .TRUE. if the application window is running, .FALSE.
+otherwise.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_isapprunning:cClass"></a>&#060cClass&#062 is the class name of the window.  This is usually
+"XbpDialog".  If the application window is an XbpCrt() window,
+then use the class name "XbpPmtClass".
+
+<a name="dc_isapprunning:cTitle"></a>&#060cTitle&#062 is the title of the Window.  
+
+<a name="dc_isapprunning:cFile"></a>&#060cFile&#062 is the file name of the Window.  If this parameter is
+not use, then the &#060cTitle&#062 parameter must be used.
+
+<a name="dc_isapprunning:lRestore"></a>&#060lRestore&#062 if .TRUE. will set focus to the found application
+window.
+</pre>
+<h3>Examples:</h3><pre>// MYAPP.EXE
+
+#INCLUDE "dcdialog.CH"
+
+FUNCTION Main()
+
+LOCAL GetList := {}, dDate := Date(), oDate
+
+IF DC_IsAppRunning('XbpDialog',,'MYAPP.EXE',.t.)
+  RETURN .f.
+ENDIF
+
+@ 0,0 DCSAY 'My Test Dialog' GET dDate POPUP {|d|DC_PopDate(d)} ;
+   SAYSIZE 0 GETOBJECT oDate
+
+DCREAD GUI FIT ADDBUTTONS TITLE 'Enter the Date' ;
+   EVAL {|o|o:setInputFocus := {||SetAppFocus(oDate)} }
+
+RETURN .t.
+
+* -------------
+
+PROC AppSys()
+RETURN
+</pre>
+<h3>Files:</h3><pre>_DCFUNCT.PRG, DCLIPX.DLL</pre>
+</html>

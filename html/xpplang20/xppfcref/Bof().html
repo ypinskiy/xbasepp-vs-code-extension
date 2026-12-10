@@ -1,0 +1,124 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Bof()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-03470-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-07430-0000" href="BOr().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-03400-0000" href="BinaryName().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="Bof().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="Bof().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('Bof().html#Example')">Example</a>
+</li>
+<li>
+<a href="Bof().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">Bof()</h1>
+<a id="REF-03470-0010"></a><p class="descr">Determine whether the beginning of the file was reached.
+
+</p>
+<a name="syntax" /><pre class="Syntax">Bof() --&gt; lBof
+</pre>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of Bof() is .T. (true) when an attempt has been made
+to move the record pointer within a work area in front of the first
+logical data record. Otherwise, .F. (false) is returned. When no file
+is open in the work area, the function returns .F. (false). When no
+data records are available, Bof() returns the value .T. (true).
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<a id="REF-03470-0060"></a><p class="Para">
+The database function Bof() determines whether the beginning of the
+file in a work area has been reached. Each work area has its own
+Begin-Of-File (BOF) status which is set to the value .T. (true) when an
+attempt is made to move the record pointer in front of the first
+logical record. In this case, the record pointer remains at the first
+logical record and Bof() returns the value .T. until the record pointer
+is moved. The BOF status can only be set to .T. by the command SKIP or
+the function DbSkip(). When the function is used without the alias
+operator, it returns the BOF status for the current work area.
+</p>
+<h3 class="Heading" id="REF-03470-0070"><a name="Example">Bof() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, two files are opened and the use
+// of Bof() is demonstrated with and without the
+// alias operator.
+
+   PROCEDURE Main
+      USE Customer NEW
+      USE Invoice  NEW
+      ? Alias()                 // result: INVOICE
+      ? RecNo()                 // result: 1
+      ? Bof()                   // result:.F.
+
+      SKIP -1
+      ? RecNo()                 // result: 1
+      ? Bof()                   // result:.T.
+
+      GOTO RecNo()
+      ? RecNo()                 // result: 1
+      ? Bof()                   // result:.F.
+
+      Customer-&gt;(DbSkip(-1))
+      ? Customer-&gt;(RecNo())    // result: 1
+      ? Customer-&gt;(Bof())      // result:.T.
+
+      CLOSE DATABASES
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DbSkip().html">DbSkip()</a>
+<br>
+<a href="Eof().html">Eof()</a>
+<br>
+<a href="SKIP.html">SKIP</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

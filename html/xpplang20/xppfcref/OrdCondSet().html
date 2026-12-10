@@ -1,0 +1,191 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>OrdCondSet()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-06540-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-06550-0000" href="OrdCount().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-06530-0000" href="OrdBagName().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="OrdCondSet().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="OrdCondSet().html#seealso">See also</a>
+</li>
+<li>
+<a href="OrdCondSet().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">OrdCondSet()</h1>
+<a id="REF-06540-0010"></a><p class="descr">Sets the conditions used to create indexes with OrdCreate().
+
+</p>
+<a name="syntax" /><pre class="Syntax">OrdCondSet( [&lt;cForCondition&gt;]  , ;
+            [&lt;bForCondition&gt;]  , ;
+            [&lt;lAllRecords&gt;]    , ;
+            [&lt;bWhileCondition&gt;], ;
+            [&lt;bOption&gt;]        , ;
+            [&lt;nStep&gt;]          , ;
+            [&lt;xnRecNo&gt;]        , ;
+            [&lt;nNext&gt;]          , ;
+            [&lt;xnRecord&gt;]       , ;
+            [&lt;lRest&gt;]          , ;
+            [&lt;lDescend&gt;]       , ;
+            [&lt;lCandidate&gt;]     , ;
+            [&lt;lSubIndex&gt;]      , ;
+            [&lt;lCustom&gt;] ) --&gt; NIL
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cForCondition&gt;
+</dt><dd><p class="Para"><i>&lt;cForCondition&gt;</i> is a logical expression in the form of a character
+string defining the condition for data records to be included in an
+index (the FOR option of the command INDEX ON). The FOR condition is
+permanently stored in the index file.
+</p></dd><dt>&lt;bForCondition&gt;
+</dt><dd><p class="Para"><i>&lt;bForCondition&gt;</i> is a code block which contains the FOR condition in
+executable form.
+</p></dd><dt>&lt;lAllRecords&gt;
+</dt><dd><p class="Para"><i>&lt;lAllRecords&gt;</i> is a logical expression specifying whether the index
+includes all data records of the database file. The default value is
+.T. (the ALL option in the command INDEX ON).
+</p></dd><dt>&lt;bWhileCondition&gt;
+</dt><dd><p class="Para"><i>&lt;bWhileCondition&gt;</i> is a code block containing a condition as a
+logical expression (the WHILE option in the command INDEX ON). As long
+as the code block returns the value .T. (true), index values are added
+to the index. As soon as the value .F. (false) is returned, creation of
+the index is terminated.
+</p><p class="Para"><b>Note:</b> This parameter is supported by
+the DatabaseEngines <a id="REF-10020-0000" href="../xppdbes/NTXDBE_(ORDER_component).html">NTXDBE</a>
+and <a id="REF-10040-0000" href="../xppdbes/CDXDBE_(ORDER_component).html">CDXDBE</a>.
+</p></dd><dt>&lt;bOption&gt;
+</dt><dd><p class="Para"><i>&lt;bOption&gt;</i> is a code block executed during the index generation
+after each <i>&lt;nStep&gt;</i> data records (the EVAL option in the command
+INDEX ON). If the code block returns the value .F., indexing is
+terminated.
+</p><p class="Para"><b>Note:</b> This parameter is ignored by
+the DatabaseEngines <a id="REF-10020-0000" href="../xppdbes/NTXDBE_(ORDER_component).html">NTXDBE</a>
+and <a id="REF-10040-0000" href="../xppdbes/CDXDBE_(ORDER_component).html">CDXDBE</a>.
+</p></dd><dt>&lt;nStep&gt;
+</dt><dd><p class="Para"><i>&lt;nStep&gt;</i> is a positive integer determining how many data records are
+processed between calls to the code block <i>&lt;bOption&gt;</i> (the EVERY
+option in the command INDEX ON).
+</p><p class="Para"><b>Note:</b> This parameter is ignored by
+the DatabaseEngines <a id="REF-10020-0000" href="../xppdbes/NTXDBE_(ORDER_component).html">NTXDBE</a>
+and <a id="REF-10040-0000" href="../xppdbes/CDXDBE_(ORDER_component).html">CDXDBE</a>.
+</p></dd><dt>&lt;xnRecNo&gt;
+</dt><dd><p class="Para"><i>&lt;xnRecNo&gt;</i> is the record ID of the initial data record from which
+the code block <i>&lt;bWhileCondition&gt;</i> is executed and the counter for
+<i>&lt;nNext&gt;</i> is incremented. Normally, the value <i>&lt;xnRecNo&gt;</i> is the
+return value of the function RecNo().
+</p></dd><dt>&lt;nNext&gt;
+</dt><dd><p class="Para"><i>&lt;nNext&gt;</i> is a positive integer specifying how many data records
+after <i>&lt;xnRecNo&gt;</i> should be included in the index (the NEXT option in
+the command INDEX ON). If <i>&lt;nNext&gt;</i> is missing, the index is created
+for all records up to the last data record.
+</p></dd><dt>&lt;xnRecord&gt;
+</dt><dd><p class="Para"><i>&lt;xnRecord&gt;</i> is the record ID of an individual data record to be
+included in the index. The index then only contains this one data
+record.
+</p></dd><dt>&lt;lRest&gt;
+</dt><dd><p class="Para"><i>&lt;lRest&gt;</i> is a logical expression specifying whether the index is to
+be created from the current data record up to the last data record and
+corresponds to the REST option in the command INDEX ON.
+</p></dd><dt>&lt;lDescend&gt;
+</dt><dd><p class="Para"><i>&lt;lDescend&gt;</i> is a logical expression. When the value is .T. (true),
+an index in descending order is created.
+</p></dd><dt>&lt;lCandidate&gt;
+</dt><dd><p class="Para"><i>&lt;lCandidate&gt;</i> is a logical expression. When the value is .T. (true),
+a candidate index is created. A candidate index is an index that never
+permits duplicate values on the specified fields/expression. The name
+"Candidate" refers to the status of the index; since candidate indexes
+prohibit duplicate values, they qualify as "candidates" to be selected
+as the primary index on a table. You can create multiple candidate indexes
+for a table.
+</p></dd><dt>&lt;lSubIndex&gt;
+</dt><dd><p class="Para"><i>&lt;lSubIndex&gt;</i> is a logical expression. When the value is .T. (true),
+a sub-index is created. Sub-indexes use the current filter/scope and/or order
+to determine which keys are to be inserted into the index. 'Normal' indexes add
+all records from the associated table to the index if no FOR condition
+was specified. Sub-indexes are designed to ease query processing and to
+calculate and/or re-order sub-sets.
+</p></dd><dt>&lt;lCustom&gt;
+</dt><dd><p class="Para"><i>&lt;lCustom&gt;</i> is a logical expression. When the value is .T. (true),
+a custom index is created. After creation, Custom indexes are empty and the
+DatabaseEngine does not automatically maintain index keys. Instead the programmer
+has to add keys to and/or remove keys from an custom index using
+<a id="REF-06670-0000" href="OrdKeyAdd().html">OrdKeyAdd()</a> and <a id="REF-06690-0000" href="OrdKeyRemove().html">OrdKeyRemove()</a>
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of OrdCondSet() is always NIL.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The index function OrdCondSet() sets optional conditions used in
+creating an index with the function OrdCreate(). Normally one does not
+need to directly use the function in a program, since the command INDEX
+is easier to use and is translated by the preprocessor into function
+calls to OrdCondSet() and OrdCreate().
+</p><p class="Para"><b>Note:</b> Not each setting that can be defined with OrdCondSet() is
+supported by each DatabaseEngine. After an index is created with
+OrdCreate() or DbCreateIndex(), all settings defined with OrdCondSet()
+are discarded.
+</p>
+<a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="INDEX.html">INDEX</a>
+<br>
+<a href="OrdCreate().html">OrdCreate()</a>
+<br>
+<a href="OrdIsDescend().html">OrdIsDescend()</a>
+<br>
+<a href="OrdIsUnique().html">OrdIsUnique()</a>
+<br>
+<a href="OrdIsCandidate().html">OrdIsCandidate()</a>
+<br>
+<a href="OrdIsCustom().html">OrdIsCustom()</a>
+<br>
+<a href="OrdIsSubIndex().html">OrdIsSubIndex()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

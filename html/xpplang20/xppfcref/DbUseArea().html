@@ -1,0 +1,179 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DbUseArea()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04670-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04680-0000" href="DbZap().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04660-0000" href="DbUpdate().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DbUseArea().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DbUseArea().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DbUseArea().html#Example')">Example</a>
+</li>
+<li>
+<a href="DbUseArea().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DbUseArea()</h1>
+<a id="REF-04670-0010"></a><p class="descr">Opens a database file in a work area.
+
+</p>
+<a name="syntax" /><pre class="Syntax">DbUseArea( [&lt;lNewArea&gt;]        , ;
+           [&lt;cDBE&gt;|&lt;oSession&gt;] , ;
+            &lt;cFileName&gt;        , ;
+           [&lt;cAlias&gt;]          , ;
+           [&lt;lShared&gt;]         , ;
+           [&lt;lReadonly&gt;]  )  --&gt; NIL
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;lNewArea&gt;
+</dt><dd><p class="Para"><i>&lt;lNewArea&gt;</i> is a logical value specifying whether a new work area
+is selected before the database file is opened. Including
+<i>&lt;lNewArea&gt;</i> is optional and the default value is .F. (false). If
+<i>&lt;lNewArea&gt;</i> contains the value .T. (true), a file is opened in a
+free work area.  Otherwise, all open files in the work area where the
+file <i>&lt;cFileName&gt;</i> will be opened are first closed.
+</p></dd><dt>&lt;cDBE&gt;
+</dt><dd><p class="Para"><i>&lt;cDBE&gt;</i> optionally specifies the data base engine (DBE) used to
+manage the files in the desired work area. It is a character string
+containing the name of the DBE. If <i>&lt;cDBE&gt;</i> is not specified, the DBE
+defined as the default with DbeSetDefault()is used.
+</p></dd><dt>&lt;oSession&gt;
+</dt><dd><p class="Para"><i>&lt;oSession&gt;</i> optionally specifies the Session context for the operation.
+<i>oSession</i> is an object of DacSession() or any derived class. If
+<i>oSession</i> is not specified the current session of the current thread is used.
+</p></dd><dt>&lt;cFileName&gt;
+</dt><dd><p class="Para"><i>&lt;cFileName&gt;</i> is a character string containing the name of the file
+to open. <i>&lt;cFileName&gt;</i> can contain drive and/or path information.
+The default extension is predetermined by the database engine (DBE)
+used to open the file. The default file extension of the DBFDBE is
+".DBF".
+</p></dd><dt>&lt;cAlias&gt;
+</dt><dd><p class="Para">The argument <i>&lt;cAlias&gt;</i> specifies the alias name used to identify the
+work area. It is an optional character value. When  <i>&lt;cAlias&gt;</i> is not
+specified the alias name is created from the file name <i>&lt;cFileName&gt;</i>.
+Each individual alias name may be in use for only one work area.
+</p></dd><dt>&lt;lShared&gt;
+</dt><dd><p class="Para"><i>&lt;lShared&gt;</i> is an optional value specifying whether concurrent access
+to the file is allowed. It is a logical value which is significant in
+multi-user applications. If <i>&lt;lShared&gt;</i> contains the value .T.
+(true), the file is opened in the SHARED mode permitting concurrent
+access. If &lt;lShared&gt; is missing, the setting SET EXCLUSIVE ON | OFF is
+used as the default value.
+</p></dd><dt>&lt;lReadonly&gt;
+</dt><dd><p class="Para"><i>&lt;lReadonly&gt;</i> is an optional logical value specifying the write
+access to the file being opened. When <i>&lt;lReadonly&gt;</i> contains the
+value .T. (true), only read access is allowed and no data can be written
+into the file. The default value is .F. (false), meaning that the file
+is opened with read and write privileges.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of DbUseArea() is always NIL.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The database function DbUseArea() opens a database file in a work area
+and selects the area as the current work area. If <i>&lt;lNewArea&gt;</i>
+contains the value .T. (true),  DbUseArea() selects a free work area
+before opening the file. If <i>&lt;lNewArea&gt;</i> is not specified, all files
+in the current work area are closed before the new file is opened in
+the work area.
+</p><p class="Para">The file is searched in the following directories: 1st) the DEFAULT directory; 2nd) if
+this is not defined, the current directory; 3rd) the directories
+defined with the PATH setting.
+</p><p class="Para">The command USE can be used instead of DbUseArea().
+</p><a id="REF-04670-0230"></a><p class="Para"><b>Open a database several times</b>
+
+</p><p class="Para">It is possible to open the same database file in different work areas.
+In this case each work area maintains its own record pointer and
+record locks must be set when writing data to a database field. If a
+database is opened more than once without specifying <i>&lt;cAlias&gt;</i>
+Xbase++ automatically creates a unique alias name. It is build from
+the file name followed by an underscore and the number of the selected
+work area ( &lt;cFileName&gt; + "_" + LTrim(Str(Select())) ).
+</p>
+<h3 class="Heading" id="REF-04670-0250"><a name="Example">Comparison between USE and DbUseArea() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example shows how to open a database file using both
+// the command and function syntax.
+
+   PROCEDURE Main
+
+      USE Invoice ALIAS Inv NEW
+
+      ? Alias()                 // result: INV
+
+      DbUseArea(.T., , "Customer", "Cust" )
+
+      ? Alias()                 // result: CUST
+
+      CLOSE DATABASES
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="CLOSE.html">CLOSE</a>
+<br>
+<a href="DbCloseArea().html">DbCloseArea()</a>
+<br>
+<a href="DbeSetDefault().html">DbeSetDefault()</a>
+<br>
+<a href="Select().html">Select()</a>
+<br>
+<a href="Set().html">Set()</a>
+<br>
+<a href="SET_DEFAULT.html">SET DEFAULT</a>
+<br>
+<a href="SET_PATH.html">SET PATH</a>
+<br>
+<a href="USE.html">USE</a>
+<br>
+<a href="../xppcref/DacSession().html">DacSession()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

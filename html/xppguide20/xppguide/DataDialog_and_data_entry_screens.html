@@ -1,0 +1,244 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DataDialog and data entry screens</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-01380-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BGD";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-01390-0000" href="Program_control_in_dialog_windows.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-01370-0000" href="A_DataDialog_class_for_integrating_databases.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">DataDialog and data entry screens</span>
+<a id="GUD-01380-0010"></a><p class="Para">
+Objects of the DataDialog class described in the previous section are
+appropriate for programming data entry screens in GUI applications. Each
+input screen is an independent window that is displayed as a child of
+the application window. In each child window (input screen) Xbase Parts
+are added to edit the database fields. Because they are separate
+windows, it is recommended that each entry screen be programmed in a
+separate routine. The tasks of this routine include opening all
+databases required for the entry screen, creating the child window
+(DataDialog), and adding the Xbase Parts needed for editing the database
+fields to the entry screen. In the example application MDIDEMO, two
+entry screens are programmed, one for customer data and one for parts
+data. The process of creating the data entry screen is the same in both
+cases. Sections of the program code from the file MDICUST.PRG are
+discussed below to illustrate various aspects significant when
+programming data entry screens:
+
+</p><pre class="Code">   ********************************************************************
+   * Customer Dialog
+   ********************************************************************
+   PROCEDURE Customer( nRecno )
+      LOCAL oXbp, oStatic, drawingArea, oDlg
+      FIELD CUSTNO, MR_MRS, LASTNAME, FIRSTNAME, STREET, CITY, ZIP , ;
+            PHONE , FAX   , NOTES   , BLOCKED  , TOTALSALES
+
+      IF ! OpenCustomer( nRecno )       // open customer database
+         RETURN
+      ENDIF
+
+      oDlg := DataDialog():new( RootWindow():drawingArea ,, ;
+                                {100,100}, {605,315},, .F.  )
+      oDlg:title := "Customer No: "+ LTrim( CUSTNO )
+      oDlg:icon  := ICON_CUSTOMER
+      oDlg:create()
+      /* ... */
+</pre>
+<p class="Para">The Customer() procedure creates a new child window in the MDI
+application where customer data can be edited. LOCAL variables are
+first declared to reference the Xbase Parts created and all of the
+database fields are identified to the compiler as field variables.
+Before the child window (DataDialog) is created, the required
+database(s) must be open. This occurs in the function OpenCustomer()
+which returns the value .F. (false) only if the customer database could
+not be opened. Opening the database might fail because another
+workstation has the file exclusively open or the file is simply not
+found.
+
+</p><p class="Para"><b>Note:</b> Testing for the existence of files should have already
+been done at startup in the Main procedure.
+
+</p><p class="Para">When the required file(s) can be opened, the dialog window is created.
+This is done using DataDialog class method <i>:new()</i> which generates
+a new instance of the DataDialog class. The parent of the new object is
+the drawing area (<i>:drawingArea</i>) of the application window created
+in AppSys() and returned by the user-defined function RootWindow(). As
+soon as the child window is created, the Resource ID for an icon must
+be entered into the instance variable <i>:icon</i>. This icon is
+displayed within the application window when the child window is
+minimized. In this example, the #define constant ICON_CUSTOMER is used.
+An icon is declared in a resource file and must be linked to the
+executable file using the resource compiler. If no icon ID is
+specified for a child window, the window contents in the range from
+point {0,0} to point {32,32} are used as the icon when the window is
+minimized. This means everything visible in the lower left corner of
+the child window up to the point {32,32} appears as the symbol for the
+minimized child window.
+
+</p><p class="Para">In the example program MDICUST.PRG, only the CUSTOMER.DBF database file
+needs to be opened. It is important for the customer database to be
+reopened each time the procedure Customer() is called. This is shown in
+the program code of the function OpenCustomer():
+
+</p><pre class="Code">   ********************************************************************
+   * Open customer database
+   ********************************************************************
+   FUNCTION OpenCustomer( nRecno )
+      LOCAL nOldArea := Select(), lDone := .F.
+
+      USE Customer NEW
+      IF ! NetErr()
+         SET INDEX TO CustA, CustB
+         IF nRecno &lt;&gt; NIL
+            DbGoto( nRecno )
+         ENDIF
+         lDone := .T.
+      ELSE
+         DbSelectArea( nOldArea )
+         MsgBox( "Database cannot be opened" )
+      ENDIF
+
+   RETURN lDone
+</pre>
+<p class="Para">Each instance of the DataDialog class (each data entry screen) manages
+its own work area. If the Customer() procedure is executed 10 times, 10
+data entry screens are created for customer data and the CUSTOMER.DBF
+file is opened 10 times. This rule is standard for event oriented GUI
+applications: <b>Each dialog opens its own database</b>. This requires
+some consideration for programmers coming from DOS procedural
+programming, since the same approach is not appropriate under DOS
+because of the 255 file handle limit. This limit does not exist under
+a 32bit operating system. Access to a single database file from several dialogs does
+require that protection mechanisms be implemented in the Xbase++
+application. The mechanisms for locking records or files is sufficient
+under Xbase++ so that when the program allows simultaneous access on a
+network, it will also handle the file being opened multiple times
+within a single application.
+</p><p class="Para">Each call to OpenCustomer() opens the customer database in a new work
+area and the method <i>DataDialog:create()</i> registers the dialog window
+in this new work area. From this point on, the DataDialog object is
+notified about each change in the work area (via the method
+<i>:notify()</i>) and can be assigned the appropriate XBPs (via
+<i>:editControls</i>) so that they can automatically be handled by the
+DataDialog methods. (Note for Clipper programmers: the expression USE
+Customer NEW is allowed in Xbase++ without specifying an alias name. If
+a database is opened multiple times, Xbase++ provides a unique alias
+name formed from the file name and the number of the current work area).
+</p><p class="Para">When the database is open and the DataDialog (the child window) is
+created, the most important processes for programming a data entry
+screen are nearly complete. Xbase Parts must still be added to the
+dialog window. These include both XBPs that contribute to the visual
+organization of the data entry screen (borders and text) and XBPs that
+allow access to database fields via <i>:dataLink</i>. This second group is
+primarily made up of objects from the classes XbpSLE, XbpCheckBox and
+XbpMLE. XbpSLE objects provide single line data entry fields,
+XbpCheckBox objects manage logical values and XbpMLE objects provide
+multiple line data entry fields that allow memo fields to be edited.
+Objects of the classes XbpSLE, XbpCheckBox and XbpMLE are sufficient to
+program the sections of data entry screens where database fields are
+edited.
+</p><p class="Para">Boxes that are displayed by XbpStatic objects are used to provide
+visually organization of data entry screens. Entry fields are not only
+visual separated when they appear in a box, but the fields can also be
+grouped in the program logic. The following program section shows
+another example of code defining a part of a data entry screen. This
+example is a continuation of the Customer() procedure:
+
+</p><pre class="Code">      // Get drawing area from dialog
+      drawingArea := oDlg:drawingArea
+
+      oStatic := XbpStatic():new( drawingArea ,, {12,227}, {579,58} )
+      oStatic:type := XBPSTATIC_TYPE_GROUPBOX
+      oStatic:create()
+</pre>
+<p class="Para">In the above sample, the drawing area (<i>:drawingArea</i>) of the dialog
+window is retrieved and passed as the parent for the dialog elements to
+be displayed in the window. The first dialog element is an XbpStatic
+object responsible for displaying a group box. This box displays text
+(the caption) in the upper left corner. A group box is used for
+grouping data entry fields and acts as the parent for all the Xbase
+Parts which are displayed within the group box. In other words: the
+parent for a group box is the <i>:drawingArea</i> and the parent for the
+Xbase-Parts displayed within the group box is the XbpStatic object
+representing the box. For this reason the XbpStatic object is
+referenced in the variable <i>oStatic</i> and is used as the parent in
+the example of creating data entry fields shown below:
+
+</p><pre class="Code">   oXbp := XbpSLE():new( oStatic,, {95,135}, {180,22} )
+   oXbp:bufferLength := 20
+   oXbp:dataLink := {|x| IIf( x==NIL, Trim(LASTNAME), LASTNAME := x ) }
+   oXbp:create():setData()
+
+   oDlg:addEditControl( oXbp )   // register Xbp as EditControl
+</pre>
+<p class="Para">In the above sample, a data entry field is created for display within a
+group box (the parent of the data entry field is oStatic). The XbpSLE
+object accesses the database field NAME and the length of the edit
+buffer is limited to the length of the database field. The field LASTNAME
+has 20 characters in the example. A general incompatibility between
+database fields and XbpSLE objects is handled in the <i>:dataLink</i> code
+block. When data is read from the database field, the padding blank
+spaces are included. If the data is copied directly from the field LASTNAME
+into the edit buffer of the XbpSLE object, 20 characters are always
+included in the edit buffer even for a name such as "Smith" that is only
+five characters long. The blank spaces stored in the database field are
+copied into the edit buffer of the XbpSLE object. The result is that the
+edit buffer of the XBP object is already full and characters can only be
+added to the edit buffer in "Overwrite" mode. An XbpSLE object considers
+blank spaces as fully valid characters and to prevent these problems,
+the blank spaces at the end of the name (trailing spaces) are explicitly
+removed using Trim() when the data is read from the database field LASTNAME
+within <i>:dataLink</i>.
+
+</p><p class="Para">An XbpSLE object can only edit values in its edit buffer that are of
+"character" type. The maximum number of characters is 32KB. Values of
+numeric or date type must be converted to a character string when copied
+into the edit buffer of an XbpSLE object and converted back to the
+correct type before being written into the database field. This must be
+done in the data code block contained in <i>:dataLink</i>. Examples for
+code blocks which perform type conversions are shown below:
+
+</p><pre class="Code">   oXbp:dataLink := {|x| IIf(x==NIL, Transform( FIELD-&gt;NUMERIC, "@N"), ;
+                                     FIELD-&gt;NUMERIC := Val(x) ) }
+   oXbp:dataLink := {|x| IIf(x==NIL, DtoC( FIELD-&gt;DATE ), ;
+                                     FIELD-&gt;DATE := CtoD(x) ) }
+</pre>
+<p class="Para">When database fields are read into the edit buffer of an XbpSLE object
+blank spaces must be deleted and numeric and date values must be
+converted to character strings. When the modified data is saved to the
+database fields, values for date and numeric fields must again be
+converted to the correct data type. This task is performed by the data
+code block assigned to the instance variable <i>:dataLink</i>.
+</p><p class="Para">Another task of the data code block contained in <i>:dataLink</i> occurs
+when more than one file is required for the data entry screen (the
+DataDialog). In this case, fields from several databases are edited in a
+single data entry screen and the data code block must also select the
+correct work area for the field variable.
+</p></div><!-- id="content" -->
+</body>
+</html>

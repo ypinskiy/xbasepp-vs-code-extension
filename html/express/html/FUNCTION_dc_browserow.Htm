@@ -1,0 +1,64 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_browserow()</h2>
+<h3>Set or return the row (element) of a browse</h3>
+DC_BrowseRow() is used to Get or Set the row of a browse object
+which was created by the @ DCBROWSE command.  This function is
+used only when browsing arrays.<br><br>DC_BrowseRow() is used when it is necessary to seek an element
+of the array being browsed, then update the row pointer and
+refresh the browse.<br><br><br><br><br><br>
+<h3>Syntax:</h3><pre> DC_BrowseRow( <a href=#dc_browserow:oBrowse>&#060oBrowse&#062</a>, ;
+               [<a href=#dc_browserow:nRow>&#060nRow&#062</a>] ) -&#062 nRow
+
+
+</pre>
+<h3>Returns:</h3><pre> The numeric value of the current row (array element).
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_browserow:oBrowse"></a>&#060oBrowse&#062 is the browse object.
+
+<a name="dc_browserow:nRow"></a>&#060nRow&#062 is the element in the browse to select.
+
+</pre>
+<h3>Examples:</h3><pre>#include 'dcdialog.ch'
+
+FUNCTION XTest()
+
+LOCAL GetList := {}, aDir := Directory(), oBrowse, aRef[2]
+
+@ 0,0 DCBROWSE oBrowse SIZE 50,10 DATA aDir ;
+   PRESENTATION DC_BrowPres() NOHSCROLL
+DCBROWSECOL ELEMENT 1 HEADER 'File Name' WIDTH 15 PARENT oBrowse
+DCBROWSECOL ELEMENT 2 HEADER 'File Size' WIDTH 13 PARENT oBrowse
+
+DCREAD GUI FIT ADDBUTTONS ;
+   HANDLER MyHandler REFERENCE aRef ;
+   EVAL {|| aRef[1]:=oBrowse, aRef[2]:=aDir, ;
+            SetAppFocus(oBrowse:getColumn(1)) }
+
+RETURN nil
+
+* -----------------
+
+STATIC FUNCTION MyHandler( nEvent, mp1, mp2, oXbp, ;
+                           oDlg, GetList, aRef )
+
+LOCAL oBrowse := aRef[1], aDir := aRef[2], nFound
+
+IF nEvent == xbeP_Keyboard
+  nFound := ;
+    AScan( aDir, {|a|Upper(Substr(a[1],1,1))==Upper(Chr(mp1))} )
+  IF nFound &#062 0
+    DC_BrowseRow( oBrowse, nFound )
+    oBrowse:refreshAll()
+  ENDIF
+ENDIF
+
+RETURN DCGUI_NONE
+
+</pre>
+<h3>Files:</h3><pre>_DCGETBX.PRG, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCBROWSE.HTM">DCBROWSE</A>
+   <A HREF="FUNCTION_dc_getcolarray.HTM">dc_getcolarray()</A>
+</pre>
+</html>

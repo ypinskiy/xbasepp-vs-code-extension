@@ -1,0 +1,166 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>SetLexRule()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-07310-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-07320-0000" href="SetLocale().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-07300-0000" href="SetKey().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="SetLexRule().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="SetLexRule().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('SetLexRule().html#Example')">Example</a>
+</li>
+<li>
+<a href="SetLexRule().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">SetLexRule()</h1>
+<a id="REF-07310-0010"></a><p class="descr">Defines or returns lexical rules for the comparison of one or more
+
+characters.
+</p>
+<a name="syntax" /><pre class="Syntax">SetLexRule( &lt;aLexRule&gt; )         --&gt; aOldRule
+
+or
+
+SetLexRule( [&lt;aMultipleRules&gt;] ) --&gt; aCollationTable
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;aLexRule&gt; := { &lt;cFromChar&gt; , [&lt;cToChar&gt;] }
+</dt><dd><p class="Para"><i>&lt;aLexRule&gt;</i> is a two-element array. The first element
+<i>&lt;cFromChar&gt;</i> is a character expression of one or more characters for
+which a lexical comparison rule is to be defined.
+</p><p class="Para">The second element <i>&lt;cToChar&gt;</i> is a character expression of one or
+more characters which are considered identical to <i>&lt;cFromChar&gt;</i> in
+lexical comparisons. If <i>&lt;cToChar&gt;</i> has the value NIL, an existing
+comparison rule is voided.
+</p></dd><dt>&lt;aMultipleRules&gt; := { [&lt;aLexRule1&gt;] [, &lt;aLexRuleN...&gt; ] }
+</dt><dd><p class="Para">Multiple comparison rules can be defined with one call to SetLexRule()
+if the rules are specified as a two dimensional array. Each element
+must contain a two-element array as described above. In this case, all
+existing comparison rules are discarded and the those defined
+with <i>&lt;aMultipleRules&gt;</i> become active. If an empty array is passed,
+the comparison rules defined with SET COLLATION TO become active.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of SetLexRule() depends on the passed arguments. If the
+function is called with no arguments or if a two-dimensional array is
+passed, it returns the present comparison table for characters as a
+two-column array.
+</p><p class="Para">When a two-element array is passed, the function returns the previously
+defined comparison rule for <i>&lt;cFromChar&gt;</i> as a two-element array.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">In Xbase++, character strings can be compared with one another on the
+basis of lexical rules. These rules are based on the country-specific
+language support of the operating system and can be extended in any way by the function
+SetLexRule(). This results in a powerful tool for sorting, searching and
+comparing character strings.
+</p><p class="Para">SetLexRule() defines lexical rules for the comparison of character
+strings. Character strings whose lexical meaning is identical although
+their actual characters are different can be compared with one another.
+This is especially useful in the definition of lexical comparison rules
+for language-specific special characters like the German umlaut or the
+German ' '. In terms of lexical meanings, the following four character
+strings are identical: "M llerstra e", "Muellerstra e", "M ller-Strasse"
+and "MUELLERSTRASSE".
+</p><p class="Para">Two kinds of lexical comparison rules can be defined with SetLexRule():
+character rules and string rules. The first 256 comparison rules
+determine the rules for each individual ASCII character. All subsequent
+rules relate to strings. Only one comparison rule can be defined for a
+specific string.
+</p><p class="Para">The lexical comparison mode for character strings is turned on or off by
+the command SET LEXICAL ON | OFF or by the call of
+Set(_SET_LEXICAL,.T.|.F.). The lexical comparison is performed only when
+the simple comparison operators (=, &gt;=, &lt;=, &lt;&gt;) are used. The exact
+equality operator == always performs a comparison on the basis of the
+individual characters (binary comparison).
+</p>
+<h3 class="Heading" id="REF-07310-0160"><a name="Example">SetLexRule() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, various lexical comparison rules are
+// defined and then the effect of SET LEXICAL is displayed.
+
+   PROCEDURE Main
+
+      SetLexRule({ {" ", "ue"}, ;        //    -&gt; ue
+                   {" ", "oe"}, ;        //    -&gt; oe
+                   {"s",  "S"}, ;        // s  -&gt; S
+                   {" ", "ss"}, ;        //    -&gt; ss
+                   {"tz", "z"}, ;        // tz -&gt; z
+                   {"." ,  ""}, ;        // period       -&gt; ""
+                   {"-" ,  ""}, ;        // hyphen       -&gt; ""
+                   {" " ,  "" }  } )     // blank space  -&gt; ""
+
+
+      SET LEXICAL OFF
+
+      ? "Dr.M ller"    = "Dr Mueller"    // result: .F.
+      ? "G rtz Stra e" = "Goerz-Strasse" // result: .F.
+
+      SET LEXICAL ON
+
+      ? "Dr.M ller"  = "Dr Mueller"      // result: .T.
+      ? "Dr. M ller" = "Dr.Mueller"      // result: .T.
+      ? "Dr. M ller" = "Dr Mueller"      // result: .T.
+
+      ? "G rtz Stra e" = "Goerz-Strasse" // result: .T.
+      ? "G rtz-str.  " = "Goerz Str"     // result: .T.
+
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="SET_COLLATION.html">SET COLLATION</a>
+<br>
+<a href="SET_LEXICAL.html">SET LEXICAL</a>
+<br>
+<a href="Set().html">Set()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

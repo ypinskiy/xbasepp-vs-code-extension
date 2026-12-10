@@ -1,0 +1,98 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_usearea()</h2>
+<h3>Open a database file in a work area</h3>
+ DC_USEAREA() is a front-end to the Xbase++ dbusearea() function
+ that can be used as a replacement for opening databases.  This
+ function tests the validity of a database and it's associated
+ memo file (if it exists) before attempting to open it to
+ prevent common errors.  Working with different database drivers
+ can make it difficult to determine the cause of an open error.
+ This function is designed to test a database to make sure it is
+ a proper type.  Parameters passed to DC_USEAREA() are identical
+ to dbusearea() so this function can be used as a replacement.<br><br> DC_USEAREA() tests the function DC_UseDBFProtect().  If this
+ function returns a logical .TRUE. then, DC_USEAREA() first 
+ checks the header of the database to be opened to see if it
+ has first been modified by DC_CloseArea().  DC_CloseArea() is
+ used to modify the header of a .DBF style database before it is
+ close to prevent other utility programs from being able to 
+ open the database.  DC_USEAREA() will change the header first
+ to insure that the database can be opened without errors.<br><br>
+
+<h3>Syntax:</h3><pre> DC_UseArea( [<a href=#dc_usearea:lNew>&#060lNew&#062</a>], ;
+             [<a href=#dc_usearea:cDbe>&#060cDbe&#062</a>], ;
+             <a href=#dc_usearea:cDatabase>&#060cDatabase&#062</a>, ;
+             [<a href=#dc_usearea:cAlias>&#060cAlias&#062</a>], ;
+             [<a href=#dc_usearea:lShared>&#060lShared&#062</a>], ;
+             [<a href=#dc_usearea:lReadOnly>&#060lReadOnly&#062</a>],
+             [<a href=#dc_usearea:lDisplayError>&#060lDisplayError&#062</a>], ;
+             [<a href=#dc_usearea:lBreak>&#060lBreak&#062</a>], ;
+             [<a href=#dc_usearea:lError>&#060lError&#062</a>], ;
+             [<a href=#dc_usearea:lAutoOpen>&#060lAutoOpen&#062</a>], ;
+             [<a href=#dc_usearea:lUseAIndex>&#060lUseAIndex&#062</a>], ;
+             [<a href=#dc_usearea:cAltDbe>&#060cAltDbe&#062</a>] ) -&#062 nil           
+
+                                                      
+
+
+</pre>
+<h3>Returns:</h3><pre> Nil.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_usearea:lNew"></a>&#060lNew&#062 if .TRUE. will open the database in a new work area. If
+.FALSE. (default), the current work area will be used.
+
+<a name="dc_usearea:cDbe"></a>&#060cDbe&#062 is the DBE to use.  If no argument is passed, then the
+<a name="dc_usearea:cAltDbe"></a>&#060cAltDbe&#062 will be used followed by the current DBE.
+
+<a name="dc_usearea:cDatabase"></a>&#060cDatabase&#062 is the name of the file to open.  If no drive and
+directory is included then the file must exist in the SET
+DEFAULT directory or SET PATH directory.
+
+<a name="dc_usearea:lShared"></a>&#060lShared&#062 if .TRUE. will open the database in SHARED mode, if
+.FALSE. will open the database in EXCLUSIVE mode.  If no
+argument is passed, then the system SET EXCLUSIVE value will be
+used.
+
+<a name="dc_usearea:lReadOnly"></a>&#060lReadOnly&#062 if .TRUE. will open the database for Read
+operations only, if .FALSE. (default) will open the database
+for Read/Write operations.
+
+<a name="dc_usearea:cAlias"></a>&#060cAlias&#062 is the ALIAS to assign to the work area.  If no 
+argument is passed then the prefix of the database name will
+be used as the alias.
+
+<a name="dc_usearea:lDisplayError"></a>&#060lDisplayError&#062 if .TRUE. (default) will display an error window
+if the file could not be opened.
+
+<a name="dc_usearea:lBreak"></a>&#060lBreak&#062 if .TRUE. will BREAK after an error rather than RETURN.
+The default is .FALSE.
+
+<a name="dc_usearea:lError"></a>@&#060lError&#062 is a logical parameter, passed by reference.  If an 
+error occurs this variable will be set to .TRUE., otherwise it
+will be set to .FALSE.
+
+<a name="dc_usearea:lAutoOpen"></a>&#060lAutoOpen&#062 is used to override the "auto-open" feature of the 
+some data drivers.  Passing a .FALSE. (default is .TRUE) will
+force the data driver to NOT open any associated *.CDX index
+file.
+
+<a name="dc_usearea:lUseAIndex"></a>&#060lUseAIndex&#062 if .TRUE. will open all indexes that start with
+the same name as the database alias.
+
+&#060cAltDbe&#062 is an alternate DBE to use if the database cannot be
+opened by the primary &#060cDbe&#062 driver.
+
+
+
+</pre>
+<h3>Examples:</h3><pre> . DC_USEAREA ( .t., 'FOXCDX', 'EXPRESS',, .t., .f. )
+
+</pre>
+<h3>Files:</h3><pre>_DCUSE.PRG, DCLIP2.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_dbfile.HTM">dc_dbfile()</A>
+   <A HREF="INTERP_USE.HTM">USE</A>
+   <A HREF="FUNCTION_dc_usedbfprotect.HTM">dc_usedbfprotect()</A>
+   <A HREF="FUNCTION_dc_closearea.HTM">dc_closearea()</A>
+</pre>
+</html>

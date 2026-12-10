@@ -1,0 +1,154 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Getenv()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-05320-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BP3";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-05330-0000" href="GetEventReader().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-05310-0000" href="GetEnableEvents().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="Getenv().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="Getenv().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('Getenv().html#Example')">Example</a>
+</li>
+<li>
+<a href="Getenv().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">Getenv()</h1>
+<a id="REF-05320-0010"></a><p class="descr">Retrieves the contents of an operating system environment variable.
+
+</p>
+<a name="syntax" /><pre class="Syntax">Getenv( &lt;cSetVar&gt; ) --&gt; cString
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cSetVar&gt;
+</dt><dd><p class="Para"><i>&lt;cSetVar&gt;</i> is the name of an OS environment variable. It can be
+specified in upper or lower case letters since Getenv() does not
+differentiate between upper and lower case letters.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">Getenv() returns the contents of the specified OS environment variable
+as a character string. If the variable is not set, a null string ("") is
+returned.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The environment function Getenv() provides information about the
+operating system environment from within a program. Generally this
+information concerns the configuration. Getenv() is most frequently used
+for retrieving the path name which designates the path where the files
+accessed by an application program are found. This is especially
+advantageous in a network environment.
+
+</p><p class="Para"><b>Note:</b> GetEnv() ignores the current <a id="REF-08620-0000" href="SET_CHARSET.html">SET CHARSET</a> setting.
+The function always returns the contents of the environment variable as an ANSI 
+string.
+</p>
+<h3 class="Heading" id="REF-05320-0100"><a name="Example">Retrieve environment variables </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-05320-0100"></a><pre class="Code">// The example uses the environment variable DBF_PATH as a
+// path for DBF files. Before the start of a program this
+// variable must be defined at the operating system level.
+// For example:   C:&gt;SET DBF_PATH=c:\xpp\samples\data\misc
+
+   PROCEDURE SetDataPath()
+      LOCAL cPath := Getenv("DBF_PATH")
+
+      IF ! Empty(cPath)
+         SET PATH TO (cPath)
+      ELSE
+         ? "Environment variable DBF_PATH is not defined"
+      ENDIF
+   RETURN
+
+</pre><h3 class="Heading" id="REF-05320-0110"><a name="Example">Login routine using Getenv() </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-05320-0110"></a><pre class="Code">// In this example an environment variable is used to
+// establish whether a LOGIN is permitted in a network
+// environment. Access is denied when a file save is
+// currently taking place.
+
+   PROCEDURE Login()
+      LOCAL cPath:=Getenv("DBF_PATH")
+      CLS
+      IF File(cPath+"\BACKUP.LOG")
+         ? "The files are in the process of being saved."
+         ? "Access is not possible at this time!"
+         QUIT
+      ENDIF
+   RETURN
+
+   PROCEDURE Backup()
+      LOCAL cPath:=Getenv("DBF_PATH"), nHandle
+      CLS
+      IF ( nHandle := FCreate(cPath+"BACKUP.LOG") ) &gt; 0
+         FClose( nHandle )
+         ? "Files are saved with a backup routine"
+         IF FErase( cPath+"BACKUP.LOG" ) == 0
+            ? "Files are saved"
+         ENDIF
+      ELSE
+         ? "File error:", FError()
+      ENDIF
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="AppType().html">AppType()</a>
+<br>
+<a href="CurDirectory().html">CurDirectory()</a>
+<br>
+<a href="File().html">File()</a>
+<br>
+<a href="Setenv().html">SetEnv()</a>
+<br>
+<a href="SET_DEFAULT.html">SET DEFAULT</a>
+<br>
+<a href="SET_PATH.html">SET PATH</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

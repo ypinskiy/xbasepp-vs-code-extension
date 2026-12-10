@@ -1,0 +1,236 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>LocaleConfigure()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-06230-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-08410-0000" href="LOCATE.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-06220-0000" href="LoadResource().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="LocaleConfigure().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="LocaleConfigure().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('LocaleConfigure().html#Example')">Example</a>
+</li>
+<li>
+<a href="LocaleConfigure().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">LocaleConfigure()</h1>
+<a id="REF-06230-0010"></a><p class="descr">Configures data used by internal locale subsystems
+
+</p>
+<a name="syntax" /><pre class="Syntax">LocaleConfigure( &lt;nDefine&gt;, [&lt;xNewConfigData&gt;] ) --&gt; xOldConfigData
+
+<b>Scope:</b> thread-local
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nDefine&gt;
+</dt><dd><p class="Para"><i>&lt;nDefine&gt;</i> is one of the LOCALE_.. #define constants. See below.
+</p></dd><dt>&lt;xNewConfigData&gt;
+</dt><dd><p class="Para">If passed, <i>&lt;xNewConfigData&gt;</i> replaces the previous set of data for
+that locale. It must be of the same type and size as the previous data
+for that setting.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">LocaleConfigure() returns the current data for that locale subsystem.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">LocaleConfigure() can be used to reconfigure internal subsystems which have
+a locale (nationalized) character set. This might be required if
+the Xbase++ runtime has to be localized, or deals with multiple-language
+versions in one application.
+
+</p><p class="Para">The settings remain active until the thread
+has terminated, or one of the commands that also change these tables is
+called. This can be either <a id="REF-08640-0000" href="SET_COLLATION.html">SET COLLATION</a> or <a id="REF-08620-0000" href="SET_CHARSET.html">SET CHARSET</a>.
+
+</p><p class="Para">The effect of the changes are thread-local but will change the behaviour
+of various functions and automatic operations. Changing these values can
+confuse the application's logic if the influences are not considered in
+all places of the program. As an example, if an index using Upper() in
+its expression is created based on a changed LOCALE_TO_UPPER table, then
+this index will be unusable outside of that program because Upper()
+behaves differently depending on different settings.
+
+</p><p class="Para">The following table explains valid values for parameter<i>&lt;nDefine&gt;</i>
+and their effect:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="3">Possible values for &lt;nDefine&gt; and meaning</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Type/Size</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>LOCALE_COLLATION</td>
+<td>C, 256</td>
+<td>Sort order for character strings, used by all comparison operations, also by functions that implicitely compare strings like ASort().</td>
+</tr>
+
+<tr>
+<td>LOCALE_CHAR_TYPE</td>
+<td>C, 256</td>
+<td>Character type table used by IsAlpha(), IsDigit() must be interpreted as a string of 8bit Bitfields</td>
+</tr>
+
+<tr>
+<td>&nbsp;</td>
+<td>&nbsp;</td>
+<td>Bit 1 = IsDigit()</td>
+</tr>
+
+<tr>
+<td>&nbsp;</td>
+<td>&nbsp;</td>
+<td>Bit 2 = IsAlpha()</td>
+</tr>
+
+<tr>
+<td>LOCALE_TO_UPPER</td>
+<td>C, 256</td>
+<td>Corresponding upper case characters for a given character, used by Upper() and IsUpper()</td>
+</tr>
+
+<tr>
+<td>LOCALE_TO_LOWER</td>
+<td>C, 256</td>
+<td>Corresponding lower case characters for a given character, used by Lower() and IsLower()</td>
+</tr>
+
+<tr>
+<td>LOCALE_ANSI_TO_OEM</td>
+<td>C, 256</td>
+<td>Conversion table used for ANSI to OEM transformations, like ConvToOemCp(), and all automatic transformations, like reading a FOXDBF table stored as ANSI when SET CHARSET is set to OEM</td>
+</tr>
+
+<tr>
+<td>LOCALE_OEM_TO_ANSI</td>
+<td>C, 256</td>
+<td>Conversion table used for OEM to ANSI, see above.</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+
+<h3 class="Heading" id="REF-06230-0150"><a name="Example">Manipulating the character type data for IsAlpha() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, the property "IsAlpha()" is
+// manipulated for a given character. After that,
+// the function IsAlpha() will return .T. for that
+// character.
+
+   #include "Nls.ch"
+
+   PROCEDURE Main
+      LOCAL nCodePoint := 1  // the code point to be altered
+      LOCAL cTypes, nVal
+
+      // retrieve current settings
+      cTypes := LocaleConfigure( LOCALE_CHAR_TYPE )
+
+      // check if nCodePoint is already considered
+      // as an alpha character
+      // attention! code point range is 0..255 but
+      // element access from 1..256!
+      nVal := Asc( cTypes[nCodePoint+1] )
+
+      // bit 2 tells the state of IsAlpha()
+      IF !nVal[2]
+         // no, it is not, turn it on now
+         nVal[2] := .T.
+         cTypes[nCodePoint+1] :=Chr( nVal )
+
+         // set the new value
+         LocaleConfigure( LOCALE_CHAR_TYPE, cTypes )
+      ENDIF
+
+      // Now check if it is working
+      ? IsAlpha( Chr(nCodePoint) )
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="SET_COLLATION.html">SET COLLATION</a>
+<br>
+<a href="SET_CHARSET.html">SET CHARSET</a>
+<br>
+<a href="Upper().html">Upper()</a>
+<br>
+<a href="Lower().html">Lower()</a>
+<br>
+<a href="IsAlpha().html">IsAlpha()</a>
+<br>
+<a href="IsDigit().html">IsDigit()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+Nls.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

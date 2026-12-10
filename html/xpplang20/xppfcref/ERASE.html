@@ -1,0 +1,146 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>ERASE</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-08320-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04960-0000" href="ErrorBlock().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04950-0000" href="Eof().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="ERASE.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="ERASE.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('ERASE.html#Example')">Example</a>
+</li>
+<li>
+<a href="ERASE.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">ERASE</h1>
+<a id="REF-08320-0010"></a><p class="descr">Deletes a file from a hard disk or diskette.
+
+</p>
+<a name="syntax" /><pre class="Syntax">ERASE &lt;cFileName&gt; | DELETE FILE &lt;cFileName&gt;
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cFileName&gt;
+</dt><dd><p class="Para"><i>&lt;cFilename&gt;</i> specifies the name of the file to delete.  The name
+must contain the drive and path if they are necessary.  It can be
+specified as either a literal file name or as a character expression in
+parentheses.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The file command ERASE deletes a file from hard disk or diskette.
+DELETE FILE can be used instead of ERASE. Both commands delete a file.
+The
+file is only deleted if <i>&lt;cFilename&gt;</i> is a valid file name. Failure
+of the deletion operation can be detected by the error code returned
+from the function FError().
+</p><p class="Para">The command does not consider either the setting set with PATH or the
+path specified with DEFAULT. <i>&lt;cFilename&gt;</i> must be a complete file
+name, including drive and path. If no drive or path is contained in
+<i>&lt;cFilename&gt;</i>, ERASE searches for the file in the current path. 
+</p><p class="Para">The function FErase() is the functional equivalent of the command ERASE.
+</p><p class="Para"><b>Important:</b> Before a file can be deleted, it must first be closed if
+it is open.
+</p><p class="Para">Under OS/2, the deleted file can be recovered using the UNDELETE command 
+when the environment variable SET DELDIR= is defined in CONFIG.SYS.
+</p>
+<h3 class="Heading" id="REF-08320-0110"><a name="Example">ERASE </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example shows the various ways to call ERASE.
+
+   PROCEDURE Main
+      LOCAL cFileName := "Test1.txt"
+
+      ERASE ( cFileName )   // specify using a variable
+
+      ERASE Test2.txt       // literal file name
+
+      IF FError() &lt;&gt; 0
+         ? "Error deleting file:",FError()
+      ENDIF
+   RETURN
+</pre><h3 class="Heading" id="REF-08320-0120"><a name="Example">Delete files by groups </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In this example, all NTX files in the current directory
+// are found using Directory(). Then all NTX files
+// are deleted with ERASE.
+
+   #include "Directry.ch"
+
+   PROCEDURE Main
+      LOCAL aDirectory := Directory("*.NTX"), n, nCount
+      nCount := Len( aDirectory )
+
+      FOR n:=1 TO nCount
+         ERASE ( aDirectory[n, F_NAME] )
+      NEXT
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="CLOSE.html">CLOSE</a>
+<br>
+<a href="CurDirectory().html">CurDirectory()</a>
+<br>
+<a href="FErase().html">FErase()</a>
+<br>
+<a href="File().html">File()</a>
+<br>
+<a href="FRename().html">FRename()</a>
+<br>
+<a href="RENAME.html">RENAME</a>
+<br>
+<a href="USE.html">USE</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+STD.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

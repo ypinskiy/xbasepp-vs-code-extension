@@ -1,0 +1,816 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>XbpWindow()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-02680-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-02680-0180" href="XbpWindow()$animate.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-02670-1190" href="XbpTreeViewItem()$setMarkedImage().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="XbpWindow().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="XbpWindow().html#seealso">See also</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">XbpWindow()</h1>
+<a id="REF-02680-0010"></a><p class="descr">Class function of the XbpWindow class.
+
+</p>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function XbpWindow() returns the class object of the XbpWindow
+class.
+</p>
+<h3 class="Heading">Superclass</h3>
+<p class="Para">
+<a id="REF-02360-0000" href=XbpPartHandler().html class="OutLink">XbpPartHandler()</a>
+</p>
+<h3 class="Heading">Subclass</h3>
+<p class="Para">
+<a id="REF-02150-0000" href=XbpDialog().html class="OutLink">XbpDialog()</a>, 
+<a id="REF-02260-0000" href=XbpIWindow().html class="OutLink">XbpIWindow()</a>, 
+<a id="REF-02280-0000" href=XbpListBox().html class="OutLink">XbpListBox()</a>, 
+<a id="REF-02300-0000" href=XbpMenuBar().html class="OutLink">XbpMenuBar()</a>, 
+<a id="REF-02320-0000" href=XbpMLE().html class="OutLink">XbpMLE()</a>, 
+<a id="REF-02410-0000" href=XbpPushButton().html class="OutLink">XbpPushButton()</a>, 
+<a id="REF-02450-0000" href=XbpScrollBar().html class="OutLink">XbpScrollBar()</a>, 
+<a id="REF-02460-0000" href=XbpSetting().html class="OutLink">XbpSetting()</a>, 
+<a id="REF-02470-0000" href=XbpSLE().html class="OutLink">XbpSLE()</a>, 
+<a id="REF-02520-0000" href=XbpStatic().html class="OutLink">XbpStatic()</a>, 
+<a id="REF-02590-0000" href=XbpTabPage().html class="OutLink">XbpTabPage()</a>, 
+<a id="REF-02660-0000" href=XbpTreeView().html class="OutLink">XbpTreeView()</a>, 
+<a id="REF-01870-0000" href=XbpActiveXControl().html class="OutLink">XbpActiveXControl()</a>
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The XbpWindow class is an abstract class that provides the mechanisms
+for displaying graphic dialog elements (Xbase Parts) on the screen. All
+Xbase Parts displayed on the screen are derived from this class (except
+the system dialogs that are derived from XbpSysWindow()). This includes
+dialog elements like pushbuttons and checkboxes, as well as complete
+dialogs. XbpWindow objects manage a window on the screen. They do not
+actually provide a "window" (dialog) in the sense of the user
+interface, but handle the display in a defined rectangular section of
+the screen. An XbpWindow object provides several general methods and
+instance variables that are needed to display a window and that
+are required by all dialog elements.
+
+</p><p class="Para">The XbpWindow class is derived from the XbpPartHandler class and
+inherits the ability to understand and react to events. Another
+important characteristic of an XbpWindow object is its capability for
+interaction. It can react to events that occur within the screen area
+managed by the object. Within the XbpWindow class, a number of default
+events are handled and reactions to these events occur when the
+<i>:handleEvent()</i> method is called. For each default event, a method
+exists that is executed after the event occurs. As an example, clicking
+the left mouse button generates the event <b>xbeM_LbClick</b>. When this
+event occurs, the <b>:LbClick()</b> method is executed. This is done
+automatically within the method <i>:handleEvent()</i>. The following lines
+illustrate this:
+
+</p><pre class="Code">    DO WHILE .T.                                // event loop
+       nEvent := AppEvent( @mp1, @mp2, @oXbp )  // read event
+       oXbp:handleEvent( nEvent, mp1, mp2 )     // react
+    ENDDO
+
+    /*      Internal in the method :handleEvent()
+    DO CASE
+    ...
+    CASE nEvent == xbeM_LbClick
+       self:LbClick( mp1, mp2 )
+    ENDCASE
+    */
+</pre>
+<p class="Para">The event is retrieved using AppEvent() and passed to the method
+<i>:handleEvent()</i> where the reaction occurs. After the event is
+received, the corresponding method is executed. For this reason, these
+methods are referred to as "callback methods".
+</p><p class="Para">Callback methods can be redefined by programmers when they create new
+classes that inherit from Xbase Parts. Alternatively, the reaction to an
+event can be defined using a code block stored in specific instance
+variables of the XbpWindow object. These instance variables are called
+"callback slots". Callback slots are instance variables that have the
+same name as the corresponding callback methods. When a code block is
+assigned to one of these instance variables, the code block is executed
+after the execution of the callback method.
+
+</p><p class="Para">Since the XbpWindow class is an abstract class, no instances of it can
+be created. Its purpose is to provide functionality to other classes
+that are derived from it. The functionality provided by this class
+includes screen management and reactions to events. The latter can be
+defined using code blocks that are assigned to callback slots or by
+overloading the callback methods. For each callback slot, a method with
+the same name exists and can be overloaded (redefined) in subclasses.
+When a callback method is defined in a subclass, it is executed when the
+corresponding event occurs.
+
+</p><p class="Para"><b>Important:</b> When new user defined dialog elements are derived to use the
+functionality of the XbpWindow class, an existing XBP class that clearly
+defines the type of dialog element must be used as the superclass. For
+example, the XbpDialog class or the XbpPushbutton class can be used as
+the superclass. A class declaration inheriting directly from the
+XbpWindow class (such as CLASS xyz FROM XbpWindow) is not allowed.
+</p>
+<h3 class="heading"><a name="REF-02680-0160">Configuration</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">The instance variables in this group configure system resources. If
+changes are made to these values, they must either be made before the
+<i>:create()</i> method is executed or the <i>:configure()</i> method must
+be used to activate the changes.
+</p>
+<br>
+<p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-0180" href="XbpWindow()$animate.html">:animate</a></td>
+ <td class="Para" valign="top">Indicates whether animation is activated when the window is opened.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-0250" href="XbpWindow()$clipChildren.html">:clipChildren</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-0280"></a>Determines whether Xbase Parts in the child list are clipped during
+graphic output.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-0310" href="XbpWindow()$clipParent.html">:clipParent</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-0340"></a>Determines whether the parent is clipped during graphic output.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-0380" href="XbpWindow()$clipSiblings.html">:clipSiblings</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-0410"></a>Determines whether siblings are clipped during graphic output.
+ 
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-0450" href="XbpWindow()$group.html">:group</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-0480"></a>Groups Xbase Parts for navigation using the Tab key.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-0540" href="XbpWindow()$layoutAlign.html">:layoutAlign</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-0570"></a><a id="REF-02680-0570" name="REF-02680-0570"></a><span class="updated">Contains alignment and layout information.
+
+</span></td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-0620" href="XbpWindow()$layoutManager.html">:layoutManager</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-0650"></a><a id="REF-02680-0650" name="REF-02680-0650"></a><span class="updated">Specifies an object which controls child arrangement.
+
+</span></td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-0700" href="XbpWindow()$sizeRedraw.html">:sizeRedraw</a></td>
+ <td class="Para" valign="top">Controls how the object is redrawn during resize operations.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-0770" href="XbpWindow()$styleClass.html">:styleClass</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-0800"></a>Specifies the visual style class that defines object appearance.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-0850" href="XbpWindow()$stylePart.html">:stylePart</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-0880"></a>Specifies the id of the part within the visual style class assigned.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-0910" href="XbpWindow()$tabStop.html">:tabStop</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-0940"></a>Allows the Xbase Part to be accessed during navigation with the Tab key.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-1000" href="XbpWindow()$useVisualStyle.html">:useVisualStyle</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-1030"></a>Determines whether the object uses a Visual Style for display.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-1110" href="XbpWindow()$visible.html">:visible</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-1140"></a>Determines whether the dialog element is visible after <i>:create()</i> is
+
+executed.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-1180" href="XbpWindow()$visualStyle.html">:visualStyle</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-1210" name="REF-02680-1210"></a><span class="updated">Specifies the visual style to use for displaying the object.
+</span></td>
+</tr>
+
+ </table>
+</p>
+<h3 class="heading"><a name="REF-02680-1260">Runtime data</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-1270" href="XbpWindow()$controlState.html">:controlState</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-1300"></a>Determines the current state of the object.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-1370" href="XbpWindow()$dropZone.html">:dropZone</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-1400"></a>Determines whether the object is a drop zone.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-1450" href="XbpWindow()$helpLink.html">:helpLink</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-1480"></a>The XbpHelpLabel object for context sensitive help.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-1520" href="XbpWindow()$inputMode.html">:inputMode</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-1550"></a><a id="REF-02680-1550" name="REF-02680-1550"></a><span class="updated">Specifies the input mode.
+
+</span></td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-1660" href="XbpWindow()$tooltipText.html">:tooltipText</a></td>
+ <td class="Para" valign="top">Specifies the tooltip text to be displayed.
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="heading"><a name="REF-02680-1730">Life cycle</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-1740" href="XbpWindow()$init().html">:init()</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-1750"></a>Initializes instance variables.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-1930" href="XbpWindow()$create().html">:create()</a></td>
+ <td class="Para" valign="top">Requests system resources for the object.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-2020" href="XbpWindow()$configure().html">:configure()</a></td>
+ <td class="Para" valign="top">Reconfigures the Xbase Part after <i>:create()</i> has been executed.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-2110" href="XbpWindow()$destroy().html">:destroy()</a></td>
+ <td class="Para" valign="top">Releases the system resources of the object.
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="heading"><a name="REF-02680-2180">Manipulation</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-2190" href="XbpWindow()$captureMouse().html">:captureMouse()</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-2200"></a>Sends all mouse messages to the Xbase Part.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-2300" href="XbpWindow()$disable().html">:disable()</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-2310"></a>Disables the Xbase Part.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-2370" href="XbpWindow()$enable().html">:enable()</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-2380"></a>Enables the Xbase Part.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-2430" href="XbpWindow()$getInvalidRect().html">:getInvalidRect()</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-2440"></a>Get current invalid rectangle of the Xbase Part.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-2490" href="XbpWindow()$hide().html">:hide()</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-2500"></a>Suppresses the display of the Xbase Part on the screen.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-2560" href="XbpWindow()$invalidateRect().html">:invalidateRect()</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-2570"></a>Mark a window area as invalid (for redraw).
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-2730" href="XbpWindow()$lockPS().html">:lockPS()</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-2740"></a>Requests a presentation space and locks it.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-2800" href="XbpWindow()$lockUpdate().html">:lockUpdate()</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-2810"></a>Suppresses automatic screen updates.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-2900" href="XbpWindow()$mapPoint().html">:mapPoint()</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-2910"></a>Map a point from one coordinate space to another
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-3000" href="XbpWindow()$setModalState().html">:setModalState()</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-3010"></a>Defines the window as modal or non-modal.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-3120" href="XbpWindow()$setPointer().html">:setPointer()</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-3130"></a>Defines the shape of the mouse pointer.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-3300" href="XbpWindow()$setTrackPointer().html">:setTrackPointer()</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-3310"></a>Switches automatic mouse pointer tracking on or off.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-3420" href="XbpWindow()$setPos().html">:setPos()</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-3430"></a>Repositions the Xbase Part.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-3520" href="XbpWindow()$setPosAndSize().html">:setPosAndSize()</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-3530"></a>Changes position and size of the Xbase Part.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-3650" href="XbpWindow()$setSize().html">:setSize()</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-3660"></a>Changes the size of the Xbase Part.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-3750" href="XbpWindow()$show().html">:show()</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-3760"></a>Redisplays a hidden Xbase Part.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-3810" href="XbpWindow()$toBack().html">:toBack()</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-3820"></a>Shifts the Xbase Part to the background.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-3870" href="XbpWindow()$toFront().html">:toFront()</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-3880"></a>Brings the Xbase Part to the foreground.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-3930" href="XbpWindow()$unlockPS().html">:unlockPS()</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-3940"></a>Unlocks a presentation space that was locked using <i>:lockPS()</i>.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-3990" href="XbpWindow()$winDevice().html">:winDevice()</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-4000"></a>Determines the device context for the window.
+
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="heading"><a name="REF-02680-4050">Settings</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-4060" href="XbpWindow()$setColorBG().html">:setColorBG()</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-4070"></a>Sets or returns the background color
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-4160" href="XbpWindow()$setColorFG().html">:setColorFG()</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-4170"></a>Sets or returns the foreground color.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-4250" href="XbpWindow()$setFont().html">:setFont()</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-4260"></a>Sets or returns a font object used by Xbase Parts displaying characters.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-4350" href="XbpWindow()$setFontCompoundName().html">:setFontCompoundName()</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-4360"></a>Sets or returns the font "compound name".
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-4480" href="XbpWindow()$setPresParam().html">:setPresParam()</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-4490"></a>Sets or returns the presentation parameter array.
+
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="heading"><a name="REF-02680-4560">Status</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-4570" href="XbpWindow()$currentPos().html">:currentPos()</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-4580"></a>Returns the current position of the window.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-4630" href="XbpWindow()$currentSize().html">:currentSize()</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-4640"></a>Returns the current size of the window.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-4690" href="XbpWindow()$getHWND().html">:getHWND()</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-4700"></a>Retrieves the handle of a window
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-4750" href="XbpWindow()$getModalState().html">:getModalState()</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-4760"></a>Returns the modal state of the window.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-4810" href="XbpWindow()$hasInputFocus().html">:hasInputFocus()</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-4820"></a>Returns whether the Xbase Part has input focus.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-4870" href="XbpWindow()$isEnabled().html">:isEnabled()</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-4880"></a>Returns whether an Xbase Part is enabled.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-4930" href="XbpWindow()$isVisible().html">:isVisible()</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-4940"></a>Returns whether the Xbase Part is visible.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-4990" href="XbpWindow()$isUICueActive().html">:isUICueActive()</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-5000"></a>Tests whether certain visual cues are active.
+
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="heading"><a name="REF-02680-5080">Mouse events</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-5090" href="XbpWindow()xbeM_Enter.html">xbeM_Enter</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-5100"></a>Mouse moved into display rectangle.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-5220" href="XbpWindow()xbeM_Leave.html">xbeM_Leave</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-5230"></a>Mouse moved out of the display rectangle.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-5330" href="XbpWindow()xbeM_LbClick.html">xbeM_LbClick</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-5340"></a>Left mouse button clicked.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-5430" href="XbpWindow()xbeM_LbDblClick.html">xbeM_LbDblClick</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-5440"></a>Left mouse button double clicked.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-5520" href="XbpWindow()xbeM_LbDown.html">xbeM_LbDown</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-5530"></a>Left mouse button pressed.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-5600" href="XbpWindow()xbeM_LbUp.html">xbeM_LbUp</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-5610"></a>Left mouse button released.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-5690" href="XbpWindow()xbeM_MbClick.html">xbeM_MbClick</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-5700"></a>Middle mouse button click.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-5780" href="XbpWindow()xbeM_MbDblClick.html">xbeM_MbDblClick</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-5790"></a>Middle mouse button double clicked.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-5870" href="XbpWindow()xbeM_MbDown.html">xbeM_MbDown</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-5880"></a>Middle mouse button pressed.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-5960" href="XbpWindow()xbeM_MbUp.html">xbeM_MbUp</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-5970"></a>Middle mouse button released.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-6050" href="XbpWindow()xbeM_Motion.html">xbeM_Motion</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-6060"></a>Mouse has been moved.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-6140" href="XbpWindow()xbeM_RbClick.html">xbeM_RbClick</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-6150"></a>Right mouse button clicked.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-6230" href="XbpWindow()xbeM_RbDblClick.html">xbeM_RbDblClick</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-6240"></a>Right mouse button double clicked.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-6320" href="XbpWindow()xbeM_RbDown.html">xbeM_RbDown</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-6330"></a>Right mouse button was pressed.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-6410" href="XbpWindow()xbeM_RbUp.html">xbeM_RbUp</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-6420"></a>Right mouse button released.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-6510" href="XbpWindow()xbeM_Wheel.html">xbeM_Wheel</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-6520"></a>Mouse wheel is activated.
+
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="heading"><a name="REF-02680-6800">Other events</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-6810" href="XbpWindow()xbeP_Gesture.html">xbeP_Gesture</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-6820"></a><a id="REF-02680-6820" name="REF-02680-6820"></a><span class="updated">A touch gesture was performed.
+
+</span></td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-7060" href="XbpWindow()xbeP_HelpRequest.html">xbeP_HelpRequest</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-7070"></a>Help has been requested.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-7130" href="XbpWindow()xbeP_Keyboard.html">xbeP_Keyboard</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-7140"></a>Keyboard input received.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-7220" href="XbpWindow()xbeP_KillInputFocus.html">xbeP_KillInputFocus</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-7230"></a>Xbase Part is losing input focus.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-7290" href="XbpWindow()xbeP_Move.html">xbeP_Move</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-7300"></a>Xbase Part has been moved.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-7400" href="XbpWindow()xbeP_Paint.html">xbeP_Paint</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-7410"></a>Xbase Part has been redrawn.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-7500" href="XbpWindow()xbeP_Quit.html">xbeP_Quit</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-7510"></a>Application will be terminated.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-7650" href="XbpWindow()xbeP_Resize.html">xbeP_Resize</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-7660"></a>Size of the Xbase Part has changed.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-7760" href="XbpWindow()xbeP_SetInputFocus.html">xbeP_SetInputFocus</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-7770"></a>Input focus set.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-7830" href="XbpWindow()xbeP_DragEnter.html">xbeP_DragEnter</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-7840"></a>Item has been dragged over a drop zone.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-7990" href="XbpWindow()xbeP_DragMotion.html">xbeP_DragMotion</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-8000"></a>Item is being dragged inside a drop zone.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-8130" href="XbpWindow()xbeP_DragLeave.html">xbeP_DragLeave</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-8140"></a>Item has been moved outside a drop zone.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02680-8230" href="XbpWindow()xbeP_DragDrop.html">xbeP_DragDrop</a></td>
+ <td class="Para" valign="top"><a id="REF-02680-8240"></a>Item has been dropped over a drop zone.
+
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="../xppfcref/AppEvent().html">AppEvent()</a>
+<br>
+<a href="XbpCrt().html">XbpCrt()</a>
+<br>
+<a href="XbpDialog().html">XbpDialog()</a>
+<br>
+<a href="XbpHelpLabel().html">XbpHelpLabel()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+Xbp.ch
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPUI1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

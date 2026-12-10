@@ -1,0 +1,225 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>_paratype()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="SPC-01270-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CQS";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="SPC-01280-0000" href="_parc().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="SPC-01260-0000" href="_paralen().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="_paratype().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="_paratype().html#seealso">See also</a>
+</li>
+<li>
+<a href="_paratype().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">_paratype()</h1>
+<p class="descr">Determines the type of an array element in a multidimensional array.
+</p>
+<a name="syntax" /><pre class="Syntax">ULONG _paratype(XppParamList pList, ULONG ulIndex, ...);
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>XppParamList pList
+</dt><dd><p class="Para">Pointer to the Xbase++ parameter list, which is used to provide
+access to the parameter.
+</p></dd><dt>ULONG ulIndex
+</dt><dd><p class="Para">Position within the parameter list (first position is 1) of the array
+parameter whose element is to be checked for type.
+</p></dd><dt>...
+</dt><dd><p class="Para">The remaining arguments must be of the ULONG type and determine the
+array element in a multidimensional array. An index is specified per
+array dimension.  The end of the array index list must be indicated by
+incorporating a NULL as the last value in the list (if the first index
+is NULL, the function works like _partype()).
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">Returns the array element type. If <i>ulIndex</i> is referencing a
+parameter that is not an array then XPP_ILLEGAL is returned.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">_paratype() in connection with _paralen() determines the structure and
+size of multidimensional arrays. If the first array index of _paratype()
+is NULL, the type of the parameter is returned. If indexes not equal to
+NULL are passed, the parameter must be an array and the return value
+describes the type of the specified element. In CA-Clipper, the function
+_parinfa() is used to determine similar information, but it does not
+support multidimensional arrays.
+
+</p><p class="Para"><a id="SPC-01270-0130" name="SPC-01270-0130"></a><span class="updated">It should be noted that for some types more then one bit is masked in
+the return value. Furthermore, the numeric value representing a type
+may change in future Xbase++ versions. Because of these reasons the
+return value should be tested with one of the macros defined in the
+header file xpppar.h. The following table lists the macros and the
+types for which the macro evaluates to true:
+
+</span></p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="3">Type checking macros</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Macro</td>
+
+<td class="xpprefcoltitle">Type</td>
+
+<td class="xpprefcoltitle">Meaning</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>XPP_IS_UNDEF()</td>
+<td>XPP_UNDEF</td>
+<td>NIL</td>
+</tr>
+
+<tr>
+<td>XPP_IS_CHAR()</td>
+<td>XPP_CHARACTER or XPP_MEMO</td>
+<td>Character string</td>
+</tr>
+
+<tr>
+<td>XPP_IS_MEMO()</td>
+<td>XPP_MEMO</td>
+<td>Memo character string</td>
+</tr>
+
+<tr>
+<td>XPP_IS_NUM()</td>
+<td>XPP_NUMERIC or XPP_DOUBLE</td>
+<td>Numeric</td>
+</tr>
+
+<tr>
+<td>XPP_IS_FLOAT()</td>
+<td>XPP_DOUBLE</td>
+<td>Floating point</td>
+</tr>
+
+<tr>
+<td>XPP_IS_LOGIC()</td>
+<td>XPP_LOGICAL</td>
+<td>Logical</td>
+</tr>
+
+<tr>
+<td>XPP_IS_DATE()</td>
+<td>XPP_DATE</td>
+<td>Date</td>
+</tr>
+
+<tr>
+<td>XPP_IS_ARRAY()</td>
+<td>XPP_ARRAY</td>
+<td>Array</td>
+</tr>
+
+<tr>
+<td>XPP_IS_BLOCK()</td>
+<td>XPP_BLOCK</td>
+<td>Code block</td>
+</tr>
+
+<tr>
+<td>XPP_IS_OBJECT()</td>
+<td>XPP_OBJECT</td>
+<td>Object</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para"><b>Note:</b>
+</p><p class="Para">Since the elements of an array in Xbase++ are permitted to have
+different types, each element should be explicitly tested before its
+value is accessed.
+</p>
+<h3 class="Heading" id="SPC-01270-0170"><a name="Example"> </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">/*
+   Copies the first 10 characters of a character string in a two
+   dimensional array
+*/
+#include &lt;xpppar.h&gt;
+
+ULONG   num = 1;
+ULONG   len;
+CHAR    buffer[10];
+                       /* Is the first parameter an array? */
+if ( XPP_IS_ARRAY( _paratype(&lt;pList&gt;, num, 0) ) )
+{
+                       /* Is first element also an array? */
+   if ( XPP_IS_ARRAY( _paratype(&lt;pList&gt;, num, 1, 0) ) )
+   {
+                       /* Is first element of the subarray a string? */
+      if ( XPP_IS_CHAR( _paratype(&lt;pList&gt;, num, 1, 1, 0) ) )
+      {
+                       /* copy string */
+         len = _parc(buffer, sizeof(buffer), &lt;pList&gt;, num, 1, 1, 0);
+      }
+   }
+}
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="_paralen().html">_paralen()</a>
+<br>
+<a href="_partype().html">_partype()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+xpppar.h
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XppRt1.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

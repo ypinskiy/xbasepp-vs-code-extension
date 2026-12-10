@@ -1,0 +1,122 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Connection/Session management</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="ADS-00220-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BY3";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="ADS-00230-0000" href="Selecting_file_formats.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="ADS-00210-0000" href="Different_methods_to_connect_to_the_server.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Connection/Session management</span>
+<p class="Para">As outlined in the previous chapters, a connection to the Server
+is established using the DacConnect() class. In general objects of 
+this class can be used to establish a connection to any server system
+supported by the DBE used. 
+
+</p><p class="Para"><b>Session with implicit connection</b>
+
+</p><p class="Para">The DacSession() class provides two basic usage scenarios for establishing
+a connection. First using a connection string passed to the new() method
+when creating the object. Such as outlined below:
+
+</p><pre class="Code">01: oSession := DacSession():New("DBE=ADSDBE;SERVER=\\ALASKA01\VOL1")
+02: oSession:IsConnected()  // .T.
+</pre>
+<p class="Para"><b>Session with explicit connection and session reuse</b>
+
+</p><p class="Para">One can also create a session object without connecting to the server
+and later on perform an explicit connect. The session object can also be
+disconnected from the server and reused to establish a connection to 
+a different server as shown below:
+
+</p><pre class="Code">01: oSession := DacSession():New()
+02: oSession:Connect("DBE=ADSDBE;SERVER=\\ALASKA01\VOL1")
+03: oSession:IsConnected()  // .T.
+04: oSession:Disconnect()
+05: oSession:IsConnected()  // .F.
+</pre>
+<p class="Para"><b>DbUseArea() and DbCreate() implicit session context</b>
+
+</p><p class="Para">Whenever a session is established this new session will implicitly become
+the default session of the current thread. To define a specific session the 
+default of the current thread the :SetDefault() method must be executed. 
+The following code illustrates this.
+
+</p><pre class="Code">01: // create sessions and connect to servers
+02: oSession1 := DacSession():New("DBE=ADSDBE;SERVER=\\ALASKA01\VOL1")
+03: oSession2 := DacSession():New("DBE=ADSDBE;SERVER=\\CANADA\VOL1")
+04: 
+05: // now create a new table using server ALASKA01
+06: oSession1:SetDefault()
+07: DbCreate("TheBear",aStruct,"ADSDBE")
+08:
+09: // open a table with the CANADA server
+10: oSession2:SetDefault()
+11: DbUseArea(.T.,"ADSDBE", "Citizen")
+</pre>
+<p class="Para">The implicit session usage of DbUseArea() and DbCreate() provides certain
+benefits when having just a single connection to a server and using only the ADS
+DatabaseEngine. Whenever different DatabaseEngines are used, the DBE should 
+be specified in order to avoid any dependency from the current default 
+DatabaseEngine.
+
+</p><p class="Para"><b>Explicit session context for DbUseArea() and DbCreate()</b>
+
+</p><p class="Para">The following code shows how the second parameter of DbUseArea() or the 
+third parameter at DbCreate() can be used to specify the session context 
+for the operation. <i>&lt;oSession&gt;</i> optionally specifies the session context 
+for the operation. <i>&lt;oSession&gt;</i> must be a object of DacSession() or any 
+derived class. If <i>&lt;oSession&gt;</i> is not specified the current session of the 
+current thread is used. More information about this topic can be found in 
+the Xbase++ reference documentation.
+
+</p><pre class="Code">01: // create sessions and connect to servers
+02: oSession1 := DacSession():New("DBE=ADSDBE;SERVER=\\ALASKA01\VOL1")
+03: oSession2 := DacSession():New("DBE=ADSDBE;SERVER=\\KANADA\VOL1")
+04: 
+05: // now create a new table using server ALASKA01
+06: DbCreate("TheBear",aStruct,oSession1)
+07:
+08: // open a table with the KANADA server
+09: DbUseArea(.T., oSession2 , "Citizen")
+</pre>
+<p class="Para">The benefit of using the <i>&lt;oSession&gt;</i> parameter for DbUseArea() and DbCreate()
+is that there is no need to switch the context on various Session
+objects. Passing the session object to the function clearly defines
+the context in which the operation has to be executed. In addition there is no
+need to specify the DatabaseEngine (DBE) explicitly. As the Session knows 
+already the DatabaseEngine and therefore defines the DatabaseEngine
+and the session context for the DbUseArea() or DbCreate() operation.
+
+
+
+
+
+</p></div><!-- id="content" -->
+</body>
+</html>

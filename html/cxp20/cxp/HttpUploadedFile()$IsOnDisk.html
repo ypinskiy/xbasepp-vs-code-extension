@@ -1,0 +1,95 @@
+<html>
+<head>
+<title>HttpUploadedFile():IsOnDisk</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link rel=stylesheet type="text/css" href="../css/xppref.css">
+</head>
+<body id="CXP-00680-0210">
+<script language="JavaScript">feature_id = "F14CLU";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<a name="top"></a>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="CXP-00680-0350" href="HttpUploadedFile()$LastError.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="CXP-00680-0080" href="HttpUploadedFile()$Data.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="Hd1">HttpUploadedFile:IsOnDisk</h1>
+<p class="Para">Specifies whether the file is stored on disk.
+
+<br>&nbsp;
+<table border="0" cellspacing="0" cellpadding="0">
+<tr><td align="right" class="iVarAttr">   Attribute: &nbsp;</td><td align="left"  class="iVarAttr">EXPORTED</td></tr>
+<tr><td align="right" class="iVarAttr">   Data type: &nbsp;</td><td align="left"  class="iVarAttr">Logical (.F.)</td></tr>
+</table>
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The member variable <i>:IsOnDisk</i> specifies whether the file was saved to the web
+server’s hard disk during the upload process or if it only exists in memory. If
+<i>:IsOnDisk</i> is .T. (true), the file is disk-based. ln this case, the
+<a id="CXP-00680-0430" href="HttpUploadedFile()$NameOnDisk.html">:NameOnDisk</a>  member variable contains
+the full pathname of the file. If .F. is assigned to<i>:IsOnDisk</i>, the file only
+exists in memory. 
+
+</p><p class="Para">For further details on how to configure uploaded file management, please refer to 
+<a id="CXP-00320-0000" href="Global_settings.html">Global</a> in this documentation.
+
+</p><p class="Para"><b>Example:</b>
+
+</p><p class="Para">The following example demonstrates an efficient way to receive files where it is
+not feasible to hold the file content in memory. Receiving files where the file
+size is expected to be more then several Megabyte or Gigabyte is 
+an example for such a case.
+
+</p><p class="Para">Assume the configuration file global.config contains the following
+XML fragment, which configures &lt;CXP/&gt; to store uploaded files on the web server’s
+harddisk:
+</p><pre class="Code">   &lt;HttpManager
+      UseUploadFolder="yes"
+   /&gt;
+</pre>
+<p class="Para">The following code is an excerpt from the &lt;CXP/&gt; page which processes the uploaded
+file. Because the file is known to reside on disk, the code just associates the
+file’s pathname with a unique id for later retrieval. In this example, this is the
+id of the customer (CID) currently selected, which is read from session variable.
+This approach prevents the file from being loaded into memory, which is what would
+have occurred if the file was accessed via the member variable
+<a id="CXP-00680-0080" href="HttpUploadedFile()$Data.html">:Data</a>. Instead, dedicated code can be written
+for processing the file at a later stage, if needed. Successively reading
+in chunks of data using the file functions makes it unnecessary to keep the whole
+file in memory, for insstance. 
+</p><pre class="Code">   &lt; % 
+   IF 0 != ::HttpRequest:Files:NumItems
+      oHttpUploadedFile := ::HttpRequest:Files:filedata
+      IF oHttpUploadedFile:IsOnDisk
+         ? "&lt;h1&gt;File has been received&lt;/h1&gt;"
+         FILESTORE-&gt;PATHNAME := oHttpUploadedFile:NameOnDisk
+         FILESTORE-&gt;CUST_ID  := ::Session:CustomerId
+      ELSE
+         ? "&lt;h1&gt;Error&lt;/h1&gt;"
+         ? "&lt;p&gt;"
+         ? "System configuration is incorrect: files need to be stored on disk!"
+         ? "&lt;/p&gt;"
+      ENDIF
+   ENDIF
+   %&gt;
+</pre>
+
+<a name="Bottom">&nbsp;</a>
+</body>
+</html>

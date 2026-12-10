@@ -1,0 +1,139 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>MemoLine()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-06320-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-06330-0000" href="MemoRead().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-06310-0000" href="MemoEdit().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="MemoLine().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="MemoLine().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('MemoLine().html#Example')">Example</a>
+</li>
+<li>
+<a href="MemoLine().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">MemoLine()</h1>
+<a id="REF-06320-0010"></a><p class="descr">Extracts text lines from a character string or from a memo field.
+
+</p>
+<a name="syntax" /><pre class="Syntax">MemoLine( &lt;cString&gt;   , ;
+         [&lt;nLineLen&gt;] , ;
+         [&lt;nLine&gt;]    , ;
+         [&lt;nTabSize&gt;] , ;
+         [&lt;lWrap&gt;]      ) --&gt; cLine
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cString&gt;
+</dt><dd><p class="Para"><i>&lt;cString&gt;</i> is a character string or the contents of a memo field
+from which a text line is extracted.
+</p></dd><dt>&lt;nLineLen&gt;
+</dt><dd><p class="Para"><i>&lt;nLineLen&gt;</i> is a positive integer value specifying the maximum line
+length for <i>&lt;cString&gt;</i>. The default is 79 characters per line.
+</p></dd><dt>&lt;nLine&gt;
+</dt><dd><p class="Para"><i>&lt;nLine&gt;</i> specifies the position of the line to extract within the
+text. By default the first line in the text is extracted.
+</p></dd><dt>&lt;nTabSize&gt;
+</dt><dd><p class="Para"><i>&lt;nTabSize&gt;</i> indicates the tab size. The default value is 4
+characters per tab. The tab can accept a maximum value of
+<i>&lt;nLineLen&gt; - 1</i>.
+</p></dd><dt>&lt;lWrap&gt;
+</dt><dd><p class="Para">The logical value <i>&lt;lWrap&gt;</i> specifies whether automatic word wrapping
+is taken into consideration when retrieving the line of text. The
+default value is .T. (true). When the value .F. (false) is specified,
+word wrap is not taken into consideration.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">MemoLine() extracts the line specified with <i>&lt;nLine&gt;</i> from the text
+<i>&lt;cString&gt;</i>. When the extracted string is shorter than
+<i>&lt;nLineLen&gt;</i> the character string is padded with blank spaces to the
+length <i>&lt;nLineLen&gt;</i>. When <i>&lt;nLine&gt;</i> contains a value which is
+greater than the entire number of lines in <i>&lt;cString&gt;</i>, a null string
+("") is returned. If automatic word wrap is taken into consideration (by
+specifying .T. for <i>&lt;lWrap&gt;</i>), the last word in a line is treated as
+moved to the next line if it does not fit completely in the extracted
+line. If <i>&lt;lWrap&gt;</i> contains the value .F., entire lines are always
+extracted up to a hard return (Chr(13)+Chr(10)) and the first
+<i>&lt;nLineLen&gt;</i> characters are returned.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The memo function MemoLine() extracts character strings from text. It is
+comparable to the function SubStr(), but works on the basis of entire
+lines. MemoLine() is often used with the memo function MlCount() which
+determines the total number of lines in the text. MemoLine() returns a
+text line without formatting characters like tab (Chr(9)) and return
+(Chr(13)+Chr(10)).
+</p>
+<h3 class="Heading" id="REF-06320-0170"><a name="Example">MemoLine() </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-06320-0170"></a><pre class="Code">// In the example, a file is read and the individual lines
+// in the file are written to an array. This might be used
+// to process configuration files in an Xbase++ program.
+
+   FUNCTION ReadSysData( cSysFilename )
+      LOCAL cText     := MemoRead( cSysFilename )
+      LOCAL nMaxLines := MlCount( cText, 80 )
+      LOCAL aLines[ nMaxLines ], n
+
+      FOR n:=1 TO nMaxLines
+         aLines[ n ] := Trim( MemoLine( cText, 80, n ) )
+      NEXT
+
+   RETURN aLines
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="MemoEdit().html">MemoEdit()</a>
+<br>
+<a href="MlCount().html">MlCount()</a>
+<br>
+<a href="MlPos().html">MlPos()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

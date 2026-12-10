@@ -1,0 +1,88 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCSETRESIZE</h2>
+<h3>Set the RESIZE method for successive DC* commands</h3>
+The command DCSETRESIZE creates a new RESIZE definition and 
+adds the definition to the array named GETLIST which is later
+processed by the DC_READGUI() function or by the DCREAD GUI
+command.  DCSETRESIZE is used to set the default RESIZE method to 
+be used for all successive DC* commands when the RESIZE clause 
+is not used.<br><br>This command creates a resize callback to use DC_Resize() 
+as the function for resizing and repositioning child objects 
+after the parent window has been resized.  Most DC* commands 
+include a RESIZE clause to establish the rules for how the
+object associated with that command will be resized and/or
+repositioned.
+
+<h3>Syntax:</h3><pre>DCSETRESIZE TO [<a href=#DCSETRESIZE:aResize>&#060aResize&#062</a>]
+
+</pre>
+<h3>Arguments:</h3><pre>&#060aResize&#062 is an an array of two elements:
+     
+The first element is an optional code block that must return
+two numeric values which will be the new X and Y position of 
+the object after its parent has been resized.  The code block
+is passed two numeric arguments equivalent to the X delta and
+the Y delta of the parent after it has been resized.  The second
+element is an optional code block that must return two numeric
+values which will be the new X and Y size of the object after
+its parent has been resized.  The code block is passed two 
+numeric arguments equivalent to the X delta and the Y delta of
+the parent after it has been resized. 
+
+Examples:
+
+DCSETRESIZE { {|x,y,o|{ o:currentPos()[1], o:currentPos()[2] + y} },;
+              {|x,y,o|{ o:currentSize()[1] + x, o:currentSize()[2] + y} } }        
+
+DCSETRESIZE DCGUI_RESIZE_AUTORESIZE
+
+DCSETRESIZE DCGUI_RESIZE_REPOSONLY_Y
+
+Note: DCDIALOG.CH contains DCGUI_RESIZE_* constants for commonly used
+      resizing rules.
+
+If the &#060aResize&#062 clause is not used, then the default resize
+method for successive commands will be reset to the value
+established by DCGETOPTIONS..RESIZEDEFAULT.
+
+
+</pre>
+<h3>Examples:</h3><pre>#include "dcdialog.ch"
+
+PROCEDURE Xtest()
+
+LOCAL GetList[0], GetOptions
+
+DCSETRESIZE TO DCGUI_RESIZE_REPOSONLY_Y
+
+@ 1,1 DCSAY 'This will move up when the window is resized vertically'
+
+DCSETRESIZE TO DCGUI_RESIZE_REPOSONLY
+
+@ 3,1 DCSAY 'This will move up and to the right when window is enlarged'
+
+DCSETRESIZE TO
+
+@ 4,1 DCMULTILINE cText SIZE 40,10 // resize both directions
+
+DCGETOPTIONS RESIZE RESIZEDEFAULT DCGUI_RESIZE_RESIZEONLY ;
+  SAYWIDTH 0
+
+DCREAD GUI FIT ADDBUTTONS ;
+  TITLE 'Example of DCSETFONT command' ;
+  OPTIONS GetOptions
+
+
+RETURN nil
+
+</pre>
+<h3>Files:</h3><pre>DCDIALOG.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCGETOPTIONS.HTM">DCGETOPTIONS</A>
+   <A HREF="COMMANDS_DCSETCOLOR.HTM">DCSETCOLOR</A>
+   <A HREF="COMMANDS_DCSETGROUP.HTM">DCSETGROUP</A>
+   <A HREF="COMMANDS_DCSETSAYOPTION.HTM">DCSETSAYOPTION</A>
+   <A HREF="COMMANDS_DCSETFONT.HTM">DCSETFONT</A>
+</pre>
+</html>

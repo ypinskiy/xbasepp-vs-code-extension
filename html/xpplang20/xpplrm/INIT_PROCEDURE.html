@@ -1,0 +1,205 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>INIT PROCEDURE</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-01330-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-01340-0000" href="LOCAL.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-01320-0000" href="IF.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="INIT_PROCEDURE.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="INIT_PROCEDURE.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('INIT_PROCEDURE.html#Example')">Example</a>
+</li>
+<li>
+<a href="INIT_PROCEDURE.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">INIT PROCEDURE</h1>
+<a id="REF-01330-0010"></a><p class="descr">Declares a procedure which executes at the start of a program.
+
+</p>
+<a name="syntax" /><pre class="Syntax">INIT PROCEDURE &lt;ProcedureName&gt; [( &lt;Parameters,...&gt;  )]
+  [LOCAL &lt;VarName_L&gt; [ [:= &lt;Expression&gt;],...]]
+ [MEMVAR &lt;VarName_M,...&gt;]
+  [FIELD &lt;FieldName,...&gt; [IN &lt;AliasName&gt;]]
+
+       &lt;SourceCode&gt;
+
+ [RETURN]
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>PROCEDURE &lt;ProcedureName&gt;
+</dt><dd><p class="Para"><i>&lt;ProcedureName&gt;</i> designates the name of the procedure which is
+executed automatically when a program starts. After all declared INIT
+PROCEDUREs are executed, control passes to the main routine of a program
+(main procedure). A procedure name must consist of alphanumeric
+characters, including the underscore (_), and the first character may
+not be a numeric character. The first 255 characters of procedure names,
+function names and variables are significant.
+</p></dd><dt>&lt;Parameters,...&gt;
+</dt><dd><p class="Para"><i>&lt;Parameters,...&gt;</i> is a comma separated list which contains the names
+of the formal parameters. The parameters have LOCAL scope. The values
+assigned to the parameters are what was passed to the program from the
+command line.
+</p></dd><dt>&lt;VarName_L,...&gt;
+</dt><dd><p class="Para">A list of optional variables can be declared and initialized with the
+LOCAL statement. Their visibility and lifetime is limited to the actual
+function (see LOCAL statement).
+</p></dd><dt>&lt;Expression&gt;
+</dt><dd><p class="Para"><i>&lt;Expression&gt;</i> is any legal expression whose value is assigned to the
+corresponding variable (Initialization) using the inline assignment
+operator (:=).
+</p></dd><dt>&lt;VarName_M,...&gt;
+</dt><dd><p class="Para">A list of PRIVATE or PUBLIC variables can be declared with the MEMVAR
+statement. They must be subsequently created with the statement PRIVATE
+or PUBLIC (see the statements PRIVATE and PUBLIC).
+</p></dd><dt>&lt;FieldName,...&gt;
+</dt><dd><p class="Para">The FIELD statement allows a list of variables to be declared which
+belong to the storage class FIELD (see the FIELD statement). If the IN
+option is specified, unaliased references to the fields in the
+<i>&lt;AliasName&gt;</i> work area are treated as though preceded by the
+<i>&lt;AliasName&gt;</i> alias, and only the fields in the work area identified
+with <i>&lt;AliasName&gt;</i> are affected.
+</p><p class="Para">After the RETURN statement, the program continues with the next declared
+INIT PROCEDURE or passes the control to the Main function or procedure
+in the program.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">INIT PROCEDURE declares start procedures which are automatically called
+before the main routine of an Xbase++ program takes the control. The
+parameters supplied on the command line 
+are passed to each procedure declared as
+an INIT PROCEDURE. If a runtime error occurs during a start procedure,
+the program is immediately terminated.
+</p><p class="Para">INIT PROCEDURE routines cannot be called during program runtime. They
+are only visible to the startup code that maintains a list of INIT
+PROCEDURE routines. The order in which INIT PROCEDURE routines are
+called is not predictable. As soon as an INIT PROCEDURE ends,
+the next is called. After the last INIT PROCEDURE ends, control passes
+to the Main function or procedure of an Xbase++ application.
+</p><p class="Para">The ANNOUNCE statement declares a symbolic name for the linker. In order
+to link existing INIT PROCEDURE routines into a new application, the
+appropriate program module (PRG file) must be explicitly requested with
+REQUEST.
+</p><a id="REF-01330-0200"></a><p class="Para">
+
+<b>Note:</b> Xbase++ has three implicit init procedures which are called at program
+start prior to declared INIT PROCEDUREs. They are executed in the following
+order: 1st ErrorSys(), 2nd AppSys() and 3rd DbeSys().
+
+</p><a id="REF-01330-0210"></a><p class="Para">
+To follow the program execution of INIT PROCEDUREs in the debugger, it must
+be started using the command line option "-i".
+</p>
+<h3 class="Heading" id="REF-01330-0220"><a name="Example">INIT PROCEDURE usage </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example shows INIT and EXIT procedures being used to time the
+// running of a program. The INIT procedure records the start time and
+// the EXIT procedure records the end time.
+
+   ANNOUNCE Logbook
+
+   INIT PROCEDURE LogIn()
+      USE Login NEW
+      APPEND BLANK
+      REPLACE Login   WITH .T.   , ;
+      REPLACE LogDate WITH Date() , ;
+              LogTime WITH Time()
+      USE
+   RETURN
+
+   EXIT PROCEDURE LogOut()
+      USE Login NEW
+      APPEND BLANK
+      REPLACE Login   WITH .F.   , ;
+      REPLACE LogDate WITH Date() , ;
+              LogTime WITH Time()
+      USE
+   RETURN
+
+   PROCEDURE Main
+      LOCAL nMenuItem
+
+      DO WHILE .T.                     // Continuous loop
+
+         CLS
+         @ 2, 1 PROMPT " DBF file "
+         @ 4, 1 PROMPT " NTX file "
+         @ 6, 1 PROMPT " Search   "
+         @ 8, 1 PROMPT " Quit     "
+
+         MENU TO nMenuItem
+         SetPos( 0, 0 )
+
+         DO CASE
+         CASE nMenuItem == 1
+            ? "Selects DBF file"
+         CASE nMenuItem == 2
+            ? "Selects index file"
+         CASE nMenuItem == 3
+            ? "Searches data record"
+         CASE nMenuItem == 4
+            QUIT                        // Exits program
+         ENDCASE
+
+         ? "Press key..."
+         Inkey(0)                       // Wait...
+      ENDDO
+
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="ANNOUNCE.html">ANNOUNCE</a>
+<br>
+<a href="REQUEST.html">REQUEST</a>
+<br>
+<a href="EXIT_PROCEDURE.html">EXIT PROCEDURE</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

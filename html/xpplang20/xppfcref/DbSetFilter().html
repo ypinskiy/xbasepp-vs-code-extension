@@ -1,0 +1,143 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DbSetFilter()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04510-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04520-0000" href="DbSetFound().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04500-0000" href="DbSetDriver().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DbSetFilter().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DbSetFilter().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DbSetFilter().html#Example')">Example</a>
+</li>
+<li>
+<a href="DbSetFilter().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DbSetFilter()</h1>
+<a id="REF-04510-0010"></a><p class="descr">Sets a filter condition for a work area.
+
+</p>
+<a name="syntax" /><pre class="Syntax">DbSetFilter( &lt;bFilter&gt;, [&lt;cFilter&gt;] ) --&gt; NIL
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;bFilter&gt;
+</dt><dd><p class="Para"><i>&lt;bFilter&gt;</i> is a code block defining the filter condition for a work
+area as a logical expression.
+</p></dd><dt>&lt;cFilter&gt;
+</dt><dd><p class="Para">The optional argument <i>&lt;cFilter&gt;</i> contains the logical filter
+expression of the code block as a character string.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of DbSetFilter() is always NIL.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The database function DbSetFilter() defines a logical filter condition
+for a work area. This filter condition determines the logical visibility
+of records. When the expression in <i>&lt;bFilter&gt;</i> returns the value
+.T. (true), a record is visible. records which do not match
+the filter condition (<i>&lt;bFilter&gt;</i> returns .F. (false)), are not
+logically visible and are skipped during all file operations that move
+the record pointer. An exception is the function DbGoto() which can
+access records that do not match the filter condition. When
+DbSetFilter() is used without the alias operator, the filter condition
+is defined for the current work area.
+</p><p class="Para">When the argument <i>&lt;cFilter&gt;</i> is included, it must contain the same
+logical expression as <i>&lt;bFilter&gt;</i>, but in the form of a character
+string. If <i>&lt;cFilter&gt;</i> is not specified, later calls to the function
+DbFilter() will return a null string (""). If <i>&lt;cFilter&gt;</i> is
+specified, calls to DbFilter() will return the character string
+<i>&lt;cFilter&gt;</i>.
+</p><p class="Para">After a filter condition is defined with DbSetFilter(), the record
+pointer must be moved at least once to guarantee that the current data
+record matches the filter condition. This is usually done by calling the
+function DbGoTop() to position the record pointer on the first data
+record matching the filter condition. If no matching record is
+available, the record pointer is set on the "phantom" record and
+the function Eof() returns the value .T. (true) (for DBF files that
+corresponds to record pointer position LastRec()+1).
+</p><p class="Para">The command SET FILTER can be used instead of DbSetFilter(). SET FILTER
+is effective only in the current work area.
+</p><p class="Para"><b>Caution:</b> When a filter depends on a character expression and the
+exact equals operator (==) is not used in the filter expression, the
+filter condition can filter different records depending on the
+setting SET LEXICAL ON | OFF.
+</p>
+<h3 class="Heading" id="REF-04510-0150"><a name="Example">DbSetFilter() </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-04510-0150"></a><pre class="Code">// In the example, a filter condition is defined for
+// a customer file based on the telephone area code.
+// Then the names of the customers from two states
+// (four area codes) are listed in a file.
+
+   PROCEDURE Main
+      USE Customer INDEX CustA ALIAS Cu NEW
+
+      DbSetFilter( {|| Trim( AREACODE ) $ "303,970,719,307" }, ;
+                      'Trim( AREACODE ) $ "303,970,719,307"')
+      DbGoTop()
+      ? "Customers in Colorado and Wyoming"
+
+      LIST Cu-&gt;LastName,Cu-&gt;FirstName TO FILE Customer.lst
+
+      CLOSE Cu
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DbClearFilter().html">DbClearFilter()</a>
+<br>
+<a href="DbFilter().html">DbFilter()</a>
+<br>
+<a href="SET_DELETED.html">SET DELETED</a>
+<br>
+<a href="SET_FILTER.html">SET FILTER</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

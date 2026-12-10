@@ -1,0 +1,308 @@
+<html>
+<head>
+<title>XbpQuickBrowse()xbeP_CustomDrawCell</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link rel=stylesheet type="text/css" href="../css/xppref.css">
+</head>
+<body id="REF-02420-3810">
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<a name="top"></a>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-02430-0000" href="XbpRadioButton().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-02420-4110" href="XbpQuickBrowse()xbeBRW_ItemSelected.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="XbpQuickBrowse()xbeP_CustomDrawCell.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="Hd1">xbeP_CustomDrawCell (XbpQuickBrowse)</h1>
+<a id="REF-02420-3820"></a><p class="Descr">A cell within an owner-drawn XbpQuickBrowse object needs to
+be redrawn.
+
+</p>
+<a name="syntax" /><pre class="Syntax">:customDrawCell := {| oPS, aInfo, self | ... }
+:customDrawCell( oPS, aInfo ) --&gt; self | lDefaultDraw
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;oPS&gt;
+</dt><dd><p class="Para">Parameter <i>&lt;oPS&gt;</i> contains a Micro Presentation Space object that
+must be used to draw the cell. It can be used with the GRA functions to 
+define the cell's imagery.
+</p></dd><dt>&lt;aInfo&gt; := {aRowCol, nAction, nState, aRect, oArea}
+</dt><dd><p class="Para"><i>&lt;aInfo&gt;</i> is an array with five elements with information about
+the operation which caused the redraw as well as about the cell's
+current selection state and bounding rectangle.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">This method returns the object executing the method (self). The XbpQuickBrowse 
+class also
+supports a logical value to be returned from method <i>:customDrawCell()</i>, 
+or from a code block assigned to member <i>:customDrawCell</i>. Returning self or 
+the value .T. (true)
+causes the object to perform default rendering. This depends on the drawing mode
+as well as on the current state of the XbpQuickBrowse object. See below for 
+further information.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The xbeP_CustomDrawCellevent is generated whenever cells of an owner-drawn
+XbpQuickBrowse must be redrawn. During processing of 
+this event, the method <i>:customDrawCell()</i> is executed automatically 
+to issue a redraw of the cells by the Xbase++ application. If a code 
+block is assigned to the <i>:customDrawCell</i> instance variable, that 
+code block is also evaluated. Processing of the xbeP_CustomDrawCell 
+event can be done within the <i>:customDrawCell()</i> method, 
+or within the code block in <i>:customDrawCell</i>. The method 
+is executed first, then the code block is evaluated. The owner-drawing
+feature is controlled via the 
+<a id="REF-02420-0450" href="XbpQuickBrowse()$drawMode.html">:drawMode</a>
+instance variable of an XbpQuickBrowse object. 
+
+</p><p class="Para">Prior to drawing a cell of the browse, an Xbase++ application
+is expected to examine the information passed in parameter
+<i>&lt;aInfo&gt;</i>. The elements in the array specify the cell's current
+state and dimensions, as well as the operation which caused the redraw.
+The columns of the <i>&lt;aInfo&gt;</i> array can be identified using symbolic 
+constants defined in the file "xbp.ch".
+
+</p><a id="REF-02420-3930" name="REF-02420-3930"></a><span class="updated"><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="3">Elements of the array in parameter &lt;aInfo&gt;</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Element</td>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>aRowCol</td>
+<td>XBP_DRAWINFO_ITEM</td>
+<td>Array with number of row and column that contains the cell</td>
+</tr>
+
+<tr>
+<td>nAction</td>
+<td>XBP_DRAWINFO_ACTION</td>
+<td>Action or operation which caused xbeP_CustomDrawCell event</td>
+</tr>
+
+<tr>
+<td>nState</td>
+<td>XBP_DRAWINFO_STATE</td>
+<td>Current state of the cell</td>
+</tr>
+
+<tr>
+<td>aRect</td>
+<td>XBP_DRAWINFO_RECT</td>
+<td>Bounding rectangle for the drawing operation, a 4-element array of the form { nX1, nY1, nX2, nY2 } with the lower left and upper right corner points of the rectangle</td>
+</tr>
+
+<tr>
+<td>oArea</td>
+<td>XBP_DRAWINFO_AREA</td>
+<td>Area that contains the cell (header, data area)</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</span><p class="Para">Element nAction is a numerical value and can be a combination of the
+following values:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Constants used with element nAction of &lt;aInfo&gt; array</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2"> *) Generated in XBP_DRAW_OWNERADVANCED drawing mode only!</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>XBP_DRAWACTION_SELCHANGE</td>
+<td>The highlight state of a cell is changed.</td>
+</tr>
+
+<tr>
+<td>XBP_DRAWACTION_DRAWBG *)</td>
+<td>The system is about to draw the background of a cell. By default, the style image corresponding to the current cell state is drawn if a visual style is used. Otherwise, the system uses the cell background or hilight color to draw the background. The value .F. (false) must be returned by the application to prevent the system from performing these actions.</td>
+</tr>
+
+<tr>
+<td>XBP_DRAWACTION_DRAWFRAME *)</td>
+<td>The system is about to draw a cell frame or highlight mark. The default processing of this action draws the frame type according to the browser style selected in the instance variable :style. The default processing of this action uses the following scheme to draw the cell frames:</td>
+</tr>
+
+<tr>
+<td>&nbsp;</td>
+<td>If a column frame is defined by the style selected in member :style, the frame is drawn around each column in the browser. The row number in member aRowCol of the aInfo array has no meaning in this case and is always 0 (aRowCol = {0,&lt;nCol&gt;}).</td>
+</tr>
+
+<tr>
+<td>&nbsp;</td>
+<td>If a cell frame is defined by the style selected in member :style, the frame is drawn around each row in the browser. The column number in member aRowCol of the aInfo array has no meaning in this case and is always 0 (aRowCol = {&lt;nRow&gt;,0}.</td>
+</tr>
+
+<tr>
+<td>&nbsp;</td>
+<td>For highlighted cells, the highlight frame defined by the style is drawn around each cell in the browser. Member aRowCol of the aInfo array specifies the row and column number of the cell to be framed (aRowCol = {&lt;nRow&gt;,&lt;nCol&gt;}).</td>
+</tr>
+
+<tr>
+<td>&nbsp;</td>
+<td>Action XBP_DRAWACTION_DRAWFRAME is not requested for frame elements which are not used by the style selected. For example, selecting the style XBP_STYLE_SYSTEMDEFAULT in member :style causes cells to not use a cell frame in the data area of the browser. Consequently, the action</td>
+</tr>
+
+<tr>
+<td>&nbsp;</td>
+<td>XBP_DRAWACTION_DRAWFRAME is not requested when these cells must be redrawn. The value .F. must be returned to prevent the system from performing default processing for this action.</td>
+</tr>
+
+<tr>
+<td>XBP_DRAWACTION_DRAWFG</td>
+<td>The system is about to draw the caption or image within the cell. The application must return .F. if a custom caption is drawn, eg. using the Graphics Engine.</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">Note that the table above is in execution order. The drawing actions listed 
+are requested by the system ordered from top to bottom.
+
+</p><p class="Para">Element nState is a numerical value and can be a combination of the
+following values:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Constants used with element nState of &lt;aInfo&gt; array</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>XBP_DRAWSTATE_NORMAL</td>
+<td>Object is in default state</td>
+</tr>
+
+<tr>
+<td>XBP_DRAWSTATE_SELECTED</td>
+<td>Cell is currently selected</td>
+</tr>
+
+<tr>
+<td>XBP_DRAWSTATE_DISABLED</td>
+<td>Object is currently disabled</td>
+</tr>
+
+<tr>
+<td>XBP_DRAWSTATE_FOCUS</td>
+<td>Object currently has input focus</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">The callback method in the XbpQuickBrowse class does not execute any
+code. Instead, the method is provided for overloading in user-defined subclasses.
+If owner-drawing is to be used with the XbpQuickBrowse class itself
+(not a derived class), a code block must be assigned to the <i>:customDrawCell</i>
+callback slot.
+
+</p><p class="Para">The xbeP_CustomDrawCell event is sent synchronously by the
+<i>:handleEvent()</i> method of an XbpQuickBrowse object. This implies
+that xbeP_CustomDrawCell events will not be retrieved by the <i>AppEvent()</i>
+function. The event is generated while the operating system
+redraws an application's user interface. Therefore,  it is not advisable
+to perform lengthy operations during processing of xbeP_CustomDrawCell.
+Otherwise, responsiveness of the application's user interface may be slow.
+
+</p><p class="Para"><b>Note:</b> In Xbase++, Xbase Parts are created and maintained
+by a special system thread called the UI thread. Both the
+<i>:customDrawCell()</i> callback method and the <i>:customDrawCell</i> callback code
+block are executed on that thread. Therefore, during processing of an 
+xbeP_CustomDrawCell
+message, the application must assume all thread-local settings
+to contain default values. For instance, a work area opened in an application
+thread may not be available. It is recommended to prepare all the
+data required for rendering before the XbpQuickBrowse object is created. This
+ensures fast processing of xbeP_CustomDrawCell events and prevents
+thread-dependencies.
+</p>
+<a name="Bottom">&nbsp;</a>
+</body>
+</html>

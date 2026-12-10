@@ -1,0 +1,63 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Local versus remote index files</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="ADS-00250-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BY9";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="ADS-00260-0000" href="Error_handling_when_data_operations_are_performed_on_the_server.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="ADS-00240-0000" href="Special_ADT_table_format_considerations.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Local versus remote index files</span>
+<a id="ADS-00250-0010"></a><p class="Para"><b>Local versus remote index files</b>
+
+</p><p class="Para">Although the ADSDBE has a built-in order component for index handling 
+the ADS, it can be combined with another Xbase++ order DBE, such as the
+NTXDBE or CDXDBE. This is acomplished with the <i>DbeBuild()</i> function 
+which creates a compound DBE that uses the data component of the ADSDBE and
+an additional order component, the NTXDBE, for example:
+
+</p><pre class="Code">    DbeLoad ( "ADSDBE" )
+    DbeLoad ( "NTXDBE" )
+    DbeBuild( "ADSNTX", "ADSDBE", "NTXDBE", ,"ADSDBE" )
+
+    oSession := DacSession():new( "DBE=ADSNTX;SERVER=\\ALASKA\VOL1" )
+
+    USE F:\DATA\Customer EXCLUSIVE VIA "ADSNTX"
+    INDEX ON Upper( Lastname+Firstname ) TAG Name TO C:\LOCAL\Cust
+</pre>
+<p class="Para">The result of this code would be that the Customer database file is
+managed by the ADS on the server (F: drive), while the index file
+is created on a local drive of the client station (C: drive).
+</p><p class="Para"><b>Note:</b>  This technique should be considered when index files are created 
+temporarily over the course of database queries. Dramatic performance gains can 
+be expected in this case, since the server is free up from a lot of computational 
+work plus no additional network overhead is needed to perform client/server operations.
+
+</p></div><!-- id="content" -->
+</body>
+</html>

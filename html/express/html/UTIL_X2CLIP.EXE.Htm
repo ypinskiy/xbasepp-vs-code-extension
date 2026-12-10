@@ -1,0 +1,32 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>X2CLIP.EXE</h2>
+<h3>Xbase to Clipper Interface for improved database performance</h3>
+ X2CLIP.EXE is a Clipper 5.2e program which is used to run database
+ operations in the background.  Some Xbase++ database operations,
+ such as reindexing, appending, etc. are too slow, therefore a 
+ set of DC_XC*() functions is included in the DCLIPX.DLL library
+ to improve database performance as much as 20 times.<br><br> The files needed to build X2CLIP.EXE are X2CLIP.PRG and X2CLIP.LNK.
+ They are included in the \EXPRESS\SOURCE directory.  When using
+ the XC_PROGRAM operation in a parameters array passed to 
+ DC_XCCall(), the custom program must be written in Clipper, then
+ compiled and linked into the X2CLIP.EXE program by adding it to
+ the X2CLIP.LNK link script and re-linking the program with a
+ Clipper linker.  The custom program receives a single parameter
+ which can be a multidimensional array of any type of information
+ which is compatabile with both Xbase++ and Clipper.  This array
+ is stored in the XC_ARRAY_DATA element of the parameters array.<br><br> The X2CLIP.EXE program is called by the XBase++ program by a
+ call to DC_XCOpen() which runs the X2CLIP.EXE program in the 
+ background.  This program then runs a loop routine which waits
+ for instructions from the Xbase++ program via calls to DC_XCCall().<br><br> The X2CLIP.EXE program is synchronized to the Xbase++ program
+ through a system of data writes to a shared record in the
+ X2CLIP.DBF file.
+
+<h3>Notes:</h3> The X2CLIP.EXE program is intended to be called only by the Xbase++ program using the RunShell() function launched in a  separate thread.  It is passed a handle number and a default directory.  The handle number is the record number of X2CLIP.DBF to use to pass data back and forth from the Xbase++ program to the X2CLIP.EXE program.  The default directory is the disk directory containing the X2CLIP.DBF file.  If the file does not exist it will be created.<br><br> If the X2CLIP.EXE program fails to communicate with the Xbase++ program, it will stay in a loop indefinately or until the  ESCAPE key is pressed.
+<h3>Examples:</h3><pre> MEM2XPP DISCLAIM.MEM
+
+ MEM2XPP ALL
+</pre>
+<h3>Files:</h3><pre>DC_XCOpen()</pre>
+</html>

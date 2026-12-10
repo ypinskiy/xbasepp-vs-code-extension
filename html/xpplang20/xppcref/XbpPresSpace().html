@@ -1,0 +1,507 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>XbpPresSpace()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-02370-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-02370-0580" href="XbpPresSpace()$configure().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-02360-0590" href="XbpPartHandler()$status().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="XbpPresSpace().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="XbpPresSpace().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('XbpPresSpace().html#Example')">Example</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">XbpPresSpace()</h1>
+<a id="REF-02370-0010"></a><p class="descr">Class function of the XbpPresSpace class.
+
+</p>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function XbpPresSpace() returns the class object of the XbpPresSpace
+class.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">Objects of the XbpPresSpace class represent presentation spaces.
+Presentation spaces are abstract drawing areas where graphic output is
+performed. A presentation space is analogous to a sheet of paper that
+can be drawn on. The presentation space contains all of the information
+required to display graphic output that is independent of the output
+device ("hardware independent"). This includes information such as
+colors, fonts, and units for the coordinate system.
+</p><p class="Para">All graphic output occurs in a presentation space. For the output to be
+visible, the presentation space must be associated with an output device
+(a presentation space by itself is useless). An output device is
+represented in Xbase++ by objects that are called "device contexts". For
+example, the XbpPrinter class provides a device context that is
+appropriate for output to a printer. A device context contains all of
+the information for outputting graphic that is dependent on the output
+device ("hardware dependent").
+</p><p class="Para"><b>Note:</b> A presentation space is "hardware independent", a device
+context is "hardware dependent". The output of graphic functions or
+elements always occurs in a presentation space, the display is only
+possible using a device context. Displaying graphics requires both a
+presentation space and a device context.
+</p><p class="Para"><b>Note:</b> If you are not familiar with the concepts of a presentation
+space and a device context, you should read the appropriate sections in
+the Xbase++ documentation. Reading the
+chapter  "The Xbase++ Graphics Engine (GRA)" 
+is also recommended.
+</p><p class="Para">A default presentation space linked to the device context for screen
+output exists in Xbase++. This presentation space is created by the
+function AppSys() (APPSYS.PRG file) that is executed during each
+application startup. The default presentation space for all graphic
+output is the screen or the current window. This means that no
+presentation space needs to be created for screen output.
+</p><p class="Para">A presentation space includes information for the following device
+independent characteristics of graphic output:
+</p><p class="Para">- Colors for foreground and background
+</p><p class="Para">- Color mix attributes
+</p><p class="Para">- Font
+</p><p class="Para">- Attributes for areas, lines, markers and text
+</p><p class="Para">- Coordinate system
+</p><p class="Para">- Unit for the coordinate system
+</p><p class="Para">- Image transformation
+</p><p class="Para">One of the most important pieces of information about a presentation
+space is the coordinate system. The presentation space determines the
+unit for measurement in the coordinate system where graphic output
+occurs. The unit can be pixel, centimeter, inch or an aribtrary unit.
+</p><p class="Para">In addition to the measurement unit, the presentation space determines
+the origin of the coordinate system (the point {0,0}) for the output.
+All graphic output is relative to the coordinate system of the
+presentation space. This, in turn, is relative to the coordinate system
+of the output device. Two coordinate systems must be considered during
+graphic output: the coordinate system of the presentation space and the
+coordinate system of the device context.
+</p><p class="Para">The coordinate system of the presentation space is predetermined by the
+page size. The page determines the available space where graphic output
+can occur. Since all graphic output occurs in a presentation space, this
+output uses the page coordinates of the presentation space.
+</p><p class="Para">A presentation space displays the page in the device context. It uses
+what is called a "viewport" to do this. The entire page of the
+presentation space is completely displayed in the viewport. The
+viewport is relative to the coordinates of the output device. This
+means that the size of the viewport determines what is displayed in the
+output device. However, the page size determines what is displayed in
+the presentation space.
+</p><p class="Para">The page size of a presentation space, as well as the size of the
+viewport used by the presentation space can be set. The size of the page
+is determined using the <i>:setPageSize()</i> method and the size of the
+viewport is defined using the <i>:setViewPort()</i> method. The page
+determines the display in the presentation space and the viewport
+determines the display in the output device (or the device context).
+</p><p class="Para">When the output is displayed on the screen, the output device usually is an
+XbpCrt object or an XbpDialog object. The page and the viewport of the
+presentation space are usually the same size as the window so that
+drawing is at the scale 1:1 when the unit "pixel" is used. If the output
+is to a printer, the page size of the presentation space is generally
+set to the size of a sheet of paper and metric units or inches are used
+for the coordinate system.
+</p><p class="Para">In addition to the device contexts for "screen" and "printer" there are
+two other output devices that can be linked to a presentation space: a
+raster image (bitmap) and a metafile. Device contexts for these output
+devices are provided by the classes XbpBitmap() and XbpMetaFile()
+respectively (see these classes for more information).
+</p>
+<h3 class="heading"><a name="REF-02370-0250">Class methods</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02370-0260" href="XbpPresSpace()$new().html">:new()</a></td>
+ <td class="Para" valign="top"><a id="REF-02370-0270"></a>Creates an instance of the XbpPresSpace class.
+
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="heading"><a name="REF-02370-0310">Configuration</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">The instance variables in this group configure system resources. If
+changes are made to these values, they must either be made before the
+<i>:create()</i> method is executed or the <i>:configure()</i> method must
+be used to activate the changes.
+</p>
+<br>
+<p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02370-0330" href="XbpPresSpace()$mode.html">:mode</a></td>
+ <td class="Para" valign="top"><a id="REF-02370-0360"></a>Adjusts precision of graphic output
+
+
+</td>
+</tr>
+
+ </table>
+</p>
+<h3 class="heading"><a name="REF-02370-0420">Life cycle</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02370-0430" href="XbpPresSpace()$create().html">:create()</a></td>
+ <td class="Para" valign="top">Creates a presentation space for a device context.
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02370-0580" href="XbpPresSpace()$configure().html">:configure()</a></td>
+ <td class="Para" valign="top"><a id="REF-02370-0590"></a>Reconfigures an existing presentation space.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02370-0740" href="XbpPresSpace()$destroy().html">:destroy()</a></td>
+ <td class="Para" valign="top">Releases the presentation space of the XbpPresSpace object.
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="heading"><a name="REF-02370-0800">Manipulation</a>&nbsp;<a href="#top" class="Top">[Top]</a></h3>
+<br><p class="Para">
+ <table width="90%" border="0" cellspacing="0" cellpadding="2">
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02370-0810" href="XbpPresSpace()$drawMode().html">:drawMode()</a></td>
+ <td class="Para" valign="top"><a id="REF-02370-0820"></a>Sets the drawing mode for graphic segments.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02370-0900" href="XbpPresSpace()$device().html">:device()</a></td>
+ <td class="Para" valign="top"><a id="REF-02370-0910"></a>Returns the device context.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02370-0960" href="XbpPresSpace()$lastError().html">:lastError()</a></td>
+ <td class="Para" valign="top"><a id="REF-02370-0970"></a>Returns the error code of the last graphic function called.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02370-1220" href="XbpPresSpace()$mapPoint().html">:mapPoint()</a></td>
+ <td class="Para" valign="top"><a id="REF-02370-1230"></a>Maps a point from page to device space or vice versa.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02370-1350" href="XbpPresSpace()$mapColor().html">:mapColor()</a></td>
+ <td class="Para" valign="top"><a id="REF-02370-1360"></a>Maps a RGB color to a color available in the color palette.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02370-1500" href="XbpPresSpace()$maxColorIndex().html">:maxColorIndex()</a></td>
+ <td class="Para" valign="top"><a id="REF-02370-1510"></a>Returns the number of colors that can be simultaneously defined in the color palette.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02370-1610" href="XbpPresSpace()$setAttrArea().html">:setAttrArea()</a></td>
+ <td class="Para" valign="top"><a id="REF-02370-1620"></a>Sets or returns the attributes for areas drawn by GraArc() and GraBox().
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02370-1710" href="XbpPresSpace()$setAttrLine().html">:setAttrLine()</a></td>
+ <td class="Para" valign="top"><a id="REF-02370-1720"></a>Sets or returns the attributes for lines drawn with GraLine().
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02370-1810" href="XbpPresSpace()$setAttrMarker().html">:setAttrMarker()</a></td>
+ <td class="Para" valign="top"><a id="REF-02370-1820"></a>Sets or returns the attributes for markers drawn by GraMarker().
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02370-1910" href="XbpPresSpace()$setAttrString().html">:setAttrString()</a></td>
+ <td class="Para" valign="top"><a id="REF-02370-1920"></a>Sets or returns the attributes for characters drawn by GraStringAt().
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02370-2010" href="XbpPresSpace()$setColor().html">:setColor()</a></td>
+ <td class="Para" valign="top"><a id="REF-02370-2020"></a>Sets or returns the default colors for all graphic functions.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02370-2120" href="XbpPresSpace()$setColorIndex().html">:setColorIndex()</a></td>
+ <td class="Para" valign="top"><a id="REF-02370-2130"></a>Sets or returns the RGB color values for a color.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02370-2280" href="XbpPresSpace()$setFont().html">:setFont()</a></td>
+ <td class="Para" valign="top"><a id="REF-02370-2290"></a>Sets or returns the font used to display characters drawn with
+
+GraStringAt().
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02370-2370" href="XbpPresSpace()$setGraTransform().html">:setGraTransform()</a></td>
+ <td class="Para" valign="top"><a id="REF-02370-2380"></a>Sets or returns the graphic transformation matrix.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02370-2480" href="XbpPresSpace()$setPageSize().html">:setPageSize()</a></td>
+ <td class="Para" valign="top"><a id="REF-02370-2490"></a>Sets or returns the page size in the presentation space.
+
+</td>
+</tr>
+
+<tr>
+ <td class="Member" width="25%" valign="top"><a id="REF-02370-2620" href="XbpPresSpace()$setViewPort().html">:setViewPort()</a></td>
+ <td class="Para" valign="top"><a id="REF-02370-2630"></a>Sets or returns the size of the viewport.
+
+</td>
+</tr>
+
+ </table>
+</p>
+
+
+<h3 class="Heading" id="REF-02370-2840"><a name="Example">Scale an image using the viewport </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-02370-2840"></a><pre class="Code">// This example demonstrates the significance of the viewport in
+// a presentation space. A circle is drawn two times in a window
+// using the same coordinates. The first time the circle appears
+// in the middle of the window. The second time it appears at the
+// upper left, since the viewport is limited to the upper left
+// quarter of the window. When the viewport is redimensioned, images
+// can be scaled.
+
+   PROCEDURE Main
+      LOCAL aArray, oPS
+
+      SetColor( "N/W" )
+      CLS
+
+      oPS := SetAppWindow():presSpace()
+      GraArc( oPS, {320,200}, 100 )
+
+      WAIT "Now shrink the viewport"
+      CLS
+
+      // Limit viewport to the upper left quarter in the window
+      aArray := oPS:setViewPort( {0,200,320,400} )
+      GraArc( oPS, {320,200}, 100 )
+
+      // Reset the viewport
+      oPS:setViewPort( aArray )
+      WAIT
+   RETURN
+</pre><h3 class="Heading" id="REF-02370-2850"><a name="Example">Define RGB color values </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-02370-2850"></a><pre class="Code">// This example demonstrates how colors can be defined for
+// graphic output. A color index is defined for displaying
+// characters using the graphic primitive GraStringAt().
+// The RGB color values for this color index are changed
+// using the method :setColorIndex().
+
+   #include "Gra.ch"
+
+   #define MY_COLOR  200                // Constant for color index
+
+   PROCEDURE Main
+      LOCAL aAttr, oPS := SetAppWindow():presSpace()
+
+      aAttr := Array(GRA_AS_COUNT)      // Determine the color index for
+      aAttr[ GRA_AS_COLOR ] := MY_COLOR // displaying characters
+      GraSetAttrString( oPS, aAttr )
+                                        // Change RGB color values
+      oPS:setColorIndex( MY_COLOR, {255,127,0} )
+      GraStringAt( oPS, {5,360}, "Colors are: {255,127,0}" )
+
+      oPS:setColorIndex( MY_COLOR, {0,127,255} )
+      GraStringAt( oPS, {5,180}, "Colors are: {0,127,255}" )
+
+      AppEvent()                        // Wait for event
+   RETURN
+</pre><h3 class="Heading" id="REF-02370-2860"><a name="Example">User-defined colors </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-02370-2860"></a><pre class="Code">// The example demonstrates how hardware dependent color support 
+// can be dealt with. The procedure InitColors() takes care of the 
+// definition of user-defined colors for a presentation space object 
+// and detects if a presentation space can take advantage of 
+// RGB colors or if it must use a color palette.
+
+   #include "Gra.ch"
+   #include "Appevent.ch"
+   
+   STATIC saRGB := { {255,220,220}, ;
+                     {200,220,200}, ;
+                     {220,220,240}  }
+
+   #define MY_CLR_COUNT             3
+   
+   STATIC saColors[ MY_CLR_COUNT ]
+   
+   #define MY_CLR_RED     saColors[1]
+   #define MY_CLR_GREEN   saColors[2]
+   #define MY_CLR_BLUE    saColors[3]
+   
+
+   PROCEDURE InitColors( oPS )
+      LOCAL i, n, nColorIndex, nColorValue
+
+      nColorIndex := oPS:maxColorIndex( .F. )
+   
+      IF nColorIndex == 0
+         // We can use RGB color values.
+
+         FOR i:=1 TO MY_CLR_COUNT
+            saColors[i] := GraMakeRGBColor( saRGB[i] )
+         NEXT
+      ELSE
+         FOR i:=1 TO MY_CLR_COUNT
+            nColorValue := oPS:mapColor( saRGB[i], .T. )
+   
+            IF nColorValue == NIL
+               // Color is not available in the color palette.
+               // Create this color!
+
+               oPS:setColorIndex( nColorIndex, saRGB[i] )
+               saColors[i] := nColorIndex
+               nColorIndex --
+            ELSE
+               saColors[i] := nColorValue
+            ENDIF
+         NEXT
+      ENDIF
+   RETURN
+      
+      
+   PROCEDURE Main
+      LOCAL oPS, aPos1, aPos2
+      
+      SetColor( "N/W")
+      CLS
+      SetAppWindow():useShortCuts := .T.
+   
+      // We have an XbpCrt window!
+      oPS := SetAppWindow():presSpace()
+      InitColors( oPS )
+   
+      GraSetColor( oPS, MY_CLR_RED )
+      GraStringAt( oPS, { 10, 200 }, "MY_CLR_RED" )
+
+      aPos1    := GraPos( oPS )
+      aPos1[1] += 100
+      aPos2    := AClone( aPos1 )
+      aPos2[1] += 100
+      aPos2[2] += 20
+      GraBox( oPS, aPos1, aPos2, GRA_FILL )
+
+      GraSetColor( oPS, MY_CLR_GREEN )
+      GraStringAt( oPS, { 10, 150 }, "MY_CLR_GREEN" )
+
+      aPos1[2] -= 50
+      aPos2[2] -= 50
+      GraBox( oPS, aPos1, aPos2, GRA_FILL )
+
+      GraSetColor( oPS, MY_CLR_BLUE )
+      GraStringAt( oPS, { 10, 100 }, "MY_CLR_BLUE" )
+
+      aPos1[2] -= 50
+      aPos2[2] -= 50
+      GraBox( oPS, aPos1, aPos2, GRA_FILL )
+
+      WAIT
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="../xppfcref/GraError().html">GraError()</a>
+<br>
+<a href="../xppfcref/GraMakeRGBColor().html">GraMakeRGBColor()</a>
+<br>
+<a href="../xppfcref/GraScale().html">GraScale()</a>
+<br>
+<a href="../xppfcref/GraSegDraw().html">GraSegDraw()</a>
+<br>
+<a href="../xppfcref/GraSetAttrArea().html">GraSetAttrArea()</a>
+<br>
+<a href="../xppfcref/GraSetAttrLine().html">GraSetAttrLine()</a>
+<br>
+<a href="../xppfcref/GraSetAttrMarker().html">GraSetAttrMarker()</a>
+<br>
+<a href="../xppfcref/GraSetAttrString().html">GraSetAttrString()</a>
+<br>
+<a href="../xppfcref/GraSetColor().html">GraSetColor()</a>
+<br>
+<a href="../xppfcref/GraSetFont().html">GraSetFont()</a>
+<br>
+<a href="XbpPrinter().html">XbpPrinter()</a>
+<br>
+<a href="XbpWindow().html">XbpWindow()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+gra.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+xppdui.lib
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+xppdui.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

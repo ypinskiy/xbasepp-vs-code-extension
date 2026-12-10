@@ -1,0 +1,90 @@
+<html>
+<head>
+<title>Thread():synchronize()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link rel=stylesheet type="text/css" href="../css/xppref.css">
+</head>
+<body id="REF-01810-1880">
+<script language="JavaScript">feature_id = "F14CRN";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<a name="top"></a>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-01810-0990" href="Thread()$threadID.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-01810-0930" href="Thread()$startTime.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="Hd1">Thread:synchronize()</h1>
+<a id="REF-01810-1890"></a><p class="Descr">Synchronizes a second thread with the current thread.
+
+</p>
+<a name="syntax" /><pre class="syntax">:synchronize( &lt;nTimeOut&gt; ) --&gt; lSuccess</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nTimeOut&gt;
+</dt><dd><p class="Para"><i>&lt;nTimeOut&gt;</i> is a positive integer specifying a time interval in
+increments of 1/100ths of a second. The current thread waits until this
+interval has elapsed. The second thread is managed by the Thread object
+executing the method <i>:synchronize()</i>, i.e. the thread where
+<i>:synchronize()</i> is called waits for the Thread object which executes
+this method. When the value zero is specified for <i>&lt;nTimeOut&gt;</i>, the
+current thread waits indefinitely until the code in the other thread
+is complete.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">When the program code of a second thread has completed its processing
+following <i>:synchronize()</i>, the method returns the value .T. (true).
+If the return value is .F. (false), the process in the other thread
+could not be completed within the specified time interval.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The method <i>:synchronize()</i> allows the current thread to be
+synchronized with other threads. The current thread waits for
+termination of the execution of a thread managed by a Thread object.
+Generally, this method is only needed when threads whose results are
+dependent on each other are run within an Xbase++ application. For
+example, part of a statistic might be calculated in thread A while
+another part of the same statistic is calculated in thread B. Before
+the complete result can be displayed, both threads must be finished so
+that thread A can take the entire result into consideration. If thread
+B needs more time for calculation than thread A, thread A may need to
+wait for thread B. In this case, the message <i>:synchronize()</i> would
+be sent to the Thread object managing thread B within thread A.
+
+</p><p class="Para"><b>Note:</b> When the current thread must wait for the end of a second
+thread, there are two possible approaches:
+</p><pre class="Code">    DO WHILE .NOT. oThreadB:synchronize(1)
+       &lt;programm code&gt;
+    ENDDO
+
+/* or */
+
+    oThreadB:synchronize(0)
+</pre>
+<p class="Para">Both approaches cause the program in the current thread to be continued
+only after thread B has finished. The first possibility uses a loop that
+is exited only when the second thread has ended.
+In the second case, the current thread is stopped until thread B
+terminates. During this period, processor time is allocated only to
+thread B. The current thread resumes when thread B has terminated.
+</p><p class="Para"><b>Warning:</b> Before calling <i>:synchronize()</i>, make sure that
+no time interval is defined with <i>:setInterval()</i>. If an interval
+is set, the <i>:synchronize()</i> method may never return.
+</p>
+<a name="Bottom">&nbsp;</a>
+</body>
+</html>

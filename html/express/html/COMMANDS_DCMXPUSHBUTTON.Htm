@@ -1,0 +1,518 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCMXPUSHBUTTON</h2>
+<h3>Create an MXPUSHBUTTON for displaying with GUI reader</h3>
+ The command @..DCMXPUSHBUTTON creates a new PushButton object 
+ and adds the object to the array named GETLIST which is later
+ processed by the DC_READGUI() function or by the DCREAD GUI
+ command.  The GETLIST array must be first declared and 
+ initialized to the value of {}.  The command DCREAD GUI activates 
+ the edit mode for all objects found in the GetList array. 
+ A Getlist object remains stored as long as it is referenced 
+ in an array or by a variable.  The commands CLEAR and 
+ CLEAR GETS assign an empty array to the GetList variable. 
+ This also occurs after the completion of the DCREAD command 
+ if it is called without the SAVE option, causing all Get 
+ objects referenced by the GetList array to be released. <br><br> @..DCMXPUSHBUTTON objects can be combined with any objects that
+ that use the DCDIALOG system, such as @..DCSAY..GET, 
+ @..DCRADIO, @..DCMULTILINE, @..DCCHECKBOX or @..DCTABPAGE.<br><br> @..DCMXPUSHBUTTON objects are derived from Joe Carrick's 
+ MxPushButton class.  Each object may contain up to 3 captions
+ of type text, bitmap or icon.
+
+<h3>Syntax:</h3><pre>@ &#060nRow&#062, &#060nCol&#062 DCMXPUSHBUTTON ;
+                [<a href=#DCMXPUSHBUTTON:TYPE>TYPE</a> &#060nType&#062]                                           ;
+                [<a href=#DCMXPUSHBUTTON:SIZE>SIZE</a> &#060nWidth&#062 [,&#060nHeight&#062]]                                ;
+                [<a href=#DCMXPUSHBUTTON:CAPTION>CAPTION</a>,<a href=#DCMXPUSHBUTTON:CAPTION>CAPTION</a>1 &#060ncoCaption1&#062                               ;
+                  [<a href=#DCMXPUSHBUTTON:CAPOS>CAPOS</a>,CA1POS &#060nCapRow&#062, &#060nCapCol&#062]                  ;
+                  [<a href=#DCMXPUSHBUTTON:CASIZE>CASIZE</a>,CA1SIZE &#060nCapWidth&#062, &#060nCapHeight&#062]           ;
+                  [<a href=#DCMXPUSHBUTTON:CATYPE>CATYPE</a>,CA1TYPE &#060nCapType&#062]                          ;
+                  [<a href=#DCMXPUSHBUTTON:CAFONT>CAFONT</a>,CA1FONT &#060cCapFont&#062]                          ;
+                  [<a href=#DCMXPUSHBUTTON:CAPARAMS>CAPARAMS</a>,CA1PARAMS &#060aCapParams&#062]                    ;
+                  [<a href=#DCMXPUSHBUTTON:CARESTYPE>CARESTYPE</a>,CA1RESTYPE &#060cCapResType&#062]                 ;
+                  [<a href=#DCMXPUSHBUTTON:CARESFILE>CARESFILE</a>,CA1RESFILE &#060cCapResFile&#062] ]               ;
+                [<a href=#DCMXPUSHBUTTON:BITMAP>BITMAP</a>,CAPTION2 &#060ncoCaption2&#062                              ;
+                  [<a href=#DCMXPUSHBUTTON:BMPOS>BMPOS</a>,CA2POS &#060nBmRow&#062, &#060nBmCol&#062]                    ;
+                  [<a href=#DCMXPUSHBUTTON:BMSIZE>BMSIZE</a>,CA2SIZE &#060nBmWidth&#062, &#060nBmHeight&#062]             ;
+                  [<a href=#DCMXPUSHBUTTON:BMFONT>BMFONT</a>,CA2FONT &#060cBmFont&#062]                           ;
+                  [<a href=#DCMXPUSHBUTTON:BMTYPE>BMTYPE</a>,CA2TYPE &#060nBmType&#062]                           ;
+                  [<a href=#DCMXPUSHBUTTON:BMPARAMS>BMPARAMS</a>,CA2PARAMS &#060aBmParams&#062]                     ;
+                  [<a href=#DCMXPUSHBUTTON:BMRESTYPE>BMRESTYPE</a>,CA2RESTYPE &#060cBmResType&#062]                  ;
+                  [<a href=#DCMXPUSHBUTTON:BMRESFILE>BMRESFILE</a>,CA2RESFILE &#060cBmResFile&#062] ]                ;
+                [<a href=#DCMXPUSHBUTTON:ICON>ICON</a>,CAPTION3 &#060ncoCaption3&#062                                  ;
+                  [<a href=#DCMXPUSHBUTTON:ICPOS>ICPOS</a>,CA3POS &#060nIcRow&#062, &#060nIcCol&#062]                    ;
+                  [<a href=#DCMXPUSHBUTTON:ICSIZE>ICSIZE</a>,CA3SIZE &#060nIcWidth&#062, &#060nIcHeight&#062]             ;
+                  [<a href=#DCMXPUSHBUTTON:ICTYPE>ICTYPE</a>,CA3TYPE &#060nIcType&#062]                           ;
+                  [<a href=#DCMXPUSHBUTTON:ICFONT>ICFONT</a>,CA3FONT &#060cIcFont&#062]                           ;
+                  [<a href=#DCMXPUSHBUTTON:ICPARAMS>ICPARAMS</a>,CA3PARAMS &#060aIcParams&#062]                     ;
+                  [<a href=#DCMXPUSHBUTTON:ICRESTYPE>ICRESTYPE</a>,CA3RESTYPE &#060cIcResType&#062]                  ;
+                  [<a href=#DCMXPUSHBUTTON:ICRESFILE>ICRESFILE</a>,CA3RESFILE &#060cIcResFile&#062] ]                ;
+                [<a href=#DCMXPUSHBUTTON:ACTION>ACTION</a> &#060bAction&#062]                                          ;
+                [<a href=#DCMXPUSHBUTTON:AUTOSIZE>AUTOSIZE</a>]               ;
+                [<a href=#DCMXPUSHBUTTON:POINTERFOCUS>POINTERFOCUS</a>]           ;
+                [<a href=#DCMXPUSHBUTTON:PRESELECT>PRESELECT</a>]           ;
+                [<a href=#DCMXPUSHBUTTON:WHEN>WHEN</a> &#060bWhen&#062]                                              ;
+                [<a href=#DCMXPUSHBUTTON:MENU>MENU</a> &#060oMenu&#062]                                              ;
+                [<a href=#DCMXPUSHBUTTON:PARENT>PARENT</a> &#060oParent&#062]                                          ;
+                [<a href=#DCMXPUSHBUTTON:PARENTID>PARENTID</a> &#060cPID&#062]                                           ;
+                [<a href=#DCMXPUSHBUTTON:COLOR>COLOR</a> &#060ncFgC&#062 [,&#060ncBgC&#062]]                                  ;
+                [<a href=#DCMXPUSHBUTTON:MESSAGE>MESSAGE</a> &#060cMsg&#062 [INTO &#060oMsg&#062]]                              ;
+                [<a href=#DCMXPUSHBUTTON:HELPCODE>HELPCODE</a> &#060cHelpCode&#062]                                      ;
+                [<a href=#DCMXPUSHBUTTON:FONT>FONT</a> &#060cFont&#062]                                              ;
+                [<a href=#DCMXPUSHBUTTON:PRESENTATION>PRESENTATION</a> &#060aPres&#062]                                      ;
+                [<a href=#DCMXPUSHBUTTON:PIXEL>PIXEL</a>]                              ;
+                [<a href=#DCMXPUSHBUTTON:OBJECT>OBJECT</a> &#060oObject&#062]                                          ;
+                [<a href=#DCMXPUSHBUTTON:TOOLTIP>TOOLTIP</a> &#060cToolTip&#062]                                        ;
+                [<a href=#DCMXPUSHBUTTON:CURSOR>CURSOR</a> &#060nCursor&#062]                                          ;
+                [<a href=#DCMXPUSHBUTTON:CARGO>CARGO</a> &#060xCargo&#062]                                            ;
+                [<a href=#DCMXPUSHBUTTON:EVAL>EVAL</a> &#060bEval&#062]                                              ;
+                [<a href=#DCMXPUSHBUTTON:PREEVAL>PREEVAL</a> &#060bPreEval&#062]                                        ;
+                [<a href=#DCMXPUSHBUTTON:POSTEVAL>POSTEVAL</a> &#060bPostEval&#062]                                      ;
+                [<a href=#DCMXPUSHBUTTON:HIDE>HIDE</a> &#060bHide&#062]                                              ;
+                [<a href=#DCMXPUSHBUTTON:EDITPROTECT>EDITPROTECT</a> &#060bProtect&#062]                                    ;
+                [<a href=#DCMXPUSHBUTTON:TITLE>TITLE</a> &#060cTitle&#062 ]                                           ;
+                [<a href=#DCMXPUSHBUTTON:RELATIVE>RELATIVE</a> &#060oRel&#062 ]                                          ;
+                [<a href=#DCMXPUSHBUTTON:ID>ID</a> &#060cId&#062]                                                  ;
+                [<a href=#DCMXPUSHBUTTON:ACCELKEY>ACCELKEY</a> &#060nAccel&#062]                                         ;
+                [<a href=#DCMXPUSHBUTTON:GOTFOCUS>GOTFOCUS</a> &#060bGotFocus&#062]                                      ;
+                [<a href=#DCMXPUSHBUTTON:LOSTFOCUS>LOSTFOCUS</a> &#060bLostFocus&#062]                                    ;
+                [<a href=#DCMXPUSHBUTTON:TABSTOP>TABSTOP</a>]]                      ;
+                [<a href=#DCMXPUSHBUTTON:NOTABSTOP>NOTABSTOP</a>]               ;
+                [<a href=#DCMXPUSHBUTTON:TABGROUP>TABGROUP</a> &#060nTabGroup&#062]                                      ;
+                [<a href=#DCMXPUSHBUTTON:VISIBLE>VISIBLE</a>]                      ;
+                [<a href=#DCMXPUSHBUTTON:INVISIBLE>INVISIBLE</a>]                ;
+                [<a href=#DCMXPUSHBUTTON:GROUP>GROUP</a> &#060cGroup&#062]                                            ;
+                [<a href=#DCMXPUSHBUTTON:SOUND>SOUND</a> &#060abSound&#062]                                           ;
+                [<a href=#DCMXPUSHBUTTON:CLASS>CLASS</a> &#060bcClass&#062]                                           ;
+                [<a href=#DCMXPUSHBUTTON:RESIZE>RESIZE</a> &#060aReSize&#062]                                          ;
+
+
+</pre>
+<h3>Arguments:</h3><pre>&#060nRow&#062 and &#060nCol&#062 are the row and column of the screen.
+Coordinates are always relative to position 0,0 ie. Top,Left 
+<a name="DCMXPUSHBUTTON:RELATIVE"></a>of the parent object, unless the RELATIVE argument is used.
+If no parent is assigned, then the parent is the Dialog box.
+<a name="DCMXPUSHBUTTON:PIXEL"></a>IF the PIXEL option is set to .TRUE. in DCGETOPTIONS, then
+the numbers are in pixels otherwise they are in standard 
+text-based coordinates.  You can also force the pixel
+mode by including PIXEL as a command argument.
+
+<a name="DCMXPUSHBUTTON:TYPE"></a>TYPE &#060nType&#062 is the type of the MxPushButton.
+
+MX_NONE, MX_3D, MX_RAISED, MX_FLAT, MX_FLYOVER defined in MX.CH.
+Default is MX_NONE. (Standard PushButton)
+Note: MX_3D and MX_RAISED are the same as MX_NONE
+      MX_FLAT does not respond to mouse movement
+      MX_FLYOVER is only raised when the mouse is positoned over the Pushbutton
+
+RELATIVE &#060oRel&#062 is an optional object in the Getlist which
+determines the start coordinates of this object.  If this
+option is used, then the &#060nSrow&#062, &#060nSCol&#062 coordinates are
+relative to the starting coordinates of &#060oRel&#062 rather than
+the parent object.  
+
+<a name="DCMXPUSHBUTTON:SIZE"></a>SIZE &#060nWidth&#062,&#060nHeight&#062 is the width and height of the 
+PushButton.  If the PIXEL option is set to .TRUE. in DCGET 
+OPTIONS, then the numbers are in pixels otherwise they are
+in standard text-based numbers.  
+
+<a name="DCMXPUSHBUTTON:CAPTION"></a>CAPTION, CAPTION1 &#060cnoCaption1&#062 is caption #1 of the 
+PushButton object. The caption may be one of the following:
+
+ 1) A character string.  An ampersand (&) preceding a character in 
+    the text assigns the ALT-&#060char&#062 key as a hotkey for the 
+    pushbutton and underlines the character.  A tilde (~) preceding 
+    the character will only underline the character and will not 
+    enable the hot-key.  A tilde (~) could be used with the 
+<a name="DCMXPUSHBUTTON:ACCELKEY"></a>    ACCELKEY clause to establish the hot key(s). 
+
+<a name="DCMXPUSHBUTTON:ID"></a> 2) A bitmap resource. The numeric resource ID of the bitmap is 
+    assigned to the instance variable.  If a resource ID is used, 
+    it must be defined in a resource file that is linked to the 
+    EXE file using the resource compiler.
+
+ 3) A bitmap object created with the XbpBitMap() class. 
+
+<a name="DCMXPUSHBUTTON:CAPOS"></a>CAPOS,CA1POS &#060nCapRow&#062,&#060nCapCol&#062 are the row and column coordinates
+within the pushbutton of caption #1.  If the PIXEL option is 
+set to .TRUE. then the numbers are in pixels otherwise they are
+in standard text-based numbers. 
+
+<a name="DCMXPUSHBUTTON:CASIZE"></a>CASIZE,CA1SIZE &#060nCapWidth&#062, &#060nCapHeight&#062 are the width and height
+of caption #1.  If the PIXEL option is set to .TRUE. then 
+the numbers are in pixels otherwise they are in standard text-based 
+numbers. 
+
+<a name="DCMXPUSHBUTTON:CATYPE"></a>CATYPE,CA1TYPE &#060nCapType&#062 is the type of caption for caption #1.
+Standard types are XBPSTATIC_TYPE_TEXT, XBPSTATIC_TYPE_ICON,
+or XBPSTATIC_TYPE_BITMAP.  If this clause is not used then the
+type is text and the caption must also be text.
+
+<a name="DCMXPUSHBUTTON:CAFONT"></a>CAFONT,CA1FONT &#060cCapFont&#062 is the font for caption #1 if 
+the caption is type text.  If this parameter is not used, then
+the font defaults to 8.Arial.
+                          ;
+<a name="DCMXPUSHBUTTON:CAPARAMS"></a>CAPARAMS,CA1PARAMS &#060aCapParams&#062 is an array of presentation 
+parameters for caption #1.  This must match an object of
+the type XbpStatic.
+                    ;
+<a name="DCMXPUSHBUTTON:CARESTYPE"></a>CARESTYPE,CA1RESTYPE &#060cCapResType&#062 provides support for bitmap 
+resources of type BMP, PNG, GIF and JPEG that have been linked 
+into a .RES file to be used for caption #1.
+
+Example: CARESTYPE GIF
+
+// myres.arc
+USERDEF GIF
+2000 = FILE ".\GIFChart.GIF"
+
+<a name="DCMXPUSHBUTTON:CARESFILE"></a>CARESFILE,CA1RESFILE &#060cCapResFile&#062 is the name of the .DLL that 
+contains the resource stated in the CARESTYPE &#060cCapResType&#062 clause.  
+If this parameter is not used, then the resource must be in the 
+.EXE.
+
+<a name="DCMXPUSHBUTTON:BITMAP"></a>BITMAP, CAPTION2 &#060cnoCaption2&#062 is caption #2 of the 
+PushButton object. The caption may be one of the following:
+
+ 1) A character string.  An ampersand (&) preceding a character in 
+    the text assigns the ALT-&#060char&#062 key as a hotkey for the 
+    pushbutton and underlines the character.  A tilde (~) preceding 
+    the character will only underline the character and will not 
+    enable the hot-key.  A tilde (~) could be used with the 
+    ACCELKEY clause to establish the hot key(s). 
+
+ 2) A bitmap resource. The numeric resource ID of the bitmap is 
+    assigned to the instance variable.  If a resource ID is used, 
+    it must be defined in a resource file that is linked to the 
+    EXE file using the resource compiler.
+
+ 3) A bitmap object created with the XbpBitMap() class. 
+
+<a name="DCMXPUSHBUTTON:BMPOS"></a>BMPOS,CA2POS &#060nBmRow&#062,&#060nBmCol&#062 are the row and column coordinates
+within the pushbutton of caption #2.  If the PIXEL option is 
+set to .TRUE. then the numbers are in pixels otherwise they are
+in standard text-based numbers. 
+
+<a name="DCMXPUSHBUTTON:BMSIZE"></a>BMSIZE,CA2SIZE &#060nBmWidth&#062, &#060nBmHeight&#062 are the width and height
+of the caption #2.  If the PIXEL option is set to .TRUE. then 
+the numbers are in pixels otherwise they are in standard text-based 
+numbers. 
+
+<a name="DCMXPUSHBUTTON:BMTYPE"></a>BMTYPE,CA2TYPE &#060nBmType&#062 is the type of caption for caption #2.
+Standard types are XBPSTATIC_TYPE_TEXT, XBPSTATIC_TYPE_ICON,
+or XBPSTATIC_TYPE_BITMAP.  If this clause is not used then the
+type is bitmap and the caption must also be a bitmap.
+
+<a name="DCMXPUSHBUTTON:BMFONT"></a>BMFONT,CA2FONT &#060cBmFont&#062 is the font for the caption #2 if 
+the caption is type text.  If this parameter is not used, then
+the font defaults to 8.Arial.
+                          ;
+<a name="DCMXPUSHBUTTON:BMPARAMS"></a>BMPARAMS,CA2PARAMS &#060aBmParams&#062 is an array of presentation 
+parameters for caption #2.  This must match an object of
+the type XbpStatic.
+                    ;
+<a name="DCMXPUSHBUTTON:BMRESTYPE"></a>BMRESTYPE,CA2RESTYPE &#060cBmResType&#062 provides support for bitmap 
+resources of type BMP, PNG, GIF and JPEG that have been linked 
+into a .RES file to be used for caption #2.
+
+Example: BMRESTYPE GIF
+
+// myres.arc
+USERDEF GIF
+2000 = FILE ".\GIFChart.GIF"
+
+<a name="DCMXPUSHBUTTON:BMRESFILE"></a>BMRESFILE,CA2RESFILE &#060cBmResFile&#062 is the name of the .DLL that 
+contains the resource stated in the BMRESTYPE &#060cBmResType&#062 clause.  
+If this parameter is not used, then the resource must be in the 
+.EXE.
+
+<a name="DCMXPUSHBUTTON:ICON"></a>ICON, CAPTION3 &#060cnoCaption3&#062 is caption #3 of the 
+PushButton object. The caption may be one of the following:
+
+ 1) A character string.  An ampersand (&) preceding a character in 
+    the text assigns the ALT-&#060char&#062 key as a hotkey for the 
+    pushbutton and underlines the character.  A tilde (~) preceding 
+    the character will only underline the character and will not 
+    enable the hot-key.  A tilde (~) could be used with the 
+    ACCELKEY clause to establish the hot key(s). 
+
+ 2) A bitmap resource. The numeric resource ID of the bitmap is 
+    assigned to the instance variable.  If a resource ID is used, 
+    it must be defined in a resource file that is linked to the 
+    EXE file using the resource compiler.
+
+ 3) A bitmap object created with the XbpBitMap() class. 
+
+<a name="DCMXPUSHBUTTON:ICPOS"></a>ICPOS,CA3POS &#060nIcRow&#062,&#060nIcCol&#062 are the row and column coordinates
+within the pushbutton of caption #3.  If the PIXEL option is 
+set to .TRUE. then the numbers are in pixels otherwise they are
+in standard text-based numbers. 
+
+<a name="DCMXPUSHBUTTON:ICSIZE"></a>ICSIZE,CA3SIZE &#060nIcWidth&#062, &#060nIcHeight&#062 are the width and height
+of the caption #3.  If the PIXEL option is set to .TRUE. then 
+the numbers are in pixels otherwise they are in standard text-based 
+numbers. 
+
+<a name="DCMXPUSHBUTTON:ICTYPE"></a>ICTYPE,CA3TYPE &#060nIcType&#062 is the type of caption for caption #3.
+Standard types are XBPSTATIC_TYPE_TEXT, XBPSTATIC_TYPE_ICON,
+or XBPSTATIC_TYPE_BITMAP.  If this clause is not used then the
+type is icon and the caption must also be an icon.
+
+<a name="DCMXPUSHBUTTON:ICFONT"></a>ICFONT,CA3FONT &#060cIcFont&#062 is the font for the caption #3 if 
+the caption is type text.  If this parameter is not used, then
+the font defaults to 8.Arial.
+                          ;
+<a name="DCMXPUSHBUTTON:ICPARAMS"></a>ICPARAMS,CA3PARAMS &#060aIcParams&#062 is an array of presentation 
+parameters for caption #3.  This must match an object of
+the type XbpStatic.
+                    ;
+<a name="DCMXPUSHBUTTON:ICRESTYPE"></a>ICRESTYPE,CA3RESTYPE &#060cIcResType&#062 provides support for bitmap 
+resources of type BMP, PNG, GIF and JPEG that have been linked 
+into a .RES file to be used for caption #3.
+
+Example: ICRESTYPE GIF
+
+// myres.arc
+USERDEF GIF
+2000 = FILE ".\GIFChart.GIF"
+
+<a name="DCMXPUSHBUTTON:ICRESFILE"></a>ICRESFILE,CA3RESFILE &#060cIcResFile&#062 is the name of the .DLL that 
+contains the resource stated in the ICRESTYPE &#060cIcResType&#062 clause.  
+If this parameter is not used, then the resource must be in the 
+.EXE.
+
+<a name="DCMXPUSHBUTTON:ACTION"></a>ACTION &#060bAction&#062 is a codeblock that is to be evaluated
+when the pushbutton is activated.
+
+<a name="DCMXPUSHBUTTON:AUTOSIZE"></a>AUTOSIZE automatically fits the size of the pushbutton to the
+caption.
+
+<a name="DCMXPUSHBUTTON:POINTERFOCUS"></a>POINTERFOCUS Indicates whether the pushbutton receives input focus 
+when the mouse is clicked on it.
+
+<a name="DCMXPUSHBUTTON:PRESELECT"></a>PRESELECT determines whether the pushbutton initally has the input
+focus.
+
+<a name="DCMXPUSHBUTTON:PARENT"></a>PARENT &#060oParent&#062 is the name of the variable that was assigned to
+the parent object for this object.  Only use this clause if you 
+are placing this object onto another dialogue object.  If this
+argument is not passed then the parent will be the object set
+with the DCSETPARENT command. 
+
+<a name="DCMXPUSHBUTTON:PARENTID"></a>PARENTID &#060cParentID&#062 may be used in lieu of the PARENT &#060oParent&#062
+clause.  This identifies the ID of the parent instead of the
+parent's object variable name.
+
+<a name="DCMXPUSHBUTTON:OBJECT"></a>OBJECT &#060oObject&#062 is the name of the memory variable to assign to
+this object.
+
+<a name="DCMXPUSHBUTTON:FONT"></a>FONT &#060cFont&#062 is a character string defining an optional font.
+The font string must conform to the Xbase++ standard, ie.
+"10.Courier Bold". It may also be a font object or a code block 
+that returns a character string or a font object to later 
+refresh with DC_GetRefresh().
+
+<a name="DCMXPUSHBUTTON:MESSAGE"></a>MESSAGE &#060bcMsg&#062 is the message you want to display in the
+message area of the dialogue screen defined by the DCMESSAGEBOX
+command when the object is in focus.  Optionally, INTO &#060oMsgBox&#062
+will designate which message box to display the message into. 
+If the INTO clause is not used, then the last message box in the
+GetList is the default. &#060oMsgBox&#062 may also be any object that
+supports the :setCaption() method.If &#060bcMsg&#062 is a code-block, 
+it must return a character string.
+
+<a name="DCMXPUSHBUTTON:HELPCODE"></a>HELPCODE &#060cHelp&#062 is a character string that is passed to the
+DC_HelpF1() function if F1 is pressed or the HELP button
+is clicked when this object has focus.  This HELPCODE allows
+the Help system to override the passing of the Procedure and
+Varname for more specific context-help.
+
+<a name="DCMXPUSHBUTTON:PRESENTATION"></a>PRESENTATION &#060aPres&#062 is a two-dimensional array. If specified,
+this contains presentation parameters for the pushbutton object.
+The first column of the array must contain #define constants 
+from the XBP.CH file starting with the prefix XBP_PP_. These 
+constants define the presentation parameters that can be set 
+for the object and include colors and fonts. The second column 
+of the array in &#060aPres&#062 contains the value for each setting. 
+These are also generally set using #define constants from the
+GRA.CH file.
+
+<a name="DCMXPUSHBUTTON:TOOLTIP"></a>TOOLTIP &#060bcToolTip&#062 is a character string which will display
+as a "Tool Tip" next to the object when the cursor is passed 
+over the object. A semi-colon within the text indicates a new
+line.  If &#060bcToolTip&#062 is a code-block, it must return a character
+string.  NOTE: The Tooltip painting method is run in another 
+thread, therefore the codeblock should not run code that points
+to the current work area.  It may however, contain local, public
+or private variables.
+
+<a name="DCMXPUSHBUTTON:CURSOR"></a>CURSOR &#060naCursor&#062 may be either a numeric value or an array of 
+3 elements which defines an optional mouse pointer to use for 
+this object.  System mouse pointers start with 
+XBPWINDOW_POINTERTYPE_ and are defined in XPB.CH.  The default
+pointer is XBPWINDOW_POINTERTYPE_POINTER.  &#060naCursor&#062 may be a 
+numeric resource ID that points to a Bit-Map that has been 
+compiled with the resource compiler and linked to the .EXE. 
+&#060naCursor&#062 may be a 3-element array described as follows:
+
+  Element  Type  Description
+  -------  ---- ---------------------------------------------
+    [1]      C   Optional name of .DLL containing the pointer
+                 resource.
+
+    [2]      N   The numeric resource ID of the pointer.  If 
+                 element 1 is a NIL, then this resource must be
+                 linked into the .EXE.
+
+    [3]      N   The type of resource as defined in XBP.CH. 
+
+<a name="DCMXPUSHBUTTON:PREEVAL"></a>PREEVAL &#060bPreEval&#062 is a code block to be evaluated by the GUI 
+reader before the Xbase Parts object is created.  The object is
+passed to the code block.
+
+<a name="DCMXPUSHBUTTON:EVAL"></a>EVAL &#060bEval&#062 is a code block to be evaluated by the GUI reader
+after the Xbase Parts object is created.  The object is passed
+to the code block.
+
+<a name="DCMXPUSHBUTTON:CARGO"></a>CARGO &#060xCargo&#062 is any kind of data you wish to to add to the
+:cargo container for this object.  The cargo may be accessed
+at any time via the :cargo exported variable, however it will not
+be stored in the same manner it is entered.  The :cargo container
+of DCDIALOG objects is an array of at least three elements:
+
+ [1] - A numeric value that is a pointer to the Getlist array
+       for this object.
+
+ [2] - A pointer to the GetList array.
+
+ [3] - The value of &#060xCargo&#062.
+
+ [4] and up - optional values added by the GUI reader.
+
+Use the clause CARGO 'CANCEL' if the pushbutton is to be used
+to exit a dialog without testing validations.  This will insure
+that if the pushbutton is clicked while in a DCGET with a
+validation the validation code block will not be evaluated.
+
+<a name="DCMXPUSHBUTTON:COLOR"></a>COLOR &#060ncFGc&#062, &#060ncBGc&#062 are foreground and background colors.
+They may be character strings representing valid text-based
+colors supported by SetColor() or they may be numeric constants
+which begin with either the prefix GRA_CLR_ or the prefix 
+XBPSYSCLR_ as defined in GRA.CH or XBP.CH. If &#060bncFGc&#062 is a 
+code block is must return a 2-element array containing a 
+foreground and background color.  The COLOR clause is supported
+only when using the STATIC clause.
+
+ID &#060cId&#062 is a unique identifier for this object.  This ID is used
+with functions like DC_GETORIGUPDATED() to determine the status
+of a get object.
+
+<a name="DCMXPUSHBUTTON:TITLE"></a>TITLE &#060cTitle&#062 is a title to assign to this object.  The title
+is not displayed on the screen but is simply a description of the
+get object which is saved in the GetList.
+
+<a name="DCMXPUSHBUTTON:WHEN"></a>WHEN &#060bWhen&#062 is a code block that is evaluated in the event loop.
+This code block must return a logical value.  If the value 
+returned is .FALSE. then the object will be disabled and grayed.
+If the value returned is .TRUE. then the object will be enabled.
+The object is passed as a parameter to the code block.
+
+<a name="DCMXPUSHBUTTON:HIDE"></a>HIDE &#060bHide&#062 is a code block that is evaluated in the event loop.
+This code block must return a logical value.  If the value 
+returned is .TRUE. then the object will be hidden from view.  If
+the value returned is .FALSE. then the object will be displayed.
+The object is passed as a parameter to the code block.
+
+ACCELKEY &#060anAccel&#062 is a numeric "hot-key" assignment that will set
+focus to the pushbutton object and activate its associated code block
+when the hot-key is pressed.  The key must be a valid key with 
+the prefix xbeK_*.  These keys are defined in APPEVENT.CH.  
+&#060anAccel&#062 may also be an array of numeric values to assign more 
+than one key to the object.
+
+<a name="DCMXPUSHBUTTON:GOTFOCUS"></a>GOTFOCUS &#060bGotFocus&#062 is a code block that is evaluated when this
+object receives input focus.  &#060bGotFocus&#062 := {|uNIL1,uNIL2,self|...}
+
+<a name="DCMXPUSHBUTTON:LOSTFOCUS"></a>LOSTFOCUS &#060bLostFocus&#062 is a code block that is evaluated when this
+object loses input focus.  &#060bLostFocus&#062 := {|uNIL1,uNIL2,self|...}
+
+<a name="DCMXPUSHBUTTON:TABSTOP"></a>TABSTOP will cause the object (Xbase Part) to be set when using 
+the Tab key.  Note: When logical groups are defined in a dialog
+<a name="DCMXPUSHBUTTON:TABGROUP"></a>using TABGROUP &#060nTabGroup&#062, TABSTOP is usually set to .T. (true)
+for the first dialog element in the group.  This allows the first 
+dialog element of a group to be activated using the Tab key.
+
+<a name="DCMXPUSHBUTTON:NOTABSTOP"></a>NOTABSTOP will cause the object (Xbase Part) to be ignored when
+using the Tab key. This clause is needed only to override any
+default setting of TabStop by the DCGETOPTIONS [TABSTOP] command.
+
+TABGROUP &#060nTabGroup&#062 allows objects (Xbase Parts) that are created
+immediately after one another in the GetList to be combined into 
+logical groups. This allows the user to navigate within a dialog
+from group to group by pressing the Tab key.  Within a group of 
+dialog elements navigation is performed using the cursor keys. 
+
+Only constants defined in the XBP.CH file can be used as values
+for this instance variable.  The following table lists the 
+available constants: 
+
+#define constants for &#060nTabGroup&#062:
+
+ Constant             Description                                  
+
+ XBP_NO_GROUP     *)  Dialog element does not belong to a group    
+ XBP_BEGIN_GROUP      Dialog element is the first in a group       
+                      (this begins the definition of the group)    
+ XBP_WITHIN_GROUP     Dialog element is within a group             
+ XBP_END_GROUP        Dialog element is the last in a group        
+                      (this ends the definition of the group)      
+
+*) Default value
+
+<a name="DCMXPUSHBUTTON:GROUP"></a>GROUP &#060cGroup&#062 is a "group" name (case-sensitive) to assign to
+this GetList object.  Assignment to a group makes it possible to
+perform operations only on GetList items which are members of a
+specified group, using functions such as DC_GetRefresh() or 
+DC_ReadGui().
+
+<a name="DCMXPUSHBUTTON:VISIBLE"></a>VISIBLE determines whether the object is visible immediately after
+the call to the method :create() . By default the object follows
+the VISIBLE clause of the DCGETOPTIONS command.  Use the 
+<a name="DCMXPUSHBUTTON:INVISIBLE"></a>INVISIBLE clause to override the VISIBLE clause of DCGETOPTIONS.
+
+The following options are supported by eXPress++ 1.7 or later:
+
+
+When the STATIC * clause is used, a class created from the
+XbpDialog() class is used instead of the XbpPushButton() class.
+This allows for the creation of complex pushbuttons by allowing
+the pushbutton object to be a parent for any other object such
+as DCSTATIC or DCSAY for the display of text, icons, bitmaps 
+etc. on the button.
+
+<a name="DCMXPUSHBUTTON:RESIZE"></a>RESIZE &#060aResize&#062 is an optional array of two (2) elements
+used for resizing and repositioning the object when the parent
+is resized.
+
+NOTE: RESIZE is to be used in conjunction with the RESIZE clause
+      of DCGETOPTIONS. See the RESIZE clause of DCGETOPTIONS for 
+      examples. 
+
+
+
+
+
+
+
+
+
+</pre>
+<h3>Notes:</h3> The object created by @ DCMXPUSHBUTTON is an object of the  MxPushButton() class, therefore it can be manipulated with   any iVar or method supported by MxPushButton() class.<br><br> Use the clause CARGO 'CANCEL' if the pushbutton is to be used to exit a dialog without testing validations.  This will insure that if the pushbutton is clicked while in a DCGET with a validation the validation code block will not be evaluated.  The function DC_BitmapTransparentColor() may be used to set the default transparent color for pushbuttons that have bitmaps as captions.
+<h3>Examples:</h3><pre>Run XDEMO.EXE - Sample Group 6 - MxPushButton
+</pre>
+<h3>Files:</h3><pre>DCMXBUTT.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCTOOLBAR.HTM">DCTOOLBAR</A>
+   <A HREF="COMMANDS_DCPUSHBUTTON.HTM">DCPUSHBUTTON</A>
+   <A HREF="COMMANDS_DCMXADDBUTTON.HTM">DCMXADDBUTTON</A>
+</pre>
+</html>

@@ -1,0 +1,195 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>PCol()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-06830-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-06840-0000" href="PCount().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-06820-0000" href="PadC()_PadL()_PadR().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="PCol().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="PCol().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('PCol().html#Example')">Example</a>
+</li>
+<li>
+<a href="PCol().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">PCol()</h1>
+<a id="REF-06830-0010"></a><p class="descr">Determines column position of the print head.
+
+</p>
+<a name="syntax" /><pre class="Syntax">PCol() --&gt; nColumn
+</pre>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of PCol() is a positive integer which corresponds to
+the current print column+1. The first column position is on the left and
+has the value zero.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The environment function PCol() determines the column position of the
+print head. The function manages an internal counter which counts the
+characters sent to the printer. This counter is updated only when the
+output to the printer occurs due to SET DEVICE TO PRINTER or SET PRINTER
+ON. The internal counter has the value zero at the start of the program.
+Following a Carriage-Return (Chr(13)) and the command EJECT, which sends
+a Form-Feed Chr(12) to the printer, the counter is reset to zero. For
+any other character, the counter is incremented by one. When a left
+margin is set with the command SET MARGIN, the internal counter is not
+set to zero, but to the number of characters of the left margin.
+</p><p class="Para">When unprintable characters or control characters (escape sequences) are
+sent to the printer, the internal counter of PCol() differs from the
+actual position of the print head. PCol() counts control characters
+which are interpreted by the printer and not printed. In this case the
+value of PCol() (and PRow()) must be saved before output so that it can
+be reset with the function SetPrc() after output of the control
+characters.
+</p><p class="Para">The function PCol() is used along with the function PRow() for
+formatting the output of forms or tables where the print position is
+relative to the last position of the print head.
+</p>
+<h3 class="Heading" id="REF-06830-0090"><a name="Example">PCol() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example the data records of a parts file are printed out
+// using PCol().
+
+   PROCEDURE Main
+      LOCAL nLine    := 66
+      LOCAL nPageLen := 65
+      LOCAL nPageNum := 0
+
+      USE Parts NEW EXCLUSIVE
+      INDEX ON PartNo TO PartsA
+
+      SET DEVICE TO PRINTER
+
+      DO WHILE .NOT. Eof()
+         IF nLine &gt; nPageLen
+            EJECT
+            nLine := 1
+            nPageNum++
+            @ nLine, 60 SAY "Page Num: " + LTrim(Str(nPageNum))
+            nLine := 3
+         ENDIF
+
+         @ nLine, 0          SAY PartNo
+         @ nLine, PCol() + 3 SAY Part
+
+         @ nLine, PCol() + 3 SAY Price   PICTURE "@$ 99,999.99"
+
+         SKIP
+         nLine++
+      ENDDO
+
+      SET DEVICE TO SCREEN
+
+      CLOSE Parts
+   RETURN
+</pre><h3 class="Heading" id="REF-06830-0100"><a name="Example">Send Escape sequences to the printer </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-06830-0100"></a><pre class="Code">// In the example, the function PrintEscSequence() is programmed
+// so that the position of the print head corresponds to PCol(),
+// when control characters are output. Codes assoicated with
+// Epson printers are used as the control characters.
+
+   PROCEDURE Main
+
+      SET DEVICE TO PRINTER
+
+      @ 0,0 SAY "Normal text"
+
+      PrintEscSequence( Chr(27)+Chr(69) )  // Bold type ON
+
+      @ 0,PCol() + 1 SAY "Bold type text"
+
+      PrintEscSequence( Chr(27)+Chr(70) ) // Bold type OFF
+      PrintEscSequence( Chr(27)+Chr(52) ) // Italics ON
+
+      @ 0,PCol() + 1 SAY "Italic type Text"
+
+      PrintEscSequence( Chr(27)+Chr(53) ) // Italics OFF
+
+      EJECT
+      SET DEVICE TO SCREEN
+
+   RETURN
+
+   FUNCTION PrintEscSequence( cEscSeq )
+      LOCAL nRow := PRow(), nCol := PCol()
+
+      ?? cEscSeq
+
+   RETURN SetPrc( nRow, nCol )
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Cmd_Qout.html">?|??</a>
+<br>
+<a href="Cmd_SAY.html">@...SAY</a>
+<br>
+<a href="Col().html">Col()</a>
+<br>
+<a href="EJECT.html">EJECT</a>
+<br>
+<a href="IsPrinter().html">IsPrinter()</a>
+<br>
+<a href="PadC()_PadL()_PadR().html">PadC() | PadL() | PadR()</a>
+<br>
+<a href="PRow().html">PRow()</a>
+<br>
+<a href="QOut()_QQOut().html">QOut() | QQOut()</a>
+<br>
+<a href="Row().html">Row()</a>
+<br>
+<a href="SET_DEVICE.html">SET DEVICE</a>
+<br>
+<a href="SET_PRINTER.html">SET PRINTER</a>
+<br>
+<a href="SetPrc().html">SetPrc()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

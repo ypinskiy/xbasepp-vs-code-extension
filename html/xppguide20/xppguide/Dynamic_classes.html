@@ -1,0 +1,127 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Dynamic classes</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-01060-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BF7";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-01070-0000" href="Dynamic_objects_(DataObjects).html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-01050-0000" href="The_concept_of_SUPER.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3"><a id="GUD-01060-0000" name="GUD-01060-0000"></a><span class="updated">Dynamic classes</span></span>
+<p class="Para">In contrast to other dynamic languages, Xbase++ does not actually create 
+classes dynamically by default. Instead, class declarations are processed
+by the compiler which creates the corresponding class objects and the
+class functions for accessing the classes at runtime. The advantage of 
+this approach is a performance gain because many calculations required
+for accessing member variables or methods can be done at compile-time.
+</p><p class="Para">To create a class at runtime, the function  ClassCreate()  has to be used. 
+This function creates a class object based on definitions gathered at
+runtime. Behavior is added to dynamic classes using code blocks. Once created,
+a dynamic class object and its instance objects behave exactly 
+like a compile-time class and its instances. 
+Because classes behave the same irrespective of how they were created,
+class names can be considered a type name with a guaranteed behavior 
+and state.
+</p><p class="Para">For more details see the function  ClassCreate() .
+</p><p class="Para">The example below implements the user-defined function DbRecord() which creates a 
+class object for an open table. Objects of the class have instance variables whose 
+names match with the field names of the database. The program code for the methods
+:init(), :get() and :put() is provided by code blocks which call STATIC functions. 
+There, the instance variables of an object are accessed using the macro operator.
+
+
+</p><a id="GUD-01060-0070"></a><pre class="Code">   #include "Class.ch"
+
+   PROCEDURE Main
+      LOCAL oRecord
+      CLS
+      USE Customer
+
+      ? Alias()                        // Result: CUSTOMER
+      ? FIELD-&gt;LASTNAME                // Result: Miller
+
+      oRecord := DbRecord():new()
+
+      ? oRecord:className()            // Result: CUSTOMER
+      ? oRecord:lastname               // Result: Miller
+      ? oRecord:lastname := "Jones"    // Result: Jones
+      ? oRecord:put()                  // Result: .T.
+
+      ? FIELD-&gt;LASTNAME                // Result: Jones
+
+      ? Recno()                        // Result: 1
+      oRecord:skip( 10 )
+      ? Recno()                        // Result: 11
+      USE
+   RETURN
+
+
+   ** Return class object for database in the current work area
+   ** and create it if necessary.
+   FUNCTION DbRecord()
+      LOCAL aIVar, aMethod, oClass, nAttr, bSkip
+
+      oClass := ClassObject( Alias() )
+
+      IF oClass &lt;&gt; NIL
+         RETURN oClass                 // Class already exists
+      ENDIF
+
+      nAttr   := CLASS_EXPORTED + VAR_INSTANCE
+      aIVar   := AEval( DbStruct(), {|a| a:={a[1], nAttr} } ,,, .T.)
+
+      nAttr   := CLASS_EXPORTED + METHOD_INSTANCE
+      aMethod := {{ "INIT" , nAttr, {|self| GetRecord(self) } }, ;
+                  { "GET"  , nAttr, {|self| GetRecord(self) } }, ;
+                  { "PUT"  , nAttr, {|self| PutRecord(self) } }  }
+
+      // Method with parameter according to obj:skip( n )
+      bSkip   := {|self,n| DbSkip(n), ::get() }
+      AAdd( aMethod, { "SKIP" , nAttr, bSkip } )
+
+   RETURN ClassCreate( Alias(),, aIVar, aMethod )
+
+
+   ** Transfer values from fields to instance variables
+   STATIC FUNCTION GetRecord( oRecord )
+      AEval( DbStruct(), {|a,i| oRecord:&amp;(a[1]) := FieldGet(i) } )
+   RETURN oRecord
+
+
+   ** Transfer values from instance variables to fields
+   STATIC FUNCTION PutRecord( oRecord )
+      LOCAL lLocked := RLock()
+      IF lLocked
+         AEval( DbStruct(), {|a,i| FieldPut(i, oRecord:&amp;(a[1])) } )
+         DbUnlock()
+      ENDIF
+   RETURN lLocked
+</pre>
+</div><!-- id="content" -->
+</body>
+</html>

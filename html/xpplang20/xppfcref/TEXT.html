@@ -1,0 +1,193 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>TEXT</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-09100-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-07600-0000" href="ThreadID().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-07580-0000" href="TBtoMousePos().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="TEXT.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="TEXT.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('TEXT.html#Example')">Example</a>
+</li>
+<li>
+<a href="TEXT.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">TEXT</h1>
+<p class="descr">Displays, outputs or assigns literal text.
+</p>
+<a name="syntax" /><pre class="Syntax">TEXT [TO PRINTER] | [TO FILE &lt;cFilename&gt;]
+   &lt;Text&gt;
+ENDTEXT
+
+or 
+
+TEXT [INTO &lt;variable&gt; [TRIMMED]] |
+     [INTO &lt;variable&gt; WRAP] |
+     [INTO &lt;variable&gt; WRAP &lt;cLineBreak&gt; [TRIMMED]]
+   &lt;Text&gt;
+ENDTEXT
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>FILE &lt;cFilename&gt;
+</dt><dd><p class="Para"><i>&lt;cFilename&gt;</i> indicates the name of a file where the text <i>&lt;Text&gt;</i>
+is optionally written. The name must contain the drive and path, if
+necessary. The file name can be specified either as a literal file name
+or as a character expression in parentheses. When the file name is
+specified without file extension, ".TXT" is used by default.
+</p></dd><dt>TO PRINTER
+</dt><dd><p class="Para">Indicates that the text should be sent to the printer instead to 
+a file.
+</p></dd><dt>&lt;variable&gt;
+</dt><dd><p class="Para"><i>&lt;variable&gt;</i> indicates the <i>&lt;Text&gt;</i> is to be stored
+into a variable.
+</p></dd><dt>&lt;cLineBreak&gt;
+</dt><dd><p class="Para">The optional parameter <i>&lt;cLineBreak&gt;</i> specifies a character string that 
+is used to wrap lines. The default value is CHR(13)+CHR(10) (carriage
+return and line feed). If WRAP is not specified, no line breaks
+will be inserted.
+</p></dd><dt>TRIMMED
+</dt><dd><p class="Para">This optional parameter tells the preprocessor to remove all
+spaces from the beginning of the line if TEXT INTO .. is used.
+</p></dd><dt>&lt;Text&gt;
+</dt><dd><p class="Para"><i>&lt;Text&gt;</i> is the text to output. The text to output is delimited from
+the rest of the source code by the key words TEXT...ENDTEXT.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The command TEXT...ENDTEXT designate a block of text in the source
+code which is to be output to the screen, the printer, a file or to be 
+assigned to a variable. 
+Macro variables are replaced, but not macro expressions. 
+To suppress output on the screen,
+the command SET CONSOLE OFF must be executed before this command is
+called, unless TEXT INTO is used.
+
+</p><p class="Para">The text is output as it appears in the source code, including 
+indentation using blank spaces or tab characters. 
+If TEXT INTO .. TRIMMED is used, the text will be left trimmed, 
+ie. spaces will be removed from the left side.
+</p>
+<h3 class="Heading" id="REF-09100-0180"><a name="Example">TEXT INTO .. WRAP </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, TEXT...ENDTEXT is used to save
+// literal text to a variable.
+
+   PROCEDURE Main()
+   LOCAL cHtml, cText
+
+         TEXT INTO cHtml WRAP
+              &lt;table width="710" border="2"&gt;
+                &lt;tr bgcolor="#000066"&gt;
+                 &lt;td width="224"&gt;Hi
+                 &lt;/td&gt;
+                &lt;/tr&gt;
+              &lt;/table&gt;
+         ENDTEXT
+         /* The cHtml contains the text as found in the 
+          * source code using default line breaks
+          */
+         OutStd(cHtml)
+
+         TEXT INTO cText WRAP ";" TRIMMED
+             Thank you for purchasing our product.
+             Please register your software to benefit
+             from the 30 days of free technical support
+             and to receive the latest information about
+             our products.
+         ENDTEXT
+         /* The cText variable contains text that has no spaces on the
+          * left side and the line break character conforms to the format
+          * expected by Alert().
+          */
+         Alert(cText)
+   RETURN
+</pre><h3 class="Heading" id="REF-09100-0190"><a name="Example">TEXT </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, TEXT...ENDTEXT is used for output of
+// help text which describes the correct way to call the
+// program from the command line.
+
+   PROCEDURE Main( cUserID, cMaxRow )
+
+      IF PCount() == 0
+         CLS
+         TEXT
+         To execute use:Testprog  &lt;UserID&gt; [ 25 | 43 | 50 ]
+
+                 &lt;UserID&gt; - User identification
+                 [Number] - Number of lines in the window
+         ENDTEXT
+         QUIT
+      ENDIF
+
+      IF PCount() == 2
+         SetMode( Val(cMaxRow), 80 )
+      ENDIF
+
+      ? "User ID:", cUserID
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Cmd_Qout.html">?|??</a>
+<br>
+<a href="Cmd_SAY.html">@...SAY</a>
+<br>
+<a href="MemoLine().html">MemoLine()</a>
+<br>
+<a href="MlCount().html">MlCount()</a>
+<br>
+<a href="SET_CONSOLE.html">SET CONSOLE</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+STD.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

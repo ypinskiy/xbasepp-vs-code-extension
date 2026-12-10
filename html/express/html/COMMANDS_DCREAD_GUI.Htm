@@ -1,0 +1,453 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCREAD GUI</h2>
+<h3>Read the DIALOG GetList with the GUI reader</h3>
+ DCREAD GUI is used to process the Getlist array using the GUI 
+ Dialog reader.<br><br> This is the equivalent to DC_ReadGui().  
+ It uses the GetList array of dialogue definitions created by the 
+ DC* commands in DCDIALOG.CH, DCDIR.CH, DCAPP.CH and 
+ DCTREE.CH.  <br><br> An array of DIALOG definitions must exist when using this command
+ and it must have the variable name GETLIST.<br><br>
+
+<h3>Syntax:</h3><pre>DCREAD GUI ;
+    [<a href=#DCREADGUI:TO>TO</a> &#060lVar&#062] ;
+    [<a href=#DCREADGUI:TITLE>TITLE</a> &#060cTitle&#062] ;
+    [<a href=#DCREADGUI:OPTIONS>OPTIONS</a> &#060aOptions&#062] ;
+    [<a href=#DCREADGUI:BUTTONS>BUTTONS</a> &#060nButtons&#062 | ADD<a href=#DCREADGUI:BUTTONS>BUTTONS</a> ] ;
+    [<a href=#DCREADGUI:HANDLERBLOCK>HANDLERBLOCK</a> &#060bEventHandler&#062] [HANDLER &#060HandlerFunc&#062] ;
+      [<a href=#DCREADGUI:REFERENCE>REFERENCE</a> &#060xRef&#062] ;
+    [<a href=#DCREADGUI:PARENT>PARENT</a> @&#060oDlg&#062] ;
+    [<a href=#DCREADGUI:OWNER>OWNER</a> &#060oOwner&#062] ;
+    [<a href=#DCREADGUI:APPWINDOW>APPWINDOW</a> &#060oAppWindow&#062] ;
+    [<a href=#DCREADGUI:EXIT>EXIT</a>] ; 
+    [<a href=#DCREADGUI:FIT>FIT</a>] ;
+    [<a href=#DCREADGUI:MODAL>MODAL</a>] ;
+    [<a href=#DCREADGUI:EVAL>EVAL</a> &#060bEval&#062] ;
+    [<a href=#DCREADGUI:SAVE>SAVE</a>] ;
+    [<a href=#DCREADGUI:ENTEREXIT>ENTEREXIT</a>] ;
+    [<a href=#DCREADGUI:NOENTEREXIT>NOENTEREXIT</a>] ;
+    [<a href=#DCREADGUI:ARRAYTRANSLATE>ARRAYTRANSLATE</a>] ;
+    [<a href=#DCREADGUI:SETFOCUS>SETFOCUS</a> &#060xObject&#062] ;
+    [<a href=#DCREADGUI:GROUP>GROUP</a> &#060ancGroup&#062] ;
+    [<a href=#DCREADGUI:TIMEOUT>TIMEOUT</a> &#060anTimeOut&#062 [NOKEYPRESS]] ;
+    [<a href=#DCREADGUI:NODESTROY>NODESTROY</a>] ;
+    [<a href=#DCREADGUI:CLEAREVENTS>CLEAREVENTS</a>] ;
+    [<a href=#DCREADGUI:SETAPPWINDOW>SETAPPWINDOW</a>] ;
+    [<a href=#DCREADGUI:POSTEVENT>POSTEVENT</a> &#060nEvent&#062] ;
+    [<a href=#DCREADGUI:MULTILISTS>MULTILISTS</a>] ;
+    [<a href=#DCREADGUI:NOAUTORESTORE>NOAUTORESTORE</a> | NORESTORE] ;
+    [<a href=#DCREADGUI:AUTORESTORE>AUTORESTORE</a> | RESTORE]
+
+
+
+
+</pre>
+<h3>Arguments:</h3><pre><a name="DCREADGUI:TO"></a>TO &#060lVar&#062 is a memory variable to store the result of the 
+dialog when it is exited.  If it was exited with the OK button,
+or DC_ReadGuiEvent(DCGUI_EXIT_OK,GetList) then &#060lVar&#062 will be set
+to .TRUE.  If it was exited with the CANCEL button or ESCAPE or
+DC_ReadGuiEvent(DCGUI_EXIT_ABORT,GetList) then &#060lVar&#062 will be set
+to .FALSE. 
+
+<a name="DCREADGUI:TITLE"></a>TITLE &#060cTitle&#062 is the title to display on the top of the dialog 
+box.  
+
+<a name="DCREADGUI:OPTIONS"></a>OPTIONS &#060aOptions&#062 is an array of options for the GUI dialogue
+box.  This is ignored if painting text-based GETS.  See 
+DCDIALOG.CH for a description of this array.
+
+<a name="DCREADGUI:BUTTONS"></a>BUTTONS &#060nButtons&#062 will add extra buttons to the bottom area
+of the main dialog window.  &#060nButtons&#062 is a numeric value
+designating the buttons to add based on the below table. 
+DCDIALOG.CH contains DCGUI_BUTTON_* constant definitions for
+the available buttons.  These values are summed to enable multiple
+buttons.
+
+Numeric Value       Description
+------------------  ---------------------------------------------
+DCGUI_BUTTON_OK     Will add a button with the caption OK.  
+                    Selecting this button will exit the GUI reader
+                    and save all changes to their associated
+                    memory variables.
+
+DCGUI_BUTTON_CANCEL Will add a button with the caption CANCEL.
+                    Selecting this button will exit the GUI reader
+                    and restore all memory variables to their
+                    original value.
+
+DCGUI_BUTTON_YES    Will add a button with the caption YES.  
+                    Selecting this button will exit the GUI reader
+                    and save all changes to their associated
+                    memory variables.
+
+DCGUI_BUTTON_NO     Will add a button with the caption NOL.
+                    Selecting this button will exit the GUI reader
+                    and restore all memory variables to their
+                    original value.
+
+DCGUI_BUTTON_EXIT   Same as DCGUI_BUTTON_OK except the caption is
+                    labeled as EXIT.
+
+Optionally, the ADDBUTTONS clause may be used in place of 
+BUTTONS &#060nButtons&#062.  This will paint both the OK and CANCEL
+buttons.
+
+NOTE: The added buttons may be aligned left, center or right
+      by using the BUTTONALIGN clause of the DCGETOPTIONS command.
+
+
+<a name="DCREADGUI:HANDLERBLOCK"></a>HANDLERBLOCK &#060bEventHandler&#062 is a code block which points 
+to a custom event handler.  DC_ReadGui() uses it's own, default 
+event handler to manage the objects during the running of the 
+program.  The default event handler makes a call to the 
+custom event handler before processing it's default events.
+The custom event handler uses Appevent() to get information 
+on the current event and passes the following parameters:
+
+ 1. nEvent   - The event type.
+ 2. mp1      - The first event parameter.
+ 3. mp2      - The second event parameter.
+ 4. oXbp     - A pointer to the object creating the event.
+ 5. oDlg     - A pointer to the main dialogue object.
+ 6. aGetlist - A pointer to the GetList array.
+ 7. aRef     - A pointer to an optional Reference array that
+               was passed to DC_ReadGets().
+ 8. lOk      - A logical value that is .TRUE. if the OK button
+               was clicked and .FALSE. if CANCEL was clicked.
+
+ The Function should look like this:
+
+ STATIC FUNCTION MyHandler ( nEvent, mp1, mp2, oXbp, oDlg, 
+                             aGetlist, aRef, lOk )
+
+ /* custom code */
+
+ RETURN DCGUI_NONE
+
+The function must return a numeric value which controls the 
+behavior of the event loop as follows:
+
+ Return Value          Behavior
+ ------------          --------------------------------------------
+ DCGUI_NONE            Continue processing the event
+ DCGUI_IGNORE          Ignore event
+ DCGUI_CLEAR           Ignore event and clear all events from queue
+ DCGUI_EXIT            Exit the DC_ReadGui() reader event loop
+ DCGUI_MOVE_UP         Set focus to previous object in Get List
+ DCGUI_MOVE_DOWN       Set focus to next object in Get List
+ DCGUI_MOVE_TOP        Set focus to first object in Get List
+ DCGUI_MOVE_BOTTOM     Set focus to last object in Get List
+ DCGUI_MOVE_UP_PAR     Set focus to previous object in Get List that
+                       has the same parent as the current object.
+ DCGUI_MOVE_DOWN_PAR   Set focus to next object in Get List that
+                       has the same parent as the current object.
+ DCGUI_MOVE_TOP_PAR    Set focus to first object in Get List that
+                       has the same parent as the current object.
+ DCGUI_MOVE_BOTTOM_PAR Set focus to last object in Get List that
+                       has the same parent as the current object.
+ DCGUI_NOHOTKEY        Don't activate hot key associated with
+                       the current object.
+
+As an alternative the clause HANDLER &#060HandlerFunc&#062 may be used, where
+&#060HandlerFunc&#062 is the name of the function.  The code block will be
+created from the function name.
+
+<a name="DCREADGUI:REFERENCE"></a>REFERENCE &#060aRef&#062 is any array or variable to pass to the handler
+function.  Programming dialogue systems that must manipulate
+many variables is much simpler if all the variables are placed
+into a single array and then passed to the dialogue system and
+its event handler.  See example 2.
+
+<a name="DCREADGUI:PARENT"></a>PARENT @&#060oDialog&#062 is a reference to a parent dialog or to a 
+memory variable to store a reference to the dialog that will be 
+created.  If &#060oDialog&#062 has already been created as an Xbase Parts
+class object, it will become the parent for all the objects in 
+the GetList.  If &#060oDialog&#062 is passed by reference as a NIL, the
+dialog object created by the reader will be stored in this
+memory variable.  NOTE: Xbase++ does not allow &#060oDialog&#062 to be
+a PRIVATE or a PUBLIC variable if it is passed by reference.
+
+The parent of the dialog that will be created is referenced by 
+<a name="DCREADGUI:APPWINDOW"></a>APPWINDOW &#060oAppWindow&#062.  If no &#060oAppWindow&#062 argument is used 
+then the parent of the created dialog will be AppDeskTop().
+
+<a name="DCREADGUI:OWNER"></a>OWNER &#060oOwner&#062 is the owner of the dialog window.
+
+<a name="DCREADGUI:FIT"></a>FIT will automatically form the dialog screen to fit comfortably 
+around the objects within the dialog.  This option allows the
+programmer to use coordinates on dialog objects for relative 
+addressing only without worrying about how the objects relate to 
+the borders of the main dialog.  After all the objects are 
+created, the main dialog borders will be sized to fit the 
+objects.  The amount of dead space padding is set by using the
+FITPAD clause of the DCGETOPTIONS command.  The default is 10
+pixels.  
+
+
+CAUTION: Do not use GRASTRING clause of @..DCSAY or DCGRA*
+         commands with the FIT clause of DCREAD GUI or the 
+         AUTOSIZE clause of DCGETOPTIONS, unless the DCGRA* 
+         object is drawn on an object that does not get resized
+         or repositioned at a later time.  Auto-Sizing and 
+         Auto-Fitting is accomplished by traversing child list 
+         of the Parent object and reading the size and/or 
+         coordinates of all objects.  DCGRA* commands are not 
+         objects, therefore they cannot be repositioned 
+         correctly.
+
+<a name="DCREADGUI:EXIT"></a>EXIT will exit the reader after the objects are created and will
+not enter the reader's event loop.  It is the responsibility of 
+the programmer to insure that events are managed and the dialog 
+is destroyed.  This feature is used to add more objects to an 
+existing dialog, or to create a dialog that will be managed by 
+an external event loop.
+
+APPWINDOW &#060oAppWindow&#062 is the parent object for the main dialog.
+If this option is not used then the AppDeskTop() will be used
+as the application window.
+
+<a name="DCREADGUI:MODAL"></a>MODAL will set this dialog modal state to MODAL -
+APPLICATION WIDE. If this option is not used, then the dialog
+with be NON-MODAL.
+
+NOTE: For MODAL windows to function properly, the calling window
+      must be the SetAppWindow().  This can be accomplished quite
+<a name="DCREADGUI:EVAL"></a>      easily by using the EVAL clause of the DCREAD GUI command
+      like so:
+
+       DCREAD GUI ;
+         FIT ;
+         ADDBUTTONS ;
+         MODAL ;
+         EVAL {|o|SetAppWindow(o)}
+
+EVAL &#060bEval&#062 is an optional code block to evaluate after all the 
+objects are created and just before entering the event loop.
+Three parameters are passed to the code block: (1) the main dialog
+object, (2) the Getlist array, (3) the DC_GetList() object.
+
+<a name="DCREADGUI:SAVE"></a>SAVE will save the GetList array after returning from the text
+or GUI reader.  If the SAVE clause is not used, the GetList
+array will be re-initialized to an empty array.
+
+<a name="DCREADGUI:ENTEREXIT"></a>ENTEREXIT will exit the dialog if the ENTER key is pressed.  The
+exact behavior is determined by the DC_EnterExitMode() function.
+The default behavior is to exit the dialog when the ENTER keys is
+pressed in the "last GET".  If this option is not used, then pressing 
+the ENTER key in the last GET will cause the first GET to receive 
+focus provided that SET WRAP is ON, otherwise pressing ENTER in the
+last GET will have no affect.
+
+The ENTEREXIT clause of DCGETOPTIONS will automatically enable
+ENTEREXIT for all dialog windows when use in DC_GetOptDefault().  
+<a name="DCREADGUI:NOENTEREXIT"></a>To disable it for a specific dialog window use the NOENTEREXIT clause.
+
+<a name="DCREADGUI:ARRAYTRANSLATE"></a>ARRAYTRANSLATE will translate the HEIGHT, WIDTH, START COLUMN and
+START ROW elements in the GETLIST array to pixel coordinates and
+write these coordinates back to the original GETLIST array.  It 
+will also write the translated  Dialog window coordinates to the 
+GETOPTIONS array and set the TRANSLATE flag in the GETOPTIONS 
+array to .FALSE.
+
+<a name="DCREADGUI:SETFOCUS"></a>SETFOCUS &#060xObject&#062 is the object that receives focus when entering
+the event handler. &#060xObject&#062 may be a type "O" (object), a type
+"N" (numeric) or a type "C" character.  If &#060xObject&#062 is a type "O"
+the pass-by-reference operator should be used like so: @&#060xObject&#062.
+If &#060xObject&#062 is a type "N" then the numeric value must be a 
+number from 1 to the length of the GetList.  This is an ordinal 
+pointer to the GetList item. If &#060xObject&#062 is a type "C" then the 
+character string value must be a value equivalent to the ID of 
+the item in the GetList which is to receive focus.
+
+<a name="DCREADGUI:GROUP"></a>GROUP &#060ancGroup&#062 is the GetList group to create.  Each item in 
+the GetList may be assigned a group name or number via the 
+GROUP &#060ancGroup&#062 clause.  If a numeric or character value is 
+passed then only the items in the GetList which match &#060ancGroup&#062
+will be created.  &#060ancGroup&#062 may consist of an array of numeric 
+values or character values so that more than one group may be 
+created. If &#060ancGroup&#062 is a nil then all items in the GetList 
+will be refreshed.
+
+<a name="DCREADGUI:TIMEOUT"></a>TIMEOUT &#060anTimeOut&#062 is used to exit the dialog after a specified
+number of seconds.  &#060anTimeOut&#062 may be a numeric value equivalent
+to the number of seconds or an array of two elements as defined
+below:
+
+ ELEMENT  TYPE  DESCRIPTION
+ -------  ----  ------------------------------------------------
+    1       N   The timeout in seconds
+    2       B   A code block to execute after the timeout.  The
+                code block must return a logical value.  If a .T.
+                is returned the exit will occur, otherwise the
+                timeout will be reset.
+
+The NOKEYPRESS sub-option will cause the dialog to imeout only if
+there is no key pressed within the timeout period.
+
+<a name="DCREADGUI:NODESTROY"></a>NODESTROY will preserve the dialog window that is created when
+a NIL PARENT clause is used.  By default, this window is 
+automatically destroyed when exiting the read.
+
+<a name="DCREADGUI:CLEAREVENTS"></a>CLEAREVENTS will clear all events from the event queue before
+starting up the event loop.  Many times there are many extra
+xbeP_Paint events created by DC_ReadGui(), especially when 
+creating browse screens to insure that all browse objects are
+stablized.  If you see a flicker in the screen at startup it
+is recommended that you use the CLEAREVENTS clause.
+
+<a name="DCREADGUI:SETAPPWINDOW"></a>SETAPPWINDOW is important for proper modality.  If your dialog
+calls popup windows in validations, popup buttons, etc. you 
+will want to insure that the called window is MODAL.  If you
+use the MODAL clause in the DCREAD GUI command of a popup 
+window it will not work properly unless the calling window is
+the "application window".  This is accomplished with the
+SETAPPWINDOW clause.  When returning from DCREAD GUI the 
+application window will be restored to the previous setting.
+
+<a name="DCREADGUI:POSTEVENT"></a>POSTEVENT &#060nEvent&#062 will post an event to the event queue
+before starting up the event loop.
+
+<a name="DCREADGUI:MULTILISTS"></a>MULTILISTS changes the behavior of the event loop slightly so 
+one event loop can work with multiple GetLists.  This clause 
+is needed only if the application will be creating new dialogs 
+or new objects with the DCREAD GUI EXIT command and returning 
+control to the main event loop.
+
+<a name="DCREADGUI:NOAUTORESTORE"></a>NOAUTORESTORE or NORESTORE will override DC_AutoRestoreWindow() 
+default setting and insure that the window coordinates and size 
+are never saved and restored.
+
+<a name="DCREADGUI:AUTORESTORE"></a>AUTORESTORE or RESTORE will override DC_AutoRestoreWindow() 
+default setting and insure that the window coordinates and size 
+are always saved and restored.
+
+
+
+</pre>
+<h3>Examples:</h3><pre> -- Example 1 --
+/*
+This example will display a list of fields in the
+"Available Fields" selection, allow the operator to
+select a set of fields, then display a Browse of the
+database for the fields selected.  The example shows
+how to use DCREAD GUI to create a master dialog and
+a sub dialog.
+*/
+
+
+#include "dcpick.ch"
+
+
+PROCEDURE XTest( )
+
+LOCAL GetList := {}, GetOptions, cAlias, aListField, ;
+      aPickField, oBrowse, oDialog
+
+USE COLLECT NEW SHARED
+
+cAlias := 'COLLECT'
+aListField := Array(FCount())
+AFields(aListField)
+
+@ 2,3 DCPICKLIST aPickField LIST aListField ;
+   CAPTION "Available Fields", "Selected Fields" ;
+   SIZE 35,12 ;
+   DATALINK {||BrowseCollect(cAlias,oDialog,@oBrowse,@aPickField)}
+
+DCGETOPTIONS ;
+   WINDOWHEIGHT 360 ;
+   WINDOWWIDTH 600
+
+DCREAD GUI ;
+   TITLE "Picklist Demo" ;
+   OPTIONS GetOptions ;
+   PARENT @oDialog ;
+   ADDBUTTONS
+
+RETURN
+
+/* --------------------- */
+
+STATIC FUNCTION BrowseCollect ( cAlias, oDialog, oBrowse, aPickField )
+
+LOCAL GetList := {}, i, aChildList
+
+IF Valtype(oBrowse) = 'O'
+  aChildList := oBrowse:ChildList()
+  FOR i := 1 TO Len(aChildList)
+    aChildList[i]:Destroy()
+  NEXT
+  oBrowse:Destroy()
+ENDIF
+
+oBrowse := nil
+
+IF Empty(aPickField)
+  RETURN nil
+ENDIF
+
+@ 2,40 DCBROWSE oBrowse DATA cAlias SIZE 39,12 PARENT oDialog:drawingArea
+
+SELECT collect
+FOR i := 1 TO Len(aPickField)
+  DCBROWSECOL DATA &('{||COLLECT-&#062'+aPickField[i]+'}') ;
+    HEADER aPickField[i] PARENT oBrowse
+NEXT
+
+DCREAD GUI ;
+   PARENT oDialog ;
+   EXIT
+
+oBrowse:hide()
+oBrowse:show()
+
+RETURN nil
+
+
+--- Example 2 ---
+
+This example shows how to use the DCGUI_NOHOTKEY return value
+in a custom handler.  Return this value from any custom event 
+handler to disable the hotkey processing of the event.  This was 
+added to solve a problem with a customer who used ACCELKEY 
+parameters of xbeK_CTRL_M (ENTER) and xbeK_CTRL_I (TAB) as hot 
+keys but wanted the pressing of ENTER and TAB to behave normally 
+and not activate the hotkey.
+
+aButtons := { xbeK_CTRL_M, {||Ctrl_M_Key()}, ;
+              xbeK_CTRL_I, {||Ctrl_I_Key()} }
+
+@ 1,0 DCPUSHBUTTON .. ACTION aButtons[1,2] ACCELKEY aButtons[1,1]
+@ 2,0 DCPUSHBUTTON .. ACTION aButtons[2,2] ACCELKEY aButtons[2,1]
+
+bHandler := {|a,b,c,d,e,f,g,h|My_EventHandler(a,b,c,d,e,f,@g,h)}
+
+DCREAD GUI HANDLERBLOCK bHandler
+
+STATIC FUNCTION ;
+  My_EventHandler( nEvent, mp1, mp2, oXbp, oDlg, GetList, aButtons )
+
+LOCAL nButton, nKeyState := AppKeyState( xbeK_CTRL )
+
+IF nEvent == xbeP_Keyboard
+  nButton := AScan( aButtons, {|a|a[1]==mp1} )
+  IF nButton &#062 0
+    IF nKeyState == 1  // Ctrl key down
+      Eval( aButtons[nButton,2], nil, nil, oXbp )
+      RETURN DCGUI_IGNORE
+    ELSE // Ctrl key up
+      RETURN DCGUI_NOHOTKEY
+    ENDIF
+  ENDIF
+ENDIF
+RETURN DCGUI_NONE
+
+</pre>
+<h3>Files:</h3><pre>DCDIALOG.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_readgui.HTM">dc_readgui()</A>
+   <A HREF="COMMANDS_DCGETOPTIONS.HTM">DCGETOPTIONS</A>
+   <A HREF="FUNCTION_dc_getrefresh.HTM">dc_getrefresh()</A>
+   <A HREF="FUNCTION_dc_enterexitmode.HTM">dc_enterexitmode()</A>
+</pre>
+</html>

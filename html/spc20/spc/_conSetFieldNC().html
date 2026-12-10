@@ -1,0 +1,147 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>_conSetFieldNC()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="SPC-00850-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="SPC-00860-0000" href="_conSetIWArea().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="SPC-00840-0000" href="_conSetFieldCC().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="_conSetFieldNC().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="_conSetFieldNC().html#seealso">See also</a>
+</li>
+<li>
+<a href="_conSetFieldNC().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">_conSetFieldNC()</h1>
+<p class="descr">Assign a new value to a specific field variable of a certain workarea.
+</p>
+<a name="syntax" /><pre class="Syntax">XPPAPIRET _conSetFieldNC(int warea,
+                         CHAR *field,
+                         ContainerHandle chValue);
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>int warea
+</dt><dd><p class="Para">The integer variable <i>warea</i> contains the numeric identifier of the workarea.
+</p></dd><dt>CHAR* field
+</dt><dd><p class="Para">The character pointer <i>field</i> contains the name of the Xbase++ field variable.
+</p></dd><dt>ContainerHandle chValue
+</dt><dd><p class="Para">A handle to the container that contains the new value of the field variable.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">This function returns NULL in case no error occured, otherwise it returns an error
+code (XPP_ERR_...).
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">This function is used to assign a new value to a specific field variable of a
+certain workarea.
+</p><p class="Para"></p>
+<h3 class="Heading" id="SPC-00850-0140"><a name="Example"> </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">#include &lt;windows.h&gt;
+
+#include "xppdef.h"
+#include "xpppar.h"
+#include "xppcon.h"
+
+XPPRET XPPENTRY MyCAPIFunction(XppParamList paramList)
+{
+   ContainerHandle chName  = _conGetFieldNC( 1, "NAME",  NULLCONTAINER );
+   ContainerHandle chPhone = _conGetFieldNC( 1, "PHONE", NULLCONTAINER );
+
+   /* Now swap name and phone number... */
+
+   if(_conSetFieldNC( 1, "NAME", chPhone ))
+   {
+      /* Error handler... */
+   }
+
+   if(_conSetFieldNC( 1, "PHONE", chName ))
+   {
+      /* Error handler... */
+   }
+}
+
+/* Xbase++ code */
+PROCEDURE Main
+   LOCAL aStruct := { { "NAME",  "C", 30, 0 }, ;
+                      { "PHONE", "C", 30, 0 }  }
+   CLS
+
+   DbCreate( "PHONELIST", aStruct )
+
+   USE PHONELIST NEW EXCLUSIVE
+
+   APPEND BLANK
+   PHONELIST-&gt;NAME  := "XENIA B."
+   PHONELIST-&gt;PHONE := "+49 6196 9572-0"
+
+   ? "NAME :", PHONELIST-&gt;NAME
+   ? "PHONE:", PHONELIST-&gt;PHONE
+
+   MyCAPIFunction()
+
+   ? "NAME :", PHONELIST-&gt;NAME
+   ? "PHONE:", PHONELIST-&gt;PHONE
+
+   CLOSE DATABASES
+RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="_conGetCurrentField().html">_conGetCurrentField()</a>
+<br>
+<a href="_conSetCurrentField().html">_conSetCurrentField()</a>
+<br>
+<a href="_conGetFieldCC().html">_conGetFieldCC()</a>
+<br>
+<a href="_conSetFieldCC().html">_conSetFieldCC()</a>
+<br>
+<a href="_conGetFieldNC().html">_conGetFieldNC()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+xppcon.h
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XppRt1.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

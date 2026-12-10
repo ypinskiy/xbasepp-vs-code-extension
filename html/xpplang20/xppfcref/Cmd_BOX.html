@@ -1,0 +1,161 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>@...BOX</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-07960-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-07970-0000" href="Cmd_CLEAR.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-07950-0000" href="Cmd_Qout.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="Cmd_BOX.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="Cmd_BOX.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('Cmd_BOX.html#Example')">Example</a>
+</li>
+<li>
+<a href="Cmd_BOX.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">@...BOX</h1>
+<a id="REF-07960-0010"></a><p class="descr">Outputs a box on the screen.
+
+</p>
+<a name="syntax" /><pre class="Syntax">@ &lt;nTop&gt;, &lt;nLeft&gt;, &lt;nBottom&gt;, &lt;nRight&gt; BOX &lt;cBoxString&gt; ;
+                                    [COLOR &lt;cColor&gt;]
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nTop&gt;
+</dt><dd><p class="Para"><i>&lt;nTop&gt;</i> is an integer numeric value specifying the top screen row at
+which the box is displayed. The four arguments <i>&lt;nTop&gt;</i>,
+<i>&lt;nLeft&gt;</i>, <i>&lt;nBottom&gt;</i> and <i>&lt;nRight&gt;</i> specify the screen
+coordinates of the box. The command @...BOX draws a box with row
+positions ranging from 0 to MaxRow() and column positions ranging from 0
+to MaxCol().
+</p></dd><dt>&lt;nLeft&gt;
+</dt><dd><p class="Para"><i>&lt;nLeft&gt;</i> is an integer numeric value specifying the left screen
+column of the displayed box.
+</p></dd><dt>&lt;nBottom&gt;
+</dt><dd><p class="Para"><i>&lt;nBottom&gt;</i> is an integer numeric value specifying the bottom screen
+row of the displayed box. When <i>&lt;nBottom&gt;</i> is greater than MaxRow(),
+the bottom line is output outside of the screen area and is not visible.
+</p></dd><dt>&lt;nRight&gt;
+</dt><dd><p class="Para"><i>&lt;nRight&gt;</i> is an integer numeric value specifying the right screen
+column of the displayed box. When <i>&lt;nRight&gt;</i> is greater than
+MaxCol(), the right column is output outside the screen area and is not
+visible.
+</p></dd><dt>&lt;cBoxString&gt;
+</dt><dd><p class="Para"><i>&lt;cBoxString&gt;</i> specifies the characters used for the border of the
+box. It is generally a character string of nine characters. The first
+eight define the border of the box and the ninth character is used to
+fill the box. If <i>&lt;cBoxString&gt;</i> contains only a single character, the
+entire box is drawn using this character.
+</p></dd><dt>&lt;cColor&gt;
+</dt><dd><p class="Para">The optional argument <i>&lt;cColor&gt;</i> specifies the color in which the box
+is displayed. If this argument is missing, the box is drawn using the
+default setting of the current system color defined with SetColor().
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The command @...BOX displays a box at the specified coordinates using
+the defined characters. The color for the border can be optionally
+specified. The border is defined using <i>&lt;cBoxString&gt;</i>. The first
+eight characters are used to display the border. The first character of
+this string defines the top left corner of the box. The following
+characters are used to define the border in a clockwise order. The ninth
+character is used to fill the box. When the ninth character is missing,
+only the border is output and the screen area within the box remains
+unchanged.
+</p><p class="Para">The command @...BOX sets the cursor to the position <i>&lt;nTop&gt;+1</i>
+and <i>&lt;nLeft&gt;+1</i>. Row() and Col() then return these new values for the
+cursor position.
+</p><p class="Para">In the file Box.ch (in the directory \XPP\INCLUDE), various constants are
+defined for the borders of boxes. The correct display of the graphic
+characters of box borders requires an appropriate system font be installed.
+</p>
+<h3 class="Heading" id="REF-07960-0190"><a name="Example">@...BOX </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The program example displays four boxes, one after another,
+// to show various boxes drawn with @...BOX.
+
+   #include "Box.ch"
+
+   PROCEDURE Main
+      CLS
+
+      @ 7,10,17,60 BOX B_SINGLE        // single line box in
+      Inkey(0)                         // default system color
+
+      @ 7,10,17,60 BOX B_DOUBLE COLOR "W+/B"
+                                       // double line box in bright
+      Inkey(0)                         // white on a blue background
+
+      @ 7,10,17,60 BOX B_SINGLE        // single line
+      ?? "Box-String:", B_SINGLE       // without fill characters
+      Inkey(0)
+
+      @ 7,10,17,60 BOX B_DOUBLE + Chr(176) COLOR "N/BG"
+                                           // double line
+      ?? "Box-String:",B_DOUBLE + Chr(176) // with fill characters
+      Inkey(0)
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Cmd_CLEAR.html">@...CLEAR</a>
+<br>
+<a href="Cmd_TO.html">@...TO</a>
+<br>
+<a href="DispBox().html">DispBox()</a>
+<br>
+<a href="Scroll().html">Scroll()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+STD.CH
+BOX.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

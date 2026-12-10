@@ -1,0 +1,397 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>GraArc()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-05470-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-05490-0000" href="GraBackground().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-08340-0000" href="GO.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="GraArc().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="GraArc().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('GraArc().html#Example')">Example</a>
+</li>
+<li>
+<a href="GraArc().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">GraArc()</h1>
+<a id="REF-05470-0010"></a><p class="descr">Draws a circle, arc, or ellipse.
+
+</p>
+<a name="syntax" /><pre class="Syntax">GraArc( [&lt;oPS&gt;], [&lt;aCenter&gt;], &lt;nRadius&gt;, ;
+        [&lt;aEllipse&gt;], [&lt;nStartAngle&gt;], ;
+        [&lt;nSweepAngle&gt;], [&lt;nFill&gt;] ) --&gt; lSuccess
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;oPS&gt;
+</dt><dd><p class="Para">The argument <i>&lt;oPS&gt;</i> specifies a presentation space in which the
+circle (arc) is drawn. If the current window is an XbpCrt window, <i>&lt;oPS&gt;</i>
+is optional. If it is NIL, the return value of SetAppWindow():presSpace()
+is used. In all other cases <i>&lt;oPS&gt;</i> is not optional. It must be
+created either using XbpPresSpace():new() or a "Micro PS" must be
+requested from an Xbase Part using the method <i>:lockPS()</i>. After
+graphic output the Micro PS must be released with <i>:unlockPS()</i>.
+</p></dd><dt>&lt;aCenter&gt;:= { &lt;nX0&gt;, &lt;nY0&gt; }
+</dt><dd><p class="Para">
+<i>&lt;aCenter&gt;</i> is an array of two elements which determines the
+coordinates for the center point of the circle. The first element
+<i>&lt;nX0&gt;</i> specifies the x coordinate and the second element <i>&lt;nY0&gt;</i>
+specifies the y coordinate. The unit for the coordinates depends on the
+coordinate system defined for the presentation space. If no presentation
+space is specified, values for the coordinates are given in pixels,
+which is the unit for a window. The origin for the coordinates (the
+point {0,0}) is at the lower left. If <i>&lt;aCenter&gt;</i> is not specified,
+the center point of the circle is the current pen position.
+</p></dd><dt>&lt;nRadius&gt;
+</dt><dd><p class="Para"><i>&lt;nRadius&gt;</i> is a positive integer which indicates the radius of the
+circle.
+</p></dd><dt>&lt;aEllipse&gt; := { &lt;nX1&gt;, &lt;nY1&gt;, &lt;nX2&gt;, &lt;nY2&gt; }
+</dt><dd><p class="Para">The parameter <i>&lt;aEllipse&gt;</i> is needed to draw an ellipse. It is an
+array with four elements which designates the end points of both ellipse
+axes. The coordinates of both endpoints are calculated by the following
+equations (see sections "Description" and "Example"):
+</p><pre class="Code">    nXhorizontal := nX0 + nRadius * nX1  // ellipse axis in the
+    nYhorizontal := nY0 + nRadius * nY1  // x direction (horizontal)
+
+    nXvertical   := nX0 + nRadius * nX2  // ellipse axis in the
+    nYvertical   := nY0 + nRadius * nY2  // y direction (vertical)
+</pre>
+<p class="Para">The default value of <i>&lt;aEllipse&gt;</i> is {1,0,0,1}.
+</p></dd><dt>&lt;nStartAngle&gt;
+</dt><dd><p class="Para"><i>&lt;nStartAngle&gt;</i> determines the starting point from which an arc is
+drawn. It is a positive integer which indicates the number of degrees
+the starting point of the arc deviates in the counter clockwise
+direction from horizontal.
+</p></dd><dt>&lt;nSweepAngle&gt;
+</dt><dd><p class="Para"><i>&lt;nSweepAngle&gt;</i> is a positive integer which indicates the opening
+angle for the arc in degrees.
+</p></dd><dt>&lt;nFill&gt;
+</dt><dd><p class="Para">The optional argument <i>&lt;nFill&gt;</i> specifies whether a circle is drawn
+as an outline or is filled. The following table shows the possible
+#define constants from the file GRA.CH to use for <i>&lt;nFill&gt;</i>:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Fill attributes for GraArc()</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2">  *) Default value</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>GRA_FILL</td>
+<td>Fills circle</td>
+</tr>
+
+<tr>
+<td>GRA_OUTLINE *)</td>
+<td>Draws an outlined circle</td>
+</tr>
+
+<tr>
+<td>GRA_OUTLINEFILL</td>
+<td>Draws an outlined and filled circle</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para"><b>Note:</b> When drawing an arc, <i>&lt;nFill&gt;</i> cannot be used.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of GraArc() is .T. (true) if the circle was drawn,
+otherwise it is .F. (false). If the return value is .F., the cause of
+error can be determined using GraError().
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">Circles, arcs and ellipses are drawn using the function GraArc(). By
+default a circle is drawn as an outline with the color and the line
+width set by the function GraSetAttrLine(). The fill pattern and fill
+color for a filled circle can be specified with GraSetAttrArea(). The
+default for the fill pattern is the #define constant GRA_SYM_SOLID.
+
+</p><center class="single_bitmap"><img class="single_bitmap" src="../img/graarc8.gif"></center>
+<center><span class="Para"><i><b>Ellipses and arcs drawn with GraArc()</b></i><br>&nbsp;</span></center>
+<a id="REF-05470-0270"></a><p class="Para"><b>Drawing ellipses</b>
+
+</p><p class="Para">For drawing ellipses, the coordinates for the end points of the ellipse
+axes must be indicated in addition to the center point. These are
+calculated from the values in <i>&lt;aEllipse&gt;</i>. The length of the axis is
+calculated by multiplication with the radius. The following calls all
+result in the same ellipse:
+</p><pre class="Code">    GraArc(, {200,300}, 40, { 2,0,0, 1} )
+    GraArc(, {200,300},  4, {20,0,0,10} )
+    GraArc(, {200,300},  1, {80,0,0,40} )
+</pre>
+<p class="Para">It is recommended that the value 1 be set as the radius when drawing an
+ellipse, since this causes the values in <i>&lt;aEllipse&gt;</i> to exactly
+represent the relative coordinates for both ellipse axes. The origin for
+both axes is the center point of the ellipse.
+
+</p><p class="Para">If values not equal to zero are entered for the array elements
+<i>&lt;nY1&gt;</i> and <i>&lt;nX2&gt;</i>, the ellipse axes are tipped over and the
+ellipse drawn turned. To avoid a distorted ellipse be sure that the
+ellipse axes are always at a 90  angle to each other.
+
+</p><a id="REF-05470-0320"></a><p class="Para"><b>Drawing arcs</b>
+
+</p><p class="Para">An arc begins with the starting angle <i>&lt;nStartAngle&gt;</i> and is drawn to
+the angle <i>&lt;nStartAngle&gt; + &lt;nSweepAngle&gt;</i>. It is drawn only as a line
+and cannot be filled. Thus, <i>&lt;nFill&gt;</i> cannot be used when drawing
+an arc. If it is included, a runtime error occurs.
+</p><p class="Para">As is apparent from the illustration, with an arc a straight line is
+always drawn beginning at the current pen position up to the
+intersection point with the radius of the arc. The arc is drawn out from
+this intersection point. The pen position does not change. To assure
+that the line begins at the center point of the arc, the pen position must
+be set to the center point with GraPos() before calling GraArc().
+</p><p class="Para">To fill arcs with a pattern they must be defined within a graphic path
+with GraPathBegin() / GraPathEnd(). The path can then be filled or
+outlined (see the third example for GraArc()).
+</p>
+<h3 class="Heading" id="REF-05470-0360"><a name="Example">Drawing concentric circles </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-05470-0360"></a><pre class="Code">// In this example 5 concentric circles are drawn with GraArc().
+// The radius is raised 30 pixels in each case.
+
+   PROCEDURE Main
+      LOCAL i
+
+      SetColor("N/W")                     // fill window with pale gray
+      CLS
+
+      FOR i:=1 TO 5
+          GraArc( NIL, {300,200}, 30*i )  // draws circle
+      NEXT
+
+      Inkey(0)                            // waits for key stroke
+   RETURN
+</pre><h3 class="Heading" id="REF-05470-0370"><a name="Example">Construction of an ellipse and arc </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-05470-0370"></a><pre class="Code">// This example program was used to create the illustration with an
+// ellipse and arcs.
+
+   #include "Gra.ch"
+
+   PROCEDURE Main
+      LOCAL nX0, nY0, nX1, nY1, nX2, nY2, aAttr
+
+      SetColor("N/W")                  // fill window with pale gray
+      CLS
+
+      aAttr := Array( GRA_AM_COUNT )
+      aAttr [ GRA_AM_SYMBOL ] := GRA_MARKSYM_SMALLCIRCLE
+      GraSetAttrMarker( NIL, aAttr )
+
+      nX0 := 150                       // center point of
+      nY0 := 150                       // the ellipse
+
+      nX1 := 120                       // length in x direction
+      nY1 := 0                         // deviation horizontally
+      nX2 := 0                         // deviation vertically
+      nY2 := 75                        // length in y direction
+
+                                       // draw ellipse: Radius=1
+      GraArc( NIL, {nX0, nY0}, 1, {nX1, nY1, nX2, nY2} )
+      GraMarker( NIL, {nX0, nY0} )
+      GraStringAt( NIL, {nX0-35, nY0-20}, "{nX0,nY0}" )
+
+                                       // horizontal axis
+      GraLine( NIL, {nX0, nY0}, {nX0+nX1, nY0+nY1} )
+      GraMarker( NIL, {nX0+nX1,nY0+nY1} )
+      GraStringAt( NIL, {nX0+nX1+10, nY0+nY1-5}, "{nX1,nY1}" )
+
+                                       // vertical axis
+      GraLine( NIL, {nX0, nY0}, {nX0+nX2, nY0+nY2} )
+      GraMarker( NIL, {nX0+nX2,nY0+nY2} )
+      GraStringAt( NIL, {nX0+nX2-35, nY0+nY2+10}, "{nX2,nY2}" )
+
+      nX0 := 490                       // new coordinates for
+      nY0 := 150                       // arcs
+      nX1 := nX0
+      nY1 :=  50
+
+      GraPos( NIL, {nX0,nY0} )         // GraPos() is the mid-point
+      GraArc( NIL, {nX0,nY0}, 100, {1,0,0,1}, 30, 100)
+      GraMarker( NIL, {nX0,nY0} )
+      GraStringAt( NIL, {nX0-100, nY0+50}, "GraPos() == {nX0,nY0}" )
+
+      aAttr := Array( GRA_AL_COUNT )   // set line attributes
+      aAttr [ GRA_AL_TYPE ] := GRA_LINETYPE_LONGDASH
+      GraSetAttrLine( NIL, aAttr )
+
+      GraPos( NIL, {nX1,nY1} )               // GraPos() is not the
+      GraArc( NIL, {nX0,nY0}, 120,, 30, 100) // mid-point
+      GraMarker( NIL, {nX1,nY1} )
+      GraStringAt( NIL, {nX0-100, nY1-20}, "GraPos() &lt;&gt; {nX0,nY0}" )
+
+      Inkey(0)                               // wait for key press
+   RETURN
+</pre><h3 class="Heading" id="REF-05470-0380"><a name="Example">Draw a pie chart with filled arcs </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-05470-0380"></a><pre class="Code">// In the example the function DrawFilledPartialArc() is programmed
+// to draw filled arcs. This function is used for drawing a pie chart.
+// An arc is filled using GraPathFill(). The path definition occurs
+// within a segment.
+
+   #include "Gra.ch"
+
+   PROCEDURE Main
+      LOCAL nX, nY, nRadius,  nStartAngle, aAngle, aPattern, i
+
+      SetColor("N/W")                  // fill window with pale gray
+      CLS
+
+      nX       := 300                  // mid-point of the
+      nY       := 200                  // pie chart
+      nRadius  := 150                  // radius
+      aAngle   := { 30, 100, 15, 75, 80, 60 }
+      aPattern := { ;                  // various fill attributes
+         GRA_SYM_DENSE2, ;
+         GRA_SYM_DIAG1 , ;
+         GRA_SYM_DENSE4, ;
+         GRA_SYM_DIAG2 , ;
+         GRA_SYM_DENSE6, ;
+         GRA_SYM_DIAG3   }
+
+      nStartAngle := 45                // starting angle
+
+      FOR i:=1 TO LEN( aAngle )        // draw filled arcs
+         DrawFilledPartialArc( {nX, nY}, nRadius, ;
+                               nStartAngle, aAngle[i], ;
+                               aPattern[i], .T. )
+         nStartAngle += aAngle[i]      // increment starting angle
+      NEXT
+
+      Inkey(0)                         // wait for key press
+
+   RETURN
+
+   *****************************************
+   * Draws filled arcs                     *
+   *****************************************
+   FUNCTION DrawFilledPartialArc( aCenter, ;
+                                  nRadius, ;
+                                  nStartAngle, ;
+                                  nSweepAngle, ;
+                                  nPattern , ;
+                                  lOutline )
+      LOCAL aAttr, nSegment
+
+      aAttr := Array( GRA_AA_COUNT )   // select fill pattern
+      aAttr [ GRA_AA_SYMBOL ] := nPattern
+      aAttr := GraSetAttrArea( NIL, aAttr )
+
+                                       // open segment
+      nSegment := GraSegOpen( NIL, GRA_SEG_MODIFIABLE )
+         GraPathBegin()                // define path
+            GraPos( NIL, aCenter )     // define arc
+            GraArc( NIL, aCenter, nRadius,, nStartAngle, nSweepAngle )
+
+         GraPathEnd( NIL, .T. )        // end path definition
+      GraSegClose()                    // close segment
+
+      GraSegDraw( NIL, nSegment )      // create path for drawing
+      GraPathFill()                    // fill path
+
+      IF lOutline
+         GraSegDraw( NIL, nSegment )   // recreate path
+         GraPathOutline()              // outline path
+      ENDIF
+
+      GraSegDestroy( NIL, nSegment)    // delete segment
+      GraSetAttrArea( NIL, aAttr )     // reset old attributes
+
+   RETURN NIL
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="GraBox().html">GraBox()</a>
+<br>
+<a href="GraLine().html">GraLine()</a>
+<br>
+<a href="GraPathBegin().html">GraPathBegin()</a>
+<br>
+<a href="GraPos().html">GraPos()</a>
+<br>
+<a href="GraSetAttrArea().html">GraSetAttrArea()</a>
+<br>
+<a href="GraSetAttrLine().html">GraSetAttrLine()</a>
+<br>
+<a href="GraSpline().html">GraSpline()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+Gra.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPUI1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

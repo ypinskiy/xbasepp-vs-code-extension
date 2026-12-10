@@ -1,0 +1,174 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Adding full-text search</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="PGDB-00560-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14B3F";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="PGDB-00570-0000" href="Using_geospatial_data.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="PGDB-00550-0000" href="Migrating_your_application.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3"><a id="PGDB-00560-0000" name="PGDB-00560-0000"></a><span class="updated">Adding full-text search</span></span>
+<p class="Para">The PostgreSQL DBMS comes with a fairly large number of new features.
+These are made available to you by the PostgreSQL Database Engine
+in a manner allowing you to utilize these features 
+without having to rewrite all of your code. In this section, you 
+will learn how to add full-text search to your existing Xbase++ solution and
+how to leverage that feature using navigational (ISAM) and relational (SQL) 
+commands.
+
+</p><span class="subhead">Full-text search explained</span>
+<p class="Para">Full-text search is a linguistic search against text data in full-text indexes
+operating on words of a particular language. The search is linguistic because
+a search for the term "vary" returns hits for both "varies" and "vary", for 
+example. 
+Of course, the same could be achieved by using WHERE lastname LIKE "var%" in a SELECT
+statement.
+However, using LIKE is multiple times slower compared to using a full-text search
+index. Furthermore, you have to merge multiple fields of your table into a single index. 
+</p><p class="Para">The MDIDEMO sample is already prepared to do full-text searches with the 
+following characteristics.
+</p><div class='block'><span class='block'>&nbsp;</span><p class="Para">Searching in lastname, firstname, city and notes with a single search entry
+</p></div><div class='block'><span class='block'>&nbsp;</span><p class="Para">Automatic resolution of multiple search terms 
+</p></div><div class='block'><span class='block'>&nbsp;</span><p class="Para">Linguistic full-text search
+</p></div><div class='block'><span class='block'>&nbsp;</span><p class="Para">Result handling based on record numbers
+</p></div><div class='block'><span class='block'>&nbsp;</span><p class="Para">Automatic full-text search index creation and maintenance
+
+</p></div><span class="subhead">Compiling MDIDEMO with full-text search</span>
+<p class="Para">Load the MDIDEMO project into the Workbench and <span class="marker">1</span> double-click on the 
+seekdlg.prg, <span class="marker">2</span>
+go to line #195 using <b>Ctrl-G</b>. The following two code sections in 
+lines #195-#197 and #203-#229 are the only changes required for using 
+full-text search (fts).
+</p><p class="Para">To enable fts in the MDIDEMO, simply <span class="marker">1</span> double-click on the USE_POSTGRES_FTS
+define and <span class="marker">2</span> hit <b>Ctrl-C</b> to copy this token into the clipboard. 
+Then <span class="marker">3</span> open the <i>Project Settings</i> dialog with <b>Ctrl-Shift-F11</b> and 
+navigate to the <i>Compiler</i> tab.
+In the <i>Compiler</i> tab, <span class="marker">4</span> add a comma to the <i>Defines</i> entry field, 
+<span class="marker">5</span> paste the token from the clipboard into the defines settings
+and <span class="marker">6</span> press OK.
+Finally, make sure the project is rebuilt by left-clicking on 
+<span class="marker">7</span> <i>Build-&gt;Rebuild Project</i>.
+
+</p><center class="single_bitmap"><img class="single_bitmap" src="../img/mdidemo-usecase-migrate-fts-enable.png"></center>
+<span class="subhead">Using full-text-search</span>
+<p class="Para">Now let's see how fts works in action. Start MDIDEMO using <span class="marker">1</span> <i>Run-&gt;Execute 
+mdidemo.exe</i>, <span class="marker">2</span> open <i>Documents-&gt;Customer</i> and <span class="marker">3</span> click on <i>Edit-&gt;Seek</i>.
+</p><div class='block'><span class='block'>&nbsp;</span><p class="Para">In the <i>Seek </i> entry field enter "Smith" or "smith" and hit RETURN. You will get two
+hits because there are two "Smiths" in the table. Namely "Sam Smith" and "Rainer Smith".
+</p></div><div class='block'><span class='block'>&nbsp;</span><p class="Para">Now enter "George" and hit RETURN. Again, two "Georges" are returned, "George Leinenkein" 
+and "George Bushcovey". However, this time we found them based on their first names. 
+</p></div><div class='block'><span class='block'>&nbsp;</span><p class="Para">Fortunately, we know that the "George" we are looking for lives in Baltimore,
+so we enter "George Baltimore" and voila, the search returns "George Bushcovey".
+</p></div><div class='block'><span class='block'>&nbsp;</span><p class="Para">In addition to city, first and lastname, the search can also include 
+any information from the notes field. So we enter
+"smith bears" into the search field, and find "Sam Smith". He is our top 
+salesman when it comes to bears - at least according to the notes entry.
+</p></div><p class="Para">As you can see, by using full-text search we have simplified the seek process in such
+a way that we no longer need to select a specific index or add additional filters. 
+Instead the end user is totally free to enter the information he or she 
+knows, and the application will respond with search results best matching the
+criteria.
+
+</p><blockquote><p class="Para"><a id="PGDB-00560-0210" name="PGDB-00560-0210"></a><span class="updated"><b>Note:</b> The PostgreSQL DBMS has a lot more to offer regarding full-text search 
+than we can cover here. Specifically, the abilities to handle partial full-text 
+searches, to get search/hit rankings, and to add our own dictionary and synonyms 
+allow us to create a new level of search experience for the end user.
+
+</span></p></blockquote><span class="subhead">Implementation</span>
+<p class="Para"><a id="PGDB-00560-0230" name="PGDB-00560-0230"></a><span class="updated">SQL statements need to be used to perform a full-text search. But thanks to
+Xbase++ and its unique ability to mix navigational and relational data 
+access, we can execute an SQL SELECT and use the record number to perform 
+subsequent GOTOs.
+
+</span></p><pre class="Code">SELECT *,__record FROM customer WHERE fts_Col @@ plainto_tsquery(::SearchTerm)
+</pre>
+<p class="Para"><a id="PGDB-00560-0250" name="PGDB-00560-0250"></a><span class="updated">The above SQL SELECT statement uses the PostgreSQL @@ operator to express
+the full text search comparison. Since this is a proprietary operator not known to Universal-SQL we
+need to use SQL Pass-Through. For the complete code example about how to use SQL Pass-Through
+with parameters, see seekdlg.prg line #210 and the following code. See also the SQLStatement()
+class documentation.
+</span></p><p class="Para">By using the following SQL statement we can perform partial full text search for a single term. If
+we want more than one term we may need to use the logical OR operator in the WHERE clause of our statement.
+
+</p><pre class="Code">SELECT *,__record FROM customer WHERE fts_col @@ to_tsquery('::SearchTerm:*')
+</pre>
+<blockquote><p class="Para"><a id="PGDB-00560-0280" name="PGDB-00560-0280"></a><span class="updated"><b>Note:</b> The previous SQL Pass-Through statement uses the to_tsquery() function of the PostgreSQL server
+to calculate the search vector. The ":*" postfix of the search term is the syntax to tell the PostgreSQL
+server to perform a partial search.
+
+
+</span></p></blockquote><span class="subhead">Behind the scenes</span>
+<p class="Para">Full-text search would be super slow without a special data type and index implementation
+for creating/managing full-text-indexes. A full-text index is generally based on 
+transformed character data stored in a dedicated field which is then used to perform 
+the search operation. The transformation or normalization process includes 
+processing strings into tokens and processing tokens into generalized forms so that 
+different forms of the same word are made alike. In addition, so-called stop words 
+such as "is", "he" or "should", are removed based on stem lists and grammatical rules 
+that are applied to remove conjunctions. The normalization process is supported by a 
+dictionary which defines stop words, synonyms and phrases using a thesaurus and much 
+more. Finally, the transformed string is stored in a dedicated field in a format 
+optimized for searching and ranking. The PostgreSQL data type representing that format 
+is named "tsvector"  (text search vector). 
+</p><p class="Para">In order to create a full-text searchable field and its related index, the Xbase++ 
+Upsizing Tool supports a special data type "fts", which can be used in a deferred 
+action of an upsize definition. The following code is an excerpt from the 
+<i>mdidemo.upsize</i> file which creates a field "fts_col" for storing the transformed 
+textual data from the lastname, firstname, city and notes fields of the customer 
+table.
+</p><center class="single_bitmap"><img class="single_bitmap" src="../img/mdidemo-usecase-migrate-fts-upsize.png"></center>
+<p class="Para">The deferred action creating a full-text search index does a number of 
+things on behalf of the SQL server:
+</p><div class='block'><span class='block'>&nbsp;</span><p class="Para">Alters the table to add a field "fts_col" with the "tsvector" data type.
+</p></div><div class='block'><span class='block'>&nbsp;</span><p class="Para">Executes an UPDATE statement for storing the transformed textual data 
+from the fields listed in the binding clause into "fts_col".
+</p></div><div class='block'><span class='block'>&nbsp;</span><p class="Para">Creates a GIST index for the "fts_col" field.
+</p></div><div class='block'><span class='block'>&nbsp;</span><p class="Para">Creates a trigger to automatically maintain the "fts_col" data if changes 
+occur in one of the bound fields (lastname, firstname, city, notes).
+
+</p></div><blockquote><p class="Para">The system uses GIST (Generalized Search Tree) instead of GIN 
+(Generalized Inverted Index) indexes for full-text searches. GIST indexes 
+are optimized for dynamic textual data while GIN indexes are optimized 
+for static textual data. In fact, updating a GIN index is about ten times 
+slower than updating a GIST index. A GIN index, however, is three times 
+faster when performing search operations.
+
+
+</p></blockquote><span class="subhead">Summary</span>
+<p class="Para">In this section you have learned how easy it is to add full-text search capabilities 
+to an existing application. Also you have seen that using full-text search 
+can greatly simplify the search experience while making it more flexible at the same
+time, both of which will make life easier for your end users. Generally, integrating 
+full-text is beneficial for the following reasons:
+</p><div class='block'><span class='block'>&nbsp;</span><p class="Para">Hundreds of times faster than LIKE
+</p></div><div class='block'><span class='block'>&nbsp;</span><p class="Para">A single search is able to "look" into several fields of your table
+</p></div><div class='block'><span class='block'>&nbsp;</span><p class="Para">Linguistic search often yields more and better results
+
+</p></div></div><!-- id="content" -->
+</body>
+</html>

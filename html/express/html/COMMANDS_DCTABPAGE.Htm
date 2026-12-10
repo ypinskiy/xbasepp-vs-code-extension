@@ -1,0 +1,518 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCTABPAGE</h2>
+<h3>Create a TAB PAGE object for displaying with GUI reader</h3>
+ The command @..DCTABPAGE creates a new Tab Page object and 
+ adds the object to the array named GETLIST which is later
+ processed by the DC_READGUI() function or by the DCREAD GUI
+ command.  The GETLIST array must be first declared and 
+ initialized to the value of {}.  The command DCREAD GUI activates 
+ the edit mode for all objects found in the GetList array. 
+ A Getlist object remains stored as long as it is referenced 
+ in an array or by a variable.  The commands CLEAR and 
+ CLEAR GETS assign an empty array to the GetList variable. 
+ This also occurs after the completion of the DCREAD command 
+ if it is called without the SAVE option, causing all Get 
+ objects referenced by the GetList array to be released. <br><br> @..DCTABPAGE objects can be combined with any objects that
+ that use the DCDIALOG system, such as @..DCSAY..GET, 
+ @..DCRADIO, @..DCPUSHBUTTON or @..DCMULTILINE.<br><br>
+
+<h3>Syntax:</h3><pre>@ &#060nSRow&#062,&#060nSCol&#062 DCTABPAGE &#060oGroup&#062 ;
+    [<a href=#DCTABPAGE:SIZE>SIZE</a> &#060nWidth&#062, &#060nHeight&#062] ;
+    [<a href=#DCTABPAGE:TYPE>TYPE</a> &#060nType&#062] ;
+    [<a href=#DCTABPAGE:TABHEIGHT>TABHEIGHT</a> &#060nTabH&#062] ;
+    [<a href=#DCTABPAGE:TABWIDTH>TABWIDTH</a> &#060nTabW&#062] ; 
+    [<a href=#DCTABPAGE:PREOFFSET>PREOFFSET</a> &#060nPre&#062] ;
+    [<a href=#DCTABPAGE:POSTOFFSET>POSTOFFSET</a> &#060nPost&#062] ;
+    [<a href=#DCTABPAGE:PARENT>PARENT</a> &#060oParent&#062] ;
+    [<a href=#DCTABPAGE:PARENTID>PARENTID</a> &#060cParentId&#062] ;
+    [<a href=#DCTABPAGE:GROUP>GROUP</a> &#060nGroup&#062] ;
+    [<a href=#DCTABPAGE:CAPTION>CAPTION</a> &#060cText&#062] ;
+    [<a href=#DCTABPAGE:CARGO>CARGO</a> &#060xCargo&#062] ;
+    [<a href=#DCTABPAGE:MESSAGE>MESSAGE</a> &#060bcMsg&#062] ;
+    [<a href=#DCTABPAGE:HELPCODE>HELPCODE</a> &#060cHelpCode&#062] ;
+    [<a href=#DCTABPAGE:COLOR>COLOR</a> &#060ncColor&#062 [,&#060ncDisabled&#062] ] ;
+    [<a href=#DCTABPAGE:COLOR>COLOR</a> &#060bColor&#062] ;
+    [<a href=#DCTABPAGE:WHEN>WHEN</a> &#060bWhen&#062] ;
+    [<a href=#DCTABPAGE:FONT>FONT</a> &#060bocFont&#062] ;
+    [<a href=#DCTABPAGE:HIDE>HIDE</a> &#060bHide&#062] ;
+    [<a href=#DCTABPAGE:VALID>VALID</a> &#060bValid&#062] ;
+    [<a href=#DCTABPAGE:PIXEL>PIXEL</a>] ;
+    [<a href=#DCTABPAGE:TOOLTIP>TOOLTIP</a> &#060bcToolTip&#062] ;
+    [<a href=#DCTABPAGE:MESSAGE>MESSAGE</a> &#060cMsg&#062 [INTO &#060oMsgBox&#062]] ;  
+    [<a href=#DCTABPAGE:CURSOR>CURSOR</a> &#060naCursor&#062] ;
+    [<a href=#DCTABPAGE:RELATIVE>RELATIVE</a> &#060oRel&#062] ;
+    [<a href=#DCTABPAGE:PREEVAL>PREEVAL</a> &#060bPreEval&#062] ;
+    [<a href=#DCTABPAGE:EVAL>EVAL</a> &#060bEval&#062] ;
+    [<a href=#DCTABPAGE:ID>ID</a> &#060cId&#062] ;
+    [<a href=#DCTABPAGE:TITLE>TITLE</a> &#060cTitle&#062] ;
+    [<a href=#DCTABPAGE:ACCELKEY>ACCELKEY</a> &#060anAccel&#062] ;
+    [<a href=#DCTABPAGE:GOTFOCUS>GOTFOCUS</a> &#060bGotFocus&#062] ;
+    [<a href=#DCTABPAGE:LOSTFOCUS>LOSTFOCUS</a> &#060bLostFocus&#062] ;
+    [<a href=#DCTABPAGE:TABSTOP>TABSTOP</a>]  ;
+    [<a href=#DCTABPAGE:NOTABSTOP>NOTABSTOP</a>];
+    [<a href=#DCTABPAGE:TABGROUP>TABGROUP</a> &#060nTabGroup&#062] ;
+    [<a href=#DCTABPAGE:VISIBLE>VISIBLE</a>] ;
+    [<a href=#DCTABPAGE:INVISIBLE>INVISIBLE</a>] ;
+    [<a href=#DCTABPAGE:GROUP>GROUP</a> &#060cGroup&#062] ;
+    [<a href=#DCTABPAGE:STATICAREA>STATICAREA</a> &#060oStaticArea&#062] ;
+    [<a href=#DCTABPAGE:ANGLE>ANGLE</a> &#060nAngle&#062] ;
+    [<a href=#DCTABPAGE:RESIZE>RESIZE</a> &#060aResize&#062 [SCALEFONT] ] ;
+    [<a href=#DCTABPAGE:RESTYPE>RESTYPE</a> &#060cResType&#062] ;
+    [<a href=#DCTABPAGE:RESFILE>RESFILE</a> &#060cResFile&#062] ;
+    [<a href=#DCTABPAGE:MINIMIZEDCOLOR>MINIMIZEDCOLOR</a> &#060anMinColorFG&#062, &#060anMinColorBG&#062] ;
+    [<a href=#DCTABPAGE:MAXIMIZEDCOLOR>MAXIMIZEDCOLOR</a> &#060anMaxColorFG&#062, &#060anMaxColorBG&#062] ;
+    [<a href=#DCTABPAGE:DRAG>DRAG</a> &#060bDrag&#062 [DIALOG &#060bDD&#062] ;
+    [<a href=#DCTABPAGE:DROP>DROP</a> &#060bDrop&#062 [CURSOR &#060nDropCursor&#062] ;
+    [<a href=#DCTABPAGE:SUBCLASS>SUBCLASS</a> &#060cSubClass&#062] ;
+    [<a href=#DCTABPAGE:IMAGE>IMAGE</a> &#060ocnImage&#062] ;
+    [<a href=#DCTABPAGE:SELECTEDIMAGE>SELECTEDIMAGE</a> &#060ocnSelectedImg&#062] ;                                     ;
+    [<a href=#DCTABPAGE:DISABLEDIMAGE>DISABLEDIMAGE</a> &#060ocnDisabledImg&#062] ;
+    [<a href=#DCTABPAGE:IMAGEALIGN>IMAGEALIGN</a> &#060nImageAlign&#062] ;
+    [<a href=#DCTABPAGE:TEXTALIGN>TEXTALIGN</a> &#060nTextAlign&#062] ;
+    [<a href=#DCTABPAGE:CAPTIONLAYOUT>CAPTIONLAYOUT</a> &#060nCaptionLayout&#062] ;
+    [<a href=#DCTABPAGE:MERGECHILDREN>MERGECHILDREN</a>] ;
+    [<a href=#DCTABPAGE:TABMAXIMIZED>TABMAXIMIZED</a> &#060bMax&#062] ;
+    [<a href=#DCTABPAGE:TABMINIMIZED>TABMINIMIZED</a> &#060bMin&#062]                                   ;
+
+       
+
+
+
+
+</pre>
+<h3>Returns:</h3><pre></pre>
+<h3>Arguments:</h3><pre>&#060nSRow&#062, &#060nSCol&#062 are the coordinates on the screen.   
+Coordinates are always relative to position 0,0 ie. Top,Left 
+<a name="DCTABPAGE:RELATIVE"></a>of the parent object unless the RELATIVE argument is used.
+If no parent is assigned, then the parent is the Dialogue box.
+<a name="DCTABPAGE:PIXEL"></a>IF the PIXEL option is set to .TRUE. in DCGETOPTIONS, then
+the numbers are in pixels otherwise they are in standard 
+text-based coordinates.  You can also force the pixel
+mode by including PIXEL as a command argument.
+
+<a name="DCTABPAGE:CAPTION"></a>CAPTION &#060cCaption&#062 is the caption to place on the tab. The caption
+may be a string, resource, bitmap object or the name of an image
+that exists on a mapped drive or UNC.
+
+Examples:  @ .. DCTABPAGE .. CAPTION '\exp18\bitmaps\pencil.bmp'
+           @ .. DCTABPAGE .. CAPTION 'Pencil'
+           @ .. DCTABPAGE .. CAPTION BITMAP_PENCIL_S
+
+RELATIVE &#060oRel&#062 is an optional object in the Getlist which
+determines the start coordinates of this object.  If this
+option is used, then the &#060nSrow&#062, &#060nSCol&#062 coordinates are
+relative to the starting coordinates of &#060oRel&#062 rather than
+the parent object.  This option also allows for the automatic
+sizing of the TabPage, Tab Widths, and Tab locations.
+
+<a name="DCTABPAGE:SIZE"></a>SIZE &#060nWidth&#062, &#060nHeight&#062 defines the size of the tabpage.
+If no size is given, then the tabpage will be automatically
+sized to fit the parent window.  IF the PIXEL option is set to 
+.TRUE. in DCGETOPTIONS, then the numbers are in pixels, 
+otherwise they are in standard text-based coordinates.  You 
+can also force the pixel mode by including PIXEL in the command.
+It is recommended that the SIZE parameters be used only on the 
+first tabpage in a set and that all other tabpages be established
+as "relative" to the previous tabpage.  Assigning a tabpage as
+RELATIVE to a previous tabpage will cause the TabPage size to be
+the same size as the previous tabpage.
+
+<a name="DCTABPAGE:TYPE"></a>TYPE &#060nType&#062 is one of the #define constants XBPTABPAGE_TAB_TOP
+or XBPTABPAGE_TAB_BOTTOM.  TYPE will determine whether to 
+display the tab at the top or bottom of the page. The default 
+is top.
+
+&#060oGroup&#062 is the name of the variable to assign as a storage
+place for this object.
+
+<a name="DCTABPAGE:PARENT"></a>PARENT &#060oParent&#062 is the name of the variable that was assigned to
+the parent object for this object.  Only use this clause if you 
+are placing this object onto another dialogue object. If this
+argument is not passed then the parent will be the object set
+with the DCSETPARENT command. 
+
+<a name="DCTABPAGE:PARENTID"></a>PARENTID &#060cParentID&#062 may be used in lieu of the PARENT &#060oParent&#062
+<a name="DCTABPAGE:ID"></a>clause.  This identifies the ID of the parent instead of the
+parent's object variable name.
+
+<a name="DCTABPAGE:MESSAGE"></a><a name="DCTABPAGE:MESSAGE"></a>MESSAGE &#060bcMsg&#062 is the message you want to display in the
+message area of the dialogue screen defined by the DCMESSAGEBOX
+command when the object is in focus.  Optionally, INTO &#060oMsgBox&#062
+will designate which message box to display the message into. 
+If the INTO clause is not used, then the last message box in the
+GetList is the default. &#060oMsgBox&#062 may also be any object that
+supports the :setCaption() method.  If &#060bcMsg&#062 is a code-block,
+it must return a character string.
+
+<a name="DCTABPAGE:HELPCODE"></a>HELPCODE &#060cHelp&#062 is a character string that is passed to the
+DC_HelpF1() function if F1 is pressed when the mouse is placed
+over any area of the tab page that does not contain an object.
+The help code is used by the Help system to override the 
+passing of the Procedure and Varname for more specific 
+context-help.
+
+<a name="DCTABPAGE:TABHEIGHT"></a>TABHEIGHT &#060nTabH&#062 is the height of the tab (in pixels).  The
+default height is calculated automatically as 1.5 times the
+height of the title bar of the window. This is usually 33
+pixels. If &#060nTabH&#062 is set to zero, no tab is displayed. 
+
+<a name="DCTABPAGE:TABWIDTH"></a>TABWIDTH &#060nTabW&#062 is the width of the tab.  The numeric value is
+in text-based columns unless the PIXEL clause is used.  This
+<a name="DCTABPAGE:PREOFFSET"></a>optional clause is intended to be used in lieu of the PREOFFSET
+<a name="DCTABPAGE:POSTOFFSET"></a>and POSTOFFSET clauses because it is simpler.  It should also
+be used only on the first TabPage of a group of relative 
+tabpages.  All relative TabPages will inherit this width.
+
+PREOFFSET &#060nPre&#062 and POSTOFFSET &#060nPost&#062 are numeric values 
+used to determine the starting and ending position of each tab.
+The numeric values are percentage values from 0 to 100 for the
+for the percentage of the offset.  See the XbpTabPage() 
+documentation for more information.  If a value is not given then
+a PREOFFSET of 0 and a POSTOFFSET of 85 are default.  It is
+recommended that PREOFFSET/POSTOFFSET be used only on the first
+tabpage in a set and that all other tabpages be established as
+"relative" to the previous tabpage.  Assigning a tabpage as
+RELATIVE to a previous tabpage will cause the Tab Size and 
+location to be automatically assigned.
+
+PRESENTATION &#060aPres&#062 is a two-dimensional array. If specified,
+this contains presentation parameters for the TabPage object.
+The first column of the array must contain #define constants 
+from the XBP.CH file starting with the prefix XBP_PP_. These 
+constants define the presentation parameters that can be set 
+for the object and include colors and fonts. The second column 
+of the array in &#060aPres&#062 contains the value for each setting. 
+These are also generally set using #define constants from the
+GRA.CH file.
+
+<a name="DCTABPAGE:FONT"></a>FONT &#060cFont&#062 is a character string defining an optional font.
+The font string must conform to the Xbase++ standard, ie.
+"10.Courier Bold". It may also be a font object or a code block 
+that returns a character string or a font object to later 
+refresh with DC_GetRefresh().
+
+<a name="DCTABPAGE:TOOLTIP"></a>TOOLTIP &#060bcToolTip&#062 is a character string which will display
+as a "Tool Tip" next to the object when the cursor is passed 
+over the object. A semi-colon within the text indicates a new
+line.  If &#060bcToolTip&#062 is a code-block, it must return a character
+string.  NOTE: The Tooltip painting method is run in another 
+thread, therefore the codeblock should not run code that points
+to the current work area.  It may however, contain local, public
+or private variables.
+
+<a name="DCTABPAGE:CURSOR"></a>CURSOR &#060naCursor&#062 may be either a numeric value or an array of 
+3 elements which defines an optional mouse pointer to use for 
+this object.  System mouse pointers start with 
+XBPWINDOW_POINTERTYPE_ and are defined in XPB.CH.  The default
+pointer is XBPWINDOW_POINTERTYPE_POINTER.  &#060naCursor&#062 may be a 
+numeric resource ID that points to a Bit-Map that has been 
+compiled with the resource compiler and linked to the .EXE. 
+&#060naCursor&#062 may be a 3-element array described as follows:
+
+  Element  Type  Description
+  -------  ---- ---------------------------------------------
+    [1]      C   Optional name of .DLL containing the pointer
+                 resource.
+
+    [2]      N   The numeric resource ID of the pointer.  If 
+                 element 1 is a NIL, then this resource must be
+                 linked into the .EXE.
+
+    [3]      N   The type of resource as defined in XBP.CH. 
+
+<a name="DCTABPAGE:PREEVAL"></a>PREEVAL &#060bPreEval&#062 is a code block to be evaluated by the GUI 
+reader before the Xbase Parts object is created.  The object is
+passed to the code block.
+
+<a name="DCTABPAGE:EVAL"></a>EVAL &#060bEval&#062 is a code block to be evaluated by the GUI reader
+after the Xbase Parts object is created.  The object is passed
+to the code block.
+
+<a name="DCTABPAGE:VALID"></a>VALID &#060bValid&#062 is a code block to evaluate when the tabpage 
+is minimized and another tabpage is selected.  This code block 
+must return a logical value.  If the value returned is .TRUE. 
+then the tabpage will be minimized otherwise another tabpage
+cannot be selected.
+
+<a name="DCTABPAGE:CARGO"></a>CARGO &#060xCargo&#062 is any kind of data you wish to to add to the
+:cargo container for this object.  The cargo may be accessed
+at any time via the :cargo exported variable, however it will not
+be stored in the same manner it is entered.  The :cargo container
+of DCDIALOG objects is an array of at least three elements:
+
+ [1] - A numeric value that is a pointer to the Getlist array
+       for this object.
+
+ [2] - A pointer to the GetList array.
+
+ [3] - The value of &#060xCargo&#062.
+
+ [4] and up - optional values added by the GUI reader.
+
+<a name="DCTABPAGE:COLOR"></a><a name="DCTABPAGE:COLOR"></a>COLOR &#060ncColor&#062, &#060ncDisabled&#062 are enabled and disabled colors.
+<a name="DCTABPAGE:WHEN"></a>The tabpage will be set to the enable color if the WHEN clause
+evaluates .TRUE. and to the disabled color if the WHEN clause
+evaluates .FALSE.  They must be numeric constants which begin 
+with either the prefix GRA_CLR_ or the prefix XBPSYSCLR_ as 
+defined in GRA.CH or XBP.CH. If &#060bncColor&#062 is a code block is 
+must return a 2-element array containing an enabled and 
+disabled color.
+
+COLOR &#060bColor&#062 may be a code block that returns a foreground
+and background color in an array of 2 numeric elements.  This
+allows colors to be changed dynamically.
+
+
+ID &#060cId&#062 is a unique identifier for this object.  This ID is used
+with functions like DC_GETORIGUPDATED() to determine the status
+of a get object.
+
+<a name="DCTABPAGE:TITLE"></a>TITLE &#060cTitle&#062 is a title to assign to this object.  The title
+is not displayed on the screen but is simply a description of the
+get object which is saved in the GetList.
+
+WHEN &#060bWhen&#062 is a code block that is evaluated in the event loop.
+This code block must return a logical value.  If the value 
+returned is .FALSE. then the tabpage will be disabled and grayed.
+If the value returned is .TRUE. then the tabpage will be enabled.
+The object is passed as a parameter to the code block.
+
+<a name="DCTABPAGE:HIDE"></a>HIDE &#060bHide&#062 is a code block that is evaluated in the event loop.
+This code block must return a logical value.  If the value 
+returned is .TRUE. then the tabpage will be hidden from view.  If
+the value returned is .FALSE. then the tabpage will be displayed.
+The object is passed as a parameter to the code block.
+
+<a name="DCTABPAGE:ACCELKEY"></a>ACCELKEY &#060anAccel&#062 is a numeric "hot-key" assignment that will set
+focus to the tabpage object when the hot-key is pressed.  The key
+must be a valid key with the prefix xbeK_*.  These keys are 
+defined in APPEVENT.CH.  &#060anAccel&#062 may also be an array of numeric
+values to assign more than one key to the object.
+
+<a name="DCTABPAGE:GOTFOCUS"></a>GOTFOCUS &#060bGotFocus&#062 is a code block that is evaluated when this
+object receives input focus.  &#060bGotFocus&#062 := {|uNIL1,uNIL2,self|...}
+
+<a name="DCTABPAGE:LOSTFOCUS"></a>LOSTFOCUS &#060bLostFocus&#062 is a code block that is evaluated when this
+object loses input focus.  &#060bLostFocus&#062 := {|uNIL1,uNIL2,self|...}
+
+<a name="DCTABPAGE:TABSTOP"></a>TABSTOP will cause the object (Xbase Part) to be set when using 
+the Tab key.  Note: When logical groups are defined in a dialog
+<a name="DCTABPAGE:TABGROUP"></a>using TABGROUP &#060nTabGroup&#062, TABSTOP is usually set to .T. (true)
+for the first dialog element in the group.  This allows the first 
+dialog element of a group to be activated using the Tab key.
+
+<a name="DCTABPAGE:NOTABSTOP"></a>NOTABSTOP will cause the object (Xbase Part) to be ignored when
+using the Tab key. This clause is needed only to override any
+default setting of TabStop by the DCGETOPTIONS [TABSTOP] command.
+
+TABGROUP &#060nTabGroup&#062 allows objects (Xbase Parts) that are created
+immediately after one another in the GetList to be combined into 
+logical groups. This allows the user to navigate within a dialog
+from group to group by pressing the Tab key.  Within a group of 
+dialog elements navigation is performed using the cursor keys. 
+
+Only constants defined in the XBP.CH file can be used as values
+for this instance variable.  The following table lists the 
+available constants: 
+
+#define constants for &#060nTabGroup&#062:
+
+ Constant             Description                                  
+
+ XBP_NO_GROUP     *)  Dialog element does not belong to a group    
+ XBP_BEGIN_GROUP      Dialog element is the first in a group       
+                      (this begins the definition of the group)    
+ XBP_WITHIN_GROUP     Dialog element is within a group             
+ XBP_END_GROUP        Dialog element is the last in a group        
+                      (this ends the definition of the group)      
+
+*) Default value
+
+<a name="DCTABPAGE:GROUP"></a><a name="DCTABPAGE:GROUP"></a>GROUP &#060cGroup&#062 is a "group" name (case-sensitive) to assign to
+this GetList object.  Assignment to a group makes it possible to
+perform operations only on GetList items which are members of a
+specified group, using functions such as DC_GetRefresh() or 
+DC_ReadGui(). 
+
+<a name="DCTABPAGE:VISIBLE"></a>VISIBLE determines whether the object is visible immediately after
+the call to the method :create() . By default the object follows
+the VISIBLE clause of the DCGETOPTIONS command.  Use the 
+<a name="DCTABPAGE:INVISIBLE"></a>INVISIBLE clause to override the VISIBLE clause of DCGETOPTIONS
+
+<a name="DCTABPAGE:STATICAREA"></a>STATICAREA &#060oStaticArea&#062 will create an XbpStatic object covering
+the entire area of the TabPage.  This is a text-type static which
+will appear to be invisible.  This clause should be used when
+placing @..DCSAY..GET or DCGET objects on a Tab page and the
+HILITE &#060nColor&#062 clause of DCGETOPTIONS is used to hilite the
+currently selected GET.  The gets should use &#060oStaticArea&#062 as the
+parent rather than &#060oTabPage&#062 to prevent the TabPage from looking
+strange after highlighting gets - this is an Xbase++ anomoly.
+
+<a name="DCTABPAGE:ANGLE"></a>ANGLE &#060nAngle&#062 is used to put a beveled edge on the sides of
+the tab.  This is a numeric value from 0 - 90.
+
+<a name="DCTABPAGE:RESIZE"></a>RESIZE &#060aResize&#062 is an optional array of two (2) elements
+used for resizing and repositioning the object when the parent
+is resized.
+
+NOTE: RESIZE is to be used in conjunction with the RESIZE clause
+      of DCGETOPTIONS. See the RESIZE clause of DCGETOPTIONS for 
+      examples. 
+
+      The optional SCALEFONT clause will automatically scale the 
+      font size up or down when the object is resized.
+
+<a name="DCTABPAGE:RESTYPE"></a>RESTYPE &#060cResType&#062 provides support for bitmap resources of type 
+BMP, PNG, GIF and JPEG that have been linked into a .RES file to 
+be used as the caption.
+
+Example:
+
+@ .. DCPUSHBUTTON CAPTION 2000 RESTYPE GIF
+
+// myres.arc
+USERDEF GIF
+2000 = FILE ".\GIFChart.GIF"
+
+
+<a name="DCTABPAGE:RESFILE"></a>RESFILE &#060cResFile&#062 is the name of the .DLL that contains the 
+resource stated in the RESTYPE &#060cResType&#062 clause.  If this parameter
+is not used, then the resource must be in the .EXE.
+
+<a name="DCTABPAGE:MINIMIZEDCOLOR"></a>MINIMIZEDCOLOR &#060anMinColorFG&#062, &#060anMinColorBG&#062 is the foreground and
+background color when the tabpage is minimized. Each argument may
+be a numeric GRA* color or an array of 3 RGB values.
+
+<a name="DCTABPAGE:MAXIMIZEDCOLOR"></a>MAXIMIZEDCOLOR &#060anMaxColorFG&#062, &#060anMaxColorBG&#062 is the foreground and
+background color when the tabpage is maximized.Each argument may
+be a numeric GRA* color or an array of 3 RGB values.
+
+Note: the above colors will override the colors defined by 
+DC_TabPageColor().
+
+<a name="DCTABPAGE:DRAG"></a>DRAG &#060bDrag&#062 is a codeblock to evaluate when the left mouse button
+is clicked in the object and the drag is started.  The return 
+value of the code block will be stored in memory to be later
+retrieved by the Drop operation. A pointer to the clicked on
+object is passed to the code block.
+
+DIALOG &#060bDD&#062 is a codeblock that will evaluate when the drag is
+started.  This is used to call a function that will create a 
+dialog window which will move with the mouse during the drag.
+The dialog window will be destroyed upon the drop operation
+or the release of the mouse.
+
+Ex: DRAG {|o|o:getData()} DIALOG {|mp1,mp2,oXbp|DragDialog(mp1,mp2,oXbp)} ;
+
+<a name="DCTABPAGE:DROP"></a>DROP &#060bDrop&#062 is a codeblock to evaluate when the left mouse button
+is released in the object and the drag is ended.  A pointer to
+the object and the value stored in memory at the start of the
+Drag are passed to the code block.
+
+CURSOR &#060nDropCursor&#062 is the mouse cursor that will show when it
+is moved over this object during a drag operation.
+
+Ex: DROP {|o,x|o:setData(x),o:invalidateRect()} ;
+       CURSOR CURSOR POINTER_DATADROP_ASSIGN 
+
+<a name="DCTABPAGE:SUBCLASS"></a>SUBCLASS &#060cSubClass&#062 is a string containing a class name that
+will be used to create the class, rather than DC_XbpTabPage().
+This class should inherit from DC_XbpTabPage().
+See the example in \exp19\samples\subclass.
+
+<a name="DCTABPAGE:IMAGE"></a>IMAGE &#060ocnImage&#062 is an image to display on the tab.  This may be
+the name of an image file or icon, a numeric index or an XbpIcon
+or XbpBitmap object.
+
+<a name="DCTABPAGE:SELECTEDIMAGE"></a>SELECTEDIMAGE &#060ocnSelectedImg&#062 is the image to display only when
+the tabpage is selected.
+                                  
+<a name="DCTABPAGE:DISABLEDIMAGE"></a>DISABLEDIMAGE &#060ocnDisabledImg&#062 is the image to display only when
+the tabpage is disabled.
+
+<a name="DCTABPAGE:IMAGEALIGN"></a>IMAGEALIGN &#060nImageAlign&#062 is a numeric value that defines how the
+image should be aligned on the tab.  The value can be any value
+starting with XBP_ALIGN* that is defined in XBP.CH.
+
+<a name="DCTABPAGE:TEXTALIGN"></a>TEXTALIGN &#060nTextAlign&#062 is a numeric value that defines how the
+text should be aligned on the tab. The value can be any value
+starting with XBP_ALIGN* that is defined in XBP.CH. 
+
+<a name="DCTABPAGE:CAPTIONLAYOUT"></a>CAPTIONLAYOUT &#060nCaptionLayout&#062 is a numeric value that defines
+how the image and text should be aligned with relation to each
+other.  The value can be any value starting with XBP_LAYOUT_* that 
+is defined in DCDIALOG.CH. 
+
+<a name="DCTABPAGE:MERGECHILDREN"></a>The MERGECHILDREN option is used to improve performance when creating
+dialogs that have tabpages with many child objects.  Tabpages that
+use this options will not create the child objects until the tabpage
+receives focus the first time.  See the sample TabMerge.Prg program
+in the \exp19\samples\tabpage folder.
+
+&#060bMax&#062 is a codeblock that will be evaluated when the tab is maximized.
+
+&#060bMin&#062 is a codeblock that will be evaluated when the tab is minimized.
+
+   
+
+
+</pre>
+<h3>Notes:</h3> The TabPage object created by @ DCTABPAGE is an object of the XbpTabPage() class, therefore it can be manipulated with any iVar or method supported by XbpTabPage().<br><br> Navigation between Tab-Pages is accomplished via the following keys:<br><br> Key                         Action ------------------------  ------------------------------------ Control-Tab               Select Next Tab-Page Control-Shift-Tab         Select Previous Tab-Page<br><br>
+<h3>Examples:</h3><pre>#include 'dcdialog.ch'
+
+PROCEDURE Xtest()
+
+LOCAL oTabPage1, oTabPage2, oTabPage3, cDesc := Space(30),;
+      aType := {'Star-Trek','Hollywood','Sports','Other'},;
+      cType := Space(15), dDateOrig := Date(), dDateAcqu := Date(),;
+      nOrigPrice := 0, nApprValue := 0, cMemo := '', ;
+      GetList := {}
+
+/* ---- Tab Page #1 ---- */
+
+@  0,0 DCTABPAGE oTabPage1 CAPTION 'Collection' ;
+   SIZE 72,15 PREOFFSET 0 POSTOFFSET 85
+
+@  3,2  DCSAY "Description" GET cDesc SAYRIGHT PARENT oTabPage1
+
+@  5,10  DCSAY "Type" PARENT oTabPage1 SAYSIZE 8
+
+@  6,10 DCCOMBOBOX cType LIST aType SIZE 12,6 PARENT oTabPage1
+
+
+/* ---- Tab Page #2 ---- */
+
+@  0,0 DCTABPAGE oTabPage2 CAPTION 'Financial' ;
+   RELATIVE oTabPage1
+
+@  4,2 DCSAY "  Original Date" GET dDateOrig  PICT '99/99/9999' ;
+   PARENT oTabPage2 SAYRIGHT
+
+@  6,2 DCSAY "  Acquired Date" GET dDateAcqu  PICT '99/99/9999' ;
+   PARENT oTabPage2 SAYRIGHT
+
+@  8,2 DCSAY " Acquired Price" GET nOrigPrice PICT '9999.99'  ;
+   PARENT oTabPage2 SAYRIGHT
+
+@ 10,2 DCSAY "Appraised Value" GET nApprValue PICT '9999.99'  ;
+   PARENT oTabPage2 SAYRIGHT
+
+/* ---- Tab Page #3 ---- */
+
+@  0,0 DCTABPAGE oTabPage3 CAPTION 'Memo' ;
+   RELATIVE oTabPage2
+
+@  5,2 DCMULTILINE cMemo PARENT oTabPage3 SIZE 65,8 ;
+   FONT "10.Courier.Bold"
+
+DCREAD GUI ;
+   TITLE 'Tab-Page Demo' ;
+   FIT ;
+   ADDBUTTONS
+
+RETURN
+</pre>
+<h3>Files:</h3><pre>DCDIALOG.CH</pre>
+</html>

@@ -1,0 +1,93 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCDIALOG.CH</h2>
+<h3>The "Robust Dialogue" command set</h3>
+ The DCDIALOG.CH file is an "include" file that is used to
+ preprocess text-based and pixel-based dialog commands.  Each
+ command parses the properties of the dialog item into the 
+ Getlist array which is later passed to the eXPress++ GUI reader.<br><br> It is highly recommended that you use DCDIALOG.CH instead of 
+ EXPRESS.CH because it contains a much more robust set of commands
+ that allows you to utilize the full power of the GUI dialogue
+ system.  These commands are "structurally" similar to the commands 
+ in EXPRESS.CH except @ .. SAY is changed to @ .. DCSAY and all 
+ other commands start with DC*.  This was done so as to prevent
+ conflicts with the standard Xbase++ command set and allow
+ you to mix standard non-GUI @ SAY..GET commands and 
+ eXpress++ GUI @ DCSAY..GET commands in the same source
+ code.<br><br> The eXPress GUI reader accepts a GetList array that contains
+ the properties of Xbase Parts which can be combined into a
+ complex dialogue system with very simple commands.  This
+ command system makes it easy to build dialogues using a
+ simple procedural approach that is familiar to Clipper
+ programmers rather than complicated object-oriented 
+ programming.   You can combine @ SAY..GETs, ComboBoxes,
+ ListBoxes, Multiline Gets, Icons, Bitmaps, Toolbars, 
+ CheckBoxes, RadioButtons, Pushbuttons, TabPages, 3-State
+ objects, etc. all in a single Getlist to be passed to the
+ GUI reader as a complete dialog.<br><br>
+<h3>Examples:</h3><pre>/*
+ This is an example of a dialogue with 3 tab pages.  The first
+ tab page has a Get and a set of combo-boxes with picklist
+ choices.  The second tabpage has a date field with a pop-up
+ calendar and two numeric fields with pop-up calculator.
+ The third tabpage has a multi-line get for editing a memo.
+*/
+
+#include 'dcdialog.ch'
+
+PROCEDURE Xtest()
+
+LOCAL oTabPage1, oTabPage2, oTabPage3, cDesc := Space(30),;
+      aType := {'Star-Trek','Hollywood','Sports','Other'},;
+      cType := Space(15), dDateOrig := Date(), dDateAcqu := Date(),;
+      nOrigPrice := 0, nApprValue := 0, cMemo := '', ;
+      GetList := {}
+
+/* ---- Tab Page #1 ---- */
+
+@  0,0 DCTABPAGE oTabPage1 CAPTION 'Collection' ;
+   SIZE 72,15 PREOFFSET 0 POSTOFFSET 85
+
+@  3,2  DCSAY "Description" GET cDesc SAYRIGHT PARENT oTabPage1
+
+@  5,10  DCSAY "Type" PARENT oTabPage1 SAYSIZE 8
+
+@  6,10 DCCOMBOBOX cType LIST aType SIZE 12,6 PARENT oTabPage1
+
+
+/* ---- Tab Page #2 ---- */
+
+@  0,0 DCTABPAGE oTabPage2 CAPTION 'Financial' ;
+   RELATIVE oTabPage1
+
+@  4,2 DCSAY "  Original Date" GET dDateOrig  PICT '99/99/9999' ;
+   PARENT oTabPage2 SAYRIGHT
+
+@  6,2 DCSAY "  Acquired Date" GET dDateAcqu  PICT '99/99/9999' ;
+   PARENT oTabPage2 SAYRIGHT
+
+@  8,2 DCSAY " Acquired Price" GET nOrigPrice PICT '9999.99'  ;
+   PARENT oTabPage2 SAYRIGHT
+
+@ 10,2 DCSAY "Appraised Value" GET nApprValue PICT '9999.99'  ;
+   PARENT oTabPage2 SAYRIGHT
+
+/* ---- Tab Page #3 ---- */
+
+@  0,0 DCTABPAGE oTabPage3 CAPTION 'Memo' ;
+   RELATIVE oTabPage2
+
+@  5,2 DCMULTILINE cMemo PARENT oTabPage3 SIZE 65,8 ;
+   FONT "10.Courier.Bold"
+
+DCREAD GUI ;
+   TITLE 'Tab-Page Demo' ;
+   FIT ;
+   ADDBUTTONS
+
+RETURN
+</pre>
+<h3>See Also:</h3><pre>   <A HREF="INCLUDE_DIALOG GETLIST.HTM">DIALOG GETLIST</A>
+</pre>
+</html>

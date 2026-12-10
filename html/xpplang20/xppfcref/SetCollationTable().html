@@ -1,0 +1,138 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>SetCollationTable()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-07260-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-07270-0000" href="SetColor().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-07250-0000" href="SetCollation().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="SetCollationTable().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="SetCollationTable().html#seealso">See also</a>
+</li>
+<li>
+<a href="SetCollationTable().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">SetCollationTable()</h1>
+<a id="REF-07260-0010"></a><p class="descr">Query current and/or set user defined collation table for current thread
+
+</p>
+<a name="syntax" /><pre class="Syntax">SetCollationTable( [&lt;nCollation&gt;], ;
+                   [&lt;aCollationTable&gt;] ) --&gt; aOldCollationTable
+
+<b>Scope:</b> thread-local
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nCollation&gt;
+</dt><dd><p class="Para"><i>&lt;nCollation&gt;</i> is the numeric identifier for the collation table
+to be selected. #define constants from the file COLLAT.CH must be used
+for this parameter.
+</p></dd><dt>&lt;aCollationTable&gt;
+</dt><dd><p class="Para"><i>&lt;aCollationTable&gt;</i> is a one dimensional array with 256 elements. It
+must contain numeric values representing the weighing factors for single
+characters. The  ASCII value of a character plus 1 defines the array
+element that contains the weighing factor for that character.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">If SetCollationTable() is called without the argument <i>&lt;aCollationTable&gt;</i>,
+the function returns a one dimensional array holding the weighing factors
+of characters for the current thread's active collation. If <i>&lt;nCollation&gt;</i>
+is passed, a weighing table for the specified collation is returned.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function SetCollationTable() retrieves a collation table that defines
+sorting and comparison rules for characters. When using COLLAT_USER
+for <i>&lt;nCollation&gt;</i>, the functions allows the configuration of a user
+defined collation table.
+</p><p class="Para">The collation table setting is thread local. When a new thread is created,
+it inherits the collation table setting of the thread in which it is
+created.
+</p><p class="Para">Note that only the COLLAT_USER collation table can be configured. All other
+collation tables are read-only.
+</p>
+<h3 class="Heading" id="REF-07260-0130"><a name="Example"> </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example demonstrates how to activate
+// a user-defined collation table
+
+   #include "Collat.ch"
+
+   PROCEDURE Main
+      LOCAL aCollation, n
+
+      aCollation := SetCollationTable( COLLAT_AMERICAN )
+
+      ? "A" = "Z"                      // Result: .F.
+
+      n := aCollation[ Asc("Z") + 1 ]
+
+      aCollation[ Asc("A") + 1 ] := n
+
+      SetCollationTable( COLLAT_USER, aCollation )
+
+      SetCollation( COLLAT_USER )
+
+      ? "A" = "Z"                      // Result: .T.
+
+      SetCollation( COLLAT_AMERICAN )
+
+      ? "A" = "Z"                      // Result: .F.
+
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="SetCollation().html">SetCollation()</a>
+<br>
+<a href="SET_COLLATION.html">SET COLLATION</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+Collat.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

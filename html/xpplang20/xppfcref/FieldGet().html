@@ -1,0 +1,138 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>FieldGet()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-05120-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-05130-0000" href="FieldInfo().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-05110-0000" href="FieldBlock().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="FieldGet().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="FieldGet().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('FieldGet().html#Example')">Example</a>
+</li>
+<li>
+<a href="FieldGet().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">FieldGet()</h1>
+<a id="REF-05120-0010"></a><p class="descr">Determines the value of a field in the current record of a work
+
+area.
+</p>
+<a name="syntax" /><pre class="Syntax">FieldGet( &lt;nFieldPos&gt; ) --&gt; xValue
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nFieldPos&gt;
+</dt><dd><p class="Para"><i>&lt;nFieldPos&gt;</i> is a positive integer specifying the ordinal position
+of a field in the record. The value for <i>&lt;nFieldPos&gt;</i> must be
+between 1 and FCount().
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of FieldGet() is the current value of the field at the
+position <i>&lt;nFieldPos&gt;</i> in the work area. When <i>&lt;nFieldPos&gt;</i> is not
+a valid field position in the work area, NIL is returned.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The database function FieldGet() reads the values of individual fields
+into memory. If the function is used without the alias operator, the
+value from the current work area is returned. FieldGet() allows access
+to records without requiring knowledge of the data structure (or
+the field name) since the field is specified only as a numeric field
+position. General input/output routines which are independent of a data
+structure can be programmed using this function.
+</p>
+<h3 class="Heading" id="REF-05120-0090"><a name="Example">Various approaches to read access to fields </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example demonstrates various ways the value
+// of a field can be assigned to a memory variable.
+
+   PROCEDURE Main
+      LOCAL cAlias, cField, cLastName
+      USE Customer NEW
+
+      cLastName := Customer-&gt;LASTNAME  // specify work area and
+                                       // field name (hard-coded)
+
+      cField    := "CUSTOMER-&gt;LASTNAME" // field name as character
+      cLastName := &amp;cField             // string which is macro
+                                       // compiled
+
+      ? FieldPos("LASTNAME")           // result: 2
+
+      cLastName   := FieldGet(2)      // specify field position
+
+                                      // specify work area using
+                                      // alias name and alias operator:
+                                      // also pass memory variable
+                                      // containing field name as a
+                                      // character string.
+      cLastName   := Customer-&gt; ( FieldGet( FieldPos(cField) ) )
+
+      cAlias  := "CUSTOMER"           // specify work area using a
+                                      // memory variable containing
+                                      // alias name as a character
+                                      // string: also pass memory
+                                      // variable containing field
+                                      // name as a character string.
+      cName   := (Select(cAlias)) -&gt; ( FieldGet( FieldPos(cField) ) )
+
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="FieldBlock().html">FieldBlock()</a>
+<br>
+<a href="FieldName().html">FieldName()</a>
+<br>
+<a href="FieldPut().html">FieldPut()</a>
+<br>
+<a href="FieldWBlock().html">FieldWBlock()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

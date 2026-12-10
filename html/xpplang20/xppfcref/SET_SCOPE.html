@@ -1,0 +1,234 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>SET SCOPE</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-08980-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-08990-0000" href="SET_SCOREBOARD.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-08970-0000" href="SET_RUSHMORE.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="SET_SCOPE.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="SET_SCOPE.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('SET_SCOPE.html#Example')">Example</a>
+</li>
+<li>
+<a href="SET_SCOPE.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">SET SCOPE</h1>
+<a id="REF-08980-0010"></a><p class="descr">Sets/clears scope values for logical or physical orders
+
+</p>
+<a name="syntax" /><pre class="Syntax">SET SCOPE TO
+SET SCOPE TO &lt;xValue&gt;
+SET SCOPE TO &lt;xTop&gt;, &lt;xBottom&gt;
+ 
+SET SCOPETOP TO
+SET SCOPETOP TO &lt;xTop&gt;
+
+SET SCOPEBOTTOM TO
+SET SCOPEBOTTOM TO &lt;xBottom&gt;
+
+<b>Scope:</b> current work area, current order
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;xValue&gt;
+</dt><dd><p class="Para">is the value to be used for both the top and the bottom scope.
+</p></dd><dt>&lt;xTop&gt;
+</dt><dd><p class="Para">is the top scope.
+</p></dd><dt>&lt;xBottom&gt;
+</dt><dd><p class="Para">is the bottom scope.
+</p><p class="Para">When these parameters are omitted, the scope is cleared instead of being
+set (similar to SET FILTER TO with no parameters).
+</p><p class="Para"><i>&lt;xValue&gt;</i>, <i>&lt;xTop&gt;</i>, and <i>&lt;xBottom&gt;</i> must have the same data type
+as the index key or must be a numeric specifying a record number when no
+controlling index is active.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">A scope is used to quickly specify a range of records in a database.
+Only those records whose scope values lie within the range of the top
+and bottom scope values are visible. In general, scoping can be used
+in any situation that would require a SEEK/WHILE loop.  Scoping is
+particularly useful for browsing a database with TBrowse() or XbpBrowse(),
+since it is far simpler to use a scope than to set up a custom skip block,
+and is extremely fast. Also, scoping is good for query processing where
+scopes can be used to restrict the number of records and an additional
+filter is used to determine the relating subsets of the query.
+
+</p><p class="Para">A scope can be set for each order, be it a physical or logical order.
+A table may have its own scope using a record number as the scope value.
+The scope remains active until it is cleared using SET SCOPE TO (with
+no value) or the relating index or table is closed.
+
+</p><p class="Para">SET SCOPE TO with no parameters clears both the top and bottom scope.
+
+</p><p class="Para">SET SCOPETOP TO with no parameters clears the top scope.
+
+</p><p class="Para">SET SCOPEBOTTOM TO with no parameters clears the bottom scope.
+
+</p><p class="Para">SET SCOPE TO <i>&lt;xValue&gt;</i> sets both the top and bottom scope value for the
+controlling index to the same value.
+
+</p><p class="Para">SET SCOPE TO <i>&lt;xTop&gt;</i>, <i>&lt;xBottom&gt;</i> sets the top and bottom scope value for
+the controlling index to different values in a single command.
+
+</p><p class="Para">SET SCOPETOP TO <i>&lt;xTop&gt;</i> sets the top scope to the given value.
+
+</p><p class="Para">SET SCOPEBOTTOM TO <i>&lt;xBottom&gt;</i> sets the bottom scope to the given value.
+
+</p><p class="Para"><b>Scoped database navigation</b>
+
+</p><p CLASS="details" style="padding-left:12em">
+<span CLASS="label" style="white-space:nowrap; min-width:12em;margin-left:-12em">
+<b>DbGoTop()</b>
+</span>
+Positions the record pointer on the first record matching <i>&lt;xTop&gt;</i>.
+
+
+</p>
+<p CLASS="details" style="padding-left:12em">
+<span CLASS="label" style="white-space:nowrap; min-width:12em;margin-left:-12em">
+<b>DbGoBottom()</b>
+</span>
+Positions the record pointer on the last record matching <i>&lt;xBottom&gt;</i>.
+
+
+</p>
+<p CLASS="details" style="padding-left:12em">
+<span CLASS="label" style="white-space:nowrap; min-width:12em;margin-left:-12em">
+<b>Bof()</b>
+</span>
+Is set to .T. (true) when attempting to move the record pointer before <i>&lt;xTop&gt;</i>.
+
+
+</p>
+<p CLASS="details" style="padding-left:12em">
+<span CLASS="label" style="white-space:nowrap; min-width:12em;margin-left:-12em">
+<b>Eof()</b>
+</span>
+Is set to .T. (true) when attempting to move the record pointer behind <i>&lt;xBottom&gt;</i>.
+
+
+</p>
+<p CLASS="details" style="padding-left:12em">
+<span CLASS="label" style="white-space:nowrap; min-width:12em;margin-left:-12em">
+<b>DbSeek()</b>
+</span>
+Finds only records that lie within the scope.
+
+
+</p>
+<p CLASS="details" style="padding-left:12em">
+<span CLASS="label" style="white-space:nowrap; min-width:12em;margin-left:-12em">
+<b>DbGoto()</b>
+</span>
+Moves the record pointer to the specified record, which may be located
+outside of the scope. If the record pointer is outside the scope it
+will be positioned at Eof() with the next SKIP operation.
+
+
+</p>
+<p CLASS="details" style="padding-left:12em">
+<span CLASS="label" style="white-space:nowrap; min-width:12em;margin-left:-12em">
+<b>DbPosition()</b>
+</span>
+This function and DbGoPosition() are conforming with the scope settings,
+they return 0% for DbGoTop() and 100% for DbGoBottom(). Therefore they are
+restricted to positions inside the rowset as defined by the scope.
+
+
+</p>
+</table><br>
+<p class="Para"><b>Note:</b> There is no restriction with FILTERing a scoped database. 
+SCOPEs and FILTERs can be mixed
+
+</p><p class="Para">There is no restriction with SET RELATION TO ... SELECT either. Filters, 
+scopes and relational restrictions can be defined simultaneously.
+
+</p>
+<h3 class="Heading" id="REF-08980-0310"><a name="Example">Setting scopes </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example demonstrates the effect of scopes
+// for the browse display of a database
+
+   PROCEDURE Main
+
+      USE Customer EXCLUSIVE
+      INDEX ON Upper(LastName+FirstName) TO CustA
+
+      // display all customers
+      Browse()
+
+      // display customers whose lastname begins with "H"
+      SET SCOPE TO "H"
+
+      Browse()
+
+      // display lastnames between "B" and "K"
+      SET SCOPETOP    TO "B"
+      SET SCOPEBOTTOM TO "K"
+
+      Browse()
+
+      USE
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DbSetScope().html">DbSetScope()</a>
+<br>
+<a href="DbClearScope().html">DbClearScope()</a>
+<br>
+<a href="DbScope().html">DbScope()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+STD.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

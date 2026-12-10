@@ -1,0 +1,194 @@
+<html>
+<head>
+<title>AesCrypt():new()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link rel=stylesheet type="text/css" href="../css/xppref.css">
+</head>
+<body id="SPC-00310-0140">
+<script language="JavaScript">feature_id = "F14CNP";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<a name="top"></a>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="SPC-00310-0550" href="AesCrypt()$prepareBuffer().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="SPC-00310-0370" href="AesCrypt()$encrypt().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="AesCrypt()$new().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="Hd1">AesCrypt:new()</h1>
+<p class="Descr">Creates an instance of the AesCrypt class.
+</p>
+<a name="syntax" /><pre class="Syntax">AesCrypt():new([&lt;cKey&gt;|&lt;oKey&gt;], [&lt;nMode&gt;], [&lt;cIV&gt;]) --&gt; oAesCrypt
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cKey&gt;
+</dt><dd><p class="Para">The encryption buffer is prepared by passing the key. The key is
+used to encrypt and decrypt the data. The length of the
+key must be either 128, 192 or 256 bit. <i>&lt;cKey&gt;</i> is interpreted
+as a binary character string. If this parameter is not passed, it must
+later be set by calling <a id="SPC-00310-0670" href="AesCrypt()$setKey().html">:setKey()</a>.
+</p></dd><dt>&lt;oKey&gt;
+</dt><dd><p class="Para">Alternativly, an object of the class SecureKey() can be passed as the key.
+If this parameter is not passed, it must
+later be set by calling :setKey().
+</p></dd><dt>&lt;nMode&gt;
+</dt><dd><p class="Para">Sets the crypting operation mode. Possible values are CRYPT_OP_ECB, 
+CRYPT_OP_CBC and CRYPT_OP_CTS.
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="3">Operation modes</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">nMode</td>
+
+<td class="xpprefcoltitle">Operation mode name</td>
+
+<td class="xpprefcoltitle">Minimal result size</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="3"> *) Default</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>CRYPT_OP_ECB *)</td>
+<td>Electronic CodeBook</td>
+<td>one block</td>
+</tr>
+
+<tr>
+<td>CRYPT_OP_CBC</td>
+<td>Cipher Block Chaining</td>
+<td>two blocks</td>
+</tr>
+
+<tr>
+<td>CRYPT_OP_CTS</td>
+<td>CBC combined with cipher text stealing</td>
+<td>two blocks</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">For the modes CRYPT_OP_CBC and CRYPT_OP_CTS an initialization vector (IV) is required. By default (CRYPT_AUTO_LEADING_IV),
+an initialization vector is generated automatically and encrypted. This IV is then contained in the first 16 bytes of the
+encrypted message. For decryption, the encrypted IV is expected in the first 16 bytes of the encrypted message,
+too. A sub-mode can optionally be specified for controlling the generation and placement of the IV by adding one of the
+values from the following table. Hence, an <i>&lt;nMode&gt;</i> parameter of CRYPT_OP_CBC+CRYPT_AUTO_LEADING_IV
+defines Cipher Block Chaining with a leading IV which is automatically generated.
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Operation sub-modes</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">nMode</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2"> *) Default</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>CRYPT_AUTO_LEADING_IV *)</td>
+<td>Automatically generated IV, precedes encrypted message.</td>
+</tr>
+
+<tr>
+<td>CRYPT_AUTO_TRAILING_IV</td>
+<td>Automatically generated IV, follows encrypted message.</td>
+</tr>
+
+<tr>
+<td>CRYPT_CUSTOM_LEADING_IV</td>
+<td>&lt;cIV&gt; parameter used, precedes encrypted message.</td>
+</tr>
+
+<tr>
+<td>CRYPT_CUSTOM_TRAILING_IV</td>
+<td>&lt;cIV&gt; parameter used, follows encrypted message.</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para"><b>CRYPT_AUTO_LEADING_IV:</b> The initialization vector is chosen automatically and randomly for encryption. After encryption, the IV is contained in the first 16 bytes of the encrypted message. For decryption the IV is expected in the first 16 bytes of the encrypted message.
+
+</p><p class="Para"><b>CRYPT_AUTO_TRAILING_IV:</b> The initialization vector is chosen automatically and randomly for the encryption. After encryption, the IV is contained in the last 16 bytes of the encrypted message. For decryption the IV is expected in the last 16 bytes of the encrypted message.
+
+</p><p class="Para"><b>CRYPT_CUSTOM_LEADING_IV:</b> For encryption the initialization vector is passed in the parameter <i>cIV</i> and is contained in the first 16 bytes of the encrypted message. For decryption the IV is expected in the first 16 bytes of the encrypted message.
+
+</p><p class="Para"><b>CRYPT_CUSTOM_TRAILING_IV:</b> For encryption the initialization vector is passed in the parameter <i>cIV</i> and is contained in the last 16 bytes of the encrypted message. For decryption the IV is expected in the last 16 bytes of the encrypted message.
+</p></dd><dt>&lt;cIV&gt;
+</dt><dd><p class="Para">In the sub modes CRYPT_CUSTOM_LEADING_IV and CRYPT_CUSTOM_TRAILING_IV, an initialization vector must be passed in the parameter <i>&lt;cIV&gt;</i>.
+The initialization vector is a binary string of 16 bytes (128 bits) length and is used for encryption in CRYPT_OP_CBC and CRYPT_OP_CTS modes.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The class method <i>:new()</i> returns an AesCrypt object.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">If <i>:new()</i> is called with no parameters, the method <i>:setKey()</i> must
+be called before the instance can be used to encrypt or decrypt data.
+</p>
+<a name="Bottom">&nbsp;</a>
+</body>
+</html>

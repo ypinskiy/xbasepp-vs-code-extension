@@ -1,0 +1,116 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCGRAPROC</h2>
+<h3>Draw a screen object with a custom procedure</h3>
+ The command @..DCGRAPROC creates a custom Gra*() object 
+ and adds the object to the array named GETLIST which is later
+ processed by the DC_READGUI() function or by the DCREAD GUI
+ command.  The GETLIST array must be first declared and 
+ initialized to the value of {}.  The command DCREAD GUI activates 
+ the display/edit mode for all objects found in the GetList array. 
+ A Get object remains stored as long as it is referenced 
+ in an array or by a variable.  The commands CLEAR and 
+ CLEAR GETS assign an empty array to the GetList variable. 
+ This also occurs after the completion of the DCREAD GUI command 
+ if it is called without the SAVE option, causing all Get 
+ objects referenced by the GetList array to be released. <br><br> @..DCGRAPROC objects can be combined with any objects that
+ that use the DCDIALOG system, such as @..DCSAY, @..DCCHECKBOX, 
+ @..DCRADIO, @..DCBUTTON or @..DCTABPAGE.
+
+<h3>Syntax:</h3><pre>@ &#060nRow&#062,&#060nCol&#062  DCGRAPROC &#060bProc&#062 ;
+   [<a href=#DCGRAPROC:PARENT>PARENT</a> &#060oParent&#062]              ;
+   [<a href=#DCGRAPROC:PIXEL>PIXEL</a>]                         ;
+   [<a href=#DCGRAPROC:ID>ID</a> &#060cId&#062]                      ;
+   [<a href=#DCGRAPROC:GROUP>GROUP</a> &#060cGroup&#062] 
+
+
+</pre>
+<h3>Arguments:</h3><pre>&#060nSRow&#062, &#060nSCol&#062 are the row and column coordinates of 
+the screen.  Coordinates are always relative to position 0,0 
+ie. Top,Left of the parent object.  If no parent is assigned,
+<a name="DCGRAPROC:PIXEL"></a>then the parent is the Dialog box. IF the PIXEL option is set
+to .TRUE. in DCGETOPTIONS, then the numbers are in pixels 
+otherwise they are in standard text-based coordinates.  You 
+can also force the pixel mode by including PIXEL as a command 
+argument.
+
+<a name="DCGRAPROC:PARENT"></a>PARENT &#060oParent&#062 is the name of the variable that was assigned to
+the parent object for this object.  Only use this clause if you 
+are placing this object onto another dialogue object.  If this
+argument is not passed then the parent will be the object set 
+with the DCSETPARENT command. 
+
+<a name="DCGRAPROC:ID"></a>ID &#060cId&#062 is a unique identifier for this object. 
+
+<a name="DCGRAPROC:GROUP"></a>GROUP &#060cGroup&#062 is a "group" name (case-sensitive) to assign to
+this GetList object.  Assignment to a group makes it possible to
+perform operations only on GetList items which are members of a
+specified group, using functions such as DC_GetRefresh(),
+DC_PaintGraControls() or DC_ReadGui().
+
+
+
+</pre>
+<h3>Notes:</h3> CAUTION: Do not use DCGRA* commands with the FIT clause of          DCREAD GUI or the AUTORESIZE clause of DCGETOPTIONS,          unless the DCGRA* object is drawn on an object that          does not get resized or repositioned at a later time.          Auto-Sizing and Auto-Fitting is accomplished by          traversing child list of the Parent object and reading          the size and/or coordinates of all objects.  DCGRA*          commands are not objects, therefore they cannot be          repositioned correctly.
+<h3>Examples:</h3><pre>#include "dcgra.ch"
+
+LOCAL GetList := {}, GetOptions, i
+
+@ .5,3 DCGRASTRING ;
+   {'DCGRA* commands are useful when creating dialogs that require', ;
+    'a lot of text, images, lines, boxes or other graphic primitives.', ;
+    'These commands automatically handle locking of presentation space', ;
+    'and repainting of the graphic area' } ;
+    FONT '12.Arial Bold Italic' COLOR GRA_CLR_BLUE ROWSPACE 18
+
+@ 5,4 TO 10,76 DCGRABOX FILL GRA_OUTLINEFILL COLOR GRA_CLR_YELLOW
+
+@ 6.2,15 DCGRAPROC {|o,c,r|_BitMaps(o,c,r)}
+
+FOR i := 1 TO 15
+  @ 10.5, i*4 TO 13.5, i*4 DCGRALINE COLOR i
+  @ 10.3 + (.22*i),4 TO 10.3 + (.22*i),56 DCGRALINE COLOR i
+NEXT
+
+DCGETOPTIONS ;
+   WINDOWHEIGHT 400 ;
+   WINDOWWIDTH 600
+
+DCREAD GUI ;
+   OPTIONS GetOptions ;
+   ADDBUTTONS
+
+RETURN nil
+
+
+/* -------------------- */
+
+STATIC FUNCTION _Bitmaps( oPresSpace, nCol, nRow )
+
+LOCAL aTarget, aSource, oBitMap, nResource, i, nSaveCol
+
+nSaveCol := nCol
+
+FOR nResource := 7110 TO 7119
+  oBitMap := XbpBitMap():new():create(oPresSpace)
+  oBitMap:load( NIL, nResource )
+  aTarget := {nCol,nRow,nCol+oBitmap:xSize,nRow+oBitmap:ySize}
+  aSource := {0,0,oBitmap:xSize,oBitmap:ySize}
+  nCol += oBitmap:xSize + 5
+  IF nResource = 7114
+    nRow -= 40
+    nCol := nSaveCol
+  ENDIF
+  oBitmap:draw( oPresSpace, aTarget, aSource, , GRA_BLT_BBO_IGNORE )
+  oBitmap:destroy()
+NEXT
+
+RETURN nil
+
+</pre>
+<h3>Files:</h3><pre>DCGRA.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCGRASTRING.HTM">DCGRASTRING</A>
+   <A HREF="COMMANDS_DCGRALINE.HTM">DCGRALINE</A>
+</pre>
+</html>

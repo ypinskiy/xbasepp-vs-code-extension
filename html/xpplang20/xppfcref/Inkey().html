@@ -1,0 +1,180 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Inkey()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-05970-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BQD";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-08360-0000" href="INPUT.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-05960-0000" href="IndexOrd().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="Inkey().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="Inkey().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('Inkey().html#Example')">Example</a>
+</li>
+<li>
+<a href="Inkey().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">Inkey()</h1>
+<a id="REF-05970-0010"></a><p class="descr">Reads the next character in the keyboard buffer and removes it from the
+
+buffer.
+</p>
+<a name="syntax" /><pre class="Syntax">Inkey( [&lt;nSeconds&gt;] ) --&gt; nInkeyCode
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nSeconds&gt;
+</dt><dd><p class="Para"><i>&lt;nSeconds&gt;</i> is a numeric expression specifying the maximum number of
+seconds to wait for a keypress. The smallest time unit handled by
+Inkey() is one thousandth of a second. When the value is zero, the
+function waits indefinitely for a key press. When <i>&lt;nSeconds&gt;</i> is not
+specified, the next character is read from the keyboard buffer and no
+wait occurs.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of Inkey() is an integer in the range of -47 to 422.
+This value identifies the key taken from the keyboard buffer. When the
+keyboard buffer has no value (no key has been pressed), Inkey() returns
+zero.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function Inkey() is a compatibility function which checks the
+keyboard buffer but is limited in scope. The function AppEvent() should
+be used instead of Inkey() in the Xbase++ system. AppEvent() processes
+mouse events as well as keyboard events.
+</p><p class="Para">Inkey() removes the next key code (value of the next key pressed) from
+the keyboard buffer and returns it. This value is stored internally and
+can be rechecked with the function LastKey() (last key pressed). When no
+values are in the keyboard buffer and the argument <i>&lt;nSeconds&gt;</i>
+contains a value, Inkey() waits a maximum of <i>&lt;nSeconds&gt;</i> seconds for
+a new keypress. When the value for <i>&lt;nSeconds&gt;</i> equals 0, Inkey()
+waits until a key is pressed.
+</p><p class="Para">The functions Inkey(), LastKey() and NextKey() all retrieve keyboard
+input. Inkey() reads the next keypress and removes it from the keyboard
+buffer. NextKey() reads the next keypress without removing it from the
+keyboard buffer. LastKey() returns the last keypress removed from the
+keyboard buffer.
+</p><p class="Para">Symbolic constants are defined in the header file "Inkey.ch" for all key
+codes which are returned from Inkey()
+</p><p class="Para"><b>Caution:</b> The operation system supports multithreading.
+Contrary to the DOS system, other processes can continue running when
+the expression Inkey(0) occurs in a program. For example, while Inkey(0)
+is waiting a TBrowse object may continue to stabilize or a report may
+continue printing. Because of this, the following control structure,
+which is not a problem under DOS, should not be used in Xbase++:
+
+</p><pre class="Code">     DO WHILE (nKey := Inkey()) &lt;&gt; K_ESC
+        DO CASE
+        CASE nKey == K_RETURN
+           // Program code
+        ENDCASE
+        // Program code
+     ENDDO
+</pre>
+<p class="Para">A DO WHILE loop like this, where the keyboard is continuously polled,
+makes use of substantial system resources and impedes other processes
+because they cannot take advantage of the time when no key is being
+pressed. Instead of a loop like the one shown above, the following
+structure is preferable in Xbase++.
+
+</p><pre class="Code">     nKey := 0
+     DO WHILE nKey &lt;&gt; K_ESC
+        nKey := Inkey(0)
+        DO CASE
+        CASE nKey == K_RETURN
+           // Program code
+        ENDCASE
+        // Program code
+     ENDDO
+</pre>
+<p class="Para"><a id="REF-05970-0160" name="REF-05970-0160"></a><span class="updated"><b>Important:</b> Inkey() is a compatibility function used with the
+Get system and functions such as AChoice(). Such functions
+require a console window and hence can only be used in text and
+hybrid mode applications.
+</span></p>
+<h3 class="Heading" id="REF-05970-0170"><a name="Example">Inkey() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example the key code of a pressed key is
+// output to the screen.
+
+   #include "Inkey.ch"
+
+   PROCEDURE Main
+      LOCAL nKey := 0
+
+      DO WHILE nKey &lt;&gt; K_ESC
+         ? "Press key: "
+         nKey := Inkey(0)
+
+         ? "The value of the key is:", LTrim( Str(nKey) )
+
+      ENDDO
+
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="AppEvent().html">AppEvent()</a>
+<br>
+<a href="Chr().html">Chr()</a>
+<br>
+<a href="LastKey().html">LastKey()</a>
+<br>
+<a href="NextKey().html">NextKey()</a>
+<br>
+<a href="SET_KEY.html">SET KEY</a>
+<br>
+<a href="SetKey().html">SetKey()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+Inkey.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

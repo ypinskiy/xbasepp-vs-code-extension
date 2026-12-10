@@ -1,0 +1,174 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>RESTORE SCREEN</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-08540-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-07070-0000" href="RestScreen().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-08530-0000" href="RESTORE.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="RESTORE_SCREEN.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="RESTORE_SCREEN.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('RESTORE_SCREEN.html#Example')">Example</a>
+</li>
+<li>
+<a href="RESTORE_SCREEN.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">RESTORE SCREEN</h1>
+<a id="REF-08540-0010"></a><p class="descr">Redisplays previously saved screen contents.
+
+</p>
+<a name="syntax" /><pre class="Syntax">RESTORE SCREEN [FROM &lt;cScreen&gt;]
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cScreen&gt;
+</dt><dd><p class="Para"><i>&lt;cScreen&gt;</i> is a character string containing the characters which
+make up the screen, along with their color attributes.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The command RESTORE SCREEN redisplays a complete screen previously saved
+using the command SAVE SCREEN. Both commands exist only for
+compatibility reasons. The function RestScreen() should be used instead
+of RESTORE SCREEN. Instead of SAVE SCREEN, the function SaveScreen()
+should be used.
+</p><p class="Para">The option FROM specifies a memory variable containing the character
+string representing the screen contents. If FROM is not specified, the
+command RESTORE SCREEN restores the screen from the internal screen
+buffer previously saved with SAVE SCREEN.
+</p>
+<h3 class="Heading" id="REF-08540-0080"><a name="Example">RESTORE SCREEN </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, the user defined function MessageBox()
+// is programmed which emulates the function Alert(),
+// allowing colors to be specified. It shows a typical
+// use of SAVE SCREEN and RESTORE SCREEN. The screen is
+// saved at the beginning of the function and restored again
+// before leaving the function.
+
+   PROCEDURE Main
+
+      USE Customer SHARED NEW
+
+      DO WHILE .T.
+         APPEND BLANK
+         IF Neterr()
+            IF MessageBox( "File is locked", ;
+                          {" Retry "," Cancel "}, ;
+                           "N/BG,W+/B"  ) == 2
+               EXIT
+            ENDIF
+         ELSE
+            MessageBox( "record was added" )
+            EXIT
+         ENDIF
+      ENDDO
+
+      USE
+   RETURN
+
+   FUNCTION MessageBox( cText, aMenu, cColor )
+      LOCAL nTop, nLeft, nBottom, nRight, ;
+            n, nCount, cScreen, cOldColor
+
+      SAVE SCREEN TO cScreen            // save screen
+
+      cOldColor:= SetColor( cColor )    // save color
+      nCount   := MlCount( cText, 40 )  // number of text rows
+
+      nTop     := Int( (MaxRow()-nCount-4) / 2 )
+      nLeft    := 15                    // box coordinates
+      nBottom  := nTop + nCount + 4
+      nRight   := 65
+
+      IF Empty( aMenu )
+         aMenu := {" Ok "}              // default option
+      ENDIF
+                                        // output box
+      @ nTop, nLeft CLEAR TO nBottom, nRight
+      @ nTop, nLeft TO nBottom, nRight DOUBLE
+
+      FOR n:=1 TO nCount                // output text rows
+         @ nTop+n, nLeft+1 SAY ;        // centered
+              PadC( Trim(MemoLine(cText,40,n)), 49 )
+      NEXT
+
+      n := 0                            // determine total length
+      AEval( aMenu, {|c| n+=Len(c)} )   // of menu items
+
+      nCount:= Len( aMenu )             // number of menu items
+                                        // determine column for
+                                        // centered output
+      nLeft := nLeft + Int((nRight-nLeft-n) /2 )
+      SetPos( nBottom-2, nLeft )        // position cursor
+      FOR n:=1 TO nCount                // display menu items
+         @ Row(),Col() PROMPT ( aMenu[n] )
+      NEXT
+
+      MENU TO n                         // activate menu
+
+      SetColor( cOldColor )             // restore color
+
+      RESTORE SCREEN FROM cScreen       // restore screen
+
+   RETURN n                             // return selection
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="RestScreen().html">RestScreen()</a>
+<br>
+<a href="SAVE_SCREEN.html">SAVE SCREEN</a>
+<br>
+<a href="SaveScreen().html">SaveScreen()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+STD.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

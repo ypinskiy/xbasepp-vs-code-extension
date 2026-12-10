@@ -1,0 +1,91 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_dbstruct()</h2>
+<h3>Get the structure of a database in various formats</h3>
+ DC_DBSTRUCT() is similar to the Xbase++ DBSTRUCT() function,
+ except that it returns the structure in an arrays of various
+ formats.<br><br><br><br><br><br>
+
+<h3>Syntax:</h3><pre> DC_DbStruct ( [<a href=#dc_dbstruct:nMode>&#060nMode&#062</a>] ) -&#062 aStructure
+
+
+
+
+
+</pre>
+<h3>Returns:</h3><pre> A Multi-dimensional array.
+
+
+
+
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_dbstruct:nMode"></a>&#060nMode&#062 is used to select the style of structure to be returned:
+
+ &#060nMode&#062      Description
+ ---------- ------------------------------------------------
+  0 DEFAULT  Returns four (4) parallel sub-arrays rather than 
+             ragged arrays.
+
+  1          Returns a ragged array similar to dbStruct() 
+             except each sub-array consists of 7 elements 
+             instead of 4 elements:
+
+             Element   Type  Description
+             -------  ------ -------------------------------
+                1        C    Field Name
+                2        C    Field Type
+                3        N    Field Length
+                4        N    Field Decimals
+                5        C    Field Name
+                6        C    Field Type
+                7        X    Default value (the value in the
+                              field of the current record)
+
+</pre>
+<h3>Examples:</h3><pre> -- Example 1 --
+
+ // use a Database
+ . use express via foxcdx
+
+ // save the structure
+ aStru := DC_DBSTRUCT(0)
+
+ // create a .DBF of the same structure
+ dc_dbcreate( 'express2.dbf', ;
+              aStru[1], aStru[2], aStru[3], aStru[4] )
+
+
+ -- Example 2 --
+
+ // use a Database with a new structure
+ . use newdata 
+ 
+ // save the structure
+ . aStru := DC_DBSTRUCT(1)
+
+ // close the database
+ . CLOSE
+
+ // use the Database with structure to be updated from new 
+ // structure
+ . use olddata
+
+ // update the structure with new fields and default data  
+ . DC_StruUpdate( aStru,, .t. )
+
+
+
+
+
+
+
+
+
+</pre>
+<h3>Files:</h3><pre>_DCAREA.PRG, DCLIP1.DLL</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_dbcreate.HTM">dc_dbcreate()</A>
+   <A HREF="FUNCTION_dc_struupdate.HTM">dc_struupdate()</A>
+   <A HREF="FUNCTION_dc_isstru.HTM">dc_isstru()</A>
+</pre>
+</html>

@@ -1,0 +1,122 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_readapick()</h2>
+<h3>Pops up array pick-list if GET not valid or double-clicked</h3>
+ DC_READAPICK() is used to validate the value in a GET based 
+ on a passed array and pop-up a pick-list if the input is 
+ not valid.  DC_READAPICK() should be used as a VALID 
+ function in a GET statement.  The pick-list will be displayed 
+ whenever the input is not valid or when the mouse is double-
+ clicked.
+<h3>Syntax:</h3><pre>DC_ReadAPick ( <a href=#dc_readapick:xGetValue>&#060xGetValue&#062</a>, ;
+               <a href=#dc_readapick:aPickList>&#060aPickList&#062</a>|&#060bPickList&#062, ;
+               [<a href=#dc_readapick:nStRow>&#060nStRow&#062</a>], ;
+               [<a href=#dc_readapick:nStCol>&#060nStCol&#062</a>], ;
+               [<a href=#dc_readapick:nEnRow>&#060nEnRow&#062</a>], ;
+               [<a href=#dc_readapick:nEnCol>&#060nEnCol&#062</a>], ;
+               [<a href=#dc_readapick:lAccept>&#060lAccept&#062</a>], ;
+               [<a href=#dc_readapick:lStringList>&#060lStringList&#062</a>], ;
+               [<a href=#dc_readapick:nSubList>&#060nSubList&#062</a>], ;
+               [<a href=#dc_readapick:lAddToGet>&#060lAddToGet&#062</a>] ) -&#062 lValid 
+
+
+</pre>
+<h3>Returns:</h3><pre> A .TRUE. if the value entered for &#060getvar&#062 is valid, 
+ .FALSE. otherwise.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_readapick:xGetValue"></a>&#060xGetValue&#062 is the current value in the GET variable.
+
+<a name="dc_readapick:aPickList"></a>&#060aPickList&#062 is an array of valid values for &#060getvar&#062.
+If this is a single-dimensional array, then the array
+items will be displayed in the pick-list.  If it's a
+multi-dimensional array, then the first element of each
+item will be used for the validation, the second element
+of each item will be displayed in the pick-list, and the
+third (optional) element is a HELP CODE (character string)
+which will be passed on to the DC_HelpF1() function to 
+display context-specific help if the F1 key is pressed on
+a selected item in the picklist.  &#060aPickList&#062 may also be 
+passed as a code-block that returns an array when evaluated. 
+&#060aPickList&#062 may be passed as an array of arrays with a 
+pointer to which sub-array to use as the pick-list via
+&#060nSubList&#062.  See below.
+
+<a name="dc_readapick:nEnCol"></a><a name="dc_readapick:nEnRow"></a><a name="dc_readapick:nStCol"></a><a name="dc_readapick:nStRow"></a>&#060nStRow&#062, &#060nStCol&#062, &#060nEnRow&#062, &#060nEnCol&#062 are the screen
+coordinates to display the picklist.  If no coordinates
+are passed, then the pick-list will be displayed just
+to the right of the current GET location.
+
+<a name="dc_readapick:lAccept"></a>&#060lAccept&#062 if .TRUE. will exit the GET if the operator
+selects an item from the pick-list.  If .FALSE. (default),
+then the value will be returned into the GET and the cursor
+will remain in the GET.
+
+&#060lScanExact&#062 if .TRUE. (default) will scan the &#060aValues&#062
+array for an "exact" match to the passed value.  IF .FALSE.,
+then the standard string-match method will be used.
+
+<a name="dc_readapick:lStringList"></a>&#060lStringList&#062 if .TRUE. will assume that the value in the
+GET is a list of characters, and the &#060aValues&#062 array 
+contains a single character for each item.  This method is
+used to pick one or more items from the the list and add 
+the item to the value in the GET.  If .FALSE. (default)
+then the value of the GET will be replaced by the selected
+item.
+
+<a name="dc_readapick:nSubList"></a>&#060nSubList&#062 is used to choose a sub-array from &#060aValues&#062 if
+&#060aValues&#062 is an array of arrays rather than a single-
+dimensional array.  If &#060nSubList&#062 is a 0 or is not passed
+then it is assumed that &#060aValues&#062 is a single-dimensional
+array.
+
+<a name="dc_readapick:lAddToGet"></a>&#060lAddToGet&#062 if .TRUE. will append the selected value to the
+current value(s) in the GET.  If .FALSE. (default), then
+the GET contents will be replaced by the selected value.
+
+
+</pre>
+<h3>Notes:</h3> This function will work properly only when used with DC_READMODAL().<br><br> If you want an array picklist with multiple columns  use DC_READDPICK().
+<h3>Examples:</h3><pre> -- Example 1 --
+
+ // Let's say that the only valid entries in the field 
+ // "nTimeIncr" are 5, 10, 15, 30, and 60.  You would use 
+ // DC_READAPICK() as follows:
+
+ GetList := {}
+ @ 10,10 SAY 'Enter Time Increment ' GET nTimeIncr VALID ;
+    DC_READAPICK( nTimeIncr, { 5,10,15,30,60 } ) PICKLIST
+ dc_ReadModal( GetList )
+
+
+ -- Example 2 --
+
+ // Let's say that the only valid entries in the field 
+ // "nWeek" are 1,2 or 3.  You would use DC_READAPICK() as
+ // follows:
+
+ GetList := {}
+ @ 10,10 SAY 'Enter Week ' GET nWeek VALID ;
+    DC_READAPICK( nWeek, ;
+    { { 1,'First' },{ 2,'Second' },{ 3,'Third' } } ) ;
+    PICKLIST
+ dc_ReadModal( GetList )
+
+
+ -- Example 3 --
+
+ // You want to choose from a list of single-character
+ // options and add each selected option to the GET.
+
+ GetList := {}
+ @ 10,10 SAY 'Enter Option List ' GET cList VALID ;
+   DC_READAPICK( cList, ;
+   { { 'P','Protect' }, {'L','Log'},{'S','Save'} }, ;
+   10,40,20,75,,,.t. )
+</pre>
+<h3>Files:</h3><pre>_DCACHOI.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_readdpick.HTM">dc_readdpick()</A>
+   <A HREF="FUNCTION_dc_achoice.HTM">dc_achoice()</A>
+   <A HREF="FUNCTION_dc_dbchoice.HTM">dc_dbchoice()</A>
+</pre>
+</html>

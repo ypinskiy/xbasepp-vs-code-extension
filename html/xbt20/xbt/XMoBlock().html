@@ -1,0 +1,170 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>XMoBlock()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="XBT-01470-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="XBT-01480-0000" href="XMoCheck().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="XBT-01460-0000" href="Com_Soft_S().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="XMoBlock().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="XMoBlock().html#seealso">See also</a>
+</li>
+<li>
+<a href="XMoBlock().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">XMoBlock()</h1>
+<p class="descr">Builds a block for the XModem protocol.
+</p>
+<a name="syntax" /><pre class="Syntax">XMoBlock( &lt;cString&gt;     , ;
+          &lt;nBlocknumber&gt;, ;
+          [&lt;lCRC&gt;]      , ;  // Default: .F.
+          [&lt;nMode&gt;]       ;  // Default: 1
+        ) --&gt; cXModemBlock
+</pre>
+<h3 class="Heading">Return</h3>
+<p class="Para">Returns an XModem block if the block could be built or a null string
+("") in case of an error.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">Parameters:
+</p><p CLASS="details" style="padding-left:4em">
+<span CLASS="label" style="white-space:nowrap; min-width:4em;margin-left:-4em">
+  -
+</span>
+&lt;cString&gt; the string to be put in the block. If the string
+contains less than 128 (1024) bytes it will be padded with
+CHR(0) bytes. If it contains more than 128 (1024) bytes it
+will be truncated to the appropriate length.
+
+</p>
+<p CLASS="details" style="padding-left:4em">
+<span CLASS="label" style="white-space:nowrap; min-width:4em;margin-left:-4em">
+  -
+</span>
+&lt;nBlocknumber&gt; the number of the block
+
+</p>
+<p CLASS="details" style="padding-left:4em">
+<span CLASS="label" style="white-space:nowrap; min-width:4em;margin-left:-4em">
+  -
+</span>
+&lt;lCRC&gt; if .T. 16-bit CRC will be used otherwise a 8-bit checksum
+ will be used
+
+</p>
+<p CLASS="details" style="padding-left:4em">
+<span CLASS="label" style="white-space:nowrap; min-width:4em;margin-left:-4em">
+  -
+</span>
+&lt;nMode&gt; specifies the block length
+
+</p>
+<p CLASS="details" style="padding-left:4em">1 -&gt;  128-byte blocks
+</p>
+<p CLASS="details" style="padding-left:4em">2 -&gt; 1024-byte blocks
+
+</p>
+<p class="Para"><p CLASS="details" style="padding-left:0em">128-byte-blocks
+</p>
+</p><p class="Para">----------------
+</p><p class="Para">Each block of the transfer in checksum mode looks like:
+</p><pre class="Code">    &lt;SOH&gt;&lt;blk #&gt;&lt;255-blk #&gt;&lt;--128 data bytes--&gt;&lt;cksum&gt;
+
+    in which:
+    &lt;SOH&gt;         = 01 hex
+    &lt;blk #&gt;       = binary number, starts at 01 increments by 1, and
+                    wraps 0FFH to 00H (not to 01)
+    &lt;255-blk #&gt;   = blk # after going thru 8080 "CMA" instr, i.e.
+                    each bit complemented in the 8-bit block number.
+                    Formally, this is the "ones complement".
+    &lt;cksum&gt;       = the sum of the data bytes only.  Toss any carry.
+</pre>
+<p class="Para">Each block of the transfer in CRC mode looks like:
+</p><pre class="Code">    &lt;SOH&gt;&lt;blk #&gt;&lt;255-blk #&gt;&lt;--128 data bytes--&gt;&lt;CRC hi&gt;&lt;CRC lo&gt;
+
+    in which:
+    &lt;SOH&gt;        = 01 hex
+    &lt;blk #&gt;      = binary number, starts at 01 increments by 1, and
+                   wraps 0FFH to 00H (not to 01)
+    &lt;255-blk #&gt;  = ones complement of blk #.
+    &lt;CRC hi&gt;     = byte containing the 8 high order coefficients
+                   of the CRC.
+    &lt;CRC lo&gt;     = byte containing the 8 low order coefficients
+                   of the CRC.
+</pre>
+<p class="Para">1024-byte-blocks
+</p><p class="Para">-----------------
+</p><p class="Para">Each block of the transfer in checksum mode looks like:
+</p><pre class="Code">    &lt;STX&gt;&lt;blk #&gt;&lt;255-blk #&gt;&lt;--1024 data bytes--&gt;&lt;cksum&gt;
+
+    &lt;STX&gt;         = 02 hex
+    &lt;blk #&gt;       = binary number, starts at 01 increments by 1, and
+                    wraps 0FFH to 00H (not to 01)
+    &lt;255-blk #&gt;   = blk # after going thru 8080 "CMA" instruction, i.e.
+                    each bit complemented in the 8-bit block number.
+                    Formally, this is the "ones complement".
+    &lt;cksum&gt;       = the sum of the data bytes only.  Toss any carry.
+</pre>
+<p class="Para">Each block of the transfer in CRC mode looks like:
+</p><pre class="Code">    &lt;STX&gt;&lt;blk #&gt;&lt;255-blk #&gt;&lt;--1024 data bytes--&gt;&lt;CRC hi&gt;&lt;CRC lo&gt;
+
+    in which:
+    &lt;STX&gt;        = 02 hex
+    &lt;blk #&gt;      = binary number, starts at 01 increments by 1, and
+                   wraps 0FFH to 00H (not to 01)
+    &lt;255-blk #&gt;  = ones complement of blk #.
+    &lt;CRC hi&gt;     = byte containing the 8 high order coefficients
+                   of the CRC.
+    &lt;CRC lo&gt;     = byte containing the 8 low order coefficients
+                   of the CRC.
+</pre>
+
+<a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Com_CRC().html">Com_CRC()</a>
+<br>
+<a href="XMoCheck().html">XMoCheck()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Dynamic library</dt>
+<dd>
+xbtbase1.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

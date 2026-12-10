@@ -1,0 +1,230 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>SocketRecvFrom()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="ASIN-00740-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CDK";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="ASIN-00750-0000" href="SocketRecvStr().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="ASIN-00730-0000" href="SocketRecv().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="SocketRecvFrom().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="SocketRecvFrom().html#seealso">See also</a>
+</li>
+<li>
+<a href="SocketRecvFrom().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">SocketRecvFrom()</h1>
+<a id="ASIN-00740-0010"></a><p class="descr"><a id="ASIN-00740-0010" name="ASIN-00740-0010"></a><span class="updated">
+Receives a datagram and stores the sender's address.
+</span></p>
+<a name="syntax" /><pre class="Syntax">SocketRecvFrom( &lt;nSocket&gt;     , ;
+                @&lt;cBuffer&gt;    , ;
+                [&lt;nLength&gt;]   , ;
+                [&lt;nFlag&gt;]     , ;
+                [@&lt;aFromAddr&gt;], ;
+                [@&lt;nError&gt;]     ) --&gt; nBytesWritten
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nSocket&gt;
+</dt><dd><p class="Para">This is a numeric socket descriptor identifying a bound but unconnected
+socket.
+</p></dd><dt>&lt;cBuffer&gt;
+</dt><dd><p class="Para">A character string serving as buffer for the incoming data must be
+passed by reference.
+</p></dd><dt>&lt;nLength&gt;
+</dt><dd><p class="Para">Optionally, the number of bytes to read can be specified. This
+parameter defaults to <i>Len(&lt;cBuffer&gt;)</i>.
+</p></dd><dt>&lt;nFlag&gt;
+</dt><dd><p class="Para">#define constants from the file SOCKET.CH are used for this parameter. It
+specifies the way in which the call is made. 
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Constants for data retrieval</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2"> *) default</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>MSG_NORMAL  *)</td>
+<td>Copy incoming data to &lt;cBuffer&gt; and remove copied data from the input queue.</td>
+</tr>
+
+<tr>
+<td>MSG_PEEK</td>
+<td>Copy incoming data to &lt;cBuffer&gt; and leave the data in the input queue.</td>
+</tr>
+
+<tr>
+<td>MSG_OOB</td>
+<td>Process out-of-band data.</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</dd><dt>&lt;aFromAddr&gt;
+</dt><dd><p class="Para">If passed by reference, an array containing IP address information of the
+sender of the datagram is assigned to <i>&lt;aFromAddr&gt;</i>. The following #define
+constants are available in the file SOCKET.CH to access the individual
+array elements:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Constants for the IP address array</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Constant</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2"></td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>IPADDR_ADDR</td>
+<td>Numeric IP address in network byte order.</td>
+</tr>
+
+<tr>
+<td>IPADDR_FAMILY</td>
+<td>Address family (Windows sockets support only AF_INET).</td>
+</tr>
+
+<tr>
+<td>IPADDR_PORT</td>
+<td>Number of port the socket is associated with.</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</dd><dt>&lt;nError&gt;
+</dt><dd><p class="Para">If this parameter is passed by reference to the function, it gets assigned
+a numeric error code when the function fails. #define constants beginning
+with WSAE are available in the file SOCKET.CH to identify an error
+condition.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">Returns the number of bytes read from the input queue or 0 in case of
+a failure.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">This function is typically used to receive datagrams on unconnected
+sockets. However, the function can be called on any datagram socket,
+be it connected or unconnected. SocketRecvFrom() copies incoming data
+into a buffer and may be used to obtain a datagram sender's address
+data. The number of bytes read from the input queue is returned. When
+a datagram is received that is too long to fit into the buffer, excess
+data is discarded. If no datagram is available, the function blocks
+waiting for a message to arrive, unless the socket is in nonblocking mode. 
+</p>
+<a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="SocketRecv().html">SocketRecv()</a>
+<br>
+<a href="SocketRecvStr().html">SocketRecvStr()</a>
+<br>
+<a href="SocketSelect().html">SocketSelect()</a>
+<br>
+<a href="SocketSend().html">SocketSend()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+socket.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+xpprt1.lib
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+xpprt1.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

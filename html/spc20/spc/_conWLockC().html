@@ -1,0 +1,178 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>_conWLockC()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="SPC-00950-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CP3";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="SPC-00980-0000" href="Eval_API.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="SPC-00960-0000" href="_conUnlockC().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="_conWLockC().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="_conWLockC().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('_conWLockC().html#Example')">Example</a>
+</li>
+<li>
+<a href="_conWLockC().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">_conWLockC()</h1>
+<p class="descr">Locks a string container for direct write access.
+</p>
+<a name="syntax" /><pre class="Syntax">XPPAPIRET _conWLockC(ContainerHandle chs, CHAR **ppstr,
+                     ULONG *pulSize);
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>ContainerHandle chs
+</dt><dd><p class="Para">Handle of a container of character string type.
+</p></dd><dt>CHAR **ppstr
+</dt><dd><p class="Para">Buffer for the returned pointer to the character string. The string is not
+copied, but <i>ppstr</i> points to the internal representation of the string.
+The pointer may be used to change the string but the string can not be
+resized while it is locked.
+</p></dd><dt>ULONG *pulSize
+</dt><dd><p class="Para">Pointer to a ULONG. After the call, this contains length of the string
+<i>*ppstr</i> points to.
+<b>Note:</b>
+In Xbase++ character strings may contain NULL characters.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function returns an error code (XPP_ERR_...) when the container
+<i>chs</i> is not a character string or when the write access failed (e.g.
+if there is already a read-lock on the container). If the return
+value is NULL, the operation was successful.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">Especially for long strings this function is used to change the value of
+a string container directly. The returned pointer may be used to write
+into the string. However, the length of the string can be changed only
+after write access was finished with <i>_conUnlockC()</i>. The call of
+<i>_conUnlockC()</i> should be done as soon as possible, as the garbage
+collector may be blocked otherwise.
+</p><p class="Para">Please note that a NULL character is guaranteed after the end of the
+string but the string itself may contain NULL characters, too.
+</p><p class="Para"><b>Important:</b>
+If the container locked with <i>_conWLockC()</i> is a reference container
+returned from <i>_conParam()</i> the unlock has to be done before one of
+the return functions (_ret...() or _conReturn()) is called! This
+restriction is valid only for reference-containers and not for other
+parameter containers or locally created containers.
+</p>
+<h3 class="Heading" id="SPC-00950-0150"><a name="Example">Convert first character of all words to uppercase </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">#include &lt;ctype.h&gt;        /* isalpha(), tolower(), toupper() */
+#include "xpppar.h"
+#include "xppcon.h"
+
+/*
+    FT_PROPER( &lt;cString&gt; ) -&gt; cProperName
+
+    Note: To use isalpha(), toupper() and tolower() the
+    C-library has to be initialised first!
+*/
+XPPRET XPPENTRY FT_PROPER( XppParamList paramList )
+{
+  ContainerHandle  chParam;
+  CHAR            *pc;
+  ULONG            srcLen;
+  ULONG            i;
+  BOOL             doCap = TRUE;
+
+  /*
+     Get copy of parameter 1 (As long as the third parameter
+     is NULL _conParam asserts that a copy is generated
+     even when the parameter is passed by reference )
+  */
+  chParam = _conParam( paramList, 1, NULL );
+
+  if (chParam != NULLCONTAINER)
+  {
+     if (! _conWLockC( chParam, &amp;pc, &amp;srcLen ))
+     {
+        for( i = 0; i &lt; srcLen + 1; i++ )
+        {
+           if( isalpha( pc[i] ) )
+           {
+              if( doCap )
+                 pc[i] = toupper( pc[i] );
+              else
+                 pc[i] = tolower( pc[i] );
+           }
+           doCap = ( pc[i] == ' ' || pc[i] == '-' || pc[i] == '\'' );
+        }
+
+        for( i = 0; i &lt;= srcLen; i++ )
+           if( pc[i] == 'M' &amp;&amp; pc[i+1] == 'c' )
+              pc[i+2] = toupper( pc[i+2] );
+
+        _conUnlockC( chParam );
+        _conReturn( paramList, chParam );
+     }
+     else
+        _retc( paramList, "" );
+     _conRelease( chParam );
+  }
+  else
+     _retc( paramList, "" );
+  return;
+}
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="_conPutCL().html">_conPutCL()</a>
+<br>
+<a href="_conRLockC().html">_conRLockC()</a>
+<br>
+<a href="_conSizeC().html">_conSizeC()</a>
+<br>
+<a href="_conResizeC().html">_conResizeC()</a>
+<br>
+<a href="_conUnlockC().html">_conUnlockC()</a>
+<br>
+<a href="_conParam().html">_conParam()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+xppcon.h
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XppRt1.dll
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

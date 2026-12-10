@@ -1,0 +1,93 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Reflection</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-01080-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BF7";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-01170-0000" href="User_Interface_and_Dialog_Concepts.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-01070-0000" href="Dynamic_objects_(DataObjects).html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3"><a id="GUD-01080-0000" name="GUD-01080-0000"></a><span class="updated">Reflection</span></span>
+<p class="Para">In object-oriented programing languages reflection allows the inspection 
+of classes, interfaces, members and methods at runtime without 
+knowing the names of these entities at compile-time. Reflection also 
+allows to create new object instances and to execute methods.
+</p><p class="Para">Xbase++ as a dynamic language implements reflection using dedicated
+methods and functions, but also with language features such as macro 
+expansion and code block evaluation.
+</p><p class="Para"><b>Getting information about methods and members</b>
+</p><p class="Para">Using the function  IsMemberVar() , it is easy to test if an 
+object defines a certain member variable. Similarly, the function 
+ IsMethod()  determines if a certain method is defined 
+in a particular object instance.
+</p><p class="Para">More details about an object can be retrieved using the method
+ :ClassDescribe() . This
+method retrieves a complete description of a class. For example, 
+<i>:classDescribe()</i> can be used to retrieve an array with the 
+names of all exported member variables defined in the class.
+</p><p class="Para"><b>Class names and inheritance</b>
+</p><p class="Para">The method  :className()  is used to 
+retrieve the name of the class an object is an instance of. 
+Using  :isDerivedFrom()  allows 
+to test whether an object is an instance of a sub-class of
+a given class. :isDerivedFrom() method is generally used to test 
+for interface guarantees. 
+</p><p class="Para"><b>Dynamically creating object instances</b>
+</p><p class="Para">Using the function  ClassObject() , the class object for a 
+class can be queried. An alternative way for retrieving a class object 
+is by using the macro operator to execute the corresponding class 
+function. Once the class object is known, an instance of the class 
+can be created by sending :new() to the class object as shown in 
+the following example.
+</p><pre class="Code">   // Retrieve class object and create
+   // instance
+   coAccountManager := ClassObject( "accountmanager" ) 
+   oAccount := coAccountManager:new()
+</pre>
+<p class="Para"><b>Macros, codeblocks and objects</b>
+</p><p class="Para">The object-oriented programming model fully supports macros and 
+code blocks. The following code illustrates different usage 
+patterns.
+</p><pre class="Code">   // Macro execution of function
+   cSymbol          := "accountmanager"
+   coAccountManager := &amp;(cSymbol)()
+  
+   // Macro execution of method
+   cSymbol          := "new"
+   oAccount         := coAccountManager:&amp;(cSymbol)()
+  
+   // Execution of method via code block
+   cbNew := {|coSelf|coSelf:New()}
+   oAccount := Eval( cbNew, coAccountManager )
+  
+   // Accessing member variable via macro execution
+   ? oAccount:&amp;cSymbol.
+</pre>
+</div><!-- id="content" -->
+</body>
+</html>

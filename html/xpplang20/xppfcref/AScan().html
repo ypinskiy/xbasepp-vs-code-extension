@@ -1,0 +1,207 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>AScan()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-03350-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-03360-0000" href="ASize().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-03340-0000" href="Asc().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="AScan().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="AScan().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('AScan().html#Example')">Example</a>
+</li>
+<li>
+<a href="AScan().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">AScan()</h1>
+<a id="REF-03350-0010"></a><p class="descr">Searches an array for a specified value.
+
+</p>
+<a name="syntax" /><pre class="Syntax">AScan( &lt;aArray&gt;, &lt;bxSeekExpr&gt;, [&lt;nStart&gt;], [&lt;nCount&gt;]) --&gt; nElement
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;aArray&gt;
+</dt><dd><p class="Para"><i>&lt;aArray&gt;</i> is the array to search.
+</p></dd><dt>&lt;bxSeekExpr&gt;
+</dt><dd><p class="Para"><i>&lt;bxSeekExpr&gt;</i> is either a code block containing the search
+expression or a value of any other data type which is searched for in
+the array. When <i>&lt;bxSeekExpr&gt;</i> is not a code block, the array
+<i>&lt;aArray&gt;</i> must be one dimensional.
+</p></dd><dt>&lt;nStart&gt;
+</dt><dd><p class="Para"><i>&lt;nStart&gt;</i> is a numeric value specifying the first element in the
+array <i>&lt;aArray&gt;</i> to search. The default value is 1.
+</p></dd><dt>&lt;nCount&gt;
+</dt><dd><p class="Para"><i>&lt;nCount&gt;</i> is a numeric value indicating the number of elements
+searched starting from <i>&lt;nStart&gt;</i>. If <i>&lt;nCount&gt;</i> is missing, the
+array is searched from <i>&lt;nStart&gt;</i> to the last element.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of AScan() is a positive integer designating the first
+element where the value of <i>&lt;bxSeekExpr&gt;</i> is found. When
+<i>&lt;bxSeekExpr&gt;</i> is a code block, AScan() returns the position of the
+first element where the code block returns the value .T. (true). If the
+search is unsuccessful, AScan() returns zero.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<a id="REF-03350-0140"></a><p class="Para">
+The array function AScan() is used to search an array for a value. If
+<i>&lt;bxSeekExpr&gt;</i> is not a code block, the value of <i>&lt;bxSeekExpr&gt;</i> is
+compared with the value of each array element. The search begins with
+the element <i>&lt;nStart&gt;</i> and compares <i>&lt;nCount&gt;</i> array elements. As
+soon as a match is found, AScan() terminates the search, returning the
+position of this array element as a numeric value. AScan() uses the
+simple equals operator (=) for the comparison. Because of this, the
+search of character strings is dependent on the
+settings <a id="REF-08770-0000" href="SET_EXACT.html">SET EXACT</a>, <a id="REF-08870-0000" href="SET_LEXICAL.html">SET LEXICAL</a>
+and <a id="REF-08640-0000" href="SET_COLLATION.html">SET COLLATION</a>.
+
+</p><p class="Para">The array can have multiple dimensions. AScan() searches a value in
+all dimensions of a multi-dimensional array. The return value, however,
+points always to an array element of the first dimension.
+
+</p><p class="Para">When <i>&lt;bxSeekExpr&gt;</i> is a code block, the search occurs only in the
+first array dimension. AScan() evaluates the code block passing it the
+contents of each array element. The code block must perform a comparison
+and return a logical value. As soon as the code block returns .T.
+(true), AScan() terminates and returns the position of this element. The
+code block is necessary when a complex search condition must be used.
+</p>
+<h3 class="Heading" id="REF-03350-0170"><a name="Example">Search an array for a value using AScan() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example shows a search for a value in a one
+// dimensional array, with and without using a code block.
+
+   PROCEDURE Main
+      LOCAL aArray
+
+      aArray := {"LPT1","LPT2","COM1","COM2","COM3"}
+
+      ? AScan( aArray, "COM2" )                // result: 4
+      ? AScan( aArray, "com2" )                // result: 0
+
+      SET EXACT OFF
+      ? AScan( aArray, "COM"  )                // result: 3
+
+      SET EXACT ON
+      ? AScan( aArray, "COM"  )                // result: 0
+
+      aArray := { 12, "Xbase++", Date(), .T. }
+
+      ? AScan( aArray, {|x| Valtype(x)=="C"} ) // result: 2
+      ? AScan( aArray, {|x| Valtype(x)=="O"} ) // result: 0
+   RETURN
+</pre><h3 class="Heading" id="REF-03350-0180"><a name="Example">Simple search of a multi-dimensional array </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example shows a simple routine that translates
+// strings to numeric IDs and vice versa using a
+// two-dimensional array.
+
+   #define ID_APPLES     100
+   #define ID_PEARS      200
+   #define ID_ORANGES    300
+
+   PROCEDURE Main
+      CLS
+      ? Translate( ID_APPLES )                 // result: Apples
+      ? Translate( "Oranges" )                 // result: 300
+   RETURN
+
+   FUNCTION Translate( xValue )
+      STATIC saTable := { ;
+        { ID_APPLES , "Apples"  }, ;
+        { ID_PEARS  , "Pears"   }, ;
+        { ID_ORANGES, "Oranges" }  ;
+      }
+
+      LOCAL i := AScan( saTable, xValue )
+
+      IF i == 0
+         RETURN NIL
+      ENDIF
+   RETURN IIF( Valtype(xValue)=="C", saTable[i,1], saTable[i,2] )
+</pre><h3 class="Heading" id="REF-03350-0190"><a name="Example">Complex search of a multi-dimensional array </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-03350-0190"></a><pre class="Code">// In the example the Directory() array is searched for all file
+// names with the "DBF" and "NTX" file extensions. The
+// element positions found are saved in a second array.
+
+   #include "Directry.ch"
+
+   PROCEDURE Main
+      LOCAL aArray, nElement, nStart, nEnd, aFound
+
+      aArray := Directory("*.*")
+      aFound := {}
+      nStart := 1
+      nEnd   := Len( aArray )
+      DO WHILE nStart &lt;= nEnd
+         nElement := AScan( aArray, ;   // search from nStart
+                            {|a| ".DBF" $ Upper( a[F_NAME] ) .OR.;
+                                 ".NTX" $ Upper( a[F_NAME] ) }, ;
+                            nStart )
+         IF nElement == 0               // no match found
+            EXIT
+         ENDIF
+
+         AAdd( aFound, nElement )       // save position
+         nStart := nElement + 1         // new start position
+      ENDDO
+                                        // display file
+                                        // names found
+      AEval( aFound, {|n| QOut(aArray[n,F_NAME]) } )
+
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="AEval().html">AEval()</a>
+<br>
+<a href="Eval().html">Eval()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

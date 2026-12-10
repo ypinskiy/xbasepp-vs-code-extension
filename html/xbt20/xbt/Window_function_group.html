@@ -1,0 +1,384 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Window function group</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="XBT-00140-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="XBT-00150-0000" href="Extended_Text_Mode_functions_group.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="XBT-00130-0000" href="Basics_chapter.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Window function group</span>
+<p class="Para">The text mode window system is comprised of the W...() function group
+the most important of which is the WInit() function. When you intend to
+use the text mode window system make sure to call WInit() once at
+startup of your program. Note that this is different to CA-Tools III.
+If you want to share the same code basis between DOS and OS/2 or Windows,
+respectively, you
+should enclose the WInit() call in a conditional compile structure:
+
+</p><pre class="Code">    PROCEDURE Main
+       #ifdef __XPP__
+          WInit()
+       #endif
+
+       &lt;your code&gt;
+   
+</pre>
+<p class="Para">The Xbase++ compiler implicitly defines the constant __XPP__ so this
+is the way to go if the same program code is to be compiled either with
+Xbase++ / XbToolsIII or with CA-Clipper / CA-Tools III.
+</p><p class="Para">In XbToolsIII the text mode window system is based on a VCrt Object.
+This object is a special output device for the VIO operating mode and
+manages a virtual screen (refer to the VCrt Class in the Xbase++
+documentation). It follows a generic approach for windowing and is used
+in the reimplementation of the W..() functions known from CA-Tools III.
+However, VCrt objects are hidden from the programmer in that all
+text mode windows are accessed and identified by a numeric window handle
+(window ID). Thus, the basic programming pattern for using windows is
+given by the functions WOpen(), WSelect() and WClose():
+
+</p><pre class="Code">    nWin1 := WOpen( 6, 6, 15, 20, .T., "N/BG", 0 )
+    @ 0, 0 SAY "Hello World"
+
+    nWin2 := WOpen( 10, 15, 22, 35, .T., "R/W", 2 )
+    @ 0, 0 SAY "Hi folks"
+
+    WSelect( nWin1 )
+    @ 0, 0 SAY "First window selected again"
+    
+    WClose( nWin1 )
+    WClose( nWin2 )
+</pre>
+<p class="Para">The return value of WOpen() must be assigned to a variable in order to
+select a window and have consecutive screen output restricted to that
+window. When a window is selected all screen related functions use
+this particular window. This applies to functions like Row(), Col(),
+MaxRow() as well as SetCursor(), SetColor() or SaveScreen(). The screen
+coordinates start at the upper left corner of the window not at the
+upper left corner of the screen. The exception is when the root window
+is selected using WSelect(0). The numeric window ID 0 is reserved for
+the root window which represents the physical screen. If the root window
+is selected, all screen functions work like described in the Xbase++
+documentation.
+</p><p class="Para">With respect to screen output there is a particular difference in
+the XbToolsIII window system compared to CA-Tools III. No screen output
+is possible at coordinates outside a window. This affects the display
+of a title in a framed window (a frame is drawn with WBox()). With
+CA-Tools III you could display a window title at the row coordinate -1.
+This is not possible with XbToolsIII. Here, the function WSetTitle()
+must be used for this particular purpose.
+</p><p class="Para">A major enhancement in XbToolsIII is that windows are "mouse aware".
+Function WMouseSelect(.T.|.F.) was added to determine whether or not
+windows can be detected and selected with a left mouse click. So you can
+program both, modal and modeless windows. Once mouse selection is
+activated (-&gt; WMouseSelect(.T.)) function AppEvent() returns the event
+code xbeXT_WSelect plus the window IDs of the new and the current window
+in its first and second message parameters. The default behavior is that
+the clicked window gets selected. However, you can specify a codeblock
+with SetAppEvent( xbeXT_WSelect ) that implements a different behavior
+(refer to the NONMODAL.PRG sample program). 
+</p><p class="Para">
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Default event handling in windows</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Event</td>
+
+<td class="xpprefcoltitle">Action</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>Left button down</td>
+<td>Selects the clicked window</td>
+</tr>
+
+<tr>
+<td>&nbsp;</td>
+<td>Clicking a window frame starts mouse move mode</td>
+</tr>
+
+<tr>
+<td>Left button up</td>
+<td>Terminates mouse move mode</td>
+</tr>
+
+<tr>
+<td>Alt+F7</td>
+<td>Starts keyboard move mode</td>
+</tr>
+
+<tr>
+<td>Cursor keys</td>
+<td>Window is moved with the Up, Left, Down and Right keys</td>
+</tr>
+
+<tr>
+<td>&nbsp;</td>
+<td>if keyboard move mode is enabled</td>
+</tr>
+
+<tr>
+<td>Esc</td>
+<td>Aborts keyboard move mode, window position</td>
+</tr>
+
+<tr>
+<td>&nbsp;</td>
+<td>remains unchanged</td>
+</tr>
+
+<tr>
+<td>Return</td>
+<td>Terminates keyboard move mode, window position changes</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">Windows can be moved either with the mouse by clicking on the window
+frame or with the keyboard using the cursor keys. To enter the window
+move mode for the keyboard CA-Tools III uses the Scroll-lock key.
+This is not the case in XbToolsIII. Here, the key
+combination Alt+F7 is used to start moving windows around with the
+cursor keys.
+
+</p><p class="Para"></p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Window Functions</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Function</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>GetWBoard()</td>
+<td>Retrieves the current WBoard() setting in an array.</td>
+</tr>
+
+<tr>
+<td>WaClose()</td>
+<td>Closes all windows.</td>
+</tr>
+
+<tr>
+<td>WBoard()</td>
+<td>Determines the area on the screen (text mode) that can be used for windows.</td>
+</tr>
+
+<tr>
+<td>WBox()</td>
+<td>Draws a frame around the active window</td>
+</tr>
+
+<tr>
+<td>WCenter()</td>
+<td>Makes a window entirely visible on the screen or centers it.</td>
+</tr>
+
+<tr>
+<td>WClose()</td>
+<td>Closes the active window and selects the next window to be active.</td>
+</tr>
+
+<tr>
+<td>WCol()</td>
+<td>Returns the left column position of the active window.</td>
+</tr>
+
+<tr>
+<td>WColor()</td>
+<td>Sets or retrieves the color setting for the current window.</td>
+</tr>
+
+<tr>
+<td>WfCol()</td>
+<td>Returns the left column position of the formatted area in a window.</td>
+</tr>
+
+<tr>
+<td>WfLastCol()</td>
+<td>Returns the right column position of the formatted area in a window.</td>
+</tr>
+
+<tr>
+<td>WfLastRow()</td>
+<td>Returns the bottom row position of the formatted area in a window.</td>
+</tr>
+
+<tr>
+<td>WFormat()</td>
+<td>Defines the output area inside the active window.</td>
+</tr>
+
+<tr>
+<td>WfRow()</td>
+<td>Returns the top row position of the formatted area in a window.</td>
+</tr>
+
+<tr>
+<td>WGetClearB()</td>
+<td>Retrieves the default character attribute for clearing windows.</td>
+</tr>
+
+<tr>
+<td>WInit()</td>
+<td>Initializes the text mode window system</td>
+</tr>
+
+<tr>
+<td>WLastCol()</td>
+<td>Returns the right column position of the active window.</td>
+</tr>
+
+<tr>
+<td>WLastRow()</td>
+<td>Returns the bottom row position of the active window.</td>
+</tr>
+
+<tr>
+<td>WMode()</td>
+<td>Determines on which side windows may be moved outside the screen.</td>
+</tr>
+
+<tr>
+<td>WMouseSelect()</td>
+<td>Sets or retrieves whether a window can be selected with a left mouse click.</td>
+</tr>
+
+<tr>
+<td>WMove()</td>
+<td>Sets new coordinates for the upper left corner of the active window.</td>
+</tr>
+
+<tr>
+<td>WNum()</td>
+<td>Returns the largest window id (the window in front).</td>
+</tr>
+
+<tr>
+<td>WOpen()</td>
+<td>Opens a new window.</td>
+</tr>
+
+<tr>
+<td>WRestScreen()</td>
+<td>Restscreen() for a specified window.</td>
+</tr>
+
+<tr>
+<td>WRow()</td>
+<td>Returns the top row position of the active window.</td>
+</tr>
+
+<tr>
+<td>WSaveScreen()</td>
+<td>SaveScreen() for a specified window.</td>
+</tr>
+
+<tr>
+<td>WSay()</td>
+<td>Displays a string at specified row/column coordinates in a window.</td>
+</tr>
+
+<tr>
+<td>WSelect()</td>
+<td>Selects an open window as the active one.</td>
+</tr>
+
+<tr>
+<td>WSetClearB()</td>
+<td>Sets a new clear attribute for windows.</td>
+</tr>
+
+<tr>
+<td>WSetColor()</td>
+<td>Sets or retrieves the color setting for the active window and the system.</td>
+</tr>
+
+<tr>
+<td>WSetCursor()</td>
+<td>Sets or retrieves the cursor shape of the active window.</td>
+</tr>
+
+<tr>
+<td>WSetMove()</td>
+<td>Toggles whether a window may be moved interactively.</td>
+</tr>
+
+<tr>
+<td>WSetShadow()</td>
+<td>Defines the shadow color for windows opened after WSetShadow()</td>
+</tr>
+
+<tr>
+<td>WSetTitle()</td>
+<td>Displays a title in the box surrounding a window.</td>
+</tr>
+
+<tr>
+<td>WStep()</td>
+<td>Sets the increments for horizontal and vertical window movement.</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</div><!-- id="content" -->
+</body>
+</html>

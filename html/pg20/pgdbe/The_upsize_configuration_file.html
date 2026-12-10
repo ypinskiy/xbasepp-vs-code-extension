@@ -1,0 +1,520 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>The .upsize configuration file</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="PGDB-00480-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14B24";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="PGDB-00490-0000" href="Programmatic_reference_dbfupsize_dll.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="PGDB-00470-0000" href="The_Upsize_Tool_dbfupsize_exe.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3"><a id="PGDB-00480-0000" name="PGDB-00480-0000"></a><span class="updated">The .upsize configuration file</span></span>
+<p class="Para"><a id="PGDB-00480-0010" name="PGDB-00480-0010"></a><span class="updated">The Upsize Tool is controlled by the upsize configuration file (.upsize). 
+This is an xml file describing the upsize process.  The Upsize Tool first 
+examines the upsize configuration for syntax and semantic correctness before 
+actually commencing the upsize process.  In the event upsizing fails, an 
+error is written into the log and the upsize operation is rolled back.
+
+</span></p><p class="Para">Any .upsize file contains at least the following four elements. The 
+required DatabaseEngines are specified under the <i>&lt;database_engines&gt;</i> 
+element, together with instructions on how to build and load the DBEs. 
+This is followed by the connection which is to be the target of the 
+upsize process. The connection is defined in the <i>&lt;connection&gt;</i> 
+element. 
+Next comes the definition of the source data which is comprised of 
+an arbitrary number of <i>&lt;table&gt;</i> elements. 
+Finally, an <i>&lt;upsize&gt;</i> element specifies the binding between the 
+source <i>&lt;table&gt;</i> and target <i>&lt;connection&gt;</i>. A sample .upsize file 
+is shown below, describing the upsize of a dbfntx-based <i>customer</i> 
+table into the database <i>justonetable</i> hosted by the PostgreSQL 
+server running on the local computer.
+</p><pre class="Code">01:&lt;?xml version="1.0" encoding="iso-8859-1" standalone="yes"?&gt;
+02:
+03:&lt;config&gt;
+04:
+05:&lt;database_engines&gt;
+06:  &lt;dbebuild name="DBFNTX"&gt;
+07:     &lt;storage name="DBFDBE"/&gt;
+08:     &lt;order   name="NTXDBE"/&gt;
+09:  &lt;/dbebuild&gt;
+10:  &lt;dbeload name="pgdbe"/&gt;
+11:&lt;/database_engines&gt;
+12:
+13:  &lt;connection name     = "target"
+14:              dbe      = "pgdbe"
+15:              srv      = "localhost"
+16:              uid      = "postgres"
+17:              pwd      = "postgres"
+18:              database = "justonetable"/&gt;
+19:
+20:  &lt;table name = "customers"
+21:         dbe  = "dbfntx"
+22:         dbf  = ".\\data\\misc\\customers.dbf" /&gt;
+23:
+24:
+25:  &lt;upsize table="customers" connection="target" mode="isam" /&gt;
+26:
+27:&lt;/config&gt;
+</pre>
+<p class="Para">The lines #1 and #3 are mandatory and identify the file as an xml 
+upsize configuration. Therefore, an empty .upsize file looks as 
+follows.
+</p><pre class="Code">  &lt;?xml version="1.0" encoding="iso-8859-1" standalone="yes"?&gt;
+
+  &lt;config&gt;
+    &lt;!--- your upsize definition goes here --&gt;
+  &lt;/config&gt;
+</pre>
+<p class="Para"><b>Element: &lt;database_engines&gt;</b>
+</p><p class="Para">The <i>&lt;database_engines&gt;</i> element allows <i>&lt;dbebuild&gt;</i> and <i>&lt;dbeload&gt;</i> 
+elements as childs and is used to define the database engines required for 
+the upsize process.
+</p><p class="Para"><b>Element: &lt;dbebuild&gt;</b> 
+</p><p class="Para">The &lt;dbebuild&gt; element requests a DatabaseEngine be built. The 
+<i>name</i> attribute is required and specifies the name of the
+compound DatabaseEngine.
+Child elements are <i>&lt;storage&gt;</i> and <i>&lt;order&gt;</i>, each of which 
+has another <i>name</i> attribute giving the name of a dbe to be loaded 
+implicitly.
+</p><p class="Para"><b>Element: &lt;dbeload&gt;</b>
+</p><p class="Para">The <i>&lt;dbeload&gt;</i> elements describes a DatabaseEngine which is to be 
+loaded explicitly. The <i>name</i> attribute is required and identifies the 
+DatabaseEngine DLL.
+
+</p><p class="Para"><b>Element: &lt;connection&gt;</b>
+</p><p class="Para"><a id="PGDB-00480-0130" name="PGDB-00480-0130"></a><span class="updated">The <i>&lt;connection&gt;</i> element specifies one or more connections which 
+are uniquely identified by their names. Connections are required in the
+<i>&lt;upsize&gt;</i> element to define the target of the upsize operation
+later on. The following table lists all required attributes
+of a <i>&lt;connection&gt;</i> element.
+
+</span></p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Required &lt;connection&gt; attributes</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Attribute</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>name</td>
+<td>Unique name of the connection</td>
+</tr>
+
+<tr>
+<td>dbe</td>
+<td>DatabaseEngine used to establish connection with</td>
+</tr>
+
+<tr>
+<td>srv</td>
+<td>Server to connect to</td>
+</tr>
+
+<tr>
+<td>uid</td>
+<td>Username</td>
+</tr>
+
+<tr>
+<td>pwd</td>
+<td>Password</td>
+</tr>
+
+<tr>
+<td>database</td>
+<td>Target database</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="3">Optional &lt;connection&gt; attributes</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Attribute</td>
+
+<td class="xpprefcoltitle">Value</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>no-smart-order</td>
+<td>true</td>
+<td>Ensure that upsizing process does not use smart orders</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para"><b>Element: &lt;table&gt;</b>
+</p><p class="Para">The <i>&lt;table&gt;</i> element defines a source table (ISAM) as well 
+as optional orders (ISAM index files). The element allows 
+optional child elements such as <i>&lt;order&gt;</i> and <i>&lt;udfdll&gt;</i>. The 
+following table lists the required attributes of a <i>&lt;table&gt;</i>
+element.
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Required &lt;table&gt; attributes</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Attribute</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>name</td>
+<td>Unique name of the table</td>
+</tr>
+
+<tr>
+<td>dbe</td>
+<td>DatabaseEngine used to establish connection with</td>
+</tr>
+
+<tr>
+<td>dbf</td>
+<td>Filename and optional path to the ISAM table *)</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">*) The path can be relative or absolute. If the path is relative,
+the location of the .upsize file is used as the drive and directory 
+from which the relative path is normalized. The following shows the 
+&lt;table&gt; element used with and without child elements.
+</p><pre class="Code">  &lt;!-- table element without child elements --&gt;
+  &lt;table name = "customers"
+         dbe  = "dbfntx"
+         dbf  = ".\\data\\misc\\customers.dbf" /&gt;
+
+  &lt;!-- table element with child element --&gt;
+  &lt;table name = "customers"
+         dbe  = "dbfntx"
+         dbf  = ".\\data\\misc\\customers.dbf" &gt;
+
+     &lt;order&gt;.\\data\\misc\\customer.ntx&lt;/order&gt;
+     &lt;udfdll&gt;.\\myudflibrary.dll&lt;/udfdll&gt;
+
+  &lt;/table&gt;
+</pre>
+<p class="Para"><b>Element: &lt;order&gt;</b>
+</p><p class="Para"><a id="PGDB-00480-0220" name="PGDB-00480-0220"></a><span class="updated">The <i>&lt;order&gt;</i> element adds an index to a <i>&lt;table&gt;</i> element. The 
+indexes are then upsized to the target connection with the table columns.
+<b>Note:</b> ISAM indexes should not be confused with SQL server indexes. 
+Even though the names are identical, they implement different concepts. 
+For a more detailed discussion of indexes in the context of the PostgreSQL 
+DatabaseEngine and ISAM emulation, see the overview chapter.
+
+</span></p><p class="Para"><b>Element: &lt;udfdll&gt;</b>
+</p><p class="Para"><a id="PGDB-00480-0240" name="PGDB-00480-0240"></a><span class="updated">Index expressions in ISAM tables often contain user-defined functions. 
+Whenever a udf is used, the function needs to be moved into a separate 
+DLL which can then be loaded by the Upsize Tool. The upsized application 
+also needs to contain the user-defined function so the index expression
+can be evaluated at runtime. However, the implementation of the udf can 
+reside in the executable itself or in a DLL linked to the application. 
+When performing the upsize process programmatically without using the 
+Upsize Tool, the udf dll is not required. This is because in this case 
+the udf is already defined in the upsized application utilizing the
+upsize runtime.
+
+</span></p><p class="Para"><b>Element: &lt;upsize&gt;</b>
+</p><p class="Para">The <i>&lt;upsize&gt;</i> element binds the source tables defined using the
+<i>&lt;table&gt;</i> elements to a target <i>&lt;connection&gt;</i> element. It is 
+this element which defines the upsize process in terms of which data 
+is upsized to which database. The following attributes are allowed
+in the <i>&lt;upsize&gt;</i> element.
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Allowed &lt;upsize&gt; attributes</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Attribute</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2"> *) required</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>table</td>
+<td>Name of the table to be upsized. Must be a name of a table element defined previously *)</td>
+</tr>
+
+<tr>
+<td>connection</td>
+<td>The connection which is used as the target connection to which the table is upsized *)</td>
+</tr>
+
+<tr>
+<td>mode</td>
+<td>Use "isam" or "sql" as the mode specifier *)</td>
+</tr>
+
+<tr>
+<td>as</td>
+<td>New name for the upsized SQL table</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para"><b>mode='isam':</b> This is the default upsize mode and performs upsizing 
+of an existing table structure and data with full ISAM emulation-support. 
+Specifically, the resulting table maintains record numbers (RecNo()), 
+supports the deleted flag (DELETE/RECALL) and is transparently accessible 
+using both ISAM-navigational and SQL-relational data access and data 
+manipulation commands.
+
+</p><p class="Para"><a id="PGDB-00480-0290" name="PGDB-00480-0290"></a><span class="updated"><b>mode='sql':</b> If sql is specified as the upsize mode, the table structure 
+is created on the SQL server and the data is transferred to the server. 
+However, the resulting SQL table does not support the ISAM-navigational 
+access pattern. Only Universal SQL as a relational data access pattern 
+can be used to access the data from within the application.
+
+</span></p><p class="Para"><a id="PGDB-00480-0300" name="PGDB-00480-0300"></a><span class="updated"><b>as:</b> Use the <i>as</i> attribute to specify the SQL table name of an ISAM
+emulating table upsized from a file-based dbf.
+
+</span></p><p class="Para"><b>Element: &lt;deferred&gt;</b>
+</p><p class="Para">The <i>&lt;deferred&gt;</i> element adds deferred operations to the 
+upsize definition. A deferred operation is executed after the data
+is transferred to the target connection. In the following example,
+<i>upsize</i> elements with and without deferred operations are shown.
+</p><pre class="Code">&lt;!-- upsize customer table to connection one --&gt;
+&lt;upsize table="customer" connection="one" mode="isam" /&gt;
+
+&lt;!-- upsize customer table to connection two, upsized table name is "customer_001" --&gt;
+&lt;upsize table="customer" as="customer_001" connection="two" mode="isam"&gt;
+
+  &lt;!-- deferred operations, applied after data transfer --&gt;
+  &lt;deferred&gt;
+    &lt;rename column="all" name="_all" /&gt;
+  &lt;/deferred&gt;
+&lt;/upsize&gt;
+
+</pre>
+<p class="Para"><b>Element: &lt;add&gt;</b>
+</p><p class="Para">The <i>&lt;add&gt;</i> element adds a new column to the target SQL table.
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Deferred &lt;add&gt; element attributes</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Attribute</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>column</td>
+<td>Unique name of the column</td>
+</tr>
+
+<tr>
+<td>type</td>
+<td>Data type of the column</td>
+</tr>
+
+<tr>
+<td>length</td>
+<td>Length of a char or varchar column</td>
+</tr>
+
+<tr>
+<td>precision</td>
+<td>Total count of significant digits. Applies to numerics only</td>
+</tr>
+
+<tr>
+<td>scale</td>
+<td>Number of digits after the decimal point. Applies to numerics only</td>
+</tr>
+
+<tr>
+<td>binding</td>
+<td>Comma-separated list of columns for full-text search</td>
+</tr>
+
+<tr>
+<td>language</td>
+<td>Preferred stop word language for full-text search</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">The attributes <i>column, type, length, precision and scale</i> describe 
+a data type supported by the upsizing target specified in the 
+<i>&lt;connection&gt;</i> element. In the context of the PostgreSQL DatabaseEngine,
+all valid PostgreSQL data types along with their length, precision and scale 
+values are allowed.
+</p><p class="Para">By using the Xbase++ proprietary <i>type="fts"</i>, a calculated column with 
+full-text search-support is added to the SQL table. In this case, the 
+<i>binding</i> attribute is required. The attribute is a list of existing 
+columns of the table which should be added to the full-text search column. 
+An fts column is a calculated column which is updated automatically each time 
+the columns listed in the binding attribute are manipulated. For this purpose, 
+the upsizing runtime automatically generates update triggers. Like the 
+<i>binding</i> attribute, the <i>language</i> attribute is also required in the case 
+of an fts column. This attribute defines the preferred stop word list used 
+when generating the full-text search index. Stop words are words which are not 
+added to the fts index. In the English language, typical stop words are
+"this", "is", "he" and so on. Typical German stop words are "er", "sie", 
+"wir", "du" and so on. An ISO two-character language identifier must be used 
+to specify the proper language.
+</p><p class="Para"><a id="PGDB-00480-0390" name="PGDB-00480-0390"></a><span class="updated">The code below adds a full-text searchable column named "fts_col". The 
+searchable data is automatically created from the values of the
+firstname, lastname and note columns. Updates of the values of one of 
+these three fields are automatically propagated to the full-text 
+search column. The language used for the full-text search is English, 
+which means that the typical stop words of the English language 
+are automatically removed from the searchable data.
+</span></p><pre class="Code">&lt;upsize table="customer" connection="one" mode="isam"&gt;
+  &lt;deferred&gt;
+    &lt;add column="fts_col" type="fts" binding="firstname,lastname,note" language="en"/&gt;
+  &lt;/deferred&gt;
+&lt;/upsize&gt;
+</pre>
+<p class="Para">A full-text search can be performed by using the name of the
+fts column together with the '@@' full-text search operator and 
+the plainto_tsquery() function. The sample SELECT command below 
+shows a full-text search issued on the fts_col column.
+</p><pre class="Code">SELECT * FROM customer WHERE fts_col @@ plainto_tsquery('tomato')
+</pre>
+<p class="Para"><b>Element: &lt;remove&gt;</b>
+</p><p class="Para">The <i>&lt;remove&gt;</i> element requires the <i>column</i> attribute and removes 
+the column with the given name from the table. The following code 
+removes the column <i>age</i> and adds the column <i>dayofbirth</i>.
+</p><pre class="Code">&lt;upsize table="customer" connection="one" mode="isam"&gt;
+  &lt;deferred&gt;
+    &lt;remove column="age" /&gt;
+    &lt;add column="dayofbirth" type="date" /&gt;
+  &lt;/deferred&gt;
+&lt;/upsize&gt;
+</pre>
+<p class="Para"><b>Element: &lt;rename&gt;</b>
+</p><p class="Para">The <i>&lt;rename&gt;</i> element requires the <i>column</i> and <i>name</i> 
+attributes. The value of the <i>column</i> attribute is the name of the 
+column to be renamed, and the <i>name</i> attribute specifies the new 
+name. The following .upsize definition renames the column 
+<i>company</i> to <i>company_name</i>
+</p><pre class="Code">&lt;upsize table="customer" connection="one" mode="isam"&gt;
+  &lt;deferred&gt;
+    &lt;rename column="company" name="company_name" /&gt;
+  &lt;/deferred&gt;
+&lt;/upsize&gt;
+</pre>
+</div><!-- id="content" -->
+</body>
+</html>

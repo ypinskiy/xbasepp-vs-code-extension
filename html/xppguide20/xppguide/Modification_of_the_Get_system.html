@@ -1,0 +1,144 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Modification of the Get system</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-01240-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BGD";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-01250-0000" href="Display_of_tables.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-01230-0000" href="Functions_of_the_Get_system.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Modification of the Get system</span>
+<p class="Para">The source code of the Xbase++ Get system is contained in the file
+GETSYS.PRG and can be modified in just about any way. Changes should not
+be performed in the file itself but in a copy of the file. Before
+substantial changes to GETSYS.PRG are performed, other ways to modify
+the default behavior to meet individual requirements should be explored.
+For example, the instance variable <i>oGet:reader</i> contains a code
+block that calls a user-defined Get reader that can be used to provide
+special features. The Get reader code block must accept one parameter
+(the Get object) which must be passed as the first parameter to the
+function or procedure that implements the Get reader. The basic approach
+to implementing a special Get reader is shown in the following example.
+This code uses the compatibility function Inkey() to read keyboard
+input. The purpose of the example reader is to handle German language
+umlauts and "&szlig;" entered as characters in the entry field. These
+characters are translated into their two character equivalents in the
+user-defined reader <i>NoUmlauts()</i> :
+
+</p><pre class="Code">   #include "Get.ch"
+
+   **************
+   PROCEDURE Main
+      LOCAL cName1 := Space(20),  cName2 := Space(20)
+
+      @  8,10 SAY "Input without umlauts and &szlig;"
+
+      @ 10,10 SAY "First Name:" GET cName1 ;    // define Get Reader
+                             SEND reader := {|oGet| NoUmlauts(oGet) }
+      @ 12,10 SAY " Last Name:" GET cName2 ;
+                             SEND reader := {|oGet| NoUmlauts(oGet) }
+      READ
+
+   RETURN
+</pre>
+<p class="Para">The definition of these input fields occurred using the command syntax.
+The code block which assigns the user-defined Get reader is specified
+using the SEND option. In it the reader code block is assigned to the
+instance variable <i>oGet:reader</i>. The Get reader itself is programmed
+in the following procedure:
+
+</p><pre class="Code">   ***************************
+   PROCEDURE NoUmlauts( oGet )
+      LOCAL bBlock, cChar, nKey
+
+      IF GetPreValidate( oGet )           // perform prevalidation
+         oGet:setFocus()                  // set input focus to Get
+
+         bBlock := {|o,n1,n2| ;           // translate within the code
+            GetApplykey(o,n1),;           // block into two characters
+            IIf( o:typeOut, NIL, GetApplykey(o,n2) ) }
+
+         DO WHILE oGet:exitState == GE_NOEXIT
+
+            IF oGet:typeOut               // no editable characters
+               oGet:exitState := GE_ENTER // right of the cursor
+            ENDIF
+
+            DO WHILE oGet:exitState == GE_NOEXIT
+               nKey := Inkey(0)           // read keyboard
+               cChar:= Chr(nKey)
+
+               DO CASE                  // translate special characters
+               CASE cChar == "&Auml;"
+                  Eval( bBlock, oGet, Asc("A"), Asc("e") )
+               CASE cChar == "&Ouml;"
+                  Eval( bBlock, oGet, Asc("O"), Asc("e") )
+               CASE cChar == "&Uuml;"
+                  Eval( bBlock, oGet, Asc("U"), Asc("e") )
+               CASE cChar == "&auml;"
+                  Eval( bBlock, oGet, Asc("a"), Asc("e") )
+               CASE cChar == "&ouml;"
+                  Eval( bBlock, oGet, Asc("o"), Asc("e") )
+               CASE cChar == "&uuml;"
+                  Eval( bBlock, oGet, Asc("u"), Asc("e") )
+               CASE cChar == "&szlig;"
+                  Eval( bBlock, oGet, Asc("s"), Asc("s") )
+               OTHERWISE
+                  GetApplykey( oGet, nKey )
+               ENDCASE
+
+            ENDDO
+
+            IF ! GetPostValidate( oGet )
+               oGet:exitState:= GE_NOEXIT // postvalidation
+            ENDIF                         // has failed
+         ENDDO
+
+         oGet:killFocus()                 // set back input focus
+
+      ENDIF
+
+   RETURN
+</pre>
+<p class="Para">Within the user-defined Get reader <i>NoUmlauts()</i>, keys are read using
+Inkey(). The keyboard input is then tested to see if it includes one of
+the German language characters &Auml;, &Ouml;, &Uuml;, &auml;, &ouml;, &uuml; and &szlig;. If one of these
+characters is present, it is translated to the two equivalent characters
+Ae, Oe, Ue, ae, oe, ue, or ss. All other characters are passed along
+with the Get object to the function GetApplykey() which defines the
+default behavior for transferring characters into the edit buffer of Get
+objects.
+</p><p class="Para">In order to modify this Get reader to use the function AppEvent() for
+reading events (instead of just keystrokes), additional variables must
+be declared for the message parameters passed by reference to
+AppEvent(). Instead of GetApplykey(), the function GetHandleEvent() must
+be used for default handling of other events.
+
+</p></div><!-- id="content" -->
+</body>
+</html>

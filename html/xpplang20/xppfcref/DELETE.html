@@ -1,0 +1,178 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DELETE</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-08240-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BJG";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-09250-0000" href="DELETE_SQL.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04680-0000" href="DbZap().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DELETE.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DELETE.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DELETE.html#Example')">Example</a>
+</li>
+<li>
+<a href="DELETE.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1"><a id="REF-08240-0000" name="REF-08240-0000"></a><span class="updated">DELETE</span></h1>
+<a id="REF-08240-0010"></a><p class="descr"><a id="REF-08240-0010" name="REF-08240-0010"></a><span class="updated">Marks one or more records for deletion.
+
+</span></p>
+<a name="syntax" /><pre class="Syntax">DELETE    ;
+  [FOR    &lt;lForCondition&gt;] ;
+  [WHILE  &lt;lWhileCondition&gt;] ;
+  [NEXT   &lt;nCount&gt;] ;
+  [RECORD &lt;xRecordID&gt;] ;
+  [REST]  ;
+  [ALL] ;
+  [IN &lt;nWorkArea&gt; | &lt;cAlias&gt; ] ;
+  [NOOPTIMIZE]
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;lForCondition&gt;
+</dt><dd><p class="Para"><i>&lt;lForCondition&gt;</i> is an optional logical expression defining a
+condition. Only records for which <i>&lt;lForCondition&gt;</i> returns the
+value .T. (true) are marked for deletion.
+</p></dd><dt>&lt;lWhileCondition&gt;
+</dt><dd><p class="Para"><i>&lt;lWhileCondition&gt;</i> is an optional logical expression defining a
+condition. records are marked for deletion only as long as
+<i>&lt;lWhileCondition&gt;</i> returns the value .T. (true). As soon as the
+expression results in the value .F. (false), the deletion process
+terminates.
+</p></dd><dt>&lt;nCount&gt;
+</dt><dd><p class="Para"><i>&lt;nCount&gt;</i> optionally specifies the number of records to mark
+for deletion, starting with the current record.
+</p></dd><dt>&lt;xRecordID&gt;
+</dt><dd><p class="Para"><i>&lt;xRecordID&gt;</i> is an optional record ID (for DBF files it is the
+record number). If it is included, only the specified record is
+marked for deletion.
+</p></dd><dt>REST
+</dt><dd><p class="Para">The option REST determines whether records are marked for deletion only
+from the current record up to the last record. If a condition is
+indicated, the option ALL is the default value.
+</p></dd><dt>ALL
+</dt><dd><p class="Para">The option ALL specifies that all records are marked for deletion.
+If a condition is specified, the condition is tested for all data
+records.
+</p></dd><dt><a id="REF-08240-0150" name="REF-08240-0150"></a><span class="updated">IN &lt;nWorkArea&gt;</span>
+</dt><dd><p class="Para"><a id="REF-08240-0160" name="REF-08240-0160"></a><span class="updated"><i>&lt;nWorkArea&gt;</i> is a positive integer specifying the ordinal number of
+the work area being selected.
+</span></p></dd><dt><a id="REF-08240-0170" name="REF-08240-0170"></a><span class="updated">IN &lt;cAlias&gt;</span>
+</dt><dd><p class="Para"><a id="REF-08240-0180" name="REF-08240-0180"></a><span class="updated">This argument is either a literal alias name or a character expression
+containing the alias name in parentheses. The alias name indicates
+the work area whose files are to be closed.
+</span></p></dd><dt><a id="REF-08240-0190" name="REF-08240-0190"></a><span class="updated">NOOPTIMIZE NOOPTIMIZE</span>
+</dt><dd><p class="Para"><a id="REF-08240-0200" name="REF-08240-0200"></a><span class="updated">This command option is ignored in Xbase++ 2.0
+</span></p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The file command DELETE marks records in the current work area as
+"Deleted." When the command is used without arguments, only the current
+record is marked as "Deleted." DELETE logically deletes data
+records and does not physically remove them from the DBF file. The
+deletion flag is displayed with an asterisk (*) in the output of the
+commands LIST and DISPLAY.
+</p><p class="Para">The visibility of the records marked as "Deleted" is determined by
+the command SET DELETED ON | OFF. If SET DELETED is turned ON and the
+current record is marked for deletion, the record remains visible
+until the record pointer is moved. Records marked for deletion can
+be "undeleted" using the command RECALL. The command PACK physically
+removes all records marked for deletion from a file. The command
+ZAP is used to physically delete all records from a file at one
+time.
+</p><p class="Para">The function DbDelete() called within the code block passed to DbEval()
+performs the functional equivalent of the DELETE command.
+</p><p class="Para"><b>Note:</b> When multi-user file access is permitted, a record must
+be locked with RLock() before executing the command DELETE. If several
+records are being marked for deletion, the entire file should be
+locked with FLock().
+</p>
+<h3 class="Heading" id="REF-08240-0260"><a name="Example">DELETE </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example, all records in invoice file
+// with a date more than two years old are deleted.
+
+   PROCEDURE Main
+
+      USE Invoice EXCLUSIVE NEW
+
+      DELETE ALL FOR InvDate &lt; Date()-730  // set deletion flag
+
+      PACK                                 // physically remove
+
+      CLOSE Invoice
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DbDelete().html">DbDelete()</a>
+<br>
+<a href="DbEval().html">DbEval()</a>
+<br>
+<a href="DbRecall().html">DbRecall()</a>
+<br>
+<a href="Deleted().html">Deleted()</a>
+<br>
+<a href="FLock().html">FLock()</a>
+<br>
+<a href="PACK.html">PACK</a>
+<br>
+<a href="RECALL.html">RECALL</a>
+<br>
+<a href="RLock().html">RLock()</a>
+<br>
+<a href="SET_DELETED.html">SET DELETED</a>
+<br>
+<a href="ZAP.html">ZAP</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+STD.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,387 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Operations using objects</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-00680-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-00750-0000" href="Directives.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-00670-0000" href="Operations_using_code_blocks.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Operations using objects</span>
+<a id="REF-00680-0010"></a><p class="Para">
+This chapter can give a only brief overview of the most important
+operations for objects. If you have not yet programmed with objects or
+you know only a little about them, this chapter should be skipped until
+you have read the next
+chapter,  "Object-oriented programming" .
+Detailed information on different classes and objects can be found in
+the reference documentation.
+</p><p class="Para">The operators that can be used with the "object" data type are, with one
+exception, the same as for the two other complex data types "array" and
+"code block". They are listed again in the following table:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Operators for objects</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Operator</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>:</td>
+<td>Sends message to object</td>
+</tr>
+
+<tr>
+<td>::</td>
+<td>Sends message to the object self</td>
+</tr>
+
+<tr>
+<td>==</td>
+<td>Tests whether two objects are identical</td>
+</tr>
+
+<tr>
+<td>=</td>
+<td>Comparison: equal</td>
+</tr>
+
+<tr>
+<td>!= &lt;&gt; #</td>
+<td>Comparison: not equal</td>
+</tr>
+
+<tr>
+<td> =</td>
+<td>Assignment</td>
+</tr>
+
+<tr>
+<td>:=</td>
+<td>Inline assignment</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">By far the most important operator for objects is the send operator :
+(the colon) which sends messages to objects. Messages contain the names
+of member variables to be accessed or identifiers for methods to be
+executed.
+
+</p><pre class="Code">   oGet := Get():new()                // create Get object
+   oGet:row := 3                      // assign value to member variable
+   oGet:display()                     // execute method
+</pre>
+<p class="Para">The characters :: represent an abbreviation for self: and are a special
+form of the send operator. They send a message to the object which is
+referenced in the variable <i>self</i>. This variable implicitly exists
+within methods as a LOCAL variable and always references the object
+currently executing the method.
+</p><p class="Para">Along with the operators specified in the table, all other operators
+described previously can be applied to member variables of objects. The
+available operators depend on the data type of the value contained in
+the member variable. Examples:
+
+</p><pre class="Code">   oGet:row ++                        // increment operator
+   oGet:row -= 6                      // combined inline assignment
+   IF oGet:row &gt; 20                   // greater than
+      oGet:row = 0                    // simple assignment
+   ENDIF
+</pre>
+<p class="Para"><b>Comparison of two objects</b>
+</p><p class="Para">Objects, like arrays and code blocks, are referenced in variables. The
+same rules that are valid for comparing the other complex data types are
+valid for comparing two objects. The exact equals operator == returns
+the value .T. (true) only when the two variables reference the same
+object. The simple comparison "equal" and "not equal" operators require
+the value NIL as the second operand:
+
+</p><pre class="Code">   oGet1 := Get():new()
+   oGet2 := Get():new()
+   oGet3 := oGet1
+
+   ? oGet1 == oGet2                   // result: .F.
+   ? oGet1 == oGet3                   // result: .T.
+
+   ? oGet1 = NIL                      // result: .F.
+   ? oGet2 &lt;&gt; NIL                     // result: .T.
+</pre>
+<p class="Para">In the example, the two variables <i>oGet1</i> and <i>oGet3</i> contain
+references to the same object. The variables <i>oGet1</i> and <i>oGet2</i>
+contain references to objects of the same class (Get class), but the
+references are different. Correspondingly the result of the exact equals
+operator is .F. (false).
+</p><p class="Para">The functions available for the "object" data type include the group of
+class functions which have the class object of a class as a return
+value, as well as some functions which exist for compatibility. They are
+listed in the following table:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Functions for objects</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Function</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2"> *) These functions exist only for compatibility</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>ErrorNew()</td>
+<td>Create Error object *)</td>
+</tr>
+
+<tr>
+<td>GetNew()</td>
+<td>Create Get object *)</td>
+</tr>
+
+<tr>
+<td>TBrowseDb()</td>
+<td>Create TBrowse object with predefined code blocks for files *)</td>
+</tr>
+
+<tr>
+<td>TBrowseNew()</td>
+<td>Create TBrowse object *)</td>
+</tr>
+
+<tr>
+<td>TBColumnNew()</td>
+<td>Create TBColumn object *)</td>
+</tr>
+
+<tr>
+<td>DataRef()</td>
+<td>Class function of the DataRef class</td>
+</tr>
+
+<tr>
+<td>Error()</td>
+<td>Class function of the Error class</td>
+</tr>
+
+<tr>
+<td>Get()</td>
+<td>Class function of the Get class</td>
+</tr>
+
+<tr>
+<td>TBrowse()</td>
+<td>Class function of the TBrowse class</td>
+</tr>
+
+<tr>
+<td>TBColumn()</td>
+<td>Class function of the TBColumn class</td>
+</tr>
+
+<tr>
+<td>Thread()</td>
+<td>Class function of the Thread class</td>
+</tr>
+
+<tr>
+<td>Xbp...()</td>
+<td>Class functions for Xbase Parts</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">Class functions are called using the name of the class followed by
+parentheses. They always return the class object. The functions whose
+function names include NEW create objects of a class and are provided
+for language compatibility with CA Clipper. The compatibility functions
+should no longer be used with Xbase++. Instead, objects should be
+created using the class object. The method <i>:new()</i>, exists in each
+class and is executed from the class object (class method).
+</p><p class="Para">All class functions which begin with the prefix "Xbp" return a class
+object from Xbase Parts. Xbase Parts provide objects for dialog
+components that are tuned especially for the operating system (Xbase Parts are described
+further in the chapter  "User interfaces and dialog concepts" ).
+</p><p class="Para">The Xbase++ object model contains five methods used in all classes (and
+redefined classes). These identifiers (or names) are reserved. Each of
+these methods serve specific purposes needed in all classes. They are
+presented in the next table:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Methods for all classes (reserved methods)</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Method</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2"> *) This method must be redeclared, if necessary, in each class</td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>:new()</td>
+<td>Create object (instantiate class object)</td>
+</tr>
+
+<tr>
+<td>:init()</td>
+<td>Initialize object (instance object) *)</td>
+</tr>
+
+<tr>
+<td>:initClass()</td>
+<td>Initialize class (class object) *)</td>
+</tr>
+
+<tr>
+<td>:className()</td>
+<td>Determine name of the class to which an object belongs</td>
+</tr>
+
+<tr>
+<td>:classObject()</td>
+<td>Determine class object of an instance object</td>
+</tr>
+
+<tr>
+<td>:isDerivedFrom()</td>
+<td>Determine if an object is derived from a particular class</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">With the exception of the method <i>:init()</i>, all reserved methods are
+executed only by a class object (the return value of the class
+function). The method <i>:new()</i> creates new instances (objects) of a
+class. If it is declared within the class, the method <i>:init()</i> is
+automatically executed by an instance object immediately after it has
+been created by the class object. The same parameters that <i>:new()</i>
+received are passed on to the method <i>:init()</i>. The instance
+variables of the new object are generally initialized within
+<i>:init()</i>.
+
+</p><p class="Para">The method <i>:initClass()</i> is similar to <i>:init()</i> and initializes
+the class object. When <i>:initClass()</i> is declared as a class method
+(CLASS METHOD), this method is executed as soon as the class object in
+the class function has been created. The parameters that are passed to
+the class function are also passed to <i>:initClass()</i>.
+</p><p class="Para">The two methods <i>:init()</i> and <i>:initClass()</i> should be redeclared
+within each class declaration to initialize the member variables of the
+class object and instances (when a class has no class variables,
+<i>:initClass()</i> does not need to be redeclared).
+</p><p class="Para">The two methods <i>:className()</i> and <i>:classObject()</i> are needed to
+determine information about an object. The method <i>:className()</i>
+returns a character string containing the name of the class to which an
+object belongs. <i>:classObject()</i> returns the class object of an
+instance object. This method is needed to determined whether two objects
+belong to the same class:
+
+</p><pre class="Code">   objectA := Get():new()
+   objectB := TBrowse():new()
+   objectC := Get():new()
+
+   ? objectA:classObject() == objectB:classObject() // result: .F.
+   ? objectB:className()                            // result: TBrowse
+
+   ? objectA:classObject() == objectC:classObject() // result: .T.
+   ? objectA:className()                            // result: Get
+
+   ? objectA == objectC                             // result: .F.
+</pre>
+<p class="Para"><i>:className()</i> and <i>:classObject()</i> are class methods. The
+example demonstrates that instances of a class redirect the messages
+that call class methods to the class object. When the message for a
+class method is sent to an instance object, this message is redirected
+to the class object because each instance object knows "its" class
+object.
+</p></div><!-- id="content" -->
+</body>
+</html>

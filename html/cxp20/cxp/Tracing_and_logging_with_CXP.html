@@ -1,0 +1,123 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Tracing and logging with CXP</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="CXP-00410-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CJQ";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="CXP-00420-0000" href="Debugging_a_CXP_page.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="CXP-00400-0000" href="Error_management_walkthrough.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Tracing and logging with CXP</span>
+<p class="Para">CXP comes with integrated logging facilities. The CxpAbstractPage class from which all
+of your CXP pages are derived from provides a <a id="CXP-00560-2110" href="CxpAbstractPage()$Trace().html">:trace()</a>
+method used to output data to a log file.
+</p><p class="Para">All CXP-specific log files are located in \ProgramData\Alaska Software\logfiles\cxp20\.
+CXP creates one log file per day. An exemplary log entry is shown below:
+</p><pre class="Code">2018-07-30 13:48:37.587 23348:001 [info] Cxp-request-start(10) cpu(3)
+2018-07-30 13:48:37.588 23348:001 [info] Global-Config-Loaded: c:\inetpub\wwwroot\global.config
+2018-07-30 13:48:37.593 23348:001 [info] CxpApplication:FindClassObject(URL:/index.cxp)
+2018-07-30 13:48:37.615 23348:001 [info] Cxp-request-end Elapsed(28ms)
+</pre>
+<p class="Para">The log output above is the minimum output of a single CXP page execution if tracing is disabled. The
+first line shows the number of requests previously serviced by this cxp-worker process as well as the
+the CPU the worker is currently using. The next log entry specifies the global config used 
+for the CXP page execution followed by the CXP page URL.
+Finally, the time required for processing the page is written to the log file. The log file format 
+used and its columns are described below:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">CXP log file columns</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Column</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>Date</td>
+<td>Date of log entry in ISO format.</td>
+</tr>
+
+<tr>
+<td>Time</td>
+<td>Time including milliseconds in 24h format.</td>
+</tr>
+
+<tr>
+<td>Process:Thread</td>
+<td>Id of process and Xbase++ thread which generated the log entry.</td>
+</tr>
+
+<tr>
+<td>[info]</td>
+<td>Log entry classification. Possible values are info/warning/error.</td>
+</tr>
+
+<tr>
+<td>Text</td>
+<td>The log message can have any length.</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">Tracing is the ability of the cxp-worker to document via logging the process of receiving HTTP requests
+and processing the corresponding CXP page. The more complex your web application is, the more helpful 
+the logging information becomes since it provides detailed information about the individual steps 
+performed for processing your requests.
+</p><p class="Para">It is considered good practice to use the tracing capability for documenting the workflow inside your 
+web application. By default, tracing is disabled. To enable tracing, add the trace attribute to the
+page directive of your CXP page as shown below:
+</p><pre class="Code">&lt;%#page layout="/site.layout" trace="yes"%&gt;
+...
+</pre>
+<p class="Para">Alternatively, you can manage tracing at a global level via the buildmanager 
+settings in the global.config file.
+</p><pre class="Code">&lt;buildmanager&gt;
+  &lt;behaviour trace="yes" clean="no"/&gt;
+&lt;/buildmanager&gt;
+</pre>
+</div><!-- id="content" -->
+</body>
+</html>

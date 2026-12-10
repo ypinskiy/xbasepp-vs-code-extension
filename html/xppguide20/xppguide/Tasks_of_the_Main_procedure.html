@@ -1,0 +1,169 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Tasks of the Main procedure</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-01360-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BGD";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-01370-0000" href="A_DataDialog_class_for_integrating_databases.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-01350-0000" href="The_menu_system_of_an_application.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Tasks of the Main procedure</span>
+<a id="GUD-01360-0010"></a><p class="Para">
+After the application window including the menu system has been created
+in AppSys(), program execution continues in the Main procedure
+(assuming there is no other INIT PROCEDURE). At the start of the Main
+procedure all conditions required for an error free run of the GUI
+application should be checked. For example, this might include testing
+for the existence of all required files, creating index files that are
+not available and initialization of variables required throughout the
+application (PUBLIC variables). Retrieving configuration variables
+using the command RESTORE FROM should also generally occur within the
+Main procedure before the program goes into the event loop. The event
+loop performs the central task of the Main procedure. In this loop,
+events are retrieved and sent on to the addressee. The following
+program code is from the MDIDEMO.PRG file and shows some of what needs
+to be included in the Main procedure or in functions called by the Main
+procedure.
+
+</p><p class="Para"><b>Note:</b> The example is not intended to cover all aspects
+that might be included in a Main procedure.
+
+</p><pre class="Code">   #include "Gra.ch"
+   #include "Xbp.ch"
+   #include "AppEvent.ch"
+   #include "Mdidemo.ch"
+
+   ********************************************************************
+   * Main procedure and event loop
+   ********************************************************************
+   PROCEDURE Main
+      LOCAL nEvent, mp1, mp2, oXbp
+      FIELD CUSTNO, LASTNAME, FIRSTNAME, PARTNO, PARTNAME
+
+      // Check index files and create them if not existing
+      IF ! AllFilesExist( { "CUSTA.NTX", "CUSTB.NTX", ;
+                            "PARTA.NTX", "PARTB.NTX"  } )
+         USE Customer EXCLUSIVE
+         INDEX ON CustNo                    TO CustA
+         INDEX ON Upper(LastName+Firstname) TO CustB
+
+         USE Parts EXCLUSIVE
+         INDEX ON Upper(PartNo)    TO PartA
+         INDEX ON Upper(PartName)  TO PartB
+
+         CLOSE DATABASE
+      ENDIF
+
+      SET DELETED ON
+
+      // Infinite loop. The program is terminated in AppQuit()
+      DO WHILE .T.
+         nEvent := AppEvent( @mp1, @mp2, @oXbp )
+         oXbp:handleEvent( nEvent, mp1, mp2 )
+      ENDDO
+   RETURN
+
+   ********************************************************************
+   * Check if all files of the array 'aFiles' exist
+   ********************************************************************
+   FUNCTION AllFilesExist( aFiles )
+      LOCAL lExist := .T., i:=0, imax := Len(aFiles)
+
+      DO WHILE ++i &lt;= imax .AND. lExist
+         lExist := File( aFiles[i] )
+      ENDDO
+   RETURN lExist
+</pre>
+<p class="Para">In this example, the Main procedure simply tests whether all the index
+files exist and recreates the index files if any are not found. The
+existence of the files is tested in the function AllFilesExist(). When
+this is complete, the Main procedure enters an infinite loop that reads
+events from the queue using AppEvent() and sends them on to the
+addressee by calling the addressee's method <i>:handleEvent()</i>.
+</p><p class="Para">Looking at this implementation, the inevitable question is: Where and
+how is the program terminated? The infinite loop in the Main procedure
+cannot be terminated based on its condition DO WHILE .T.. A separate
+routine is used to terminate the program. The code for this routine is
+shown below:
+
+</p><pre class="Code">   ********************************************************************
+   * Routine to terminate the program
+   ********************************************************************
+   PROCEDURE AppQuit()
+      LOCAL nButton
+
+      nButton := ConfirmBox( , ;
+                    "Do you really want to quit ?", ;
+                    "Quit", ;
+                     XBPMB_YESNO , ;
+                     XBPMB_QUESTION+XBPMB_APPMODAL+XBPMB_MOVEABLE )
+
+      IF nButton == XBPMB_RET_YES
+         COMMIT
+         CLOSE ALL
+         QUIT
+      ENDIF
+
+   RETURN
+</pre>
+<a id="GUD-01360-0070"></a><p class="Para">
+In the termination routine AppQuit(), confirmation that the program
+should actually be terminated is received from the user via the
+ConfirmBox() function. If the application is to be terminated, all data
+buffers are written back into the files and all database are closed
+using CLOSE ALL. The command QUIT then terminates the program. If the
+user does not confirm that the program should be terminated, the
+infinite loop in the Main procedure is continued.
+</p><p class="Para">It is generally recommended that the source code for a GUI application be
+broken down into three sections: program start, program execution and
+program end. The program start is contained in AppSys() and the program
+code executed within the Main procedure prior to the event loop. The
+event loop itself is the program execution. Often within this loop the
+program code that was generated in MenuCreate() during program start up
+is called by the menu system. Program termination occurs in the user
+defined procedure AppQuit(), where verification by the user can be
+requested and any data can be saved.
+</p><p class="Para">There are only two places in a program where the procedure AppQuit() is
+called. AppQuit() is generally called from a menu item and from a
+callback code block or from a callback method. The next two lines
+illustrate this:
+
+</p><pre class="Code">   oMenu:addItem( {"~Quit", {|| AppQuit() } } )
+   oDialog:close := {|| AppQuit() }
+</pre>
+<p class="Para">In the first line, AppQuit() is executed after a menu item is selected
+so there must obviously be a menu containing a menu item to terminate
+the application. The second line defines a callback code block for the
+dialog window to execute after the system menu icon of the dialog
+window is double clicked or the "Close" menu item is selected in the
+system menu of the window. Generally, the routine for terminating a GUI
+application should be available in the menu of the application as well
+as in response to the xbeP_Close event.
+</p></div><!-- id="content" -->
+</body>
+</html>

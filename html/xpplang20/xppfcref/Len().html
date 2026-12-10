@@ -1,0 +1,171 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Len()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-06200-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-06210-0000" href="Like().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-06190-0000" href="Left().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="Len().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="Len().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('Len().html#Example')">Example</a>
+</li>
+<li>
+<a href="Len().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">Len()</h1>
+<a id="REF-06200-0010"></a><p class="descr">Determines the length of a character string or an array.
+
+</p>
+<a name="syntax" /><pre class="Syntax">Len( &lt;cString&gt; | &lt;aArray&gt; | &lt;oObject&gt; ) --&gt; nCount
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cString&gt;
+</dt><dd><p class="Para"><i>&lt;cString&gt;</i> is a character string whose length is determined.
+</p></dd><dt> &lt;aArray&gt;
+</dt><dd><p class="Para"><i>&lt;aArray&gt;</i> is an array whose size (number of elements) is determined.
+</p></dd><dt>&lt;oObject&gt;
+</dt><dd><p class="Para"><i>&lt;oObject&gt;</i> is an object whose number of exported instance member variables is determined.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">Len() returns an integer numeric value. The function returns zero if the parameter contains no elements.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The Len() function returns the number of elements of the passed parameter.
+If a character string is
+passed, each character of a character string is counted, including
+Chr(0). An empty character string (a null string "") has the length
+zero.
+</p><p class="Para">If an array is passed, Len() determines the number of elements in the
+first dimension of the array. To determine the total number of array
+elements in a multi-dimensional array, each subarray must be passed to
+the function Len() and the return values must be totaled. An empty array has the
+length zero.
+</p><p class="Para">If an object is passed, Len() determines the object's exported instance member
+variables and returns their count. If the object has no instance member
+variables or if they are protected or hidden, the function returns zero.
+</p>
+<h3 class="Heading" id="REF-06200-0150"><a name="Example">Len() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example shows various results of the function Len().
+
+   PROCEDURE Main
+      LOCAL oObj
+
+      ? Len("Xbase++")                 // result: 7
+      ? Len("")                        // result: 0
+      ? Len(Chr(0))                    // result: 1
+      ? Len( SaveScreen() )            // result: 4000
+
+      ? Len( {1,2,3,4,5}   )           // result: 5
+      ? Len( {1,2,{3,4,5}} )           // result: 3
+
+      oObj := DataObject():new()
+      oObj:var1 := "Test"
+      oObj:var2 := 12
+      ? Len( oObj )                    // result: 2
+   RETURN
+</pre><h3 class="Heading" id="REF-06200-0160"><a name="Example">Len() and FOR...NEXT </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-06200-0160"></a><pre class="Code">// The example shows one of the most frequent uses of Len()
+// with an array. It is used to determine the end of a FOR...NEXT
+// loop. In the example the field names and contents of a
+// data record are displayed.
+
+   PROCEDURE Main
+      LOCAL aStruct, n, nEnd
+      USE Address NEW
+
+      aStruct := DbStruct()
+      nEnd    := Len( aStruct )
+
+      FOR n := 1 TO nEnd
+         ? aStruct[n,1], ":", FieldGet(n)
+      NEXT
+
+      USE
+   RETURN
+</pre><h3 class="Heading" id="REF-06200-0170"><a name="Example">Total number of elements in a multi-dimensional array </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-06200-0170"></a><pre class="Code">// In this example the total number of elements in a
+// multi-dimensional array is determined.
+
+   PROCEDURE Main
+
+      ? TotalElements( Directory() )
+
+   RETURN
+
+   FUNCTION TotalElements( aArray )
+      LOCAL n, nLen, nTotal
+
+      nLen   := Len( aArray )
+      nTotal := 0
+
+      FOR n := 1 TO nLen
+         IF Valtype( aArray[n] ) == "A"
+            nTotal += TotalElements( aArray[n] )
+         ELSE
+            nTotal ++
+         ENDIF
+      NEXT
+
+   RETURN nTotal
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="AAdd().html">AAdd()</a>
+<br>
+<a href="ASize().html">ASize()</a>
+<br>
+<a href="LTrim().html">LTrim()</a>
+<br>
+<a href="RTrim().html">RTrim()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

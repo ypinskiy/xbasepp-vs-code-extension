@@ -1,0 +1,98 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Field variables - code example</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-00470-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BGR";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-00480-0000" href="Control_structures.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-00460-0000" href="Dynamic_memory_variables_code_example.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Field variables - code example</span>
+<a id="REF-00470-0010"></a><p class="Para">
+Declaration of a dynamic variable using <i>FIELD</i> assures that a
+variable in the visibility scope of the declaration always references a
+field variable and not a memory variable. The declaration <i>FIELD</i>,
+like <i>STATIC</i> and <i>MEMVAR</i>, is valid for the entire file if it
+appears before the first declaration of a function or procedure at the
+very beginning of a program file. If it appears after the keyword
+<i>FUNCTION</i> or <i>PROCEDURE</i>, it is valid only within the context of
+that function or procedure.
+</p><p class="Para">Using <i>FIELD</i>, conflicts can occur when a memory variable and a field
+variable have the same identifier. An example of such a conflict is
+shown in the following program lines:
+
+</p><pre class="Code">   **************
+   PROCEDURE Main
+      MEMVAR Name
+
+      PRIVATE Name := "Alaska Software"
+
+      ? Name                          // result: Alaska Software
+      Proc1()
+
+   RETURN
+
+   ***************
+   PROCEDURE Proc1
+      FIELD Name                      // declare field variable
+
+      USE Address                     // open file via DatabaseEngine
+      ? Name                          // result: Miller
+      ? MEMVAR-&gt;Name                  // result: Alaska Software
+      USE
+
+   RETURN
+</pre>
+<p class="Para">Such conflicts can generally be avoided by careful selection of variable
+identifiers or by using the alias operator -&gt; (see the
+section <a id="REF-00630-0000" href="Alias_operator.html">"Alias Operator"</a> in the
+chapter "Procedures, Functions and Special Operators").
+</p><p class="Para">When an undeclared and uninitialized variable appears in a program at
+runtime, by default an attempt is made to access a field variable with
+this identifier. Note the following example:
+
+</p><pre class="Code">   PROCEDURE Main
+
+      USE Address             // open file via DatabaseEngine
+      ? LName                 // result: Miller
+      CLOSE Address           // close file
+      ? LName                 // runtime error
+
+   RETURN
+</pre>
+<p class="Para">Typically, field variables are generally not declared but memory
+variables are always declared. Field variables are always dynamic
+variables and when there are ambiguous variables at runtime, the field
+variable is accessed (unless the compiler toggle /V is used to indicate
+that the memory variable is accessed in these cases). Safer and more
+readable access to field variables generally occurs using the alias
+operator provided especially for programming with field variables.
+
+</p></div><!-- id="content" -->
+</body>
+</html>

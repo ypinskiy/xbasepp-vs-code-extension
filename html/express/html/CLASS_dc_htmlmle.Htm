@@ -1,0 +1,67 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_htmlmle()</h2>
+<h3>A class for creating a MEMO window in HTML</h3>
+DC_HtmlMle() is a class for creating HTML textarea
+elements.  The :writeHtml() method returns the source code 
+of the TEXTAREA tag.
+
+<h3>Syntax:</h3><pre>DC_HtmlMle():new( [ &#060oParent&#062 ], ;
+                   &#060aGetListItem&#062 ) -&#062 self
+</pre>
+<h3>Arguments:</h3><pre>&#060oParent&#062 is the parent object.  It must be already initialized
+and must be of the DC_Html*() class.
+
+&#060aGetListItem&#062 is the item of the GetList associated with
+this class.</pre>
+<h3>Notes:</h3>Inherits from DC_Html().Parent object may be from any DC_Html*() class.<br><br>
+<h3>Examples:</h3><pre>#include "dcdialog.ch"
+#include "dchtml.ch"
+
+FUNCTION Xtest()
+
+LOCAL i, GetList[0], oForm, oHtml, oParent, cHtml, oMainHtml, ;
+      aGetListItem, bBlock, oTable, cComment1, cComment2
+
+DCFORM OBJECT oForm
+DCTABLE OBJECT oTable PARENT oForm ROWS 2 COLUMNS 1 WIDTH '200'
+
+cComment1 := 'This is memo 1'
+cComment2 := 'This is memo 2'
+
+@ 1,1 DCMULTILINE cComment1 PARENT oTable SIZE 30,10 NAME 'Memo1'
+@ 2,1 DCMULTILINE cComment2 PARENT oTable SIZE 30,10 NAME 'Memo2'
+
+FOR i := 1 TO Len(GetList)
+  aGetListItem := GetList[i]
+  IF Valtype(bBlock := DC_GetBlock(aGetListItem[bGETLIST_PARENT])) == 'B'
+    oParent := Eval(bBlock) // get parent
+  ENDIF
+  IF aGetListItem[nGETLIST_TYPE] == GETLIST_HTMLFORM
+    oHtml := DC_HtmlForm():new(oParent,aGetListItem)
+  ELSEIF aGetListItem[nGETLIST_TYPE] == GETLIST_HTMLTABLE
+    oHtml := DC_HtmlTable():new(oParent,aGetListItem)
+  ELSEIF aGetListItem[nGETLIST_TYPE] == GETLIST_MLE
+    oHtml := DC_HtmlMle():new(oParent,aGetListItem)
+  ENDIF
+  IF Empty(oMainHtml)
+    oMainHtml := oHtml
+  ENDIF
+  IF Valtype(bBlock := DC_GetBlock(aGetListItem[bGETLIST_GROUP])) == 'B'
+    Eval(bBlock,oHtml) // anchor object to variable
+  ENDIF
+NEXT
+cHtml := oMainHtml:writeHtml()
+MemoWrit('TEST.HTM',cHtml)
+
+RETURN cHtml
+
+</pre>
+<h3>Files:</h3><pre>_DCHTML.PRG</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCREAD HTML.HTM">DCREAD HTML</A>
+   <A HREF="CLASS_dc_html.HTM">dc_html()</A>
+   <A HREF="FUNCTION_dc_readhtml.HTM">dc_readhtml()</A>
+   <A HREF="COMMANDS_DCMULTILINE.HTM">DCMULTILINE</A>
+</pre>
+</html>

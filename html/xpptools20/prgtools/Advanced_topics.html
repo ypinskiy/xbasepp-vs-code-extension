@@ -1,0 +1,265 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Advanced topics</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="TOOL-00830-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BSD";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="TOOL-00650-0000" href="Online_Help.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="TOOL-00820-0000" href="How_to_analyze_profiling_data.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">Advanced topics</span>
+<p class="Para">The utility pogram XppPat.exe provides standard information about a trace
+run that should be sufficient to answer most questions in analyzing profiler
+data. If a particular question cannot be answered by XppPat.exe, it is
+possible to program individual analyzing routines using data from the
+trace run.
+
+</p><p class="Para"><b>Raw trace data</b>
+</p><p class="Para">The PRF file contains raw trace data that can be accessed using the
+FOXDBE (default), or the DELDBE (if the option "human readable output"
+was selected in the profiler). The following code pattern can be used
+to examine raw data in a UDF:
+
+</p><pre class="Code">   #include "dmlb.ch"
+   #include "foxdbe.ch"
+
+   PROCEDURE Main
+
+     DbeLoad ( "FOXDBE" ) 
+     DbeLoad ( "CDXDBE" ) 
+     DbeBuild( "FOXCDX", "FOXDBE", "CDXDBE" ) 
+     DbeSetDefault( "FOXCDX" )
+     DbeInfo ( COMPONENT_DATA, FOXDBE_MEMOFILE_EXT, "PRV" )
+
+     /* ... */
+
+     USE Coffee.prf NEW SHARED VIA FOXCDX
+
+     /* just a sample loop */
+     DO WHILE !EOF()
+        AEval( DbStruct(), {|a,i| QQout(FieldGet(FieldPos( a[i] ))) } )
+        Qout("")
+        SKIP
+     ENDDO
+     USE 
+   RETURN
+</pre>
+<p class="Para"><b>Filtered data</b>
+</p><p class="Para">Before trace data is saved while a program runs in profiling mode,
+unneccessary data is filtered. The filtering mechanism, however, cannot
+detect BEGIN SEQUENCE/BREAK situations. To obtain all unfiltered data,
+edit the .PRI file with a simple Text-Editor like NOTEPAD and change the
+line "OPERATIONMODE=1" to "OPERATIONMODE=4105".
+
+</p><p class="Para">This disables filtering of data and extended/double trace entries are
+stored in the field 'OP':
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Unfiltered operations</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Type of operation</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>i</td>
+<td>Trace entry before entering a function</td>
+</tr>
+
+<tr>
+<td>I</td>
+<td>Trace entry when function is entered</td>
+</tr>
+
+<tr>
+<td>O</td>
+<td>Trace entry when function is about to return</td>
+</tr>
+
+<tr>
+<td>o</td>
+<td>Trace entry when function has returned</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">The unfiltered data must be interpreted differently from the filtered
+output. For instance, 'I'/'O'will only appear if subroutines were
+also compiled with /profile.
+
+
+</p><p class="Para"><b>Flushing the output file while tracing</b>
+</p><p class="Para">The normal operation mode writes all trace data into an output file,
+which will be closed when the application terminates. 
+For some reasons it might be necessary to view the trace data without
+closing the application. Adding the value of 1024 to the OPERATIONMODE
+entry in the .pri-file forces the profiler to flush out data every
+OUTFLUSHEVERY= entries to disk. 
+
+</p><p class="Para"><b>Packeting trace output file while tracing</b>
+</p><p class="Para">If not only the current data of the trace should be accessible during the
+trace, but also the latest data to be transferred over any media,
+the profiler offers the possibility to package the trace files. Add the
+value of 1024 (flush) and 2048 to the OPERATIONMODE entry in the .pri-file.
+The trace output will packeted in files, each contains OUTFLUSHEVERY
+trace entries. 
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Packeted files</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Sample file name</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>TEST.PRF</td>
+<td>trace file header packet</td>
+</tr>
+
+<tr>
+<td>TEST.PRF.000001</td>
+<td>First packet</td>
+</tr>
+
+<tr>
+<td>TEST.PRF.......</td>
+<td>other packets</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para"><b>Note:</b> Using the flush operation mode or the packet operation mode 
+causes the program to run slower on arbitrary places. Concluding
+speed results from such a trace output is quite speculative.
+The trace file is most useful to watch execution flow.
+
+</p><p class="Para">How to transfer trace packets depends on the output format. Normally,
+any packet can be removed after a copy operation. Since the binary
+output format needs to update the header after each write, it is required
+to keep the header packet, but to transfer both the current and the header
+package to be able to rebuilt a usable trace file. If you don't have a 
+need to rebuilt the trace file from the package immediately, you might
+defer the transfer of the header package.
+
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="3">Transfer options</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">file operation</td>
+
+<td class="xpprefcoltitle">human readable (DELDBE)</td>
+
+<td class="xpprefcoltitle">binary (FOXDBE)</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>copy</td>
+<td>ok</td>
+<td>ok</td>
+</tr>
+
+<tr>
+<td>delete</td>
+<td>ok</td>
+<td>ok except the header packet</td>
+</tr>
+
+<tr>
+<td>transfer and rebuilt</td>
+<td>current package</td>
+<td>current package + header package</td>
+</tr>
+
+<tr>
+<td>transfer, rebuilt later</td>
+<td>current package</td>
+<td>current package, header package later</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">The header file and the packets can be rebuilt using the copy-command:
+
+</p><pre class="Code">	copy /b TEST.PRF + TEST.PRF.000001 + TEST.PRF.000002 TESTCOMPLETE.PRF
+</pre>
+</div><!-- id="content" -->
+</body>
+</html>

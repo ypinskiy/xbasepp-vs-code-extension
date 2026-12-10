@@ -1,0 +1,157 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>AX_SetPass()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="ADS-00490-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14B1C";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="ADS-00500-0000" href="AX_TableType().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="ADS-00480-0000" href="AX_RightsCheck().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="AX_SetPass().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="AX_SetPass().html#seealso">See also</a>
+</li>
+<li>
+<a href="AX_SetPass().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">AX_SetPass()</h1>
+<a id="ADS-00490-0010"></a><p class="descr">Sets the password used for encryption/decryption operations.
+
+</p>
+<a name="syntax" /><pre class="Syntax">AX_SetPass( &lt;cPassword&gt; ) --&gt; lSuccess
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cPassword&gt;
+</dt><dd><p class="Para">In <i>&lt;cPassword&gt;</i> the character string is stored which represents the chosen
+password. Note that the string may only be up to eight characters long
+and that it is case-sensitive. This means that "HOBBIT" is
+interpreted as a different password than "Hobbit".
+</p><p class="Para">Passing an empty string ( "" ) to the function clears the password.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function returns a logical value indicating whether the password
+is successfully set ( .T. ) or if the operation failed ( .F. ). A failed
+operation causes an error code that can be retrieved via the
+<i>:getLastError()</i> method of the DacSession object.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">To initiate encryption and decryption in the current workarea, a single call
+to <i>AX_SetPass()</i> should be made.
+</p><p class="Para">After the password is successfully set, all new records appended or
+updated are encrypted before are stored.
+</p><p class="Para">Note that if a file has been encrypted without a prior call to <i>AX_SetPass()</i>,
+it also needs to be decrypted without a call of this function. If no password has
+been set, eight ASCII 0's are used for encryption and decryption.
+</p><p class="Para">To assure that the password is not easy accessible at runtime, it is stored in an
+encrypted form in memory.
+</p><p class="Para"><b>Note:</b> when a file is accidentally decrypted with a wrong password, the
+following steps are required to decrypt it properly:
+</p><p class="Para">1. Re-encrypt the table with the WRONG password. (Put it back to its former state.)
+</p><p class="Para">2. Set the CORRECT password.
+</p><p class="Para">3. Now decrypt the file with the CORRECT password.
+</p>
+<h3 class="Heading" id="ADS-00490-0170"><a name="Example"> </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">   #include "ads.ch"
+
+
+   // Install ADSDBE as default database engine.
+   PROCEDURE DbeSys
+      IF !DbeLoad( "ADSDBE" )
+         Alert( "ADSDBE could not be installed!" )
+      ENDIF
+      DbeSetDefault( "ADSDBE" )
+   RETURN
+
+
+   PROCEDURE Main
+      // Connect to database server.
+      LOCAL cConnect := "DBE=ADSDBE;SERVER=\\ALASKA\VOL1"
+      LOCAL oSession := DacSession():new( cConnect )
+
+      IF .NOT. oSession:isConnected()
+         Alert( "Connection to server could not be established!" )
+         QUIT
+      ENDIF
+
+      // Open TEST.DBF, set a password for this workarea and
+      // encrypt the table.
+      USE Test NEW EXCLUSIVE
+      AX_SetPass( "Hobbit" )
+
+      IF AX_DBFEncrypt()
+         ? "Encryption ok."
+      ELSE
+         ? "Encryption FAILED!"
+      ENDIF
+
+      // Close databases and disconnect from server.
+      DbCloseAll()
+      oSession:disconnect()
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="AX_DBFDecrypt().html">AX_DBFDecrypt()</a>
+<br>
+<a href="AX_DBFEncrypt().html">AX_DBFEncrypt()</a>
+<br>
+<a href="AX_Decrypt().html">AX_Decrypt()</a>
+<br>
+<a href="AX_Encrypt().html">AX_Encrypt()</a>
+<br>
+<a href="AX_IDType().html">AX_IDType()</a>
+<br>
+<a href="AX_TableType().html">AX_TableType()</a>
+<br>
+<a href="SET_PASSWORD_TO.html">SET PASSWORD TO</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+ADS.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+ADSUTIL.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+ADSUTIL.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,174 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Tasks of AppSys()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-01340-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BGD";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-01350-0000" href="The_menu_system_of_an_application.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-01330-0000" href="Creating_GUI_applications.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Tasks of AppSys()</span>
+<a id="GUD-01340-0010"></a><p class="Para">
+The main task of the AppSys() function is to create the application
+window. Since AppSys() is an implicit INIT PROCEDURE, it is always
+called prior to the Main procedure. The application window object
+created in AppSys() depends on the type of application. It could be an
+XbpCrt window or an XbpDialog window. In order to ensure the widest
+possible compatibility, the default AppSys() routine included in
+Xbase++ creates an XbpCrt window. When developing new GUI applications
+using Xbase++, AppSys() should generally be changed to create an
+XbpDialog window instead.  Additional tasks that must be performed only
+once at application startup can also be included in this procedure.
+This often includes creating the menu system, providing a help
+routine and initializing system wide variables or other necessary
+resources. These tasks can be accomplished before the application
+window is even visible, which allows the essential parts of the
+application to already be available when the Main procedure is called.
+
+</p><p class="Para">The first decision in implementing AppSys() is whether to use XbpCrt or
+XbpDialog windows. In the case of a GUI application, the application type
+must also be considered. The concept "application type" designates the
+kind of user interface that the application will provide. The simpler
+case is an SDI application (Single Document Interface) where the
+application consists of a single window. The alternative is an MDI
+application (Multiple Document Interface). An MDI application runs in
+multiple windows and AppSys() just creates the main window allowing the
+additional windows within the main window to be generated later in the
+program. The size of the application window generally depends on the
+application type. The application window of an SDI application can be
+smaller than that of an MDI application, since no additional windows are
+needed in an SDI application. Also, the window size of an SDI
+application can be fixed, not allowing the user to change the size. The
+size of the application window of an MDI application must be changeable
+by the user.
+</p><p class="Para">The following example is the AppSys() procedure from the file
+SDIDEMO.PRG that presents a complete example of an SDI application. The
+various tasks performed by AppSys() are demonstrated in the following
+procedure:
+</p><pre class="Code">   PROCEDURE AppSys
+      LOCAL oDlg, oXbp, aPos[2], aSize, nHeight:=400, nWidth := 615
+
+      // Get size of desktop window
+      // to center the application window
+      aSize    := SetAppWindow():currentSize()
+      aPos[1]  := Int( (aSize[1]-nWidth ) / 2 )
+      aPos[2]  := Int( (aSize[2]-nHeight) / 2 )
+
+      // Create application window
+      oDlg := XbpDialog():new()
+      oDlg:title := "Toys &amp; Fun Inc. [Xbase++ - SDI Demo]"
+      oDlg:border:= XBPDLG_THINBORDER
+      oDlg:create( ,, aPos, {nWidth, nHeight},, .F. )
+
+      // Set background color for drawing area
+      oDlg:drawingArea:SetColorBG( GRA_CLR_PALEGRAY )
+
+      // Select font
+      oDlg:drawingArea:SetFontCompoundName( "8.Help.normal" )
+
+      // Create menu system (UDF)
+      MenuCreate( oDlg:menuBar() )
+
+      // Provide online help via UDF
+      oXbp := XbpHelpLabel():new():create()
+      oXbp:helpObject := ;
+           HelpObject( "SDIDEMO.HLP", "Help for SDI demo" )
+      oDlg:helpLink := oXbp
+
+      // Display application window and set focus to it
+      oDlg:show()
+      SetAppWindow( oDlg )
+      SetAppFocus ( oDlg )
+
+   RETURN
+</pre>
+<p class="Para">In this example, a dialog window is created with the size 615 x 400
+pixels. This size allows it to be completely displayed even on a low
+resolution screen. The window is provided for an SDI application and
+has a fixed size (XBPDLG_THINBORDER). The first call to SetAppWindow()
+provides a reference to the desktop on which the application
+window is displayed. The <i>:currentSize()</i> method of this object
+provides the size of the desktop window corresponding to the current
+screen resolution. This information is used to position the application
+window when the Xbase++ application is called. In the example, the
+application window is displayed centered on the screen.
+
+</p><p class="Para">After the background color for the drawing area of the dialog window is
+set, the menu system is generated in the function MenuCreate(). This
+user-defined function (UDF) receives the return value of the method
+<i>:menuBar()</i> as an argument. The <i>:menuBar()</i> method creates an
+XbpMenuBar object and installs it in the application window. The menu
+system must then be constructed in the UDF. This approach is
+recommended because the menu system construction can be performed
+before the application window is visible. The mechanics of constructing
+a menu system is described in the next section.
+
+</p><p class="Para">In this AppSys() example, the mechanism for the online help is
+implemented after the menu system is created in MenuCreate(). This
+includes the generation of an XbpHelpLabel object that is assigned to
+the instance variable <i>:helpLink</i>. The help label object references
+help information and activates the window of the online help. The
+online help window is in turn managed by an XbpHelp object which must
+be provided to the XbpHelpLabel object. This is done by assigning an
+XbpHelp object to the <i>:helpObject</i> instance variable of the
+XbpHelpLabel object. The XbpHelp object manages online help windows and
+should exist only once within an Xbase++ application. For this reason
+it is created in the user-defined function HelpObject() which is shown
+below:
+
+</p><pre class="Code">   ********************************************************************
+   * Routine to retrieve the help object. It manages the online help
+   ********************************************************************
+   FUNCTION HelpObject( cHelpFile, cTitle )
+      STATIC soHelp
+
+      IF soHelp == NIL
+         soHelp := XbpHelp():new()
+         soHelp:resGeneralHelp := IPFID_HELP_GENERAL
+         soHelp:resKeysHelp    := IPFID_HELP_KEYS
+         soHelp:create( SetAppWindow(), cHelpFile, cTitle )
+      ENDIF
+   RETURN soHelp
+</pre>
+<p class="Para">An XbpHelp object is created and stored in a STATIC variable the first
+time this function is called. The XbpHelp object manages the online help
+window of an Xbase++ application and a reference to it can be retrieved
+by calling the function HelpObject() at any point in the program. This
+allows any number of XbpHelpLabel objects to be created that always
+activate the same XbpHelp object (or the same online help).
+</p><p class="Para">The function HelpObject() needs to receive the file name for the HLP
+file and the window title for the online help. Otherwise this function
+is generic. It also uses two #define constants which reference the two
+help windows available in each application. These constants can
+only be user-defined and must be used in the source code of the online
+help as numeric IDs in order to reference the specific help window.
+
+
+</p></div><!-- id="content" -->
+</body>
+</html>

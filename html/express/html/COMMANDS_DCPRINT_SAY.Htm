@@ -1,0 +1,239 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCPRINT SAY</h2>
+<h3>Send text to printer using @..SAY style printing</h3>
+ @..DCPRINT SAY prints text at a specified row and column.
+
+<h3>Syntax:</h3><pre>[ @ &#060nRow | nil&#062, &#060nCol | nil&#062 ] DCPRINT SAY &#060uText&#062 ;   
+   [<a href=#DCPRINTSAY:PICTURE>PICTURE</a> &#060cPicture&#062] ;
+   [<a href=#DCPRINTSAY:FONT>FONT</a> &#060ocFont&#062 [CODEPAGE &#060nCodePage&#062] ] ;
+   [<a href=#DCPRINTSAY:PRINTER>PRINTER</a> &#060oPrinter&#062] ;
+   [<a href=#DCPRINTSAY:FIXED>FIXED</a>] ;
+   [<a href=#DCPRINTSAY:NOSCALE>NOSCALE</a>] [PIXEL] ;
+   [<a href=#DCPRINTSAY:ATTRIBUTE>ATTRIBUTE</a> &#060aAttr&#062] ;
+   [<a href=#DCPRINTSAY:ALIGN>ALIGN</a> &#060nAlign&#062] ;
+   [<a href=#DCPRINTSAY:OUTLINE>OUTLINE</a>] ;
+   [<a href=#DCPRINTSAY:WHEN>WHEN</a> &#060bWhen&#062] ;
+   [<a href=#DCPRINTSAY:WIDTH>WIDTH</a> &#060nWidth&#062] ;
+   [<a href=#DCPRINTSAY:COLOR>COLOR</a> &#060anColorFG&#062 [,&#060anColorBG&#062]
+
+
+  
+  
+
+</pre>
+<h3>Arguments:</h3><pre>&#060uText&#062 is any variable.
+
+&#060nRow&#062, &#060nCol&#062 are the start page coordinates to print the
+text.  These are row/column text coordinates unless the 
+<a name="DCPRINTSAY:NOSCALE"></a>NOSCALE or PIXEL parameter was used in the DCPRINT ON command 
+or the NOSCALE or PIXEL argument is used with to the @..DCPRINT SAY 
+command.  
+
+NOSCALE or PIXEL will cause coordinates NOT to be text-based.  
+Normally, coordinates are text-based and are scaled to the 
+coordinate system defined by the UNITS command.  The scaling is
+based on the SIZE clause.
+
+If &#060nRow&#062 and &#060nCol&#062 arguments are not used or are NILs then the text 
+will be printed at the current pen location which is usually the end 
+of the last item printed by @..DCPRINT SAY.  This is desirable 
+when printing concatenated text with changes in color or changes 
+in font.
+
+<a name="DCPRINTSAY:FONT"></a>FONT &#060ocFont&#062 is the font to use.  This may be a font object or
+a character string containing the font compound name.  If no
+font clause is used, then the font selected by the DCPRINT FONT
+clause will be the default. 
+
+ NOTE: To print with UNDERSCORE, use the word "Underscore" in
+       the FONT clause. ex: "12.Arial Bold Underscore".
+
+CODEPAGE &#060nCodePage&#062 is the desired code page to use with the
+prescribed font other than the default code page.
+
+<a name="DCPRINTSAY:PICTURE"></a>PICTURE &#060cPicture&#062 is any picture clause that conforms to the
+specification defined in the Xbase++ documentation for the
+TRANSFORM() function.
+
+<a name="DCPRINTSAY:FIXED"></a>FIXED will print each character of the string on the grid 
+defined by the SIZE command of the DCPRINT ON command.  FIXED
+should be used for numeric columns and strings used as heading
+separators like '-------'.
+
+<a name="DCPRINTSAY:PRINTER"></a>PRINTER &#060oPrinter&#062 is the printer object returned by the
+DCPRINT ON command or the DC_Printer() class.  If this clause
+is not used then the printer object referenced by 
+DC_PrinterObject() is the default. 
+
+<a name="DCPRINTSAY:ATTRIBUTE"></a>ATTRIBUTE &#060aAttr&#062 is an array of attributes that meets the 
+specification for string attributes such as color, mixmode,
+alignment, etc. 
+
+&#060aAttr&#062 := Array( GRA_AS_COUNT )
+
+&#060aAttr&#062 is an array whose elements contain the attributes for 
+character strings drawn by the function GraStringAt(). 
+
+#define constants of the attribute array for character strings.
+  These contants are defined in GRA.CH. 
+
+ Array element       #define | value     Default value                 
+
+ GRA_AS_COLOR        GRA_CLR_*           GRA_CLR_NEUTRAL               
+ GRA_AS_BACKCOLOR    GRA_CLR_*           GRA_CLR_BACKGROUND            
+ GRA_AS_MIXMODE      GRA_FGMIX_*         GRA_FGMIX_OVERPAINT           
+ GRA_AS_BGMIXMODE    GRA_BGMIX_*         GRA_BGMIX_LEAVEALONE          
+ GRA_AS_BOX          { nXsize, nYsize }  dependent on output device    
+ GRA_AS_ANGLE        { nX, nY }          { 1, 0 }                      
+ GRA_AS_SHEAR        { nX, nY }          { 0, 1 }                      
+
+ GRA_AS_DIRECTION    GRA_CHDIRN_*        GRA_CHDIRN_LEFTRIGHT          
+ GRA_AS_HORIZALIGN   GRA_HALIGN_*        GRA_HALIGN_LEFT                
+ GRA_AS_VERTALIGN    GRA_VALIGN_*        GRA_VALIGN_BASE               
+ GRA_AS_EXTRA        nExtra              0                             
+ GRA_AS_BREAK_EXTRA  nBreakExtra         0   
+
+<a name="DCPRINTSAY:ALIGN"></a>ALIGN &#060nAlign&#062 is used to justify the text left, center or right 
+both vertically and horizontally around the specified &#060nRow&#062 and
+&#060nCol&#062 coordinates.  &#060nAlign&#062 is a summation of define manifest
+constants from DCPRINT.CH:
+
+  Constant               Description
+  ---------------------- --------------------------------------
+  DCPRINT_ALIGN_LEFT     Justify Left (Default)
+  DCPRINT_ALIGN_BOTTOM   Justify Bottom (Default)
+  DCPRINT_ALIGN_RIGHT    Justify Right
+  DCPRINT_ALIGN_HCENTER  Justify Horizontally Centered
+  DCPRINT_ALIGN_TOP      Justify Top
+  DCPRINT_ALIGN_VCENTER  Justify Vertically Centered
+
+<a name="DCPRINTSAY:OUTLINE"></a>OUTLINE will draw a box around the text.
+
+            Ex: @ 10,10 DCPRINT SAY 'Testing' ;
+                  ALIGN DCPRINT_ALIGN_CENTER + DCPRINT_ALIGN_VCENTER
+               
+<a name="DCPRINTSAY:WHEN"></a>WHEN &#060bWhen&#062 is a condition codeblock that is evaluated before 
+the command is executed during previewing and printing from
+preview.  The DC_Printer() object is passed to the code block.
+The code block must return a logical .TRUE. to enable the command.
+
+<a name="DCPRINTSAY:WIDTH"></a>WIDTH &#060nWidth&#062 will truncate the &#060uText&#062 to fit within the
+specified width.
+
+<a name="DCPRINTSAY:COLOR"></a>COLOR &#060anColorFG&#062, &#060anColorBG&#062 is the foreground and background 
+color.  Arguments may be numeric GRA* values as defined in GRA.CH
+or an array of three (3) numeric variables representing the
+Red, Green and Blue components of a RGB color (0-255).
+
+</pre>
+<h3>Notes:</h3> The @..DCPRINT SAY command uses the :AtSay() method of the printer object.  This method looks at the current  ::nPage instance variable and compares it to the ::nFrom  value and the ::nTo value.  If the current page is outside  the range selected by the user, then no output will be sent to the printer.
+<h3>Examples:</h3><pre>#include "dcprint.ch"
+
+PROCEDURE XTest( lPreview )
+
+LOCAL aFor_Sale, oPrinter, i, nLineCount, cMemo, cMemoLine, cScrn
+
+lPreview := IIF( Valtype(lPreview)='L',lPreview,.t.)
+
+USE collect NEW
+
+aFor_Sale := { 'No','Yes','Not Sure' }
+
+BEGIN SEQUENCE
+
+IF lPreview
+  DCPRINT ON SIZE 60,100 TO oPrinter FONT '12.Courier' PREVIEW
+ELSE
+  DCPRINT ON SIZE 60,100 TO oPrinter FONT '12.Courier'
+ENDIF
+
+IF Valtype(oPrinter) # 'O' .OR. !oPrinter:lActive
+  BREAK
+ENDIF
+
+DC_Gui(.t.)
+
+IF !lPreview
+  cScrn := DC_WaitOn()
+ENDIF
+
+DO WHILE !Eof()
+
+  @ 2,0,20,45 DCPRINT BITMAP COLLECT-&#062bitmap1
+  @ 2,50,20,95 DCPRINT BITMAP COLLECT-&#062bitmap2
+
+  DCPRINT FONT '12.Courier'
+
+  @ 23, 5, 37, 90 DCPRINT BOX
+
+
+  aAttr := Array(GRA_AS_COUNT)
+  aAttr[GRA_AS_COLOR] := GRA_CLR_BLUE
+
+  @ 24,10 DCPRINT SAY '    Description:' ATTR aAttr
+  @ 25,10 DCPRINT SAY '           Type:'
+  @ 26,10 DCPRINT SAY '       Sub-Type:'
+  @ 27,10 DCPRINT SAY '      Condition:'
+  @ 28,10 DCPRINT SAY '       Location:'
+  @ 29,10 DCPRINT SAY '      For Sale?:'
+  @ 30,10 DCPRINT SAY '  Original Date:'
+  @ 31,10 DCPRINT SAY '  Acquired Date:'
+  @ 32,10 DCPRINT SAY ' Original Price:'
+  @ 33,10 DCPRINT SAY 'Appraised Value:'
+  @ 34,10 DCPRINT SAY '       Comments:'
+  @ 35,10 DCPRINT SAY '      Bit Map 1:'
+  @ 36,10 DCPRINT SAY '      Bit Map 2:'
+
+  DCPRINT FONT '14.Terminal'
+
+  @ 24,32 DCPRINT SAY COLLECT-&#062descrip
+  @ 25,32 DCPRINT SAY COLLECT-&#062type
+  @ 26,32 DCPRINT SAY COLLECT-&#062sub_type
+  @ 27,32 DCPRINT SAY COLLECT-&#062condition
+  @ 28,32 DCPRINT SAY COLLECT-&#062location
+  @ 29,32 DCPRINT SAY aFor_Sale[COLLECT-&#062for_sale+1]
+  @ 30,32 DCPRINT SAY COLLECT-&#062date_orig
+  @ 31,32 DCPRINT SAY COLLECT-&#062date_acqu
+  @ 32,32 DCPRINT SAY COLLECT-&#062orig_price
+  @ 33,32 DCPRINT SAY COLLECT-&#062appr_value
+  @ 34,32 DCPRINT SAY COLLECT-&#062comments
+  @ 35,32 DCPRINT SAY COLLECT-&#062bitmap1
+  @ 36,32 DCPRINT SAY COLLECT-&#062bitmap2
+
+  DCPRINT FONT '12.Arial'
+
+  cMemo := Alltrim(COLLECT-&#062memo)
+  nLineCount := MLCount(cMemo)
+  FOR i := 1 TO nLineCount - 1
+    cMemoLine := MemoLine( cMemo, nil, i )
+    IF Empty(cMemoLine)
+      EXIT
+    ENDIF
+    @ 40+i,10 DCPRINT SAY cMemoLine
+  NEXT
+
+  DCPRINT EJECT
+
+  SKIP
+
+ENDDO
+
+IF !lPreview
+  DC_Impl(cScrn)
+ENDIF
+
+END SEQUENCE
+
+DCPRINT OFF
+
+RETURN
+
+
+</pre>
+<h3>Files:</h3><pre>DCPRINT.CH</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCRIGHTPRINT SAY.HTM">DCRIGHTPRINT SAY</A>
+   <A HREF="COMMANDS_DCPRINT ON.HTM">DCPRINT ON</A>
+</pre>
+</html>

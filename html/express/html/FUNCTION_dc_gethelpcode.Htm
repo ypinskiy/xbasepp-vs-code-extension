@@ -1,0 +1,62 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_gethelpcode()</h2>
+<h3>Return the Help Code of an object</h3>
+ DC_GETHELPCODE() is used to return the Help Code from the 
+ GetList that is associated with a specified object.  Help Codes
+ are associated with objects created by DC* commands by using
+ the HELPCODE &#060cHelpCode&#062 clause of the command.  Context-Sensitive
+ Help systems require that when a Help Request for an object 
+ does not return a Help Code (because one has not been assigned),
+ then the help code of the parent of that object should be
+ returned.  DC_GetHelpCode() walks up the tree until it finds a
+ Help Code.  If no Help Code is found then the returned value is
+ a NIL.<br><br>
+ <br><br>
+
+<h3>Syntax:</h3><pre>DC_GetHelpCode ( <a href=#dc_gethelpcode:oXbp>&#060oXbp&#062</a>, ;
+                 [@<a href=#dc_gethelpcode:aGetList>&#060aGetList&#062</a>], ;
+                 [@<a href=#dc_gethelpcode:aGetListItem>&#060aGetListItem&#062</a>] ) -&#062 cHelpCode
+
+
+</pre>
+<h3>Returns:</h3><pre>A Character String.
+
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_gethelpcode:oXbp"></a>&#060oXbp&#062 is a pointer to any object that was created by DC_ReadGui().
+
+<a name="dc_gethelpcode:aGetList"></a>@&#060aGetList&#062 is a variable, passed by reference, to store a pointer
+to the GetList that is associated with the object.
+
+<a name="dc_gethelpcode:aGetListItem"></a>@&#060aGetListItem&#062 is a variable, passed by reference, to store a
+pointer to the GetList Item that is associated with the object.
+
+
+
+
+</pre>
+<h3>Examples:</h3><pre> -- Example 1 --
+
+
+ #include 'dcdialog.ch'
+
+ PROCEDURE XTest()
+
+ LOCAL oStatic, oDate, dDate := Date()
+
+ @ 1,1 DCSTATIC TYPE XBPSTATIC_TYPE_RECESSEDBOX SIZE 30,5 ;
+       OBJECT oStatic HELPCODE 'MYAPP.STATIC'
+
+ @ 2,2 DCSAY 'Date' GET dDate GETOBJECT oDate
+
+ @ 7,1 DCPUSHBUTTON CAPTION 'Get Help' SIZE 10 ;
+       ACTION {||DC_DebugQout({DC_GetHelpCode(oDate)})}
+
+ DCREAD GUI FIT
+
+ RETURN nil</pre>
+<h3>Files:</h3><pre>_DCGETBX.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_getproperty.HTM">dc_getproperty()</A>
+</pre>
+</html>

@@ -1,0 +1,177 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>DbList()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-04220-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-04230-0000" href="DbLocate().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-04210-0000" href="DbJoin().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="DbList().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="DbList().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('DbList().html#Example')">Example</a>
+</li>
+<li>
+<a href="DbList().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">DbList()</h1>
+<a id="REF-04220-0010"></a><p class="descr">Displays records from a work area.
+
+</p>
+<a name="syntax" /><pre class="Syntax">DbList( [&lt;aCodeblocks&gt;], ;
+        [&lt;lNoRecno&gt;], ;
+        [&lt;lAll&gt;], ;
+        [&lt;bForCondition&gt;], ;
+        [&lt;bWhileCondition&gt;], ;
+        [&lt;nCount&gt;], ;
+        [&lt;xRecordID&gt;], ;
+        [&lt;lRest&gt;], ;
+        [&lt;lPrint&gt;], ;
+        [&lt;cFilename&gt;] ) --&gt; NIL
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;aCodeblocks&gt;
+</dt><dd><p class="Para"><i>&lt;aCodeblocks&gt;</i> is an optional array of code blocks. Each code block
+in the array is evaluated for each record. The return value of each
+code block is displayed. If no array is specified, the function lists
+all fields.
+</p></dd><dt>&lt;lNoRecno&gt;
+</dt><dd><p class="Para"><i>&lt;lNoRecno&gt;</i> is an optional logical value which indicates whether the
+record number is displayed. The default is .F. (false), meaning the
+record number is displayed.
+</p></dd><dt>&lt;lAll&gt;
+</dt><dd><p class="Para"><i>&lt;lAll&gt;</i> is a logical value specifying whether the code blocks in
+<i>&lt;aCodeblocks&gt;</i> are to be evaluated for all records. The default
+value is .T. (true). If the value .F. (false) is specified, the code
+blocks in the array are evaluated only for the current record,
+unless <i>&lt;nCount&gt;</i> is specified. If <i>&lt;nCount&gt;</i> is specified, the
+code blocks are evaluated for <i>&lt;nCount&gt;</i> records.
+</p></dd><dt>&lt;bForCondition&gt;
+</dt><dd><p class="Para"><i>&lt;bForCondition&gt;</i> is an optional code block containing a condition as
+a logical expression. The code blocks in <i>&lt;aCodeblocks&gt;</i> are only
+evaluated for those records where <i>&lt;bForCondition&gt;</i> returns the
+value .T. (true).
+</p></dd><dt>&lt;bWhileCondition&gt;
+</dt><dd><p class="Para"><i>&lt;bWhileCondition&gt;</i> is an optional code block containing a condition
+as a logical expression. As long as this code block returns the value
+.T. (true), the code blocks in <i>&lt;aCodeblocks&gt;</i> are evaluated. The
+operation is terminated as soon as <i>&lt;bWhileCondition&gt;</i> provides the
+value .F.(false).
+</p></dd><dt>&lt;nCount&gt;
+</dt><dd><p class="Para"><i>&lt;nCount&gt;</i> optionally specifies the number of records for which
+the code blocks in <i>&lt;aCodeblocks&gt;</i> are evaluated.
+</p></dd><dt>&lt;xRecordID&gt;
+</dt><dd><p class="Para"><i>&lt;xRecordID&gt;</i> is an optional record ID (for DBF files it is the
+record number). If it is specified, the code blocks in
+<i>&lt;aCodeblocks&gt;</i> are evaluated beginning with this record.
+</p></dd><dt>&lt;lRest&gt;
+</dt><dd><p class="Para">The logical value <i>&lt;lRest&gt;</i> optionally specifies whether the code
+blocks in <i>&lt;aCodeblocks&gt;</i> are evaluated for all records in a
+work area (<i>&lt;lRest&gt;==.F.</i>), or only from the current to the last data
+record (<i>&lt;lRest&gt;==.T.</i>). The default value is .F. (false).
+</p></dd><dt>&lt;lPrint&gt;
+</dt><dd><p class="Para">If the value .T. (true) is specified for <i>&lt;lPrint&gt;</i>, the output of
+the return values of the code blocks is also sent to the printer. The
+default value is .F. (false), meaning that the return values are only
+displayed on the screen.
+</p></dd><dt>&lt;cFilename&gt;
+</dt><dd><p class="Para"><i>&lt;cFilename&gt;</i> is a character string containing the name of the file
+where the printer output is sent. For this to work, <i>&lt;lPrint&gt;</i> must
+contain the value .T. (true). A new file is created. If a file by this
+name already exists, it is overwritten without warning.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of DbList() is always NIL.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The function DbList() provides a simple way to display a table of data
+from a work area. The data display is specified to the function in the
+form of an array containing code blocks in each element. The code blocks
+are evaluated for each record and the return values are displayed
+on the screen. Output to a printer or file can also be specified. In
+order to suppress the screen display, screen output must be turned off
+using SET CONSOLE OFF before the call to DbList().
+</p><p class="Para">The number of records for which the code blocks are evaluated can
+be limited by additional parameters. If DbList() is called without
+parameters, the function displays all fields of all records in the
+current work area on the screen. An asterisk * is displayed at the
+beginning of the line for each record marked as deleted, as long as
+SET DELETED is turned OFF.
+</p><p class="Para"><b>Note:</b> DbList() is used for the implementation of the two commands
+DISPLAY and LIST.
+</p>
+<h3 class="Heading" id="REF-04220-0290"><a name="Example">DbList() </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example lists all items from a 'supply on hand' inventory
+// file where the count in the supply is less than the minimum
+// inventory level. The output is sent to a file listing
+// reorders.
+   PROCEDURE Main
+      LOCAL aArray
+      DbUseArea( .T.,,"Supply" )
+
+      aArray := { ;
+         {|| FIELD-&gt;ItemNo   } , ;
+         {|| FIELD-&gt;Item     } , ;
+         {|| FIELD-&gt;Count    } , ;
+         {|| FIELD-&gt;MinLevel }   ;
+      }
+
+      DbList( aArray, .T., .T., ;
+              {|| FIELD-&gt;InStock &lt; FIELD-&gt;MinInventory },,,,,;
+              .T., "Order.txt" )
+      DbCloseArea()
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="DbEval().html">DbEval()</a>
+<br>
+<a href="DISPLAY.html">DISPLAY</a>
+<br>
+<a href="LIST.html">LIST</a>
+<br>
+<a href="QOut()_QQOut().html">QOut() | QQOut()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

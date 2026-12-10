@@ -1,0 +1,313 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>MlCtoPos()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-06400-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-06410-0000" href="MlPos().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-06390-0000" href="MlCount().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="MlCtoPos().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="MlCtoPos().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('MlCtoPos().html#Example')">Example</a>
+</li>
+<li>
+<a href="MlCtoPos().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">MlCtoPos()</h1>
+<a id="REF-06400-0010"></a><p class="descr">Determines the position of a character in a formatted character string.
+
+</p>
+<a name="syntax" /><pre class="Syntax">MlCtoPos( &lt;cString&gt;  , ;
+          &lt;nLineLen&gt; , ;
+          &lt;nRow&gt;     , ;
+          &lt;nCol&gt;     , ;
+         [&lt;nTabSize&gt;], ;
+         [&lt;lWrap&gt;]     ) --&gt; nPosition
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cString&gt;
+</dt><dd><p class="Para"><i>&lt;cString&gt;</i> is a character string which may contain formatting
+characters like tab (Chr(9)) or return (Chr(13)+Chr(10)).
+</p></dd><dt>&lt;nLineLen&gt;
+</dt><dd><p class="Para"><i>&lt;nLineLen&gt;</i> is an integer numeric value specifying the maximum
+length of a line in <i>&lt;cString&gt;</i>.
+</p></dd><dt>&lt;nRow&gt;
+</dt><dd><p class="Para"><i>&lt;nRow&gt;</i> specifies the row in which the character is found. The row
+counter begins with one.
+</p></dd><dt>&lt;nCol&gt;
+</dt><dd><p class="Para"><i>&lt;nCol&gt;</i> specifies the column within the row in which the character
+is found. The column counter begins with zero.
+</p></dd><dt>&lt;nTabSize&gt;
+</dt><dd><p class="Para">The tab size is indicated by <i>&lt;nTabSize&gt;</i>. The default value is four
+characters per tab. The tab size must be smaller than
+<i>&lt;nLineLen&gt; - 1</i>.
+</p></dd><dt>&lt;lWrap&gt;
+</dt><dd><p class="Para">The logical value for <i>&lt;lWrap&gt;</i> indicates whether automatic word wrap
+is taken into consideration. The default value is .T. (true) which
+indicates that automatic word wrapping is taken into consideration. When
+the value .F. (false) is specified, word wrap is not taken into
+consideration.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The function MlCtoPos() calculates the position of a character in the
+formatted character string <i>&lt;cString&gt;</i> based on the specified row and
+column. The character position counter begins with the value one.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The memo function MlCtoPos() determines the exact position of a
+character in a formatted character string based on row and column
+position within the text. Formatting characters like tab (Chr(9)) and
+return are considered in determining the return value. The row position
+begins with the value one and the column position begins with zero. The
+counter for the return value (position of the character in
+<i>&lt;cString&gt;</i>) begins with one. Further processing can be performed
+using SubStr() based on this position.
+</p><p class="Para">The function MlCtoPos() is often used with MPostoLc(). For example,
+these functions might be used to program text search routines for
+MemoEdit().
+</p>
+<h3 class="Heading" id="REF-06400-0200"><a name="Example">Search routine for MemoEdit() </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-06400-0200"></a><pre class="Code">// The example shows an extensive MemoEdit() routine using a
+// user function. From the user function a search routine
+// can be started with Alt+S. In the UDF MemoSeek(), a search
+// expression is input by the user. When the expression
+// is found, the cursor is positioned in the MemoEdit() text buffer
+// on the first character in the search expression. Note the
+// STATIC file-wide variables.
+
+   #include "Inkey.ch"
+   #include "Setcurs.ch"
+   #include "Memoedit.ch"
+
+   STATIC snWinRow , snWinCol, snBuffRow, snBuffCol
+   STATIC snTop    , snLeft  , snBottom , snRight
+
+   STATIC slExit    := .F.
+   STATIC snTabsize := 3
+   STATIC snLineLen := 128
+
+   **************
+   PROCEDURE Main
+
+      ? FileEdit( "TEST.PRG", 2, 2, 22, 76 )
+      Inkey(0)
+
+   RETURN
+
+   *****************
+   FUNCTION FileEdit( cFilename, nTop, nLeft, nBottom, nRight )
+      LOCAL lUpdated := .F.
+      LOCAL cString  := MemoRead( cFilename )
+      LOCAL cScreen  := SaveScreen( nTop, nLeft, nBottom, nRight )
+
+      snTop     :=  nTop    + 1    // initialize
+      snLeft    :=  nLeft   + 1    // static variables
+      snBottom  :=  nBottom - 1
+      snRight   :=  nRight  - 1
+      snWinRow  :=  0
+      snWinCol  :=  0
+      snBuffRow :=  1
+      snBuffCol :=  0
+      slExit    := .F.
+
+      SET SCOREBOARD OFF
+
+      DO WHILE .NOT. slExit
+                                   // display box with title
+         DispBox( nTop, nLeft, nBottom, nRight, 2 )
+         @ nTop, nLeft+1 SAY ;
+                 PadC(cFileName, nRight-nLeft-1, Chr(205) )
+
+                                   // edit text
+         cString := MemoEdit( cString    , ;
+                              snTop      , ;
+                              snLeft     , ;
+                              snBottom   , ;
+                              snRight    , ;
+                              .T.        , ;
+                              "UserFunc" , ;
+                              snLineLen  , ;
+                              snTabSize  , ;
+                              snBuffRow  , ;
+                              snBuffCol  , ;
+                              snWinRow   , ;
+                              snWinCol     )
+         IF ! slExit
+            MemoSeek( cString )    // call search function
+         ENDIF
+      ENDDO
+
+      SET SCOREBOARD ON
+      RestScreen( nTop, nLeft, nBottom, nRight, cScreen )
+
+   RETURN MemoWrit( cFilename, cString )
+
+   ******************
+   PROCEDURE MemoSeek( cString )
+      LOCAL cSeek := Space( 40 ), nPos, aPos, nFound
+
+      // Get search expression
+      @ snBottom+1, snLeft SAY "Search:" GET cSeek
+      READ
+      cSeek := Upper( Trim( cSeek ) )
+
+      IF ! Empty( cSeek )
+         // find current position in the text buffer
+         nPos := MlCtoPos( cString  , ;
+                           snLineLen, ;
+                           snBuffRow, ;
+                           snBuffCol, ;
+                           snTabSize  )
+
+         // search forward only for expression
+         nFound := At( cSeek, SubStr( Upper( cString ), nPos+1 ) )
+
+         IF nFound &gt; 0
+            nPos += nFound
+
+            // find corresponding row and column
+            // in the text buffer
+            aPos := MPostoLc( cString  , ;
+                              snLineLen, ;
+                              nPos     , ;
+                              snTabSize  )
+
+            // new position in the window of MemoEdit()
+            snWinRow  += ( aPos[1] - snBuffRow )
+            snWinCol  += ( aPos[2] - snBuffCol )
+
+            // new position in the text buffer for MemoEdit()
+            snBuffRow := aPos[1]
+            snBuffCol := aPos[2]
+
+         ELSE
+            @ snBottom+1, snLeft SAY ;
+              PadR("Not found!",snRight-snLeft-1, Chr(205) )
+            Inkey(0)
+         ENDIF
+      ENDIF
+
+   RETURN
+
+   ******************
+   FUNCTION UserFunc( nMode, nRow, nCol )
+      LOCAL nKey    := LastKey()
+      LOCAL nReturn := ME_DEFAULT         // default return value
+
+      snBuffRow := nRow
+      snBuffCol := nCol
+      snWinRow  := Row() - snTop
+      snWinCol  := Col() - snTop
+
+      DO CASE
+      CASE nMode == ME_IDLE               // display position in
+         nRow := Row()                    // the text buffer
+         nCol := Col()
+         SetPos( snBottom+1, snLeft )
+         ??  "Row:" , Str(snBuffRow,4)
+         ?? " Column:", Str(snBuffCol,2)
+         SetPos( nRow, nCol )
+
+      CASE nMode == ME_UNKEY .OR. nMode == ME_UNKEYX
+
+         DO CASE
+         CASE nKey == K_F7                // next word with F7
+            nReturn:= ME_WORDRIGHT
+
+         CASE nKey == K_F8                // last character in the
+            nReturn:= ME_BOTTOMRIGHT      // window with F8
+
+         CASE nKey == K_F9                // switch word wrap
+            nReturn:= ME_TOGGLEWRAP       // with F9
+
+         CASE nKey == K_F10               // switch scroll
+            nReturn:= ME_TOGGLESCROLL     // with F10
+
+         CASE nKey == K_CTRL_RET .OR. ;   // save on Ctrl-Return
+              nKey == K_CTRL_W
+            slExit := .T.
+            nReturn:= K_CTRL_W
+
+         CASE nKey == K_ESC
+            slExit := .T.
+
+         CASE nKey == K_ALT_S             // terminate and search
+            nReturn:= K_CTRL_W
+
+         CASE nKey == K_INS               // set cursor based on
+            IF SetCursor() == SC_SPECIAL1 // insertion mode
+               SetCursor( SC_NORMAL )
+            ELSE
+               SetCursor( SC_SPECIAL1 )
+            ENDIF
+         ENDCASE
+
+      OTHERWISE                           // on initialization
+         nReturn := IIf( ReadInsert(), 0, K_INS )
+                                          // switch to insertion
+         SetCursor( SC_SPECIAL1 )         // mode by default
+
+      ENDCASE
+
+   RETURN nReturn
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="MemoEdit().html">MemoEdit()</a>
+<br>
+<a href="MlPos().html">MlPos()</a>
+<br>
+<a href="MPostoLc().html">MPostoLc()</a>
+<br>
+<a href="SubStr().html">SubStr()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

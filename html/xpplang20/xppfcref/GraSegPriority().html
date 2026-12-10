@@ -1,0 +1,191 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>GraSegPriority()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-05780-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-05790-0000" href="GraSegSave().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-05770-0000" href="GraSegPickResolution().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="GraSegPriority().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="GraSegPriority().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('GraSegPriority().html#Example')">Example</a>
+</li>
+<li>
+<a href="GraSegPriority().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">GraSegPriority()</h1>
+<a id="REF-05780-0010"></a><p class="descr">Changes priority of a graphic segment in relation to a second segment.
+
+</p>
+<a name="syntax" /><pre class="Syntax">GraSegPriority( [&lt;oPS&gt;], &lt;nSegmentA&gt;, &lt;nSegmentB&gt;, ;
+                         &lt;nPriority&gt; ) --&gt; lSuccess
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;oPS&gt;
+</dt><dd><p class="Para">The argument <i>&lt;oPS&gt;</i> specifies the presentation space where
+the priority of a graphic segment is changed.
+If the current window is an XbpCrt window, <i>&lt;oPS&gt;</i>
+is optional. If it is NIL, the return value of SetAppWindow():presSpace()
+is used. In all other cases <i>&lt;oPS&gt;</i> is not optional. It must be
+created using XbpPresSpace():new().
+A "Micro PS" cannot be used for this function.
+</p></dd><dt>&lt;nSegmentA&gt;
+</dt><dd><p class="Para"><i>&lt;nSegmentA&gt;</i> is the segment ID for the graphic segment whose
+priority is changed. The segment ID is returned by the function
+GraSegOpen().
+</p></dd><dt>&lt;nSegmentB&gt;
+</dt><dd><p class="Para"><i>&lt;nSegmentB&gt;</i> is the segment ID for the graphic segment which serves
+as the comparison segment for reprioritizing <i>&lt;nSegmentA&gt;</i>.
+</p></dd><dt>&lt;nPriority&gt;
+</dt><dd><p class="Para">The parameter <i>&lt;nPriority&gt;</i> specifies one of the two #define
+constants GRA_SEG_LOWER_PRI (<i>&lt;nSegmentA&gt;</i> receives lesser priority)
+or GRA_SEG_HIGHER_PRI (<i>&lt;nSegmentA&gt;</i> receives higher priority).
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of GraSegPriority() is .T. (true) when the priority for
+the segment <i>&lt;nSegmentA&gt;</i> was changed, otherwise it is .F. (false).
+If the return value equals .F., the cause of error can be determined
+using GraError().
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<a id="REF-05780-0140"></a><p class="Para">
+The priority of graphic segments determines the order in which the
+segments are drawn. It is comparable with the z axis in the three
+dimensional coordinate system. When GraSegDraw() is called, the segment
+with the lowest priority is drawn first and the segment with the highest
+priority is drawn last. If segments overlap, the segments with lower
+priority are painted over by segments with higher priority.
+</p><p class="Para">When the value 0 is specified for the comparison segment
+<i>&lt;nSegmentB&gt;</i>, <i>&lt;nSegmentA&gt;</i> receives either the highest or lowest
+priority of all segments depending on whether GRA_SEG_LOWER_PRI or
+GRA_SEG_HIGHER_PRI was used for <i>&lt;nPriority&gt;</i>.
+</p>
+<h3 class="Heading" id="REF-05780-0160"><a name="Example">Setting segment priorities </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// In the example three different colored segments are drawn.
+// By a left mouse click in a segment the priority of that
+// segment is set to highest priority so that the
+// clicked segment is brought to the foreground.
+
+   #include "Gra.ch"
+   #include "Xbp.ch"
+   #include "Appevent.ch"
+
+   PROCEDURE Main
+      LOCAL nBox1, nBox2, nArc, aAttr, aColor, bSetColor, i
+      LOCAL aSegment, aFound, mp1, mp2, nEvent := xbe_None
+
+      CLS
+                                       // area attributes for
+      aAttr := Array( GRA_AA_COUNT )   // circle and box
+                                       // code block to change color
+      bSetColor := {|nColor| aAttr [ GRA_AA_COLOR ] := nColor, ;
+                             GraSetAttrArea( NIL, aAttr ) }
+                                       // graphic mouse coordinates
+      SetAppWindow():mouseMode := XBPCRT_MOUSEMODE_PM
+      SetMouse(.T.)                    // activate mouse
+
+      aSegment := {}
+      aColor   := { GRA_CLR_RED, GRA_CLR_GREEN, GRA_CLR_BLUE }
+
+      AAdd( aSegment, GraSegOpen( NIL, GRA_SEG_MODIFIABLE ) )
+      Eval( bSetColor, aColor[1] )     // create segments (red box)
+      GraBox( NIL, { 80,120}, {200,200}, GRA_OUTLINEFILL )
+      GraSegClose()
+
+      AAdd( aSegment, GraSegOpen( NIL, GRA_SEG_MODIFIABLE ) )
+      Eval( bSetColor, aColor[2] )     // green box
+      GraBox( NIL, {150, 70}, {330,150}, GRA_OUTLINEFILL )
+      GraSegClose()
+
+      AAdd( aSegment, GraSegOpen( NIL, GRA_SEG_MODIFIABLE ) )
+      Eval( bSetColor, aColor[3] )     // blue circle
+      GraArc( NIL, {120,100},  80,,,, GRA_OUTLINEFILL )
+      GraSegClose()
+
+      DO WHILE nEvent &lt;&gt; xbeM_RbClick  // cancel with right mouse click
+
+         nEvent := AppEvent( @mp1, @mp2,,0 )
+
+         IF nEvent == xbeM_LbDown              // left mouse click
+            aFound := GraSegFind( NIL, mp1 )   // searches segment
+
+            @ MaxRow(),0 SAY Space(80)
+            IF ! Empty( aFound )               // bring first segment
+                                               // found to the
+                                               // foreground
+               GraSegPriority( NIL, aFound[1], 0, GRA_SEG_HIGHER_PRI )
+               GraSegDraw( NIL, aFound[1] )    // draw new segment
+
+               SetPos( MaxRow(), 0 )           // display IDs of
+               Aeval( aFound, {|n| QQout(n)} ) // segments found
+            ENDIF
+         ENDIF
+
+      ENDDO
+
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="GraError().html">GraError()</a>
+<br>
+<a href="GraSegFind().html">GraSegFind()</a>
+<br>
+<a href="GraSegOpen().html">GraSegOpen()</a>
+<br>
+<a href="GraSegPickResolution().html">GraSegPickResolution()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+Gra.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPUI1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,215 @@
+<html>
+<head>
+<title>HttpClient():onBusy()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link rel=stylesheet type="text/css" href="../css/xppref.css">
+</head>
+<body id="REF-02960-2860">
+<script language="JavaScript">feature_id = "F17C9K";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<a name="top"></a>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-02960-2340" href="HttpClient()$send().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-02960-0080" href="HttpClient()$new().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="HttpClient()$onBusy().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="Hd1">HttpClient:onBusy()</h1>
+<p class="Descr">Notifies the application about a state change. 
+</p>
+<a name="syntax" /><pre class="Syntax">:onBusy( &lt;cState&gt;, &lt;xStateInfo&gt; ) --&gt; lContinue
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cState&gt;
+</dt><dd><p class="Para">A character string with information about the current state
+of the request operation. See the <i>&lt;xStateInfo&gt;</i>  
+parameter for a list of the state texts which are supported.
+</p></dd><dt>&lt;xStateInfo&gt;
+</dt><dd><p class="Para">This parameter contains supplemental information about the
+current state of the operation. The value contained in 
+<i>&lt;xStateInfo&gt;</i> and its data type depends on the state 
+in question. The following table lists the states along
+with the corresponding supplemental information contained
+in this parameter.
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="4">State codes and supplemental information</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">State</td>
+
+<td class="xpprefcoltitle">Description</td>
+
+<td class="xpprefcoltitle">State Information</td>
+
+<td class="xpprefcoltitle">Data Type</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>resolving-name</td>
+<td>Looking up IP address of server</td>
+<td>Server name</td>
+<td>C</td>
+</tr>
+
+<tr>
+<td>name-resolved</td>
+<td>Successfully found the IP address of server</td>
+<td>Server name</td>
+<td>C</td>
+</tr>
+
+<tr>
+<td>connecting-to-server</td>
+<td>Connecting to server</td>
+<td>IP address in dotted notation</td>
+<td>C</td>
+</tr>
+
+<tr>
+<td>connected-to-server</td>
+<td>Successfully connected to server</td>
+<td>IP address in dotted notation</td>
+<td>C</td>
+</tr>
+
+<tr>
+<td>sending-request</td>
+<td>Sending information request</td>
+<td>NIL</td>
+<td>U</td>
+</tr>
+
+<tr>
+<td>request-sent</td>
+<td>Successfully sent the information request</td>
+<td>Number of bytes sent</td>
+<td>N</td>
+</tr>
+
+<tr>
+<td>receiving-response</td>
+<td>Waiting for server to respond</td>
+<td>NIL</td>
+<td>U</td>
+</tr>
+
+<tr>
+<td>response-received</td>
+<td>Successfully received response</td>
+<td>Number of bytes received</td>
+<td>N</td>
+</tr>
+
+<tr>
+<td>closing-connection</td>
+<td>Closing connection to the server</td>
+<td>NIL</td>
+<td>U</td>
+</tr>
+
+<tr>
+<td>connection-closed</td>
+<td>Successfully closed connection to the server</td>
+<td>NIL</td>
+<td>U</td>
+</tr>
+
+<tr>
+<td>redirect</td>
+<td>HTTP request is about to automatically redirect the request</td>
+<td>New URL</td>
+<td>C</td>
+</tr>
+
+<tr>
+<td>intermediate-response</td>
+<td>Received intermediate (100 level) status code message</td>
+<td>Status code</td>
+<td>N</td>
+</tr>
+
+<tr>
+<td>secure-failure</td>
+<td>Error(s) while retrieving SSL certificate from server</td>
+<td>List of error messages</td>
+<td>A</td>
+</tr>
+
+<tr>
+<td>request-error</td>
+<td>Error occurred while sending HTTP request.</td>
+<td>Info about operation and error</td>
+<td>DataObject with members :lastError (N) and :operation (C)</td>
+</tr>
+
+<tr>
+<td>sendrequest-complete</td>
+<td>The request completed successfully.</td>
+<td>NIL</td>
+<td>U</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para"><i>:onBusy()</i> should return a logical value indicating whether
+the HTTP client should continue handling the request. Returning the 
+logical value .T. (true) continues the operation. Returning .F.
+(false) aborts the send operation.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The callback method <i>:onBusy()</i> is called automatically by
+the framework to notify the application about state changes 
+while processing a request initiated using 
+<a id="REF-02960-2340" href="HttpClient()$send().html">:send()</a> or 
+<a id="REF-02960-2470" href="HttpClient()$sendAsync().html">:sendAsync()</a>. 
+<i>:onBusy()</i> can be used for monitoring the
+various states of a send operation, for example, for updating the
+user interface with state information. A send operation can also 
+be aborted programmatically at any stage. To do this, the value
+.F. (false) must be returned by this callback method.
+
+</p><p class="Para"><b>Note:</b> The HTTP client is designed to be as scalable as possible. 
+For this reason, callbacks execute in different threads. No assumption 
+must be made as to which thread may be used to execute a given (or 
+even the same) callback.
+</p>
+<a name="Bottom">&nbsp;</a>
+</body>
+</html>

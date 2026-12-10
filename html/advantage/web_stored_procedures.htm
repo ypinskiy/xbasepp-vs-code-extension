@@ -1,0 +1,98 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head> 
+   <!-- Premium Pack Version 1.31 Template design Copyright (c) 2008-2011 by Tim Green -->
+   <title>Stored Procedures</title> 
+   <meta name="generator" content="Help &amp; Manual" /> 
+   <meta name="keywords" content="__ClearObjectInfoCache Service Operation,Service Operations,Stored Procedures in Advantage Web Platform" />
+   <meta name="description" content="Stored Procedures" />
+   <meta name="copyright" content="© 2015 Sybase" /> 
+   <meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1" />                                         
+   <link type="text/css" href="default.css" rel="stylesheet" />
+   <link type="text/css" href="custom_nohead.css" rel="stylesheet" />
+   <script type="text/javascript" src="jquery-1.4.2.min.js"></script>
+   <script type="text/javascript" src="jquery.scrollTo-min.js"></script>
+   <script type="text/javascript" src="nsh_nohead.js"></script>
+
+
+
+
+
+<style type="text/css">
+   .help-url { font-size: 8pt; font-family: Verdana, Helvetica, sans-serif; 
+               color: #636363; text-align: center; margin: 15px 20px 20px 0px; 
+               padding-top: 5px; border-top: 1px solid #000;}
+   .help-url a { color: #636363; text-decoration: none; }
+   .help-url a:visited { color: #636363; }
+   .help-url a:hover { color: #636363; text-decoration: underline; }
+   .highlight {background: #ffff40;}
+</style>
+
+
+
+
+<script type="text/javascript" src="helpman_topicinit.js"></script>
+</head> 
+<body>
+<!--ZOOMSTOP-->
+ 
+
+<div id="idcontent"><div id="innerdiv">
+<!--ZOOMRESTART-->
+<p><a href="master_using_sql_to_modify_data_dictionaries.htm">System procedures</a> and user-defined <a href="master_stored_procedures.htm">stored procedures</a> can be invoked as service operations in the Advantage Web Platform. &nbsp;If the <a href="web_query_service_operation.htm">__Query</a> service operation is enabled, they can be run with the EXECUTE PROCEDURE SQL statement. However, it is possible to invoke procedures with a GET and POST requests using the procedure's URI. For example, this GET:</p>
+<p>&nbsp;</p>
+<p class="p_CodeExample"><span class="f_CodeExample">http://localhost:6272/adsweb/rootdd/v1/sp_mgGetActivityInfo?$format=json</span></p>
+<p>&nbsp;</p>
+<p>will return a result set such as:</p>
+<p>&nbsp;</p>
+<p class="p_CodeExample"><span class="f_CodeExample">{</span></p>
+<p class="p_CodeExample"><span class="f_CodeExample"> &nbsp;&quot;d&quot;: {</span></p>
+<p class="p_CodeExample"><span class="f_CodeExample"> &nbsp; &nbsp;&quot;results&quot;: [</span></p>
+<p class="p_CodeExample"><span class="f_CodeExample"> &nbsp; &nbsp; &nbsp;{</span></p>
+<p class="p_CodeExample"><span class="f_CodeExample"> &nbsp; &nbsp; &nbsp; &nbsp;&quot;__metadata&quot;: {</span></p>
+<p class="p_CodeExample"><span class="f_CodeExample"> &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&quot;uri&quot;: &quot;http://myserver.com:6272/adsweb/rootdd/v1/sp_mgGetActivityInfo&quot;,</span></p>
+<p class="p_CodeExample"><span class="f_CodeExample"> &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&quot;key_fields&quot;: &quot;&quot;,</span></p>
+<p class="p_CodeExample"><span class="f_CodeExample"> &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&quot;rows_affected&quot;: 0,</span></p>
+<p class="p_CodeExample"><span class="f_CodeExample"> &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&quot;last_autoinc&quot;: 0</span></p>
+<p class="p_CodeExample"><span class="f_CodeExample"> &nbsp; &nbsp; &nbsp; &nbsp;},</span></p>
+<p class="p_CodeExample"><span class="f_CodeExample"> &nbsp; &nbsp; &nbsp; &nbsp;&quot;Operations&quot;: 1161,</span></p>
+<p class="p_CodeExample"><span class="f_CodeExample"> &nbsp; &nbsp; &nbsp; &nbsp;&quot;LoggedErrors&quot;: 1,</span></p>
+<p class="p_CodeExample"><span class="f_CodeExample"> &nbsp; &nbsp; &nbsp; &nbsp;&quot;UpTime&quot;: &quot;0 Days 4 Hours 44 Minutes 57 Seconds&quot;,</span></p>
+<p class="p_CodeExample"><span class="f_CodeExample"> &nbsp; &nbsp; &nbsp; &nbsp;&quot;EQThreshold&quot;: 0,</span></p>
+<p class="p_CodeExample"><span class="f_CodeExample"> &nbsp; &nbsp; &nbsp; &nbsp;&quot;EQActiveThreads&quot;: 0,</span></p>
+<p class="p_CodeExample"><span class="f_CodeExample"> &nbsp; &nbsp; &nbsp; &nbsp;&quot;EQOperations&quot;: 0</span></p>
+<p class="p_CodeExample"><span class="f_CodeExample"> &nbsp; &nbsp; &nbsp;}</span></p>
+<p class="p_CodeExample"><span class="f_CodeExample"> &nbsp; &nbsp;]</span></p>
+<p class="p_CodeExample"><span class="f_CodeExample"> &nbsp;}</span></p>
+<p class="p_CodeExample"><span class="f_CodeExample">}</span></p>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+<p>Note, though, that for security reasons, system procedures can only be invoked against the <a href="master_root_dictionary.htm">root dictionary</a>. The above example was run against a root dictionary since it uses <a href="master_sp_mggetactivityinfo.htm">sp_mgGetActivityInfo</a>, which is one of the built-in system procedures. In addition, only system procedures associated with <a href="master_database_base_roles.htm">SERVER:Admin and SERVER:Monitor</a> roles can be invoked. However, user-defined procedures that are available in the exposed Location's dictionary can be called depending on user permissions associated with the request.</p>
+<p>&nbsp;</p>
+<p>To invoke procedures with parameters, pass the parameter values in the URI with the name of the parameter followed by an equals sign and the parameter value. For example, the following invokes sp_mgGetErrorLog and asks for 5 entries from the ADT error log and 2 entries from the DBF error log. Note that the parameter names must match the actual procedure definition. The order of parameters in the URI does not matter. Extra parameters (that are not named by the procedure) are ignored.</p>
+<p>&nbsp;</p>
+<p class="p_CodeExample"><span class="f_CodeExample">http://localhost:6272/adsweb/alsroot/v1/sp_mgGetErrorLog?MaxAdtEntries=5&amp;MaxDbfEntries=2&amp;$format=json</span></p>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+<p>It is also possible to use <a href="web_collections.htm">$filter and $orderby</a> in the request as well as $top and $skiptoken. The following orders the results in descending order on the DateTime field:</p>
+<p>&nbsp;</p>
+<p class="p_CodeExample"><span class="f_CodeExample">http://localhost:6272/adsweb/alsroot/v1/sp_mgGetErrorLog?MaxAdtEntries=5&amp;MaxDbfEntries=2&amp;$orderby=DateTime%20desc&amp;$format=json</span></p>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+<p>Because the Advantage Web Platform must be able to distinguish stored procedures from tables efficiently from the name (since the URI format is not necessarily distinct), it retrieves system and user-defined procedure names and parameter definitions once for each dictionary and caches them for subsequent requests. If you define new procedures in a dictionary or change the parameter definitions, you can flush the old definitions from the web platform service with the __ClearObjectInfoCache service operation (with a POST). For example,</p>
+<p>&nbsp;</p>
+<p class="p_CodeExample"><span class="f_CodeExample">POST http://localhost.com:6272/adsweb/pupdir/v1/__ClearObjectInfoCache HTTP/1.1</span></p>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+
+<!--ZOOMSTOP--> 
+
+</div></div> 
+</body>
+<script type="text/javascript">
+var doTogJump=setTimeout("toggleJump()", 0);
+</script></html>

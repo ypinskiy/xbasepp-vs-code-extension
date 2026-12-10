@@ -1,0 +1,53 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>DCTREE.CH</h2>
+<h3>The "Array-Tree Dialogue" command set</h3>
+ The DCTREE.CH file is an "include" file that is used to
+ preprocess eXPress++ "array tree" commands for use by
+ the GUI reader system.  Array-Tree commands are commands
+ which create array-browser dialogues via the eXPress++ 
+ GetList-style GUI reader.   This include file contains commands 
+ like DCARRAYTREE which is used to display a dialog that uses the 
+ XbpTreeView class to create a means for browsing multiple
+ dimensional arrays with various options.<br><br> The eXPress GUI reader accepts a GetList array that contains
+ The properties of Xbase Parts can can be combined into a
+ complex dialogue system with very simple commands.  This
+ command system makes it easy to build dialogues using a
+ simple procedural approach that is familiar to Clipper
+ programmers rather than complicated object-oriented 
+ programming.   You can combine @ SAY..GETs, ComboBoxes,
+ ListBoxes, Multiline Gets, Icons, Bitmaps, Toolbars, 
+ CheckBoxes, RadioButtons, Pushbuttons, TabPages, 3-State
+ objects, etc. all in a single Getlist to be passed to the
+ GUI reader as a complete dialog.<br><br>
+<h3>Examples:</h3><pre>#include "dcdir.ch"
+
+PROCEDURE XTest( )
+
+LOCAL GetList := {}, oDirs, oFiles, cFileName, ;
+      oFileName, cDirectory
+
+cFileName := Space(30)
+cDirectory := ''
+
+@ 2,1 DCGET cFileName GETSIZE 40 GETOBJECT oFileName
+
+@ 3.5,1 DCDIRTREE ;
+       DIRS oDirs VAR cDirectory ;
+       FILES oFiles VAR cFileName DATALINK {||oFileName:SetData()} ;
+       SIZE 40,10.5 ;
+       EXT '*.ICO','*.BMP','*.JPG','*.*'
+
+DCREAD GUI ;
+   TITLE 'eXPress++ Demo Program' ;
+   FIT ;
+   ADDBUTTONS
+
+
+RETURN
+
+</pre>
+<h3>See Also:</h3><pre>   <A HREF="INCLUDE_DIALOG GETLIST.HTM">DIALOG GETLIST</A>
+</pre>
+</html>

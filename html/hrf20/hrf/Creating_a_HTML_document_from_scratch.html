@@ -1,0 +1,181 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Creating a HTML document from scratch</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="HRF-00130-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14CS1";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Professional</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="HRF-00140-0000" href="Changing_the_background_color_of_a_HTML_page.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="HRF-00120-0000" href="HTML_file_manipulation.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Creating a HTML document from scratch</span>
+<p class="Para">The task is to create a HTML document from scratch, containing a HTML
+tag, a Body and a Paragraph tag along with some text. Let us make a
+"HELLO WORLD" document in Xbase++ code:
+
+</p><pre class="Code">01: // HELLO.PRG
+02: #pragma Library( "HrfClass.lib" )
+03: 
+04: PROCEDURE Main
+05:   LOCAL oDocument := HTMLDocument():New()
+06:   LOCAL oTag      := HTMLHtmlElement():New( oDocument )
+07: 
+08:   oTag := HTMLBodyElement():New( oTag )
+09:   oTag := HTMLParagraphElement():New( oTag,,, "Hello World" )
+10: 
+11:   oDocument:saveFile( "Hello.htm" )
+12: RETURN
+</pre>
+<p class="Para">The example program HELLO.PRG demonstrates the most important aspects for
+successfully using HRF classes, and we discuss it line by line after
+having a look at the resulting HTML code:
+
+</p><pre class="Code">&lt;html&gt;
+ &lt;body&gt;
+  &lt;p&gt;
+   Hello World
+  &lt;/p&gt;
+ &lt;/body&gt;
+&lt;/html&gt;
+</pre>
+<p class="Para">The file "Hello.htm" contains well formatted HTML code including all
+opening and closing HTML tags, although no HTML tag is written in the
+PRG source code. This is the task of the various HTML..() classes being
+part of the HRF: they know the HTML tag they reflect and they know how to
+create well formatted HTML code. They even know how to produce perfectly
+readable HTML code which is extremely valuable for "debugging" complex
+HTML pages. However, let's go into details now:
+
+</p><p CLASS="details" style="padding-left:7em">
+<span CLASS="label" style="white-space:nowrap; min-width:7em;margin-left:-7em">
+Line #2
+</span>
+The <i>#pragma</i> directive is the best way to ensure that the library
+HrfClass.lib will be linked to the executable. This file includes the
+HRF classes.
+
+
+</p>
+<p CLASS="details" style="padding-left:7em">
+<span CLASS="label" style="white-space:nowrap; min-width:7em;margin-left:-7em">
+Line #5
+</span>
+A HTMLDocument() object does not reflect a particular HTML tag, it is
+responsible for file handling and has methods for loading/saving HTML
+files.
+
+
+</p>
+<p CLASS="details" style="padding-left:7em">
+<span CLASS="label" style="white-space:nowrap; min-width:7em;margin-left:-7em">
+Line #6
+</span>
+All HTML documents must start with the opening &lt;html&gt; tag and must end
+with the closing &lt;/html&gt; tag. This is what the object <i>oTag</i> takes care
+of. The HTMLHtmlElement() class reflects the &lt;html&gt; tag and this might
+give you an idea of the naming convention for HRF classes. Classes reflecting
+HTML tags have "HTML" as prefix, followed by the tag name and "Element" at
+the end.
+
+</p>
+<p CLASS="details" style="padding-left:7em">Another important aspect is that the object <i>oDocument</i> is passed to
+the <i>:new()</i> method. This way, <i>oDocument</i> becomes the parent of
+<i>oTag</i> and <i>oTag</i> is a child of <i>oDocument</i>. Just as with Xbase
+Parts, <i>oTag</i> is stored in the child-list array of <i>oDocument</i>, and
+that's why we can re-use the variable <i>oTag</i> when the next object is
+created.
+
+</p>
+<p CLASS="details" style="padding-left:7em">
+<span CLASS="label" style="white-space:nowrap; min-width:7em;margin-left:-7em">
+Line #8
+</span>
+The object for the &lt;body&gt; tag is created by passing <i>oTag</i> to <i>:new()</i>
+and assigning the new object to <i>oTag</i>, i.e. a new level in the
+parent/child hierarchy is created. The object previously referenced
+in <i>oTag</i> is still available via:
+
+</p>
+<pre class="Code"><p class="Code"><pre style="padding-left:7em;">   oDocument:childList()[1]
+</pre></p></pre>
+<p CLASS="details" style="padding-left:7em">
+<span CLASS="label" style="white-space:nowrap; min-width:7em;margin-left:-7em">
+Line #9
+</span>
+The creation of the Paragraph object demonstrates how an HRF object obtains
+knowledge about the content embedded in an opening and closing HTML tag. It
+is the fourth parameter of the <i>:new()</i> method. Just keep in mind, the
+first parameter is always the parent and the 4th is always the content.
+This parameter interface for <i>:new()</i> is consistently used in all 55
+HTML..() classes.
+
+
+</p>
+<p CLASS="details" style="padding-left:7em">
+<span CLASS="label" style="white-space:nowrap; min-width:7em;margin-left:-7em">
+Line #11
+</span>
+The object hierarchy reflecting the HTML document is complete and we can
+tell the document object to create the HTML code for us and write it to
+a file. All we have to provide in PRG code is the file name, the rest is
+done by the method <i>:saveFile()</i>.
+
+
+</p>
+</table><br>
+<p class="Para"><b>Remarks</b>
+</p><p class="Para">The example program demonstrates the recommended usage of HTML..() classes,
+there are other possibilities, though. For example, the same result of
+HELLO.PRG could be achieved with the following code:
+
+</p><pre class="Code">PROCEDURE Main
+   LOCAL cContent  := "&lt;html&gt;&lt;body&gt;&lt;p&gt;Hello World&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;"
+   LOCAL oDocument := HTMLDocument():New( ,,, cContent )
+
+   oDocument:saveFile( "Hello.htm" )
+RETURN
+</pre>
+<p class="Para">The content of the HTML document is hard coded in a HTML formatted string
+and passed to the <i>:new()</i> method. This is legal code, but it has no
+advantage over the initial implementation since the HTML string is parsed
+by the HRF object generator and the same number of HRF objects are
+created when <i>:new()</i> returns. This coding style may require less
+typing, but it leads to the disadvantage that the well-formedness of a HTML
+document is left to the programmer and that HTML code is mixed with PRG
+code. The latter is something you should avoid, if possible. As a
+rule of thumb: leave HTML code in HTML files and PRG code in PRG files.
+The HRF connects both.
+
+</p><p class="Para"></p><p class="Para"><b>Useful links</b>
+</p><p class="Para"><a id="HRF-00220-0000" href="HRF_Class_Reference.html">HTML tags and HRF classes</a>
+</p><p class="Para"><a id="HRF-00350-0000" href="HTMLDocument().html">HTMLDocument() class reference</a>
+</p><p class="Para"><a id="HRF-00140-0000" href="Changing_the_background_color_of_a_HTML_page.html">Next topic</a>
+
+
+</p></div><!-- id="content" -->
+</body>
+</html>

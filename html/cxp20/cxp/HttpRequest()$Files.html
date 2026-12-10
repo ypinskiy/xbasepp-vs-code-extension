@@ -1,0 +1,108 @@
+<html>
+<head>
+<title>HttpRequest():Files</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link rel=stylesheet type="text/css" href="../css/xppref.css">
+</head>
+<body id="CXP-00620-0240">
+<script language="JavaScript">feature_id = "F14CKQ";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<a name="top"></a>
+<div id="header" class="green">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="CXP-00620-0060" href="HttpRequest()$Form.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="CXP-00620-0700" href="HttpRequest()$DocumentRoot.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="Hd1">HttpRequest:Files</h1>
+<p class="Para"><a id="CXP-00620-0270"></a>Provides access to the files uploaded from the browser.
+
+
+<br>&nbsp;
+<table border="0" cellspacing="0" cellpadding="0">
+<tr><td align="right" class="iVarAttr">   Attribute: &nbsp;</td><td align="left"  class="iVarAttr">EXPORTED</td></tr>
+<tr><td align="right" class="iVarAttr">   Data type: &nbsp;</td><td align="left"  class="iVarAttr">HttpNameValueContainer</td></tr>
+</table>
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The member variable <i>:Files</i> provides access to files that have been uploaded
+from the web browser. 
+
+</p><p class="Para">The following HTML markup is required for uploading a file to upload.cxp.
+The method attribute must be <i>post</i>, the enctype attribute must be
+<i>multipart/form-data</i>.
+
+</p><pre class="Code">   &lt;form action="upload.cxp" method="post" enctype="multipart/form-data"&gt;
+      &lt;input type="file"   name="filedata"   /&gt;
+      &lt;input type="submit" name="SubmitButton" /&gt;
+   &lt;/form&gt;
+</pre>
+<p class="Para">In the following example the member variable <i>:NumItems</i> is used to test if
+a file was uploaded from the browser. The file then is accessed via a member
+variable with the name <i>:filedata</i> which is an instance of the class
+<a id="CXP-00680-0000" href="HttpUploadedFile().html">HttpUploadedFile</a>. Note that the name of the instance
+variable corresponds with the <i>name</i> attribute of the HTML input tag above:
+
+</p><pre class="Code">   @IF 0 == ::HttpRequest:Files:NumItems
+      &lt;h1&gt;No file was uploaded&lt;/h1&gt;
+   @ELSE
+      @oHttpUploadedFile := ::HttpRequest:Files:filedata
+      &lt;h1&gt;File received&lt;/h1&gt;
+      &lt;h2&gt;The name is @(oHttpUploadedFile:Name)&lt;/h2&gt;
+   @ENDIF
+</pre>
+<p class="Para">Assumed the file <i>readme.txt</i> was uploaded then this is the resulting HTML
+markup:
+
+</p><pre class="Code">  &lt;h1&gt;File received&lt;/h1&gt;
+  &lt;h2&gt;The name is readme.txt&lt;/h2&gt;
+</pre>
+<p class="Para">It is possible to upload more then one file at the same time by
+having several file input elements in a single form:
+
+</p><pre class="Code">   &lt;form action="upload.cxp" method="post" enctype="multipart/form-data"&gt;
+      &lt;input type="file"   name="filedata1"  /&gt;
+      &lt;input type="file"   name="filedata2"  /&gt;
+      &lt;input type="submit" name="SubmitButton" /&gt;
+   &lt;/form&gt;
+</pre>
+<p class="Para">The <i>:Files</i> object provides the method <i>:getItem()</i> and the instance
+variable <i>:NumItems</i> that allow to iterate through the <i>HttpUploadedFile</i>
+instances:
+
+</p><pre class="Code">   @IF 0 == ::HttpRequest:Files:NumItems
+      &lt;h1&gt;No file was uploaded&lt;/h1&gt;
+   @ELSE
+      &lt;h1&gt;Files received&lt;/h1&gt;
+      @FOR nFile := 1 TO ::HttpRequest:Files:NumItems
+         @oHttpUploadedFile ::HttpRequest:Files:getItem( nFile )
+         &lt;h2&gt;Name #@(Str(nFile,1)) is @(oHttpUploadedFile:Name)&lt;/h2&gt;
+      @NEXT
+   @ENDIF
+</pre>
+<p class="Para">The resulting HTML markup will look like this in case
+<i>image.png</i> and <i>description.xml</i> have been upload:
+
+</p><pre class="Code">  &lt;h1&gt;Files received&lt;/h1&gt;
+  &lt;h2&gt;Name #1 is image.png&lt;/h2&gt;
+  &lt;h2&gt;Name #2 is description.xml&lt;/h2&gt;
+</pre>
+
+<a name="Bottom">&nbsp;</a>
+</body>
+</html>

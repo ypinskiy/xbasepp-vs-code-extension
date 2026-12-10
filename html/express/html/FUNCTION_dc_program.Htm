@@ -1,0 +1,62 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_program()</h2>
+<h3>Run a Program from the Program Dictionary</h3>
+ DC_PROGRAM() is used to load a program from the DCPROG.DBF 
+ program catalog database and execute the program using the
+ interpreter or runtime compiler.  Programs in the dictionary
+ are pre-designated as "Interpreted" or "Compiled".<br><br> Interpreted programs may contain any command that can be 
+ intrepreted at the dot-prompt plus the same type of structural 
+ elements as standard Clipper programs such as DO..WHILE and 
+ FOR..NEXT loops, IF..ELSE, DO..CASE statements, PARAMETERS 
+ statement and RETURN value, however they cannot contain 
+ CLASS statements, FUNCTION statements, LOCALS or STATICS.  If
+ a program is designated to be Interpreted, the program is
+ passed to the DC_INTERPRET() function.<br><br> Compiled programs may contain any type of code that can be
+ compiled with the XPP.EXE compiler.   IF a program is designated
+ to be Compiled, the program is first compiled by the DC_COMPILE()
+ function, then loaded into memory with the DC_OBJLOAD() function
+ and executed.<br><br><br><br>
+<h3>Syntax:</h3><pre> DC_Program( [<a href=#dc_program:cProgName>&#060cProgName&#062</a>], ;
+             [<a href=#dc_program:aParams>&#060aParams&#062</a>], ;
+             [<a href=#dc_program:cProgram>&#060cProgram&#062</a>], ;
+             [<a href=#dc_program:lCompile>&#060lCompile&#062</a>] ) -&#062 Nil
+
+</pre>
+<h3>Returns:</h3><pre> Nil.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_program:cProgName"></a>&#060cProgName&#062 is the Tag Name of the program in the DCPROG.DBF
+Program Catalog file.  If no parameter is passed, then a pick-
+list of available programs will be displayed.  If an array
+&#060aProgram&#062 is passed then it must conform to the structure
+of the array returned by DC_PROGLOAD() or interpreted
+programs.
+
+<a name="dc_program:aParams"></a>&#060aParams&#062 is a single-dimensional array of parameters to pass
+to the program being interpreted.  There should be one element
+in the array for each parameter included in the PARAMETERS
+statement in the interpreted program.  If less parameters are
+passed than specified in the PARAMETERS statement, the unpassed
+parameters will be initialized to NIL.
+
+<a name="dc_program:lCompile"></a><a name="dc_program:cProgram"></a>&#060cProgram&#062 is an optional character string.  If &#060lCompile&#062 is 
+.TRUE. then it must contain the full path name of the program
+to compile and run.  If &#060lCompile&#062 is .FALSE. then it must 
+contain the text of the program to interpret. If this parameter
+is passed, then the Program Catalog will not be searched and 
+&#060cProgName&#062 will be ignored.
+
+&#060lCompile&#062 if .TRUE. will compile &#060cProgram&#062 and load it for
+execution of any functions or procedures contained in &#060cProgram&#062.
+&#060lCompile&#062 if .FALSE. (default) will interpret &#060cProgram&#062.
+
+
+
+</pre>
+<h3>Files:</h3><pre>_DCPROG.PRG</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_interpret.HTM">dc_interpret()</A>
+   <A HREF="FUNCTION_dc_progload.HTM">dc_progload()</A>
+   <A HREF="FUNCTION_dc_progmaint.HTM">dc_progmaint()</A>
+</pre>
+</html>

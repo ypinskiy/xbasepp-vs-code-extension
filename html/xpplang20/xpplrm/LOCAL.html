@@ -1,0 +1,227 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>LOCAL</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-01340-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F21DHQ";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-01350-0000" href="MEMVAR.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-01330-0000" href="INIT_PROCEDURE.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="LOCAL.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="LOCAL.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('LOCAL.html#Example')">Example</a>
+</li>
+<li>
+<a href="LOCAL.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">LOCAL</h1>
+<a id="REF-01340-0010"></a><p class="descr">Declaration and initialization of LOCAL variables.
+
+</p>
+<a name="syntax" /><pre class="Syntax">LOCAL &lt;VarName&gt; [[:= &lt;Expression&gt;], ... ]
+LOCAL &lt;VarName&gt; AS STRUCTURE &lt;StructName&gt;
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;VarName&gt;
+</dt><dd><p class="Para"><i>&lt;VarName&gt;</i> designates the name of a LOCAL variable. If the array
+element operator [] immediately follows <i>&lt;VarName&gt;</i>, an array is
+assigned to the variable. The array can be dimensioned by specifying the
+number of array elements, as in:
+</p><pre class="Code">   LOCAL &lt;aArray&gt;[&lt;nDimension1&gt;, &lt;nDimension2&gt;,...] // or
+   LOCAL &lt;aArray&gt;[&lt;nDimension1&gt;][&lt;nDimension2&gt;]...
+</pre>
+<p class="Para">If an array is declared in this form, all array elements contain the
+value NIL. The size of an array is unlimited in the number of elements
+and in the number of dimensions.
+</p><p class="Para"><b>Note:</b> other than by the declaration of PRIVATE or PUBLIC
+variables, the variable name <i>&lt;VarName&gt;</i> cannot be generated with the
+macro operator (&amp;) at runtime. <i>&lt;VarName&gt;</i> must be known at compile
+time.
+</p></dd><dt>&lt;Expression&gt;
+</dt><dd><p class="Para"><i>&lt;Expression&gt;</i> is any legal expression whose value is assigned to the
+variable using the inline assignment operator (:=). If no assignment is
+made, the variable is initialized with the value NIL. If the variable
+was initialized as an array in the above described form, no assignment
+can be made.
+</p><p class="Para">Several variables may be declared as long as the variable names,
+including assignment, are separated by commas.
+</p></dd><dt><a id="REF-01340-0110" name="REF-01340-0110"></a><span class="updated">&lt;StructName&gt;</span>
+</dt><dd><p class="Para"><a id="REF-01340-0120" name="REF-01340-0120"></a><span class="updated">If the AS STRUCTURE syntax is used to declare and initialize a LOCAL variable, 
+an instance of a structure <i>&lt;StructName&gt;</i> is created. See the
+<a id="REF-01690-0000" href="STRUCTURE_UNION.html">STRUCTURE</a> statement for further information.
+</span></p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The LOCAL statement declares memory variables of storage class LOCAL.
+Memory variables exist only in memory and are released after the end of
+a program, as opposed to field variables that are stored on disk.
+Storage classes define the lifetime and the visibility of variables.
+LOCAL variables are visible only within the function or procedure in
+which they are declared. They are released as soon as the function or
+procedure ends. Since their visibility is limited to the declaring
+function, they are not visible in any called functions or procedures.
+This also pertains to instances when a function calls itself
+(recursion). LOCAL variables are redeclared and initialized with each
+call of a function or procedure.
+</p><p class="Para">The LOCAL statement must precede all executable statements in a function
+or procedure, including the statements PRIVATE, PUBLIC and PARAMETERS.
+The variable name <i>&lt;VarName&gt;</i> can occur only once within a function.
+This includes variables which are declared as STATIC or MEMVAR. If a
+PRIVATE or PUBLIC variable of the name <i>&lt;VarName&gt;</i> already exists in
+a function, the PRIVATE or PUBLIC variable is "hidden" and is no longer
+visible within the function or procedure in which the LOCAL variable is
+declared.
+</p><p class="Para">The length of a variable name is unlimited, but only the first 255
+characters are significant. A variable name consists of alphanumeric
+characters, and the first character may not be numeric. The underscore
+(_) is permitted as a special character.
+</p><p class="Para">A LOCAL variable can be initialized with the declaration, meaning the
+value of any legal expression may be assigned to it using the inline
+assignment operator (:=), or it can be initialized by use of the array
+element operator ([]) as an array with any dimension and size you want.
+
+</p><p class="Para"><a id="REF-01340-0180" name="REF-01340-0180"></a><span class="updated">By using the AS STRUCTURE syntax, a LOCAL variable can be initialized with 
+a structure instance. This instance can 
+then be accessed using the LOCAL reference, for example, for assigning 
+values to structure members or for passing the stucture to an API function 
+via the <a id="REF-08300-0000" href="../xppfcref/EXTERN.html">EXTERN</a> command. See the 
+<a id="REF-01690-0000" href="STRUCTURE_UNION.html">STRUCTURE</a> statement for more information.
+
+</span></p><p class="Para">If no assignment is made, LOCAL variables have the value NIL after
+declaration. When they are initialized as an array, no further
+assignment is possible and all array elements contain the value NIL.
+</p><p class="Para"><b>Note:</b>
+The formal parameters defined by the declaration of a user-defined
+function or procedure as a list in parentheses are LOCAL variables (see
+statements FUNCTION and PROCEDURE).
+</p><p class="Para">LOCAL variables normally have the same lifetime as the function in which
+they are declared. However, they can also exist after a function ends
+if they are used in a code block defined in the declared function which
+is then returned from the function. In this case, a LOCAL variable
+exists within the code block and is detached from the declaring function
+(a detached local).
+</p><p class="Para">LOCAL variables cannot be saved in a file with the SAVE command. This
+can only be done with PRIVATE and PUBLIC variables.
+</p><p class="Para">The macro operator (&amp;) cannot compile an expression containing a
+character string declared as a LOCAL variable. The reason is that LOCAL
+variables are resolved at compile time and their symbolic names do not
+exist at runtime.
+</p><p class="Para">The data type of LOCAL variables can be determined only with the
+function Valtype() and not with the function Type(). The reason is that
+the function Type() uses the macro operator in order to determine the
+data type of a variable or an expression. A character string must always
+be passed to the function Type(). Valtype() establishes the data type of
+a value.
+
+</p><p class="Para">In order to be able to track LOCAL variables in the debugger, the source
+code files (PRG files) must be compiled with the /B compiler switch so
+that the names of the LOCAL variables remain available as debug
+information.
+</p>
+<h3 class="Heading" id="REF-01340-0260"><a name="Example">LOCAL variable declaration and usage </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example shows the different possibilities of the LOCAL
+// statement. LOCAL variables with various data types are
+// declared and initialized. The function SaveCursor()
+// illustrates the use of 'detached LOCALs'.
+
+   PROCEDURE Main
+      LOCAL cString := "Xbase++", dDate := Date()
+      LOCAL nNumber := 55       , lLogic:= .T.
+      LOCAL aArray[10]          , bBlock
+
+      AFill( aArray, "Xbase++" )     // fills array
+      AEval( aArray, {|c| QOut(c)} ) // outputs elements
+      Inkey(0)                       // wait for keystroke
+
+      CLS
+      bBlock := SaveCursor()         // code block with detached LOCALs
+                                     // saves cursor position
+
+      ?? Row()                       // Result: 0
+
+      ? cString
+      ? dDate
+      ? nNumber
+      ? lLogic
+
+      ?? Row()                       // Result: 4
+
+      Eval( bBlock )                 // restores cursor position
+
+      ?? Row()                       // Result: 0
+
+   RETURN
+
+
+   FUNCTION SaveCursor()             // saves position of the cursor
+      LOCAL nRow := Row()            // row
+      LOCAL nCol := Col()            // column
+
+   RETURN {|| SetPos( nRow, nCol ) } // stores position plus
+                                     // function call in code block,
+                                     // nRow and nCol are detached
+                                     // LOCALs
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="FUNCTION.html">FUNCTION</a>
+<br>
+<a href="PARAMETERS.html">PARAMETERS</a>
+<br>
+<a href="PRIVATE.html">PRIVATE</a>
+<br>
+<a href="PROCEDURE.html">PROCEDURE</a>
+<br>
+<a href="PUBLIC.html">PUBLIC</a>
+<br>
+<a href="STATIC.html">STATIC</a>
+<br>
+<a href="STRUCTURE_UNION.html">STRUCTURE | UNION</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

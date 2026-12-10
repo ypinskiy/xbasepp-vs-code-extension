@@ -1,0 +1,185 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>The raster image - XbpBitmap()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-01590-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-01600-0000" href="Using_windows_as_output_devices.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-01580-0000" href="The_metafile_XbpMetaFile().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd2">The raster image - XbpBitmap()</span>
+<a id="GUD-01590-0010"></a><p class="Para">
+A raster image (bitmap) contains graphic information in the form of
+pixels. All the pixels in a bitmap that are required to display the
+image are saved. The XbpBitmap class provides the ability to create and
+display bitmaps. Raster images saved in a file are connected to an
+executable file as a resource and can be identified, loaded and
+displayed using an XbpBitmap object based on the numeric resource ID.
+Using XbpBitmap objects in this way starts with the declaration of a
+bitmap file (BMP file) as a resource within an RC file. For example:
+
+</p><pre class="Code">/* Type of resource    Resource ID     File name */
+   ICON                1       =      "\XPP\RESOURCE\XPPPMT.ICO"
+   POINTER             2       =      "\XPP\RESOURCE\XPPPOINT.PTR"
+
+   BITMAP              2000    =      "\XPP\BITMAP\PHOTO.BMP"
+</pre>
+<p class="Para">If this resource file is compiled by the resource compiler and
+linked to the executable file, an
+XbpBitmap object can load and display the resource 2000. This is done
+in the following example:
+
+</p><pre class="Code">    PROCEDURE Main
+       LOCAL oBMP, oPS
+
+       SetColor( "N/W" )
+       CLS
+
+       // get presentation space from XbpCrt window
+       oPS := SetAppWindow():presSpace()
+
+       // create XbpBitmap for this PS
+       oBMP:= XbpBitmap():new():create( oPS )
+
+       // load bitmap
+       oBMP:load( NIL, 2000 )
+
+       // display bitmap in the PS
+       oBMP:draw( oPS, {50,100} )
+
+       WAIT
+    RETURN
+</pre>
+<p class="Para">Before an XbpBitmap object can be created, the presentation space and
+its device context must exist that will be used for output of the
+raster image. In the example, output occurs in the
+presentation space of an XbpCrt window and this represents the output
+device. The presentation space must be specified in the call to the
+method <i>:create()</i> which prepares the XbpBitmap object for the
+display on the screen. The raster image from the PHOTO.BMP file with
+the resource ID 2000 is then loaded using the method <i>:load()</i> and
+displayed in the presentation space of the window using <i>:draw()</i>.
+
+</p><p class="Para">An XbpBitmap object is also used if a raster image is to be temporarily
+created in main memory. The methods <i>:presSpace()</i> and <i>:make()</i>
+are provided for this situation. An XbpBitmap object is associated with
+a presentation space using <i>:presSpace()</i>. Graphic output can then
+occur directly in the raster image, and is not visible on the screen.
+After an XbpBitmap object has received its own presentation space using
+the method <i>:presSpace()</i>, the size of the raster image must be
+specified using the method <i>:make()</i>. The memory for screen
+information (pixels) is then allocated. Graphic output can then occur
+in the presentation space of the bitmap.
+
+</p><p class="Para">The most important area for this use of XbpBitmap objects is in
+buffering graphic mode screen output. The entire display in a window or
+a section of a window can be stored as a raster image of an XbpBitmap
+object and redisplayed at a later time. Graphic information from the
+presentation space of a window is copied to the presentation space of an
+XbpBitmap object using the function GraBitBlt(). This is shown in the
+following example in the code for the user-defined function
+GraSaveScreen():
+
+</p><pre class="Code">   PROCEDURE Main
+      LOCAL oPS, oBitmap
+
+      // get presentation space from the XbpCrt window
+      oPS := SetAppWindow():presSpace()
+
+      // draw box
+      GraBox( oPS ,{10,10}, {100,100} )
+
+      // save box
+      oBitmap := GraSaveScreen( oPS, {10,10}, {91,91} )
+
+      // delete display in the window again
+      CLS
+      WAIT "Box is saved"
+
+      GraRestScreen( oPS, {10,10}, oBitmap )
+      WAIT "Box is redisplayed"
+   RETURN
+
+   FUNCTION GraSaveScreen( oSourcePS, aPos, aSize )
+      LOCAL oBitmap   := XbpBitmap():new():create( oSourcePS )
+      LOCAL oTargetPS := XbpPresSpace():new():create()
+      LOCAL aSourceRect[4], aTargetRect
+
+      aSourceRect[1] := aSourceRect[3] := aPos[1]
+      aSourceRect[2] := aSourceRect[4] := aPos[2]
+      aSourceRect[3] += aSize[1]
+      aSourceRect[4] += aSize[2]
+
+      aTargetRect    := {0, 0, aSize[1], aSize[2]}
+
+      oBitmap:presSpace( oTargetPS )
+      oBitmap:make( aSize[1], aSize[2] )
+
+      GraBitBlt( oTargetPS, oSourcePS, aTargetRect, aSourceRect )
+   RETURN oBitmap
+</pre>
+<p class="Para">The function GraSaveScreen() receives the presentation space of a window
+in the parameter <i>oSourcePS</i>. This contains the graphic information
+to be saved by copying it into the presentation space <i>oTargetPS</i>. An
+XbpBitmap object is created as an output device which is suitable for
+output on the screen (<i>oSourcePS</i> is passed to <i>:create()</i>). For
+the XbpBitmap object to be able to save graphic output, it needs its own
+presentation space, which is passed to the object using the method
+<i>:presSpace()</i>. The newly created presentation space is referenced by
+<i>oTargetPS</i>. The size of the raster image is specified in
+<i>:make()</i>. The size corresponds to the parameter <i>aSize</i> which
+defines the dimensions of the screen section to be saved in the x
+direction and y direction. Finally, the function GraBitBlt() copies the
+pixels from the presentation space of the window into the presentation
+space of the XbpBitmap object.
+</p><p class="Para">The user-defined function GraRestScreen() is used to redisplay the saved
+section of the screen. The raster image managed by an XbpBitmap object
+is redisplayed in the presentation space of a window. Calling the method
+<i>:draw()</i> is sufficient to accomplish this task:
+
+</p><pre class="Code">   FUNCTION GraRestScreen( oTargetPS, aPos, oBitmap )
+      oBitmap:draw( oTargetPS, aPos )
+   RETURN NIL
+</pre>
+<p class="Para">An XbpBitmap object needs a presentation space where the raster image
+managed by the object is output. When a bitmap is attached as a
+resource to an executable file, calling the method <i>:load()</i> is
+sufficient to allow display of the raster image. This method implicitly
+requests a presentation space for the XbpBitmap object. If, however, a
+raster image is to be created (during screen buffering, for example),
+the XbpBitmap object must have its own presentation space which is
+provided to the object by the method <i>:presSpace()</i>. This method
+must be executed before the call to <i>:make()</i>. <i>:make()</i> defines
+the dimensions for a raster image and the memory required to hold all
+the pixels of the raster image. The required memory can only be
+determined when a presentation space associated with a device context
+is provided.
+
+</p></div><!-- id="content" -->
+</body>
+</html>

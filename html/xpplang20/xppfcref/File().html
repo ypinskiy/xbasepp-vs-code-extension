@@ -1,0 +1,188 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>File()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-09410-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BPX";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-08330-0000" href="FIND.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-05170-0000" href="FieldWBlock().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="File().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="File().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('File().html#Example')">Example</a>
+</li>
+<li>
+<a href="File().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">File()</h1>
+<a id="REF-09410-0010"></a><p class="descr">Determines whether the specified file exists.
+
+</p>
+<a name="syntax" /><pre class="Syntax">File( &lt;cFilename&gt;, [&lt;cAttribute&gt;] ) --&gt; lExist
+File( @&lt;cFilename&gt;, [&lt;cAttribute&gt;] ) --&gt; lExist
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;cFilename&gt;
+</dt><dd><p class="Para"><i>&lt;cFilename&gt;</i> is a character string specifying a file. It can include
+the drive and path as well as a file mask containing wildcards (? and *)
+to identify groups of files.
+</p></dd><dt>@ &lt;cFilename&gt;
+</dt><dd><p class="Para"><a id="REF-09410-0060" name="REF-09410-0060"></a><span class="updated">If the parameter <i>&lt;cFilename&gt;</i> is passed by reference and &lt;cFilename&gt; 
+contains a file without path or drive or a relative path, the full qualified 
+file name is assigned to the parameter <i>&lt;cFilename&gt;</i>.
+</span></p></dd><dt>&lt;cAttribute&gt;
+</dt><dd><p class="Para">For <i>&lt;cAttribute&gt;</i> one of the three characters "D","H","S" may be
+used. The meaning is as follows:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">File attributes for File()</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Attribute</td>
+
+<td class="xpprefcoltitle">Meaning</td>
+
+</tr>
+
+</thead>
+
+<tfoot CLASS="xppreftable">
+
+<tr>
+<td colspan="2"></td>
+
+</tr>
+
+</tfoot>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>D</td>
+<td>Directory - File is a directory</td>
+</tr>
+
+<tr>
+<td>H</td>
+<td>Hidden    - Hidden file</td>
+</tr>
+
+<tr>
+<td>S</td>
+<td>System    - System file</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+</dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">The return value of File() is .T. (true) when a file was found
+corresponding to the specification in <i>&lt;cFilename&gt;</i>. When no file was
+found, File() returns the value .F. (false).
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para"><a id="REF-09410-0130" name="REF-09410-0130"></a><span class="updated">The environment function File() tests whether one or more files exist
+matching the specification <i>&lt;cFilename&gt;</i>.  When the path is not
+specified in <i>&lt;cFilename&gt;</i>, File() uses the settings returned by SET
+DEFAULT and SET PATH and aborts the search with the first match. The 
+system path defined at the operating system level with SET PATH is 
+not searched.
+</span></p><p class="Para"><b>Note:</b> to have the function recognize directories, hidden or system files
+the appropriate character must be specified as the second argument.
+</p>
+<h3 class="Heading" id="REF-09410-0150"><a name="Example">Check if a file exists </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example shows the dependence between File() and the
+// settings with SET PATH and SET DEFAULT
+
+   PROCEDURE Main
+
+      ? File("address.dbf")                 // result: .F.
+      ? File("\xpp\samples\data\misc\address.dbf")       // result: .T.
+
+      SET PATH TO \xpp\samples\data\misc
+
+      ? File("address.dbf")                 // result: .T.
+
+      SET PATH TO
+      SET DEFAULT TO \xpp\samples\data\misc
+
+      ? File("address.dbf")                 // result: .T.
+      ? File("*.DBF")                       // result: .T.
+
+      SET DEFAULT TO
+      ? File( "\xpp\samples\data\misc", "D" ) // result: .T.
+   RETURN
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="AppName().html">AppName()</a>
+<br>
+<a href="CurDirectory().html">CurDirectory()</a>
+<br>
+<a href="FExists().html">FExists()</a>
+<br>
+<a href="SET_DEFAULT.html">SET DEFAULT</a>
+<br>
+<a href="SET_PATH.html">SET PATH</a>
+<br>
+<a href="Table().html">Table()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

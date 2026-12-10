@@ -1,0 +1,69 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_htmlcolumn()</h2>
+<h3>A class for creating a BROWSE COLUMN in HTML</h3>
+DC_HtmlColumn() is a class for creating HTML table columns.
+The :writeHtml() method returns the source code of the column 
+tags and all of its child elements.  <br><br>The parent of DC_HtmlColumn() objects must be of the
+DC_HtmlBrowse() class.
+
+<h3>Syntax:</h3><pre>DC_HtmlColumn():new( [ &#060oParent&#062 ], ;
+                     &#060aGetListItem&#062 ) -&#062 self
+</pre>
+<h3>Arguments:</h3><pre>&#060oParent&#062 is the parent object.  It must be already initialized
+and must be of the DC_HtmlBrowse() class.
+
+&#060aGetListItem&#062 is the item of the GetList associated with
+this class.</pre>
+<h3>Notes:</h3>Inherits from DC_Html().Parent object must be from any DC_HtmlBrowse() class.
+<h3>Examples:</h3><pre>/*
+This is an example of an array browse
+*/
+
+#include "dcdialog.ch"
+#include "dchtml.ch"
+
+FUNCTION Xtest()
+
+LOCAL i, GetList[0], oTable, oHtml, oParent, cHtml, oMainHtml, ;
+      aGetListItem, bBlock, aDir := Directory()
+
+@ 0,0 DCBROWSE oBrowse SIZE 4,10 DATA aDir
+
+DCBROWSECOL ELEMENT 1 HEADER 'File Name' PARENT oBrowse
+DCBROWSECOL ELEMENT 2 HEADER 'File Size' PARENT oBrowse
+DCBROWSECOL ELEMENT 3 HEADER 'File Date' PARENT oBrowse
+DCBROWSECOL ELEMENT 4 HEADER 'File Time' PARENT oBrowse
+
+FOR i := 1 TO Len(GetList)
+  aGetListItem := GetList[i]
+  IF Valtype(bBlock := DC_GetBlock(aGetListItem[bGETLIST_PARENT])) == 'B'
+    oParent := Eval(bBlock) // get parent
+  ENDIF
+  IF aGetListItem[nGETLIST_TYPE] == GETLIST_BROWSE
+    oHtml := DC_HtmlBrowse():new(oParent,aGetListItem)
+  ELSEIF aGetListItem[nGETLIST_TYPE] == GETLIST_BROWSECOL
+    oHtml := DC_HtmlColumn():new(oParent,aGetListItem)
+  ENDIF
+  IF Empty(oMainHtml)
+    oMainHtml := oHtml
+  ENDIF
+  IF Valtype(bBlock := DC_GetBlock(aGetListItem[bGETLIST_GROUP])) == 'B'
+    Eval(bBlock,oHtml) // anchor object to variable
+  ENDIF
+NEXT
+cHtml := oMainHtml:writeHtml()
+MemoWrit('TEST.HTM',cHtml)
+
+RETURN cHtml
+
+</pre>
+<h3>Files:</h3><pre>_DCHTML.PRG</pre>
+<h3>See Also:</h3><pre>   <A HREF="COMMANDS_DCREAD HTML.HTM">DCREAD HTML</A>
+   <A HREF="CLASS_dc_html.HTM">dc_html()</A>
+   <A HREF="FUNCTION_dc_readhtml.HTM">dc_readhtml()</A>
+   <A HREF="COMMANDS_DCBROWSECOL.HTM">DCBROWSECOL</A>
+   <A HREF="CLASS_dc_htmlbrowse.HTM">dc_htmlbrowse()</A>
+</pre>
+</html>

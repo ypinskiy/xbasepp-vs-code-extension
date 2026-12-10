@@ -1,0 +1,50 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_updated()</h2>
+<h3>Determine whether a GET changed during a READ</h3>
+ DC_UPDATED() determines whether characters were successfully 
+ entered into a GET from the keyboard during the most current READ.  
+ Each time READ executes, DC_UPDATED() is set to false (.F.).  Then, 
+ any change to a GET entered from the keyboard sets DC_UPDATED() to 
+ true (.T.) after the user successfully exits the GET.  If the user 
+ presses Esc before exiting the first GET edited, DC_UPDATED() 
+ remains false (.F.).  Once DC_UPDATED() is set to true (.T.), it 
+ retains this value until the next READ is executed.<br><br> Within a SET KEY or VALID procedure, you can change the current 
+ GET variable using the KEYBOARD command or by assigning a new 
+ value with one of the many assignment operators.  Changing the 
+ variable with KEYBOARD is the same as if the user had entered the 
+ change directly from the keyboard, and DC_UPDATED() is set 
+ accordingly.  However, since DC_UPDATED() reflects only those 
+ changes made from the keyboard, an assignment to the GET variable 
+ does not affect DC_UPDATED(), therefore you should call
+ call DC_UPDATED(.t.) to set the updated flag.
+
+<h3>Syntax:</h3><pre>DC_Updated ( <a href=#dc_updated:lUpdated>&#060lUpdated&#062</a> ) -&#062 lUpdated
+</pre>
+<h3>Returns:</h3><pre> .TRUE. if any GETS were updated during the read, .FALSE. 
+ otherwise.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_updated:lUpdated"></a>&#060lUpdated&#062 if .TRUE. will set the "updated" flag.  If no
+parameter is passed, then only the current status will be
+returned.
+ 
+
+</pre>
+<h3>Notes:</h3> DC_UPDATED() works with DC_READMODAL() in the same way that Clipper's UPDATED() works with READMODAL().
+<h3>Examples:</h3><pre> local cCustName, cPhoneNmbr
+ store customer-&#062cust_name to cCustName
+ store customer-&#062phone_nmbr to cPhoneNmbr
+ @ 10,10 say 'Customer Name ' get cCustName
+ @ 11,10 say 'Phone Number  ' get cPhoneNmbr
+ dc_readmodal( GetList )
+ IF DC_UPDATED() .and. dc_reclock()
+   replace cust_name with cCustName
+   replace phone_nmbr with cPhoneNmbr
+   unlock
+ ENDIF
+</pre>
+<h3>Files:</h3><pre>_DCGETSY.PRG/.OBJ, DCLIPX.LIB</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_readmodal.HTM">dc_readmodal()</A>
+</pre>
+</html>

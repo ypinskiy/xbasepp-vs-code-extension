@@ -1,0 +1,159 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>FReadStr()</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-05240-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-05250-0000" href="FRename().html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-05230-0000" href="FRead().html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="FReadStr().html#fileinfo">File info</a>
+</li>
+<li>
+<a href="FReadStr().html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('FReadStr().html#Example')">Example</a>
+</li>
+<li>
+<a href="FReadStr().html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">FReadStr()</h1>
+<a id="REF-05240-0010"></a><p class="descr">Reads a character string from a file stopping at an occurrence of
+
+Chr(0).
+</p>
+<a name="syntax" /><pre class="Syntax">FReadStr( &lt;nHandle&gt;, &lt;nBytes&gt; ) --&gt; cString
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;nHandle&gt;
+</dt><dd><p class="Para"><i>&lt;nHandle&gt;</i> is an integer numeric value returned from either
+FCreate() or FOpen(). It is the file handle of the file provided by
+the operating system.
+</p></dd><dt>&lt;nBytes&gt;
+</dt><dd><p class="Para"><i>&lt;nBytes&gt;</i> specifies the maximum number of characters to read from
+the file.
+</p></dd></dl>
+<h3 class="Heading">Return</h3>
+<p class="Para">FReadStr() returns the character string read from the file. If a read
+error occurs or if the end of the file is reached, a null string ("") is
+returned.
+</p>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The low level file function FReadStr() reads characters from a file into
+a memory variable. A maximum of <i>&lt;nBytes&gt;</i> characters are read
+starting at the current file pointer position. The file pointer is moved
+forward <i>&lt;nBytes&gt;</i>. FReadStr() differs from the function FRead() in
+that the memory variable which accepts the character string from the
+file does not need to be initialized. Also, FReadStr() terminates the
+read process if it reaches an ASCII character null (Chr(0)) in the file.
+</p>
+<h3 class="Heading" id="REF-05240-0110"><a name="Example">Comparison of FReadStr() and FRead() </a><a href="#top" class="Top">[Top]</a></h3>
+<a id="REF-05240-0110"></a><pre class="Code">// In the example the read operations with FRead() and
+// FReadStr() are compared to one another.
+
+   #include "Fileio.ch"
+
+   PROCEDURE Main
+      LOCAL cBuffer, nHandle
+
+    * Create file and write character string into file with Chr(0)
+      nHandle := FCreate( "NEWFILE.TXT", FC_NORMAL )
+      FWrite( nHandle , "James" + Chr(0) + "Bond's BMW" )
+      FClose( nHandle )
+
+      nHandle  := FOpen( "NEWFILE.TXT" , FO_READ )
+
+      ? cBuffer := FReadStr( nHandle, 16 ) // result: James
+      ? Len( cBuffer )                     // result: 5
+
+    * Position of the file pointer after FReadStr()
+      ? FSeek(nHandle, 0, FS_RELATIVE ) // result: 16
+
+    * Back to the beginning of the file
+      ? FSeek(nHandle, 0, FS_SET )      // result: 0
+
+    * Read contents with FRead()
+      cBuffer  := Space(16)
+      ? FRead(nHandle, @cBuffer, 16)    // result: 16
+      ? cBuffer                         // result: James Bond's BMW
+      ? Len( cBuffer )                  // result: 16
+
+      FClose( nHandle )
+      FErase( "NEWFILE.TXT" )
+   RETURN
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="Bin2i().html">Bin2i()</a>
+<br>
+<a href="Bin2l().html">Bin2l()</a>
+<br>
+<a href="Bin2u().html">Bin2u()</a>
+<br>
+<a href="Bin2w().html">Bin2w()</a>
+<br>
+<a href="FClose().html">FClose()</a>
+<br>
+<a href="FCreate().html">FCreate()</a>
+<br>
+<a href="FError().html">FError()</a>
+<br>
+<a href="FOpen().html">FOpen()</a>
+<br>
+<a href="FRead().html">FRead()</a>
+<br>
+<a href="FSeek().html">FSeek()</a>
+<br>
+<a href="FWrite().html">FWrite()</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+Fileio.ch
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

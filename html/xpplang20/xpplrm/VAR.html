@@ -1,0 +1,191 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>VAR</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-01590-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+
+<li>
+<a id="REF-01580-0000" href="SYNC.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="VAR.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="VAR.html#seealso">See also</a>
+</li>
+<li>
+<a href="javaScript:goTo('VAR.html#Example')">Example</a>
+</li>
+<li>
+<a href="VAR.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">VAR</h1>
+<a id="REF-01590-0010"></a><p class="descr">Declaration of instance variables (member variables of instances of a
+class).
+
+</p>
+<a name="syntax" /><pre class="Syntax">VAR &lt;VarName,...&gt; ;
+    [READONLY] [ASSIGNMENT HIDDEN | PROTECTED | EXPORTED] [NOSAVE]
+
+or
+
+VAR &lt;MessageName&gt; [IS &lt;VarName&gt;] [IN &lt;SuperClass&gt;] ;
+    [READONLY] [ASSIGNMENT HIDDEN | PROTECTED | EXPORTED] [NOSAVE]
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;VarName,...&gt;
+</dt><dd><p class="Para"><i>&lt;VarName,...&gt;</i> is a comma separated list of the names of the member
+variables which are being declared for instances of this class (instance
+variables). The name for an instance variable follows the same
+convention as normal variable names. It must begin with a underscore or
+a letter and must contain alpha numeric characters. The first 255
+characters are significant.
+</p></dd><dt>&lt;MessageName&gt;
+</dt><dd><p class="Para"><i>&lt;MessageName&gt;</i> designates the message which must be sent to an
+object in order to access the instance variable with the name
+<i>&lt;VarName&gt;</i>. This defines an alternative name for an instance
+variable. If <i>&lt;MessageName&gt;</i> is defined, then <i>&lt;MessageName&gt;</i>
+must be used in the program to access <i>&lt;VarName&gt;</i>. Including the
+alternate <i>&lt;MessageName&gt;</i> is generally only required when several
+superclasses are available in the class hierarchy which have instance
+variables with the same name.
+</p></dd><dt>&lt;VarName&gt;
+</dt><dd><p class="Para">When the option IS is used, a list of variable names cannot be declared.
+In this case only a single name <i>&lt;VarName&gt;</i> for an instance variable
+is allowed in the statement VAR.
+</p></dd><dt>&lt;SuperClass&gt;
+</dt><dd><p class="Para">When multiple superclasses have the same instance variable <i>&lt;VarName&gt;</i>
+it can be specified explicitly from which superclass an instance variable is
+to be accessed when an object receives the message <i>&lt;MessageName&gt;</i>.
+Only class variables in a superclass that are visible (which are not
+declared in the superclass with the attribute HIDDEN:) can be
+referenced.
+</p></dd><dt>READONLY
+</dt><dd><p class="Para">The option READONLY limits write access for an instance variable. The
+assignment of a value to an instance variable declared READONLY is only
+permitted within the source code of methods. If the instance variable
+has global visibility (visibility attribute EXPORTED:), an assignment
+can be made within methods of the class and its subclasses. If the
+visibility attribute is PROTECTED:,  READONLY limits the assignment to
+the methods of the declared class.
+</p></dd><dt>ASSIGNMENT
+</dt><dd><p class="Para">Using the optional ASSIGNMENT clause, write access for an instance
+variable can be defined independent of its visibility. When the
+assignment is defined as HIDDEN, assignment is permitted only within the
+source code of the methods in the declared class. With PROTECTED the
+assignment is permitted in the source code of methods of the declared
+class and its subclasses. With EXPORTED, assignment is permitted from
+anywhere in the source code. EXPORTED is the default setting.
+</p></dd><dt>NOSAVE
+</dt><dd><p class="Para">The option NOSAVE defines an instance variable as not persistent.
+If an object is transformed to its binary representation with Var2Bin()
+and converted back to an object using Bin2Var(), these instance variables
+contain NIL when Bin2Var() returns.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The statement VAR is used within the class declaration (between the
+CLASS...ENDCLASS statements). It declares a member variable as an
+instance variable. An instance variable is a member variable of
+instances of a class. All instances (objects) of a class have a
+separate set of the instance variables with the variables for each
+instance containing independent values. Note that an instance variable
+differs from a class variable which exists only once per class and whose
+value is the same for all objects of a class. When an instance object
+receives the message for a class variable, it forwards the message on to
+the class object.
+</p><p class="Para">With <i>&lt;MessageName&gt;</i> the message for accessing an instance variable
+can be defined. It represents an alternative name for the instance
+variable. If a <i>&lt;MessageName</i> is defined, it must be used to access
+the variable <i>&lt;VarName&gt;</i>.
+</p><p class="Para"><i>&lt;MessageName&gt;</i> can be included when the instance variable does not
+exist in the declared class, but in one of its superclasses. When two
+or more superclasses exist which have the same names for instance
+variables, it is recommended that unique alternative names be defined
+for accessing the instance variables of each superclass. In this case
+the declaration is used in the form CLASS VAR..IS..IN.
+</p><p class="Para">The visibility of an instance variable is determined by the visibility
+attribute set with one of the statements  EXPORTED:, PROTECTED: or
+HIDDEN: (see the section on each visbility attribute for more
+information). Write access is limited by the options READONLY or
+ASSIGNMENT independent of the visibility of an instance variable. The
+following table shows the meaningful combinations between visibility
+and assignment:
+
+</p><center class="single_bitmap"><img class="single_bitmap" src="../img/visibty1.gif"></center>
+<center><span class="Para"><i><b>Visibility and assignment</b></i><br>&nbsp;</span></center>
+<p class="Para"><b>Note:</b> Within a class the name for a member variable (instance
+variable or class variable) name must be unique. The name of a member
+variable can be the same as the name of a method, since parentheses
+must always be included with the call to a method. When no parentheses
+are used with the message send, the member variable is accessed.
+</p>
+<h3 class="Heading" id="REF-01590-0250"><a name="Example">VAR implementation </a><a href="#top" class="Top">[Top]</a></h3>
+<pre class="Code">// The example illustrates the general procedure for the
+// declaration and the initialization of instance variables.
+
+   CLASS classA                        // Class declaration
+      EXPORTED:
+      VAR    varA1, varA2
+      METHOD init                      // Declares method :init()
+   ENDCLASS
+
+   METHOD init( n1, n2 )               // Program the method
+      ::varA1 := n1                    // Assigns beginning values
+      ::varA2 := n2                    // to the instance variables
+   RETURN self
+
+</pre><a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="CLASS.html">CLASS</a>
+<br>
+<a href="CLASS_METHOD_(Declaration).html">CLASS METHOD (Declaration)</a>
+<br>
+<a href="CLASS_VAR.html">CLASS VAR</a>
+<br>
+<a href="EXPORTED$.html">EXPORTED:</a>
+<br>
+<a href="HIDDEN$.html">HIDDEN:</a>
+<br>
+<a href="METHOD_(Declaration).html">METHOD (Declaration)</a>
+<br>
+<a href="PROTECTED$.html">PROTECTED:</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

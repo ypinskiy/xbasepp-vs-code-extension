@@ -1,0 +1,388 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>SET RUSHMORE</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="REF-08970-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="REF-08980-0000" href="SET_SCOPE.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="REF-08960-0000" href="SET_RELATION.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+<li>
+<a href="SET_RUSHMORE.html#fileinfo">File info</a>
+</li>
+<li>
+<a href="SET_RUSHMORE.html#seealso">See also</a>
+</li>
+<li>
+<a href="SET_RUSHMORE.html#syntax">Syntax</a>
+</li>
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<h1 class="hd1">SET RUSHMORE</h1>
+<a id="REF-08970-0010"></a><p class="descr">Enables/Disables Rushmore optimizer
+
+</p>
+<a name="syntax" /><pre class="Syntax">SET RUSHMORE ON | off | &lt;lToggle&gt;
+
+<b>Scope:</b> thread-local, current work space
+</pre>
+<h3 class="Heading">Parameters </h3>
+<dl class="params"><dt>&lt;lToggle&gt;
+</dt><dd><p class="Para"><i>&lt;lToggle&gt;</i> is a logical expression which must appear in parentheses.
+Instead of the logical expression, the option ON can be specified
+for the value .T. (true) or OFF for the value .F. (false). The default
+setting is ON.
+</p></dd></dl>
+<h3 class="Heading"><a name="Descr">Description </a></h3>
+<p class="Para">The Rushmore technology is a data access technique that operates on index
+files instead of database files to optimize data access. Rushmore can be
+used with Database Engines that handle NTX or CDX indexes. This technique
+takes advantage of the information stored
+in an index which allows for a very effient query optimization to identify 
+a subset of records.
+</p><p class="Para"><b>Note:</b> Rushmore optimization works mainly in memory to minimize time
+consuming disk access. If there is not sufficient RAM or if extremely large
+databases are accessed, Rushmore may not be able to operate. As a rule of
+thumb, Rushmore requires 1 byte for 8 records or 128Kb for 1 million records.
+</p><p class="Para">Since CDX indexes use a compression technique that shrinks the 
+indexes to one-sixth of their uncompressed size (=NTX format), more
+information of a CDX index than of a NTX index can be held in memory, which
+leads to reduced disk access. It is recommended to use CDX indexes to take
+maximum advantage of the Rushmore optimization.
+
+</p><p class="Para"><b>Simple indexes and simple expressions</b>
+</p><p class="Para">The following explanations assume a database having this structure: 
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Sample table structure</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">FIELD</td>
+
+<td class="xpprefcoltitle">Type</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>FIRSTNAME</td>
+<td>C</td>
+</tr>
+
+<tr>
+<td>LASTNAME</td>
+<td>C</td>
+</tr>
+
+<tr>
+<td>CREDITS</td>
+<td>N</td>
+</tr>
+
+<tr>
+<td>BIRTHDATE</td>
+<td>D</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">A simple index is of the form: INDEX ON &lt;field&gt; TAG &lt;name&gt;. This is the type of
+index that Rushmore likes best. In order to utilize Rushmore with this type 
+of index, a simple expression including an indexed field is required. If an
+index exists for the field FIRSTNAME, for example, the following commands
+are optimized:
+
+</p><pre class="Code">   SET FILTER TO FIRSTNAME='James'
+   COUNT ALL FOR FIRSTNAME='James'
+</pre>
+<p class="Para">If an operand on the left or right side of an expression is identical
+with an existing index expression, the command using the expression can be
+optimized by Rushmore, regardless of whether or not the index is the
+controlling index. Rushmore utilizes all indexes available in a workarea.
+
+</p><p class="Para"><b>Operator support by Rushmore</b>
+
+</p><p class="Para">The following table lists the comparison operators that benefit from
+Rushmore technology and to which extent.
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Comparison operators supported by Rushmore technology</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Operator</td>
+
+<td class="xpprefcoltitle">Support level</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>=</td>
+<td>full</td>
+</tr>
+
+<tr>
+<td>==</td>
+<td>full</td>
+</tr>
+
+<tr>
+<td>!=</td>
+<td>full</td>
+</tr>
+
+<tr>
+<td>&lt;</td>
+<td>full</td>
+</tr>
+
+<tr>
+<td>&lt;=</td>
+<td>full</td>
+</tr>
+
+<tr>
+<td>&gt;</td>
+<td>full</td>
+</tr>
+
+<tr>
+<td>&gt;=</td>
+<td>full</td>
+</tr>
+
+<tr>
+<td>$</td>
+<td>not supported</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para"><b>Compound or complex indexes</b>
+</p><p class="Para">Rushmore supports compound indexes for the data types Character, Numeric,
+Logic and Date. A compound Character index is for example:
+
+</p><pre class="Code">   INDEX ON LASTNAME+FIRSTNAME TAG name
+</pre>
+<p class="Para">In order to utilize this kind of index expression with Rushmore, the
+following filter condition could be set: 
+
+</p><pre class="Code">   SET FILTER TO LASTNAME+FIRSTNAME = PadR("Kirk",30) + "James"
+</pre>
+<p class="Para">Note that the left operand in the filter condition must be exactly the
+expression of the index to take advantage of Rushmore. Also bear in mind
+that the field LASTNAME is a Character field of length 30. Therefore the
+value on the right side must be prepared to match with the resulting index
+value. For this example, the following expressions cannot be optimized with
+Rushmore:
+
+</p><pre class="Code">SET FILTER TO UPPER(LASTNAME + FIRSTNAME) = PadR("KIRK",30) + "JAMES"
+
+SET FILTER TO LASTNAME+FIRSTNAME  = "Kirk James"
+</pre>
+<p class="Para">In the first line, the left operand does not match the index expression,
+and the right operand does not match an index value in the second line.
+
+</p><p class="Para"><b>Compound Filter/Query Expressions</b>
+</p><p class="Para">A compound query expression is best described as a set of simple expressions
+with boolean operators. For example <i>CREDITS&gt;10 .AND. CREDITS&lt;100</i> is a
+compound expression of two simple expressions. In general, Rushmore can
+fully optimize compound expressions if an INDEX is available for any given
+FIELD. For example <i>LASTNAME='Kirk' .AND. CREDITS&gt;10</i> is again fully
+rushmoreable if the indexes LASTNAME and CREDITS are available.
+
+</p><p class="Para">If, for example, only an index for the field LASTNAME is available,
+the expression is partially rushmoreable because Rushmore is used to
+calculate the result-set for LASTNAME and then each result-row is evaluated
+against the non-rushmore-able part of the expression. This technology is
+called "linear optimization of partially optimizable expressions".
+
+</p><p class="Para"><b>Hint:</b> When using boolean operators, Rushmore creates a single bitmap
+for the left and right side of an expression and merges them together.
+Therefore, Rushmore needs two times more RAM to operate on compound
+query expressions compared to simple expressions.
+
+</p><p class="Para">The following table shows boolean operators which benefit from Rushmore:
+
+</p><p class="para"
+>
+
+<table CLASS="xppreftable">
+
+<thead CLASS="xppreftable">
+
+<tr><td CLASS="xppreftabletitle" style="padding-left:0px;" colspan="2">Logical operators supported by Rushmore technology</td></tr>
+
+<tr>
+
+<td class="xpprefcoltitle">Operator</td>
+
+<td class="xpprefcoltitle">Support level</td>
+
+</tr>
+
+</thead>
+
+<tbody class="xppreftable">
+
+<tr>
+<td>.AND.</td>
+<td>full</td>
+</tr>
+
+<tr>
+<td>.OR.</td>
+<td>full</td>
+</tr>
+
+<tr>
+<td>.NOT.</td>
+<td>full</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</p>
+
+<p class="Para">However in case your expression is only compound by ORing and not all
+sub-expressions can be optimized by Rushmore, e.g. no corresponding index
+is available for each sub-expression, the entire expression is not
+optimized by Rushmore.
+
+</p><p class="Para"><b>Full and Partial rushmoreable</b>
+</p><p class="Para">Assume the following filter expression:
+
+</p><pre class="Code">   SET FILTER TO LASTNAME = "Kirk" .AND. FIRSTNAME = "James"
+</pre>
+<p class="Para">In order for this SET FILTER statement to be fully optimizable, two indexes
+are required: 
+
+</p><pre class="Code">   INDEX ON FIRSTNAME TAG FNAME
+   INDEX ON LASTNAME  TAG LNAME
+</pre>
+<p class="Para">This solution allows Rushmore to find the records in the fastest possible time
+without retrieving a single record from the hardisk.
+
+</p><p class="Para">If there were only an index on FIRSTNAME, but no index on LASTNAME, the
+expression would be partially optimizable. Rushmore would identify first
+all records which match the value for FIRSTNAME, and then treat the rest of
+the expression as a non-optimizable search, i.e. the rest of the search
+is performed on the subset of records identified in the optimized part of
+the search.
+
+</p><p class="Para">The difference between full and partial optimization is that with full
+support no disk access is required to transfer data stored in records of
+a database from disk to memory in order to evaluate the expression result.
+In case of partial optimization, Rushmore can identifiy a starting point
+for the subset generation but must retrieve an unknown portion of records
+from disk in order to evaluate the expression result.
+
+
+</p><p class="Para"><b>Rushmore and SET DELETED</b>
+</p><p class="Para">Rushmore can optimize a query for deleted records if an INDEX ON Deleted()
+exists. That means, if a database contains a large number of deleted records,
+an application gains performance by creating an index on
+deleted(), or by using the SET DELETED OFF statement before starting
+a database query.
+
+</p><p class="Para"><b>SET RUSHMORE and SET SMARTFILTER</b>
+</p><p class="Para">By default, SET OPTIMIZE, SET SMARTFILTER and SET RUSHMORE are ON, i.e. the
+database kernel is allowed to use the different optimization technologies
+based on its internal logic. For example, if the expression is not fully
+rushmoreable the database optimizer decides to use Rushmore for one part
+of the expression and Smart Filtering for the rest of the expression to
+avoid unneccessary reload of records from disk. When SET SMARTFILTER is
+set to OFF, the database optimizer is using Rushmore but is not allowed
+to use Smart Filtering for the non-rushmoreable part of the expression.
+As a consequence, unneccessary record-loads from disk may occur.
+
+</p><p class="Para"><b>SET RUSHMORE and SET OPTIMIZE</b>
+</p><p class="Para">Setting SET OPTIMIZE OFF forces the databae to treat any expression as
+a code block, or in other words, as some sort of black-box. As a consequence,
+Rushmore is no more applicable because Rushmore technology needs details
+about the expression itself. However, Smart Filtering works independent
+of the SET OPTIMIZE setting.
+</p>
+<a name="seealso"></a>
+<h3 class="heading">See also</h3>
+<p>
+<a href="SET_SMARTFILTER.html">SET SMARTFILTER</a>
+<br>
+<a href="SET_OPTIMIZE.html">SET OPTIMIZE</a>
+
+</p>
+<a name="fileinfo"></a>
+<h3 class="Heading">File info</h3>
+<dl class="info">
+<dt>Include file</dt>
+<dd>
+STD.CH
+
+</dd>
+<dt>Static library</dt>
+<dd>
+XPPRT1.LIB
+
+</dd>
+<dt>Dynamic library</dt>
+<dd>
+XPPRT1.DLL
+
+</dd>
+</dl>
+</div><!-- id="content" -->
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Using CLASS Code</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="TOOL-00260-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "F14BYK";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="TOOL-00270-0000" href="Keyboard_shortcuts.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="TOOL-00250-0000" href="CLASS_Code.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Using CLASS Code</span>
+<p class="Para"><p CLASS="details" style="padding-left:0em">To integrate the object-oriented code into an application program, it may
+(and should) be modified. It is recommended to make changes only in the
+file that contains the source code for the utilization level of a form.
+Then it is possible to change the form at a later point in time and
+have the FormDesigner generating new source code that reflects any
+changes. If a form is changed after source code is generated, the Form
+Designer generates only code for the implementation of a form. The
+file that contains the utilization level, or application specific code,
+remains unchanged.
+</p>
+</p><p class="Para">An example of how object-oriented code can be changed is the file
+SAMPLE3.PRG which is located in the ..\SAMPLES\BASICS\XPPFD directory. The
+<i>CustomerForm</i> class from SAMPLE2.PRG is modified in such a way that the
+form can be used in a multi-user environment. Three methods are added
+to the class declaration and code for these methods is implemented.
+
+</p><pre class="Code">   CLASS CustomerForm FROM _CustomerForm
+      EXPORTED:
+      METHOD init
+      METHOD create
+
+      * Application specific methods (they are user-defined)
+      METHOD skip
+      METHOD setData
+      METHOD getData
+   ENDCLASS
+</pre>
+<p class="Para">Before the record pointer is moved, all data changed in a form must be
+written to the database. In a multi-user environment this requires the
+record to be locked before it can be written to. This program logic
+is realized as application-specific code in the new methods <i>:skip()</i>,
+<i>:setData()</i> and <i>:getData()</i> and is the only difference between
+the files SAMPLE2.PRG and SAMPLE3.PRG. The <i>:init()</i> method ensures that
+the new methods are executed:
+
+</p><pre class="Code">   METHOD CustomerForm:init( oParent, oOwner, aPos, aSize, aPP, lVisible )
+
+      * Execute method of the super class
+      ::_CustomerForm:init( oParent, oOwner, aPos, aSize, aPP, lVisible )
+
+      * Change code blocks for pushbuttons 
+      ::ButtonOK:activate       := {|| ::getData(), ;
+                                       PostAppEvent( xbeP_Close ) }
+      ::ButtonPrevious:activate := {|| ::skip(-1) }
+      ::ButtonNext:activate     := {|| ::skip( 1) }
+   RETURN self
+</pre>
+<p class="Para">The pushbuttons contained in the form are referenced in instance variables
+which are declared in the <i>_CustomerForm</i> class (_SAMPLE2.PRG). The
+<i>:activate</i> code blocks are changed, so the new methods will be
+executed when a user clicks a pushbutton. The implementation of the new
+methods requires only a few lines of code:
+
+</p><pre class="Code">   METHOD CustomerForm:skip( nSkip )
+      IF ::getData()                      // Write record
+         (::CUSTOMER)-&gt;(DbSkip( nSkip ))  // Change record pointer
+         ::setData()                      // Read record
+      ENDIF
+   RETURN self
+
+
+   METHOD CustomerForm:setData
+      AEval( ::editControls, {|o| o:setData() } )
+   RETURN self
+
+
+   METHOD CustomerForm:getData
+      LOCAL lOk := ( AScan( ::editControls, {|o| o:changed } ) == 0 )
+      
+      IF ! lOk                            // Data is changed
+         lOk := (::CUSTOMER)-&gt;(DbRLock()) // Lock record
+         IF lOk                           // Record is locked
+            AEval( ::editControls, {|o| o:getData() } )
+            (::CUSTOMER)-&gt;(DbUnlock())    // Unlock record
+         ELSE
+            MsgBox( "Record is currently locked" )
+         ENDIF
+      ENDIF
+   RETURN lOk
+</pre>
+<p class="Para">The <i>:skip()</i> method navigates the record pointer in this example only
+if changed data in the form is written to the database. This, in turn,
+depends on a successful record lock which is set in the <i>:getData()</i>
+method. If data is unchanged, no locking occurs and the record pointer
+is always moved. When the record pointer is changed, the <i>:setData()</i>
+method transfers data from the database into the form.
+</p></div><!-- id="content" -->
+</body>
+</html>

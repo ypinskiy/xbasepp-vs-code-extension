@@ -1,0 +1,69 @@
+<html><head>
+<link rel="stylesheet" type="text/css" href="express.css" />
+</head>
+<h2>dc_userlogin()</h2>
+<h3>Login to application to establish user rights</h3>
+ DC_USERLOGIN() is used to log a user onto the system in the
+ event that it is necessary to establish rights to menus, files, 
+ or specified fields.<br><br> The eXPress++ menu system, data-entry (editing) system, browsing
+ system, and file system provide for establishing locks on menu 
+ items, fields and/or files.  If these systems are used without 
+ first calling DC_USERLOGIN(), then the user will be given full 
+ rights.  If however, DC_USERLOGIN() is called first, then the 
+ user will be given access to only those items in which the user 
+ has the exact key or a master key for each specified lock.<br><br> If the user logs on with the MASTER PASSWORD, then he/she is
+ automatically established as a "programmer" and is given full
+ access.  The MASTER PASSWORD is hard-coded by a definition in
+ DCUSER.CH.  To change the MASTER PASSWORD you must redefine it
+ in DCUSER.CH and then recompile _DCUSER.DBF and include the
+ new _DCUSER.OBJ in your link-script.<br><br> User PASSWORDS are stored in the DCUSER.DBF database in
+ encrypted form.  Passwords may be assigned or changed only
+ with the DC_USERMAINT() function or the USER EDIT command.<br><br> User KEYS are stored in the DCUSER.DBF database and may be
+ assigned or changed only with the DC_USERMAINT() function or
+ the USER EDIT command. Locks are placed on menu items or 
+ fields by entering a 3-character "lock" sequence when using
+ the menu-designer and/or data-entry designer.  A database of
+ standard locks and their definitions may be maintained by
+ DC_LOCKMAINT().  When assigning a user a set of "keys" they
+ may be specific keys or "master" keys.  A Master key is 
+ assigned by using wild-cards.  For example, the Master Key
+ "5****" will allow access to any lock starting with the number
+ "5", whereas the Master Key "67***" will allow access to any
+ lock with the number "67".  Keys are stored in the USR_KEYS
+ field and are separated by commas.<br><br> Example:<br><br>  "1****,2****,3****,41***,42***,52231,6****"<br><br>
+
+<h3>Syntax:</h3><pre>dc_userlogin ( [<a href=#dc_userlogin:cUserID>&#060cUserID&#062</a>], ;
+               [<a href=#dc_userlogin:cPassword>&#060cPassword&#062</a>], ;
+               [<a href=#dc_userlogin:nStartRow>&#060nStartRow&#062</a>], ;
+               [<a href=#dc_userlogin:oParent>&#060oParent&#062</a>] ) -&#062 lStatus
+
+</pre>
+<h3>Returns:</h3><pre> A logical .TRUE. if the user logs on successfully, .FALSE.
+ otherwise.
+</pre>
+<h3>Arguments:</h3><pre><a name="dc_userlogin:cUserID"></a>&#060cUserID&#062 is the User ID of the logging on user.  If this
+<a name="dc_userlogin:cPassword"></a>parameter IS NOT passed and the &#060cPassword&#062 parameter IS
+passed, then the DCUSERS.DBF will be searched only for a
+match to the &#060cPassword&#062.  If &#060cUserID&#062 is passed and
+&#060cPassword&#062 is not passed, then the user will be prompted to
+enter a password.  If neither &#060cUserID&#062 or &#060cPassword&#062 is
+passed, then the user will be prompted for both a User ID
+and a password.
+
+<a name="dc_userlogin:nStartRow"></a>&#060nStartRow&#062 is the starting display row of the screen.  This is
+ignored if the DC_Gui() flag is on because the dialog is centered
+withing its parent.
+
+<a name="dc_userlogin:oParent"></a>&#060oParent&#062 is the parent window that will receive the user dialog
+window.  If this argument is a nil the parent will be the
+AppDesktop().
+
+</pre>
+<h3>Examples:</h3><pre> #include 'dcuser.ch'
+
+ DC_USERLOGIN( 'LARRY' )
+</pre>
+<h3>Files:</h3><pre>_DCUSER.PRG</pre>
+<h3>See Also:</h3><pre>   <A HREF="FUNCTION_dc_usermaint.HTM">dc_usermaint()</A>
+</pre>
+</html>

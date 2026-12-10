@@ -1,0 +1,123 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html>
+<head>
+<title>Execution paths in a program</title>
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href="../css/xppref.css" rel="stylesheet" type="text/css">
+</head>
+<body id="GUD-01690-0000">
+<script language="JavaScript" src="../js/chgurl.js">
+  if(window.focus != null) window.focus();
+</script>
+<script language="JavaScript" src="../js/helpmaster.js"></script>
+<script language="JavaScript">feature_id = "(n/a)";</script>
+<div id="popup" style="position:absolute; z-index:1; visibility: hidden"></div>
+<div id="header" class="blue">
+<div id="grade" onmouseout="popupoff()" onclick="popupon(feature_id,document.all||document.layers?event:null)">Foundation</div>
+<!-- Right navigation bar -->
+<ul id="nav">
+<li>
+<a id="GUD-01700-0000" href="Visibility_of_variables_in_threads.html">
+<img src="../img/right.png"/>
+</a>
+</li>
+
+<li>
+<a id="GUD-01680-0000" href="Using_multiple_threads.html">
+<img src="../img/left.png"/>
+</a>
+</li>
+
+</ul>
+</div>
+<div id="content">
+<a name="top"></a>
+<span class="Hd3">Execution paths in a program</span>
+<a id="GUD-01690-0010"></a><p class="Para">
+An application program (the EXE file) is started as a process.
+A process consists of one or more threads. Within a process, a thread
+can be thought of as a separate execution path
+where functions and procedures are executed
+independently from other threads. When a process consists of several
+threads, the operating system allocates the
+microprocessor (CPU) time for the different threads. Which thread
+gains access to the CPU (which thread is executed) depends first on the
+priority of a thread and then on whether it should execute instructions
+or whether it is currently in an idle mode. In multi-threading, the operating system
+allots each thread a limited amount of CPU time (called the time slice),
+and each thread is given its time in turn. In this way several processes
+are executed at the same time (multi-tasking), and within a process
+several threads can be executed (multi-threading). However, from the
+point of view of the CPU, only one thread is executing at any point in
+time.
+
+</p><p class="Para">The Thread class of Xbase++ offers the programmer a tool for taking
+advantage of multi-threading in a simple straightforward manner. A
+thread object must be created and the object must receive information
+as to what program code to execute in the thread. The following example
+shows the basic approach:
+
+</p><pre class="Code">   PROCEDURE Main
+      LOCAL oThread := Thread():new()   // create thread object
+
+      CLS
+      oThread:start( "Sum", 10000 )     // sum numbers from 1
+                                        // to 10000
+      DO WHILE .T.                      // display characters during
+         ?? "."                         // the calculation
+         Sleep(10)
+         IF ! oThread:active            // Check if thread still runs
+            EXIT
+         ENDIF
+      ENDDO
+
+      ? "The sum is:", oThread:result
+   RETURN
+
+   FUNCTION Sum( nNumber )
+      LOCAL i, nSum := 0
+
+      FOR i:=1 TO nNumber
+         nSum += i
+         IF i % 100 == 0                // progress display
+            DispOutAt( MaxRow(), 0, i )
+         ENDIF
+      NEXT
+   RETURN nSum
+</pre>
+<p class="Para">The program has the sole purpose of demonstrating the use of a thread
+object in a short example (otherwise it is meaningless). The thread
+object is created using the <i>:new()</i> method of the Thread class. As
+soon as a thread object is created, a new thread is available. The
+thread is then ready to run. The program code to be executed in
+the new thread is specified by calling the <i>:start()</i> method of the
+thread object. The first parameter is a character string specifying the
+identifier for the function or procedure to be executed in the thread. In
+the example, the user-defined function Sum() is specified. All other
+parameters (10000 in this case) are passed as arguments to the function
+being executed. After the method <i>:start()</i> is called, the specified
+program code is executed in the new thread.
+</p><p class="Para">In the example program, two loops run simultaneously. The DO WHILE loop
+in the Main procedure outputs a dot on the screen on each pass through
+the loop. The FOR...NEXT loop in the function Sum() simultaneously
+calculates a sum. When the FOR...NEXT loop in the new thread is
+terminated, the DO WHILE loop is also terminated, because the instance
+variable <i>:active</i> signals that the new thread is no longer executing
+code. The result of the calculation is contained in the <i>:result</i>
+instance variable of the thread object.
+
+</p><p class="Para">The thread is created when the thread object is created. Execution of code
+in the thread is started using the method <i>:start()</i>. The identifier for
+the function or procedure to be executed in the thread is passed to this
+method as a character string. The symbol or identifier for the function
+or procedure must be available at runtime. This means the function or
+procedure started in a new thread cannot be declared as a STATIC
+FUNCTION or STATIC PROCEDURE. As long as a thread is executing program
+code, the instance variable <i>:active</i> has the value .T. (true). When
+the thread has terminated, the return value of the last function or
+procedure executed in the new thread is assigned to the instance
+variable <i>:result</i>.
+
+</p></div><!-- id="content" -->
+</body>
+</html>
